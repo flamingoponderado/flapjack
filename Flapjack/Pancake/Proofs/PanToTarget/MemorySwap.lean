@@ -177,10 +177,10 @@ theorem swap_const (s : WordSemStateFiniteExact width C F) (m : BitVec width →
     generalize getVar len2 s = g3
     generalize getVar ptr2 s = g4
     rcases g1 with _ | ⟨w | _⟩ <;> try exact swap_map _ _ m hm
-    all_goals rcases g2 with _ | ⟨w2 | _⟩ <;> try exact swap_map _ _ m hm
-    all_goals rcases g3 with _ | ⟨w3 | _⟩ <;> try exact swap_map _ _ m hm
-    all_goals rcases g4 with _ | ⟨w4 | _⟩ <;> try exact swap_map _ _ m hm
-    all_goals simp only
+    rcases g2 with _ | ⟨w2 | _⟩ <;> try exact swap_map _ _ m hm
+    rcases g3 with _ | ⟨w3 | _⟩ <;> try exact swap_map _ _ m hm
+    rcases g4 with _ | ⟨w4 | _⟩ <;> try exact swap_map _ _ m hm
+    simp only
     generalize wordSemCutEnv names s.locals = ce
     rcases ce with _ | env
     · exact swap_map _ _ m hm
@@ -223,7 +223,7 @@ private theorem popEnvMem (s : WordSemStateFiniteExact width C F)
 private theorem popEnvFrame (s s1 : WordSemStateFiniteExact width C F) (h : popEnv s = some s1) :
     s1.memory = s.memory ∧ s1.mdomain = s.mdomain ∧ s1.code = s.code := by
   unfold popEnv at h
-  split at h <;> (try cases h) <;> exact ⟨rfl, rfl, rfl⟩
+  split at h <;> (cases h) <;> exact ⟨rfl, rfl, rfl⟩
 
 omit [NeZero width] in
 private theorem callRetSub (pred : WordLangProgHOL (BitVec width) → Bool)
@@ -370,7 +370,7 @@ theorem swap_evaluate :
       · rw [ite_eq_left hbad, ite_eq_left hbad]
         exact swap_map _ _ m hm
       rw [ite_eq_right hbad, ite_eq_right hbad]
-      try dsimp only
+      
       rcases hf : wordSemFindCode dest (wordSemAddRetLoc ret xs) s.code s.stackSize with
         _ | ⟨args1, prog, ss⟩
       · exact swap_map _ _ m hm
@@ -441,12 +441,12 @@ theorem swap_evaluate :
         rw [hcv] at eq2 mem2
         dsimp only at eq2 mem2
         rw [eq2]
-        try dsimp only
+        
         have hcl := evaluate_clock prog _ rc s2 hcv
         have code2 : s2.code = s.code :=
           (noInstallEvaluateConstCode prog _ rc s2 ⟨hcv, hprogI, hpre ▸ hic⟩).symm.trans hpre
         rcases rc with _ | ⟨x, ys⟩ | ⟨x, y⟩ | k | k | _ | _ | _ | _
-        all_goals try dsimp only
+        all_goals dsimp only
         · exact ⟨m2, rfl, mem2⟩
         · by_cases hx : x ≠ WordLocW.loc l1 l2 ∨ ys.length ≠ n.length
           · rw [ite_eq_left hx, ite_eq_left hx]
@@ -520,7 +520,7 @@ decreasing_by
     try (rcases hc1 with ⟨_, _⟩)
     try (rcases hcl with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [WordSemStateFiniteExact.decClock, WordSemStateFiniteExact.callEnv,
+    simp only [WordSemStateFiniteExact.decClock, WordSemStateFiniteExact.callEnv,
       WordSemStateFiniteExact.setVars, WordSemStateFiniteExact.setVar,
       WordSemStateFiniteExact.pushEnv_clock, WordSemStateFiniteExact.pushEnv_termdep, true_and] at *
     omega
@@ -606,7 +606,7 @@ theorem wordSemanticsMemoryUpdate {width : Nat} [NeZero width] {C F : Type}
   unfold semantics
   dsimp only
   simp only [hf]
-  try dsimp only
+  
   congr 1
   case e_c =>
     apply propext

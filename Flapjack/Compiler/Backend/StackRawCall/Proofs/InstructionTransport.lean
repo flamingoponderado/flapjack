@@ -60,7 +60,7 @@ theorem instFp_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       StackSemFpRegisterInstructions.instFpToInt,
       StackSemFpRegisterInstructions.instFpFromInt,
       getFpVar, setFpVar, getVar, setVar]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  all_goals repeat' (first  | (split <;> try simp_all))
 
 theorem instHOL_codeUpdate {width : Nat} [NeZero width] {C F : Type}
     (instruction : Compiler.Encoders.Asm.HolInst width)

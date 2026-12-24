@@ -58,7 +58,9 @@ private theorem neutralClockFree {width : Nat} [NeZero width] {C F : Type}
   all_goals simp [clockNeutralHOL] at neutral
 
 termination_by sizeOf p
-decreasing_by all_goals simp_all <;> omega
+decreasing_by
+  all_goals simp_all
+  all_goals omega
 
 /-- Canonical imported state codec witness; representation infrastructure. -/
 theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C F : Type} :
@@ -133,7 +135,9 @@ private theorem neutralFfiFree {width : Nat} [NeZero width] {C F : Type}
   all_goals simp [clockNeutralHOL] at neutral
 
 termination_by sizeOf p
-decreasing_by all_goals simp_all <;> omega
+decreasing_by
+  all_goals simp_all
+  all_goals omega
 
 /-- Full original FFI-neutral evaluator theorem (`stackPropsScript.sml:694-705`).
 All arbitrary program, source/result/post-state and replacement-FFI binders are

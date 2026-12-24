@@ -83,7 +83,7 @@ theorem doInstall_safePeak {C F R : Type} (values : List DataSem.Value) (state :
   rcases values with _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, rest⟩⟩⟩⟩⟩ <;> try rfl
   cases bytes : valueToBytes v1 <;> cases words : valueToWords v2 <;>
     simp [doInstall, bytes, words]
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
 
 /-- Installation errors are independent of safety and peak observations.
 This is an auxiliary case for the HOL primitive error-swap theorem. -/
@@ -102,7 +102,7 @@ theorem applyNonFfi_none_resource {C F : Type} (op : ClosLang.Op)
     (run : applyNonFfi op values state = none) :
     applyNonFfi op values { state with safeForSpace := safe, peakHeapLength := peak, stackMax := mx, stack := stack, localsSize := localsSize, locals := locals, space := space } = none := by
   simp only [applyNonFfi] at run ⊢
-  all_goals repeat' (split <;> simp_all [withFreshTimestamp])
+  repeat' (split <;> simp_all [withFreshTimestamp])
   all_goals aesop
 
 /-- Auxiliary errors are independent of locals, stack, space and resource fields.
@@ -114,9 +114,9 @@ theorem doAppAux_error_resource {C F : Type} (op : ClosLang.Op)
     (run : doAppAux op values state = .err error) :
     doAppAux op values { state with safeForSpace := safe, peakHeapLength := peak, stackMax := mx, stack := stack, localsSize := localsSize, locals := locals, space := space } = .err error := by
   simp only [doAppAux] at run ⊢
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
   all_goals cases original : applyNonFfi op values state <;> simp_all
-  all_goals have changed := applyNonFfi_none_resource op values state safe peak mx stack localsSize locals space original; simp_all
+  have changed := applyNonFfi_none_resource op values state safe peak mx stack localsSize locals space original; simp_all
 
 /-- The space-and-auxiliary path preserves errors under resource updates.
 This assembles the corresponding cases of the HOL primitive swap proof. -/

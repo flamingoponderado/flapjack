@@ -56,14 +56,14 @@ theorem applyMemory_refs_mono {C F : Type} (op : ClosLang.MemOp) (args : List Va
   all_goals try (apply refs_update_mono; exact present)
   all_goals try (rcases run with ⟨_, _, _, rfl⟩; exact refs_update_mono _ _ _ _ present)
   all_goals try (rcases run with ⟨_, _, _, _, _, rfl⟩; exact refs_update_mono _ _ _ _ present)
-  all_goals try (rcases h with ⟨_, _, _, rfl⟩; exact refs_update_mono _ _ _ _ present)
+  all_goals (rcases h with ⟨_, _, _, rfl⟩; exact refs_update_mono _ _ _ _ present)
 
 /-- Successful dynamic installation leaves references unchanged. -/
 theorem doInstall_refs_mono {C F R : Type} (args : List Value) (state next : State C F)
     (value : Value) (run : doInstall (R := R) args state = .val (value, next))
     (key : Nat) (present : state.refs.lookup key ≠ none) : next.refs.lookup key ≠ none := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- Successful primitive application preserves the input reference domain. -/
 @[hol "cakeml/compiler/backend/semantics/bvlPropsScript.sml" "do_app_refs_SUBSET"

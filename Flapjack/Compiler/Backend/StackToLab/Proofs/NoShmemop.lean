@@ -40,9 +40,9 @@ theorem stackRawcallCompNoShmemop {width : Nat} [NeZero width] :
     · obtain ⟨k, dest, rfl, rfl⟩ := StackRawCall.compSeqNeqImp first second
         (.seq (StackRawCall.comp info first) (StackRawCall.comp info second)) info hs
       simp only [StackRawCall.comp, StackRawCall.compSeq, StackRawCall.destCase]
+      split <;> simp_all [noShmemop]
       split <;> try simp_all [noShmemop]
-      all_goals split <;> try simp_all [noShmemop]
-      all_goals split <;> try simp_all [noShmemop]
+      split <;> try simp_all [noShmemop]
   | _ => intro h; simp_all [StackRawCall.comp, noShmemop]
 
 /-- HOL `stack_rawcall_comp_top_no_shmemop`. -/
@@ -318,7 +318,7 @@ theorem flattenAllNoShareMem {width : Nat} [NeZero width] :
   all_goals
     intro hns
     rw [flattenHOL]
-    try simp (config := { zetaDelta := true }) only [*] at *
+    simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;>
     (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
       noShmemop, Bool.and_eq_true, lineNoShareMem, compileJumpHOL, List.all_append,

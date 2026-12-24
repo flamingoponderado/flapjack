@@ -39,7 +39,7 @@ theorem applyMemory_clock {C F : Type} (op : ClosLang.MemOp) (args : List Value)
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- A successful installation preserves the clock. -/
@@ -47,7 +47,7 @@ theorem doInstall_clock {C F R : Type} (args : List Value)
     (state next : State C F) (value : Value) (run : doInstall (R := R) args state = .val (value, next)) :
     next.clock = state.clock := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- A successful primitive application never changes the clock. This is a
 proof-side invariant, pending correspondence review of the dispatcher. -/

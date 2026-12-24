@@ -272,11 +272,11 @@ theorem fullInstOkLess_copyPropInst (c : AsmConfigExact width) (i : WordLangInst
   · simpa [copyPropInst, fullInstOkLessWith] using hp
   · cases a with
     | binop bop r1 r2 ri =>
-      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (try split_ifs) <;>
+      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (split_ifs) <;>
         simp_all [fullInstOkLessWith, HolInst.ofWordLangInst, HolArith.ofWordLangArith,
           HolRegImm.ofWordRegImm, instOkLessExact]
     | shift sh r1 r2 ri =>
-      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (try split_ifs) <;>
+      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (split_ifs) <;>
         simp_all [fullInstOkLessWith, HolInst.ofWordLangInst, HolArith.ofWordLangArith,
           HolRegImm.ofWordRegImm, instOkLessExact]
     | addCarry r1 r2 r3 r4 =>

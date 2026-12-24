@@ -552,7 +552,7 @@ theorem lr_store (temp v : Nat) (e : WordLangExpHOL (BitVec width))
     locals_rel_get_var_simp v temp st loc ⟨hv.1, hl⟩]
   rcases hw : wordExp st e with _ | (a | _) <;> rcases hg : getVar v st with _ | w <;>
     rw [hw, hg] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   rw [memStore_withLocals]
   cases hm : memStore a w st with
@@ -643,7 +643,7 @@ theorem lr_return (temp n : Nat) (ms : List Nat) (st : WordSemStateFiniteExact w
     locals_rel_get_vars_simp ms temp st loc ⟨hv.2, hl⟩, flushState_withLocals]
   rcases hg : getVar n st with _ | (_ | ⟨l1, l2⟩) <;> rcases hgs : getVars ms st with _ | ys <;>
     rw [hg, hgs] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only [Prod.mk.injEq] at he ⊢
   obtain ⟨rfl, rfl⟩ := he
   exact ⟨(flushState false st).locals, ⟨rfl, rfl⟩, rfl⟩
@@ -657,7 +657,7 @@ theorem lr_codeBufferWrite (temp r1 r2 : Nat) (st : WordSemStateFiniteExact widt
     locals_rel_get_var_simp r2 temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar r1 st with _ | (w1 | _) <;> rcases hg2 : getVar r2 st with _ | (w2 | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   cases hb : wordSemBufferWrite st.codeBuffer w1 (w2.setWidth 8) with
   | none => rw [hb] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
@@ -676,7 +676,7 @@ theorem lr_dataBufferWrite (temp r1 r2 : Nat) (st : WordSemStateFiniteExact widt
     locals_rel_get_var_simp r2 temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar r1 st with _ | (w1 | _) <;> rcases hg2 : getVar r2 st with _ | (w2 | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   cases hb : wordSemBufferWrite st.dataBuffer w1 w2 with
   | none => rw [hb] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
@@ -696,7 +696,7 @@ theorem lr_storeConsts (temp t1 t2 addr offset : Nat) (words : List (Bool × Bit
     locals_rel_get_var_simp offset temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar addr st with _ | (a | _) <;> rcases hg2 : getVar offset st with _ | (off | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   have hd : wordSemConstAddresses a words
       ({ st with locals := loc } : WordSemStateFiniteExact width C F).mdomain =
@@ -760,7 +760,7 @@ theorem lr_alloc (temp n : Nat) (names : WordLangCutsetsHOL)
   rw [evaluate] at he ⊢
   rw [locals_rel_get_var_simp n temp st loc ⟨hv.1, hl⟩]
   rcases hg : getVar n st with _ | (w | _) <;> rw [hg] at he <;> simp only at he ⊢ <;>
-    first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+    try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   cases hc : wordSemCutEnvs names st.locals with
   | none =>
       unfold alloc at he
@@ -808,9 +808,7 @@ theorem lr_ffi (temp : Nat) (idx : Basis.Pure.MlString.MlString) (ptr1 len1 ptr2
   refine ⟨rst.locals, ?_, lrPost_refl temp res rst.locals⟩
   change _ = (res, rst)
   repeat' split at he
-  all_goals first
-    | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
-    | skip
+  all_goals try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   all_goals
     have hc' := locals_rel_cut_env temp st.locals loc names _
       ⟨hl, hv.2, ‹wordSemCutEnv names st.locals = some _›⟩
@@ -827,7 +825,7 @@ theorem lr_shareInst (temp : Nat) (op : WordMemOp) (v : Nat) (exp : WordLangExpH
   rw [locals_rel_word_exp_simp temp loc st exp ⟨hv.2, hl⟩]
   have hg := locals_rel_get_var_simp v temp st loc ⟨hv.1, hl⟩
   rcases hw : wordExp st exp with _ | (ad | _) <;> rw [hw] at he <;> simp only at he ⊢ <;>
-    first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+    try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   cases op <;>
     simp only [shareInst, shMemSetVar, shMemLoad, shMemLoadByte, shMemLoad16, shMemLoad32,
       shMemStore, shMemStoreByte, shMemStore16, shMemStore32, hg] at he ⊢
@@ -877,7 +875,7 @@ theorem lr_call (temp : Nat)
     rcases ret with _ | ⟨n, names, retHandler, l1, l2⟩ <;>
       rcases handler with _ | ⟨a, b, c, d⟩ <;>
       simp only [everyVarHOL, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hv <;>
-      first | exact hv | exact hv.1
+      first | exact hv.1
   have hnames : ∀ n names r l1 l2, ret = some (n, names, r, l1, l2) →
       everyNameHOL (fun x => decide (x < temp)) names = true := by
     intro n names r l1 l2 hr
@@ -1009,7 +1007,7 @@ theorem lr_aux (temp : Nat) :
         locals_rel_get_var_imm_simp temp ri st loc ⟨hv.1.1.2, hl⟩]
       rcases hx : getVar r1 st with _ | x <;> rcases hy : getVarImm ri st with _ | y <;>
         simp only [hx, hy] at he ⊢ <;>
-        first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+        try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
       rcases hc : wordSemWordCmp cmp x y with _ | _ | _ <;> simp only [hc] at he ⊢
       · simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
       · exact lr_aux temp c2 st res rst loc he herr hv.2 hl

@@ -796,7 +796,7 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
   rcases h with ⟨h1, hnt⟩
   simp only [holEvaluate'] at h1
   split_ifs at h1
-  all_goals try simp_all
+  all_goals simp_all
   cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
   | none => simp_all
   | some ffiIndex =>
@@ -821,7 +821,7 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
           | mappedWrite =>
             simp only [hfind, hname, hlook] at h1
             split_ifs at h1
-            all_goals try simp_all
+            all_goals simp_all
             all_goals
               cases hcall : callFFIHOL ffi
                   (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
@@ -1479,7 +1479,7 @@ private theorem holEvalTo'_one_ret_evaluate' {width : Nat} [NeZero width]
         mc.target.getPc ms ∉ mc.ffiEntryPcs
     · simp only [ite_eq_left hprog] at h ⊢
       split_ifs at h ⊢
-      all_goals try simp_all
+      all_goals simp_all
       rcases h with ⟨hmc, hms⟩
       rw [← hms]
       exact hmc
@@ -1590,7 +1590,7 @@ private theorem holEvalTo'_one_div_evaluate' {width : Nat} [NeZero width]
                   | some bytes2 =>
                     simp only [hfind, hname, hlook, hread] at h ⊢
                     split_ifs at h ⊢
-                    all_goals try simp_all
+                    all_goals simp_all
                     rcases h with ⟨hmc, hms⟩
                     rw [← hms, ← hmc]
                     rfl
@@ -1700,7 +1700,7 @@ private theorem holEvaluate'_one_ret_evalTo' {width : Nat} [NeZero width]
         mc.target.getPc ms ∉ mc.ffiEntryPcs
     · simp only [ite_eq_left hprog] at h ⊢
       split_ifs at h ⊢
-      all_goals try simp_all
+      all_goals simp_all
       rcases h with ⟨hmc, hms⟩
       rw [← hms]
       exact hmc

@@ -17,7 +17,7 @@ noncomputable section
 theorem isBool_projection (value : DataSem.Value) (b : Bool) :
     DataSem.isBool b value ↔ BvlSem.boolValue b = dataToBviValue value := by
   cases b <;> cases value <;>
-    try (simp [DataSem.isBool, BvlSem.boolValue, dataToBviValue]) <;>
+    (simp [DataSem.isBool, BvlSem.boolValue, dataToBviValue]) <;>
     rename_i ts tag fields <;> cases fields <;>
     simp [BackendCommon.boolToTag, BackendCommon.trueTag, BackendCommon.falseTag, eq_comm]
 
@@ -28,7 +28,7 @@ theorem isBool_simps {A B : Type} [Nonempty A] [Nonempty B] :
     (∀ (_ : A) (z : DataSem.Value), DataSem.isBool true z → ¬ DataSem.isBool false z) ∧
     (∀ (_ : B) (z : DataSem.Value), DataSem.isBool false z → ¬ DataSem.isBool true z) := by
   constructor <;> intro _ z <;> cases z <;>
-    try (simp [DataSem.isBool]) <;>
+    (simp [DataSem.isBool]) <;>
     rename_i ts tag fields <;> cases fields <;>
     simp [BackendCommon.boolToTag, BackendCommon.trueTag, BackendCommon.falseTag] <;> omega
 

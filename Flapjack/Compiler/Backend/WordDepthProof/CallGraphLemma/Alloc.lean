@@ -40,7 +40,7 @@ theorem alloc_bound (m ss g l : Option Nat) :
       (optionMap₂ max m (optionMap₂ (· + ·) ss (optionMap₂ max g (optionMap₂ (· + ·) l (some 0))))) := by
   rcases m with _ | m <;> rcases ss with _ | ss <;> rcases g with _ | g <;> rcases l with _ | l <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe]
-  all_goals omega
+  omega
 
 /-- The successful collection-and-pop of `alloc`: the popped state keeps the
 caller's `locals_size` and `stack_size`, and its `stack_max` is the pushed

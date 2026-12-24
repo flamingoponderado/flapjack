@@ -399,13 +399,13 @@ theorem decode_movRM_z64 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
         · rw [ite_eq_left h2] at h; omega
         · rw [ite_eq_right h2] at h; omega
     rw [ite_eq_right hmod]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movRM.injEq, true_and, and_true]
       first
-      | (rw [Nat.mod_eq_sub_mod hd8, Nat.mod_eq_of_lt (by omega)]; try omega)
-      | (rw [Nat.mod_eq_of_lt (by omega)]; try omega)
+      | (rw [Nat.mod_eq_sub_mod hd8, Nat.mod_eq_of_lt (by omega)]; omega)
+      | (rw [Nat.mod_eq_of_lt (by omega)])
     · by_cases h1 : disp = 0 ∧ base % 8 ≠ 5 <;>
         by_cases h2 : -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 <;> simp [h1, h2] <;> omega
 
@@ -497,13 +497,13 @@ theorem decode_movMR_z64 (src base : Nat) (hs : src < 16) (hb : base < 16)
         · rw [ite_eq_left h2] at h; omega
         · rw [ite_eq_right h2] at h; omega
     rw [ite_eq_right hmod]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movMR.injEq, true_and, and_true]
       first
-      | (rw [Nat.mod_eq_sub_mod hs8, Nat.mod_eq_of_lt (by omega)]; try omega)
-      | (rw [Nat.mod_eq_of_lt (by omega)]; try omega)
+      | (rw [Nat.mod_eq_sub_mod hs8, Nat.mod_eq_of_lt (by omega)]; omega)
+      | (rw [Nat.mod_eq_of_lt (by omega)])
     · by_cases h1 : disp = 0 ∧ base % 8 ≠ 5 <;>
         by_cases h2 : -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 <;> simp [h1, h2] <;> omega
 
@@ -541,18 +541,18 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movRMZ32Bytes, hpre]
     simp only [List.singleton_append, decide_true]
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (5 ≥ 8) = false from by decide, show decide (5 ≥ 4) = true from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    simp only [ite_true]
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movRM.injEq, true_and, and_true]
@@ -574,7 +574,7 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movRMZ32Bytes, hpre]
     simp only [List.singleton_append]
@@ -582,11 +582,11 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    simp only [decide_true]
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (4 ≥ 8) = false from by decide, show decide (4 ≥ 4) = true from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    simp only [ite_true]
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movRM.injEq, true_and, and_true]
@@ -608,18 +608,18 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movRMZ32Bytes, hpre]
     simp only [List.singleton_append, decide_true]
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (1 ≥ 8) = false from by decide, show decide (1 ≥ 4) = false from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movRM.injEq, true_and, and_true]
@@ -640,12 +640,12 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movRM.injEq, true_and, and_true]
       rw [Nat.mod_eq_of_lt (by omega)]
-      try omega
+      
     · by_cases h1 : disp = 0 ∧ base % 8 ≠ 5 <;>
         by_cases h2 : -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 <;> simp [h1, h2] <;> omega
 
@@ -738,18 +738,18 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movMRZ32Bytes, hpre]
     simp only [List.singleton_append, decide_true]
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (5 ≥ 8) = false from by decide, show decide (5 ≥ 4) = true from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    simp only [ite_true]
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movMR.injEq, true_and, and_true]
@@ -770,7 +770,7 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movMRZ32Bytes, hpre]
     simp only [List.singleton_append]
@@ -778,11 +778,11 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    simp only [decide_true]
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (4 ≥ 8) = false from by decide, show decide (4 ≥ 4) = true from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    simp only [ite_true]
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movMR.injEq, true_and, and_true]
@@ -803,18 +803,18 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     simp only [decode, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
-    try simp only [ite_true]
+    
     simp only [decodeRex, hb1]
     simp only [movMRZ32Bytes, hpre]
     simp only [List.singleton_append, decide_true]
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [decide_true]
+    
     rw [ite_eq_left (by rfl : (true && true) = true)]
     rw [show decide (1 ≥ 8) = false from by decide, show decide (1 ≥ 4) = false from by decide]
     simp only [ite_eq_right (by decide : ¬ false = true)]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movMR.injEq, true_and, and_true]
@@ -834,12 +834,12 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     rw [hpm]
     simp only [baseOfRM]
     rw [ite_eq_right hmod3]
-    try simp only [ite_true]
+    
     simp only [Option.some.injEq, Prod.mk.injEq]
     constructor
     · simp only [X64Insn.movMR.injEq, true_and, and_true]
       rw [Nat.mod_eq_of_lt (by omega)]
-      try omega
+      
     · by_cases h1 : disp = 0 ∧ base % 8 ≠ 5 <;>
         by_cases h2 : -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 <;> simp [h1, h2] <;> omega
 

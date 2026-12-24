@@ -50,12 +50,11 @@ theorem getCodeLabels_simpSeq {width : Nat} [NeZero width]
     (p q : WordLangProgHOL (BitVec width)) :
     getCodeLabelsHOL (simpSeq p q) ⊆ getCodeLabelsHOL p ∪ getCodeLabelsHOL q := by
   fun_cases simpSeq p q <;> simp_all +zetaDelta [getCodeLabelsHOL]
-  all_goals
-    first
-      | exact Set.subset_union_left
-      | exact Set.subset_union_right
-      | exact Set.empty_subset _
-      | exact subset_of_destSeqMove q _ ⟨_, _, by assumption⟩
+  first
+    | exact Set.subset_union_left
+    | exact Set.subset_union_right
+    | exact Set.empty_subset _
+    | exact subset_of_destSeqMove q _ ⟨_, _, by assumption⟩
 
 /-- Original recursive right-association label containment: the reassociated
 program keeps only labels of the two operands, for every accumulator. -/

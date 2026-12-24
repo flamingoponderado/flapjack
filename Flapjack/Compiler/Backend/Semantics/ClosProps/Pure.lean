@@ -17,14 +17,14 @@ private theorem applyGlobal_pure {C F : Type} (op : ClosLang.GlobOp) (args : Lis
     (source next : State C F) (value : Value) (pure : ClosLang.pureOp (.globOp op) = true)
     (run : applyGlobal op args source = some (value, next)) : next = source := by
   cases op <;> simp_all [ClosLang.pureOp, applyGlobal]
-  all_goals aesop
+  aesop
 
 /-- Block and numeric operations do not change the state on success. -/
 private theorem applyBlock_pure {C F : Type} (op : ClosLang.BlockOp) (args : List Value)
     (source next : State C F) (value : Value) (run : applyBlock op args source = some (value, next)) :
     next = source := by
   unfoldSplit applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 private theorem applyNumeric_pure {C F : Type} (op : ClosLang.Op) (args : List Value)
@@ -41,7 +41,7 @@ private theorem applyMemory_pure {C F : Type} (op : ClosLang.MemOp) (args : List
   all_goals unfold applyMemory at run
   all_goals repeat' split at run
   all_goals simp_all
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
   all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all)
   all_goals aesop

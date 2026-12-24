@@ -440,10 +440,10 @@ theorem instFp_rel {width : Nat} [NeZero width] {C F : Type}
       getFpVar_rel hr, Option.join_some] at h ⊢
   all_goals try split_ifs at h ⊢
   all_goals repeat' split at h
-  all_goals try simp only [Option.some.injEq, reduceCtorEq] at h
-  all_goals try subst h
+  all_goals simp only [Option.some.injEq, reduceCtorEq] at h
+  all_goals subst h
   all_goals try simp only [ite_true, *]
-  all_goals try simp only [Option.some.injEq]
+  all_goals simp only [Option.some.injEq]
   all_goals first
     | exact ⟨_, hr.setFpVar1 _ _, hr.regs⟩
     | exact ⟨_, hr.setVar1 _ _, submap_fupdate_both hr.regs⟩

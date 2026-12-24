@@ -44,7 +44,7 @@ private theorem applyMemory_frame {C D F G : Type} (op : ClosLang.MemOp) (args :
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals try (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
 
 namespace RuntimeCarrier
 /-- The canonical BVL reference-map state representation roundtrips. -/

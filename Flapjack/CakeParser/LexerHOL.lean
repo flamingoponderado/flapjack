@@ -514,13 +514,12 @@ def readIdentHOL : List HolChar → Locn → List (List HolChar) →
       else (.errorS, loc, str)
 termination_by str _ _ => str.length
 decreasing_by
-  all_goals simp_wf
-  all_goals
-    first
-      | omega
-      | (have hle := readWhile_thm isAlphaNumPrimeChar str [c] (c1 :: rest1) n _hr
-         simp only [List.length_cons] at hle
-         omega)
+  simp_wf
+  first
+    | omega
+    | (have hle := readWhile_thm isAlphaNumPrimeChar str [c] (c1 :: rest1) n _hr
+       simp only [List.length_cons] at hle
+       omega)
 
 /-- Flapjack helper for `read_Ident_LESS`: the strong induction on the input
     length, since `read_Ident` recurses on a shorter suffix rather than a
@@ -711,15 +710,14 @@ noncomputable def nextSymHOL : List HolChar → Locn →
 termination_by str _ => str.length
 decreasing_by
   all_goals simp_wf
-  all_goals
-    first
-      | omega
-      | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
-         have htail : tail.length ≤ str.length := by
-           have htail_eq : tail = str.tail := rfl
-           rw [htail_eq, List.length_tail]
-           omega
-         omega)
+  first
+    | omega
+    | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
+       have htail : tail.length ≤ str.length := by
+         have htail_eq : tail = str.tail := rfl
+         rw [htail_eq, List.length_tail]
+         omega
+       omega)
 
 /-- Flapjack helper: the rest list returned by `readWhile` is no longer than
     the input it was given (HOL's `read_while_thm` at the returned pair). -/

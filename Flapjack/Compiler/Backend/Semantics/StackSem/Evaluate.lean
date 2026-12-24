@@ -91,7 +91,7 @@ noncomputable def evaluateHOL {width : Nat} [NeZero width] {C F : Type}
   | .stackSetSize r => stackSetSize r s
   | .bitmapLoad r v => bitmapLoad r v s
 termination_by stackSemMeasure p s
-decreasing_by all_goals exact _h
+decreasing_by exact _h
 
 theorem evaluateHOL_seq {width : Nat} [NeZero width] {C F : Type}
     (a b : HolProg width) (s : StackSemStateFiniteExact width C F) :

@@ -16,9 +16,9 @@ theorem doInstall_code_mono {C F R : Type} (args : List Value)
     (s t : BviState C F) (value : Value)
     (run : doInstall (R := R) args s = .val (value, t)) : sptSubspt s.code t.code := by
   unfoldSplit doInstall
-  all_goals repeat' split at run
+  repeat' split at run
   all_goals simp_all
-  all_goals try (rcases run with ⟨rfl, rfl⟩; exact sptSubsptUnion _ _)
+  try (rcases run with ⟨rfl, rfl⟩; exact sptSubsptUnion _ _)
 
 /-- Flapjack helper: handled BVI-specific operations do not alter code. -/
 theorem doAppAux_code {C F : Type} (op : ClosLang.Op) (args : List Value)
@@ -40,7 +40,7 @@ theorem doApp_code_mono {C F : Type} (op : ClosLang.Op) (args : List Value)
     repeat' split at run
     all_goals simp_all
     all_goals try (have eq := doAppAux_code _ _ s t value (by assumption); rw [eq]; exact fun k h => ⟨h, rfl⟩)
-    all_goals rcases run with ⟨_, rfl⟩
-    all_goals exact fun k h => ⟨h, rfl⟩
+    rcases run with ⟨_, rfl⟩
+    exact fun k h => ⟨h, rfl⟩
 
 end Flapjack.Compiler.Backend.BviProps

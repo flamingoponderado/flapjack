@@ -16,9 +16,9 @@ theorem doInstall_ffi {C F R : Type} (args : List Value)
     (s t : BviState C F) (value : Value)
     (run : doInstall (R := R) args s = .val (value, t)) : t.ffi = s.ffi := by
   unfoldSplit doInstall
-  all_goals repeat' split at run
+  repeat' split at run
   all_goals simp_all
-  all_goals aesop
+  aesop
 
 /-- BVI-specific operations leave the FFI state untouched. -/
 theorem doAppAux_ffi {C F : Type} (op : ClosLang.Op) (args : List Value)

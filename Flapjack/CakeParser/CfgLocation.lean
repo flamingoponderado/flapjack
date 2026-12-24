@@ -14,7 +14,7 @@ open Flapjack.Misc.Location Flapjack.Misc.Grammar Flapjack.CakeParser.CfgValidat
 theorem mergeListLocs_cons (first : Locs) (rest : List Locs) :
     mergeListLocs (first :: rest) = mergeLocs first (rest.getLast?.getD first) := by
   induction rest with
-  | nil => cases first <;> simp [mergeListLocs, mergeLocs]
+  | nil => cases first ; simp [mergeListLocs, mergeLocs]
   | cons next rest ih =>
     cases rest with
     | nil => simp [mergeListLocs]

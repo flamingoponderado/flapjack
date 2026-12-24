@@ -25,7 +25,7 @@ theorem findCode_args_subset {α : Type} (dest : Option Nat) (args output : List
     (code : Spt (Nat × α)) (body : α) (run : findCode dest args code = some (output, body)) :
     ∀ value ∈ output, value ∈ args := by
   unfoldSplit findCode
-  all_goals aesop (add safe List.mem_of_mem_dropLast)
+  aesop (add safe List.mem_of_mem_dropLast)
 
 /-- Every property of the supplied arguments holds of the selected ones. -/
 @[hol "cakeml/compiler/backend/semantics/bvlPropsScript.sml" "find_code_EVERY_IMP"

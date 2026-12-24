@@ -56,7 +56,7 @@ private theorem ifGuards {width : Nat} [NeZero width] (conf : AsmConfigExact wid
 private theorem returnGuards {width : Nat} [NeZero width] (conf : AsmConfigExact width)
     (perf : Bool) (values : List Nat) (live : WordLangCutsetsHOL) (p : WordLangProgHOL (BitVec width)) (l1 l2 : Nat) (dest : Option Nat) (args : List Nat) (frame : Nat × Nat × Nat)
     (h : nameGuards conf perf (.call (some (values,live,p,l1,l2)) dest args none) frame) : nameGuards conf perf p frame := by
-  simp only [nameGuards, postAllocConventionsHOL, everyVarHOL, everyStackVarHOL, callArgConventionHOL, fullInstOkLessExact, fullInstOkLessWith, everyInst, noShareInstSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true, Bool.true_and] at h ⊢
+  simp only [nameGuards, postAllocConventionsHOL, everyVarHOL, everyStackVarHOL, callArgConventionHOL, fullInstOkLessExact, fullInstOkLessWith, everyInst, noShareInstSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at h ⊢
   tauto
 
 /- Internal source-clause calculation; no separately named HOL theorem. -/
@@ -167,7 +167,7 @@ theorem wordToStackStackAsmName {width : Nat} [NeZero width]
       have hq := wordToStackStackAsmName conf false q (compNative conf false p bs frame).2 frame h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2.1 h.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2
       cases ri
       all_goals simp only [compNative, wReg1, wReg2]
-      all_goals try split_ifs
+      all_goals split_ifs
       all_goals simp only [loadName, stackAsmName, instName, regName]
       all_goals repeat' apply And.intro
       all_goals first | exact hp | exact hq | omega
@@ -208,7 +208,7 @@ theorem wordToStackStackAsmName {width : Nat} [NeZero width]
                         | exact hd.2
                         | exact hl
                         | exact handlerArgsName conf _ _ _ _
-                        | exact pushHandlerName conf _ _ _ room
+                        
                         | (change frame.1 < conf.regCount - conf.avoidRegs.length; omega)
                         | exact hq
                         | trivial

@@ -50,7 +50,7 @@ theorem doApp_some_flatStateRel_vectorSub {C F G : Type} (reachable : NumSet)
         case vectorv items =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               have itemsReachable : globalsWithin (findValuesGlobals items) reachable := by
                 simpa [findValueGlobals] using firstReachable
@@ -96,7 +96,7 @@ theorem doApp_some_flatStateRel_vectorSubUnsafe {C F G : Type} (reachable : NumS
         case vectorv items =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               have itemsReachable : globalsWithin (findValuesGlobals items) reachable := by
                 simpa [findValueGlobals] using firstReachable
@@ -165,7 +165,7 @@ theorem doApp_some_flatStateRel_stringLength {C F G : Type} (reachable : NumSet)
     | nil =>
       cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData] at run
       case litv lit =>
-        cases lit <;> try simp at run
+        cases lit <;> simp at run
         case strLit str =>
           rcases run with ⟨rfl, rfl⟩
           have resultSafe := primitiveResult_value_invariants reachable (FlatSem.Value.litv (.intLit str.explode.length))
@@ -205,7 +205,7 @@ theorem doApp_some_flatStateRel_stringSub {C F G : Type} (reachable : NumSet)
           case strLit str =>
             cases second <;> try simp at run
             case litv lit =>
-              cases lit <;> try simp at run
+              cases lit <;> simp at run
               case intLit index =>
                 obtain ⟨targetNext, stateRel, read, closed, safe⟩ :=
                   readIndexed_literal_related reachable source target next false str.explode index
@@ -396,7 +396,7 @@ theorem doApp_some_flatStateRel_stringExplode {C F G : Type} (reachable : NumSet
     | nil =>
       cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData] at run
       case litv lit =>
-        cases lit <;> try simp at run
+        cases lit <;> simp at run
         case strLit str =>
           rcases run with ⟨rfl, rfl⟩
           let chars := str.explode.map (FlatSem.Value.litv ∘ Flapjack.AstHOL.Lit.char)
@@ -449,7 +449,7 @@ theorem doApp_some_flatStateRel_configGC {C F G : Type} (reachable : NumSet)
           case intLit firstNum =>
             cases second <;> try simp at run
             case litv lit =>
-              cases lit <;> try simp at run
+              cases lit <;> simp at run
               case intLit secondNum =>
                 rcases run with ⟨rfl, rfl⟩
                 have resultSafe := primitiveResult_value_invariants reachable FlatSem.unitValue
@@ -696,7 +696,7 @@ theorem doApp_some_flatStateRel_ffi {C F G : Type} (reachable : NumSet)
         case litv lit =>
           cases lit <;> try simp at run
           case strLit config =>
-            cases second <;> try simp at run
+            cases second <;> simp at run
             case loc flag address =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run

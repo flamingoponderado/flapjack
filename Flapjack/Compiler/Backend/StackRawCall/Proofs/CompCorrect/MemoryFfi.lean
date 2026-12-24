@@ -37,12 +37,12 @@ theorem evaluate_codeUpdate {width : Nat} [NeZero width] {C F : Type}
         getVar, emptyEnv, decClock]
     all_goals split_ifs <;> try simp_all
     all_goals repeat' (first | rfl | (split <;> try simp_all))
-    all_goals split_ifs <;> try simp_all
-    all_goals repeat' (first | rfl | (split <;> try simp_all))
+    all_goals split_ifs <;> simp_all
+    all_goals repeat' (first  | (split <;> simp_all))
   all_goals
     simp only [StackSemEvaluate.evaluate_codeBufferWrite,
       StackSemEvaluate.evaluate_dataBufferWrite, StackSemEvaluate.evaluate_ffi, getVar]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  all_goals repeat' (first  | (split <;> try simp_all))
 
 /-- Derived preservation of the actual code tree, including error outcomes. -/
 theorem evaluate_code_eq {width : Nat} [NeZero width] {C F : Type}

@@ -21,14 +21,14 @@ theorem doWordApp_adjust (op : ClosLang.WordOp) (values : List Value) (relocate 
       cases op <;> cases first <;>
         simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv]
       all_goals try (cases ‹AstHOL.WordSize› <;> simp_all [adjustBv, ClosSem.intToByte])
-      all_goals try (cases ‹Bool› <;> simp_all [adjustBv, ClosSem.intToByte])
+      all_goals (cases ‹Bool› <;> simp_all [adjustBv, ClosSem.intToByte])
     | cons second rest =>
       cases rest with
       | nil =>
         cases op <;> cases first <;> cases second <;>
           simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv, adjustBv_bool]
-        all_goals try (cases ‹AstHOL.WordSize› <;> simp_all [adjustBv, ClosSem.intToByte, apply_ite])
-        try (cases ‹AstHOL.Test› <;> simp_all [adjustBv_bool])
+        all_goals (cases ‹AstHOL.WordSize› <;> simp_all [adjustBv, ClosSem.intToByte, apply_ite])
+        (cases ‹AstHOL.Test› <;> simp_all [adjustBv_bool])
       | cons third rest =>
         cases rest with
         | nil =>

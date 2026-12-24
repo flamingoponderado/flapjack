@@ -19,7 +19,7 @@ theorem doInstall_clock {C F R : Type} (args : List Value)
     (state next : BviState C F) (value : Value)
     (run : doInstall (R := R) args state = .val (value, next)) : next.clock = state.clock := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- A handled BVI-specific operation preserves the clock. -/
 theorem doAppAux_clock {C F : Type} (op : ClosLang.Op) (args : List Value)

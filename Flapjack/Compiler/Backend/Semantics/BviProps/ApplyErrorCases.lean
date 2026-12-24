@@ -15,7 +15,7 @@ open Flapjack.SemanticPrimitivesHOL (Result ErrorResult Abort)
 theorem doInstall_error {C F : Type} (args : List Value) (state : BviState C F)
     (error : ErrorResult ExnOrRet) (run : doInstall args state = .err error) : error = .abort .typeError := by
   unfoldSplit doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Flapjack infrastructure: classify errors from the BVI fallback. -/
 theorem doAppFallback_error {C F : Type} (op : ClosLang.Op) (args : List Value)

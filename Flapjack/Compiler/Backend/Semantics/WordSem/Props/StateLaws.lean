@@ -592,7 +592,7 @@ theorem optionLe_trans {a b c : Option Nat} (first : optionLe a b) (second : opt
   all_goals rcases b with _ | y
   all_goals rcases c with _ | z
   all_goals simp only [optionLe] at first second ⊢
-  all_goals omega
+  omega
 
 /-- A sum of option sizes is bounded below by its left operand. -/
 theorem optionLe_optionAdd_left {a c b : Option Nat}
@@ -601,7 +601,7 @@ theorem optionLe_optionAdd_left {a c b : Option Nat}
   all_goals rcases c with _ | y
   all_goals rcases b with _ | z
   all_goals simp only [wordSemOptionAdd, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- A computed stack size is at least one, in the `option_le` order. -/
 theorem optionLe_stackSize {width : Nat} [NeZero width]
@@ -710,7 +710,7 @@ theorem optionLe_optionAdd_mono_right {a b c : Option Nat} (h : optionLe a b) :
   all_goals rcases b with _ | y
   all_goals rcases c with _ | z
   all_goals simp only [wordSemOptionAdd, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- Exact HOL `pop_env_option_le_stack_max_preserved` (`wordPropsScript.sml:3930`):
     popping a frame keeps the frame-size bound below `stack_max`. -/

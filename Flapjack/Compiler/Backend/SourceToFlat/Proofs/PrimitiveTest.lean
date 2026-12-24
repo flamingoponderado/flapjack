@@ -50,7 +50,7 @@ theorem doTest_related (test : Test) (typ : PrimType) (a b : SemanticPrimitivesH
     simp only [SemanticPrimitivesHOL.doTest] at h
     split at h
     all_goals try contradiction
-    all_goals cases ha
-    all_goals cases hb
-    all_goals simpa [FlatSem.doTest] using h
+    cases ha
+    cases hb
+    simpa [FlatSem.doTest] using h
 end Flapjack.Compiler.Backend.SourceToFlat

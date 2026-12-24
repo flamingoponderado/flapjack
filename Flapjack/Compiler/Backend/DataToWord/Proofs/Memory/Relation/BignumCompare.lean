@@ -23,7 +23,7 @@ theorem smallBignumCompare {width : Nat} [NeZero width] (i1 i2 : Int)
   all_goals refine ⟨neq, ?_⟩
   all_goals simp only [negative, ↓reduceIte, wordCmpRes, neq]
   all_goals split
-  all_goals try simp_all
+  all_goals simp_all
   all_goals omega
 
 /-- Comparing equal-length magnitude lists in sign-adjusted order yields the

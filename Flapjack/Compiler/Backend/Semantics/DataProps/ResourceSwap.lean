@@ -18,9 +18,9 @@ private theorem doAppAux_safeSuccess {C F : Type} (op : ClosLang.Op) (values : L
     ∃ safe', doAppAux op values {state with safeForSpace := safe} =
       .val (value, {next with safeForSpace := safe'}) := by
   simp only [doAppAux] at run ⊢
-  all_goals repeat' (split at run <;> simp_all)
+  repeat' (split at run <;> simp_all)
   all_goals try (obtain ⟨safe', result⟩ := (applyNonFfi_successFields _ _ state next value safe (by assumption)).1; simp_all)
-  all_goals try aesop
+  try aesop
 
 /-- Auxiliary primitive success is preserved by updating resource fields. -/
 @[hol "cakeml/compiler/backend/semantics/dataPropsScript.sml" "do_app_aux_sm_safe_peak_swap"]
@@ -249,7 +249,7 @@ theorem doInstall_lssSafePeak {C F R : Type} (values : List DataSem.Value) (stat
   rcases values with _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, rest⟩⟩⟩⟩⟩ <;> try rfl
   cases bytes : valueToBytes v1 <;> cases words : valueToWords v2 <;>
     simp [doInstall, bytes, words]
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
 
 /-- Auxiliary success under locals-size, stack-maximum, safety and peak
 updates. This Flapjack helper supports the HOL four-field swap. -/
@@ -661,7 +661,7 @@ theorem doInstall_lssStackFrame {C F R : Type} (values : List DataSem.Value) (st
   rcases values with _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, rest⟩⟩⟩⟩⟩ <;> try rfl
   cases bytes : valueToBytes v1 <;> cases words : valueToWords v2 <;>
     simp [doInstall, bytes, words]
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
 
 /-- Auxiliary success under locals-size, stack, frame-sizes, stack-maximum and
 safety updates. This Flapjack helper supports the HOL three-field swap. -/
@@ -712,7 +712,7 @@ private theorem applyNonFfi_none_lssStackFrameResource {C F : Type} (op : ClosLa
                             locals := locals
                             space := space } = none := by
   simp only [applyNonFfi] at run ⊢
-  all_goals repeat' (split <;> simp_all [withFreshTimestamp])
+  repeat' (split <;> simp_all [withFreshTimestamp])
   all_goals aesop
 
 /-- Auxiliary errors under locals-size, stack, frame-sizes, stack-maximum,
@@ -734,12 +734,11 @@ theorem doAppAux_error_lssStackFrameResource {C F : Type} (op : ClosLang.Op)
                          locals := locals
                          space := space } = .err error := by
   simp only [doAppAux] at run ⊢
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
   all_goals cases original : applyNonFfi op values state <;> simp_all
-  all_goals
-    have changed := applyNonFfi_none_lssStackFrameResource op values state lss stk stfrm mx safe
-      peak locals space original
-    simp_all
+  have changed := applyNonFfi_none_lssStackFrameResource op values state lss stk stfrm mx safe
+    peak locals space original
+  simp_all
 
 /-- The normal success path preserves the value under locals-size, stack and
 frame-sizes updates. This is proof infrastructure for the three-field swap. -/
@@ -979,11 +978,10 @@ theorem applyNonFfi_limSwap {C F : Type} (op : ClosLang.Op) (values : List DataS
                        peakHeapLength := peak
                        stackMax := mx }) := by
   simp only [applyNonFfi, Option.bind] at run ⊢
+  repeat' (first | split at run | split)
   all_goals
-    repeat' (first | split at run | split)
-  all_goals
-    try simp_all [withFreshTimestamp, checkLim, Option.bind]
-  all_goals try (aesop (config := {warnOnNonterminal := false}))
+    simp_all [withFreshTimestamp, checkLim, Option.bind]
+  all_goals (aesop (config := {warnOnNonterminal := false}))
   all_goals cases safe <;> try simp_all
   all_goals omega
 
@@ -1006,29 +1004,28 @@ private theorem doAppAux_limSwap {C F : Type} (op : ClosLang.Op) (args : List Da
   cases op with
   | ffi name =>
     simp only [doAppAux] at run ⊢
-    rcases args with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp_all
+    rcases args with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> simp_all
     cases first <;> try simp_all
     case refPtr configBit configPtr =>
-      cases second <;> try simp_all
+      cases second <;> simp_all
       case refPtr dataBit dataPtr =>
-        cases configLookup : sptLookup configPtr state.refs <;> try simp_all
+        cases configLookup : sptLookup configPtr state.refs <;> simp_all
         case some configEntry =>
           cases configEntry <;> try simp_all
           case byteArray configFlag config =>
             cases configFlag <;> try simp_all
             case true =>
-              cases dataLookup : sptLookup dataPtr state.refs <;> try simp_all
+              cases dataLookup : sptLookup dataPtr state.refs <;> simp_all
               case some dataEntry =>
                 cases dataEntry <;> try simp_all
                 case byteArray dataFlag bytes =>
-                  cases dataFlag <;> try simp_all
+                  cases dataFlag <;> simp_all
                   case false =>
                     cases call : callFFIHOL state.ffi (.extCall name) config bytes <;>
-                      try simp_all
-                    all_goals
-                      obtain ⟨-, hnext⟩ := run
-                      rw [← hnext]
-                      simp
+                      simp_all
+                    obtain ⟨-, hnext⟩ := run
+                    rw [← hnext]
+                    simp
   | intOp intop =>
     simp only [doAppAux] at run ⊢
     cases original : applyNonFfi (.intOp intop) args state with
@@ -1145,7 +1142,7 @@ theorem doInstall_limSwap {C F R : Type} (values : List DataSem.Value) (state : 
   rcases values with _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, rest⟩⟩⟩⟩⟩ <;> try rfl
   cases bytes : valueToBytes v1 <;> cases words : valueToWords v2 <;>
     simp [doInstall, bytes, words]
-  all_goals repeat' (split <;> simp_all)
+  repeat' (split <;> simp_all)
 
 /-- Failed space accounting is unchanged by a limits update. This Flapjack
 helper supports the HOL limit swap. -/
@@ -1315,10 +1312,9 @@ theorem applyNonFfi_none_limSwap {C F : Type} (op : ClosLang.Op) (values : List 
                             peakHeapLength := peak
                             stackMax := mx } = none := by
   simp only [applyNonFfi, Option.bind] at run ⊢
+  repeat' (first | split at run | split)
   all_goals
-    repeat' (first | split at run | split)
-  all_goals
-    try simp_all [withFreshTimestamp, checkLim, Option.bind]
+    simp_all [withFreshTimestamp, checkLim, Option.bind]
   all_goals
     aesop
 
@@ -1339,22 +1335,22 @@ private theorem doAppAux_err_limSwap {C F : Type} (op : ClosLang.Op) (args : Lis
     rcases args with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp_all
     cases first <;> try simp_all
     case refPtr configBit configPtr =>
-      cases second <;> try simp_all
+      cases second <;> simp_all
       case refPtr dataBit dataPtr =>
-        cases configLookup : sptLookup configPtr state.refs <;> try simp_all
+        cases configLookup : sptLookup configPtr state.refs <;> simp_all
         case some configEntry =>
           cases configEntry <;> try simp_all
           case byteArray configFlag config =>
             cases configFlag <;> try simp_all
             case true =>
-              cases dataLookup : sptLookup dataPtr state.refs <;> try simp_all
+              cases dataLookup : sptLookup dataPtr state.refs <;> simp_all
               case some dataEntry =>
                 cases dataEntry <;> try simp_all
                 case byteArray dataFlag bytes =>
-                  cases dataFlag <;> try simp_all
+                  cases dataFlag <;> simp_all
                   case false =>
                     cases call : callFFIHOL state.ffi (.extCall name) config bytes <;>
-                      try simp_all
+                      simp_all
   | intOp intop =>
     simp only [doAppAux] at run ⊢
     cases original : applyNonFfi (.intOp intop) args state with

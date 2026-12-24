@@ -260,7 +260,7 @@ theorem consts_measure {width : Nat} [NeZero width] {C F : Type} :
           have hlt := fun cont => call_continuation_measure_lt cont
             (.call (some (retH, link, l1, l2)) dest handler) s link l1 l2 (r1, t1) h0
           rw [hfx] at h hlt
-          try dsimp only at h
+          
           rcases r1 with _ | ⟨x⟩ | ⟨x⟩ | _ | _ | _ | _ | _ | _
           all_goals try (exact leaf _ _ h hc)
           · by_cases hx : x = .loc l1 l2

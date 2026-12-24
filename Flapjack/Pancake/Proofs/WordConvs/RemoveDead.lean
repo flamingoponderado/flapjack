@@ -121,8 +121,8 @@ theorem removeDead_induct {width : Nat} [NeZero width]
   | .codeBufferWrite _ _, live, nlive, lt | .dataBufferWrite _ _, live, nlive, lt
   | .ffi _ _ _ _ _ _, live, nlive, lt | .shareInst _ _ _, live, nlive, lt => by
       rw [removeDead.eq_def]
-      all_goals (try simp only)
-      all_goals (repeat' split)
+      (try simp only)
+      (repeat' split)
       all_goals first | exact hsame _ | exact hskip _ trivial
 
 /-- HOL `remove_dead_not_created_subprogs` (`wordConvsProofScript.sml:1521-1535`);

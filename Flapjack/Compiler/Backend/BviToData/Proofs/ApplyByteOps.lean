@@ -138,16 +138,16 @@ theorem doApp_copyByte_false {C F : Type} (args : List DataSem.Value)
             cases rest with
             | cons f rest => simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run
             | nil =>
-              cases a <;> try (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback,
+              cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback,
                 BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory, BviSem.toBvl] at run)
               case refPtr srcBit src =>
-                cases b <;> try (simp [dataToBviValue] at run)
+                cases b <;> (simp [dataToBviValue] at run)
                 case number offset =>
-                  cases c <;> try (simp [dataToBviValue] at run)
+                  cases c <;> (simp [dataToBviValue] at run)
                   case number length =>
-                    cases d <;> try (simp [dataToBviValue] at run)
+                    cases d <;> (simp [dataToBviValue] at run)
                     case refPtr dstBit dst =>
-                      cases e <;> try (simp [dataToBviValue] at run)
+                      cases e <;> (simp [dataToBviValue] at run)
                       case number dstOffset =>
                         have refs : ∀ key, source.refs.lookup key = (sptLookup key target.refs).map dataToBviRef := by
                           intro key

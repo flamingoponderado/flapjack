@@ -123,7 +123,7 @@ decreasing_by
   all_goals simp_wf
   all_goals try simp only [handleSize]
   all_goals have h := handleSize_nonzero handler
-  all_goals try omega
+  all_goals omega
 end
 
 /-- The complete source simplification theorem for expressions, lists and

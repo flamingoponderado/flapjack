@@ -169,14 +169,14 @@ theorem doApp_ok_memory {C F : Type} (op : ClosLang.MemOp)
     all_goals simp_all [bvOk, bvOkList, BvlSem.boolValue, BvlSem.unitValue]
     all_goals try (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
     all_goals try (rcases hval with ⟨rfl, _⟩; apply listToValue_ok; simp [bvOk])
-    all_goals try simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
+    all_goals simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
     all_goals repeat' first
       | (rcases hval with ⟨rfl, rfl⟩
          constructor
          · first | exact stateOk_updateByteArray s _ _ _ ok | exact ok
          · simp [bvOk, bvOkList, HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL])
       | (obtain ⟨_, _, hval⟩ := hval
-         try simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval)
+         )
       | simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
       | split at hval
 

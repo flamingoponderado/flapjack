@@ -223,7 +223,7 @@ theorem code_evaluate :
       simp only [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at hni
       rcases getVar r1 s with _ | x <;> rcases getVarImm ri s with _ | y <;> simp only
       rcases wordSemWordCmp cmp x y with _ | _ | _ <;> simp only <;>
-        first | rfl | exact code_evaluate c1 s hni.1 hc | exact code_evaluate c2 s hni.2 hc
+        first  | exact code_evaluate c1 s hni.1 hc | exact code_evaluate c2 s hni.2 hc
   | .loop names c exitNames, s, hni, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       have hni' := hni
@@ -361,7 +361,7 @@ decreasing_by
     try (rcases hc1 with ⟨_, _⟩)
     try (rcases hcl with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
+    simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
       true_and] at *
     omega
 

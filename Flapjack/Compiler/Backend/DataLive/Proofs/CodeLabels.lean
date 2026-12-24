@@ -20,6 +20,6 @@ theorem getCodeLabels_compile (program : DataLang.Prog) (live : NumSet) :
     DataSem.getCodeLabels (compile program live).1 ⊆ DataSem.getCodeLabels program := by
   fun_induction compile program live <;>
     simp_all [DataSem.getCodeLabels, Set.subset_def] <;>
-    try aesop (config := { warnOnNonterminal := false })
+    aesop (config := { warnOnNonterminal := false })
 
 end Flapjack.Compiler.Backend.DataLive

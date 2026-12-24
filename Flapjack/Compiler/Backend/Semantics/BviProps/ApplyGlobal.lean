@@ -16,7 +16,7 @@ theorem doInstall_global {C F R : Type} (args : List Value)
     (s t : BviState C F) (value : Value)
     (run : doInstall (R := R) args s = .val (value, t)) : t.global = s.global := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- Flapjack helper: handled BVI primitives never remove an initialized global. -/
 theorem doAppAux_global {C F : Type} (op : ClosLang.Op) (args : List Value)
@@ -40,7 +40,7 @@ theorem doApp_global {C F : Type} (op : ClosLang.Op) (args : List Value)
     repeat' split at run
     all_goals simp_all
     all_goals try (apply doAppAux_global _ _ s t value <;> assumption)
-    all_goals rcases run with ⟨_, rfl⟩
-    all_goals exact present
+    rcases run with ⟨_, rfl⟩
+    exact present
 
 end Flapjack.Compiler.Backend.BviProps

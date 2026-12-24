@@ -291,10 +291,9 @@ decreasing_by
     try
       have h := readString_length _ _ _ _hstr
       omega
-  all_goals
-    try
-      have h := readSymbol_length _ _ _ _ _hsym
-      omega
+  try
+    have h := readSymbol_length _ _ _ _ _hsym
+    omega
 
 /-- Original `lex_aux_length`: a successful lex leaves a suffix no longer than
     the input.

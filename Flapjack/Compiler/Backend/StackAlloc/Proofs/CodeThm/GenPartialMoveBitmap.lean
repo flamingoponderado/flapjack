@@ -243,12 +243,11 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
       evaluate_seq_none _ _ _ _ (stackStoreAny_eval _ 5 8 old.length x1 ?_ ?_ ?_ hg hlen_le ?_)
         le_rfl,
       addBytesInWordInst_eval _ 8 (wordSemBytesInWord * BitVec.ofNat width old.length) ?_]
-    all_goals first
+    all_goals try first
       | exact hus
       | (simpa [s4, setVar] using hj)
       | (simp [s4, setVar, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL,
           h8]; done)
-      | skip
     have hs4c : s4.clock = s.clock := rfl
     have hmin : min (s.clock + (ck + ck' + 1)) (s4.clock + (ck' + 1)) = s4.clock + (ck' + 1) := by
       omega

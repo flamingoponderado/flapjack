@@ -375,9 +375,8 @@ theorem stackSizeRelAddHandler {width : Nat} [NeZero width] {α : Type}
   simp only [stackSizeRel, oldSize, newSize] at relation ⊢
   cases n <;> cases maximum <;> cases tailSize : wordSemStackSize rest <;>
     simp_all [wordSemOptionAdd, wordSemOptionMax]
-  all_goals
-    obtain ⟨limitEq, maximumBound, sizeEq⟩ := relation
-    constructor <;> omega
+  obtain ⟨limitEq, maximumBound, sizeEq⟩ := relation
+  constructor <;> omega
 
 /-- Actual allocated suffix is the original handler header followed by the
 unchanged occupied stack. Its three available cells are derived from bounds. -/

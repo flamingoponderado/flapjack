@@ -385,9 +385,7 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
         simp only [hcont, Bool.false_eq_true, ite_false]
         rcases r1 with _ | ⟨_, _⟩ | ⟨_, _⟩ | (_ | k) | k | _ | _ | _ | _ <;>
           simp only [Prod.mk.injEq] at h <;>
-          first
-            | (obtain ⟨rfl, rfl⟩ := h; rfl)
-            | skip
+          try (obtain ⟨rfl, rfl⟩ := h; rfl)
         rw [cutState_compileState]
         rcases hce : cutState (exitNames, .ln) s1 with _ | s2 <;>
           simp only [hce, Option.map_none, Option.map_some, Prod.mk.injEq] at h ⊢
@@ -660,7 +658,7 @@ decreasing_by
     try (rcases hc1 with ⟨_, _⟩)
     try (rcases hcx with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, WordSemStateFiniteExact.callEnv, WordSemStateFiniteExact.setVars,
+    simp only [decClock, WordSemStateFiniteExact.callEnv, WordSemStateFiniteExact.setVars,
       WordSemStateFiniteExact.setVar, pushEnv_clock, pushEnv_termdep, true_and] at *
     omega
 

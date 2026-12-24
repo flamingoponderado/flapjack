@@ -16,7 +16,7 @@ theorem gc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       (StackSemAllocation.gc source).map (fun post => { post with code := code }) := by
   simp only [StackSemAllocation.gc]
   split_ifs <;> simp_all
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  repeat' (first | rfl | (split <;> try simp_all))
 
 /-- A successful original optional stub check yields the target stub through
 stateRel's actual per-entry compilation witness. It is not invariant under an
@@ -53,7 +53,7 @@ theorem alloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
   cases h : StackSemAllocation.gc (setStore .allocSize (.word amount) source) <;>
     simp only [setStore] at h
   all_goals simp only [h, Option.map_none, Option.map_some]
-  all_goals repeat' (first | rfl | (split <;> try simp_all [emptyEnv]))
+  repeat' (first | rfl | (split <;> try simp_all [emptyEnv]))
 
 /-- Unconditional actual Alloc evaluator transport. -/
 theorem evaluateAlloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
@@ -76,7 +76,7 @@ theorem storeConstSem_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       let outcome := StackSemStoreConsts.storeConstSem (resultWidth := width) first second source
       (outcome.1, { outcome.2 with code := code }) := by
   simp only [StackSemStoreConsts.storeConstSem, getVar, setVar]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  repeat' (first | rfl | (split <;> try simp_all))
 
 /-- Real code equality and postrelation derived from unconditional operation
 transport. Flapjack infrastructure; final case theorems derive transport from

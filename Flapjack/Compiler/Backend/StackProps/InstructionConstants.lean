@@ -45,11 +45,11 @@ theorem instConst {width : Nat} [NeZero width] {C : Type} {F : Type}
   all_goals try simp only [Option.some.injEq] at h
   all_goals cases h
   all_goals try simp [setVar, setFpVar]
-  all_goals have hmem := ‹StackSemStateOps.memStore _ _ s = some t›
-  all_goals unfold StackSemStateOps.memStore at hmem
-  all_goals split at hmem
+  have hmem := ‹StackSemStateOps.memStore _ _ s = some t›
+  unfold StackSemStateOps.memStore at hmem
+  split at hmem
   all_goals cases hmem
-  all_goals simp
+  simp
 
 /-- Flapjack auxiliary: the same native expression evaluator reads no FFI
 field. There is no standalone HOL declaration for this helper; it discharges
@@ -91,7 +91,7 @@ theorem instWithClock {width : Nat} [NeZero width] {C : Type} {F : Type}
     assignWithClock, wordExpWithClock, getVar, StackSemStateOps.getVars, getFpVar,
     memLoad, memStore, setVar, setFpVar]
   all_goals repeat' (split <;> try simp_all)
-  all_goals try simp_all
+  try simp_all
 
 /-- Full original two-implication conjunction, retaining its arbitrary t and
 both the successful-result and semantic-failure branches. -/
@@ -114,7 +114,7 @@ private theorem instWithFfi {width : Nat} [NeZero width] {C : Type} {F : Type} {
     assignWithFfi, wordExpWithFfi, getVar, StackSemStateOps.getVars, getFpVar,
     memLoad, memStore, setVar, setFpVar]
   all_goals repeat' (split <;> try simp_all)
-  all_goals try simp_all
+  try simp_all
 
 /-- Full original FFI-update conjunction, with both success and NONE cases.
 The updated FFI state has the original arbitrary host carrier. -/

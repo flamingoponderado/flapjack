@@ -70,7 +70,7 @@ theorem stateRelInstDiv {width : Nat} [NeZero width] {C F : Type}
   simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
     Option.join_some] at run ⊢
   instArithTail eq inputEq exec run post postSource
-  all_goals repeat' (first | exact relation |
+  repeat' (first | exact relation |
     (apply StateUpdates.stateRelSetVar; constructor) | omega)
 
 /-- Genuine complete original arithmetic constructor case; input failures,
@@ -179,7 +179,7 @@ theorem stateRelInstLongMul {width : Nat} [NeZero width] {C F : Type}
   simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
     Option.join_some] at run ⊢
   instArithTail eq inputEq exec run post postSource
-  all_goals repeat' (first | exact relation |
+  repeat' (first | exact relation |
     (apply StateUpdates.stateRelSetVar; constructor) | omega)
 
 /-- Genuine complete original arithmetic constructor case; input failures,
@@ -206,7 +206,7 @@ theorem stateRelInstLongDiv {width : Nat} [NeZero width] {C F : Type}
   simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
     Option.join_some] at run ⊢
   instArithTail eq inputEq exec run post postSource
-  all_goals repeat' (first | exact relation |
+  repeat' (first | exact relation |
     (apply StateUpdates.stateRelSetVar; constructor) | omega)
 
 end Flapjack.Compiler.Backend.StackRemove.InstructionSimulation.Arithmetic

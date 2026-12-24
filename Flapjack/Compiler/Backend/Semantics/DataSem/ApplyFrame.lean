@@ -80,15 +80,15 @@ theorem doApp_controlFrame {C F : Type} (op : ClosLang.Op) (args : List Value)
     simp only [beq_self_eq_true, ↓reduceIte]
     simp only [doInstall] at run
     repeat' (split at run <;> try simp_all)
-    all_goals obtain ⟨_, rfl⟩ := run
-    all_goals exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    obtain ⟨_, rfl⟩ := run
+    exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   · have check : (op == .install) = false := by simp [install]
     simp only [check, Bool.false_eq_true, ↓reduceIte]
     simp only [doApp] at run
     repeat' (split at run <;> try simp_all)
-    all_goals have aux := doAppAux_controlFrame _ _ _ _ _ run
-    all_goals have before := doSpace_frame _ _ state _ (by assumption)
-    all_goals simpa [SameLocalControl, doStack, doLimSafe, before.1, before.2.1, before.2.2.1,
+    have aux := doAppAux_controlFrame _ _ _ _ _ run
+    have before := doSpace_frame _ _ state _ (by assumption)
+    simpa [SameLocalControl, doStack, doLimSafe, before.1, before.2.1, before.2.2.1,
       before.2.2.2.1, before.2.2.2.2.1, before.2.2.2.2.2] using aux
 
 /-- Cutting the local environment leaves the control and clock fields intact. -/

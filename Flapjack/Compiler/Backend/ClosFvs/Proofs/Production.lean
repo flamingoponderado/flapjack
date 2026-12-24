@@ -41,7 +41,7 @@ theorem removeFuel_eq_source (fuel bound : Nat) (expression result : Exp)
     all_goals simp only [removeSing]
     all_goals try (simp only [bind, Option.bind] at run)
     all_goals repeat' split at run
-    all_goals try simp_all [removeList_eq_map, removeFuns_eq_map]
+    all_goals simp_all [removeList_eq_map, removeFuns_eq_map]
     all_goals aesop (add safe apply mapM_eq_map)
 
 /-- The production retry always returns the source traversal. -/

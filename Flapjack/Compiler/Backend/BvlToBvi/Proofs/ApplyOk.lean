@@ -73,7 +73,7 @@ theorem doApp_ok_int {C F : Type} (op : ClosLang.IntOp)
     have resultOk : bvOk s.refs result := by
       unfold BvlSem.doIntApp at h
       repeat' first | split at h | contradiction
-      all_goals try simp only [Option.some.injEq] at h
+      all_goals simp only [Option.some.injEq] at h
       all_goals subst result
       all_goals simp [bvOk, bvOkList, BvlSem.boolValue]
     exact ⟨ok, resultOk, id⟩
@@ -105,7 +105,7 @@ theorem doApp_ok_word {C F : Type} (op : ClosLang.WordOp)
       all_goals try split at h
       all_goals try contradiction
       all_goals try dsimp only [pure] at h
-      all_goals try simp only [Option.some.injEq] at h
+      all_goals simp only [Option.some.injEq] at h
       all_goals subst result
       all_goals simp [bvOk, bvOkList, BvlSem.boolValue]
     exact ⟨ok, resultOk, id⟩

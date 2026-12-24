@@ -19,7 +19,7 @@ private theorem instRemove {width : Nat} [NeZero width]
     stackAsmRemove conf (wInstNative i frame) := by
   cases i with
   | arith a =>
-      cases a <;> try (rename_i op d src ri; cases ri)
+      cases a <;> (rename_i op d src ri; cases ri)
       all_goals simp only [wInstNative, wRegWrite1Native, wReg1, wReg2]
       all_goals try split_ifs
       all_goals simp only [stackAsmRemove, wStackLoadNative, List.append_nil,
@@ -47,7 +47,7 @@ private theorem instRemove {width : Nat} [NeZero width]
       all_goals first | trivial | omega
   | const n w =>
       simp only [wInstNative, wRegWrite1Native]
-      split_ifs <;> simp_all [stackAsmRemove, regName] <;> omega
+      split_ifs <;> simp_all [stackAsmRemove, regName] ; omega
   | skip => trivial
 
 /-- Entire original compiler removal theorem, with exactly its reduced-count
@@ -147,10 +147,10 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
                         popHandlerNative, stackAsmRemove, named, true_and,
                         stackHandlerArgsNative]
                       repeat' apply And.intro
-                      all_goals first | exact hd.1 | exact liveSafe | exact pushSafe | apply argumentSafe | apply retSafe | apply handleSafe | trivial
+                      all_goals first | exact hd.1 | exact liveSafe  | apply argumentSafe | apply retSafe | apply handleSafe | trivial
   | _ =>
       simp only [compNative, wRegWrite1Native, wReg1, wReg2, seqStackFreeNative]
-      all_goals try split_ifs
+      try split_ifs
       all_goals simp only [stackAsmRemove, wStackLoadNative, List.append_nil,
         List.nil_append, List.cons_append, regName]
       all_goals repeat' apply And.intro

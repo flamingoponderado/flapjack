@@ -524,7 +524,7 @@ theorem raw_read_expanded1 (p : BitVec 64) (s : riscv_state)
   have b0 := memory_raw_read_aligned_byte p s ⟨0, by decide⟩ aligned 0 (by decide)
   simp only [Nat.reduceMul, BitVec.add_zero] at b0
   rw [← b0]
-  try simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
+  
 
 /-- Exact byte-expanded little-endian native read, using only original alignment. -/
 theorem raw_read_expanded2 (p : BitVec 64) (s : riscv_state)
@@ -534,7 +534,7 @@ theorem raw_read_expanded2 (p : BitVec 64) (s : riscv_state)
   have b1 := memory_raw_read_aligned_byte p s ⟨1, by decide⟩ aligned 1 (by decide)
   simp only [Nat.reduceMul, BitVec.add_zero] at b0 b1
   rw [← b0, ← b1]
-  try simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
+  simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
 
 /-- Exact byte-expanded little-endian native read, using only original alignment. -/
 theorem raw_read_expanded4 (p : BitVec 64) (s : riscv_state)
@@ -546,7 +546,7 @@ theorem raw_read_expanded4 (p : BitVec 64) (s : riscv_state)
   have b3 := memory_raw_read_aligned_byte p s ⟨2, by decide⟩ aligned 3 (by decide)
   simp only [Nat.reduceMul, BitVec.add_zero] at b0 b1 b2 b3
   rw [← b0, ← b1, ← b2, ← b3]
-  try simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
+  simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
 
 /-- Exact byte-expanded little-endian native read, using only original alignment. -/
 theorem raw_read_expanded8 (p : BitVec 64) (s : riscv_state)
@@ -562,7 +562,7 @@ theorem raw_read_expanded8 (p : BitVec 64) (s : riscv_state)
   have b7 := memory_raw_read_aligned_byte p s ⟨3, by decide⟩ aligned 7 (by decide)
   simp only [Nat.reduceMul, BitVec.add_zero] at b0 b1 b2 b3 b4 b5 b6 b7
   rw [← b0, ← b1, ← b2, ← b3, ← b4, ← b5, ← b6, ← b7]
-  try simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
+  simp only [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb']
 
 /-- Full original byte-update record of an aligned native store. -/
 theorem raw_write_expanded1 (p v : BitVec 64) (s : riscv_state)
@@ -581,7 +581,7 @@ theorem raw_write_expanded1 (p v : BitVec 64) (s : riscv_state)
       intro j bound
       have cases : j = 0 := by omega
       rcases cases with rfl
-      all_goals assumption
+      assumption
     have frame := memory_raw_write_aligned_frame p v s ⟨0, by decide⟩ aligned x outside
     simp only [Nat.reducePow] at frame
     rw [frame]

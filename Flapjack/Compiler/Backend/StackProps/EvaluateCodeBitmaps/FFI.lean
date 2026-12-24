@@ -40,7 +40,7 @@ theorem evaluateCodeBitmapsFFI {width : Nat} [NeZero width] {C F : Type}
   rw [StackSemEvaluate.evaluate_ffi] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, by simp, by simp⟩
 
 end Flapjack.Compiler.Backend.StackProps.EvaluateCodeBitmaps.FFI

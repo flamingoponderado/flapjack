@@ -37,7 +37,7 @@ private theorem applyBlock_const {C F : Type} (op : ClosLang.BlockOp) (args : Li
     next.clock = state.clock ∧ next.maxApp = state.maxApp ∧ next.code = state.code ∧
       next.compileOracle = state.compileOracle ∧ next.compile = state.compile := by
   unfoldSplit applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric primitives preserve clock, maximum arity, code, compile

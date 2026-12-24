@@ -99,7 +99,7 @@ private theorem targetLoad {width : Nat} [NeZero width] {C F : Type}
       StackSemStateOps.memLoad,loadValue]
     cases StackSemExpressions.wordExp target (.op .add [.var base,.const offset]) <;>
       simp only [Option.join_some,Option.bind_none,Option.bind_some,Option.map_map]
-    all_goals first | rfl | (split <;> simp_all [Option.map])
+    first | rfl | (split <;> simp_all [Option.map])
 
 /-- Flapjack common proof for exactly the three HOL load cases. Its internal
 opcode selector is discharged by each public theorem and adds no public guard. -/

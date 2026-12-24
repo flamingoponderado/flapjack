@@ -73,7 +73,7 @@ theorem doAppTest_callFFIRel {σ : Type} (store store' : Store Value)
     Relation.ReflTransGen callFFIRelHOL ffi ffi' := by
   simp only [doApp] at h
   repeat' first | split at h | simp_all
-  all_goals exact Relation.ReflTransGen.refl
+  exact Relation.ReflTransGen.refl
 
 /-- Flapjack operation-specific helper for the general FFI transition proof. -/
 theorem doAppFfi_callFFIRel {σ : Type} (store store' : Store Value)
@@ -161,7 +161,7 @@ theorem doAppFfi_some_oracle_state {σ : Type} (refs : Store Value) (ffi : HolFf
           | strLit configuration =>
             cases second with
             | loc _ address =>
-              try dsimp only at h ⊢
+              dsimp only at h ⊢
               cases hstore : storeLookup address refs with
               | none =>
                   rw [hstore] at h
@@ -179,7 +179,7 @@ theorem doAppFfi_some_oracle_state {σ : Type} (refs : Store Value) (ffi : HolFf
                       simp at h
                   | w8array bytes =>
                       rw [hstore] at h
-                      try dsimp only at h ⊢
+                      dsimp only at h ⊢
                       cases hcall : callFFIHOL ffi (.extCall name)
                           configuration.explode bytes with
                       | final event =>

@@ -17,7 +17,7 @@ theorem doInstall_not_timeout {C F : Type} (args : List Value) (state : BviState
     doInstall (R := ExnOrRet) args state ≠ .err (.abort .timeoutError) := by
   intro run
   unfoldSplit doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Delegated or BVI-specific primitive application cannot time out. -/
 theorem doAppFallback_not_timeout {C F : Type} (op : ClosLang.Op) (args : List Value)

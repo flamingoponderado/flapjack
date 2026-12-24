@@ -24,11 +24,11 @@ theorem doAppAux_setClock {C F : Type} (op : ClosLang.Op) (args : List Value)
   unfold doAppAux setClockAux
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
-  all_goals try (cases hg : state.global <;> simp_all)
-  all_goals try (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
-  all_goals try (rename_i value; cases value <;> simp_all)
-  all_goals try (split <;> simp_all)
-  all_goals try grind
+  all_goals (cases hg : state.global <;> simp_all)
+  all_goals (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
+  all_goals (rename_i value; cases value <;> simp_all)
+  try (split <;> simp_all)
+  
 
 /-- Flapjack helper: replace the clock in a successful BVI result. -/
 def setClockResult {C F : Type} (clock : Nat) (result : Result (Value × BviState C F) ExnOrRet) :

@@ -170,7 +170,7 @@ theorem simulationFor_removed_pure {C F : Type} (dest : Nat) (op : ClosLang.Op)
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨target, ?_, ?_⟩
         · simp [compile, dead, pure, DataSem.evaluate]
-        · cases op <;> try simp [isPure] at pure <;> cases applied <;>
+        · cases op <;> simp [isPure] at pure <;> cases applied <;>
             simpa [installSfs, postLive] using finalRel
 
 end Flapjack.Compiler.Backend.DataLive

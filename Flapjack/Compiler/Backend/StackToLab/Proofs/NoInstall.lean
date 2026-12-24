@@ -40,9 +40,9 @@ theorem stackRawcallCompNoInstall {width : Nat} [NeZero width] :
     · obtain ⟨k, dest, rfl, rfl⟩ := StackRawCall.compSeqNeqImp first second
         (.seq (StackRawCall.comp info first) (StackRawCall.comp info second)) info hs
       simp only [StackRawCall.comp, StackRawCall.compSeq, StackRawCall.destCase]
+      split <;> simp_all [noInstall]
       split <;> try simp_all [noInstall]
-      all_goals split <;> try simp_all [noInstall]
-      all_goals split <;> try simp_all [noInstall]
+      split <;> try simp_all [noInstall]
   | _ => intro h; simp_all [StackRawCall.comp, noInstall]
 
 /-- HOL `stack_rawcall_comp_top_no_install`. -/
@@ -307,7 +307,7 @@ theorem flattenAllNoInstall {width : Nat} [NeZero width] :
   all_goals
     intro hns
     rw [flattenHOL]
-    try simp (config := { zetaDelta := true }) only [*] at *
+    simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;>
     (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
       noInstall, Bool.and_eq_true, lineNoInstall, compileJumpHOL, List.all_append,
