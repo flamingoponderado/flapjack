@@ -4,6 +4,7 @@ public import Flapjack.Semantics
 public import Flapjack.PanMemoryModel
 public import Flapjack.PanStructsAfindi
 public import Flapjack.Pancake.PanLang.Exp
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -2335,249 +2336,133 @@ theorem evalPanValueExp_isSome_local
           ∀ name, name ∈ expLocalVars.expLocalVarsFieldList fields →
             ∃ w, locals name = some w)
     · intro memoryAccess values hvalues name hmem
-      simp only [evalPanValueExp.evalPanValueExps,
-        Option.some.injEq] at hvalues
-      subst hvalues
-      simp [expLocalVars.expLocalVarsList] at hmem
+      simp [evalPanValueExp.evalPanValueExps, expLocalVars.expLocalVarsList] at *
     · intro expression expressions memoryAccess ihExpr ihExprs values hvalues name hmem
       simp only [evalPanValueExp.evalPanValueExps] at hvalues
-      cases hvalue : evalPanValueExp structs locals globals memory baseAddress
-          topAddress bytesInWord expression memoryAccess with
-      | none => simp [hvalue] at hvalues
-      | some head =>
-          cases hvalues' : evalPanValueExp.evalPanValueExps structs locals globals
-              memory baseAddress topAddress bytesInWord expressions memoryAccess with
-          | none => simp [hvalue, hvalues'] at hvalues
-          | some tail =>
-              simp [hvalue, hvalues'] at hvalues
-              subst hvalues
-              simp only [expLocalVars.expLocalVarsList, List.mem_append] at hmem
-              rcases hmem with hmem | hmem
-              · exact ihExpr head hvalue name hmem
-              · exact ihExprs tail hvalues' name hmem
+      simp only [bind, Option.bind] at hvalues
+      case_eqs at hvalues
+      dsimp only at hvalues
+      case_eqs at hvalues
+      simp only [expLocalVars.expLocalVarsList, List.mem_append] at hmem
+      rcases hmem with hmem | hmem
+      · exact ihExpr _ (by assumption) name hmem
+      · exact ihExprs _ (by assumption) name hmem
     · intro memoryAccess payload value heval name hmem
-      simp only [evalPanValueExp, Option.some.injEq] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
     · intro memoryAccess name value heval name' hmem
-      simp only [evalPanValueExp] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
       subst hmem
       exact ⟨value, heval⟩
     · intro memoryAccess name value heval name' hmem
-      simp only [evalPanValueExp] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
     · intro fields memoryAccess ihFields value hvalue name hmem
-      cases hfields : evalPanValueExp.evalPanValueExps structs locals globals memory
-          baseAddress topAddress bytesInWord fields memoryAccess with
-      | none => simp [evalPanValueExp, hfields] at hvalue
-      | some fieldValues =>
-          simp [evalPanValueExp, hfields] at hvalue
-          subst hvalue
-          simp only [expLocalVars] at hmem
-          exact ihFields fieldValues hfields name hmem
+      simp only [evalPanValueExp, Option.map] at hvalue
+      case_eqs at hvalue
+      simp only [expLocalVars] at hmem
+      exact ihFields _ (by assumption) name hmem
     · intro index expression memoryAccess ihExpr value hvalue name hmem
-      simp only [evalPanValueExp] at hvalue
-      cases hinner : evalPanValueExp structs locals globals memory baseAddress
-          topAddress bytesInWord expression memoryAccess with
-      | none => simp [hinner] at hvalue
-      | some inner =>
-          simp [hinner] at hvalue
-          simp only [expLocalVars] at hmem
-          exact ihExpr inner hinner name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      simp only [expLocalVars] at hmem
+      exact ihExpr _ (by assumption) name hmem
     · intro name fields memoryAccess ihFields value hvalue name' hmem
-      cases hinfo : lookupInfo name structs with
-      | none => simp [evalPanValueExp, hinfo] at hvalue
-      | some info =>
-          cases hfields : evalPanValueExp.evalPanValueFields structs locals globals
-              memory baseAddress topAddress bytesInWord fields memoryAccess with
-          | none => simp [evalPanValueExp, hinfo, hfields] at hvalue
-          | some fieldValues =>
-              by_cases hshapes : panValueFieldsExactHOL structs info.fields fieldValues = true
-              · simp [evalPanValueExp, hinfo, hfields, hshapes] at hvalue
-                subst hvalue
-                simp only [expLocalVars] at hmem
-                exact ihFields fieldValues hfields name' hmem
-              · simp [evalPanValueExp, hinfo, hfields, hshapes] at hvalue
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      dsimp only at hvalue
+      case_eqs at hvalue
+      simp only [expLocalVars] at hmem
+      exact ihFields _ (by assumption) name' hmem
     · intro name expression memoryAccess ihExpr value hvalue name' hmem
-      simp only [evalPanValueExp] at hvalue
-      cases hinner : evalPanValueExp structs locals globals memory baseAddress
-          topAddress bytesInWord expression memoryAccess with
-      | none => simp [hinner] at hvalue
-      | some inner =>
-          simp [hinner] at hvalue
-          simp only [expLocalVars] at hmem
-          exact ihExpr inner hinner name' hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      simp only [expLocalVars] at hmem
+      exact ihExpr _ (by assumption) name' hmem
     · intro shape address memoryAccess ihAddr value hvalue name hmem
-      simp only [evalPanValueExp] at hvalue
-      cases haddr : evalPanValueExp structs locals globals memory baseAddress
-          topAddress bytesInWord address memoryAccess with
-      | none => simp [haddr] at hvalue
-      | some addrValue =>
-          simp [haddr] at hvalue
-          simp only [expLocalVars] at hmem
-          exact ihAddr addrValue haddr name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      simp only [expLocalVars] at hmem
+      exact ihAddr _ (by assumption) name hmem
     · intro address memoryAccess ihAddr value hvalue name hmem
-      cases memoryAccess with
-      | none =>
-          simp only [evalPanValueExp] at hvalue
-          cases haddr : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord address none with
-          | none => simp [haddr] at hvalue
-          | some addrValue =>
-              simp [haddr] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihAddr addrValue haddr name hmem
-      | some access =>
-          simp only [evalPanValueExp] at hvalue
-          cases haddr : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord address (some access) with
-          | none => simp [haddr] at hvalue
-          | some addrValue =>
-              simp [haddr] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihAddr addrValue haddr name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      all_goals dsimp only at hvalue
+      all_goals case_eqs at hvalue
+      all_goals simp only [expLocalVars] at hmem
+      all_goals exact ihAddr _ (by assumption) name hmem
     · intro address memoryAccess ihAddr value hvalue name hmem
-      cases memoryAccess with
-      | none =>
-          simp only [evalPanValueExp] at hvalue
-          cases haddr : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord address none with
-          | none => simp [haddr] at hvalue
-          | some addrValue =>
-              simp [haddr] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihAddr addrValue haddr name hmem
-      | some access =>
-          simp only [evalPanValueExp] at hvalue
-          cases haddr : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord address (some access) with
-          | none => simp [haddr] at hvalue
-          | some addrValue =>
-              simp [haddr] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihAddr addrValue haddr name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      all_goals dsimp only at hvalue
+      all_goals case_eqs at hvalue
+      all_goals simp only [expLocalVars] at hmem
+      all_goals exact ihAddr _ (by assumption) name hmem
     · intro operator arguments memoryAccess ihArgs value hvalue name hmem
-      cases memoryAccess with
-      | none =>
-          simp only [evalPanValueExp] at hvalue
-          cases hargs : evalPanValueExp.evalPanValueExps structs locals globals memory
-              baseAddress topAddress bytesInWord arguments none with
-          | none => simp [hargs] at hvalue
-          | some argValues =>
-              simp [hargs] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihArgs argValues hargs name hmem
-      | some access =>
-          simp only [evalPanValueExp] at hvalue
-          cases hargs : evalPanValueExp.evalPanValueExps structs locals globals memory
-              baseAddress topAddress bytesInWord arguments (some access) with
-          | none => simp [hargs] at hvalue
-          | some argValues =>
-              simp [hargs] at hvalue
-              simp only [expLocalVars] at hmem
-              exact ihArgs argValues hargs name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      all_goals simp only [expLocalVars] at hmem
+      all_goals exact ihArgs _ (by assumption) name hmem
     · intro operator arguments memoryAccess ihArgs value hvalue name hmem
-      simp only [evalPanValueExp] at hvalue
-      cases hargs : evalPanValueExp.evalPanValueExps structs locals globals memory
-          baseAddress topAddress bytesInWord arguments memoryAccess with
-      | none => simp [hargs] at hvalue
-      | some argValues =>
-          simp [hargs] at hvalue
-          simp only [expLocalVars] at hmem
-          exact ihArgs argValues hargs name hmem
+      simp only [evalPanValueExp, bind, Option.bind] at hvalue
+      case_eqs at hvalue
+      all_goals simp only [expLocalVars] at hmem
+      all_goals exact ihArgs _ (by assumption) name hmem
     · intro operator left right memoryAccess ihLeft ihRight value hvalue name hmem
       cases memoryAccess with
       | none =>
-          simp only [evalPanValueExp] at hvalue
-          cases hleft : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord left none with
-          | none => simp [hleft] at hvalue
-          | some leftValue =>
-              cases hright : evalPanValueExp structs locals globals memory baseAddress
-                  topAddress bytesInWord right none with
-              | none => simp [hleft, hright] at hvalue
-              | some rightValue =>
-                  simp [hleft, hright] at hvalue
-                  simp only [expLocalVars, List.mem_append] at hmem
-                  rcases hmem with hmem | hmem
-                  · exact ihLeft leftValue hleft name hmem
-                  · exact ihRight rightValue hright name hmem
+          simp only [evalPanValueExp, bind, Option.bind] at hvalue
+          case_eqs at hvalue
+          dsimp only at hvalue
+          case_eqs at hvalue
+          simp only [expLocalVars, List.mem_append] at hmem
+          rcases hmem with hmem | hmem
+          · exact ihLeft _ (by assumption) name hmem
+          · exact ihRight _ (by assumption) name hmem
       | some access =>
-          simp only [evalPanValueExp] at hvalue
-          cases hleft : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord left (some access) with
-          | none => simp [hleft] at hvalue
-          | some leftValue =>
-              cases hright : evalPanValueExp structs locals globals memory baseAddress
-                  topAddress bytesInWord right (some access) with
-              | none => simp [hleft, hright] at hvalue
-              | some rightValue =>
-                  simp [hleft, hright] at hvalue
-                  simp only [expLocalVars, List.mem_append] at hmem
-                  rcases hmem with hmem | hmem
-                  · exact ihLeft leftValue hleft name hmem
-                  · exact ihRight rightValue hright name hmem
+          simp only [evalPanValueExp, bind, Option.bind] at hvalue
+          case_eqs at hvalue
+          dsimp only at hvalue
+          case_eqs at hvalue
+          simp only [expLocalVars, List.mem_append] at hmem
+          rcases hmem with hmem | hmem
+          · exact ihLeft _ (by assumption) name hmem
+          · exact ihRight _ (by assumption) name hmem
     · intro operator left right memoryAccess ihLeft ihRight value hvalue name hmem
       cases memoryAccess with
       | none =>
-          simp only [evalPanValueExp] at hvalue
-          cases hleft : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord left none with
-          | none => simp [hleft] at hvalue
-          | some leftValue =>
-              cases hright : evalPanValueExp structs locals globals memory baseAddress
-                  topAddress bytesInWord right none with
-              | none => simp [hleft, hright] at hvalue
-              | some rightValue =>
-                  simp [hleft, hright] at hvalue
-                  simp only [expLocalVars, List.mem_append] at hmem
-                  rcases hmem with hmem | hmem
-                  · exact ihLeft leftValue hleft name hmem
-                  · exact ihRight rightValue hright name hmem
+          simp only [evalPanValueExp, bind, Option.bind] at hvalue
+          case_eqs at hvalue
+          dsimp only at hvalue
+          case_eqs at hvalue
+          simp only [expLocalVars, List.mem_append] at hmem
+          rcases hmem with hmem | hmem
+          · exact ihLeft _ (by assumption) name hmem
+          · exact ihRight _ (by assumption) name hmem
       | some access =>
-          simp only [evalPanValueExp] at hvalue
-          cases hleft : evalPanValueExp structs locals globals memory baseAddress
-              topAddress bytesInWord left (some access) with
-          | none => simp [hleft] at hvalue
-          | some leftValue =>
-              cases hright : evalPanValueExp structs locals globals memory baseAddress
-                  topAddress bytesInWord right (some access) with
-              | none => simp [hleft, hright] at hvalue
-              | some rightValue =>
-                  simp [hleft, hright] at hvalue
-                  simp only [expLocalVars, List.mem_append] at hmem
-                  rcases hmem with hmem | hmem
-                  · exact ihLeft leftValue hleft name hmem
-                  · exact ihRight rightValue hright name hmem
+          simp only [evalPanValueExp, bind, Option.bind] at hvalue
+          case_eqs at hvalue
+          dsimp only at hvalue
+          case_eqs at hvalue
+          simp only [expLocalVars, List.mem_append] at hmem
+          rcases hmem with hmem | hmem
+          · exact ihLeft _ (by assumption) name hmem
+          · exact ihRight _ (by assumption) name hmem
     · intro memoryAccess value heval name hmem
-      simp only [evalPanValueExp, Option.some.injEq] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
     · intro memoryAccess value heval name hmem
-      simp only [evalPanValueExp, Option.some.injEq] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
     · intro memoryAccess value heval name hmem
-      simp only [evalPanValueExp, Option.some.injEq] at heval
-      simp [expLocalVars] at hmem
+      simp [evalPanValueExp, expLocalVars] at heval hmem
     · intro memoryAccess values hvalues name hmem
-      simp only [evalPanValueExp.evalPanValueFields, Option.some.injEq] at hvalues
-      subst hvalues
-      simp [expLocalVars.expLocalVarsFieldList] at hmem
+      simp [evalPanValueExp.evalPanValueFields, expLocalVars.expLocalVarsFieldList] at *
     · intro fieldName expression fields memoryAccess ihExpr ihFields values hvalues name hmem
-      simp only [evalPanValueExp.evalPanValueFields] at hvalues
-      cases hvalue : evalPanValueExp structs locals globals memory baseAddress
-          topAddress bytesInWord expression memoryAccess with
-      | none => simp [hvalue] at hvalues
-      | some head =>
-          cases hvalues' : evalPanValueExp.evalPanValueFields structs locals globals
-              memory baseAddress topAddress bytesInWord fields memoryAccess with
-          | none => simp [hvalue, hvalues'] at hvalues
-          | some tail =>
-              simp [hvalue, hvalues'] at hvalues
-              subst hvalues
-              simp only [expLocalVars.expLocalVarsFieldList, List.mem_append] at hmem
-              rcases hmem with hmem | hmem
-              · exact ihExpr head hvalue name hmem
-              · exact ihFields tail hvalues' name hmem
+      simp only [evalPanValueExp.evalPanValueFields, bind, Option.bind] at hvalues
+      case_eqs at hvalues
+      dsimp only at hvalues
+      case_eqs at hvalues
+      simp only [expLocalVars.expLocalVarsFieldList, List.mem_append] at hmem
+      rcases hmem with hmem | hmem
+      · exact ihExpr _ (by assumption) name hmem
+      · exact ihFields _ (by assumption) name hmem
   exact hmain expression memoryAccess value heval name hmem
 
 /-! Target-word counterpart of the structured expression evaluator.
