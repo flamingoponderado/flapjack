@@ -236,7 +236,7 @@ theorem wordToStackStackAsmNameReturn {width : Nat} [NeZero width]
     stackAsmName conf (compNative conf perf (.return v vs) bs frame).1 := by
   subst perf
   simp only [compNative, wReg1, seqStackFreeNative]
-  try split_ifs
+  split_ifs
   all_goals simp only [loadName, stackAsmName, regName]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
@@ -319,7 +319,7 @@ theorem wordToStackStackAsmNameOpCurrHeap {width : Nat} [NeZero width]
     simpa [everyInst, twoRegInstExact, HolInst.ofWordLangInst,
       HolArith.ofWordLangArith, HolRegImm.ofWordRegImm] using _twoReg
   simp only [compNative, wRegWrite1Native, wReg1]
-  try split_ifs
+  split_ifs
   all_goals simp only [loadName, stackAsmName, regName]
   all_goals simp_all []
   all_goals repeat' first | apply And.intro | intro
@@ -366,7 +366,7 @@ theorem wordToStackStackAsmNameInstall {width : Nat} [NeZero width]
   have calls := convention.2.2
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [loadName, stackAsmName, List.append_nil, List.nil_append, List.cons_append]
 
 /-- Complete original CodeBufferWrite naming case, with all seven source guards and
@@ -387,7 +387,7 @@ theorem wordToStackStackAsmNameCodeBufferWrite {width : Nat} [NeZero width]
     stackAsmName conf (compNative conf perf (.codeBufferWrite r1 r2) bs frame).1 := by
   subst perf
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
@@ -410,7 +410,7 @@ theorem wordToStackStackAsmNameDataBufferWrite {width : Nat} [NeZero width]
     stackAsmName conf (compNative conf perf (.dataBufferWrite r1 r2) bs frame).1 := by
   subst perf
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega

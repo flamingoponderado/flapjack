@@ -67,9 +67,9 @@ theorem doWordApp_bvi_success (op : ClosLang.WordOp) (args : List DataSem.Value)
         all_goals simp_all [DataSem.doWordApp, BvlSem.doWordApp, DataSem.doWordAppIntegral,
           BvlSem.doWordAppIntegral, dataToBviValue, DataSem.boolValue, BvlSem.boolValue,
           (intCmp_lt_leq _ _).1, (intCmp_lt_leq _ _).2]
-        try (simp only [Option.bind] at run ⊢)
-        try (split at run <;> simp_all [dataToBviValue])
-        try (split at run <;> simp_all [dataToBviValue])
+        (simp only [Option.bind] at run ⊢)
+        (split at run <;> simp_all [dataToBviValue])
+        (split at run <;> simp_all [dataToBviValue])
       | cons c rest =>
         cases rest with
         | nil =>

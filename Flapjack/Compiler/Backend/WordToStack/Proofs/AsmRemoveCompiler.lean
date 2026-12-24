@@ -89,7 +89,8 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
       cases name <;> cases exp
       all_goals simp only [compNative, wReg1]
       all_goals try split_ifs
-      all_goals simp_all [stackAsmRemove, wStackLoadNative, regName, storeNameOfWord] <;> omega
+      all_goals simp_all [stackAsmRemove, wStackLoadNative, regName, storeNameOfWord]
+      all_goals omega
   | shareInst op v exp =>
       simp only [compNative]
       cases addressEq : expToAddrHOL exp with

@@ -29,7 +29,7 @@ theorem stackGetHandlerLabelsComp {width : Nat} [NeZero width] :
         simp only [comp, compSeq, destCase]
         split <;> simp_all [stackGetHandlerLabels]
         split <;> try simp_all [stackGetHandlerLabels]
-        split <;> try simp_all [stackGetHandlerLabels]
+        split <;> simp_all [stackGetHandlerLabels]
     · simp [compTop, stackGetHandlerLabels, ihFirst.1, ihSecond.1]
   | _ => simp_all [comp, compTop, stackGetHandlerLabels]
 

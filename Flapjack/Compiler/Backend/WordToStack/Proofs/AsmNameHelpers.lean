@@ -45,7 +45,7 @@ theorem wLiveStackAsmName {width : Nat} [NeZero width]
   have safe : stackAsmName conf (wLiveNative live bs frame).1 := by
     simp only [wLiveNative]
     split <;> simp only [stackAsmName, instName, regName]
-    first | trivial | (constructor <;> first | trivial | omega)
+    first | (constructor <;> first | trivial | omega)
   simpa only [compiled] using safe
 
 /-- Full movement equivalence at arbitrary offsets and continuation, with

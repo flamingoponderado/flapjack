@@ -121,7 +121,7 @@ theorem removeDead_induct {width : Nat} [NeZero width]
   | .codeBufferWrite _ _, live, nlive, lt | .dataBufferWrite _ _, live, nlive, lt
   | .ffi _ _ _ _ _ _, live, nlive, lt | .shareInst _ _ _, live, nlive, lt => by
       rw [removeDead.eq_def]
-      (try simp only)
+      (simp only)
       (repeat' split)
       all_goals first | exact hsame _ | exact hskip _ trivial
 

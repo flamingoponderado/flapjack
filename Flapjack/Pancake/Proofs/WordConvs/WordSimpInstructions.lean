@@ -53,8 +53,8 @@ theorem seqAssocNoInst {width : Nat} [NeZero width]
     fun_cases seqAssoc first second <;>
       simp_all +zetaDelta [everyInstSmartSeq, everyInst]
     all_goals repeat' first
-      | (apply ih; change sizeOf _ < sizeOf _; simp <;> omega)
-      
+      | (apply ih; change sizeOf _ < sizeOf _; simp)
+      | omega
       | constructor
       | split
       | simp_all [everyInst]
