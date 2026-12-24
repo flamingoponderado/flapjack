@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.StackNames.Proofs.RenameState
 public import Flapjack.Compiler.Backend.StackProps.EvaluateConsts
 public import Flapjack.Misc.Sptree.Wf
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -221,118 +222,37 @@ theorem comp_measure {width : Nat} [NeZero width] {C F : Type}
   obtain ⟨hA, hS, hK, hC⟩ := hpre'
   simp only [Bool.not_eq_true] at hA hS hK
   cases p
-  case skip => rw [evaluate_skip] at h; cases h; exact evaluate_skip _
-  case «break» v => rw [evaluate_break] at h; cases h; exact evaluate_break _ _
-  case «continue» v => rw [evaluate_continue] at h; cases h; exact evaluate_continue _ _
-  case halt v =>
-    change evaluate (.halt (findNameSpt f v), _) = _
-    rw [evaluate_halt] at h; rw [evaluate_halt, getVar_findName hf]
-    cases hv : getVar v s <;> simp only [hv, Prod.mk.injEq] at h <;> obtain ⟨rfl, rfl⟩ := h
-    · rfl
-    · simp only [emptyEnv_renameState]
-  case ret v =>
-    change evaluate (.ret (findNameSpt f v), _) = _
-    rw [evaluate_ret] at h; rw [evaluate_ret, getVar_findName hf]
-    rcases hv : getVar v s with _ | ⟨_ | ⟨l1, l2⟩⟩ <;> simp only [hv, Prod.mk.injEq] at h <;>
-      obtain ⟨rfl, rfl⟩ := h <;> rfl
-  case raise v =>
-    change evaluate (.raise (findNameSpt f v), _) = _
-    rw [evaluate_raise] at h; rw [evaluate_raise, getVar_findName hf]
-    rcases hv : getVar v s with _ | ⟨_ | ⟨l1, l2⟩⟩ <;> simp only [hv, Prod.mk.injEq] at h <;>
-      obtain ⟨rfl, rfl⟩ := h <;> rfl
-  case tick =>
-    change evaluate (.tick, _) = _
-    rw [evaluate_tick] at h; rw [evaluate_tick, renameState_clock]
-    by_cases h0 : s.clock = 0 <;> simp only [h0, ite_true, ite_false, Prod.mk.injEq] at h <;>
-      obtain ⟨rfl, rfl⟩ := h
-    · simp only [h0, ite_true, emptyEnv_renameState]
-    · simp only [h0, ite_false]; rfl
-  case alloc n =>
-    change evaluate (.alloc n, _) = _
-    rw [evaluate_alloc] at h; rw [evaluate_alloc]
-    simp only [renameState_useAlloc, hA, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case get v n =>
-    change evaluate (.get v n, _) = _
-    rw [evaluate_get] at h; rw [evaluate_get]
-    simp only [renameState_useStore, hS, Bool.false_eq_true, not_false_eq_true, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case set n v =>
-    change evaluate (.set n v, _) = _
-    rw [evaluate_set] at h; rw [evaluate_set]
-    simp only [renameState_useStore, hS, Bool.false_eq_true, not_false_eq_true, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case opCurrHeap b d src =>
-    change evaluate (.opCurrHeap b d src, _) = _
-    rw [evaluate_opCurrHeap] at h; rw [evaluate_opCurrHeap]
-    simp only [renameState_useStore, hS, Bool.false_eq_true, not_false_eq_true, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case storeConsts t1 t2 stub =>
-    change evaluate (.storeConsts t1 t2 stub, _) = _
-    rw [evaluate_storeConsts] at h; rw [evaluate_storeConsts]
-    simp only [renameState_useStore, hS, Bool.false_eq_true, not_false_eq_true, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackAlloc n =>
-    change evaluate (.stackAlloc n, _) = _
-    rw [evaluate_stackAlloc] at h; rw [evaluate_stackAlloc]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackFree n =>
-    change evaluate (.stackFree n, _) = _
-    rw [evaluate_stackFree] at h; rw [evaluate_stackFree]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackLoad a b =>
-    change evaluate (.stackLoad a b, _) = _
-    rw [evaluate_stackLoad] at h; rw [evaluate_stackLoad]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackLoadAny a b =>
-    change evaluate (.stackLoadAny a b, _) = _
-    rw [evaluate_stackLoadAny] at h; rw [evaluate_stackLoadAny]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackStore a b =>
-    change evaluate (.stackStore a b, _) = _
-    rw [evaluate_stackStore] at h; rw [evaluate_stackStore]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackStoreAny a b =>
-    change evaluate (.stackStoreAny a b, _) = _
-    rw [evaluate_stackStoreAny] at h; rw [evaluate_stackStoreAny]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackGetSize a =>
-    change evaluate (.stackGetSize a, _) = _
-    rw [evaluate_stackGetSize] at h; rw [evaluate_stackGetSize]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case stackSetSize a =>
-    change evaluate (.stackSetSize a, _) = _
-    rw [evaluate_stackSetSize] at h; rw [evaluate_stackSetSize]
-    simp only [renameState_useStack, hK, Bool.not_false, ite_true, Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case bitmapLoad a b =>
-    change evaluate (.bitmapLoad a b, _) = _
-    rw [evaluate_bitmapLoad] at h; rw [evaluate_bitmapLoad]
-    simp only [renameState_useStack, hK, Bool.not_false, Bool.true_or, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case dataBufferWrite a b =>
-    change evaluate (.dataBufferWrite a b, _) = _
-    rw [evaluate_dataBufferWrite] at h; rw [evaluate_dataBufferWrite]
-    simp only [renameState_useStack, hK, Bool.false_eq_true, not_false_eq_true, ite_true,
-      Prod.mk.injEq] at h ⊢
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  case inst i =>
-    change evaluate (.inst (instFindNameHOL f i), _) = _
-    rw [evaluate_inst] at h; rw [evaluate_inst, instRename hf]
-    rcases hi : StackSemInst.instHOL i s with _ | u <;> simp only [hi, Prod.mk.injEq] at h <;>
-      obtain ⟨rfl, rfl⟩ := h <;> rfl
+  -- Routine register-store, stack and allocation clauses share this closer.
+  close_cases leaving h.call h.seq h.ite h.loop h.jumpLower h.ffi h.locValue h.install
+      h.shMemOp h.codeBufferWrite h.rawCall =>
+    first
+    | simp_all only [progCompHOL, evaluate_skip, evaluate_break, evaluate_continue,
+        evaluate_alloc, evaluate_get, evaluate_set, evaluate_opCurrHeap,
+        evaluate_storeConsts, evaluate_stackAlloc, evaluate_stackFree,
+        evaluate_stackLoad, evaluate_stackLoadAny, evaluate_stackStore,
+        evaluate_stackStoreAny, evaluate_stackGetSize, evaluate_stackSetSize,
+        evaluate_bitmapLoad, evaluate_dataBufferWrite, renameState_useStore,
+        renameState_useStack, renameState_useAlloc,
+        Bool.false_eq_true, Bool.not_false, Bool.true_or, not_false_eq_true,
+        ite_true, Prod.mk.injEq]
+      done
+    | rw [evaluate_tick] at h
+      simp only [progCompHOL, evaluate_tick, renameState_clock, decClock_renameState,
+        emptyEnv_renameState] at h ⊢
+      split_ifs at h ⊢
+      all_goals simp_all
+    | first
+      | rw [evaluate_halt] at h
+      | rw [evaluate_ret] at h
+      | rw [evaluate_raise] at h
+      simp only [progCompHOL, evaluate_halt, evaluate_ret, evaluate_raise,
+        getVar_findName hf, emptyEnv_renameState] at h ⊢
+      split at h
+      all_goals simp_all
+    | rw [evaluate_inst] at h
+      simp only [progCompHOL, evaluate_inst, instRename hf] at h ⊢
+      split at h
+      all_goals simp_all
   case locValue a l1 l2 =>
     change evaluate (.locValue (findNameSpt f a) l1 l2, _) = _
     rw [evaluate_locValue] at h; rw [evaluate_locValue, locCheck_renameState]
