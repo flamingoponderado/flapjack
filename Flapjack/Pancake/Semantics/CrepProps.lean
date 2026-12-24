@@ -14,6 +14,7 @@ public import Flapjack.Pancake.Semantics.CrepSem.EventsMono
 public import Flapjack.Pancake.Semantics.CrepSem.AddClock
 public import Flapjack.Pancake.PanCommon
 public import Flapjack.Pancake.Semantics.PanCommonProps
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -2160,97 +2161,38 @@ private theorem codeInvariantInduct {width : Nat} [NeZero width] {σ : Type} :
   · intro names op args s res t h
     change t.code = s.code
     rw [evalCrepSemHOLProgExact_primitive_holShape] at h
-    cases he : args.mapM s.locals.lookup with
-    | none => simp only [he] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some ws =>
-      simp only [he] at h
-      cases hp : crepPrimopHOLExact op ws with
-      | none => simp only [hp] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-      | some results =>
-        simp only [hp] at h
-        by_cases hv : names.length = results.length ∧
-            (∀ name ∈ names, (s.locals.lookup name).isSome) ∧ names.Nodup
-        · simp only [ite_eq_left hv] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-        · simp only [ite_eq_right hv] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
+    case_eqs at h
+    all_goals simp_all
   · intro v src s res t h
     change t.code = s.code
     rw [evalCrepSemHOLProgExact_assign_holShape] at h
-    cases he : evalCrepSemHOLExp s src with
-    | none => simp only [he] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some w =>
-      simp only [he] at h
-      cases hv : s.locals.lookup v with
-      | none => simp only [hv] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-      | some val => simp only [hv] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
+    case_eqs at h
+    all_goals simp_all
   · intro dst src s res t h
     change t.code = s.code
     rw [evalCrepSemHOLProgExact_store_holShape] at h
-    cases hd : evalCrepSemHOLExp s dst with
-    | none => simp only [hd] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some d =>
-      cases d with
-      | word adr =>
-        cases hs : evalCrepSemHOLExp s src with
-        | none => simp only [hd, hs] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-        | some w =>
-          cases hm : panMemStoreHOL adr w s.memaddrs s.memory with
-          | none => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-          | some m => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
+    case_eqs at h
+    all_goals simp_all
   · intro dst src s res t h
     change t.code = s.code
     rw [evalCrepSemHOLProgExact_store32_holShape] at h
-    cases hd : evalCrepSemHOLExp s dst with
-    | none => simp only [hd] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some d => cases d with
-      | word adr =>
-        cases hs : evalCrepSemHOLExp s src with
-        | none => simp only [hd, hs] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-        | some val => cases val with
-          | word w =>
-            cases hm : panMemStore32HOL s.memory s.memaddrs s.be adr (BitVec.ofNat 32 w.toNat) with
-            | none => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-            | some m => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
+    case_eqs at h
+    all_goals simp_all
   · intro dst src s res t h
     change t.code = s.code
     rw [evalCrepSemHOLProgExact_storeByte_holShape] at h
-    cases hd : evalCrepSemHOLExp s dst with
-    | none => simp only [hd] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some d => cases d with
-      | word adr =>
-        cases hs : evalCrepSemHOLExp s src with
-        | none => simp only [hd, hs] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-        | some val => cases val with
-          | word w =>
-            cases hm : panMemStoreByteWord8HOL s.memory s.memaddrs s.be adr (BitVec.ofNat 8 w.toNat) with
-            | none => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-            | some m => simp only [hd, hs, hm] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
+    case_eqs at h
+    all_goals simp_all
   · intro dst src s res t h
     rw [evalCrepSemHOLProgExact_storeGlob_holShape] at h
-    repeat' split at h <;> (obtain ⟨_, rfl⟩ := Prod.mk.inj h) <;> rfl
+    case_eqs at h
+    all_goals first | rfl | simp_all
   · intro op v ad s res t h
     rw [evalCrepSemHOLProgExact_shMem_holShape] at h
-    cases he : evalCrepSemHOLExp s ad with
-    | none => simp only [he] at h; obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
-    | some value =>
-      cases value with
-      | word addr =>
-        by_cases hload : crepIsLoadMemOp op = true
-        · simp only [hload] at h
-          cases hv : s.locals.lookup v with
-          | none => simp [he, hv] at h; rcases h with ⟨_, rfl⟩; rfl
-          | some val =>
-            have hcode := shMemOpCodePreserved op v addr s res t
-            simp [he, hv] at h
-            exact hcode h
-        · simp only [ite_eq_right hload] at h
-          cases hv : s.locals.lookup v with
-          | none => simp [he, hv] at h; rcases h with ⟨_, rfl⟩; rfl
-          | some val =>
-            cases val with
-            | word word =>
-              have hcode := shMemOpCodePreserved op v addr s res t
-              simp [he, hv] at h
-              exact hcode h
+    case_eqs at h
+    all_goals first
+    | exact shMemOpCodePreserved _ _ _ _ _ _ (by assumption)
+    | simp_all
   · intro c1 c2 s ih2 ih1 res t h
     rw [evalCrepSemHOLProgExact_seq_holShape] at h
     rcases h1 : evalCrepSemHOLProgExact s c1 with ⟨r1, s1⟩
@@ -2328,14 +2270,16 @@ private theorem codeInvariantInduct {width : Nat} [NeZero width] {σ : Type} :
     · obtain ⟨_, rfl⟩ := Prod.mk.inj h; rfl
   · intro es s res t h
     rw [evalCrepSemHOLProgExact_return_holShape] at h
-    repeat' split at h <;> (obtain ⟨_, rfl⟩ := Prod.mk.inj h) <;> rfl
+    case_eqs at h
+    all_goals first | rfl | simp_all
   · intro eid s res t h
     rw [evalCrepSemHOLProgExact_raise] at h
-    obtain ⟨_, rfl⟩ := Prod.mk.inj h
-    rfl
+    case_eqs at h
+    all_goals first | rfl | simp_all
   · intro s res t h
     rw [evalCrepSemHOLProgExact_tick] at h
-    repeat' split at h <;> (obtain ⟨_, rfl⟩ := Prod.mk.inj h) <;> rfl
+    case_eqs at h
+    all_goals first | rfl | simp_all
   · intro caltyp fname argexps s ihH ihB res t h
     rw [evalCrepSemHOLProgExact_call_holShape] at h
     cases ha : argexps.mapM (evalCrepSemHOLExp s) with
@@ -2437,43 +2381,8 @@ private theorem codeInvariantInduct {width : Nat} [NeZero width] {σ : Type} :
           rcases h with ⟨_, rfl⟩; rfl
   · intro f p1 l1 p2 l2 s res t h
     rw [evalCrepSemHOLProgExact_extCall_holShape] at h
-    cases h1 : s.locals.lookup l1 with
-    | none => simp [h1] at h; rcases h with ⟨_, rfl⟩; rfl
-    | some v1 =>
-      cases v1 with
-      | word configLength =>
-        cases h2 : s.locals.lookup p1 with
-        | none => simp [h1, h2] at h; rcases h with ⟨_, rfl⟩; rfl
-        | some v2 =>
-          cases v2 with
-          | word configAddress =>
-            cases h3 : s.locals.lookup l2 with
-            | none => simp [h1, h2, h3] at h; rcases h with ⟨_, rfl⟩; rfl
-            | some v3 =>
-              cases v3 with
-              | word arrayLengthValue =>
-                cases h4 : s.locals.lookup p2 with
-                | none => simp [h1, h2, h3, h4] at h; rcases h with ⟨_, rfl⟩; rfl
-                | some v4 =>
-                  cases v4 with
-                  | word arrayAddress =>
-                    cases hc : readBytearrayWordHOL configAddress configLength.toNat
-                        (panMemLoadByteWord8HOL s.memory s.memaddrs s.be) with
-                    | none => simp [h1, h2, h3, h4, hc] at h; rcases h with ⟨_, rfl⟩; rfl
-                    | some configBytes =>
-                      cases ha : readBytearrayWordHOL arrayAddress arrayLengthValue.toNat
-                          (panMemLoadByteWord8HOL s.memory s.memaddrs s.be) with
-                      | none => simp [h1, h2, h3, h4, hc, ha] at h; rcases h with ⟨_, rfl⟩; rfl
-                      | some arrayBytes =>
-                        cases hf : callFFIHOL s.ffi (HolFfiName.extCall f) configBytes arrayBytes with
-                        | final event =>
-                          simp [h1, h2, h3, h4, hc, ha, hf] at h
-                          rcases h with ⟨_, rfl⟩
-                          rfl
-                        | ret newFfi newBytes =>
-                          simp [h1, h2, h3, h4, hc, ha, hf] at h
-                          rcases h with ⟨_, rfl⟩
-                          rfl
+    case_eqs at h
+    all_goals simp_all
 
 /-- Exact port of HOL `evaluate_code_invariant` from
     `cakeml/pancake/semantics/crepPropsScript.sml:1252-1260`. HOL states
