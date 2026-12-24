@@ -260,6 +260,30 @@ includes the rows above it.
 - **Impact** (on top of 5 to 8): 262.4 G init / 409.2 G std, −1.6% / −1.6%
   (266.0 / 414.3 without the shifted-bit case).
 
+### Not done
+
+- **Loop rotation** (`while c {B}` as `if c { loop { B; if c continue else break } }`
+  when `B` has no `continue`; −2.0% in the unverified experiment). Not attempted.
+  `condBranch_eval` gives, for each pair of branch programs, *some* state related to
+  the source state from which the chosen branch runs. The induction hypothesis of the
+  `While` case speaks about the compiled loop entered through the top test, while the
+  rotated loop re-enters after the bottom test, from a different (equally related)
+  state. Joining the two needs a new fact: the loop's behaviour depends only on the
+  locals in its cutset and both states agree on those (the test code only writes
+  temporaries above `vmax`), plus a lemma that a body without `continue` never yields
+  `Continue`. That is a rewrite of `NCompileCorrect/While.lean` (330 lines) and new
+  frame lemmas for `loopSem`; the estimate of 500 to 900 lines stands.
+- **Conditional jump to a jump** (`stack_to_lab`, −0.4% in the experiment). Not
+  attempted: it changes `flatten`, whose proofs (`StackToLab/Proofs/FlattenCorrect/`
+  `If.lean`, `Loop.lean`) reason about label positions; estimated 400 to 800 lines
+  for the smallest gain of the list.
+- **Lean port of the colouring allocator** (`scripts/colour-oracle/ra4.py`, about 700
+  lines of Python with `ra3.py`). Not done. Until it is, a build that wants the
+  colourings needs `python3` (standard library only) and three steps:
+  `x64main --dump d.txt < prog.pnk`, `python3 scripts/colour-oracle/ra4.py d.txt cols`,
+  `x64main --colours cols < prog.pnk > prog.S`. Without the table `x64main` still
+  produces correct code with the verified allocator (slower code, slower compile).
+
 ### Functional fix: locals under `ld32` and `st32`
 
 - **File:** `Parser/Localise.lean`. CakeML's `localise_exp` and `localise_prog` have no
