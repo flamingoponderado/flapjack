@@ -301,6 +301,7 @@ import Flapjack.Misc.DivModLemmas
 import Flapjack.Misc.DisjointInter
 import Flapjack.Misc.WordLsImp
 import Flapjack.Misc.ProofTactics
+import Flapjack.Misc.ProofTactics.Cases
 import Flapjack.RiscV.CorrectnessEncoding.DecodeConst
 import Flapjack.RiscV.CorrectnessEncoding.DecodeBinop
 import Flapjack.RiscV.CorrectnessEncoding.BinopRun

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Semantics.LoopProps.EveryProg
 public import Flapjack.Pancake.Semantics.LoopSemStateExact.Evaluate
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -108,20 +109,11 @@ private theorem shMemLoad_noBC {width : Nat} [NeZero width] {F : Type} (v : Nat)
     (addr : BitVec width) (nb : Nat) (s : LoopSemStateFiniteExact width F) :
     noBC (shMemLoad v addr nb s).1 := by
   simp only [noBC]
-  refine ⟨?_, ?_⟩
-  · intro n
+  constructor
+  all_goals
+    intro n
     rw [shMemLoad]
-    split
-    all_goals try split
-    all_goals try split
-    all_goals try split
-    all_goals simp
-  · intro n
-    rw [shMemLoad]
-    split
-    all_goals try split
-    all_goals try split
-    all_goals try split
+    repeat' split
     all_goals simp
 
 /-- `sh_mem_store` never returns a `Break`/`Continue` result. Local proof
@@ -130,20 +122,11 @@ private theorem shMemStore_noBC {width : Nat} [NeZero width] {F : Type} (v : Nat
     (addr : BitVec width) (nb : Nat) (s : LoopSemStateFiniteExact width F) :
     noBC (shMemStore v addr nb s).1 := by
   simp only [noBC]
-  refine ⟨?_, ?_⟩
-  · intro n
+  constructor
+  all_goals
+    intro n
     rw [shMemStore]
-    split
-    all_goals try split
-    all_goals try split
-    all_goals try split
-    all_goals simp
-  · intro n
-    rw [shMemStore]
-    split
-    all_goals try split
-    all_goals try split
-    all_goals try split
+    repeat' split
     all_goals simp
 
 /-- `sh_mem_op` never returns a `Break`/`Continue` result. Local proof support
@@ -315,54 +298,14 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
           exact hb
     | shMem op v ad =>
         rw [evaluate] at heval
-        cases hev : eval s ad with
-        | none =>
-            simp only [hev] at heval
-            simp only [Prod.mk.injEq] at heval
-            obtain ⟨rfl, rfl⟩ := heval
-            simp [noBC]
-        | some wl =>
-            simp only [hev] at heval
-            cases wl with
-            | word addr =>
-                simp only [] at heval
-                by_cases hl : Compiler.Encoders.Asm.asmIsLoad op = true
-                · simp only [ite_eq_left hl] at heval
-                  cases hsl : sptLookup v s.locals with
-                  | none =>
-                      simp only [hsl] at heval
-                      simp only [Prod.mk.injEq] at heval
-                      obtain ⟨rfl, rfl⟩ := heval
-                      simp [noBC]
-                  | some w =>
-                      simp only [hsl] at heval
-                      have h := shMemOp_noBC op v addr s
-                      rw [heval] at h
-                      exact h
-                · simp only [ite_eq_right hl] at heval
-                  cases hsl : sptLookup v s.locals with
-                  | none =>
-                      simp only [hsl] at heval
-                      simp only [Prod.mk.injEq] at heval
-                      obtain ⟨rfl, rfl⟩ := heval
-                      simp [noBC]
-                  | some w =>
-                      cases w with
-                      | word _ =>
-                          simp only [hsl] at heval
-                          have h := shMemOp_noBC op v addr s
-                          rw [heval] at h
-                          exact h
-                      | loc _ _ =>
-                          simp only [hsl] at heval
-                          simp only [Prod.mk.injEq] at heval
-                          obtain ⟨rfl, rfl⟩ := heval
-                          simp [noBC]
-            | loc _ _ =>
-                simp only [] at heval
-                simp only [Prod.mk.injEq] at heval
-                obtain ⟨rfl, rfl⟩ := heval
-                simp [noBC]
+        case_eqs at heval
+        all_goals simp [noBC]
+        all_goals
+          have hfst := congrArg Prod.fst heval
+          simp only at hfst
+          change noBC res
+          rw [← hfst]
+          exact shMemOp_noBC op v _ s
     | call returns target arguments handler =>
         rw [evaluate] at heval
         cases hgv : Flapjack.LoopSemStateFiniteExact.getVars arguments s with
@@ -428,26 +371,6 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
                                 simp
                             | some v =>
                                 cases v with
-                                | «continue» n =>
-                                    simp only [] at heval
-                                    obtain ⟨rfl, rfl⟩ := heval
-                                    simp
-                                | «break» n =>
-                                    simp only [] at heval
-                                    obtain ⟨rfl, rfl⟩ := heval
-                                    simp
-                                | timeOut =>
-                                    simp only [] at heval
-                                    obtain ⟨rfl, rfl⟩ := heval
-                                    simp
-                                | finalFfi e =>
-                                    simp only [] at heval
-                                    obtain ⟨rfl, rfl⟩ := heval
-                                    simp
-                                | error =>
-                                    simp only [] at heval
-                                    obtain ⟨rfl, rfl⟩ := heval
-                                    simp
                                 | result retvs =>
                                     simp only [] at heval
                                     split at heval
@@ -519,19 +442,17 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
                                             rw [he2] at heval
                                             rw [heval] at hcr
                                             exact hcr
+                                | _ =>
+                                    simp only [] at heval
+                                    obtain ⟨rfl, rfl⟩ := heval
+                                    simp
                       · have hb := cutRes_noBC live (step := (none, s)) noBC_none
                         rw [heval] at hb
                         exact hb
     | _ =>
         rw [evaluate] at heval
-        try split at heval
-        all_goals try split at heval
-        all_goals try split at heval
-        all_goals try split at heval
-        all_goals try split at heval
-        all_goals
-          obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using heval
-          simp [noBC]
+        case_eqs at heval
+        all_goals simp [noBC]
   exact key prog s res t ⟨heval, hevery⟩
 
 end Flapjack

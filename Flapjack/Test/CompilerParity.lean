@@ -1272,6 +1272,7 @@ import Flapjack.Test.WordSimpCompileExpParity
 import Flapjack.Test.WordInstSelectExactParity
 import Flapjack.Test.WordInstPullExpExecutableParity
 import Flapjack.Test.WordInstSelectorExecutableParity
+import Flapjack.Test.ProofTactics
 
 /-!
 # Pancake/RISC-V compiler parity tests

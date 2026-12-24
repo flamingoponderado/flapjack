@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.PanToCrep.CompileExact
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -156,7 +157,13 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
     intro expression
     apply compileExpExactHOLW.induct (context := context)
       (motive1 := expSupport) (motive2 := listSupport)
-    · intro value name hname
+    -- Routine cases: unfolding the compiler clause makes the membership
+    -- hypothesis contradictory.
+    close_cases leaving case2 case3 case5 case6 case10 case11 case12 case14 case16
+        case17 case18 case19 case20 case22 case27 case28 =>
+      dsimp only [expSupport, listSupport]
+      intros
+      rename_i hname
       simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro sourceName shape slots hlookup name hname
       simp [compileExpExactHOLW, hlookup,
@@ -164,8 +171,6 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
       exact ⟨sourceName, shape, slots, hlookup, hname⟩
     · intro sourceName hlookup name hname
       simp [compileExpExactHOLW, hlookup, crepExpVarsHOL] at hname
-    · intro sourceName name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro expressions hexpressions name hname
       exact hexpressions name (by simpa [compileExpExactHOLW] using hname)
     · intro index expression compiled shapes hshape hexpression name hname
@@ -182,30 +187,6 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
           (by simpa only [hshape'] using hname')
       have hsupported := hexpression name hsource
       exact hsupported
-    · intro index expression compiled hnotComb hexpression name hname
-      have hcompiled : compileExpExactHOLW context expression = compiled := rfl
-      cases hshape : compiled.2 with
-      | one =>
-          have hname' : name ∈
-              ((match compiled.2 with
-                  | .comb shapes => compFieldHOL index shapes compiled.1
-                  | _ => ([CrepExpHOL.const 0], ShapeHOL.one)).1).flatMap
-                crepExpVarsHOL := by
-            simpa only [compileExpExactHOLW, hcompiled, hshape] using hname
-          simp [hshape, crepExpVarsHOL] at hname'
-      | comb shapes => exact False.elim (hnotComb shapes hshape)
-      | named _ =>
-          have hname' : name ∈
-              ((match compiled.2 with
-                  | .comb shapes => compFieldHOL index shapes compiled.1
-                  | _ => ([CrepExpHOL.const 0], ShapeHOL.one)).1).flatMap
-                crepExpVarsHOL := by
-            simpa only [compileExpExactHOLW, hcompiled, hshape] using hname
-          simp [hshape, crepExpVarsHOL] at hname'
-    · intro structName fields name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
-    · intro fieldName expression name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro shape expression address tail resultShape hcompiled hexpression name hname
       have haddress : name ∈ crepExpVarsHOL address := by
         have hload := loadShapeBytesHOLW_vars_subset (0 : BitVec width)
@@ -224,14 +205,10 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
       have haddress : name ∈ crepExpVarsHOL address := by
         simpa [compileExpExactHOLW, hcompiled, crepExpVarsHOL] using hname
       exact hexpression name (List.mem_flatMap.mpr ⟨address, by rw [hcompiled]; simp, haddress⟩)
-    · intro expression hnone hexpression name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro expression address tail hcompiled hexpression name hname
       have haddress : name ∈ crepExpVarsHOL address := by
         simpa [compileExpExactHOLW, hcompiled, crepExpVarsHOL] using hname
       exact hexpression name (List.mem_flatMap.mpr ⟨address, by rw [hcompiled]; simp, haddress⟩)
-    · intro expression hnone hexpression name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro operator expressions heads hheads hexpressions name hname
       have hhead : name ∈ heads.flatMap crepExpVarsHOL :=
         by simpa [compileExpExactHOLW, hheads, crepExpVarsHOL,
@@ -276,19 +253,6 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
           ⟨leftHead, by rw [hleft]; simp, hleftName⟩)
       · exact hrightSupport name (List.mem_flatMap.mpr
           ⟨rightHead, by rw [hright]; simp, hrightName⟩)
-    · intro operator left right hfail hleftSupport hrightSupport name hname
-      cases hleft : compileExpExactHOLW context left with
-      | mk leftValues leftShape =>
-        cases leftValues with
-        | nil => simp [compileExpExactHOLW, hleft, crepExpVarsHOL] at hname
-        | cons leftHead leftTail =>
-          cases hright : compileExpExactHOLW context right with
-          | mk rightValues rightShape =>
-            cases rightValues with
-            | nil => simp [compileExpExactHOLW, hleft, hright, crepExpVarsHOL] at hname
-            | cons rightHead rightTail =>
-              exact False.elim (hfail leftHead leftTail leftShape rightHead rightTail
-                rightShape hleft hright)
     · intro operator left right leftHead leftTail leftShape rightHead rightTail rightShape
         hright hleft hleftSupport hrightSupport name hname
       simp [compileExpExactHOLW, hleft, hright, crepExpVarsHOL] at hname
@@ -297,25 +261,6 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
           ⟨leftHead, by rw [hleft]; simp, hleftName⟩)
       · exact hrightSupport name (List.mem_flatMap.mpr
           ⟨rightHead, by rw [hright]; simp, hrightName⟩)
-    · intro operator left right hfail hleftSupport hrightSupport name hname
-      cases hleft : compileExpExactHOLW context left with
-      | mk leftValues leftShape =>
-        cases leftValues with
-        | nil => simp [compileExpExactHOLW, hleft, crepExpVarsHOL] at hname
-        | cons leftHead leftTail =>
-          cases hright : compileExpExactHOLW context right with
-          | mk rightValues rightShape =>
-            cases rightValues with
-            | nil => simp [compileExpExactHOLW, hleft, hright, crepExpVarsHOL] at hname
-            | cons rightHead rightTail =>
-              exact False.elim (hfail leftHead leftTail leftShape rightHead rightTail
-                rightShape hleft hright)
-    · intro name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
-    · intro name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
-    · intro name hname
-      simp [compileExpExactHOLW, crepExpVarsHOL] at hname
     · intro name hname
       simp [compileExpExactHOLWList] at hname
     · intro expression expressions hexpression hexpressions name hname

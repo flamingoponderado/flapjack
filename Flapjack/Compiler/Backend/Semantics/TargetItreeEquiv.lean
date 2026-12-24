@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Backend.Semantics.TargetSem.MachineSem
 public import Flapjack.EvaluateProps
 public import Flapjack.Misc.LprefixLub
 public import Flapjack.Misc.LList
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -420,180 +421,16 @@ private theorem holEvaluate'_one_ioEventsMono {width : Nat} [NeZero width]
     (h : holEvaluate' mc ffi 1 ms = (res, mc', ms', ffi')) :
     ioEventsMonoHOL ffi ffi' := by
   simp only [holEvaluate'] at h
-  by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
-      mc.target.getPc ms ∉ mc.ffiEntryPcs
-  · simp only [ite_eq_left hprog] at h
-    by_cases henc : encodedBytesInMemHOL mc.target.config
-        (mc.target.getPc ms) (mc.target.getByte ms) mc.progAddresses
-    · simp only [ite_eq_left henc] at h
-      by_cases hstate : [ms, mc.target.next ms,
-          (applyOracleHOL mc.nextInterfer (mc.target.next ms)).1].all
-            mc.target.stateOk = true ∧
-          ∀ x, ¬ mc.progAddresses x →
-            mc.target.getByte (mc.target.next ms) x = mc.target.getByte ms x
-      · simp only [ite_eq_left hstate] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-      · simp only [ite_eq_right hstate] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-    · simp only [ite_eq_right henc] at h
-      simp only [Prod.mk.injEq] at h
-      rw [← h.2.2.2]
-      exact ioEventsMonoHOL_refl ffi
-  · simp only [ite_eq_right hprog] at h
-    by_cases hhalt : mc.target.getPc ms = mc.haltPc
-    · simp only [ite_eq_left hhalt] at h
-      simp only [Prod.mk.injEq] at h
-      rw [← h.2.2.2]
-      exact ioEventsMonoHOL_refl ffi
-    · simp only [ite_eq_right hhalt] at h
-      by_cases hcc : mc.target.getPc ms = mc.ccachePc
-      · simp only [ite_eq_left hcc] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-      · simp only [ite_eq_right hcc] at h
-        cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-        | none =>
-          simp only [hfind] at h
-          simp only [Prod.mk.injEq] at h
-          rw [← h.2.2.2]
-          exact ioEventsMonoHOL_refl ffi
-        | some ffiIndex =>
-          cases hname : holEl ffiIndex mc.ffiNames with
-          | sharedMem op =>
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | none =>
-              simp only [hfind, hname, hlook] at h
-              simp only [Prod.mk.injEq] at h
-              rw [← h.2.2.2]
-              exact ioEventsMonoHOL_refl ffi
-            | some info =>
-              rcases info with ⟨nb, address, reg, pc'⟩
-              cases address with
-              | addr r off =>
-                cases op with
-                | mappedRead =>
-                  by_cases hguard :
-                      (if nb = 0 then
-                        (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                        else True) ∧
-                      mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                        isValidMappedRead (mc.target.getPc ms) nb
-                          (HolAddr.addr r off) reg pc' mc.target ms
-                          mc.progAddresses
-                  · simp only [ite_eq_left hguard, hfind, hname, hlook] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                        (HolByte.wordToBytes (mc.target.getReg ms r + off)
-                          false) with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.sharedMem HolShmemOp.mappedRead, [nb],
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
-                  · simp only [ite_eq_right hguard, hfind, hname, hlook] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-                | mappedWrite =>
-                  by_cases hguard :
-                      (if nb = 0 then
-                        (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                        else True) ∧
-                      mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                        isValidMappedWrite (mc.target.getPc ms) nb
-                          (HolAddr.addr r off) reg pc' mc.target ms
-                          mc.progAddresses
-                  · simp only [ite_eq_left hguard, hfind, hname, hlook] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                        ((if nb = 0 then
-                            HolByte.wordToBytes (mc.target.getReg ms reg) false
-                          else HolByte.wordToBytesAux nb.toNat
-                            (mc.target.getReg ms reg) false) ++
-                          HolByte.wordToBytes (mc.target.getReg ms r + off)
-                            false) with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.sharedMem HolShmemOp.mappedWrite, [nb],
-                          (if nb = 0 then
-                            HolByte.wordToBytes (mc.target.getReg ms reg) false
-                          else HolByte.wordToBytesAux nb.toNat
-                            (mc.target.getReg ms reg) false) ++
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
-                  · simp only [ite_eq_right hguard, hfind, hname, hlook] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-          | extCall name =>
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | some entry =>
-              simp only [hfind, hname, hlook] at h
-              simp only [Prod.mk.injEq] at h
-              rw [← h.2.2.2]
-              exact ioEventsMonoHOL_refl ffi
-            | none =>
-              cases hread : readFfiBytearraysHOL mc ms with
-              | mk b1 b2 =>
-                cases b1 with
-                | none =>
-                  simp only [hfind, hname, hlook, hread] at h
-                  simp only [Prod.mk.injEq] at h
-                  rw [← h.2.2.2]
-                  exact ioEventsMonoHOL_refl ffi
-                | some bytes =>
-                  cases b2 with
-                  | none =>
-                    simp only [hfind, hname, hlook, hread] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-                  | some bytes2 =>
-                    simp only [hfind, hname, hlook, hread] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.extCall name) bytes bytes2 with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.extCall name, bytes, bytes2, newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
+  case_eqs at h
+  all_goals first
+    | exact ioEventsMonoHOL_refl ffi
+    | exact callFFIRelHOL_ioEventsMono ⟨_, _, _, _, by assumption⟩
 
 set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_io_events_mono`
     (`target_itreeEquivScript.sml:183-196`).  The one-step helper
     `holEvaluate'_one_ioEventsMono` mirrors HOL's inline `evaluate'_ind` FFI
-    case split and is longer than 2x the HOL proof; the tagged theorem
-    composes it with the clock induction. -/
+    case split; the tagged theorem composes it with the clock induction. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_io_events_mono" 183 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_ioEventsMono {width : Nat} [NeZero width]
@@ -779,10 +616,9 @@ theorem holEvaluate'_min {width : Nat} [NeZero width]
       refine ⟨k', le_trans hk'le (Nat.le_succ k), ?_, hk'min⟩
       exact hk'res.trans h.1
 
-set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_1_ffi_unchanged`
-    (`target_itreeEquivScript.sml:255-265`).  The proof is longer than 2x the
-    HOL proof because it case-splits the literal one-step FFI match. -/
+    (`target_itreeEquivScript.sml:255-265`).  The proof case-splits the literal
+    one-step FFI match. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_1_ffi_unchanged" 255 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
@@ -795,64 +631,12 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
     ffi = ffi' := by
   rcases h with ⟨h1, hnt⟩
   simp only [holEvaluate'] at h1
-  split_ifs at h1
+  case_eqs at h1
   all_goals simp_all
-  cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-  | none => simp_all
-  | some ffiIndex =>
-    cases hname : holEl ffiIndex mc.ffiNames with
-    | sharedMem op =>
-      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-      | none => simp_all
-      | some info =>
-        rcases info with ⟨nb, address, reg, pc'⟩
-        cases address with
-        | addr r off =>
-          cases op with
-          | mappedRead =>
-            simp only [hfind, hname, hlook] at h1
-            split_ifs at h1
-            all_goals try simp_all
-            cases hcall : callFFIHOL ffi
-                (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                (HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
-            | final event => simp_all
-            | ret newFfi newBytes => simp_all
-          | mappedWrite =>
-            simp only [hfind, hname, hlook] at h1
-            split_ifs at h1
-            all_goals simp_all
-            all_goals
-              cases hcall : callFFIHOL ffi
-                  (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                  ((if nb = 0 then
-                      HolByte.wordToBytes (mc.target.getReg ms reg) false
-                    else HolByte.wordToBytesAux nb.toNat
-                      (mc.target.getReg ms reg) false) ++
-                    HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
-              | final event => simp_all
-              | ret newFfi newBytes => simp_all
-    | extCall name =>
-      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-      | some entry => simp_all
-      | none =>
-        cases hread : readFfiBytearraysHOL mc ms with
-        | mk b1 b2 =>
-          cases b1 with
-          | none => simp_all
-          | some bytes =>
-            cases b2 with
-            | none => simp_all
-            | some bytes2 =>
-              cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
-                  bytes bytes2 with
-              | final event => simp_all
-              | ret newFfi newBytes => simp_all
 
-set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_1_ffi_changed`
-    (`target_itreeEquivScript.sml:267-365`).  The proof is longer than 2x the
-    HOL proof because it expands the one-step FFI branch in both directions. -/
+    (`target_itreeEquivScript.sml:267-365`).  The proof expands the one-step FFI
+    branch in both directions. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_1_ffi_changed" 267 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
@@ -919,10 +703,10 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
         · simp only [ite_eq_right hcc] at h1
           cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
           | none => simp_all
-          | some n =>
-            cases hname : holEl n mc.ffiNames with
+          | some index =>
+            cases hname : holEl index mc.ffiNames with
             | sharedMem op =>
-              cases hlook : sptAListLookup n mc.mmioInfo with
+              cases hlook : sptAListLookup index mc.mmioInfo with
               | none => simp_all
               | some info =>
                 rcases info with ⟨nb, address, reg, pc'⟩
@@ -930,75 +714,15 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
                 | addr r off =>
                   cases op with
                   | mappedRead =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedRead (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h1
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                          (HolByte.wordToBytes (mc.target.getReg ms r + off)
-                            false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, [nb],
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, ?_⟩
-                        refine ⟨rfl, Or.inl ?_, ?_, hms.symm⟩
-                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
-                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
-                            hguard.2.2, rfl, rfl⟩
-                        · simpa only [hname, ← hffi] using hcall
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h1
-                      simp_all
+                    simp only [hfind, hname, hlook] at h1
+                    case_eqs at h1
+                    all_goals simp_all [applyOracleHOL]
                   | mappedWrite =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedWrite (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h1
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                          ((if nb = 0 then
-                              HolByte.wordToBytes (mc.target.getReg ms reg) false
-                            else HolByte.wordToBytesAux nb.toNat
-                              (mc.target.getReg ms reg) false) ++
-                            HolByte.wordToBytes (mc.target.getReg ms r + off)
-                              false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, [nb],
-                          (if nb = 0 then
-                              HolByte.wordToBytes (mc.target.getReg ms reg) false
-                            else HolByte.wordToBytesAux nb.toNat
-                              (mc.target.getReg ms reg) false) ++
-                            HolByte.wordToBytes (mc.target.getReg ms r + off)
-                              false, newBytes, ?_⟩
-                        refine ⟨rfl, Or.inr (Or.inl ?_), ?_, hms.symm⟩
-                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
-                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
-                            hguard.2.2, rfl, rfl⟩
-                        · simpa only [hname, ← hffi] using hcall
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h1
-                      simp_all
+                    simp only [hfind, hname, hlook] at h1
+                    case_eqs at h1
+                    all_goals simp_all [applyOracleHOL]
             | extCall name =>
-              cases hlook : sptAListLookup n mc.mmioInfo with
+              cases hlook : sptAListLookup index mc.mmioInfo with
               | some entry => simp_all
               | none =>
                 cases hread : readFfiBytearraysHOL mc ms with
@@ -1010,30 +734,14 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
                     | none => simp_all
                     | some bytes2 =>
                       simp only [hfind, hname, hlook, hread] at h1
-                      cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
-                          bytes bytes2 with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        have hneName : name ≠ MlString.implode [] := by
-                          intro hn
-                          have hcall' : callFFIHOL ffi
-                              (HolFfiName.extCall name) bytes bytes2 =
-                              .ret newFfi newBytes := hcall
-                          rw [hn] at hcall'
-                          simp only [callFFIHOL] at hcall'
-                          injection hcall' with hstate hbytes
-                          exact hne (hstate.trans hffi).symm
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, bytes, bytes2, newBytes, ?_⟩
-                        refine ⟨rfl, Or.inr (Or.inr ?_), ?_, hms.symm⟩
-                        · refine ⟨⟨name, ?_, hneName⟩, ?_, ?_⟩
-                          · exact hname
-                          · exact hlook
-                          · rfl
-                        · simpa only [hname, ← hffi] using hcall
+                      case_eqs at h1
+                      all_goals first
+                        | (simp_all [applyOracleHOL]
+                           done)
+                        | (simp_all [applyOracleHOL]
+                           intro hn
+                           subst hn
+                           simp_all [callFFIHOL])
   · intro hR
     rcases hR with ⟨hr, hprog, hhalt, hcc, hmc, hrest⟩
     rcases hrest with ⟨n, ws1, ws2, l, hfind, hdisj, hcall, hms⟩
@@ -1369,59 +1077,7 @@ private theorem holEvalTo'_one_ret_evaluate' {width : Nat} [NeZero width]
   cases r with
   | finalFFI p o =>
     exact (holEvalTo'_Ret_FinalFFI 1 mc ms p o mc' ms' h).elim
-  | termination =>
-    simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
-    by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
-        mc.target.getPc ms ∉ mc.ffiEntryPcs
-    · simp only [ite_eq_left hprog] at h ⊢
-      split_ifs at h ⊢
-      all_goals simp_all
-    · simp only [ite_eq_right hprog] at h ⊢
-      by_cases hhalt : mc.target.getPc ms = mc.haltPc
-      · simp only [ite_eq_left hhalt] at h ⊢
-        split_ifs at h ⊢
-        all_goals simp_all
-      · simp only [ite_eq_right hhalt] at h ⊢
-        by_cases hcc : mc.target.getPc ms = mc.ccachePc
-        · simp only [ite_eq_left hcc] at h ⊢
-          simp_all
-        · simp only [ite_eq_right hcc] at h ⊢
-          cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-          | none => simp_all
-          | some index =>
-            cases hname : holEl index mc.ffiNames with
-            | sharedMem op =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | none => simp_all
-              | some info =>
-                rcases info with ⟨nb, address, reg, pc'⟩
-                cases address with
-                | addr r off =>
-                  cases op with
-                  | mappedRead =>
-                    simp only [hfind, hname, hlook] at h ⊢
-                    split_ifs at h ⊢
-                    all_goals simp_all
-                  | mappedWrite =>
-                    simp only [hfind, hname, hlook] at h ⊢
-                    split_ifs at h ⊢
-                    all_goals simp_all
-            | extCall name =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | some entry => simp_all
-              | none =>
-                cases hread : readFfiBytearraysHOL mc ms with
-                | mk b1 b2 =>
-                  cases b1 with
-                  | none => simp_all
-                  | some bytes =>
-                    cases b2 with
-                    | none => simp_all
-                    | some bytes2 =>
-                      simp only [hfind, hname, hlook, hread] at h ⊢
-                      split_ifs at h ⊢
-                      all_goals simp_all
-  | outOfMemory =>
+  | termination | outOfMemory =>
     simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
     by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
         mc.target.getPc ms ∉ mc.ffiEntryPcs
@@ -1608,102 +1264,19 @@ private theorem holEvaluate'_one_ret_evalTo' {width : Nat} [NeZero width]
     holEvalTo' 1 mc ms = (.ret r, mc', ms') := by
   cases r with
   | finalFFI p o => exact (hnot p o rfl).elim
-  | termination | outOfMemory =>
+  | termination | outOfMemory | error =>
     simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
     by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
         mc.target.getPc ms ∉ mc.ffiEntryPcs
     · simp only [ite_eq_left hprog] at h ⊢
       split_ifs at h ⊢
-      all_goals simp_all
-    · simp only [ite_eq_right hprog] at h ⊢
-      by_cases hhalt : mc.target.getPc ms = mc.haltPc
-      · simp only [ite_eq_left hhalt] at h ⊢
-        split_ifs at h ⊢
-        all_goals simp_all
-      · simp only [ite_eq_right hhalt] at h ⊢
-        by_cases hcc : mc.target.getPc ms = mc.ccachePc
-        · simp only [ite_eq_left hcc] at h ⊢
-          simp_all
-        · simp only [ite_eq_right hcc] at h ⊢
-          cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-          | none => simp_all
-          | some index =>
-            cases hname : holEl index mc.ffiNames with
-            | sharedMem op =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | none => simp_all
-              | some info =>
-                rcases info with ⟨nb, address, reg, pc'⟩
-                cases address with
-                | addr r off =>
-                  cases op with
-                  | mappedRead =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedRead (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h ⊢
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                          (HolByte.wordToBytes (mc.target.getReg ms r + off)
-                            false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes => simp_all
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h ⊢
-                      simp_all
-                  | mappedWrite =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedWrite (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h ⊢
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                          ((if nb = 0 then
-                              HolByte.wordToBytes (mc.target.getReg ms reg) false
-                            else HolByte.wordToBytesAux nb.toNat
-                              (mc.target.getReg ms reg) false) ++
-                            HolByte.wordToBytes (mc.target.getReg ms r + off)
-                              false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes => simp_all
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h ⊢
-                      simp_all
-            | extCall name =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | some entry => simp_all
-              | none =>
-                cases hread : readFfiBytearraysHOL mc ms with
-                | mk b1 b2 =>
-                  cases b1 with
-                  | none => simp_all
-                  | some bytes =>
-                    cases b2 with
-                    | none => simp_all
-                    | some bytes2 =>
-                      simp only [hfind, hname, hlook, hread] at h ⊢
-                      cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
-                          bytes bytes2 with
-                      | final event => simp_all
-                      | ret newFfi newBytes => simp_all
-  | error =>
-    simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
-    by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
-        mc.target.getPc ms ∉ mc.ffiEntryPcs
-    · simp only [ite_eq_left hprog] at h ⊢
-      split_ifs at h ⊢
-      all_goals simp_all
-      rcases h with ⟨hmc, hms⟩
-      rw [← hms]
-      exact hmc
+      all_goals first
+        | simp_all
+          done
+        | simp_all
+          rcases h with ⟨hmc, hms⟩
+          rw [← hms]
+          exact hmc
     · simp only [ite_eq_right hprog] at h ⊢
       by_cases hhalt : mc.target.getPc ms = mc.haltPc
       · simp only [ite_eq_left hhalt] at h ⊢
