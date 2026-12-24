@@ -30,6 +30,36 @@ theorem jumpExc_callEnv_push_handler {C F : Type} (state : State C F)
         stack := state.stack, handler := state.handler, locals := env, localsSize := state.localsSize } := by
   simp [jumpExc, callEnv, pushEnv, decClock]
 
+/-- A successful thunk-force call restores control after popping the frame;
+Flapjack infrastructure for the continuing-force branch. -/
+private theorem evaluate_force_stack_handler_value {C F : Type}
+    {state next : State C F} {args : List Value} {body : DataLang.Prog}
+    {size : Option Nat} {env : Spt Value} {dest : Nat} {value : Value}
+    (bodyControl : ∀ (body : DataLang.Prog) (entered finished : State C F)
+      (values : List Value), entered.clock < state.clock →
+      evaluate body entered = (some (.val values), finished) →
+      finished.stack = entered.stack ∧ finished.handler = entered.handler)
+    (hclock : state.clock ≠ 0)
+    (hfix : (fixClock (callEnv args size (pushEnv env false (decClock state)))
+        (evaluate body (callEnv args size (pushEnv env false (decClock state))))).fst =
+      some (.val [value]))
+    (hpop : popEnv (fixClock (callEnv args size (pushEnv env false (decClock state)))
+        (evaluate body (callEnv args size (pushEnv env false (decClock state))))).snd =
+      some next) :
+    (setVar dest value next).stack = state.stack ∧
+      (setVar dest value next).handler = state.handler := by
+  let entered := callEnv args size (pushEnv env false (decClock state))
+  have smaller : entered.clock < state.clock := by
+    simp [entered, callEnv, pushEnv, decClock]
+    omega
+  let last := (fixClock entered (evaluate body entered)).snd
+  have bodyRun : evaluate body entered = (some (.val [value]), last) := by
+    rw [← fixClockEvaluate]
+    exact Prod.ext hfix rfl
+  have control := bodyControl body entered last [value] smaller bodyRun
+  exact popEnv_call_preserves_control state last next args size env false
+    control.1 control.2 hpop
+
 /-- A continuing force restores its caller's control state, provided that
 the invoked body preserves control when it returns values. The premise is the
 still-open returned-value part of the general evaluator theorem. -/
@@ -44,18 +74,8 @@ theorem evaluate_force_stack_handler {C F : Type} (ret : Option (Nat × NumSet))
   simp only [typeError, timeoutError] at run
   case_eqs at run
   · simp [setVar]
-  · rename_i x1 thunk h1 x2 function h2 x3 args body size h3 retv dest names
-      x4 env h4 hz x5 value hfix x6 next hpop
-    let entered := callEnv args size (pushEnv env false (decClock state))
-    have smaller : entered.clock < state.clock := by
-      simp [entered, callEnv, pushEnv, decClock]
-      omega
-    let last := (fixClock entered (evaluate body entered)).snd
-    have bodyRun : evaluate body entered = (some (Result.val [value]), last) := by
-      rw [← fixClockEvaluate]
-      exact Prod.ext hfix rfl
-    have control := bodyControl body entered last [value] smaller bodyRun
-    exact popEnv_call_preserves_control state last next args size env false
-      control.1 control.2 hpop
+  · exact evaluate_force_stack_handler_value bodyControl ‹¬state.clock = 0›
+      ‹(fixClock _ (evaluate _ _)).fst = some (Result.val _)›
+      ‹popEnv (fixClock _ (evaluate _ _)).snd = some _›
 
 end Flapjack.Compiler.Backend.DataSem

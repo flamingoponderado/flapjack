@@ -292,6 +292,40 @@ example (f : Nat → Option (Nat × Nat)) (x a : Nat) (hf : f x = some (a, 0)) :
   case_eqs at ⊢
   rfl
 
+-- The catch-all branch of a `match` on two scrutinees is closed in the same way.
+example (f g : Nat → Option Nat) (x a b : Nat) (hf : f x = some a) (hg : g x = some b) :
+    (match f x, g x with | some v, some w => v + w | _, _ => 0) = a + b := by
+  case_eqs at ⊢
+  rfl
+
+-- Two equations are combined also when the second one cannot be dropped
+-- because `hp` depends on it. (This looped before.)
+set_option maxHeartbeats 2000 in
+example (f : Nat → Option Nat) (x a b : Nat) (P : f x = some b → Prop)
+    (h : f x = some a) (hb : f x = some b) (hp : P hb) : P hb ∧ a = b := by
+  case_eqs at h
+  exact ⟨hp, rfl⟩
+
+-- The same when something depends on the first equation.
+example (f : Nat → Option Nat) (x a b : Nat) (P : f x = some a → Prop)
+    (h : f x = some a) (_hp : P h) (hb : f x = some b) : a = b := by
+  case_eqs at hb
+  rfl
+
+-- Three equations about one term are all combined.
+example (f : Nat → Option Nat) (x a b c : Nat)
+    (_h₁ : f x = some a) (_h₂ : f x = some b) (_h₃ : f x = some c) (h : True ∧ True) :
+    a = b ∧ b = c := by
+  case_eqs at h
+  exact ⟨rfl, rfl⟩
+
+-- A hypothesis with an accessible name is used but not removed: `hr` is
+-- still there, although it repeats `hq`.
+example (f : Nat → Option Nat) (x a b : Nat) (_hq : f x = some a) (hr : f x = some b)
+    (h : True ∧ True) : f x = some a := by
+  case_eqs at h
+  exact hr
+
 /-- error: case_eqs: name a hypothesis or `⊢` after `at` -/
 #guard_msgs in
 example : True := by

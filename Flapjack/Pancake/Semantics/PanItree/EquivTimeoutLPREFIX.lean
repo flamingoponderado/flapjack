@@ -1307,7 +1307,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
     functional evaluation times out and the interaction-tree semantics diverges,
     the timeout run's FFI event list is a prefix of the initial event list
     followed by the tree trace.  Proof-length note: HOL's proof is about 220
-    lines using its `eval` automation; the Lean proof is about 7x that length
+    lines using its `eval` automation; the Lean proof is about 5.3x that length
     because every `ProgHOL` constructor, timeout arm and trace decomposition is
     explicit.  No premise or case is omitted. -/
 @[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"

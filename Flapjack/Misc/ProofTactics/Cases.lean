@@ -273,6 +273,7 @@ private partial def destructHyps (goal : MVarId) (pending : List Name)
   match pending with
   | [] => return some (goal, finished)
   | name :: rest =>
+    Core.checkSystem "case_eqs"
     goal.withContext do
       let some decl := (← getLCtx).findFromUserName? name
         | destructHyps goal rest finished
@@ -413,10 +414,15 @@ Each branch is then checked against the rest of its context:
 7. two hypotheses that equate the same term with constructor applications
    (`f x = some v` and `f x = some w`, or `f x = none`) are combined: the
    branch is closed when the constructors differ, and otherwise the arguments
-   are identified and the second hypothesis is dropped;
+   are identified. The second hypothesis is then dropped if it is a part of
+   `h` or has an inaccessible name (as the equations that `split` adds do); a
+   hypothesis with an accessible name is used but stays;
 8. a branch is closed when a hypothesis `∀ xs, d = p xs → False`, which
    `split` adds in the catch-all branch of a `match`, is refuted by an
-   equation `d = p ys` of the context;
+   equation `d = p ys` of the context. A `match` on several scrutinees needs
+   one such equation for each of them. This does not apply when a scrutinee
+   is a variable: `split` then states the branch with heterogeneous
+   equations, so substitute the variable first (`subst`);
 9. a branch is closed when `contradiction` closes it, in particular when a
    hypothesis `res ≠ some .error` has become `some .error ≠ some .error`.
 
@@ -455,45 +461,87 @@ syntax (name := caseEqs) "case_eqs" " at" (ppSpace colGt ident)* (" ⊢")? : tac
 /-- Combine hypotheses that equate one term with two constructor applications:
 from `d = c₁ xs` and `d = c₂ ys` follows `c₁ xs = c₂ ys`, which closes the goal
 when the constructors differ and otherwise identifies `xs` with `ys`. The
-second hypothesis is then dropped. Returns `none` when the goal was closed. -/
-private partial def resolveClashes (goal : MVarId) (skip : Array Expr := #[]) :
-    MetaM (Option MVarId) := do
-  let found ← goal.withContext do
-    let mut equations : Array (FVarId × Expr × Expr × Expr) := #[]
-    for decl in ← getLCtx do
-      if decl.isImplementationDetail then continue
-      let type ← whnfR (← instantiateMVars decl.type)
-      let some (_, lhs, rhs) := type.eq? | continue
-      if (← isConstructorApp (← whnfR rhs)) then
-        for (other, otherType, key, value) in equations do
-          if key == lhs && !skip.contains otherType then
-            return some (other, decl.fvarId, value, rhs, type)
-        equations := equations.push (decl.fvarId, type, lhs, rhs)
-    return none
-  let some (first, second, firstValue, secondValue, secondType) := found
-    | return some goal
-  goal.withContext do
-    let proof ← mkEqTrans (← mkEqSymm (.fvar first)) (.fvar second)
-    let unique ← mkFreshUserName `heq
-    let asserted ← goal.assert unique (← mkEq firstValue secondValue) proof
-    let (_, introduced) ← asserted.intro1P
-    -- Drop the second equation first: it follows from the first and the new one.
-    let cleared ← observing? (introduced.clear second)
-    match cleared with
-    | none =>
-      let withoutNew ← introduced.withContext do
-        match (← getLCtx).findFromUserName? unique with
-        | some decl => introduced.clear decl.fvarId
-        | none => pure introduced
-      resolveClashes withoutNew (skip.push secondType)
-    | some reduced =>
-      match ← destructHyps reduced [unique] with
-      | none => return none
-      | some (next, _) => resolveClashes next skip
+second hypothesis is then dropped when it is redundant and not the user's: its
+name is inaccessible or one of `targets`, and nothing depends on it. Returns
+`none` when the goal was closed.
 
-/-- Close `goal` when a hypothesis `∀ xs, d = p xs → False`, which `split` adds
-in the catch-all branch of a `match`, is refuted by an equation `d = p ys` in
-the context. Returns whether the goal was closed. -/
+Termination: every recursive call lowers `fuel`. The first call passes the
+square of the number of hypotheses, which bounds the number of pairs. `handled`
+holds the pairs (by their two statements) that were combined without dropping
+the second hypothesis, so that the remaining fuel is spent on other pairs. -/
+private def resolveClashes (targets : Array Name) (goal : MVarId) (fuel : Nat)
+    (handled : Array (Expr × Expr) := #[]) : MetaM (Option MVarId) := do
+  match fuel with
+  | 0 => return some goal
+  | fuel + 1 =>
+    Core.checkSystem "case_eqs"
+    let found ← goal.withContext do
+      let mut equations : Array (FVarId × Expr × Expr × Expr) := #[]
+      for decl in ← getLCtx do
+        if decl.isImplementationDetail then continue
+        let type ← whnfR (← instantiateMVars decl.type)
+        let some (_, lhs, rhs) := type.eq? | continue
+        if (← isConstructorApp (← whnfR rhs)) then
+          for (other, otherType, key, value) in equations do
+            if key == lhs && !handled.contains (otherType, type) then
+              return some (other, otherType, value, decl, type, rhs)
+          equations := equations.push (decl.fvarId, type, lhs, rhs)
+      return none
+    let some (first, firstType, firstValue, second, secondType, secondValue) := found
+      | return some goal
+    goal.withContext do
+      let droppable := second.userName.hasMacroScopes || targets.contains second.userName
+      -- A pair whose second equation stays is recorded, so that the search
+      -- does not return it again.
+      if firstValue == secondValue then
+        let cleared ← if droppable then observing? (goal.clear second.fvarId) else pure none
+        let handled := if cleared.isSome then handled else handled.push (firstType, secondType)
+        return ← resolveClashes targets (cleared.getD goal) fuel handled
+      let proof ← mkEqTrans (← mkEqSymm (.fvar first)) second.toExpr
+      let unique ← mkFreshUserName `heq
+      let asserted ← goal.assert unique (← mkEq firstValue secondValue) proof
+      let (_, introduced) ← asserted.intro1P
+      -- Drop the second equation: it follows from the first and the new one.
+      let cleared ←
+        if droppable then observing? (introduced.clear second.fvarId) else pure none
+      let handled := if cleared.isSome then handled else handled.push (firstType, secondType)
+      match ← destructHyps (cleared.getD introduced) [unique] with
+      | none => return none
+      | some (next, remaining) =>
+        -- Beside a second equation that was kept, what is left of the
+        -- combined equation is redundant.
+        let mut current := next
+        if cleared.isNone then
+          for name in remaining do
+            current ← current.withContext do
+              match (← getLCtx).findFromUserName? name with
+              | some decl => return (← observing? (current.clear decl.fvarId)).getD current
+              | none => return current
+        resolveClashes targets current fuel handled
+
+/-- Find proofs for the propositional `holes` from position `index` on among
+the hypotheses `equations` (proof and statement), by unification up to
+reducible definitions. On failure the metavariable context is restored. The
+recursion ends because `index` grows up to the number of holes. -/
+private partial def fillPremises (holes : Array Expr) (equations : Array (Expr × Expr))
+    (index : Nat) : MetaM Bool := do
+  let some hole := holes[index]?
+    | return true
+  let holeType ← inferType hole
+  unless ← isProp holeType do
+    return ← fillPremises holes equations (index + 1)
+  for (equation, equationType) in equations do
+    let filled ← commitWhen do
+      unless ← withReducible (isDefEq holeType equationType) do return false
+      unless ← withReducible (isDefEq hole equation) do return false
+      fillPremises holes equations (index + 1)
+    if filled then return true
+  return false
+
+/-- Close `goal` when a hypothesis `∀ xs, d₁ = p₁ xs → … → dₙ = pₙ xs → False`,
+which `split` adds in the catch-all branch of a `match` on `d₁, …, dₙ`, is
+refuted by equations `dᵢ = pᵢ ys` in the context. Returns whether the goal was
+closed. -/
 private def closeByFallthrough (goal : MVarId) : MetaM Bool :=
   goal.withContext do
     let mut equations : Array (Expr × Expr) := #[]
@@ -507,17 +555,15 @@ private def closeByFallthrough (goal : MVarId) : MetaM Bool :=
       else if type.isAppOfArity ``Eq 3 then
         equations := equations.push (decl.toExpr, type)
     for (negation, negationType) in negations do
-      for (equation, equationType) in equations do
-        let closed ← commitWhen do
-          let (holes, _, _) ← forallMetaTelescope negationType
-          let some premise := holes.back? | return false
-          unless ← withReducible (isDefEq (← inferType premise) equationType) do return false
-          unless ← withReducible (isDefEq premise equation) do return false
-          let proof ← instantiateMVars (mkAppN negation holes)
-          if proof.hasExprMVar then return false
-          goal.assign (← mkFalseElim (← goal.getType) proof)
-          return true
-        if closed then return true
+      Core.checkSystem "case_eqs"
+      let closed ← commitWhen do
+        let (holes, _, _) ← forallMetaTelescope negationType
+        unless ← fillPremises holes equations 0 do return false
+        let proof ← instantiateMVars (mkAppN negation holes)
+        if proof.hasExprMVar then return false
+        goal.assign (← mkFalseElim (← goal.getType) proof)
+        return true
+      if closed then return true
     return false
 
 /-- Whether a hypothesis of type `type` that `split` added is taken apart by
@@ -575,7 +621,12 @@ private def caseEqsAt (h : Option (TSyntax `ident)) (goal : MVarId) :
             match (← getLCtx).findFromUserName? name with
             | some decl => current.rename decl.fvarId h.getId
             | none => return current
-    let some afterClashes ← resolveClashes current
+    let targets := match h with
+      | some h => #[h.getId]
+      | none => #[]
+    let hypotheses ← current.withContext do
+      return (← getLCtx).foldl (init := 0) fun count _ => count + 1
+    let some afterClashes ← resolveClashes targets current (hypotheses * hypotheses)
       | continue
     current := afterClashes
     if ← closeByFallthrough current then
