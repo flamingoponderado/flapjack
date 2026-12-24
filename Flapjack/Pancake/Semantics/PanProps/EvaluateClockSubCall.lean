@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Pancake.Semantics.PanProps.EvaluateClockSubAtoms
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -127,44 +128,21 @@ theorem callCore {width : Nat} {σ : Type} [NeZero width]
       have hlow0 : ck ≤ st0.clock → u.clock - ck ≠ 0 := by
         intro hck; omega
       rcases r0 with _ | ⟨_ | _ | _ | _ | v | ⟨e, v⟩ | ev⟩
-      · simp only at hHigh
-        obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
-        have hck : ck ≤ st0.clock := by
-          have := congrArg PanSemStateFiniteExact.clock hst
-          simp only [emptyLocalsHOLFinite, setKvar_clock] at this
-          omega
-        rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
-        simp only
-        exact hres
-      · simp only at hHigh
-        obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
-        have hck : ck ≤ st0.clock := by
-          have := congrArg PanSemStateFiniteExact.clock hst
-          simp only [emptyLocalsHOLFinite, setKvar_clock] at this
-          omega
-        rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
-        simp only
-        exact hres
-      · simp only at hHigh
-        exact absurd (Prod.mk.inj hHigh).1.symm hnt
-      · simp only at hHigh
-        obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
-        have hck : ck ≤ st0.clock := by
-          have := congrArg PanSemStateFiniteExact.clock hst
-          simp only [emptyLocalsHOLFinite, setKvar_clock] at this
-          omega
-        rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
-        simp only
-        exact hres
-      · simp only at hHigh
-        obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
-        have hck : ck ≤ st0.clock := by
-          have := congrArg PanSemStateFiniteExact.clock hst
-          simp only [emptyLocalsHOLFinite, setKvar_clock] at this
-          omega
-        rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
-        simp only
-        exact hres
+      -- Routine result leaves: a timeout is contradictory, and every other
+      -- leaf returns the callee result with only the callee clock shifted.
+      close_cases leaving neg.some.returned neg.some.exception =>
+        first
+        | simp only at hHigh
+          exact absurd (Prod.mk.inj hHigh).1.symm hnt
+        | simp only at hHigh
+          obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
+          have hck : ck ≤ st0.clock := by
+            have := congrArg PanSemStateFiniteExact.clock hst
+            simp only [emptyLocalsHOLFinite, setKvar_clock] at this
+            omega
+          rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
+          simp only
+          exact hres
       · by_cases hsh : shapeEqHOL (shapeOfHOLExact v) rsh = true
         · rcases info with _ | ⟨_ | ⟨k, n⟩, x⟩
           · simp only [hsh, ite_true] at hHigh
@@ -281,15 +259,6 @@ theorem callCore {width : Nat} {σ : Type} [NeZero width]
             rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
             simp only [hid', ite_false]
             exact hres
-      · simp only at hHigh
-        obtain ⟨hres, hst⟩ := Prod.mk.inj hHigh
-        have hck : ck ≤ st0.clock := by
-          have := congrArg PanSemStateFiniteExact.clock hst
-          simp only [emptyLocalsHOLFinite, setKvar_clock] at this
-          omega
-        rw [ite_eq_right (hlow0 hck), lowCallee hck (by simp)]
-        simp only
-        exact hres
 
 /-- The `PanPropsEvalStateFiniteExact` form of the `evaluate_clock_sub` motive
     (the property proved by the tagged cases). -/
