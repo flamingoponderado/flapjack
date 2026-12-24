@@ -7,6 +7,7 @@ public import Flapjack.Compiler.Backend.Semantics.DataProps.ApplyConst
 public import Flapjack.Compiler.Backend.Semantics.DataProps.InitialStateLaws
 public import Flapjack.Compiler.Backend.Semantics.DataProps.Jump
 public import Flapjack.Misc.ClockWeightInduction
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -3628,158 +3629,32 @@ private theorem localsLN_force {C F : Type} (ret : Option (Nat × NumSet)) (labe
       called.clock < state.clock → LocalsLNOrRaiseAt body called) :
     LocalsLNOrRaiseAt (.force ret label src) state := by
   intro res next run hne hty
-  cases read : getVar src state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some thunk =>
-    cases dest : destThunk thunk state.refs with
-    | badRef =>
-      simp only [evaluate, read, dest, typeError, Prod.mk.injEq] at run
-      obtain ⟨rfl, rfl⟩ := run
-      exact absurd rfl hty
-    | notThunk =>
-      simp only [evaluate, read, dest, typeError, Prod.mk.injEq] at run
-      obtain ⟨rfl, rfl⟩ := run
-      exact absurd rfl hty
-    | isThunk mode value =>
-      cases mode with
-      | evaluated =>
-        cases ret with
-        | none =>
-          simp only [evaluate, read, dest, Prod.mk.injEq] at run
-          obtain ⟨rfl, rfl⟩ := run
-          left
-          simp [flushState]
-        | some target =>
-          obtain ⟨targetDest, names⟩ := target
-          cases cut : cutEnv names state.locals with
-          | none =>
-            simp only [evaluate, read, dest, cut, typeError, Prod.mk.injEq] at run
-            obtain ⟨rfl, rfl⟩ := run
-            exact absurd rfl hty
-          | some env =>
-            simp only [evaluate, read, dest, cut, Prod.mk.injEq] at run
-            obtain ⟨rfl, rfl⟩ := run
-            exact absurd rfl hne
-      | notEvaluated =>
-        cases found : findCode (some label) [thunk, value] state.code
-            state.stackFrameSizes with
-        | none =>
-          simp only [evaluate, read, dest, found, typeError, Prod.mk.injEq] at run
-          obtain ⟨rfl, rfl⟩ := run
-          exact absurd rfl hty
-        | some entry =>
-          obtain ⟨args, body, size⟩ := entry
-          cases ret with
-          | none =>
-            by_cases zero : state.clock = 0
-            · simp only [evaluate, read, dest, found, zero, timeoutError] at run
-              obtain ⟨rfl, rfl⟩ := run
-              left
-              simp
-            · let called := DataSem.callEnv args size (DataSem.decClock state)
-              have clockLt : called.clock < state.clock := by
-                simp only [called, DataSem.callEnv, DataSem.decClock]
-                omega
-              cases bodyRun : evaluate body called with
-              | mk outcome last =>
-                simp only [evaluate, read, dest, found, zero] at run
-                simp only [called] at bodyRun
-                rw [bodyRun] at run
-                cases outcome with
-                | none =>
-                  simp only [typeError] at run
-                  obtain ⟨rfl, rfl⟩ := run
-                  exact absurd rfl hty
-                | some value =>
-                  have hres : res = some value := by
-                    simpa using (congrArg Prod.fst run).symm
-                  have hne1 : (some value : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                      none := by
-                    intro h
-                    exact hne (hres.trans h)
-                  have hty1 : (some value : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                      some (.err (.abort .typeError)) := by
-                    intro h
-                    exact hty (hres.trans h)
-                  have hnext : next = last := by
-                    simpa using (congrArg Prod.snd run).symm
-                  rw [hres, hnext]
-                  exact bodyIH body called clockLt (some value) last bodyRun hne1 hty1
-          | some target =>
-            obtain ⟨targetDest, names⟩ := target
-            cases cut : cutEnv names state.locals with
-            | none =>
-              simp only [evaluate, read, dest, found, cut, typeError,
-                Prod.mk.injEq] at run
-              obtain ⟨rfl, rfl⟩ := run
-              exact absurd rfl hty
-            | some env =>
-              by_cases zero : state.clock = 0
-              · simp only [evaluate, read, dest, found, cut, zero, timeoutError] at run
-                obtain ⟨rfl, rfl⟩ := run
-                left
-                simp
-              · let called := DataSem.callEnv args size
-                  (DataSem.pushEnv env false (DataSem.decClock state))
-                have clockLt : called.clock < state.clock := by
-                  simp only [called, DataSem.callEnv, DataSem.pushEnv, DataSem.decClock]
-                  omega
-                cases bodyRun : evaluate body called with
-                | mk outcome last =>
-                  simp only [evaluate, read, dest, found, cut, zero] at run
-                  rw [fixClockEvaluate] at run
-                  rw [bodyRun] at run
-                  cases outcome with
-                  | none =>
-                    simp only [typeError] at run
-                    obtain ⟨rfl, rfl⟩ := run
-                    exact absurd rfl hty
-                  | some result =>
-                    cases result with
-                    | val values =>
-                      cases values with
-                      | nil =>
-                        simp only [typeError] at run
-                        obtain ⟨rfl, rfl⟩ := run
-                        exact absurd rfl hty
-                      | cons v rest =>
-                        cases rest with
-                        | nil =>
-                          cases pop : DataSem.popEnv last with
-                          | none =>
-                            simp only [pop, typeError] at run
-                            obtain ⟨rfl, rfl⟩ := run
-                            exact absurd rfl hty
-                          | some final =>
-                            simp only [pop] at run
-                            obtain ⟨rfl, rfl⟩ := run
-                            exact absurd rfl hne
-                        | cons w ws =>
-                          simp only [typeError] at run
-                          obtain ⟨rfl, rfl⟩ := run
-                          exact absurd rfl hty
-                    | err error =>
-                      have hres : res = some (.err error) := by
-                        simpa using (congrArg Prod.fst run).symm
-                      have hne1 : (some (Result.err error) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) ≠ none := by
-                        intro h
-                        exact hne (hres.trans h)
-                      have hty1 : (some (Result.err error) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                          some (.err (.abort .typeError)) := by
-                        intro h
-                        exact hty (hres.trans h)
-                      have hnext : next = last := by
-                        simpa using (congrArg Prod.snd run).symm
-                      rw [hres, hnext]
-                      exact bodyIH body called clockLt
-                        (some (Result.err error) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) last bodyRun
-                        hne1 hty1
+  rw [evaluate] at run
+  simp only [typeError, timeoutError] at run
+  case_eqs at run
+  · left
+    simp [flushState]
+  · left
+    simp
+  · have hrun : evaluate _ (DataSem.callEnv _ _ (DataSem.decClock state)) =
+        (some _, (evaluate _ (DataSem.callEnv _ _ (DataSem.decClock state))).snd) :=
+      Prod.ext ‹(evaluate _ _).fst = some _› rfl
+    exact bodyIH _ _ (by
+      simp only [DataSem.callEnv, DataSem.decClock]
+      omega)
+      _ _ hrun hne hty
+  · left
+    simp
+  · rw [fixClockEvaluate] at *
+    have hrun : evaluate _ (DataSem.callEnv _ _
+        (DataSem.pushEnv _ false (DataSem.decClock state))) =
+        (some (.err _), (evaluate _ (DataSem.callEnv _ _
+          (DataSem.pushEnv _ false (DataSem.decClock state)))).snd) :=
+      Prod.ext ‹(evaluate _ _).fst = some (Result.err _)› rfl
+    exact bodyIH _ _ (by
+      simp only [DataSem.callEnv, DataSem.pushEnv, DataSem.decClock]
+      omega)
+      _ _ hrun hne hty
 
 /-- The `Call` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
@@ -3790,150 +3665,41 @@ private theorem localsLN_call {C F : Type} (ret : Option (List Nat × NumSet))
       called.clock < state.clock → LocalsLNOrRaiseAt body called) :
     LocalsLNOrRaiseAt (.call ret dest names handler) state := by
   intro res next run hne hty
-  cases read : DataSem.getVars names state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some values =>
-    cases found : findCode dest values state.code state.stackFrameSizes with
-    | none =>
-      simp only [evaluate, read, found, typeError, Prod.mk.injEq] at run
-      obtain ⟨rfl, rfl⟩ := run
-      exact absurd rfl hty
-    | some entry =>
-      obtain ⟨args, body, size⟩ := entry
-      cases ret with
-      | none =>
-        cases handler with
-        | some handled =>
-          simp only [evaluate, read, found, Option.isSome_some, ite_true, typeError,
-            Prod.mk.injEq] at run
-          obtain ⟨rfl, rfl⟩ := run
-          exact absurd rfl hty
-        | none =>
-          by_cases zero : state.clock = 0
-          · simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true,
-              ite_false, zero, timeoutError] at run
-            obtain ⟨rfl, rfl⟩ := run
-            left
-            simp [flushState]
-          · let called := DataSem.callEnv args size (DataSem.decClock state)
-            have clockLt : called.clock < state.clock := by
-              simp only [called, DataSem.callEnv, DataSem.decClock]
-              omega
-            cases bodyRun : evaluate body called with
-            | mk outcome last =>
-              simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true,
-                ite_false, zero] at run
-              simp only [called] at bodyRun
-              rw [bodyRun] at run
-              cases outcome with
-              | none =>
-                simp only [typeError, Prod.mk.injEq] at run
-                obtain ⟨rfl, rfl⟩ := run
-                exact absurd rfl hty
-              | some value =>
-                have hres : res = some value := by
-                  simpa using (congrArg Prod.fst run).symm
-                have hne1 : (some value : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                    none := by
-                  intro h
-                  exact hne (hres.trans h)
-                have hty1 : (some value : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                    some (.err (.abort .typeError)) := by
-                  intro h
-                  exact hty (hres.trans h)
-                have hnext : next = last := by
-                  simpa using (congrArg Prod.snd run).symm
-                rw [hres, hnext]
-                exact bodyIH body called clockLt (some value) last bodyRun hne1 hty1
-      | some returns =>
-        obtain ⟨returnNames, live⟩ := returns
-        by_cases distinct : returnNames.Nodup
-        · cases cut : cutEnv live state.locals with
-          | none =>
-            simp only [evaluate, read, found, distinct, cut, typeError] at run
-            obtain ⟨rfl, rfl⟩ := run
-            exact absurd rfl hty
-          | some env =>
-            by_cases zero : state.clock = 0
-            · simp only [evaluate, read, found, distinct, cut, zero, timeoutError] at run
-              obtain ⟨rfl, rfl⟩ := run
-              left
-              simp
-            · let called := DataSem.callEnv args size
-                (DataSem.pushEnv env handler.isSome (DataSem.decClock state))
-              have clockLt : called.clock < state.clock := by
-                simp only [called, DataSem.callEnv, DataSem.pushEnv, DataSem.decClock]
-                omega
-              cases bodyRun : evaluate body called with
-              | mk outcome last =>
-                simp only [evaluate, read, found, distinct, cut, zero] at run
-                rw [fixClockEvaluate] at run
-                rw [bodyRun] at run
-                cases outcome with
-                | none =>
-                  simp only [typeError] at run
-                  obtain ⟨rfl, rfl⟩ := run
-                  exact absurd rfl hty
-                | some result =>
-                  cases result with
-                  | val results =>
-                    by_cases length : results.length = returnNames.length
-                    · cases pop : DataSem.popEnv last with
-                      | none =>
-                        simp only [length, pop, typeError] at run
-                        obtain ⟨rfl, rfl⟩ := run
-                        exact absurd rfl hty
-                      | some final =>
-                        simp only [length, pop] at run
-                        obtain ⟨rfl, rfl⟩ := run
-                        exact absurd rfl hne
-                    · simp only [length, typeError] at run
-                      obtain ⟨rfl, rfl⟩ := run
-                      exact absurd rfl hty
-                  | err error =>
-                    cases error with
-                    | raise value =>
-                      cases handler with
-                      | none =>
-                        rw [Prod.mk.injEq] at run
-                        obtain ⟨rfl, rfl⟩ := run
-                        right
-                        exact ⟨value, rfl⟩
-                      | some handled =>
-                        obtain ⟨handlerName, handlerBody⟩ := handled
-                        have handlerClock : (DataSem.setVar handlerName value last).clock <
-                            state.clock := by
-                          have bound : last.clock ≤ called.clock := by
-                            simpa only [bodyRun] using evaluate_clock_le body called
-                          simp only [DataSem.setVar]
-                          omega
-                        exact bodyIH handlerBody (DataSem.setVar handlerName value last)
-                          handlerClock res next run hne hty
-                    | abort reason =>
-                      have hres : res = some (.err (.abort reason)) := by
-                        simpa using (congrArg Prod.fst run).symm
-                      have hne1 : (some (Result.err (.abort reason)) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) ≠ none := by
-                        intro h
-                        exact hne (hres.trans h)
-                      have hty1 : (some (Result.err (.abort reason)) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) ≠
-                          some (.err (.abort .typeError)) := by
-                        intro h
-                        exact hty (hres.trans h)
-                      have hnext : next = last := by
-                        simpa using (congrArg Prod.snd run).symm
-                      rw [hres, hnext]
-                      exact bodyIH body called clockLt
-                        (some (Result.err (.abort reason)) :
-                          Option (Result (List DataSem.Value) DataSem.Value)) last bodyRun
-                        hne1 hty1
-        · simp only [evaluate, read, found, distinct, typeError] at run
-          obtain ⟨rfl, rfl⟩ := run
-          exact absurd rfl hty
+  rw [evaluate] at run
+  simp only [typeError, timeoutError, fixClockEvaluate] at run
+  case_eqs at run
+  · left
+    simp [flushState]
+  · have hrun : evaluate _ (DataSem.callEnv _ _ (DataSem.decClock state)) =
+        (some _, (evaluate _ (DataSem.callEnv _ _ (DataSem.decClock state))).snd) :=
+      Prod.ext ‹(evaluate _ _).fst = some _› rfl
+    exact bodyIH _ _ (by
+      simp only [DataSem.callEnv, DataSem.decClock]
+      omega)
+      _ _ hrun hne hty
+  · left
+    simp
+  · right
+    exact ⟨_, rfl⟩
+  · refine bodyIH _ _ ?_ res next run hne hty
+    have hrun0 : evaluate _ (DataSem.callEnv _ _
+        (DataSem.pushEnv _ true (DataSem.decClock state))) =
+        (some (.err (.raise _)), (evaluate _ (DataSem.callEnv _ _
+          (DataSem.pushEnv _ true (DataSem.decClock state)))).snd) :=
+      Prod.ext ‹(evaluate _ _).fst = some (.err (.raise _))› rfl
+    have bound := evaluateClock _ _ _ _ hrun0
+    simp only [Option.isSome_some, DataSem.setVar, DataSem.callEnv, DataSem.pushEnv,
+      DataSem.decClock] at bound ⊢
+    omega
+  · have hrun : evaluate _ (DataSem.callEnv _ _
+        (DataSem.pushEnv _ _ (DataSem.decClock state))) =
+        (some (.err _), (evaluate _ (DataSem.callEnv _ _
+          (DataSem.pushEnv _ _ (DataSem.decClock state)))).snd) :=
+      Prod.ext ‹(evaluate _ _).fst = some (Result.err _)› rfl
+    exact bodyIH _ _ (by
+      simp only [DataSem.callEnv, DataSem.pushEnv, DataSem.decClock]
+      omega)
+      _ _ hrun hne hty
 
 /-- The evaluator's induction, assembled from the per-constructor cases.
     Flapjack infrastructure toward the port of HOL `evaluate_locals_LN_lemma`;
