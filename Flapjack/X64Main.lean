@@ -1,8 +1,11 @@
-import Flapjack.X64.ColourOracle
+import Flapjack.X64.ColourAlloc
 
 /-! `x64main`: Pancake on stdin, x86-64 assembly on stdout.
 
-* `x64main`: every function is coloured by the verified allocator.
+* `x64main`: every function gets a colouring from the built-in untrusted allocator
+  (`Flapjack/X64/ColourAlloc.lean`), checked like those of `--colours`.
+* `x64main --irc`: every function is coloured by the verified allocator.
+* `x64main --emit-colours OUT`: write the built-in allocator's table to `OUT`.
 * `x64main --dump OUT`: write the allocator inputs of every function to `OUT`.
 * `x64main --colours FILE`: compile with the colouring table in `FILE` (one line per
   function: its index, then `name colour` pairs). Each colouring is checked by the
@@ -27,7 +30,15 @@ def compileWith (col : List (Option (Spt Nat))) (source : String) : IO UInt32 :=
 def main (args : List String) : IO UInt32 := do
   let source ← (← IO.getStdin).readToEnd
   match args with
-  | [] => compileWith [] source
+  | [] =>
+      match X64.ColourAlloc.tableFor source with
+      | none => compileWith [] source
+      | some col => compileWith col source
+  | ["--irc"] => compileWith [] source
+  | ["--emit-colours", out] =>
+      match X64.ColourAlloc.tableFor source with
+      | none => IO.eprintln "x64main: parse error"; return 1
+      | some col => IO.FS.writeFile out (X64.ColourAlloc.showTable col); return 0
   | ["--colours", file] =>
       compileWith (X64.ColourOracle.table (← IO.FS.readFile file)) source
   | ["--dump", out] =>
@@ -46,5 +57,5 @@ def main (args : List String) : IO UInt32 := do
           IO.eprintln s!"{n} functions, {given} colourings, {rejected.length} rejected {rejected}"
           return (if rejected.isEmpty then 0 else 1)
   | _ =>
-      IO.eprintln "usage: x64main [--colours FILE | --dump OUT | --check-colours FILE] < prog.pnk"
+      IO.eprintln "usage: x64main [--irc | --emit-colours OUT | --colours FILE | --dump OUT | --check-colours FILE] < prog.pnk"
       return 2

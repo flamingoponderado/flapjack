@@ -109,6 +109,7 @@ includes the rows above it.
 | 7 | conditions that are comparisons branch on the comparison | 273.8 | 426.2 | −3.4% | 26 s |
 | 8 | `&` and `|` of comparisons short-circuit in conditions | 266.8 | 416.0 | −2.6% | 26 s |
 | 9 | bit tests `x & mask` and `(x >> k) & 1` in conditions as test-with-mask | 262.4 | 409.2 | −1.6% | 24 s |
+| 10 | allocator built into `x64main` (no Python) | 262.8 | 409.6 | +0.15% (noise) | 27 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -161,6 +162,23 @@ includes the rows above it.
   (`nextNOracle`).
 - **Compile time.** The verified allocator is about 90% of the 226 s. With
   colourings: dump 9 s, `ra4.py` 17 s (8 processes), compile 13 s.
+
+### 10. The colouring allocator inside `x64main`
+
+- **What.** `Flapjack/X64/ColourAlloc.lean` (about 480 lines) is a Lean port of
+  `ra4.py`. `x64main` with no option now computes a colouring for every function
+  (one task per function) and compiles with that table; `x64main --irc` is the old
+  behaviour (verified allocator only); `x64main --emit-colours OUT` writes the table.
+  `--dump`, `--colours` and `--check-colours` are unchanged, so an external allocator
+  can still be used.
+- **Proof.** None needed and none written: the table is an argument of
+  `X64.NativeCLI.output`, and `x64CLIOutput_correct` is stated for every table. The
+  allocator is unverified driver code, like the Python tool it replaces.
+- **Result.** On the checker all 1044 colourings are accepted. 262.8 G init / 409.6 G
+  std, against 262.4 / 409.2 with `ra4.py`: the port iterates over sets in a different
+  order, so ties break differently. Compile time for the checker: 27 s in all
+  (allocator about 7 s of it), against 38 s with the Python tool and 226 s with the
+  verified allocator.
 
 ### 6. Loop liveness: `break` keeps only what is live after the loop
 
@@ -277,13 +295,6 @@ includes the rows above it.
   attempted: it changes `flatten`, whose proofs (`StackToLab/Proofs/FlattenCorrect/`
   `If.lean`, `Loop.lean`) reason about label positions; estimated 400 to 800 lines
   for the smallest gain of the list.
-- **Lean port of the colouring allocator** (`scripts/colour-oracle/ra4.py`, about 700
-  lines of Python with `ra3.py`). Not done. Until it is, a build that wants the
-  colourings needs `python3` (standard library only) and three steps:
-  `x64main --dump d.txt < prog.pnk`, `python3 scripts/colour-oracle/ra4.py d.txt cols`,
-  `x64main --colours cols < prog.pnk > prog.S`. Without the table `x64main` still
-  produces correct code with the verified allocator (slower code, slower compile).
-
 ### Functional fix: locals under `ld32` and `st32`
 
 - **File:** `Parser/Localise.lean`. CakeML's `localise_exp` and `localise_prog` have no
