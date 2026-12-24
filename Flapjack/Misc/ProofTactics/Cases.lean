@@ -30,6 +30,19 @@ form of `case_eqs` for a hypothesis named `run`.
 Tests are in `Flapjack/Test/ProofTactics.lean`.
 -/
 
+namespace Flapjack.ProofTactics
+
+/-- `some a >>= f` computes to `f a`. `case_eqs` uses this as a definitional
+rewrite rule; core Lean states it only for `Option.bind`. -/
+public theorem some_bind {α β : Type u} (a : α) (f : α → Option β) : (some a >>= f) = f a :=
+  rfl
+
+/-- `none >>= f` computes to `none`. See `some_bind`. -/
+public theorem none_bind {α β : Type u} (f : α → Option β) : (none >>= f) = none :=
+  rfl
+
+end Flapjack.ProofTactics
+
 public meta section
 
 namespace Flapjack.ProofTactics
@@ -328,12 +341,50 @@ private partial def destructHyps (goal : MVarId) (pending : List Name)
           | none => return ← destructHyps goal rest (finished.push name)
       destructHyps goal rest (finished.push name)
 
+/-- Split every `match` and `if` in the hypothesis `h` of `goal`, reduce `h` in
+each branch, and repeat on the branches where the reduction changed `h`: a
+reduced continuation can show a `match` that `split` could not see before.
+
+The reduction is `dsimp only` (beta, a `match` on a constructor, a projection
+of a constructor, `let`) together with `pure` and bind of `Option` applied to
+`some` or `none`. It unfolds no definition. The loop ends because `dsimp only`
+fails on a reduced hypothesis; `rounds` bounds it as well. -/
+private partial def splitAndReduce (h : TSyntax `ident) (goal : MVarId) (rounds : Nat := 64) :
+    TacticM (Array MVarId) := do
+  setGoals [goal]
+  evalTactic (← `(tactic| repeat' split at $h:ident))
+  let branches ← getUnsolvedGoals
+  let mut results : Array MVarId := #[]
+  for branch in branches do
+    setGoals [branch]
+    -- `dsimp` fails when it changes nothing; the `catch` restores the state.
+    let reduced ←
+      try
+        withoutRecover <| evalTactic (← `(tactic|
+          dsimp only [Option.pure_def, some_bind, none_bind, Option.bind_some,
+            Option.bind_none] at $h:ident))
+        pure true
+      catch _ =>
+        pure false
+    if reduced && rounds > 0 then
+      for next in ← getUnsolvedGoals do
+        results := results ++ (← splitAndReduce h next (rounds - 1))
+    else
+      results := results.push branch
+  return results
+
 /--
 `case_eqs at h` analyses the hypothesis `h` by cases, as HOL's
 `gvs [AllCaseEqs ()]` does for an assumption `evaluate (p, s) = (res, t)` after
 the evaluator has been unfolded. On the main goal it
 
-1. splits every `match` and `if` in `h` (`repeat' split at h`);
+1. splits every `match` and `if` in `h` (`repeat' split at h`), reduces `h`
+   in each branch, and splits again while the reduction shows a new `match`
+   or `if`. The reduction is `dsimp only at h` (beta, a `match` on a
+   constructor, a projection of a constructor, `let`) together with `pure`
+   and bind of `Option` on `some` or `none`. So after
+   `simp only [f, bind, Option.bind] at h` one `case_eqs at h` follows a
+   chain of binds to its end; no `dsimp only at h` is needed in between;
 2. in each branch takes `h` apart: conjunctions and existentials are
    destructed, an equation between constructor applications becomes the
    equations of the arguments, and a branch where `h` is `False` or equates
@@ -344,7 +395,9 @@ the evaluator has been unfolded. On the main goal it
 4. drops every equation `t = t`;
 5. substitutes each resulting equation that has a variable on one side.
 
-Only `h` and its parts are analysed. A branch stays open when it is impossible
+Only `h` and its parts are analysed, and no definition is unfolded: a bind
+whose first argument is not `some` or `none` stays as it is unless it was
+unfolded to a `match` beforehand. A branch stays open when it is impossible
 for another reason, for example when two discriminant equations that `split`
 added contradict each other (`f x = some v` and `f x = none`); close such a
 branch with `simp_all` or `contradiction` after `case_eqs`.
@@ -375,9 +428,7 @@ elab_rules : tactic
     main.withContext do
       if ((← getLCtx).findFromUserName? h.getId).isNone then
         throwErrorAt h "case_eqs: there is no hypothesis `{h.getId}` in the main goal"
-    setGoals [main]
-    evalTactic (← `(tactic| repeat' split at $h:ident))
-    let branches ← getUnsolvedGoals
+    let branches ← splitAndReduce h main
     let mut results : Array MVarId := #[]
     for branch in branches do
       let unique ← mkFreshUserName `h

@@ -187,6 +187,63 @@ error: case_eqs: there is no hypothesis `missing` in the main goal
 example (a : Nat) (h : a = 1) : a = 1 := by
   case_eqs at missing
 
+/-! ## `case_eqs` follows `Option` binds -/
+
+/-- Three nested binds, unfolded to matches as conversions do. Each split
+leaves a continuation `(fun v => …) v`; `case_eqs` reduces it and splits the
+next bind without help. -/
+example (f g k : Nat → Option Nat) (x y : Nat)
+    (h : (do
+      let a ← f x
+      let b ← g a
+      let c ← k b
+      pure (a + b + c)) = some y) :
+    ∃ a b c, f x = some a ∧ g a = some b ∧ k b = some c ∧ y = a + b + c := by
+  simp only [bind, Option.bind] at h
+  case_eqs at h
+  exact ⟨_, _, _, by assumption, by assumption, by assumption, rfl⟩
+
+/-- A `match` behind a bind is found after the continuation is reduced. -/
+example (f : Nat → Option (Nat × Bool)) (x y : Nat)
+    (h : (do
+      let pair ← f x
+      match pair with
+      | (n, true) => pure (n + 1)
+      | (_, false) => none) = some y) :
+    ∃ n, f x = some (n, true) ∧ y = n + 1 := by
+  simp only [bind, Option.bind] at h
+  case_eqs at h
+  exact ⟨_, by assumption, rfl⟩
+
+/-- `pure` and a bind on `some` or `none` are computed without unfolding the
+bind first. -/
+example (g : Nat → Option Nat) (x y : Nat)
+    (h : (do
+      let a ← pure (x + 1)
+      let b ← if a = 0 then none else some a
+      g b) = some y) :
+    g (x + 1) = some y := by
+  case_eqs at h
+  exact h
+
+/-- A bind on a term that is not `some` or `none` is not unfolded, and a
+hypothesis that cannot be reduced is left as it is. -/
+example (f g : Nat → Option Nat) (x y : Nat) (h : (f x >>= g) = some y) :
+    (f x >>= g) = some y := by
+  case_eqs at h
+  exact h
+
+/-- Other definitions stay folded: `twice` is not unfolded although unfolding
+it would show a `match`. -/
+def twice (o : Option Nat) : Option Nat :=
+  match o with
+  | some v => some (2 * v)
+  | none => none
+
+example (o : Option Nat) (y : Nat) (h : twice o = some y) : twice o = some y := by
+  case_eqs at h
+  exact h
+
 /-! ## `case_eqs` on literals -/
 
 /-- Equal large `Nat` literals are dropped, not peeled one successor at a time. -/

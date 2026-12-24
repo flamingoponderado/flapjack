@@ -77,24 +77,16 @@ theorem introMultiFuel_step (fuel maxApp : Nat)
   | ifThenElse trace condition yes no =>
     simp only [introMultiFuel, bind, Option.bind, pure] at run
     case_eqs at run
-    dsimp only at run
-    case_eqs at run
-    dsimp only at run
-    case_eqs at run
     exact hIf trace condition _ yes _ no _
       (ih condition _ (by assumption)) (ih yes _ (by assumption))
       (ih no _ (by assumption))
   | handle trace body handler =>
     simp only [introMultiFuel, bind, Option.bind, pure] at run
     case_eqs at run
-    dsimp only at run
-    case_eqs at run
     exact hHandle trace body _ handler _
       (ih body _ (by assumption)) (ih handler _ (by assumption))
   | «let» trace bindings body =>
     simp only [introMultiFuel, bind, Option.bind, pure] at run
-    case_eqs at run
-    dsimp only at run
     case_eqs at run
     exact hLet trace bindings _ body _
       (hList bindings _ (by assumption)) (ih body _ (by assumption))
@@ -111,18 +103,12 @@ theorem introMultiFuel_step (fuel maxApp : Nat)
     | some location =>
       simp only [introMultiFuel, bind, Option.bind, pure] at run
       case_eqs at run
-      dsimp only at run
-      case_eqs at run
       exact hAppSome trace location head _ args _
         (ih head _ (by assumption)) (hList args _ (by assumption))
     | none =>
       cases collected : collectApps maxApp args head with
       | mk collectedArgs collectedHead =>
         simp only [introMultiFuel, collected, bind, Option.bind] at run
-        case_eqs at run
-        dsimp only at run
-        case_eqs at run
-        simp only [pure] at run
         case_eqs at run
         exact hAppNone trace args head collectedArgs collectedHead _ _
           collected (mapM_length collectedArgs _ _ (by assumption))
@@ -146,8 +132,6 @@ theorem introMultiFuel_step (fuel maxApp : Nat)
         | mk count remaining =>
           simp only [introMultiFuel, collected, bind, Option.bind] at run
           case_eqs at run
-          simp only [pure] at run
-          case_eqs at run
           exact hFnNone name arity body count remaining _
             collected (ih remaining _ (by assumption))
   | letrec names location vars functions body =>
@@ -167,12 +151,6 @@ theorem introMultiFuel_step (fuel maxApp : Nat)
       | none =>
         simp only [introMultiFuel, bind, Option.bind, pure] at run
         case_eqs at run
-        all_goals try dsimp only at run
-        all_goals try case_eqs at run
-        all_goals try dsimp only at run
-        all_goals try case_eqs at run
-        all_goals try simp only [pure, Option.some.injEq] at run
-        all_goals try case_eqs at run
         exact hLetrecNone names functions _ body _
           (hFuns functions _ (by simpa [collectEntry] using (by assumption)))
           (ih body _ (by assumption))
