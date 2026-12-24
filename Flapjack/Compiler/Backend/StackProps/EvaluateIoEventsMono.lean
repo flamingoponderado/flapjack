@@ -136,7 +136,7 @@ private theorem eventsMeasure {width : Nat} [NeZero width] {C F : Type} :
     repeat' (first | split at h | (simp only [Prod.mk.injEq] at h; obtain ⟨-, h2⟩ := h; subst h2))
     all_goals first
       | exact List.prefix_refl _
-      
+
       | exact sharedMemoryEventsPrefix operation register _ (decClock s) s' r h
   case seq first second =>
     rw [evaluate_seq, StackSemEvaluateClock.fixClockEvaluate] at h
@@ -260,7 +260,7 @@ private theorem eventsMeasure {width : Nat} [NeZero width] {C F : Type} :
           have hc : s.ffi.ioEvents <+: t1.ffi.ioEvents :=
             ih _ (callee_measure_lt prog _ (setVar link (.loc l1 l2) s) h0) prog _ rfl r1 t1 h1
           rw [hfx] at h hlt
-          
+
           rcases r1 with _ | ⟨x⟩ | ⟨x⟩ | _ | _ | _ | _ | _ | _
           all_goals try (exact leaf _ _ h hc)
           · by_cases hx : x = .loc l1 l2

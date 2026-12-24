@@ -514,7 +514,7 @@ theorem decodeRex_congr_upto (r r' : Nat → BitVec 8) (rexW rexR rexB : Bool)
       dsimp only at hd
       by_cases hmod : p.modBits = 3
       · rw [ite_eq_left hmod] at hd
-        
+
         by_cases hr : p.regBits = 0
         · rw [ite_eq_left hr] at hd
           simp only [Option.some.injEq, Prod.mk.injEq] at hd
@@ -533,7 +533,7 @@ theorem decodeRex_congr_upto (r r' : Nat → BitVec 8) (rexW rexR rexB : Bool)
           rw [ite_eq_left hr]
           rw [← himm, ← hi, hlen']
         · rw [ite_eq_right hr] at hd
-          
+
           cases hg : group3OfExt p.regBits p.rm.regOf with
           | none => simp [hg] at hd
           | some insn =>
@@ -564,7 +564,7 @@ theorem decodeRex_congr_upto (r r' : Nat → BitVec 8) (rexW rexR rexB : Bool)
       dsimp only at hd
       by_cases hmod : p.modBits = 3
       · rw [ite_eq_left hmod] at hd
-        
+
         cases hg : group5OfExt p.regBits p.rm.regOf with
         | none => simp [hg] at hd
         | some insn =>
@@ -824,7 +824,7 @@ theorem decodeRex_congr_upto (r r' : Nat → BitVec 8) (rexW rexR rexB : Bool)
       rw [ite_eq_right hw]
       rw [← hi32, ← hi, hlen]
   · rename_i hb
-    
+
     split at hd
     · rename_i hA
       split at hd
@@ -868,7 +868,7 @@ theorem decodeRex_congr_upto (r r' : Nat → BitVec 8) (rexW rexR rexB : Bool)
               rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
               rw [ite_eq_right hA]
               rw [ite_eq_left hB]
-              
+
               rw [hpm]
               simp only []
               rw [hC]
@@ -1393,7 +1393,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
       dsimp only at hd
       by_cases hmod : p.modBits = 3
       · rw [ite_eq_left hmod] at hd
-        
+
         cases hg : group5OfExt p.regBits p.rm.regOf with
         | none => simp [hg] at hd
         | some insn =>
@@ -1415,7 +1415,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         simp at hd
 
   · rename_i hb
-    
+
     split at hd
     · rename_i hA
       split at hd
@@ -1430,7 +1430,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0x0F from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_left hA]
         rw [hC]
         rw [← himm, ← hi, hlen]
@@ -1458,7 +1458,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
               rw [show (r' 0).toNat = 0x0F from by rw [← h0]; exact hb]
               simp only []
               rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-              
+
               rw [ite_eq_right hA]
               rw [ite_eq_left hB]
               rw [hpm]
@@ -1492,7 +1492,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
               rw [show (r' 0).toNat = 0x0F from by rw [← h0]; exact hb]
               simp only []
               rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-              
+
               rw [ite_eq_right hA]
               rw [ite_eq_right hB]
               rw [ite_eq_left hC]
@@ -1523,7 +1523,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
                 rw [show (r' 0).toNat = 0x0F from by rw [← h0]; exact hb]
                 simp only []
                 rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-                
+
                 rw [ite_eq_right hA]
                 rw [ite_eq_right hB]
                 rw [ite_eq_right hC]
@@ -1535,7 +1535,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
           · simp at hd
 
   · rename_i hb
-    
+
     split at hd
     · rename_i hrex
       split at hd
@@ -1547,7 +1547,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_left hrex]
         rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
         rw [ite_eq_left hop]
@@ -1574,7 +1574,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
               rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
               simp only []
               rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-              
+
               rw [ite_eq_left hrex]
               rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
               rw [ite_eq_right hop]
@@ -1599,7 +1599,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
                 rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
                 simp only []
                 rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-                
+
                 rw [ite_eq_left hrex]
                 rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
                 rw [ite_eq_right hop]
@@ -1637,7 +1637,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
                   rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
                   simp only []
                   rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-                  
+
                   rw [ite_eq_left hrex]
                   rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
                   rw [ite_eq_right hop]
@@ -1658,7 +1658,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_right hrex]
         rw [ite_eq_left hb1]
         exact decodeSSE_congr_upto r r' 2 0x66 false false false false i len (Or.inl ⟨rfl, rfl⟩) hd h
@@ -1683,7 +1683,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
               rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
               simp only []
               rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-              
+
               rw [ite_eq_right hrex]
               rw [ite_eq_right hb1]
               rw [ite_eq_left hb89]
@@ -1706,7 +1706,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
                 rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
                 simp only []
                 rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-                
+
                 rw [ite_eq_right hrex]
                 rw [ite_eq_right hb1]
                 rw [ite_eq_left hb89]
@@ -1742,7 +1742,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
                   rw [show (r' 0).toNat = 0x66 from by rw [← h0]; exact hb]
                   simp only []
                   rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-                  
+
                   rw [ite_eq_right hrex]
                   rw [ite_eq_right hb1]
                   rw [ite_eq_right hb89]
@@ -1755,7 +1755,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
           · simp at hd
 
   · rename_i hb
-    
+
     split at hd
     · rename_i hrex
       split at hd
@@ -1767,7 +1767,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0xF2 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_left hrex]
         rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
         rw [ite_eq_left hop]
@@ -1782,14 +1782,14 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0xF2 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_right hrex]
         rw [ite_eq_left hb1]
         exact decodeSSE_congr_upto r r' 2 0xF2 false false false false i len (Or.inl ⟨rfl, rfl⟩) hd h
       · simp at hd
 
   · rename_i hb
-    
+
     split at hd
     · rename_i hrex
       split at hd
@@ -1801,7 +1801,7 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0xF3 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_left hrex]
         rw [show (r' 2).toNat = (r 2).toNat from by rw [← h2]]
         rw [ite_eq_left hop]
@@ -1816,14 +1816,14 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
         rw [show (r' 0).toNat = 0xF3 from by rw [← h0]; exact hb]
         simp only []
         rw [show (r' 1).toNat = (r 1).toNat from by rw [← h1]]
-        
+
         rw [ite_eq_right hrex]
         rw [ite_eq_left hb1]
         exact decodeSSE_congr_upto r r' 2 0xF3 false false false false i len (Or.inl ⟨rfl, rfl⟩) hd h
       · simp at hd
 
   · rename_i hb
-    
+
     split at hd
     · rename_i hrex
       have hl := decodeRex_len_ge1 r _ _ _ i len hd

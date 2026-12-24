@@ -20,7 +20,9 @@ private theorem destConstant_noMti (e : ClosLang.Exp) (c : ClosLang.Const)
     | cons a rest => cases op <;> simp at decoded
     | nil =>
       cases op <;> try simp at decoded
-      case intOp op => cases op <;> simp at decoded ; simp [noMti, noMtiList]
+      case intOp op =>
+        cases op <;> simp at decoded
+        simp [noMti, noMtiList]
       case blockOp op => cases op <;> simp at decoded <;> simp [noMti, noMtiList]
 
 private theorem destConstants_noMti (xs : List ClosLang.Exp) (cs : List ClosLang.Const)

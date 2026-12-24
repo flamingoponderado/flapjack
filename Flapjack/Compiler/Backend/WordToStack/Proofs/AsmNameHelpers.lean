@@ -29,7 +29,8 @@ theorem callDestStackAsmName {width : Nat} [NeZero width]
       all_goals try split_ifs
       all_goals simp [wStackLoadNative, stackAsmName]
     simpa only [compiled] using safe
-  · cases target <;> simp_all ; omega
+  · cases target <;> simp_all
+    omega
 
 /-- Entire original live-bitmap naming implication; its reduced-count guard
 is retained although other configuration fields remain arbitrary. -/

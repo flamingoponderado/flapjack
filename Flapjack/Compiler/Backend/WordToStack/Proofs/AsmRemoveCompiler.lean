@@ -47,7 +47,8 @@ private theorem instRemove {width : Nat} [NeZero width]
       all_goals first | trivial | omega
   | const n w =>
       simp only [wInstNative, wRegWrite1Native]
-      split_ifs <;> simp_all [stackAsmRemove, regName] ; omega
+      split_ifs <;> simp_all [stackAsmRemove, regName]
+      omega
   | skip => trivial
 
 /-- Entire original compiler removal theorem, with exactly its reduced-count

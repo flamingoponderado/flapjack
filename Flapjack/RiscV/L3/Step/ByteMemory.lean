@@ -524,7 +524,7 @@ theorem raw_read_expanded1 (p : BitVec 64) (s : riscv_state)
   have b0 := memory_raw_read_aligned_byte p s ⟨0, by decide⟩ aligned 0 (by decide)
   simp only [Nat.reduceMul, BitVec.add_zero] at b0
   rw [← b0]
-  
+
 
 /-- Exact byte-expanded little-endian native read, using only original alignment. -/
 theorem raw_read_expanded2 (p : BitVec 64) (s : riscv_state)

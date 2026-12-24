@@ -25,7 +25,7 @@ theorem idxRangeRel_exception_free {C : Type}
   have separate := (allDisjoint_iff_bounded _).mp disjoint 0 3 (by simp) (by simp) (by decide)
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at separate
   have block : (start.eidx, IndexKind.exception) ∈ idxBlock start finish := by
-    
+
     simp [idxBlock, fits]
   cases lookup : genv.c.lookup ((start.eidx, none), arity) with
   | none => rfl
@@ -104,9 +104,9 @@ theorem idxRangeRel_installException {C : Type}
       other (genvAllocatedIndices genv) (start.eidx, .exception) disjoint
     · intro ⟨i, kind⟩ member
       change (i, kind) ∈ idxBlock { start with eidx := start.eidx + 1 } finish at member
-      
+
       cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at member ⊢ <;> omega
-    · 
+    ·
       simp only [idxBlock, Set.mem_ofPred_eq]
       omega
     · simp only [idxBlock, Set.mem_ofPred_eq]

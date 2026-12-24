@@ -136,9 +136,9 @@ theorem tryIfHoist2NoInst {width : Nat} [NeZero width]
     all_goals repeat' first
       | assumption
       | exact firstValid.1
-      
-      
-      
+
+
+
       | apply And.intro
       | (apply everyInstConstFp; simp_all [everyInst])
       | (apply ih; assumption)

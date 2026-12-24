@@ -161,7 +161,7 @@ theorem ffi_success_setup_call {width : Nat} [NeZero width] {C F : Type}
     stateRel_cutStateOpt_some conf l1 l2 source target locs args values names cut ⟨related, read, cutRun⟩
   refine ⟨firstVar, secondVar, first, second, config, bytes, updated, ffi, address1, address2, wordCut,
     argsEq, firstRead, secondRead, call, lengthEq, configRead, bytesRead, ?_, wordCutRun, cutWordRelated, ?_, ?_, ?_⟩
-  · 
+  ·
     cases empty : (name == Basis.Pure.MlString.ofString "") <;>
       simp only [Bool.false_eq_true, ↓reduceIte]
     all_goals
@@ -173,7 +173,7 @@ theorem ffi_success_setup_call {width : Nat} [NeZero width] {C F : Type}
       simp [wordListSeq, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.setVar,
         WordSemStateFiniteExact.wordExp,
         WordSemStateFiniteExact.fixClock, ptrEval, length1, ptr2Eval, length2]
-  · 
+  ·
     have ffiEq : target.ffi = source.ffi := related.1
     have len1 : (BitVec.ofNat width config.length).toNat = config.length := by
       simpa only [decoded1.1] using decoded1.2

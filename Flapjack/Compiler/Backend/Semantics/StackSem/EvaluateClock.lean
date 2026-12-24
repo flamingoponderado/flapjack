@@ -87,7 +87,7 @@ private theorem clockMeasure {width : Nat} [NeZero width] {C F : Type} :
     repeat' (first | split at h | (simp only [Prod.mk.injEq] at h; obtain ⟨-, h2⟩ := h; subst h2))
     all_goals first
       | exact Nat.le_refl _
-      
+
       | exact Nat.le_trans (StackSemClock.shMemOpClock operation register _ (decClock s) s' r h) (by simp [decClock])
   case seq first second =>
     apply StackSemClockControl.evaluateClockSeq first second s _ _ r s' h
@@ -198,7 +198,7 @@ private theorem clockMeasure {width : Nat} [NeZero width] {C F : Type} :
             simp only [decClock, setVar]
             omega
           rw [hfx] at h hlt
-          
+
           rcases r1 with _ | ⟨x⟩ | ⟨x⟩ | _ | _ | _ | _ | _ | _
           all_goals try (exact leaf _ _ h hc)
           · by_cases hx : x = .loc l1 l2

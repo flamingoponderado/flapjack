@@ -583,7 +583,7 @@ theorem comp_measure {width : Nat} [NeZero width] {C F : Type}
       try (simp only [Prod.mk.injEq] at h; obtain ⟨rfl, rfl⟩ := h; rfl)
     rcases h4 : getVar p4 s with _ | ⟨w4 | _⟩ <;> simp only [h4] at h ⊢ <;>
       try (simp only [Prod.mk.injEq] at h; obtain ⟨rfl, rfl⟩ := h; rfl)
-    
+
     simp only [renameState_codeBuffer, renameState_useStack, hK, Bool.false_eq_true, ite_false]
       at h ⊢
     rcases hfl : wordSemBufferFlush s.codeBuffer w1 w2 with _ | ⟨bytes, cb⟩ <;>

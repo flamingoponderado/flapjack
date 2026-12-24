@@ -182,7 +182,7 @@ theorem wordToStackRegBoundCallReturn {width : Nat} [NeZero width]
     | exact hd.2
     | exact Flapjack.WordToStackProofs.RegisterBoundFlat.liveBound _ _ _
     | exact stackArgsBound _ _ _
-    
+
     | trivial
     | simp
     | omega
@@ -224,7 +224,7 @@ theorem wordToStackRegBoundCallHandler {width : Nat} [NeZero width]
     | exact hd.2
     | exact Flapjack.WordToStackProofs.RegisterBoundFlat.liveBound _ _ _
     | exact stackArgsBound _ _ _
-    
+
     | exact handlerSafe
     | trivial
     | simp

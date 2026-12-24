@@ -158,7 +158,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
               simp_all
           | true =>
               simp only [hs, ite_true] at hEval
-              
+
               obtain ⟨resB, tB, hbody⟩ : ∃ resB tB,
                   evaluateHOLFiniteState (setVarHOLFinite v value s) prog = (resB, tB) :=
                 ⟨_, _, Prod.mk.eta.symm⟩
@@ -1348,7 +1348,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   shapeEqHOL (shapeOfHOLExact retValue)
                                     returnShape) = true
                             · rw [ite_eq_left hshape] at hEval
-                              
+
                               have hshapeProp := Bool.and_eq_true .. |>.mp hshape
                               have hShapeEq1 : shapeOfHOLExact retValue = shape :=
                                 (shapeEqHOL_eq_true _ _).mp hshapeProp.1

@@ -43,7 +43,8 @@ theorem callDestStackAsmRemove {configWidth : Nat} {width : Nat} [NeZero configW
     (width := width) dest args frame
   rw [compiled] at bounds
   refine ⟨removeOfBound conf setup (frame.1 + 2) bounds.1 (by omega), ?_⟩
-  cases target <;> simp_all ; omega
+  cases target <;> simp_all
+  omega
 
 /-- Entire original live-bitmap output implication, retaining arbitrary source
 cutsets, bitmap/frame inputs and the full original compiler output equality. -/

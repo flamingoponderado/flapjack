@@ -310,7 +310,7 @@ theorem wordEqList_unclamped {width : Nat} [NeZero width] (conf : Config)
         | loc p q => rfl
         | word w2 =>
           have clamp := fixClock_wordEq conf store domain memory (limit - 1) (clock - 1) w1 w2
-          repeat' first | split 
+          repeat' first | split
           all_goals simp_all
 
 

@@ -1984,7 +1984,7 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
       subst d
       have e0 := expsexpString_canonical a v0 h0
       simp only [Bool.and_eq_true, beq_iff_eq] at hn
-      
+
       simp [decsexp, expsexpNode, listsexp, e0, hn]
       constructor <;> rfl
   | case2 name a term hn =>
@@ -2024,7 +2024,7 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
         have e1 := decodeTypeDef_canonical b v1 h1
         simp only [bne_iff_ne, not_not] at ht
         simp only [beq_iff_eq] at hn
-        
+
         simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
         constructor <;> rfl
   | case6 name a b term ht hn0 hn1 hn ihb =>
@@ -2085,7 +2085,7 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
           have e2 := decodeExp_canonical c v2 h2
           simp only [bne_iff_ne, not_not] at ht
           simp only [beq_iff_eq] at hn
-          
+
           simp [decsexp, expsexpNode, listsexp, e0, e1, e2, ht, hn]
           constructor <;> rfl
   | case11 name a b c term ht hn0 hn =>
