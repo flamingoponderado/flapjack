@@ -3,6 +3,7 @@ module
 public import Flapjack.HolRef
 public import Flapjack.Pancake.Semantics.CrepSem.EvaluateInd
 public import Flapjack.Pancake.Semantics.CrepProps
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -311,138 +312,38 @@ theorem evalCrepSemHOLProgExact_add_clock_eq {width : Nat} [NeZero width] {σ : 
               exact ⟨hr, by subst hs; rfl⟩
     · intro lhss pop rhss s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_primitive] at heval ⊢
-      cases hmap : rhss.mapM s.locals.lookup with
-      | none => simpa only [hmap] using crepPairAddClock_congr ck heval
-      | some ws =>
-          simp only [hmap] at heval ⊢
-          cases hprim : crepPrimopHOLExact pop ws with
-          | none => simpa only [hprim] using crepPairAddClock_congr ck heval
-          | some results =>
-              simp only [hprim] at heval ⊢
-              by_cases hcond : ((decide (lhss.length = results.length) &&
-                  lhss.all (fun v => (s.locals.lookup v).isSome)) && decide lhss.Nodup) = true
-              · rw [ite_eq_left hcond] at heval ⊢
-                exact crepPairAddClock_congr ck heval
-              · rw [ite_eq_right hcond] at heval ⊢
-                exact crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all
     · intro v src s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_assign] at heval ⊢
       rw [crepExactEvalExp_addClock] at ⊢
-      cases hsrc : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) src with
-      | none => simpa only [hsrc] using crepPairAddClock_congr ck heval
-      | some w =>
-          simp only [hsrc] at heval ⊢
-          cases hlook : s.locals.lookup v with
-          | none => simpa only [hlook] using crepPairAddClock_congr ck heval
-          | some val =>
-              simpa only [hlook, CrepSemHOLState.setVar_addClock]
-                using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all
     · intro dst src s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_store] at heval ⊢
       rw [crepExactEvalExp_addClock, crepExactEvalExp_addClock] at ⊢
-      cases hdst : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) dst with
-      | none => simpa only [hdst] using crepPairAddClock_congr ck heval
-      | some dv =>
-          cases hsrc : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) src with
-          | none => simpa only [hdst, hsrc] using crepPairAddClock_congr ck heval
-          | some sv =>
-              cases dv with
-              | word account =>
-                  cases sv with
-                  | word w =>
-                      cases hdec : (fun a => Classical.propDecidable (s.memaddrs a)) account with
-                      | isTrue ht =>
-                          simpa only [hdst, hsrc, hdec] using crepPairAddClock_congr ck heval
-                      | isFalse hf =>
-                          simpa only [hdst, hsrc, hdec] using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all
     · intro dst src s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_store32] at heval ⊢
       rw [crepExactEvalExp_addClock, crepExactEvalExp_addClock] at ⊢
-      cases hdst : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) dst with
-      | none => simpa only [hdst] using crepPairAddClock_congr ck heval
-      | some dv =>
-          cases hsrc : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) src with
-          | none => simpa only [hdst, hsrc] using crepPairAddClock_congr ck heval
-          | some sv =>
-              cases dv with
-              | word address =>
-                  cases sv with
-                  | word w =>
-                      simp only [crepExactMemStore32_addClock]
-                      cases hstore : crepExactMemStore32 s
-                          (fun a => Classical.propDecidable (s.memaddrs a)) address
-                          (BitVec.ofNat 32 w.toNat) with
-                      | none => simpa only [hdst, hsrc, hstore]
-                        using crepPairAddClock_congr ck heval
-                      | some memory =>
-                          simpa only [hdst, hsrc, hstore] using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all [crepExactMemStore32_addClock]
     · intro dst src s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_storeByte] at heval ⊢
       rw [crepExactEvalExp_addClock, crepExactEvalExp_addClock] at ⊢
-      cases hdst : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) dst with
-      | none => simpa only [hdst] using crepPairAddClock_congr ck heval
-      | some dv =>
-          cases hsrc : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) src with
-          | none => simpa only [hdst, hsrc] using crepPairAddClock_congr ck heval
-          | some sv =>
-              cases dv with
-              | word address =>
-                  cases sv with
-                  | word w =>
-                      simp only [crepExactMemStoreByte_addClock]
-                      cases hstore : crepExactMemStoreByte s
-                          (fun a => Classical.propDecidable (s.memaddrs a)) address
-                          (UInt8.ofNat w.toNat) with
-                      | none => simpa only [hdst, hsrc, hstore]
-                        using crepPairAddClock_congr ck heval
-                      | some memory =>
-                          simpa only [hdst, hsrc, hstore] using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all [crepExactMemStoreByte_addClock]
     · intro dst src s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_storeGlob] at heval ⊢
       rw [crepExactEvalExp_addClock] at ⊢
-      cases hsrc : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) src with
-      | none => simpa only [hsrc] using crepPairAddClock_congr ck heval
-      | some w =>
-          simpa only [hsrc, CrepSemHOLState.setGlobals_addClock]
-            using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all
     · intro operator name address s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_shMem] at heval ⊢
       rw [crepExactEvalExp_addClock] at ⊢
-      cases haddr : crepExactEvalExp s (fun a => Classical.propDecidable (s.memaddrs a)) address with
-      | none => simpa only [haddr] using crepPairAddClock_congr ck heval
-      | some av =>
-          cases av with
-          | word addressValue =>
-              simp only [haddr] at heval ⊢
-              by_cases hload : crepIsLoadMemOp operator
-              · simp only [ite_eq_left hload] at heval ⊢
-                cases hlook : s.locals.lookup name with
-                | none => simpa only [hlook] using crepPairAddClock_congr ck heval
-                | some val =>
-                    simp only [crepShMemLoadHOL_addClock]
-                    cases hrun : crepShMemLoadHOL operator name addressValue s
-                        (fun a => Classical.propDecidable (s.shMemaddrs a)) with
-                    | mk r1 s1 =>
-                        rw [hlook] at heval
-                        simp only [hrun] at heval ⊢
-                        rw [Prod.mk.injEq] at heval ⊢
-                        obtain ⟨hr, hs⟩ := heval
-                        exact ⟨hr, by subst hs; rfl⟩
-              · simp only [ite_eq_right hload] at heval ⊢
-                cases hlook : s.locals.lookup name with
-                | none => simpa only [hlook] using crepPairAddClock_congr ck heval
-                | some val =>
-                    cases val with
-                    | word w =>
-                        simp only [crepShMemStoreHOL_addClock]
-                        cases hrun : crepShMemStoreHOL operator name addressValue s
-                            (fun a => Classical.propDecidable (s.shMemaddrs a)) with
-                        | mk r1 s1 =>
-                            rw [hlook] at heval
-                            simp only [hrun] at heval ⊢
-                            rw [Prod.mk.injEq] at heval ⊢
-                            obtain ⟨hr, hs⟩ := heval
-                            exact ⟨hr, by subst hs; rfl⟩
+      case_eqs at heval
+      all_goals simp_all [crepShMemLoadHOL_addClock, crepShMemStoreHOL_addClock]
     · intro c1 c2 s ih1 ih2 res st ck heval hnt
       rw [evalCrepSemHOLProgExact_seq_fixClockFree] at heval ⊢
       cases hfirst : evalCrepSemHOLProgExact s c1 with
@@ -552,11 +453,8 @@ theorem evalCrepSemHOLProgExact_add_clock_eq {width : Nat} [NeZero width] {σ : 
     · intro es s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_return] at heval ⊢
       rw [evalCrepSemHOLExps_addClock] at ⊢
-      cases hval : es.mapM (evalCrepSemHOLExp s) with
-      | none => simpa only [hval] using crepPairAddClock_congr ck heval
-      | some ws =>
-          simpa only [hval, CrepSemHOLState.emptyLocals_addClock]
-            using crepPairAddClock_congr ck heval
+      case_eqs at heval
+      all_goals simp_all
     · intro e s res st ck heval hnt
       rw [evalCrepSemHOLProgExact_raise] at heval ⊢
       rw [CrepSemHOLState.emptyLocals_addClock]
@@ -706,47 +604,8 @@ theorem evalCrepSemHOLProgExact_add_clock_eq {width : Nat} [NeZero width] {σ : 
       rw [evalCrepSemHOLProgExact_extCall] at heval ⊢
       rw [CrepAddClock_locals] at ⊢
       rw [crepExactMemLoadByteWord8_addClock] at ⊢
-      cases h1 : s.locals.lookup len1 with
-      | none => simp only [h1] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-      | some v1 =>
-          cases h2 : s.locals.lookup ptr1 with
-          | none => simp only [h1, h2] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-          | some v2 =>
-              cases h3 : s.locals.lookup len2 with
-              | none => simp only [h1, h2, h3] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-              | some v3 =>
-                  cases h4 : s.locals.lookup ptr2 with
-                  | none => simp only [h1, h2, h3, h4] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-                  | some v4 =>
-                      cases v1 with
-                      | word configLength =>
-                          cases v2 with
-                          | word configAddress =>
-                              cases v3 with
-                              | word arrayLengthValue =>
-                                  cases v4 with
-                                  | word arrayAddress =>
-                                      cases hread1 : readBytearrayWordHOL (byteWidth := 8)
-                                          configAddress configLength.toNat
-                                          (crepExactMemLoadByteWord8 s
-                                            (fun a => Classical.propDecidable (s.memaddrs a))) with
-                                      | none => simp only [h1, h2, h3, h4, hread1] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-                                      | some configBytes =>
-                                          cases hread2 : readBytearrayWordHOL (byteWidth := 8)
-                                              arrayAddress arrayLengthValue.toNat
-                                              (crepExactMemLoadByteWord8 s
-                                                (fun a => Classical.propDecidable (s.memaddrs a))) with
-                                          | none => simp only [h1, h2, h3, h4, hread1, hread2] at heval ⊢; obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-                                          | some arrayBytes =>
-                                              cases hffi : callFFIHOL s.ffi (.extCall ffi_index)
-                                                  configBytes arrayBytes with
-                                              | final event =>
-                                                  simp only [h1, h2, h3, h4, hread1, hread2, hffi] at heval ⊢
-                                                  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
-                                              | ret newFfi newBytes =>
-                                                  simp only [h1, h2, h3, h4, hread1, hread2, hffi,
-                                                    crepExactWriteBytearrayWord8_addClock] at heval ⊢
-                                                  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval; rfl
+      case_eqs at heval
+      all_goals simp_all [crepExactWriteBytearrayWord8_addClock]
   exact hmain p t res st ck h hnt
 
 end Flapjack
