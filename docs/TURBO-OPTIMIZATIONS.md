@@ -111,6 +111,7 @@ includes the rows above it.
 | 9 | bit tests `x & mask` and `(x >> k) & 1` in conditions as test-with-mask | 262.4 | 409.2 | −1.6% | 24 s |
 | 10 | allocator built into `x64main` (no Python) | 262.8 | 409.6 | +0.15% (noise) | 27 s |
 | 11 | commutative operands exchanged before two-address conversion | 258.4 | 402.2 | −1.7% | 21 s |
+| 12 | loops without `continue` rotated (test at the bottom) | 255.5 | 398.0 | −1.1% | 20 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -306,23 +307,69 @@ includes the rows above it.
   unchanged.
 - **Impact** (on top of 5 to 10): 258.4 G init / 402.2 G std, −1.7% / −1.8%.
 
+### 12. Loops without `continue` are rotated
+
+- **File:** `Pancake/CrepToLoop/ContextExact.lean` (`crepNoContinue`,
+  `rotLoopHOLExact`, the `While` clause of `compileHOLExact`).
+- **Deviation from CakeML.** `while c {B}` whose body contains no `continue` (at any
+  depth) is compiled as `if c { loop { B; if c continue else break } }`: one test
+  before the loop and one conditional jump per iteration, instead of a test at the top
+  and a jump back to it. A body with a `continue` keeps HOL's shape (a `continue`
+  would skip the bottom test).
+- **Proof.** `NCompileCorrect/NoContinue.lean` (`crepNoContinue_sound`: such a body
+  never ends in `Continue n`, by `evaluate_ind`). `NCompileCorrect/While.lean` adds
+  `WhileLoopAt` (the rotated loop is correct from any related target state in which
+  the condition holds), `crepToLoop_while_rot_loop` (one turn: body, bottom test via
+  `condBranch_eval`, then the loop again) and `crepToLoop_while_rot` (first test, then
+  the loop). The re-entry state after the bottom test differs from the entry state, so
+  the induction of `ncompile_correct` (`Assembly.lean`) now carries
+  `PropertyAt ∧ WhileLoopOf`; no frame lemma for `loopSem` was needed. The HOL-shaped
+  case theorem `crepToLoop_ncompile_correct_while` gains the premise
+  `crepNoContinue c = false`. Four syntactic invariants got the extra shape
+  (`CompExpSurvives`, `NotMemContextAssigned`, `LocValueFree`,
+  `PanToWord/EveryInstOkLess`). About 590 lines added. `crepToLoop_ncompile_correct`,
+  `crepToLoop_ocompile_correct` and the end-to-end statements are unchanged.
+- **Test.** `Test/CrepToLoopCompileExactParity.lean`: the HOL-shape example now uses a
+  body with `continue`; a second example shows the rotated shape.
+- **Impact** (on top of 5 to 11): 255.5 G init / 398.0 G std, −1.1% / −1.0%. The
+  unverified experiment's −2.0% included the jump-to-a-jump change below: without it
+  the bottom test is emitted as `jcc L; jmp head; L: jmp exit`.
+
 ### Not done
 
-- **Loop rotation** (`while c {B}` as `if c { loop { B; if c continue else break } }`
-  when `B` has no `continue`; −2.0% in the unverified experiment). Not attempted.
-  `condBranch_eval` gives, for each pair of branch programs, *some* state related to
-  the source state from which the chosen branch runs. The induction hypothesis of the
-  `While` case speaks about the compiled loop entered through the top test, while the
-  rotated loop re-enters after the bottom test, from a different (equally related)
-  state. Joining the two needs a new fact: the loop's behaviour depends only on the
-  locals in its cutset and both states agree on those (the test code only writes
-  temporaries above `vmax`), plus a lemma that a body without `continue` never yields
-  `Continue`. That is a rewrite of `NCompileCorrect/While.lean` (330 lines) and new
-  frame lemmas for `loopSem`; the estimate of 500 to 900 lines stands.
-- **Conditional jump to a jump** (`stack_to_lab`, −0.4% in the experiment). Not
-  attempted: it changes `flatten`, whose proofs (`StackToLab/Proofs/FlattenCorrect/`
-  `If.lean`, `Loop.lean`) reason about label positions; estimated 400 to 800 lines
-  for the smallest gain of the list.
+- **Conditional jump to a jump** (`stack_to_lab`; with rotation in place it is worth
+  about −0.9%, the rest of the experiment's −2.0%: the bottom test of a rotated loop is
+  `jcc L; jmp head; L: jmp exit`). Not attempted: it changes `flatten`, whose proofs
+  (`StackToLab/Proofs/FlattenCorrect/` `If.lean`, `Loop.lean`) reason about label
+  positions; estimated 400 to 800 lines.
+- **Three-address add and shift (`lea`)**. After item 11 the remaining copies before
+  a two-address operation are `mov r,r; shl $i,r` 1.56%, `mov r,r; add $i,r` 0.70%,
+  `mov r,r; add r,r` 0.13% of executed instructions (≤ 2.3% together). The x64 `asm`
+  constructors can only express them with a general `lea`, and the trusted machine
+  model (`X64/Machine/Decode.lean`) accepts only rip-relative `lea` and rejects SIB
+  bytes with an index. Extending decoder, executor and the encoder proof
+  (`MemDecodeProof` is 2817 lines for base+displacement alone) is estimated at 2000
+  to 3000 lines and enlarges the trusted model. Not attempted.
+- **Address arithmetic folded into loads and stores** (base+index×scale). Adds that
+  feed a load address are ≈ 5.0% of instructions, `shl; add` pairs ≈ 4.3%.
+  Displacement folding already works (missed cases 0.03%). Needs either a `Lea`
+  arithmetic constructor through the whole backend (3000 to 5000 lines; `LongMul`
+  touches about 109 files) or an index register in `Addr` (6000 to 10000 lines), plus
+  the machine-model extension above. Not attempted.
+- **Constants.** `movabs` ≈ 4%, `mov $imm` 2.5%, `xor`-zero 2.7% of instructions;
+  these are already the shortest encodings the model has, the cost is in
+  rematerialisation, an allocator matter (unverified side), not instruction selection.
+- **`nop` padding only at address-taken labels.** `nop`s are 1.3 to 1.5% of executed
+  instructions. Every label is kept at an even address by `lab_to_target`; the
+  evenness invariant is used in 25 files of `LabToTarget/` (code-pointer tagging in
+  the word-to-stack relation relies on it for all labels). Restricting it to
+  address-taken labels needs a new label classification carried through those
+  proofs; estimated 1000 to 2000 lines. Not attempted.
+- **Calling convention** (native `call`/`ret`, callee-saved registers, stack-limit
+  check). Not attempted this round. The stack-limit check costs ≈ 1.4% but removing it
+  is unsound without a guard-page model; `call`/`ret` and callee-saved registers
+  change `word_to_stack` (≈ 40k proof lines) and `stack_alloc` (≈ 20k); no cheap
+  verified part was found.
 ### Functional fix: locals under `ld32` and `st32`
 
 - **File:** `Parser/Localise.lean`. CakeML's `localise_exp` and `localise_prog` have no

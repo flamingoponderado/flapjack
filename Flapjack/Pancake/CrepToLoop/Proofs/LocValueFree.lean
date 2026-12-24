@@ -394,9 +394,16 @@ private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
         (compileHOLExact_locValueFree context live elseBranch)
   | context, live, .while condition body => by
       have hbody := compileHOLExact_locValueFree context live body
-      simp only [compileHOLExact, holLoopProgLocValueFree]
-      exact condBranchHOLExact_locValueFree context live condition _ _
-        (by simp [holLoopProgLocValueFree, hbody]) (by simp [holLoopProgLocValueFree])
+      simp only [compileHOLExact]
+      split
+      · refine condBranchHOLExact_locValueFree context live condition _ _ ?_
+          (by simp [holLoopProgLocValueFree])
+        simp only [rotLoopHOLExact, holLoopProgLocValueFree, Bool.and_eq_true]
+        exact ⟨hbody, condBranchHOLExact_locValueFree context live condition _ _
+          (by simp [holLoopProgLocValueFree]) (by simp [holLoopProgLocValueFree])⟩
+      · simp only [holLoopProgLocValueFree]
+        exact condBranchHOLExact_locValueFree context live condition _ _
+          (by simp [holLoopProgLocValueFree, hbody]) (by simp [holLoopProgLocValueFree])
   | context, live, .assign name value => by
       cases hname : context.vars.lookup name with
       | none => simp [compileHOLExact, hname, holLoopProgLocValueFree]

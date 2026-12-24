@@ -567,6 +567,32 @@ theorem condBranchHOLExact_preserves {width : Nat} [NeZero width] (ctxt : CrepTo
       obtain ⟨hc1, hc2⟩ := hor c1 c2 he
       exact ih c1 p1 _ hs.1 hc1 h1 (ih c2 p1 p2 hs.2 hc2 h1 h2)
 
+/-- No `continue` anywhere in the program (loops and handlers included), so running
+it never ends in a `Continue`. Flapjack-only. -/
+def crepNoContinue {width : Nat} [NeZero width] : CrepProgHOL width → Bool
+  | .continue _ => false
+  | .dec _ _ p => crepNoContinue p
+  | .seq a b => crepNoContinue a && crepNoContinue b
+  | .ite _ a b => crepNoContinue a && crepNoContinue b
+  | .while _ c => crepNoContinue c
+  | .call (some (_, some (_, p))) _ _ => crepNoContinue p
+  | _ => true
+
+/-- The rotated loop of `while condition {body}`: the body, then the test, which
+continues or leaves. It is entered only after a first test (see `compileHOLExact`),
+so each iteration has one conditional jump and no jump back to a test at the top.
+Used when the body has no `continue` (a `continue` would skip the test).
+
+**Deviation from HOL4** (`crep_to_loopScript.sml` `compile_def`, `While`): HOL tests
+at the top of the loop. -/
+def rotLoopHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
+    (compiledBody : HolLoopProg width) : HolLoopProg width :=
+  .loop live
+    (.seq compiledBody
+      (condBranchHOLExact context live condition (.continue 0) (.break 0)))
+    live
+
 /-- Exact HOL `compile_def` (`crep_to_loopScript.sml:120-213`) over the
 width-indexed `CrepProgHOL` and `HolLoopProg` carriers. The context's two map
 fields use the reviewed canonical finite-support translation, and word fields
@@ -657,10 +683,14 @@ def compileHOLExact {width : Nat} [NeZero width]
       condBranchHOLExact context live condition compiledThen compiledElse
   | .while condition body =>
       let compiledBody := compileHOLExact context live body
-      .loop live
-        (condBranchHOLExact context live condition
-          (.seq compiledBody (.continue 0)) (.break 0))
-        live
+      if crepNoContinue body then
+        condBranchHOLExact context live condition
+          (rotLoopHOLExact context live condition compiledBody) .skip
+      else
+        .loop live
+          (condBranchHOLExact context live condition
+            (.seq compiledBody (.continue 0)) (.break 0))
+          live
   | .call returnInfo name arguments =>
       let label := findLabExact context name
       let (code, compiledArguments, nextTemporary, _) :=

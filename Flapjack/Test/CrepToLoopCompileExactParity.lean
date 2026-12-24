@@ -119,15 +119,33 @@ example : compileHOLExact context live
     compileExpHOLExact, context, HolFiniteMapExact.empty,
     loopNestedSeqHOL, live]
 
+/-- HOL's loop shape, kept for a body that contains a `continue`. -/
 example : compileHOLExact context live
-    (.while (.const (1 : BitVec 8)) (.break 2) : CrepProgHOL 8) =
+    (.while (.const (1 : BitVec 8)) (.continue 1) : CrepProgHOL 8) =
       .loop live
         (.seq (.assign 5 (.const 1))
           (.seq (.ite .notEqual 5 (.imm (0 : BitVec 8))
-            (.seq (.break 2) (.continue 0)) (.break 0) live) .skip)) live := by
-  simp [compileHOLExact, condBranchHOLExact, condBranchBaseHOLExact, condTestHOLExact,
-    condTestPlainHOLExact, condBitPattern, condTestDefaultHOLExact,
+            (.seq (.continue 1) (.continue 0)) (.break 0) live) .skip)) live := by
+  simp [compileHOLExact, crepNoContinue, condBranchHOLExact, condBranchBaseHOLExact,
+    condTestHOLExact, condTestPlainHOLExact, condBitPattern, condTestDefaultHOLExact,
     compileExpHOLExact, context, HolFiniteMapExact.empty,
+    loopNestedSeqHOL, live]
+
+/-- Flapjack's rotated loop (deviation from HOL) for a body without `continue`:
+one test before the loop, then body and test inside it. -/
+example : compileHOLExact context live
+    (.while (.const (1 : BitVec 8)) (.break 2) : CrepProgHOL 8) =
+      .seq (.assign 5 (.const 1))
+        (.seq (.ite .notEqual 5 (.imm (0 : BitVec 8))
+          (.loop live
+            (.seq (.break 2)
+              (.seq (.assign 5 (.const 1))
+                (.seq (.ite .notEqual 5 (.imm (0 : BitVec 8))
+                  (.continue 0) (.break 0) live) .skip))) live)
+          .skip live) .skip) := by
+  simp [compileHOLExact, crepNoContinue, rotLoopHOLExact, condBranchHOLExact,
+    condBranchBaseHOLExact, condTestHOLExact, condTestPlainHOLExact, condBitPattern,
+    condTestDefaultHOLExact, compileExpHOLExact, context, HolFiniteMapExact.empty,
     loopNestedSeqHOL, live]
 
 example : compileHOLExact context live

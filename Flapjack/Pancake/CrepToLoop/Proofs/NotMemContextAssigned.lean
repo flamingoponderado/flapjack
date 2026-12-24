@@ -200,10 +200,18 @@ private theorem not_mem_context_assigned_aux :
         (not_mem_context_assigned_aux ctxt l p2 n hmax hne hn)
   | ctxt, l, .while cond body, n, hmax, hne, hn => by
       rw [compileHOLExact]
-      simp only [holLoopAssignedVars]
-      exact condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn
-        (by simpa [holLoopAssignedVars] using not_mem_context_assigned_aux ctxt l body n hmax hne hn)
-        (by simp [holLoopAssignedVars])
+      split
+      · refine condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn ?_
+          (by simp [holLoopAssignedVars])
+        simp only [rotLoopHOLExact, holLoopAssignedVars, List.mem_append, not_or]
+        exact ⟨not_mem_context_assigned_aux ctxt l body n hmax hne hn,
+          condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn
+            (by simp [holLoopAssignedVars]) (by simp [holLoopAssignedVars])⟩
+      · simp only [holLoopAssignedVars]
+        exact condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn
+          (by simpa [holLoopAssignedVars] using
+            not_mem_context_assigned_aux ctxt l body n hmax hne hn)
+          (by simp [holLoopAssignedVars])
   | ctxt, l, .dec name value body, n, hmax, hne, hn => by
       rw [compileHOLExact]
       rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l value with ⟨c, v, t, o⟩

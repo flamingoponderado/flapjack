@@ -538,11 +538,20 @@ theorem everyInstOkLessCrepToLoopCompile {width : Nat} [NeZero width]
     have hb := ih (sizeOf b) (by rw [← hs]; simp; omega) ctxt ns b rfl
       ⟨ht, fun e h => he e (by rw [crepExpsOfHOL]; simp [h])⟩
     rw [compileHOLExact.eq_def]; dsimp only
-    unfold everyProgHOL
-    refine ⟨by simp [loopInstOk],
-      everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩ ?_ (by simp [everyProgHOL, loopInstOk])⟩
-    unfold everyProgHOL
-    exact ⟨by simp [loopInstOk], hb, by simp [everyProgHOL, loopInstOk]⟩
+    split
+    · refine everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩ ?_
+        (by simp [everyProgHOL, loopInstOk])
+      unfold rotLoopHOLExact everyProgHOL
+      refine ⟨by simp [loopInstOk], ?_⟩
+      unfold everyProgHOL
+      exact ⟨by simp [loopInstOk], hb,
+        everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩
+          (by simp [everyProgHOL, loopInstOk]) (by simp [everyProgHOL, loopInstOk])⟩
+    · unfold everyProgHOL
+      refine ⟨by simp [loopInstOk],
+        everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩ ?_ (by simp [everyProgHOL, loopInstOk])⟩
+      unfold everyProgHOL
+      exact ⟨by simp [loopInstOk], hb, by simp [everyProgHOL, loopInstOk]⟩
   case call ri name args =>
     have hargs : ∀ e ∈ args, _ := fun e h => he e (by
       rcases ri with _ | ⟨_, _ | ⟨_, _⟩⟩ <;> rw [crepExpsOfHOL] <;> simp [h])

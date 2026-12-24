@@ -60,67 +60,113 @@ end CrepToLoopNcompileCorrectAssemblyWitnesses
 theorem crepToLoopNcompileCorrectOf {width : Nat} [NeZero width] {σ : Type} :
     ∀ (v : CrepProgHOL width) (s : CrepSemHOLState width σ), PropertyAt v s := by
   intro v s
-  apply evalCrepSemHOLProgExact_induct (P := fun x => PropertyAt x.1 x.2)
+  refine (?_ : PropertyAt (v, s).1 (v, s).2 ∧ WhileLoopOf (v, s).1 (v, s).2).1
+  apply evalCrepSemHOLProgExact_induct (P := fun x => PropertyAt x.1 x.2 ∧ WhileLoopOf x.1 x.2)
   all_goals try simp only [crepExactEvalExpClassical_eq] at *
-  · intro s res s1 t ctxt l
+  · intro s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
     exact ncompileCorrectSkipCase s res s1 t ctxt l
-  · intro v e prog s ih res s1 t ctxt l he hne hs hm hg hc hl
-    exact crepToLoop_ncompile_correct_dec v e prog s ih res s1 t ctxt l
+  · intro v e prog s ih
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
+    exact crepToLoop_ncompile_correct_dec v e prog s (fun a b => (ih a b).1) res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro lhss pop rhss s res s1 t ctxt l
+  · intro lhss pop rhss s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
     exact crepToLoop_ncompile_correct_primitive lhss pop rhss s res s1 t ctxt l
-  · intro v src s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro v src s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_assign v src s res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro dst src s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro dst src s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_store dst src s res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro dst src s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro dst src s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_store32 dst src s res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro dst src s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro dst src s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_storeByte dst src s res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro dst src s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro dst src s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_storeGlob dst src s res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro op v ad s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro op v ad s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_shMem op v ad s res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro c1 c2 s ih2 ih1 res s1 t ctxt l
-    exact crepToLoop_ncompile_correct_seq ctxt l c1 c2 s ih2 ih1 t res s1
-  · intro e c1 c2 s ih res s1 t ctxt l he hne hs hm hg hc hl
-    exact crepToLoop_ncompile_correct_if e c1 c2 s (fun w hw => ih _ w hw rfl) res s1 t ctxt l
+  · intro c1 c2 s ih2 ih1
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
+    exact crepToLoop_ncompile_correct_seq ctxt l c1 c2 s (fun a b h1 h2 => (ih2 a b h1 h2).1) ih1.1 t res s1
+  · intro e c1 c2 s ih
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
+    exact crepToLoop_ncompile_correct_if e c1 c2 s (fun w hw => (ih _ w hw rfl).1) res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro n s res s1 t ctxt l
+  · intro n s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
     exact ncompileCorrectBreakCase n s res s1 t ctxt l
-  · intro n s res s1 t ctxt l
+  · intro n s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
     exact ncompileCorrectContinueCase n s res s1 t ctxt l
-  · intro e c s ih1 ih2 ih3 res s1 t ctxt l he hne hs hm hg hc hl
-    exact crepToLoop_ncompile_correct_while e c s
-      (fun w r s1' ⟨h1, h2, h3, h4, h5⟩ => ih1 _ w r s1' _ 0 h1 rfl h2 h3 h4.symm h5 rfl rfl)
-      (fun w r s1' ⟨h1, h2, h3, h4, h5⟩ => ih2 _ w r s1' h1 rfl h2 h3 h4.symm h5)
-      (fun w ⟨h1, h2, h3⟩ => ih3 _ w h1 rfl h2 h3)
-      res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro es s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro e c s ih1 ih2 ih3
+    by_cases hnc : crepNoContinue c = true
+    · have hL : WhileLoopAt e c s :=
+        crepToLoop_while_rot_loop e c s hnc
+          (fun w s1' h1 h2 h3 h4 => (ih2 _ w none s1' h1 rfl h2 h3 h4.symm rfl).2 hnc)
+          (fun w ⟨h1, h2, h3⟩ => (ih3 _ w h1 rfl h2 h3).1)
+      exact ⟨crepToLoop_while_rot e c s hnc hL, fun _ => hL⟩
+    · refine ⟨?_, fun h => absurd h hnc⟩
+      intro res s1 t ctxt l he hne hs hm hg hc hl
+      exact crepToLoop_ncompile_correct_while e c s
+        (fun w r s1' ⟨h1, h2, h3, h4, h5⟩ =>
+          (ih1 _ w r s1' _ 0 h1 rfl h2 h3 h4.symm h5 rfl rfl).1)
+        (fun w r s1' ⟨h1, h2, h3, h4, h5⟩ => (ih2 _ w r s1' h1 rfl h2 h3 h4.symm h5).1)
+        (fun w ⟨h1, h2, h3⟩ => (ih3 _ w h1 rfl h2 h3).1)
+        res s1 t ctxt l ⟨by simpa using hnc, he, hne, hs, hm, hg, hc, hl⟩
+  · intro es s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_return es s res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro eid s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro eid s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_raise eid s res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro s res s1 t ctxt l
+  · intro s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l
     exact ncompileCorrectTickCase s res s1 t ctxt l
-  · intro caltyp fname argexps s ihh ihb res s1 t ctxt l he hne hs hm hg hc hl
+  · intro caltyp fname argexps s ihh ihb
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     have hfun : crepExactEvalExpClassical s = evalCrepSemHOLExp s :=
       funext (crepExactEvalExpClassical_eq s)
     exact crepToLoop_ncompile_correct_call caltyp fname argexps s
       (fun args prog newlocals st eid rts p ⟨h1, h2, h3, h4, h5, h6⟩ =>
-        ihh args (prog, newlocals) prog newlocals _ _ st _ eid _ _ _ _ eid p
+        (ihh args (prog, newlocals) prog newlocals _ _ st _ eid _ _ _ _ eid p
           (by rw [hfun]; exact h1) (by rw [← lookupCodeFinite_eq_HOLFinite]; exact h2) rfl
-          (by subst h6; simpa using h3) h4 h5.symm rfl rfl rfl h6 rfl rfl rfl rfl)
+          (by subst h6; simpa using h3) h4 h5.symm rfl rfl rfl h6 rfl rfl rfl rfl).1)
       (fun args prog newlocals ⟨h1, h2, h3, h4⟩ =>
-        ihb args (prog, newlocals) prog newlocals (by rw [hfun]; exact h1)
+        (ihb args (prog, newlocals) prog newlocals (by rw [hfun]; exact h1)
           (by rw [← lookupCodeFinite_eq_HOLFinite]; exact h2) rfl
           (by cases caltyp with
               | none => simp
-              | some x => obtain ⟨rts, y⟩ := x; simpa using h3) h4)
+              | some x => obtain ⟨rts, y⟩ := x; simpa using h3) h4).1)
       res s1 t ctxt l ⟨he, hne, hs, hm, hg, hc, hl⟩
-  · intro f p1 l1 p2 l2 s res s1 t ctxt l he hne hs hm hg hc hl
+  · intro f p1 l1 p2 l2 s
+    refine ⟨?_, True.intro⟩
+    intro res s1 t ctxt l he hne hs hm hg hc hl
     exact crepToLoop_ncompile_correct_extCall f p1 l1 p2 l2 s res s1 t ctxt l
       ⟨he, hne, hs, hm, hg, hc, hl⟩
 

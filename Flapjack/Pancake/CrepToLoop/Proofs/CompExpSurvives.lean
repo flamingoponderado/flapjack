@@ -304,10 +304,16 @@ theorem compileHOLExact_survives :
       exact condBranchHOLExact_survives ctxt l c _ _ n h
         (compileHOLExact_survives ctxt l p1 n h) (compileHOLExact_survives ctxt l p2 n h)
   | ctxt, l, .while c body, n, h => by
-      simp only [compileHOLExact, survivesHOLExact, Bool.and_eq_true]
       have hb := compileHOLExact_survives ctxt l body n h
-      exact ⟨⟨h, h⟩, condBranchHOLExact_survives ctxt l c _ _ n h
-        (by simp [survivesHOLExact, hb]) (by simp [survivesHOLExact])⟩
+      simp only [compileHOLExact]
+      split
+      · refine condBranchHOLExact_survives ctxt l c _ _ n h ?_ (by simp [survivesHOLExact])
+        simp only [rotLoopHOLExact, survivesHOLExact, Bool.and_eq_true]
+        exact ⟨⟨h, h⟩, hb, condBranchHOLExact_survives ctxt l c _ _ n h
+          (by simp [survivesHOLExact]) (by simp [survivesHOLExact])⟩
+      · simp only [survivesHOLExact, Bool.and_eq_true]
+        exact ⟨⟨h, h⟩, condBranchHOLExact_survives ctxt l c _ _ n h
+          (by simp [survivesHOLExact, hb]) (by simp [survivesHOLExact])⟩
   | ctxt, l, .call ri nm args, n, h => by
       have hc := compileExpsHOLExact_survives ctxt (ctxt.vmax + 1) l args n h
       rcases hA : compileExpsHOLExact ctxt (ctxt.vmax + 1) l args with ⟨cc, vs, t, o⟩
