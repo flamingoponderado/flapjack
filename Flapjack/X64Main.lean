@@ -1,9 +1,20 @@
-import Flapjack.X64.NativeCLIAdapter
+import Flapjack.X64.ColourOracle
 
-/-- Scratch entry point: Pancake on stdin, x86-64 assembly frame on stdout. -/
-def main : IO UInt32 := do
-  let source ← (← IO.getStdin).readToEnd
-  match Flapjack.X64.NativeCLI.output .assembly source with
+/-! `x64main`: Pancake on stdin, x86-64 assembly on stdout.
+
+* `x64main`: every function is coloured by the verified allocator.
+* `x64main --dump OUT`: write the allocator inputs of every function to `OUT`.
+* `x64main --colours FILE`: compile with the colouring table in `FILE` (one line per
+  function: its index, then `name colour` pairs). Each colouring is checked by the
+  verified `oracleColourOk`; a rejected or missing one falls back to the verified
+  allocator. `x64CLIOutput_correct` covers every table.
+* `x64main --check-colours FILE`: report how many colourings of `FILE` are accepted.
+-/
+
+open Flapjack
+
+def compileWith (col : List (Option (Spt Nat))) (source : String) : IO UInt32 := do
+  match Flapjack.X64.NativeCLI.output .assembly col source with
   | .error message =>
       IO.eprintln s!"x64main: {message}"
       return 1
@@ -12,3 +23,28 @@ def main : IO UInt32 := do
         IO.eprintln s!"warning: {warning}"
       IO.print text
       return 0
+
+def main (args : List String) : IO UInt32 := do
+  let source ← (← IO.getStdin).readToEnd
+  match args with
+  | [] => compileWith [] source
+  | ["--colours", file] =>
+      compileWith (X64.ColourOracle.table (← IO.FS.readFile file)) source
+  | ["--dump", out] =>
+      match X64.ColourOracle.dump source with
+      | none => IO.eprintln "x64main: parse error"; return 1
+      | some parts =>
+          let h ← IO.FS.Handle.mk out .write
+          for part in parts do
+            h.putStr part
+          return 0
+  | ["--check-colours", file] =>
+      match X64.ColourOracle.checkTable source
+          (X64.ColourOracle.table (← IO.FS.readFile file)) with
+      | none => IO.eprintln "x64main: parse error"; return 1
+      | some (n, given, rejected) =>
+          IO.eprintln s!"{n} functions, {given} colourings, {rejected.length} rejected {rejected}"
+          return (if rejected.isEmpty then 0 else 1)
+  | _ =>
+      IO.eprintln "usage: x64main [--colours FILE | --dump OUT | --check-colours FILE] < prog.pnk"
+      return 2

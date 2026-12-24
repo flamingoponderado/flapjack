@@ -165,4 +165,10 @@ theorem x64BackendConfigOk :
     backendConfigOk x64Config pancakeX64BackendConfig :=
   backendConfigOk_pancakeX64BackendConfig.mpr x64BackendConfigOkRaw
 
+/-- `backend_config_ok` does not read the colouring table, so it holds for every
+table (Flapjack-specific; no HOL original). -/
+theorem x64BackendConfigOkCol (col : List (Option (Flapjack.Spt Nat))) :
+    backendConfigOk x64Config (pancakeX64BackendConfigCol col) :=
+  x64BackendConfigOk
+
 end Flapjack.Compiler.Backend.X64Config

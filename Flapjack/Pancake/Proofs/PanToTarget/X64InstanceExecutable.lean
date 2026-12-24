@@ -29,13 +29,14 @@ open Flapjack.Compiler.Backend.X64Config Flapjack.Compiler.Encoders.X64
 compiler premise; every other premise and the conclusion are unchanged
 (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsX64Executable {σ : Type}
+    (col : List (Option (Spt Nat)))
     (mc : MachineConfig 64 X64State X64Projection)
     (pan_code : List (DeclHOL 64)) (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
     (c' : Backend.Config) (stack_max : Option Nat) (s : PanSemStateFiniteExact 64 σ)
     (ms : X64State) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec 64)
     (ffi : HolFfiState σ) (cbspace data_sp : Nat) (start : MlS) :
     isX64MachineConfig mc →
-    compileProgMaxExecutable (Flapjack.Compiler.pancakeBackendConf x64BackendConfig) mc
+    compileProgMaxExecutable (pancakeX64BackendConfigCol col) mc
       pan_code = (some (bytes, bitmaps, c'), stack_max) ∧
     pancakeGoodCodeHOL pan_code = true ∧
     distinctParamsHOL (functionsHOL pan_code) ∧
@@ -83,7 +84,7 @@ theorem panToTargetCompileSemanticsX64Executable {σ : Type}
         (fun b' => b' = PanSemStateFiniteExact.semanticsDecls s start pan_code) b := by
   intro hmc ⟨hcomp, rest⟩
   rw [compileProgMaxExecutable_eq] at hcomp
-  exact panToTargetCompileSemanticsX64 mc pan_code bytes bitmaps c' stack_max s ms
+  exact panToTargetCompileSemanticsX64 col mc pan_code bytes bitmaps c' stack_max s ms
     globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc ⟨hcomp, rest⟩
 
 end Flapjack.Pancake.Proofs.PanToTarget

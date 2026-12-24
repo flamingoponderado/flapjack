@@ -34,13 +34,14 @@ callable compiler at `pancake_backend_conf x64BackendConfig` and `x64Config`; ev
 premise and the conclusion are those of `panToTargetCompileSemanticsX64`
 (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsX64AsmExecutable {σ : Type}
+    (col : List (Option (Spt Nat)))
     (mc : MachineConfig 64 X64State X64Projection)
     (pan_code : List (DeclHOL 64)) (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
     (c' : Backend.Config) (stack_max : Option Nat) (s : PanSemStateFiniteExact 64 σ)
     (ms : X64State) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec 64)
     (ffi : HolFfiState σ) (cbspace data_sp : Nat) (start : MlS) :
     isX64MachineConfig mc →
-    compileProgMaxAsmExecutable (Flapjack.Compiler.pancakeBackendConf x64BackendConfig)
+    compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col)
       x64Config pan_code = (some (bytes, bitmaps, c'), stack_max) ∧
     pancakeGoodCodeHOL pan_code = true ∧
     distinctParamsHOL (functionsHOL pan_code) ∧
@@ -90,13 +91,14 @@ theorem panToTargetCompileSemanticsX64AsmExecutable {σ : Type}
   have hconfig : mc.target.config = x64Config := by rw [hmc.1]; rfl
   rw [← hconfig] at hcomp
   rw [compileProgMaxAsmExecutable_eq] at hcomp
-  exact panToTargetCompileSemanticsX64 mc pan_code bytes bitmaps c' stack_max s ms
+  exact panToTargetCompileSemanticsX64 col mc pan_code bytes bitmaps c' stack_max s ms
     globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc ⟨hcomp, rest⟩
 
 /-- The x86-64 Pancake correctness theorem for the CLI's actual call: the compiler premise
 is on `mainFirstHOL decls`, while the semantic premise and the conclusion are about the
 original `decls` (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsX64Source {σ : Type}
+    (col : List (Option (Spt Nat)))
     (mc : MachineConfig 64 X64State X64Projection)
     (decls : List (DeclHOL 64)) (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
     (c' : Backend.Config) (stack_max : Option Nat) (s : PanSemStateFiniteExact 64 σ)
@@ -104,7 +106,7 @@ theorem panToTargetCompileSemanticsX64Source {σ : Type}
     (ffi : HolFfiState σ) (cbspace data_sp : Nat) (start : MlS) :
     isX64MachineConfig mc →
     (∃ fi : FunDeclHOL 64, .function fi ∈ decls ∧ fi.name = ofString "main") →
-    compileProgMaxAsmExecutable pancakeX64BackendConfig x64Config (mainFirstHOL decls) =
+    compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config (mainFirstHOL decls) =
       (some (bytes, bitmaps, c'), stack_max) ∧
     pancakeGoodCodeHOL (mainFirstHOL decls) = true ∧
     distinctParamsHOL (functionsHOL (mainFirstHOL decls)) ∧
@@ -153,7 +155,7 @@ theorem panToTargetCompileSemanticsX64Source {σ : Type}
     hlo, hhi, hheap, hffi, hbe, hinst, hstart, hfail⟩
   have hsem := semanticsDecls_mainFirstHOL s start decls hasMain
   rw [← hsem] at hfail ⊢
-  exact panToTargetCompileSemanticsX64AsmExecutable mc (mainFirstHOL decls) bytes bitmaps c'
+  exact panToTargetCompileSemanticsX64AsmExecutable col mc (mainFirstHOL decls) bytes bitmaps c'
     stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc
     ⟨hcomp, hgood, hparams, hnodup, hcode, hlocals, hglobals, heids, heshapes, hpos, hsize, hlt,
       hbase, halloc, hheapLen, htop, hglobLe, hmemaddrs, halign, hadj2, hadj4, hlo, hhi, hheap,

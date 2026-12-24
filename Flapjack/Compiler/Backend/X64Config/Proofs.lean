@@ -69,4 +69,11 @@ theorem x64InitOk (mc : MachineConfig 64 X64State X64Projection) :
   and_intros
   all_goals decide
 
+/-- `x64InitOk` for every colouring table: `mc_init_ok` does not read it
+(Flapjack-specific; no HOL original). -/
+theorem x64InitOkCol (col : List (Option (Flapjack.Spt Nat)))
+    (mc : MachineConfig 64 X64State X64Projection) :
+    isX64MachineConfig mc → mcInitOk x64Config (pancakeX64BackendConfigCol col) mc :=
+  x64InitOk mc
+
 end Flapjack.Compiler.Backend.X64Config

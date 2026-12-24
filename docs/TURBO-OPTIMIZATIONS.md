@@ -90,6 +90,74 @@ row 0.
   `SSAProgramPropsLoopControl` use it. The structural `loopSetup_*` lemmas are
   now generic in an implicit `writes` list.
 
+## Second round: `codegen-verified`
+
+These build on `523368a19c`. As before, `x64CLIOutput_correct`,
+`panToTargetCompileSemanticsX64` and `panToTargetCompileSemanticsX64Executable` build
+after every item, with axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+**Measure:** instructions executed (`perf` counter, in units of 10^9 = G) by the
+con-panqueque pool checker (`pancake/checker_pool.pnk`, `PNK_JOBS=1`) on the
+lean-kernel-arena tests `init` and `std`. Run-to-run noise is under 0.2%. Each row
+includes the rows above it.
+
+| # | optimization | init G | std G | step (init) | compile time |
+|---|---|---|---|---|---|
+| | `523368a19c` | 326.0 | 507.1 | | 226 s |
+| 5 | checked register colourings from an untrusted allocator | 294.7 | 458.5 | −9.6% | 38 s |
+<!-- ROWS -->
+
+### 5. Checked register colourings from an untrusted allocator
+
+- **What it does.** `word_to_word`'s configuration has always had a table
+  `col_oracle` of optional colourings, one per function. `word_alloc` checks a
+  supplied colouring with `oracleColourOk` and uses it if the check passes;
+  otherwise it runs the verified allocator (IRC). Until now the x86-64 driver always
+  passed the empty table. Now `X64.NativeSource.compile` and `X64.NativeCLI.output`
+  take the table as an argument `col`, and `x64main --colours FILE` reads it from a
+  file.
+- **Statement change.** The theorems are now stated for every table.
+  `panToTargetCompileSemanticsX64`, `panToTargetCompileSemanticsX64Executable`,
+  `panToTargetCompileSemanticsX64AsmExecutable`, `panToTargetCompileSemanticsX64Source`
+  and `x64NativeSourceCompile_correct` have a new argument
+  `col : List (Option (Spt Nat))`, and their compiler premise is on
+  `pancakeX64BackendConfigCol col` (`pancakeX64BackendConfig` with
+  `colOracle := col`). `x64CLIOutput_correct` is about
+  `X64.NativeCLI.output format col source` for every `col`;
+  `NativeX64Correctness` and `x64NativeSourceLogicalBound` take `col`. Nothing else
+  in the statements changed. `col = []` gives the old statements
+  (`pancakeX64BackendConfigCol_nil`, by `rfl`).
+- **Proof.** `backend_config_ok` and `mc_init_ok` do not read the table:
+  `x64BackendConfigOkCol` (`X64Config/BackendProof.lean`) and `x64InitOkCol`
+  (`X64Config/Proofs.lean`). The rest is the existing chain with `col` passed
+  through (`PanToTarget/X64Instance.lean`, `X64InstanceExecutable.lean`,
+  `X64Source.lean`, `X64NativeSourceCorrect.lean`, `X64NativeCLICorrect.lean`).
+  The soundness of `oracleColourOk` was already part of `word_alloc`'s proof.
+- **Untrusted parts.** `Flapjack/X64/ColourOracle.lean` (the dump, the file reader)
+  and `scripts/colour-oracle/ra4.py` (the allocator; it imports `ra3.py`). A wrong
+  dump or colouring can only cost speed: a rejected colouring falls back to IRC.
+  On the checker all 1044 colourings are accepted.
+- **The allocator** (`ra4.py`): aggressive coalescing by move weight, Chaitin-Briggs
+  select and eviction; then every web gets a home frame slot and sets of names of one
+  web compete for registers, a set that gets none being split along its cheapest
+  moves; then a single-name local search. Splitting works because the SSA pass
+  renames a variable at every read, call and written loop variable, so a colouring
+  can put the parts of one variable in different places.
+- **Use.**
+
+  ```
+  x64main --dump d.txt < prog.pnk
+  python3 scripts/colour-oracle/ra4.py d.txt cols
+  x64main --colours cols < prog.pnk > prog.S
+  x64main --check-colours cols < prog.pnk     # optional: counts rejected colourings
+  ```
+
+  The table must have an entry (possibly empty) for every function, as `ra4.py`
+  writes it: a table shorter than the number of functions is ignored as a whole
+  (`nextNOracle`).
+- **Compile time.** The verified allocator is about 90% of the 226 s. With
+  colourings: dump 9 s, `ra4.py` 17 s (8 processes), compile 13 s.
+
 ## Pre-existing fixes in the same branch
 
 These are needed for the end-to-end theorem to build on the Lean/Mathlib
@@ -124,4 +192,5 @@ could gain.
 
 - **`x64main`:** `lake build x64main`, then
   `.lake/build/bin/x64main < prog.pnk > prog.S` (Pancake in, x86-64 assembly
-  out). Link with con-panqueque's `pancake/ffi_checker.c`.
+  out). Link with con-panqueque's `pancake/ffi_checker.c`. See item 5 for
+  `--dump`, `--colours` and `--check-colours`.

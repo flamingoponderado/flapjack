@@ -160,7 +160,7 @@ def compileMainX64 (outputFormat : OutputFormat) (path : Option String) : IO UIn
     | .pancake => .assembly
     | .hex => .hex
     | .sections => .sections
-  match X64.NativeCLI.output format source with
+  match X64.NativeCLI.output format [] source with
   | .error message =>
       IO.eprintln s!"flapjack-compile: {message}"
       return 1

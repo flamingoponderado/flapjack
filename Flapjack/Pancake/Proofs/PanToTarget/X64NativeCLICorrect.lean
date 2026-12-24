@@ -27,7 +27,7 @@ open Flapjack.Compiler.Backend.X64Config Flapjack.Compiler.Encoders.X64
 /-- The concrete x86-64 correctness of a native driver run `out` on the parsed program
 `parsed`: the conclusion of `x64NativeSourceCompile_correct`, for every machine
 configuration, state and the original non-configuration premises. -/
-def NativeX64Correctness (parsed : List (Decl (BitVec 64)))
+def NativeX64Correctness (col : List (Option (Spt Nat))) (parsed : List (Decl (BitVec 64)))
     (out : X64.NativeSource.Output) : Prop :=
   ∀ {σ : Type} (mc : MachineConfig 64 X64State X64Projection)
     (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
@@ -37,7 +37,7 @@ def NativeX64Correctness (parsed : List (Decl (BitVec 64)))
     isX64MachineConfig mc →
     (∃ fi : FunDeclHOL 64, .function fi ∈ parsed.map declToHOL ∧ fi.name = ofString "main") →
     out.artifact = some (bytes, bitmaps, c') ∧
-    stack_max = x64NativeSourceLogicalBound out ∧
+    stack_max = x64NativeSourceLogicalBound col out ∧
     pancakeGoodCodeHOL out.declarations = true ∧
     distinctParamsHOL (functionsHOL out.declarations) ∧
     ((functionsHOL out.declarations).map Prod.fst).Nodup ∧
@@ -86,19 +86,20 @@ output mode) prints the rendering of a compiled artifact `(bytes, bitmaps, confi
 `NativeSource.compile` on a successfully parsed program, and that run satisfies the
 concrete x86-64 correctness theorem `NativeX64Correctness` for the parsed program; in
 particular the emitted code is `bytes` (Flapjack-specific; no HOL original). -/
-theorem x64CLIOutput_correct {format : RiscV.NativeCLI.Format} {source : String}
+theorem x64CLIOutput_correct {format : RiscV.NativeCLI.Format}
+    {col : List (Option (Spt Nat))} {source : String}
     {warnings : List String} {text : String}
-    (succeeded : X64.NativeCLI.output format source = .ok (warnings, text)) :
+    (succeeded : X64.NativeCLI.output format col source = .ok (warnings, text)) :
     ∃ (parsed : List (Decl (BitVec 64))) (out : X64.NativeSource.Output)
         (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64)) (config : Backend.Config),
       Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed ∧
-      X64.NativeSource.compile source = .ok out ∧
+      X64.NativeSource.compile col source = .ok out ∧
       out.artifact = some (bytes, bitmaps, config) ∧
       text = X64.NativeCLI.render format out.declarations bytes bitmaps config ∧
-      compileProgMaxAsmExecutable pancakeX64BackendConfig x64Config out.declarations =
+      compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config out.declarations =
         (some (bytes, bitmaps, { config with symbols := notFoundSymbols config }),
-          x64NativeSourceLogicalBound out) ∧
-      NativeX64Correctness parsed out := by
+          x64NativeSourceLogicalBound col out) ∧
+      NativeX64Correctness col parsed out := by
   obtain ⟨out, bytes, bitmaps, config, compiled, result, rendered⟩ :=
     X64.NativeCLI.output_ok succeeded
   obtain ⟨parsed, parsedEq, -, -⟩ := x64NativeSourceCompile_ok compiled

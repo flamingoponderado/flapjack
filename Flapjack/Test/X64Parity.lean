@@ -49,13 +49,13 @@ def check (name : String) : IO (Option String) := do
   let source ← IO.FS.readFile s!"scripts/x64/parity/{name}.pnk"
   let expectedAssembly ← IO.FS.readFile s!"scripts/x64/parity/{name}.cake.S"
   let expectedBytes ← IO.FS.readFile s!"scripts/x64/parity/{name}.cake.hex"
-  match X64.NativeCLI.output .assembly source with
+  match X64.NativeCLI.output .assembly [] source with
   | .error message => pure (some s!"assembly: {message}")
   | .ok (_, assembly) =>
       if assembly != expectedAssembly then
         pure (some "assembly differs from the original CakeML output")
       else
-        match X64.NativeCLI.output .hex source with
+        match X64.NativeCLI.output .hex [] source with
         | .error message => pure (some s!"hex: {message}")
         | .ok (_, hex) =>
             if hex != expectedBytes then

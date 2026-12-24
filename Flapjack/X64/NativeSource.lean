@@ -37,13 +37,17 @@ structure Output where
   artifact : Artifact
   warnings : List StatErr
 
-/-- The x86-64 artifact compiler on already parsed declarations. -/
-def compileDeclarations (declarations : List (Decl (BitVec 64))) : Artifact :=
-  compileProgAsmFast Compiler.Backend.X64Config.pancakeX64BackendConfig x64Config
+/-- The x86-64 artifact compiler on already parsed declarations, with the colouring
+table `col`. -/
+def compileDeclarations (col : List (Option (Spt Nat)))
+    (declarations : List (Decl (BitVec 64))) : Artifact :=
+  compileProgAsmFast (Compiler.Backend.X64Config.pancakeX64BackendConfigCol col) x64Config
     (Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL))
 
-/-- Parse and static-check the source, then compile it to x86-64. -/
-def compile (source : String) : Except SourceError Output :=
+/-- Parse and static-check the source, then compile it to x86-64. `col` is a table of
+untrusted register colourings (one optional colouring per function, in the order of
+`pan_to_word`'s output); `[]` means the verified allocator is used throughout. -/
+def compile (col : List (Option (Spt Nat))) (source : String) : Except SourceError Output :=
   match Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source with
   | .error errors => .error (.parse errors)
   | .ok declarations =>
@@ -53,7 +57,7 @@ def compile (source : String) : Except SourceError Output :=
       | .ok _ =>
           .ok {
             declarations := Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL)
-            artifact := compileDeclarations declarations
+            artifact := compileDeclarations col declarations
             warnings := checked.2
           }
 
