@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.Semantics.DataProps.StackResultPrimitive
 public import Flapjack.Compiler.Backend.Semantics.DataProps.JumpPush
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -46,123 +47,38 @@ theorem evaluate_force_stackResult {C F : Type} (ret : Option (Nat × NumSet)) (
       exact bodyIH body entered finished (some (.val values)) smaller called
     · exact run
   | some result =>
-    cases read : getVar src state.locals with
-    | none =>
-      simp [evaluate, read] at run
-      obtain ⟨rfl, rfl⟩ := run
-      trivial
-    | some thunk =>
-      cases inspect : destThunk thunk state.refs with
-      | badRef =>
-        simp [evaluate, read, inspect] at run
-        obtain ⟨rfl, rfl⟩ := run
-        trivial
-      | notThunk =>
-        simp [evaluate, read, inspect] at run
-        obtain ⟨rfl, rfl⟩ := run
-        trivial
-      | isThunk mode value =>
-        cases mode with
-        | evaluated =>
-          cases ret with
-          | none =>
-            simp [evaluate, read, inspect] at run
-            obtain ⟨rfl, rfl⟩ := run
-            exact ⟨rfl, rfl⟩
-          | some pair =>
-            obtain ⟨dest, names⟩ := pair
-            cases cut : cutEnv names state.locals with
-            | none =>
-              simp [evaluate, read, inspect, cut] at run
-              obtain ⟨rfl, rfl⟩ := run
-              trivial
-            | some env => simp [evaluate, read, inspect, cut] at run
-        | notEvaluated =>
-          cases found : findCode (some label) [thunk, value] state.code state.stackFrameSizes with
-          | none =>
-            simp [evaluate, read, inspect, found] at run
-            obtain ⟨rfl, rfl⟩ := run
-            trivial
-          | some triple =>
-            obtain ⟨args, body, size⟩ := triple
-            cases ret with
-            | none =>
-              by_cases zero : state.clock = 0
-              · simp [evaluate, read, inspect, found, zero] at run
-                obtain ⟨rfl, rfl⟩ := run
-                trivial
-              · let entered := callEnv args size (decClock state)
-                have smaller : entered.clock < state.clock := by simp [entered, callEnv, decClock]; omega
-                cases called : evaluate body entered with
-                | mk outcome last =>
-                  have bodyControl := bodyIH body entered last outcome smaller called
-                  simp only [entered] at called
-                  cases outcome with
-                  | none =>
-                    simp [evaluate, read, inspect, found, zero, called] at run
-                    obtain ⟨rfl, rfl⟩ := run
-                    trivial
-                  | some value =>
-                    simp [evaluate, read, inspect, found, zero, called] at run
-                    obtain ⟨rfl, rfl⟩ := run
-                    exact stackResult_transport state entered last (some value) rfl rfl bodyControl
-            | some pair =>
-              obtain ⟨dest, names⟩ := pair
-              cases cut : cutEnv names state.locals with
-              | none =>
-                simp [evaluate, read, inspect, found, cut] at run
-                obtain ⟨rfl, rfl⟩ := run
-                trivial
-              | some env =>
-                by_cases zero : state.clock = 0
-                · simp [evaluate, read, inspect, found, cut, zero] at run
-                  obtain ⟨rfl, rfl⟩ := run
-                  trivial
-                · let entered := callEnv args size (pushEnv env false (decClock state))
-                  have smaller : entered.clock < state.clock := by simp [entered, callEnv, pushEnv, decClock]; omega
-                  cases called : fixClock entered (evaluate body entered) with
-                  | mk outcome last =>
-                    have bodyRun : evaluate body entered = (outcome, last) := by simpa [fixClockEvaluate] using called
-                    have bodyControl := bodyIH body entered last outcome smaller bodyRun
-                    simp only [entered] at called
-                    cases outcome with
-                    | none =>
-                      simp [evaluate, read, inspect, found, cut, zero, called] at run
-                      obtain ⟨rfl, rfl⟩ := run
-                      trivial
-                    | some outcome =>
-                      cases outcome with
-                      | val values =>
-                        cases values with
-                        | nil =>
-                          simp [evaluate, read, inspect, found, cut, zero, called] at run
-                          obtain ⟨rfl, rfl⟩ := run
-                          trivial
-                        | cons first rest =>
-                          cases rest with
-                          | cons second rest =>
-                            simp [evaluate, read, inspect, found, cut, zero, called] at run
-                            obtain ⟨rfl, rfl⟩ := run
-                            trivial
-                          | nil =>
-                            cases popped : popEnv last with
-                            | none =>
-                              simp [evaluate, read, inspect, found, cut, zero, called, popped] at run
-                              obtain ⟨rfl, rfl⟩ := run
-                              trivial
-                            | some final => simp [evaluate, read, inspect, found, cut, zero, called, popped] at run
-                      | err error =>
-                        cases error with
-                        | abort reason =>
-                          simp [evaluate, read, inspect, found, cut, zero, called] at run
-                          obtain ⟨rfl, rfl⟩ := run
-                          trivial
-                        | raise raised =>
-                          simp [evaluate, read, inspect, found, cut, zero, called] at run
-                          obtain ⟨rfl, rfl⟩ := run
-                          obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ := bodyControl
-                          obtain ⟨original, originalRun, jumpedStack, jumpedHandler, jumpedLocals⟩ :=
-                            jumpExc_callEnv_push_noHandler_inv_locals state jumped env args size jumpRun
-                          exact ⟨original, originalRun, afterStack.trans jumpedStack, afterHandler.trans jumpedHandler, afterLocals.trans jumpedLocals⟩
+    rw [evaluate] at run
+    simp only [typeError, timeoutError, fixClockEvaluate] at run
+    case_eqs at run
+    all_goals simp [stackResult]
+    · simp [flushState]
+    · rename_i x1 value h1 x2 function h2 x3 args body size h3 retv hz x4 resultv hval
+      let entered := callEnv args size (decClock state)
+      have smaller : entered.clock < state.clock := by
+        simp [entered, callEnv, decClock]
+        omega
+      let last := (evaluate body entered).snd
+      have bodyRun : evaluate body entered = (some resultv, last) := Prod.ext hval rfl
+      have control := bodyIH body entered last (some resultv) smaller bodyRun
+      exact stackResult_transport state entered last (some resultv) rfl rfl control
+    · rename_i x1 value h1 x2 function h2 x3 args body size h3 retv dest names x4 env h4 hz
+        x5 errorv hval
+      cases errorv with
+      | abort reason => trivial
+      | raise raised =>
+        let entered := callEnv args size (pushEnv env false (decClock state))
+        have smaller : entered.clock < state.clock := by
+          simp [entered, callEnv, pushEnv, decClock]
+          omega
+        let last := (evaluate body entered).snd
+        have bodyRun : evaluate body entered =
+            (some (Result.err (ErrorResult.raise raised)), last) := Prod.ext hval rfl
+        have bodyControl := bodyIH body entered last
+          (some (Result.err (ErrorResult.raise raised))) smaller bodyRun
+        obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ := bodyControl
+        obtain ⟨original, originalRun, jumpedStack, jumpedHandler, jumpedLocals⟩ :=
+          jumpExc_callEnv_push_noHandler_inv_locals state jumped env args size jumpRun
+        exact ⟨original, originalRun, afterStack.trans jumpedStack,
+          afterHandler.trans jumpedHandler, afterLocals.trans jumpedLocals⟩
 
 end Flapjack.Compiler.Backend.DataSem
