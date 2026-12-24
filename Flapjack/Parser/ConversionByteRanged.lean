@@ -1378,10 +1378,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.dec =>
             rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp [convProg, bind, Option.bind] at h
             case_eqs at h
             obtain ⟨hshape, hname, hvalue⟩ :=
@@ -1392,10 +1391,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.ifNT =>
             rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨_, _⟩⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp [convProg, bind, Option.bind] at h
             case_eqs at h
             apply addLocsAnnot_byteRanged
@@ -1405,10 +1403,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.whileNT =>
             rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp [convProg, bind, Option.bind] at h
             case_eqs at h
             apply addLocsAnnot_byteRanged
@@ -1417,10 +1414,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.decCall =>
             rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp only [convProg] at h
             cases hd : convDecCall ofInt m a with
                   | none => simp_all
@@ -1451,10 +1447,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
             rcases children with
               _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp only [convProg] at h
             cases hr : convRet a with
                           | none => simp_all
@@ -1498,10 +1493,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.call =>
             rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨_, _⟩⟩⟩⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp only [convProg] at h
             cases hr : convRet a with
                     | none => simp_all
@@ -1546,10 +1540,9 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
           case nd.prog =>
             rcases children with _ | ⟨first, rest⟩
             all_goals
-              first
-              | simp only [convProg] at h
+              try
+                simp only [convProg] at h
                 exact hnonrec _ ht p h
-              | skip
             simp only [convProg] at h
             exact ihS (first :: rest) (fun t hmem => ht' t hmem) p h
           all_goals (simp only [convProg] at h; exact hnonrec _ ht p h)
