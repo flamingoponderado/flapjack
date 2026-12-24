@@ -348,6 +348,27 @@ def condBitPattern {width : Nat} [NeZero width] :
   | .op .and [value, .const mask] => some (.notTest, value, mask)
   | _ => none
 
+/-- A test of `(value >> k) & 1` is a test of bit `k` of `value`: `value & (1 << k)`.
+The bound on `k` keeps the mask a 32-bit immediate. Flapjack-specific. -/
+def crepBitShift {width : Nat} [NeZero width] :
+    CrepExpHOL width → BitVec width → CrepExpHOL width × BitVec width
+  | .shift .lsr value (.const amount), mask =>
+      if mask = 1 ∧ amount.toNat ≤ 30 then (value, (1 : BitVec width) <<< amount.toNat)
+      else (.shift .lsr value (.const amount), mask)
+  | value, mask => (value, mask)
+
+theorem crepBitShift_shape {width : Nat} [NeZero width] (x : CrepExpHOL width)
+    (c : BitVec width) (r : CrepExpHOL width × BitVec width) (h : crepBitShift x c = r) :
+    r = (x, c) ∨ ∃ y k, x = .shift .lsr y (.const k) ∧ c = 1 ∧
+      r = (y, (1 : BitVec width) <<< k.toNat) := by
+  unfold crepBitShift at h
+  split at h
+  · split at h
+    · rename_i hc
+      exact Or.inr ⟨_, _, rfl, hc.1, h.symm⟩
+    · exact Or.inl h.symm
+  · exact Or.inl h.symm
+
 /-- The code and the test a conditional branches on. A bit test `value & mask`
 becomes the machine's test-with-mask on `value` (no `and`, no 0/1 value); everything
 else is `condTestPlainHOLExact`. Flapjack-specific; no HOL original. -/
@@ -356,10 +377,11 @@ def condTestHOLExact {width : Nat} [NeZero width]
     List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
   match condBitPattern condition with
   | some (operator, value, mask) =>
-      if crepIsCmp value then condTestPlainHOLExact context live condition
+      let shifted := crepBitShift value mask
+      if crepIsCmp shifted.1 then condTestPlainHOLExact context live condition
       else
-        let test := condTestDefaultHOLExact context live value
-        (test.1, operator, test.2.2.1, .imm mask)
+        let test := condTestDefaultHOLExact context live shifted.1
+        (test.1, operator, test.2.2.1, .imm shifted.2)
   | none => condTestPlainHOLExact context live condition
 
 theorem condBitPattern_shape {width : Nat} [NeZero width] (e : CrepExpHOL width) (op : Cmp)
@@ -403,15 +425,16 @@ theorem condTestHOLExact_code_cases {width : Nat} [NeZero width]
     (ctxt : CrepToLoopContextExact) (l : NumSet) (e : CrepExpHOL width) :
     (condTestHOLExact ctxt l e).1 = (condTestPlainHOLExact ctxt l e).1 ∨
     ∃ op x c, condBitPattern e = some (op, x, c) ∧
-      (condTestHOLExact ctxt l e).1 = (condTestPlainHOLExact ctxt l x).1 := by
+      (condTestHOLExact ctxt l e).1 =
+        (condTestPlainHOLExact ctxt l (crepBitShift x c).1).1 := by
   cases hp : condBitPattern e with
   | none => exact Or.inl (by simp only [condTestHOLExact, hp])
   | some r =>
     obtain ⟨op, x, c⟩ := r
-    by_cases hx : crepIsCmp x = true
+    by_cases hx : crepIsCmp (crepBitShift x c).1 = true
     · exact Or.inl (by simp only [condTestHOLExact, hp, hx, if_true])
     · refine Or.inr ⟨op, x, c, rfl, ?_⟩
-      rw [condTestPlainHOLExact_of_not_cmp ctxt l x hx]
+      rw [condTestPlainHOLExact_of_not_cmp ctxt l _ hx]
       simp only [condTestHOLExact, hp, hx]
       rfl
 

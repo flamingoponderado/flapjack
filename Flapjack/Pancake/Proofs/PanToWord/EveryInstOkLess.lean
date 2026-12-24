@@ -391,12 +391,16 @@ theorem everyInstOkLessCondBranchBase {width : Nat} [NeZero width]
     rcases condTestHOLExact_code_cases ctxt ns e with hh | ⟨op, x, m, hpat, hh⟩
     · rw [hh]; exact hplain e h.2
     · rw [hh]
-      refine hplain x ?_
+      refine hplain _ ?_
       have he := h.2
-      rcases condBitPattern_shape e op x m hpat with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
-      · unfold crepEveryExpHOL at he; exact hand x m he.2.1
-      · unfold crepEveryExpHOL at he; exact hand x m he.2.1
-      · exact hand x m he
+      have hx : crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) x := by
+        rcases condBitPattern_shape e op x m hpat with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
+        · unfold crepEveryExpHOL at he; exact hand x m he.2.1
+        · unfold crepEveryExpHOL at he; exact hand x m he.2.1
+        · exact hand x m he
+      rcases crepBitShift_shape x m _ rfl with hs | ⟨y, k, rfl, -, hs⟩
+      · rw [hs]; exact hx
+      · rw [hs]; unfold crepEveryExpHOL at hx; exact hx.2.1
   rcases hT : condTestHOLExact ctxt ns e with ⟨code, op, tmp, ri⟩
   rw [hT] at hcode
   simp only [condBranchBaseHOLExact, hT]

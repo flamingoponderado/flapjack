@@ -108,7 +108,7 @@ includes the rows above it.
 | 6 | loop liveness: `break` keeps only what is live after the loop | 283.6 | 441.7 | −3.8% | 27 s |
 | 7 | conditions that are comparisons branch on the comparison | 273.8 | 426.2 | −3.4% | 26 s |
 | 8 | `&` and `|` of comparisons short-circuit in conditions | 266.8 | 416.0 | −2.6% | 26 s |
-| 9 | bit tests `x & mask` in conditions as test-with-mask | 266.0 | 414.3 | −0.3% | 24 s |
+| 9 | bit tests `x & mask` and `(x >> k) & 1` in conditions as test-with-mask | 262.4 | 409.2 | −1.6% | 24 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -253,9 +253,12 @@ includes the rows above it.
   `condTest_ok` keeps its statement, so nothing above it changes. The syntactic
   invariants use `condTestHOLExact_code_cases` (`ContextExact.lean`): the code of a
   bit test is the plain test code of `x`. End-to-end statement unchanged.
-- **Impact** (on top of 5 to 8): 266.0 G init / 414.3 G std, −0.3% / −0.4%.
-  The unverified experiment measured −1.6%; it also turned `(x >> k) & 1` into
-  `test x, 1 << k`, which this item does not do.
+- **Shifted bit.** `crepBitShift` further turns a test of `(y >> k) & 1` (logical
+  shift by a constant `k ≤ 30`) into a test of `y` against `1 << k`, saving the shift.
+  Proof: `test_shift` (a `BitVec` fact, by bit extensionality) and
+  `crepBitShift_sound`, about 75 more lines in `CondBranch.lean`.
+- **Impact** (on top of 5 to 8): 262.4 G init / 409.2 G std, −1.6% / −1.6%
+  (266.0 / 414.3 without the shifted-bit case).
 
 ### Functional fix: locals under `ld32` and `st32`
 

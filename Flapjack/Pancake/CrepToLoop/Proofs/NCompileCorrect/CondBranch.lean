@@ -422,6 +422,78 @@ theorem condBitPattern_sound (v : CrepSemHOLState width σ) (e : CrepExpHOL widt
     · have hb : ((a &&& c) != 0) = true := bne_iff_ne.mpr h
       exact hb.trans (decide_eq_true (show a &&& c ≠ 0 from h)).symm
 
+theorem and_one_eq_zero_iff {w : Nat} (y : BitVec w) :
+    (y &&& 1#w = 0#w) ↔ y.getLsbD 0 = false := by
+  constructor
+  · intro h
+    have := congrArg (fun z => z.getLsbD 0) h
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_one, BitVec.getLsbD_zero] at this
+    by_cases hw : 0 < w
+    · simpa [hw] using this
+    · have : w = 0 := by omega
+      subst this; simp
+  · intro h
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_one, BitVec.getLsbD_zero]
+    by_cases h0 : i = 0
+    · subst h0; simp [h]
+    · simp [h0]
+
+theorem and_shl_eq_zero_iff {w : Nat} (x : BitVec w) (k : Nat) :
+    (x &&& (1#w <<< k) = 0#w) ↔ x.getLsbD k = false := by
+  constructor
+  · intro h
+    have := congrArg (fun z => z.getLsbD k) h
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_one,
+      BitVec.getLsbD_zero] at this
+    by_cases hk : k < w
+    · by_cases hx : x.getLsbD k = true
+      · exfalso
+        simp [hx, hk] at this <;> omega
+      · simpa using hx
+    · exact BitVec.getLsbD_of_ge x k (by omega)
+  · intro h
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_one,
+      BitVec.getLsbD_zero]
+    by_cases hik : i = k
+    · subst hik; simp [h]
+    · simp; intro _ _ _ h2; omega
+
+theorem test_shift {w : Nat} (x : BitVec w) (k : Nat) :
+    ((x >>> k) &&& 1#w = 0#w) ↔ (x &&& (1#w <<< k) = 0#w) := by
+  rw [and_one_eq_zero_iff, and_shl_eq_zero_iff, BitVec.getLsbD_ushiftRight]
+  simp
+
+/-- The value and mask after `crepBitShift` give the same test. -/
+theorem crepBitShift_sound (v : CrepSemHOLState width σ) (x : CrepExpHOL width)
+    (c a : BitVec width) (op : Cmp) (hop : op = .test ∨ op = .notTest)
+    (hx : evalCrepSemHOLExp v x = some (.word a)) :
+    ∃ a', evalCrepSemHOLExp v (crepBitShift x c).1 = some (.word a') ∧
+      Compiler.Encoders.Asm.wordCmpHOL op a' (crepBitShift x c).2 =
+        Compiler.Encoders.Asm.wordCmpHOL op a c := by
+  rcases crepBitShift_shape x c _ rfl with h | ⟨y, k, rfl, rfl, h⟩
+  · rw [h]; exact ⟨a, hx, rfl⟩
+  · rw [h]
+    cases hy : evalCrepSemHOLExp v y with
+    | none => simp [evalCrepSemHOLExp, hy] at hx
+    | some b0 =>
+    cases b0 with
+    | word b =>
+    have ha : a = b >>> k.toNat := by
+      simp [evalCrepSemHOLExp, hy, wordShiftHOL] at hx
+      exact hx.2.symm
+    subst ha
+    have hbeq : (((b >>> k.toNat) &&& 1) == 0) = ((b &&& ((1 : BitVec width) <<< k.toNat)) == 0) := by
+      rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
+      exact test_shift b k.toNat
+    refine ⟨b, rfl, ?_⟩
+    rcases hop with rfl | rfl
+    · exact hbeq.symm
+    · exact congrArg (fun z => !z) hbeq.symm
+
 /-- The default test code leaves the value of the condition in its temporary. -/
 theorem condTestDefault_run (ctxt : CrepToLoopContextExact) (l : NumSet)
     (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
@@ -471,12 +543,20 @@ theorem condTest_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
   unfold condTestHOLExact
   split
   · rename_i op x c hp
+    dsimp only
     split
     · exact condTestPlain_ok ctxt l v e w t hev hs hm hg hc hl
     · obtain ⟨a, hx, hcmp⟩ := condBitPattern_sound v e w op x c hp hev
+      have hop : op = .test ∨ op = .notTest := by
+        rcases condBitPattern_shape e op x c hp with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
+        · exact Or.inl h
+        · exact Or.inr h
+        · exact Or.inr h
+      obtain ⟨a', hx', hcmp'⟩ := crepBitShift_sound v x c a op hop hx
       obtain ⟨ck, st, h1, ha, r1, r2, r3, r4, r5⟩ :=
-        condTestDefault_run ctxt l v x a t hx hs hm hg hc hl
-      exact ⟨ck, st, a, c, h1, ha, rfl, hcmp, r1, r2, r3, r4, r5⟩
+        condTestDefault_run ctxt l v (crepBitShift x c).1 a' t hx' hs hm hg hc hl
+      exact ⟨ck, st, a', (crepBitShift x c).2, h1, ha, rfl, hcmp'.trans hcmp,
+        r1, r2, r3, r4, r5⟩
   · exact condTestPlain_ok ctxt l v e w t hev hs hm hg hc hl
 
 /-- The compiled branch on a condition of value `w`: after `ck` ticks for the test it
