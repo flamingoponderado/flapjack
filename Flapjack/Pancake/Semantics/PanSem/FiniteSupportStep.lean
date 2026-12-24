@@ -1046,6 +1046,51 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
     ∀ result, evalPanSemRecursiveCallContextHOLExact program context = some result →
       result.2.state.FiniteSupport := by
   fun_induction evalPanSemRecursiveCallContextHOLExact program context
+  -- Routine call result leaves share the entry-context finite-support argument;
+  -- the remaining flat and call-specific cases are handled by `closeCase` or below.
+  close_cases leaving case3 case6 case7 case13 case14 case15 case16 case26 case27 case28
+      case29 case30 case31 case32 case33 case34 case35 case36 case37 case46 case47 case48 =>
+    first
+    | rename_i inst context state info function arguments values hargs body calleeLocals
+          returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
+      intro result hres
+      simp only [Option.some.injEq] at hres
+      cases hres
+      have hentry : entryContext.state.FiniteSupport := by
+        change ({ state with clock := state.clock - 1, locals := calleeLocals } :
+          PanSemStateExact width σ).FiniteSupport
+        exact callEntryHOLExact_finiteSupport state calleeLocals function values body
+          returnShape hlookup h
+      first
+      | exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
+          (ih1 hentry (none, postContext) hbody)
+      | exact PanSemStateExact.finiteSupport_fixClock entry
+          (some PanSemResultExact.break, postContext.state)
+          (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
+      | exact PanSemStateExact.finiteSupport_fixClock entry
+          (some PanSemResultExact.continue, postContext.state)
+          (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
+    | rename_i inst context state resultName shape function arguments continuation values hargs body
+          calleeLocals returnShape hlookup hclock entry entryContext postContext hbody
+          fixedContext ih1
+      intro result hres
+      simp only [Option.some.injEq] at hres
+      cases hres
+      have hentry : entryContext.state.FiniteSupport := by
+        change ({ state with clock := state.clock - 1, locals := calleeLocals } :
+          PanSemStateExact width σ).FiniteSupport
+        exact callEntryHOLExact_finiteSupport state calleeLocals function values body
+          returnShape hlookup h
+      first
+      | exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
+          (ih1 hentry (none, postContext) hbody)
+      | exact PanSemStateExact.finiteSupport_fixClock entry
+          (some PanSemResultExact.break, postContext.state)
+          (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
+      | exact PanSemStateExact.finiteSupport_fixClock entry
+          (some PanSemResultExact.continue, postContext.state)
+          (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
+    | closeCase
   case case3 =>
       rename_i inst context state name shape initializer body value hval hshape bodyState bodyContext
         result postContext hrec restored ih1
@@ -1126,39 +1171,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
         exact PanSemStateExact.finiteSupport_decClock h
       exact PanSemStateExact.finiteSupport_fixClock entry (result, postContext.state)
         (ih1 hentry (result, postContext) hbody)
-  case case23 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-        (ih1 hentry (none, postContext) hbody)
-  case case24 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.break, postContext.state)
-        (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-  case case25 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.continue, postContext.state)
-        (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
   case case26 =>
       rename_i inst context state function arguments values hargs body calleeLocals returnShape
         hlookup hclock entry entryContext postContext value hshape hbody fixedContext ih1
@@ -1327,39 +1339,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
         (ih1 hentry (some other, postContext) hbody)
       change (emptyLocalsHOLExact fixedContext.state).FiniteSupport
       exact PanSemStateExact.finiteSupport_emptyLocals hfixed
-  case case42 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-        (ih1 hentry (none, postContext) hbody)
-  case case43 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.break, postContext.state)
-        (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-  case case44 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.continue, postContext.state)
-        (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
   case case46 =>
       rename_i inst context state resultName shape function arguments continuation values hargs body
         calleeLocals returnShape hlookup hclock entry entryContext postContext1 value hcond result postContext
