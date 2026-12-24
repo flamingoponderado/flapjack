@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.EvaluateRemoveDead.Move
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -72,36 +73,27 @@ theorem evaluateRemoveDead_CallNone {width : Nat} [NeZero width] {C F : Type}
   obtain ⟨rfl, rfl, rfl⟩ := hrd
   have hst : st.store = tstore := (liveStoreRelNil _ _).mp hs
   subst hst
+  -- The target run reads the same arguments as the source run.
+  have hgvT : ∀ xs, WordSemStateFiniteExact.getVars args st = some xs →
+      WordSemStateFiniteExact.getVars args ({ st with locals := t, store := st.store } :
+        WordSemStateFiniteExact width C F) = some xs := fun xs hgv =>
+    (getVarsLocalsEq { st with locals := t, store := st.store } { st with locals := t } rfl _).trans
+      (strongLocalsRelIGetVars' args _ st t xs
+        ⟨fun x hx => (sptDomain_numsetIns _ _ _).mpr (Or.inr hx), hl, hgv⟩)
+  have hcallT : ∀ args1 ss, WordSemStateFiniteExact.callEnv args1 ss
+      ({ st with locals := t, store := st.store } : WordSemStateFiniteExact width C F).decClock =
+      WordSemStateFiniteExact.callEnv args1 ss st.decClock := fun _ _ => rfl
   rw [evaluate] at hev
-  split at hev
-  · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-  · rename_i xs hgv
-    have hgvT : WordSemStateFiniteExact.getVars args ({ st with locals := t, store := st.store } :
-        WordSemStateFiniteExact width C F) = some xs :=
-      (getVarsLocalsEq { st with locals := t, store := st.store } { st with locals := t } rfl _).trans
-        (strongLocalsRelIGetVars' args _ st t xs
-          ⟨fun x hx => (sptDomain_numsetIns _ _ _).mpr (Or.inr hx), hl, hgv⟩)
-    rw [evaluate, hgvT]
-    simp only at hev ⊢
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · rename_i hbad
-      rw [ite_eq_right hbad]
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      · rename_i args1 prog ss hfc
-        split at hev
-        · split at hev
-          · rename_i hc
-            rw [dite_eq_left hc]
-            simp only [Prod.mk.injEq] at hev
-            obtain ⟨rfl, rfl⟩ := hev
-            exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
-          · rename_i hc
-            rw [dite_eq_right hc]
-            refine ⟨rst.locals, rst.store, ?_, removeDeadPostRefl _ _ _ _ _⟩
-            exact hev
-        · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
+  rw [evaluate]
+  -- Split the source run; `herr` rules out its error branches.
+  case_eqs at hev
+  all_goals
+    simp only [hgvT _ ‹_›, hcallT]
+    simp only [reduceIte, reduceDIte, Bool.false_eq_true, *]
+  close_cases =>
+    first
+      | exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
+      | exact ⟨_, _, by simp [flushState, *], removeDeadPostRefl _ _ _ _ _⟩
 
 /-- `push_env` carries the caller locals unchanged (Flapjack infrastructure). -/
 theorem pushEnvNoneWithLocals {width : Nat} [NeZero width] {C F : Type}
@@ -166,142 +158,41 @@ theorem evaluateRemoveDead_CallSome {width : Nat} [NeZero width] {C F : Type}
   simp only [Bool.and_eq_true] at hflat
   obtain ⟨hfRet, hfH⟩ := hflat
   rcases hrr : removeDead retH live nlive lt with ⟨retH', lr, nr⟩
-  rw [evaluate] at hev
-  split at hev
-  · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-  rename_i xs hgv
-  have hgvT : WordSemStateFiniteExact.getVars args ({ st with locals := t, store := st.store } :
-      WordSemStateFiniteExact width C F) = some xs :=
+  -- The target run reads the same arguments and cut environments as the source run.
+  have hgvT : ∀ xs, WordSemStateFiniteExact.getVars args st = some xs →
+      WordSemStateFiniteExact.getVars args ({ st with locals := t, store := st.store } :
+        WordSemStateFiniteExact width C F) = some xs := fun xs hgv =>
     (getVarsLocalsEq { st with locals := t, store := st.store } { st with locals := t } rfl _).trans
       (strongLocalsRelIGetVars' args _ st t xs
         ⟨fun x hx => by
           rw [sptDomain_sptUnion]
           exact Or.inr ((sptDomain_numsetIns _ _ _).mpr (Or.inr hx)), hl, hgv⟩)
-  rw [evaluate, hgvT]
-  rcases h with _ | ⟨hn, hp, a, b⟩
-  all_goals simp only [decClockWithLocals, pushEnvNoneWithLocals, pushEnvSomeWithLocals,
-    callEnvWithLocals]
-  case none =>
-    simp only at hev ⊢
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i hbad
-    rw [ite_eq_right hbad]
-    have har : wordSemAddRetLoc (some (n, names, retH', l1, l2)) xs =
-        wordSemAddRetLoc (some (n, names, retH, l1, l2)) xs := rfl
-    rw [har]
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i args1 prog ss hfc
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i hnd
-    rw [ite_eq_right hnd]
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i envs hce
-    have hceT : wordSemCutEnvs names t = some envs :=
-      strongLocalsRelICutEnvs names st t envs ⟨fun k v ⟨hk, hv⟩ => hl k v ⟨by
-        rw [sptDomain_sptUnion, sptDomain_sptUnion]; exact Or.inl hk, hv⟩, hce⟩
-    rw [hceT]
-    simp only
-    split at hev
-    · rename_i hc
-      rw [dite_eq_left hc]
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨rfl, rfl⟩ := hev
-      exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
-    rename_i hc
-    rw [dite_eq_right hc]
-    split at hev
-    · rename_i x ys s2 hcall
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      rename_i hxy
-      rw [ite_eq_right hxy]
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      rename_i s1 hpop
-      split at hev
-      · rename_i hdom
-        rw [ite_eq_left hdom]
-        exact ihRet live nlive lt retH' lr nr (setVars n ys s1) (setVars n ys s1).locals
-          (setVars n ys s1).store res rst
-          ⟨strongLocalsRelIdRefl _ _, liveStoreRelRefl _ _, hev, hfRet, hrr, herr⟩
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev
-      obtain ⟨rfl, rfl⟩ := hev
-      exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · exact ⟨rst.locals, rst.store, hev, removeDeadPostRefl _ _ _ _ _⟩
-  case some =>
-    simp only at hev ⊢
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i hbad
-    rw [ite_eq_right hbad]
-    have har : wordSemAddRetLoc (some (n, names, retH', l1, l2)) xs =
-        wordSemAddRetLoc (some (n, names, retH, l1, l2)) xs := rfl
-    rw [har]
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i args1 prog ss hfc
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i hnd
-    rw [ite_eq_right hnd]
-    split at hev
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    rename_i envs hce
-    have hceT : wordSemCutEnvs names t = some envs :=
-      strongLocalsRelICutEnvs names st t envs ⟨fun k v ⟨hk, hv⟩ => hl k v ⟨by
-        rw [sptDomain_sptUnion, sptDomain_sptUnion]; exact Or.inl hk, hv⟩, hce⟩
-    rw [hceT]
-    simp only
-    simp only [pushEnvRemoveDead]
-    split at hev
-    · rename_i hc
-      rw [dite_eq_left hc]
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨rfl, rfl⟩ := hev
-      exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
-    rename_i hc
-    rw [dite_eq_right hc]
-    split at hev
-    · rename_i x ys s2 hcall
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      rename_i hxy
-      rw [ite_eq_right hxy]
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      rename_i s1 hpop
-      split at hev
-      · rename_i hdom
-        rw [ite_eq_left hdom]
-        exact ihRet live nlive lt retH' lr nr (setVars n ys s1) (setVars n ys s1).locals
-          (setVars n ys s1).store res rst
-          ⟨strongLocalsRelIdRefl _ _, liveStoreRelRefl _ _, hev, hfRet, hrr, herr⟩
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · rename_i x y s2 hcall
-      split at hev
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-      rename_i hxy
-      rw [ite_eq_right hxy]
-      split at hev
-      · rename_i hdom
-        rw [ite_eq_left hdom]
-        rcases hrh : removeDead hp live nlive lt with ⟨hp', lh, nh⟩
-        exact ihH hn hp a b rfl live nlive lt hp' lh nh (setVar hn y s2) (setVar hn y s2).locals
-          (setVar hn y s2).store res rst
-          ⟨strongLocalsRelIdRefl _ _, liveStoreRelRefl _ _, hev, by simpa using hfH, hrh, herr⟩
-      · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · simp only [Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-    · exact ⟨rst.locals, rst.store, hev, removeDeadPostRefl _ _ _ _ _⟩
+  have hceT : ∀ envs, wordSemCutEnvs names st.locals = some envs →
+      wordSemCutEnvs names t = some envs := fun envs hce =>
+    strongLocalsRelICutEnvs names st t envs ⟨fun k v ⟨hk, hv⟩ => hl k v ⟨by
+      rw [sptDomain_sptUnion, sptDomain_sptUnion]; exact Or.inl hk, hv⟩, hce⟩
+  rw [evaluate] at hev
+  rw [evaluate]
+  simp only [wordSemAddRetLoc] at hev
+  -- Split the source run; `herr` rules out its error branches.
+  case_eqs at hev
+  -- Only the exception branch has fixed the shape of the handler `h` so far.
+  all_goals
+    try rcases h with _ | ⟨hn, hp, a, b⟩
+  -- Bring the target run to the same scrutinees, then split it in step.
+  all_goals
+    simp only [hgvT _ ‹_›, hceT _ ‹_›, wordSemAddRetLoc, decClockWithLocals, pushEnvNoneWithLocals,
+      pushEnvSomeWithLocals, callEnvWithLocals, pushEnvRemoveDead]
+    simp only [reduceIte, reduceDIte, Bool.false_eq_true, *]
+    case_eqs at ⊢
+  -- Left: results passed through unchanged, and the two handlers (`ihRet`, `ihH`).
+  close_cases =>
+    first
+      | exact ⟨_, _, rfl, removeDeadPostRefl _ _ _ _ _⟩
+      | exact (ihRet live nlive lt retH' lr nr _ _ _ res rst
+          ⟨strongLocalsRelIdRefl _ _, liveStoreRelRefl _ _, hev, hfRet, hrr, herr⟩ :)
+      | exact (ihH _ _ _ _ rfl live nlive lt _ _ _ _ _ _ res rst
+          ⟨strongLocalsRelIdRefl _ _, liveStoreRelRefl _ _, hev, by simpa using hfH, rfl, herr⟩ :)
 
 
 end Flapjack.WordAlloc

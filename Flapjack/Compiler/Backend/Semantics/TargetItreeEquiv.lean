@@ -735,7 +735,7 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
                     | some bytes2 =>
                       simp only [hfind, hname, hlook, hread] at h1
                       case_eqs at h1
-                      all_goals first
+                      first
                         | (simp_all [applyOracleHOL]
                            done)
                         | (simp_all [applyOracleHOL]
