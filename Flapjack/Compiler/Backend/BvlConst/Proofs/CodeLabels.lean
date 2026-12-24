@@ -58,7 +58,7 @@ private theorem smartOp2_add_codeLabels (x y : Bvl.Exp) :
       | _, _ => .op (.intOp .add) [x, y]) = _
   repeat' split
   all_goals simp_all [simple_eq, opConst_eq, getCodeLabels, getCodeLabelsList,
-    ClosLang.assignGetCodeLabel, Set.union_comm]
+    ClosLang.assignGetCodeLabel]
 
 /-- The subtraction case needed for the binary optimizer label proof. -/
 private theorem smartOp2_sub_codeLabels (x y : Bvl.Exp) :
@@ -86,7 +86,7 @@ private theorem smartOp2_sub_codeLabels (x y : Bvl.Exp) :
       | _, _ => .op (.intOp .sub) [x, y]) = _
   repeat' split
   all_goals simp_all [simple_eq, opConst_eq, getCodeLabels, getCodeLabelsList,
-    ClosLang.assignGetCodeLabel, Set.union_comm]
+    ClosLang.assignGetCodeLabel]
 
 /-- The multiplication case needed for the binary optimizer label proof. -/
 private theorem smartOp2_mul_codeLabels (x y : Bvl.Exp) :
@@ -108,7 +108,7 @@ private theorem smartOp2_mul_codeLabels (x y : Bvl.Exp) :
       | _, _ => .op (.intOp .mult) [x, y]) = _
   repeat' split
   all_goals simp_all [simple_eq, opConst_eq, smartOp2_sub_codeLabels,
-    getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel, Set.union_comm]
+    getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel]
 
 /-- Binary constant folding preserves the labels of the operation and operands. -/
 @[hol "cakeml/compiler/backend/proofs/bvl_constProofScript.sml" "SmartOp2_code_labels"]
@@ -125,16 +125,15 @@ theorem smartOp2_codeLabels (op : ClosLang.Op) (x y : Bvl.Exp) :
     all_goals
       repeat' split
       all_goals simp_all [simple_eq, getCodeLabels, getCodeLabelsList, bool,
-        ClosLang.assignGetCodeLabel, Set.union_comm]
-      all_goals try (change getCodeLabels (.op (.intOp (.const _)) []) = ∅)
-      all_goals simp [getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel]
+        ClosLang.assignGetCodeLabel]
+      repeat' first
+        | (change getCodeLabels (.op (.intOp (.const _)) []) = ∅
+           simp [getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel])
   all_goals
-    try simp only [smartOp2, getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel,
-      Set.empty_union]
     repeat' split
     all_goals try simp_all [simple_eq, getCodeLabels, getCodeLabelsList, bool,
-      ClosLang.assignGetCodeLabel, Set.union_comm]
-    try (ext label; simp [or_assoc])
+      ClosLang.assignGetCodeLabel]
+    repeat' first | (ext label; simp [or_assoc])
 
 /-- The orientation step preserves the operation's labels and both operand
 label sets. It is the orientation case of the source SmartOp label proof. -/

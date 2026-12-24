@@ -30,9 +30,9 @@ theorem doWordApp_success_args (op : ClosLang.WordOp) (args : List ClosSem.Value
       | cons c args =>
         cases args with
         | nil =>
-          cases a <;> simp_all [ClosSem.doWordApp, ClosSem.doWordAppIntegral, wordPrimitive] <;>
-            cases b <;> simp_all <;>
-            cases c <;> simp_all
+          cases a <;> simp_all [ClosSem.doWordApp, ClosSem.doWordAppIntegral, wordPrimitive]
+          repeat' first | (cases b <;> simp_all)
+          repeat' first | (cases c <;> simp_all)
         | cons d rest => simp [ClosSem.doWordApp, ClosSem.doWordAppIntegral] at success
 
 /-- Source integer and word values share their representations with BVL. -/
@@ -77,27 +77,28 @@ theorem doWordApp_primitives {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
     | nil =>
       cases a <;> simp_all [wordPrimitive, primitiveToBvl, ClosSem.doWordApp,
         ClosSem.doWordAppIntegral, BvlSem.doWordApp, BvlSem.doWordAppIntegral]
-      all_goals try (simp only [ClosSem.intToByte] at run ⊢)
-      all_goals repeat' (split at run <;> simp_all)
-      all_goals try (rcases run with ⟨_, rfl⟩)
-      all_goals first | exact vRel.number _ | exact vRel.word64 _
+      repeat' first | (simp only [ClosSem.intToByte] at run ⊢)
+      repeat' (split at run <;> simp_all)
+      repeat' first | (rcases run with ⟨_, rfl⟩)
+      repeat' first | exact vRel.number _ | exact vRel.word64 _
     | cons b args =>
       cases args with
       | nil =>
         cases a <;> simp_all [wordPrimitive, primitiveToBvl, ClosSem.doWordApp,
-          ClosSem.doWordAppIntegral, BvlSem.doWordApp, BvlSem.doWordAppIntegral] <;>
-          cases b <;> simp_all
-        all_goals try (simp only [ClosSem.intToByte] at run ⊢)
-        all_goals repeat' (split at run <;> simp_all)
-        all_goals try (rcases run with ⟨_, rfl⟩)
-        all_goals first | exact vRel.number _ | exact vRel.word64 _ | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
+          ClosSem.doWordAppIntegral, BvlSem.doWordApp, BvlSem.doWordAppIntegral]
+        repeat' first | (cases b <;> simp_all)
+        repeat' first | (simp only [ClosSem.intToByte] at run ⊢)
+        repeat' (split at run <;> simp_all)
+        repeat' first | (rcases run with ⟨_, rfl⟩)
+        repeat' first | exact vRel.number _ | exact vRel.word64 _ | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
       | cons c args =>
         cases args with
         | nil =>
           cases a <;> simp_all [wordPrimitive, primitiveToBvl, ClosSem.doWordApp,
-            ClosSem.doWordAppIntegral, BvlSem.doWordApp, BvlSem.doWordAppIntegral] <;>
-            cases b <;> simp_all <;> cases c <;> simp_all
-          all_goals subst source; exact vRel.word64 _
+            ClosSem.doWordAppIntegral, BvlSem.doWordApp, BvlSem.doWordAppIntegral]
+          repeat' first | (cases b <;> simp_all)
+          repeat' first | (cases c <;> simp_all)
+          repeat' first | (subst source; exact vRel.word64 _)
         | cons d rest => simp [ClosSem.doWordApp, ClosSem.doWordAppIntegral] at run
 
 /-- Successful word primitives preserve the relation for arbitrary related

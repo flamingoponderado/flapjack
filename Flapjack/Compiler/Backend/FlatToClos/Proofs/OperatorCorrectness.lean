@@ -1128,19 +1128,19 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
     rcases forall₂_reverse_quint related with
       ⟨w5, w4, w3, w2, w1, rfl, strRel, offRel, lenRel, ptrRel, dstRel⟩
     cases strRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case string value =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases ptrRel
-          all_goals try simp at applied
+          all_goals (repeat' first | simp at applied)
           case loc flag pointer =>
             cases dstRel
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case int dstOffset =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1162,19 +1162,19 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
     rcases forall₂_reverse_quint related with
       ⟨w5, w4, w3, w2, w1, rfl, srcRel, offRel, lenRel, ptrRel, dstRel⟩
     cases srcRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc srcFlag srcPointer =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases ptrRel
-          all_goals try simp at applied
+          all_goals (repeat' first | simp at applied)
           case loc flag pointer =>
             cases dstRel
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case int dstOffset =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1202,13 +1202,13 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         FlatSem.doAppData, FlatSem.doAppCopy] at applied
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, offRel, lenRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1225,17 +1225,17 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
-      FlatSem.doAppData, FlatSem.doAppCopy] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, strRel, offRel, lenRel⟩
     cases strRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case string value =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           have body := copyString_body_related source targetNext trace db value offset size states
           runByteBody body result sourceNext originalApplied
@@ -1258,7 +1258,7 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
             FlatSem.doAppData, FlatSem.doAppCopy] at applied
           case loc flag pointer =>
             cases relU
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case string value =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1307,7 +1307,7 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_singleton related with ⟨w, rfl, ptrRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases found : storeLookup pointer source.refs with
       | none => simp [found] at applied
@@ -1325,10 +1325,10 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, sizeRel, byteRel⟩
     cases sizeRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case int size =>
       cases byteRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case word8 byte =>
         have body := allocByteArray_body_related source targetNext trace db size byte states
         runByteBody body result sourceNext originalApplied
@@ -1343,10 +1343,10 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, t, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1370,13 +1370,13 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1395,16 +1395,16 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases byteRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case word8 byte =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1432,16 +1432,16 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases byteRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case word8 byte =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1495,7 +1495,7 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_singleton related with ⟨w, rfl, ptrRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases found : storeLookup pointer source.refs with
       | none => simp [found] at applied
@@ -1512,13 +1512,13 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1562,10 +1562,10 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, t, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1592,7 +1592,7 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, _, rfl, sizeRel, valRel⟩
     cases sizeRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case int size =>
       have body := allocArray_body_related source targetNext trace db size u w states valRel
       simp only [compileOp]
@@ -1626,13 +1626,13 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1675,13 +1675,13 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1982,25 +1982,24 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       rcases forall₂_reverse_pair related with ⟨_, _, rfl, firstRel, secondRel⟩
       cases firstRel
       cases secondRel
-      all_goals try
-        obtain ⟨rfl, rfl⟩ := applied
-        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp using evaluated
-        exact ⟨states, ValueRel.int _⟩
-      all_goals
-        by_cases zero : right = 0
-        all_goals simp [zero] at applied
-        all_goals
-          obtain ⟨rfl, rfl⟩ := applied
-          simp only [compileOp, compileArith]
-          rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, evaluated]
-          have flipped : (0 = right) ↔ right = 0 := eq_comm
-          simp [ClosSem.evaluate, ClosSem.headValue, Flapjack.holHd,
-            ClosSem.fixClock, ClosSem.doApp, ClosSem.applyBlock,
-            ClosSem.applyNumeric, ClosSem.doIntApp, ClosSem.doEq, ClosSem.boolValue,
-            ClosSem.asBool, BackendCommon.trueTag, BackendCommon.falseTag, zero, flipped,
-            Flapjack.EvaluateHOL.listResult, SemanticPrimitivesProps.resultRel,
-            SemanticPrimitivesProps.excRel, states]
-          all_goals first | exact ValueRel.con .nil | exact ValueRel.int _
+      repeat' first
+        | (obtain ⟨rfl, rfl⟩ := applied
+           runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp using evaluated
+           exact ⟨states, ValueRel.int _⟩)
+        | (by_cases zero : right = 0
+           all_goals simp [zero] at applied
+           all_goals
+             obtain ⟨rfl, rfl⟩ := applied
+             simp only [compileOp, compileArith]
+             rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, evaluated]
+             have flipped : (0 = right) ↔ right = 0 := eq_comm
+             simp [ClosSem.evaluate, ClosSem.headValue, Flapjack.holHd,
+               ClosSem.fixClock, ClosSem.doApp, ClosSem.applyBlock,
+               ClosSem.applyNumeric, ClosSem.doIntApp, ClosSem.doEq, ClosSem.boolValue,
+               ClosSem.asBool, BackendCommon.trueTag, BackendCommon.falseTag, zero, flipped,
+               Flapjack.EvaluateHOL.listResult, SemanticPrimitivesProps.resultRel,
+               SemanticPrimitivesProps.excRel, states]
+             first | exact ValueRel.con .nil | exact ValueRel.int _)
   | wordT width =>
     cases width with
     | w8 =>
