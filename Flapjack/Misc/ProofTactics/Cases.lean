@@ -65,12 +65,29 @@ private def tryClose (closer : Syntax) (goal : MVarId) (label : MessageData) :
       let shown ← remaining.mapM fun unsolved => do
         return m!"{← Meta.ppGoal unsolved}"
       return some m!"the closer left{indentD (MessageData.joinSep shown m!"\n\n")}"
+  let attempt : TacticM (Option MessageData) := do
+    -- A closer can log an error and still close the goal (a nested `by` recovers
+    -- from its own error). Such a goal counts as not closed.
+    let earlier := (← getThe Core.State).messages
+    modifyThe Core.State fun state => { state with messages := {} }
+    let outcome ← try attempt finally
+      modifyThe Core.State fun state => { state with messages := earlier ++ state.messages }
+    let logged := (← getThe Core.State).messages.toList.drop earlier.toList.length
+    let errors := logged.filter (·.severity == .error)
+    if outcome.isNone && !errors.isEmpty then
+      let texts ← errors.mapM fun message => return m!"{← message.data.format}"
+      return some m!"the closer logged an error:{indentD (MessageData.joinSep texts m!"\n")}"
+    return outcome
   try
     let outcome ← tryCatchRuntimeEx attempt fun failure => do
       if failure.isRuntime then
+        -- Keep the exception a runtime exception (same tag), so that `first`
+        -- and `try` around `close_cases` do not catch it either.
         saved.restore
-        throwError "close_cases: the closer ran out of resources on {label}. \
-          Name that case after `leaving` and prove it separately.\n{failure.toMessageData}"
+        let kind := failure.toMessageData.stripNestedTags.kind
+        throw <| Exception.error failure.getRef <| MessageData.tagged kind
+          m!"close_cases: the closer ran out of resources on {label}.\n\
+            Name that case after `leaving` and prove it separately.\n{failure.toMessageData}"
       else
         -- Render now: the metavariables of the attempt do not survive `restore`.
         let naming : NamingContext :=
@@ -139,7 +156,12 @@ in the `case` tactic: by its tag or a suffix of its tag.
 
 On failure the error lists every case the closer could not close, each with
 its own error or the goals the closer left there, and the proof state is the
-one before the tactic. `tac` never changes a goal it cannot close.
+one before the tactic. `tac` never changes a goal it cannot close. A goal
+counts as not closed when `tac` logged an error while closing it.
+
+If `tac` exceeds the heartbeat or recursion limit on a case, `close_cases`
+stops with an error that names the case. As for any resource failure, `first`
+and `try` around `close_cases` do not catch it.
 
 ```lean
 theorem length_double (xs : List Nat) : (xs ++ xs).length = 2 * xs.length := by
@@ -152,7 +174,7 @@ theorem length_double (xs : List Nat) : (xs ++ xs).length = 2 * xs.length := by
 
 Use `close_cases?` while writing a proof to find the cases to leave.
 -/
-syntax (name := closeCases) "close_cases" (" leaving" (ppSpace colGt ident)+)? " => "
+syntax (name := closeCases) "close_cases" (&" leaving" (ppSpace colGt ident)+)? " => "
   tacticSeq : tactic
 
 /--
@@ -187,11 +209,50 @@ private def isConstructorEquation (type : Expr) : MetaM Bool := do
   let rhs ← whnfR rhs
   return (← isConstructorApp lhs) && (← isConstructorApp rhs)
 
+/-- Whether `e` is a `Nat`, `Int`, `Fin`, `BitVec`, `Char` or `String` literal. -/
+private def isLiteralValue (e : Expr) : MetaM Bool := do
+  if (← getNatValue? e).isSome then return true
+  if (← getIntValue? e).isSome then return true
+  if (← getCharValue? e).isSome then return true
+  if (getStringValue? e).isSome then return true
+  if (← getBitVecValue? e).isSome then return true
+  return (← getFinValue? e).isSome
+
+/-- Whether `e` is `x + k` for a `Nat` literal `k`. -/
+private def isNatOffset (e : Expr) : MetaM Bool := do
+  unless e.isAppOfArity ``HAdd.hAdd 6 do return false
+  unless (← getNatValue? e.appArg!).isSome do return false
+  return (← whnfR (← inferType e)).isConstOf ``Nat
+
+/-- Whether the equation `lhs = rhs` is decided or shortened by literal
+arithmetic: two literals, or two `Nat` terms that are literals or offsets
+`x + k`. Such an equation must not go to `injection`, which would peel one
+successor at a time. -/
+private def isLiteralEquation (lhs rhs : Expr) : MetaM Bool := do
+  let leftLiteral ← isLiteralValue lhs
+  let rightLiteral ← isLiteralValue rhs
+  if leftLiteral && rightLiteral then return true
+  let leftOffset ← isNatOffset lhs
+  let rightOffset ← isNatOffset rhs
+  if leftOffset && (rightOffset || (← getNatValue? rhs).isSome) then return true
+  return rightOffset && (← getNatValue? lhs).isSome
+
+/-- The simprocs that decide equations between literals and cancel `Nat`
+offsets. -/
+private def literalSimprocs : CoreM Simp.Simprocs := do
+  let mut simprocs : Simp.Simprocs := {}
+  for name in [``Nat.reduceEqDiff, ``Int.reduceEq, ``Fin.reduceEq, ``BitVec.reduceEq,
+      ``Char.reduceEq, ``String.reduceEq] do
+    simprocs ← simprocs.add name (post := true)
+  return simprocs
+
 /-- Take apart the hypotheses named in `pending` (unique internal names):
-conjunctions and existentials are destructed, equations between constructor
-applications are replaced by the equations of their arguments (or close the
-goal when the constructors differ), `False` closes the goal, and an equation
-with a variable on one side is substituted. Returns `none` when the goal was
+conjunctions and existentials are destructed, equations `t = t` are dropped,
+equations between literals or `Nat` offsets are decided or shortened by
+literal arithmetic, equations between constructor applications are replaced by
+the equations of their arguments (or close the goal when the constructors
+differ), `False` closes the goal, and an equation with a variable on one side
+is substituted. Returns `none` when the goal was
 closed, otherwise the new goal and the names of the hypotheses that remain. -/
 private partial def destructHyps (goal : MVarId) (pending : List Name)
     (finished : Array Name := #[]) : MetaM (Option (MVarId × Array Name)) := do
@@ -221,7 +282,31 @@ private partial def destructHyps (goal : MVarId) (pending : List Name)
                   names := names ++ [fieldDecl.userName]
           return names
         return ← destructHyps subgoal.mvarId (fresh ++ rest) finished
-      if type.isEq then
+      if let some (_, lhs, rhs) := type.eq? then
+        if lhs == rhs then
+          -- `x = x` carries no information.
+          let cleared ← observing? (goal.clear decl.fvarId)
+          match cleared with
+          | some newGoal => return ← destructHyps newGoal rest finished
+          | none => return ← destructHyps goal rest (finished.push name)
+        if (← isLiteralEquation lhs rhs) then
+          let context ← Simp.mkContext (simpTheorems := #[])
+            (congrTheorems := ← getSimpCongrTheorems)
+          let (result, _) ← simpLocalDecl goal decl.fvarId context #[← literalSimprocs]
+          match result with
+          | none => return none
+          | some (newId, newGoal) =>
+            return ← newGoal.withContext do
+              let newType ← whnfR (← instantiateMVars (← newId.getType))
+              if newType.isTrue then
+                let cleared ← observing? (newGoal.clear newId)
+                return ← destructHyps (cleared.getD newGoal) rest finished
+              if newType == type then
+                -- No progress (for example a literal of a type without a simproc).
+                return ← destructHyps newGoal rest (finished.push name)
+              let unique ← mkFreshUserName `h
+              let renamed ← newGoal.rename newId unique
+              destructHyps renamed (unique :: rest) finished
         if (← isConstructorEquation type) then
           match ← injection goal decl.fvarId with
           | .solved => return none
@@ -253,7 +338,16 @@ the evaluator has been unfolded. On the main goal it
    destructed, an equation between constructor applications becomes the
    equations of the arguments, and a branch where `h` is `False` or equates
    different constructors is closed;
-3. substitutes each resulting equation that has a variable on one side.
+3. decides equations between literals (`Nat`, `Int`, `Fin`, `BitVec`, `Char`,
+   `String`): equal literals are dropped and unequal ones close the branch.
+   `Nat` offsets are cancelled, so `n + 5000 = m + 5000` becomes `n = m`;
+4. drops every equation `t = t`;
+5. substitutes each resulting equation that has a variable on one side.
+
+Only `h` and its parts are analysed. A branch stays open when it is impossible
+for another reason, for example when two discriminant equations that `split`
+added contradict each other (`f x = some v` and `f x = none`); close such a
+branch with `simp_all` or `contradiction` after `case_eqs`.
 
 The parts of `h` that remain are again called `h` (the last one is the
 accessible one; use `rename_i` for the others), and the discriminant equations

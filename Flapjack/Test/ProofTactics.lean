@@ -187,4 +187,108 @@ error: case_eqs: there is no hypothesis `missing` in the main goal
 example (a : Nat) (h : a = 1) : a = 1 := by
   case_eqs at missing
 
+/-! ## `case_eqs` on literals -/
+
+/-- Equal large `Nat` literals are dropped, not peeled one successor at a time. -/
+example (x y : Nat) (h : (x + 1, 100000) = (y + 1, 100000)) : x = y := by
+  case_eqs at h
+  rfl
+
+/-- Unequal large `Nat` literals close the branch. -/
+example (x y : Nat) (h : (x, 100000) = (y, 100001)) : False := by
+  case_eqs at h
+
+/-- Equal `Nat` offsets are cancelled at once. -/
+example (n m : Nat) (h : n + 5000 = m + 5000) : n = m := by
+  case_eqs at h
+  rfl
+
+/-- Different `Nat` offsets leave the difference. -/
+example (n m : Nat) (h : n + 5000 = m + 5003) : n = m + 3 := by
+  case_eqs at h
+  rfl
+
+/-- An offset that exceeds a literal closes the branch. -/
+example (n : Nat) (h : n + 5000 = 4999) : False := by
+  case_eqs at h
+
+/-- Unequal `Char` literals close the branch. -/
+example (x y : Nat) (h : (x, 'a') = (y, 'b')) : False := by
+  case_eqs at h
+
+/-- Unequal `String` literals close the branch. -/
+example (x y : Nat) (h : (x, "ab") = (y, "ac")) : False := by
+  case_eqs at h
+
+/-- Unequal `BitVec` literals close the branch. -/
+example (x y : Nat) (h : (x, 5#64) = (y, 6#64)) : False := by
+  case_eqs at h
+
+/-- Equal `String` and `BitVec` literals are dropped. -/
+example (x y : Nat) (h : (x, "ab", 5#64) = (y, "ab", 5#64)) : x = y := by
+  case_eqs at h
+  rfl
+
+/-- A trivial equation `t = t` does not stay in the context. -/
+example (f : Nat → Nat) (a x y : Nat) (h : (x, f a) = (y, f a)) : x = y := by
+  case_eqs at h
+  fail_if_success exact h
+  rfl
+
+/-! ## Resource limits and reserved words -/
+
+/-- `leaving` is not a reserved word. -/
+def leaving : Nat := 3
+
+syntax "deep_closer" : tactic
+
+macro_rules
+  | `(tactic| deep_closer) => `(tactic| (deep_closer))
+
+-- Running out of recursion depth in the closer is not caught by `first`: the
+-- fallback does not run, and the error names the case.
+/--
+error: close_cases: the closer ran out of resources on case `left`.
+Name that case after `leaving` and prove it separately.
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+-/
+#guard_msgs in
+set_option maxRecDepth 100 in
+example : True ∧ True := by
+  constructor
+  first
+  | close_cases => deep_closer
+  | trivial
+
+-- The same holds for the heartbeat limit.
+/--
+error: close_cases: the closer ran out of resources on case `left`.
+Name that case after `leaving` and prove it separately.
+(deterministic) timeout at `whnf`, maximum number of heartbeats (50) has been reached
+-/
+#guard_msgs (substring := true) in
+set_option maxHeartbeats 50 in
+example : True ∧ True := by
+  constructor
+  first
+  | close_cases => exact (by decide : (List.range 3000).length = 3000) ▸ trivial
+  | trivial
+
+-- A closer that logs an error does not count as closing the case, so
+-- `close_cases?` lists that case.
+/--
+info: Try this:
+  [apply] close_cases leaving right =>
+    first
+    | trivial
+    | exact (by · skip)
+-/
+#guard_msgs in
+example (p : Prop) (hp : p ∨ p) : True ∧ p := by
+  constructor
+  close_cases? => first | trivial | exact (by · skip)
+  case right => exact hp.elim id id
+
 end Flapjack.Test.ProofTactics
