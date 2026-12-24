@@ -651,6 +651,28 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
   unfold decodeNoRex
   dsimp only
   split at hd
+  -- Routine one-byte opcodes: a `binopReg`, or an immediate/move form whose
+  -- second byte is e.g. `imm8`/`imm32`. The cases left are the `parseRM`
+  -- opcodes and the `split at hd` opcode trees, in their original order.
+  close_cases leaving h_1 h_2 h_3 h_34 h_35 h_36 h_37 h_38 h_39 =>
+    rename_i hb
+    first
+    | have hl := binopReg_len _ _ r _ false false i len hd
+      have h1 : r 0 = r' 0 := h 0 (by omega)
+      have hreg := binopReg_congr_upto _ _ r r' _ false false i len hd h
+      rw [h1] at hb
+      rw [hb]
+      exact hreg
+    | simp only [Option.some.injEq, Prod.mk.injEq] at hd
+      obtain ⟨hi, hlen⟩ := hd
+      have h1 : r 0 = r' 0 := h 0 (by omega)
+      rw [h1] at hb
+      rw [hb]
+      simp only []
+      first
+      | rw [← imm32_congr r r' 1 (fun j hj => h j (by omega)), ← hi, hlen]
+      | rw [← imm8_congr r r' 1 (fun j hj => h j (by omega)), ← hi, hlen]
+      | rw [← hi, hlen]
   · rename_i hb
     cases hp : parseRM r 1 false with
     | none => simp [hp] at hd
@@ -759,305 +781,6 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
           rw [ite_eq_right hmod]
           rw [hb2]
           rw [← hi, hlen']
-
-  · rename_i hb
-    have hl := binopReg_len 0x01 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x01 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x01 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x09 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x09 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x09 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x11 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x11 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x11 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x19 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x19 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x19 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x21 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x21 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x21 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x29 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x29 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x29 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x31 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x31 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x31 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x39 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x39 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x39 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    have hl := binopReg_len 0x85 1 r 0 false false i len hd
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have hreg := binopReg_congr_upto 0x85 1 r r' 0 false false i len hd h
-    rw [show (r' 0).toNat = 0x85 from by rw [← h1]; exact hb]
-    simp only []
-    exact hreg
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 1 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    rw [show (r' 0).toNat = 0x90 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 1 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    rw [show (r' 0).toNat = 0xF5 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xE9 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 2 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm8 r 1 = imm8 r' 1 :=
-      imm8_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x7A from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x05 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x0D from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x15 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x1D from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x25 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x2D from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x35 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0x3D from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xA9 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xb8 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xb9 from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xba from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xbb from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xbc from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xbd from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xbe from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
-
-  · rename_i hb
-    simp only [Option.some.injEq, Prod.mk.injEq] at hd
-    obtain ⟨hi, hlen⟩ := hd
-    have hlen' : len = 5 := hlen.symm
-    have h1 : r 0 = r' 0 := h 0 (by omega)
-    have himm : imm32 r 1 = imm32 r' 1 :=
-      imm32_congr r r' 1 (fun j hj => h j (by omega))
-    rw [show (r' 0).toNat = 0xbf from by rw [← h1]; exact hb]
-    simp only []
-    rw [← himm, ← hi, hlen]
 
   · rename_i hb
     cases hp : parseRM r 1 false with
