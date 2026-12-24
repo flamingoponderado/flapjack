@@ -928,7 +928,9 @@ theorem convDecCall_byteRanged {width : Nat} (ofInt : Int → BitVec width) (fue
         (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs,
       convIdent_byteRanged (argsNT_byteRanged ht hargs nameTree (by simp)) hn,
       convIdent_byteRanged (argsNT_byteRanged ht hargs functionTree (by simp)) hf,
-      by intro e he; simp at he⟩
+      by
+        intro e he
+        simp at he⟩
   · rename_i _ shapeTree nameTree functionTree _ _ shape hs _ argsTree _ hargs
       _ _ name hn _ _ fn hf _ _ args ha
     exact ⟨convShape_byteRanged fuel shapeTree

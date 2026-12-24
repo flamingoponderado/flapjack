@@ -28,7 +28,8 @@ theorem evaluate_call_stack_handler {C F : Type} (ret : Option (List Nat × NumS
   rw [evaluate] at run
   simp only [typeError, timeoutError, fixClockEvaluate] at run
   case_eqs at run
-  · rename_i x1 vals h1 x2 args body size h2 retv returns live hnd x3 env hcut hz x4 values hval hlen x5 next hpop
+  · rename_i x1 vals h1 x2 args body size h2 retv returns live hnd x3 env hcut hz
+      x4 values hval hlen x5 next hpop
     simp [setVars]
     let entered := callEnv args size (pushEnv env handler.isSome (decClock state))
     have smaller : entered.clock < state.clock := by
@@ -40,18 +41,26 @@ theorem evaluate_call_stack_handler {C F : Type} (ret : Option (List Nat × NumS
     have control := valueControl body entered last values smaller bodyRun
     exact popEnv_call_preserves_control state last next args size env handler.isSome
       control.1 control.2 hpop
-  · rename_i x1 vals h1 x2 args bodyCallee size h2 retv returns live hnd x3 env hcut hz x4 value handlerOpt name bodyHandler hvalerr
-    let entered := callEnv args size (pushEnv env (some (name, bodyHandler)).isSome (decClock state))
+  · rename_i x1 vals h1 x2 args bodyCallee size h2 retv returns live hnd x3 env hcut hz
+      x4 value handlerOpt name bodyHandler hvalerr
+    let entered := callEnv args size
+      (pushEnv env (some (name, bodyHandler)).isSome (decClock state))
     have smaller : entered.clock < state.clock := by
       simp [entered, callEnv, pushEnv, decClock]
       omega
     let last := (evaluate bodyCallee entered).snd
-    have bodyRun : evaluate bodyCallee entered = (some (Result.err (ErrorResult.raise value)), last) :=
+    have bodyRun : evaluate bodyCallee entered =
+        (some (Result.err (ErrorResult.raise value)), last) :=
       Prod.ext hvalerr rfl
     obtain ⟨jumped, jumpRun, jumpStack, jumpHandler⟩ :=
       raiseControl bodyCallee entered last value smaller bodyRun
     have expected := jumpExc_callEnv_push_handler state args size env
-    have jumpEq : jumped = { entered with stack := state.stack, handler := state.handler, locals := env, localsSize := state.localsSize } := by
+    have jumpEq : jumped =
+        { entered with
+          stack := state.stack
+          handler := state.handler
+          locals := env
+          localsSize := state.localsSize } := by
       apply Option.some.inj
       rw [← jumpRun]
       simpa [entered] using expected

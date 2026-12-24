@@ -44,7 +44,8 @@ theorem evaluate_force_stack_handler {C F : Type} (ret : Option (Nat × NumSet))
   simp only [typeError, timeoutError] at run
   case_eqs at run
   · simp [setVar]
-  · rename_i x1 thunk h1 x2 function h2 x3 args body size h3 retv dest names x4 env h4 hz x5 value hfix x6 next hpop
+  · rename_i x1 thunk h1 x2 function h2 x3 args body size h3 retv dest names
+      x4 env h4 hz x5 value hfix x6 next hpop
     let entered := callEnv args size (pushEnv env false (decClock state))
     have smaller : entered.clock < state.clock := by
       simp [entered, callEnv, pushEnv, decClock]

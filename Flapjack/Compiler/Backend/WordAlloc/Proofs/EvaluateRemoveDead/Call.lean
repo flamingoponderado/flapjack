@@ -170,7 +170,8 @@ theorem evaluateRemoveDead_CallSome {width : Nat} [NeZero width] {C F : Type}
   have hceT : ∀ envs, wordSemCutEnvs names st.locals = some envs →
       wordSemCutEnvs names t = some envs := fun envs hce =>
     strongLocalsRelICutEnvs names st t envs ⟨fun k v ⟨hk, hv⟩ => hl k v ⟨by
-      rw [sptDomain_sptUnion, sptDomain_sptUnion]; exact Or.inl hk, hv⟩, hce⟩
+      rw [sptDomain_sptUnion, sptDomain_sptUnion]
+      exact Or.inl hk, hv⟩, hce⟩
   rw [evaluate] at hev
   rw [evaluate]
   simp only [wordSemAddRetLoc] at hev

@@ -332,7 +332,9 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
         rw [evaluate_add_clock_compileState _ _ _ _ _ _
           ⟨hk1, fun hr => by simp_all [wordSemContLoop]⟩ k2]
         simp only [hcont, ite_true]
-        rw [ite_eq_right (by simp only [compileState]; omega), ← compileState_decClock k2 c s1 hz]
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), ← compileState_decClock k2 c s1 hz]
         exact hk2
       all_goals
         refine ⟨k1, ?_⟩
@@ -352,7 +354,9 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
         refine ⟨k, ?_⟩
         simp only [removeMustTerminate, ht, getVars_compileState, cs_code, cs_stackSize,
           findCode_map_I, Option.map_some, Bool.false_eq_true, ite_false, *]
-        rw [ite_eq_right (by simp only [compileState]; omega), ← compileState_decClock k c s hz,
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), ← compileState_decClock k c s hz,
           callEnv_compileState, hk]
         simp only [hb, Bool.false_eq_true, ite_false]
   | .call (some (n, names, retHandler, l1, l2)) dest args handler, s, r, s', h, hne, hc => by
@@ -407,29 +411,43 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
           unfold popEnv at hp
           split at hp <;> cases hp <;> rfl
         obtain ⟨k2, hk2⟩ := word_remove_correct_aux c retHandler (setVars n ys s1) r s' h hne
-          (by show s1.compile = _; rw [hs1c, ← hcomp]; exact hTc _ _ _)
+          (by
+            show s1.compile = _
+            rw [hs1c, ← hcomp]
+            exact hTc _ _ _)
         refine ⟨k1 + k2, ?_⟩
-        rw [ite_eq_right (by simp only [compileState]; omega), htgt _ _ _ _ hz,
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz,
           evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
         simp only [hx, ite_false, popEnv_compileState, hp, Option.map_some, cs_locals, hdom,
           ite_true, setVars_compileState]
         exact hk2
       · refine ⟨k1, ?_⟩
-        rw [ite_eq_right (by simp only [compileState]; omega), htgt _ _ _ _ hz, hk1]
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz, hk1]
         rfl
       · rename_i x y s2 _ n' hprog l1' l2' _ hx hdom
         obtain ⟨k2, hk2⟩ := word_remove_correct_aux c hprog (setVar n' y s2) r s' h hne
-          (by show s2.compile = _; rw [← hcomp]; exact hTc _ _ _)
+          (by
+            show s2.compile = _
+            rw [← hcomp]
+            exact hTc _ _ _)
         refine ⟨k1 + k2, ?_⟩
         simp only [Option.map_some] at hpm
-        rw [ite_eq_right (by simp only [compileState]; omega), hpm, htgt _ _ _ _ hz,
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), hpm, htgt _ _ _ _ hz,
           evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
         simp only [Option.map_some]
         rw [ite_eq_right hx]
         simp only [cs_locals, hdom, ite_true, setVar_compileState]
         exact hk2
       · refine ⟨k1, ?_⟩
-        rw [ite_eq_right (by simp only [compileState]; omega), htgt _ _ _ _ hz, hk1]
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz, hk1]
         rcases r with _ | ⟨_, _⟩ | ⟨_, _⟩ | _ | _ | _ | _ | _ | _
         all_goals first | rfl | exact False.elim (by solve_by_elim)
   | .install ptr len dptr dlen names, s, r, s', h, _, hc =>
