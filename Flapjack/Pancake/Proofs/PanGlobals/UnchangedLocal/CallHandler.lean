@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Proofs.PanGlobals
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateClock
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -89,66 +90,36 @@ theorem evaluateUnchangedLocal_CallHandler {width : Nat} {σ : Type} [NeZero wid
         have hex : ∃ r st, evaluateHOLFiniteState (callEntryStateHOLFinite state callee) body = (r, st) := ⟨_, _, rfl⟩
         obtain ⟨r, st, hb⟩ := hex
         simp only [hb] at heval
-        cases r with
-        | none => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-        | some r =>
-          cases r with
-          | «break» => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | «continue» => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | exception eid exn =>
-            by_cases hid : eid = handlerId
-            · simp only [ite_eq_left hid] at heval
-              cases hes : state.eshapes.lookup eid with
-              | none =>
-                simp only [hes] at heval
-                exact False.elim (herror (Prod.mk.inj heval).1.symm)
-              | some sh =>
-                simp only [hes] at heval
-                by_cases hg : (shapeEqHOL (shapeOfHOLExact exn) sh &&
-                  isValidValueHOLExact state.toExact .local handlerVar exn) = true
-                · simp only [hg, ↓reduceIte] at heval
-                  have hgparts : shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
-                      isValidValueHOLExact state.toExact .local handlerVar exn = true := by
-                    simpa using hg
-                  have hs : shapeOfHOLExact exn = sh :=
-                    (shapeEqHOL_eq_true _ _).mp hgparts.1
-                  have hi := handlerIH values body callee shape st eid exn sh
-                    ⟨ha, hl, hc, hb, hid, hes, hs, hgparts.2⟩ result post
-                    ⟨hhandler.2, heval, hgood, herror⟩
-                  simpa [setVarHOLFinite, HolFiniteMapExact.update, FUPDATE,
-                    Ne.symm hhandler.1] using hi
-                · simp only [hg] at heval
-                  exact False.elim (herror (Prod.mk.inj heval).1.symm)
-            · simp only [ite_eq_right hid] at heval
-              obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-              simp [goodResHOL] at hgood
-          | timeOut =>
-            obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-            simp [goodResHOL] at hgood
-          | finalFfi event =>
-            obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-            simp [goodResHOL] at hgood
-          | error => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | returned ret =>
-            by_cases hs : shapeEqHOL (shapeOfHOLExact ret) shape = true
-            · simp only [hs, ↓reduceIte] at heval
-              cases target with
-              | none =>
-                obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-                rfl
-              | some target =>
-                obtain ⟨kind, destination⟩ := target
-                by_cases hv : isValidValueHOLExact state.toExact kind destination ret = true
-                · simp only [hv] at heval
-                  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-                  cases kind with
-                  | «local» =>
-                    simp [setKvarHOLFinite, setVarHOLFinite, HolFiniteMapExact.update,
-                      FUPDATE, Ne.symm (hn destination rfl)]
-                  | «global» => rfl
-                · simp only [hv] at heval
-                  exact False.elim (herror (Prod.mk.inj heval).1.symm)
-            · simp only [hs] at heval
-              exact False.elim (herror (Prod.mk.inj heval).1.symm)
+        case_eqs at heval
+        case h_2 => rfl
+        case h_3.isTrue =>
+          rename_i _ _ _ _ kind nm _
+          cases kind with
+          | «local» =>
+              simp only [setKvarHOLFinite, setVarHOLFinite,
+                HolFiniteMapExact.update, FUPDATE, beq_iff_eq,
+                Ne.symm (hn nm rfl)]
+              rfl
+          | «global» => rfl
+        case h_1.isTrue =>
+          rename_i _ eid val hid _ sh hes hcond
+          simp only [Bool.and_eq_true] at hcond
+          have hs : shapeOfHOLExact val = sh :=
+            (shapeEqHOL_eq_true _ _).mp hcond.1
+          have hi := handlerIH values body callee shape st eid val sh
+            ⟨ha, hl, hc, hb, hid, hes, hs, hcond.2⟩ result post
+            ⟨hhandler.2, heval, hgood, herror⟩
+          simpa [setVarHOLFinite, HolFiniteMapExact.update, FUPDATE,
+            Ne.symm hhandler.1] using hi
+        case h_6 =>
+          rename_i _ other hbreak hcont hret hexn
+          cases other with
+          | «break» => exact (hbreak rfl).elim
+          | «continue» => exact (hcont rfl).elim
+          | returned v => exact (hret v rfl).elim
+          | exception eid v => exact (hexn eid v rfl).elim
+          | error => exact (herror rfl).elim
+          | timeOut => simp [goodResHOL] at hgood
+          | finalFfi event => simp [goodResHOL] at hgood
 
 end Flapjack.PanGlobalsUnchangedLocalCallHandler
