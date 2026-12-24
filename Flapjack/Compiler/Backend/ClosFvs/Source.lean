@@ -112,7 +112,7 @@ theorem removeFuns_eq_map (count captured : Nat) (functions : List (Nat × Exp))
   case case14 =>
     rename_i bound names loc vs fns body captured ihF ihBody
     dsimp [captured] at ihF
-    simp only [List.map_attach_eq_pmap, List.pmap_eq_map]
+    simp only [List.map_attach_eq_pmap, List.pmap_eq_map, Option.attach_map_val] at ihF ⊢
     apply List.map_congr_left
     intro entry member
     cases entry with

@@ -18,10 +18,11 @@ theorem termInt_extend (ctx : List ValueType) (e : Bvi.Exp) (extra : List ValueT
     have found : ctx[n]? = some .int := by
       cases h : ctx[n]? with
       | none => simp [termInt, h] at accepted
-      | some ty => cases ty <;> simp_all [termInt, BEq.beq, Option.instBEq.beq,
+      | some ty => cases ty <;> simp_all [termInt, BEq.beq, instBEqOption.beq,
           instBEqValueType.beq, ValueType.ctorIdx]
     have bound := (List.getElem?_eq_some_iff.mp found).1
-    simp [termInt, List.getElem?_append_left bound, found, BEq.beq, Option.instBEq.beq, instBEqValueType.beq, ValueType.ctorIdx]
+    simp [termInt, List.getElem?_append_left bound, found, BEq.beq, instBEqOption.beq,
+      instBEqValueType.beq, ValueType.ctorIdx]
   | op operation args =>
     cases args with
     | nil => simpa [termInt.eq_def] using accepted
@@ -53,10 +54,10 @@ theorem termAny_extend (ctx : List ValueType) (list : Bool) (e : Bvi.Exp) (extra
       have found : ctx[n]? = some .list := by
         cases h : ctx[n]? with
         | none => simp [termAny, h] at accepted
-        | some ty => cases ty <;> simp_all [termAny, BEq.beq, Option.instBEq.beq,
+        | some ty => cases ty <;> simp_all [termAny, BEq.beq, instBEqOption.beq,
             instBEqValueType.beq, ValueType.ctorIdx]
       have bound := (List.getElem?_eq_some_iff.mp found).1
-      simp [termAny, List.getElem?_append_left bound, found, BEq.beq, Option.instBEq.beq,
+      simp [termAny, List.getElem?_append_left bound, found, BEq.beq, instBEqOption.beq,
         instBEqValueType.beq, ValueType.ctorIdx]
   | op operation args =>
     cases args with

@@ -149,7 +149,7 @@ theorem semantics_ne_fail_iff {C F : Type} (ffi : HolFfiState F)
       intro h
       obtain ⟨clock, bad⟩ := h
       exact safe clock bad
-    simp only [noBad, if_false]
+    simp only [noBad, ite_false]
     cases selected : holOptionSome (terminatingObservation ffi code oracle compiler start) with
     | none => simp
     | some behavior =>
@@ -178,7 +178,7 @@ theorem semantics_eq_terminate_iff {C F : Type} (ffi : HolFfiState F)
     by_cases bad : ∃ clock, (evaluateTuple ([.call 0 (some start) []], [],
       initialState ffi code oracle compiler clock)).1 = .err (.abort .typeError)
     · simp [bad] at terminates
-    · simp only [bad, if_false] at terminates
+    · simp only [bad, ite_false] at terminates
       cases selected : holOptionSome (terminatingObservation ffi code oracle compiler start) with
       | none => simp [selected] at terminates
       | some behavior =>
@@ -193,7 +193,7 @@ theorem semantics_eq_terminate_iff {C F : Type} (ffi : HolFfiState F)
       intro h
       obtain ⟨clock, bad⟩ := h
       exact safe clock bad
-    simp only [noBad, if_false]
+    simp only [noBad, ite_false]
     have selected := (holOptionSome_eq_some_iff
       (terminatingObservation ffi code oracle compiler start)
       (terminatingObservation_unique ffi code oracle compiler start)
@@ -227,7 +227,7 @@ theorem semantics_eq_diverge_iff {C F : Type} (ffi : HolFfiState F)
       intro h
       obtain ⟨clock, bad⟩ := h
       exact safe clock bad
-    simp only [noBad, if_false] at diverges
+    simp only [noBad, ite_false] at diverges
     cases selected : holOptionSome (terminatingObservation ffi code oracle compiler start) with
     | none =>
       refine ⟨holOptionSome_none selected, ?_⟩

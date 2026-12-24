@@ -6,7 +6,11 @@ public import Flapjack.Misc.RichList
 public import Flapjack.Misc.Relation
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Mathlib.Data.Set.Basic
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Induction
@@ -224,7 +228,7 @@ theorem holEl_cons {α : Type} [Nonempty α] (x : α) (xs : List α) (n : Nat) :
   cases n with
   | zero => simp [holEl, holHd]
   | succ k =>
-    simp only [Nat.succ_ne_zero, if_false, holEl, List.tail_cons]
+    simp only [Nat.succ_ne_zero, ite_false, holEl, List.tail_cons]
     rw [Nat.succ_sub_one]
 
 /-- Original `EVERY_LAST`: every element satisfies a predicate that the last
@@ -369,7 +373,7 @@ at the shifted index. -/
 theorem drop_lupdate {α : Type} (n : Nat) (x : α) (m : Nat) (l : List α) (h : n ≤ m) :
     (l.set m x).drop n = (l.drop n).set (m - n) x := by
   rw [List.drop_set]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 section
 
@@ -406,9 +410,9 @@ theorem holALookup_zip_fail {α β : Type} (A : List α) (B : List β) (x : α)
     | cons b restB =>
       simp only [List.zip_cons_cons, holALookup, List.length_cons] at h ⊢
       by_cases same : x = a
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         simp [same]
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         rw [ih restB (by omega)]
         simp [same]
 
@@ -729,7 +733,7 @@ theorem holHd_lupdate {α : Type} [Nonempty α] (l : List α) (p : Nat) (x : α)
     cases p with
     | zero => simp [holHd]
     | succ k =>
-      simp only [List.set_cons_succ, holHd, Nat.succ_ne_zero, if_false]
+      simp only [List.set_cons_succ, holHd, Nat.succ_ne_zero, ite_false]
 
 /-- Original `steps_def`: thread `f` through the inputs, keeping each step. -/
 @[hol "cakeml/misc/miscScript.sml" "steps_def"]
@@ -749,7 +753,7 @@ theorem holLast_map_snd_steps {α β : Type} [Nonempty α] :
   | cons j js ih =>
     simp only [steps, List.map_cons, List.foldl_cons]
     rw [holLast_cons]
-    simp only [List.cons_ne_nil, if_false]
+    simp only [List.cons_ne_nil, ite_false]
     exact ih (f x j)
 
 /-- Original `IN_option_rwt2`: membership in an option-selected set. -/
@@ -941,7 +945,7 @@ theorem anyEl_eq {α : Type} [Nonempty α] (l : List α) :
     cases n with
     | zero => simp [anyEl, holEl, holHd]
     | succ n =>
-      simp only [anyEl, List.length_cons, Nat.succ_ne_zero, if_false, Nat.succ_lt_succ_iff,
+      simp only [anyEl, List.length_cons, Nat.succ_ne_zero, ite_false, Nat.succ_lt_succ_iff,
         holEl_cons_succ]
       exact ih n d
 
@@ -1216,7 +1220,7 @@ theorem insertAtICons {α : Type} (n : Nat) (l : List α) (h : α) (t : List α)
   simp only [List.append_assoc]
   rw [List.cons_append]
   rw [List.set_append]
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
   rw [List.length_take, Nat.min_eq_left (by omega)]
   rw [show n - n = 0 by omega]
   rw [show ([l[n]] : List α) ++ (t ++ List.drop (n + 1 + t.length) l) =
@@ -1232,7 +1236,7 @@ private theorem holLast_append_of_ne_nil {α : Type} [Nonempty α] (a b : List �
   induction a with
   | nil => simp
   | cons x xs ih =>
-    rw [List.cons_append, holLast_cons, if_neg]
+    rw [List.cons_append, holLast_cons, ite_eq_right]
     · exact ih
     · intro heq
       rw [List.append_eq_nil_iff] at heq
@@ -1401,7 +1405,7 @@ theorem filterElEq {α : Type} [Nonempty α] (l1 l2 : List α) (P : α → Bool)
         have h := hpt 0 ⟨by simp, Or.inl (by simpa only [holEl, holHd] using hpa)⟩
         have hab : a = b := by simpa only [holEl, holHd] using h
         subst hab
-        rw [List.filter_cons, if_pos hpa, List.filter_cons, if_pos hpa, hfilter]
+        rw [List.filter_cons, ite_eq_left hpa, List.filter_cons, ite_eq_left hpa, hfilter]
       | false =>
         cases hpb : P b with
         | true =>
@@ -1410,8 +1414,8 @@ theorem filterElEq {α : Type} [Nonempty α] (l1 l2 : List α) (P : α → Bool)
           subst hab
           simp [hpb] at hpa
         | false =>
-          rw [List.filter_cons, if_neg (by simp [hpa]), List.filter_cons,
-            if_neg (by simp [hpb]), hfilter]
+          rw [List.filter_cons, ite_eq_right (by simp [hpa]), List.filter_cons,
+            ite_eq_right (by simp [hpb]), hfilter]
 
 /-- Original `SPLIT_LIST`: every list splits in half at its own length divided by
 two. -/

@@ -59,10 +59,10 @@ private theorem fieldsAux_concat (f : HolChar → Bool) (s : MlString) :
     have hsub : strsub s n = (explode s)[n] := holEl_eq_getElem n (explode s) hn
     simp only [fieldsAux, hsub, List.drop_eq_getElem_cons hn]
     by_cases hf : f (explode s)[n]
-    · simp only [hf, if_true, List.filter_cons, concat_cons]
+    · simp only [hf, ite_true, List.filter_cons, concat_cons]
       rw [strcat_eq_implode_append, explode_implode, explode_implode, ih [] (n + 1) hnext]
       simp
-    · simp only [hf, Bool.false_eq_true, if_false, List.filter_cons,
+    · simp only [hf, Bool.false_eq_true, ite_false, List.filter_cons,
         ih ((explode s)[n] :: ss) (n + 1) hnext]
       simp
 
@@ -90,9 +90,9 @@ private theorem fieldsAux_length (f : HolChar → Bool) (s : MlString) :
     have hsub : strsub s n = (explode s)[n] := holEl_eq_getElem n (explode s) hn
     simp only [fieldsAux, hsub, List.drop_eq_getElem_cons hn]
     by_cases hf : f (explode s)[n]
-    · simp only [hf, if_true, List.length_cons, List.filter_cons]
+    · simp only [hf, ite_true, List.length_cons, List.filter_cons]
       rw [ih [] (n + 1) hnext]
-    · simp only [hf, Bool.false_eq_true, if_false, List.filter_cons]
+    · simp only [hf, Bool.false_eq_true, ite_false, List.filter_cons]
       rw [ih ((explode s)[n] :: ss) (n + 1) hnext]
 
 /-- Original `fields_filter`: concatenating the fields drops the separators. -/
@@ -177,16 +177,16 @@ theorem fieldsAlt_fieldsAux (f : HolChar → Bool) (s : MlString) :
       obtain ⟨hij, hjn, hlen, hacc⟩ := h
       have hjeq : j = strlen s := by omega
       subst j
-      rw [fieldsAux, fieldsAltAux.eq_def, if_neg (by omega : ¬ strlen s < strlen s)]
+      rw [fieldsAux, fieldsAltAux.eq_def, ite_eq_right (by omega : ¬ strlen s < strlen s)]
       rw [hacc, List.reverse_reverse, implode_explode]
   | succ l ih =>
       intro acc j i h
       obtain ⟨hij, hjn, hlen, hacc⟩ := h
       have hjn' : j < strlen s := by omega
       have hnext : strlen s - (j + 1) = l := by omega
-      rw [fieldsAux, fieldsAltAux.eq_def, if_pos hjn']
+      rw [fieldsAux, fieldsAltAux.eq_def, ite_eq_left hjn']
       by_cases hf : f (strsub s j)
-      · rw [if_pos hf, if_pos hf]
+      · rw [ite_eq_left hf, ite_eq_left hf]
         have hhead : .implode acc.reverse = substring s i (j - i) := by
           rw [hacc, List.reverse_reverse, implode_explode]
         have htail :
@@ -195,7 +195,7 @@ theorem fieldsAlt_fieldsAux (f : HolChar → Bool) (s : MlString) :
           rw [Nat.sub_self]
           simp only [substring_zero_len, explode_implode_eq, List.reverse_nil]
         rw [hhead, htail]
-      · rw [if_neg hf, if_neg hf]
+      · rw [ite_eq_right hf, ite_eq_right hf]
         have hacc' :
             strsub s j :: acc = (explode (substring s i (j + 1 - i))).reverse := by
           rw [hacc, explode_substring_succ s i j hij hjn', List.reverse_append]

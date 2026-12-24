@@ -103,7 +103,7 @@ theorem hsbCompute (w : BitVec 7) :
   rw [hbe]
   by_cases hw : w = 0
   · simp [hw]
-  · simp only [hw, decide_false, Bool.false_eq_true, if_false]
+  · simp only [hw, decide_false, Bool.false_eq_true, ite_false]
     congr 1
     have hpos : w.toNat ≠ 0 := by
       intro h0

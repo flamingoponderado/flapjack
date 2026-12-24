@@ -31,7 +31,9 @@ end
 
 /-- Every BVI expression has positive structural weight. -/
 theorem expWeight_pos (exp : Bvi.Exp) : 0 < expWeight exp := by
-  cases exp <;> try (simp [expWeight] <;> omega)
+  cases exp <;> try (
+    simp only [expWeight]
+    omega)
   case call ticks dest args handler => cases handler <;> simp [expWeight] <;> omega
 
 end Flapjack.Compiler.Backend.BviSem

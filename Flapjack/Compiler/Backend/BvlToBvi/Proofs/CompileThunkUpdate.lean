@@ -102,12 +102,10 @@ theorem simulation_updateThunk {C F : Type} (mode : AstHOL.ThunkMode) (arguments
                             targetBad, targetLookup]
                         · simpa [adjustRef] using relatedWrite
                     | _ =>
-                      all_goals
-                        simp [BvlSem.doApp, reversed, bad, lookup] at run
-                        exact (notTypeError run.1.symm).elim
+                      simp [BvlSem.doApp, reversed, bad, lookup] at run
+                      exact (notTypeError run.1.symm).elim
             | _ =>
-              all_goals
-                simp [BvlSem.doApp, reversed] at run
-                exact (notTypeError run.1.symm).elim
+              simp [BvlSem.doApp, reversed] at run
+              exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

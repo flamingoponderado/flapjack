@@ -120,7 +120,7 @@ theorem memoryRel_word64ConstTest {width : Nat} [NeZero width] (conf : Flapjack.
             exact (hi same).elim
       · simpa using encoded
   · subst width
-    simp only [show ¬ (64 : Nat) < 64 by decide, if_false] at more encodedExists
+    simp only [show ¬ (64 : Nat) < 64 by decide, ite_false] at more encodedExists
     obtain ⟨mem1, _, _⟩ := more
     cases encoded : DataToWord.encodeHeader (width := 64) conf 3 1 with
     | none => simp [encoded] at encodedExists

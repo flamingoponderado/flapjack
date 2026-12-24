@@ -67,7 +67,7 @@ theorem toInt_ofNat_small {m : Nat} (hm : m < 2 ^ 63) :
   have h1 : (BitVec.ofNat 64 m).toNat = m := by rw [BitVec.toNat_ofNat]; omega
   rw [h1]
   have h2 : 2 * m < 2 ^ 64 := by omega
-  rw [if_pos h2]
+  rw [ite_eq_left h2]
 
 /-- `backend_config_ok` at `x64_config` and `x64_backend_config`. -/
 theorem x64BackendConfigOkRaw :
@@ -75,7 +75,7 @@ theorem x64BackendConfigOkRaw :
   unfold backendConfigOk
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals first | rfl | skip
+  all_goals try rfl
   case refine_2 => show 0 < 10; decide
   case refine_4 => decide
   case refine_7 =>
@@ -128,14 +128,14 @@ theorem x64BackendConfigOkRaw :
   case refine_25 =>
     intro s
     cases s
-    all_goals first | decide | skip
+    all_goals try decide
     rename_i w
     revert w
     decide
   case refine_26 =>
     intro s
     cases s
-    all_goals first | decide | skip
+    all_goals try decide
     rename_i w
     revert w
     decide

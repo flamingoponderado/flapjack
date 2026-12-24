@@ -739,9 +739,9 @@ theorem holFfiInvariant_itreeOf {σ : Type} (st : State σ) (env : SemEnv Value)
           rfl
         · intro input hne
           have hlen : ¬ ws2.length = input.length := fun h => hne h.symm
-          simp only [hlen, if_false]
+          simp only [hlen, ite_false]
         · intro input hlen
-          simp only [hlen, if_true]
+          simp only [hlen, ite_true]
           exact ⟨env, .dstep { dst with refs := dst.refs.set k (.w8array input) }
             (.expVal env' (.val (.conv none [])) cs locs p) dcs, rfl⟩
   exact hinterp env (.dstep (holDstateOf st) (.decl (.dlocal [] prog)) [])
@@ -785,9 +785,9 @@ theorem holFfiInvariant_machineSemItree {width : Nat} [NeZero width]
         rfl
       · intro input hne
         have hlen : ¬ ws2.length = input.length := fun h => hne h.symm
-        simp only [hlen, if_false]
+        simp only [hlen, ite_false]
       · intro input hlen
-        simp only [hlen, if_true]
+        simp only [hlen, ite_true]
         rcases hfi : f input with ⟨mc', ms'⟩
         exact ⟨mc', ms', rfl⟩
 
@@ -881,7 +881,7 @@ private theorem tracePrefix_succ_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
     tracePrefix (n + 1) (holListOracle, .inr ws1 :: xs) (holDivVis e f) =
       tracePrefix n (holListOracle, xs) (f (.inr ws1)) := by
   rw [tracePrefix_listOracle_inr]
-  simp only [if_pos hne]
+  simp only [ite_eq_left hne]
 
 private theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
     (n : Nat) (ws1 : List (BitVec 8))
@@ -898,7 +898,7 @@ private theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
   rw [tracePrefix_listOracle_inr]
   have hnot : ¬ e.2.2.length ≠ ws1.length := by
     simp [hlen]
-  simp only [if_neg hnot]
+  simp only [ite_eq_right hnot]
 
 private theorem tracePrefix_one_ret {σ ρ : Type} [Nonempty ρ]
     (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
@@ -960,7 +960,7 @@ private theorem tracePrefix_one_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
     (hne : e.2.2.length ≠ ws1.length) :
     tracePrefix 1 (holListOracle, .inr ws1 :: xs)
       (holDivVis e f) = ([], none) := by
-  simpa [tracePrefix, if_pos hne] using
+  simpa [tracePrefix, ite_eq_left hne] using
     tracePrefix_listOracle_inr (ρ := ρ) 0 ws1 xs e f
 
 private theorem tracePrefix_one_vis_inr_match {ρ : Type} [Nonempty ρ]
@@ -1018,7 +1018,7 @@ private theorem tracePrefix_two_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
   rw [tracePrefix_listOracle_inr]
   rw [hchild]
   rw [tracePrefix_one_ret]
-  rw [if_pos hne]
+  rw [ite_eq_left hne]
 
 /-- HOL `trace_rel_prefix` (`backend_itreeProofScript.sml:117`). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
@@ -1161,9 +1161,9 @@ theorem holSafeItree_tracePrefix_Error {σ : Type} (n : Nat)
               ⟨hret.2, hrestSafe⟩
             simp only [hinner] at heq
             by_cases hlen : ws.length ≠ ws'.length
-            · simp only [if_pos hlen, Prod.mk.injEq] at heq
+            · simp only [ite_eq_left hlen, Prod.mk.injEq] at heq
               exact hne (by rw [hinner, heq.2])
-            · simp only [if_neg hlen, Prod.mk.injEq] at heq
+            · simp only [ite_eq_right hlen, Prod.mk.injEq] at heq
               exact hne (by rw [hinner, heq.2])
         | final outcome =>
             have hspec := (HolFfiRespectsConvention_cases P (oracle, ffiSt)).mp hconv

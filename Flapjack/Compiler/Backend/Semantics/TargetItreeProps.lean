@@ -138,45 +138,44 @@ theorem holEvalTo_evalTo' {width : Nat} [NeZero width]
       simp only [holEvalTo, holEvalTo', ih]
       split_ifs
       all_goals try rfl
-      all_goals
-        cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-        | none => simp only [hfind] at *
-        | some ffiIndex =>
-          simp only [hfind] at *
-          cases hname : holEl ffiIndex mc.ffiNames with
-          | sharedMem op =>
-              simp only [hname] at *
-              cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-              | none => simp only [hlook] at *
-              | some info =>
-                  simp only [hlook] at *
-                  rcases info with ⟨nb, address, reg, pc'⟩
-                  cases address with
-                  | addr r off =>
-                      cases op with
-                      | mappedRead =>
-                          split_ifs
-                          all_goals try rfl
-                      | mappedWrite =>
-                          split_ifs
-                          all_goals try rfl
-          | extCall name =>
-              simp only [hname] at *
-              cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-              | some _ => simp only [hlook] at *
-              | none =>
-                  simp only [hlook] at *
-                  cases hread : readFfiBytearraysHOL mc ms with
-                  | mk b1 b2 =>
-                      simp only [hread] at *
-                      cases b1 with
-                      | none => rfl
-                      | some bytes =>
-                          cases b2 with
-                          | none => rfl
-                          | some bytes2 =>
-                              split_ifs
-                              all_goals try rfl
+      cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+      | none => simp only [hfind] at *
+      | some ffiIndex =>
+        simp only [hfind] at *
+        cases hname : holEl ffiIndex mc.ffiNames with
+        | sharedMem op =>
+            simp only [hname] at *
+            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+            | none => simp only [hlook] at *
+            | some info =>
+                simp only [hlook] at *
+                rcases info with ⟨nb, address, reg, pc'⟩
+                cases address with
+                | addr r off =>
+                    cases op with
+                    | mappedRead =>
+                        split_ifs
+                        all_goals rfl
+                    | mappedWrite =>
+                        split_ifs
+                        all_goals rfl
+        | extCall name =>
+            simp only [hname] at *
+            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+            | some _ => simp only [hlook] at *
+            | none =>
+                simp only [hlook] at *
+                cases hread : readFfiBytearraysHOL mc ms with
+                | mk b1 b2 =>
+                    simp only [hread] at *
+                    cases b1 with
+                    | none => rfl
+                    | some bytes =>
+                        cases b2 with
+                        | none => rfl
+                        | some bytes2 =>
+                            split_ifs
+                            all_goals rfl
 
 /-- HOL `eval_to'_step` (`target_itreePropsScript.sml:180-191`). -/
 @[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
@@ -195,45 +194,44 @@ theorem holEvalTo'_step {width : Nat} [NeZero width]
   · simp only [holEvalTo']
     split_ifs
     all_goals try rfl
-    all_goals
-      cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-      | none => simp only [hfind] at *
-      | some ffiIndex =>
-        simp only [hfind] at *
-        cases hname : holEl ffiIndex mc.ffiNames with
-        | sharedMem op =>
-            simp only [hname] at *
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | none => simp only [hlook] at *
-            | some info =>
-                simp only [hlook] at *
-                rcases info with ⟨nb, address, reg, pc'⟩
-                cases address with
-                | addr r off =>
-                    cases op with
-                    | mappedRead =>
-                        split_ifs
-                        all_goals try rfl
-                    | mappedWrite =>
-                        split_ifs
-                        all_goals try rfl
-        | extCall name =>
-            simp only [hname] at *
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | some _ => simp only [hlook] at *
-            | none =>
-                simp only [hlook] at *
-                cases hread : readFfiBytearraysHOL mc ms with
-                | mk b1 b2 =>
-                    simp only [hread] at *
-                    cases b1 with
-                    | none => rfl
-                    | some bytes =>
-                        cases b2 with
-                        | none => rfl
-                        | some bytes2 =>
-                            split_ifs
-                            all_goals try rfl
+    cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+    | none => simp only [hfind] at *
+    | some ffiIndex =>
+      simp only [hfind] at *
+      cases hname : holEl ffiIndex mc.ffiNames with
+      | sharedMem op =>
+          simp only [hname] at *
+          cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+          | none => simp only [hlook] at *
+          | some info =>
+              simp only [hlook] at *
+              rcases info with ⟨nb, address, reg, pc'⟩
+              cases address with
+              | addr r off =>
+                  cases op with
+                  | mappedRead =>
+                      split_ifs
+                      all_goals rfl
+                  | mappedWrite =>
+                      split_ifs
+                      all_goals rfl
+      | extCall name =>
+          simp only [hname] at *
+          cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+          | some _ => simp only [hlook] at *
+          | none =>
+              simp only [hlook] at *
+              cases hread : readFfiBytearraysHOL mc ms with
+              | mk b1 b2 =>
+                  simp only [hread] at *
+                  cases b1 with
+                  | none => rfl
+                  | some bytes =>
+                      cases b2 with
+                      | none => rfl
+                      | some bytes2 =>
+                          split_ifs
+                          all_goals rfl
 
 /-- HOL `eval_to'_step_alt` (`target_itreePropsScript.sml:193-205`). -/
 @[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
@@ -454,7 +452,7 @@ private theorem holEvalTo'_one_not_finalFFI
   simp only [holEvalTo'] at h
   split_ifs at h
   all_goals try cases h
-  all_goals try simp at h
+  simp at h
   cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
   | none =>
       simp only [hfind] at h
@@ -682,7 +680,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
                             mc.sharedAddresses (mc.target.getReg ms r + off) ∧
                             isValidMappedRead (mc.target.getPc ms) nb (.addr r off)
                               reg pc' mc.target ms mc.progAddresses
-                        · rw [if_pos hguard] at h
+                        · rw [ite_eq_left hguard] at h
                           injection h with htree htail
                           injection htree with hevent hcont
                           injection hevent with hsL hrestEv
@@ -701,7 +699,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
                           · exact hms.symm
                           · rw [← hmc1]
                             exact hcont.symm
-                        · rw [if_neg hguard] at h
+                        · rw [ite_eq_right hguard] at h
                           cases h
                     | mappedWrite =>
                         dsimp only at h
@@ -712,7 +710,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
                             mc.sharedAddresses (mc.target.getReg ms r + off) ∧
                             isValidMappedWrite (mc.target.getPc ms) nb (.addr r off)
                               reg pc' mc.target ms mc.progAddresses
-                        · rw [if_pos hguard] at h
+                        · rw [ite_eq_left hguard] at h
                           injection h with htree htail
                           injection htree with hevent hcont
                           injection hevent with hsL hrestEv
@@ -732,7 +730,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
                           · exact hms.symm
                           · rw [← hmc1]
                             exact hcont.symm
-                        · rw [if_neg hguard] at h
+                        · rw [ite_eq_right hguard] at h
                           cases h
         | extCall callName =>
             simp only [hname] at h
@@ -755,9 +753,9 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
                             by_cases hguard :
                                 HolFfiName.extCall callName =
                                   HolFfiName.extCall (MlString.implode [])
-                            · rw [if_pos hguard] at h
+                            · rw [ite_eq_left hguard] at h
                               cases h
-                            · rw [if_neg hguard] at h
+                            · rw [ite_eq_right hguard] at h
                               injection h with htree htail
                               injection htree with hevent hcont
                               injection hevent with hsL hrestEv
@@ -780,7 +778,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
     rcases hrest with ⟨n, hfind, hrest⟩
     rcases hrest with ⟨hcases, hne, hname, hmc, hms, hf⟩
     simp only [holEvalTo']
-    rw [if_neg hnotprog, if_neg hhalt, if_neg hccache]
+    rw [ite_eq_right hnotprog, ite_eq_right hhalt, ite_eq_right hccache]
     rw [hfind]
     dsimp only
     rw [← hname]
@@ -795,14 +793,14 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
       rw [hlook]
       dsimp only
       rw [← had]
-      rw [if_pos ⟨hcond, hshared, hvalid⟩]
+      rw [ite_eq_left ⟨hcond, hshared, hvalid⟩]
       rw [hf, hmc, hms, hconf, hws]
     · rw [hs]
       dsimp only
       rw [hlook]
       dsimp only
       rw [← had]
-      rw [if_pos ⟨hcond, hshared, hvalid⟩]
+      rw [ite_eq_left ⟨hcond, hshared, hvalid⟩]
       rw [hf, hmc, hms, hconf, hws]
     · rw [hs]
       dsimp only
@@ -814,7 +812,7 @@ theorem holEvalTo'_one_vis {width : Nat} [NeZero width]
           HolFfiName.extCall (MlString.implode []) := by
         intro heq
         exact hne (hs.trans heq)
-      rw [if_neg hne']
+      rw [ite_eq_right hne']
       rw [hf, hmc, hms]
 
 
@@ -1098,10 +1096,10 @@ theorem holEval_expand {width : Nat} [NeZero width]
               | _ => .ret .error := by
   by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
       mc.target.getPc ms ∉ mc.ffiEntryPcs
-  · rw [if_pos hprog]
+  · rw [ite_eq_left hprog]
     by_cases henc : encodedBytesInMemHOL mc.target.config (mc.target.getPc ms)
         (mc.target.getByte ms) mc.progAddresses
-    · rw [if_pos henc]
+    · rw [ite_eq_left henc]
       dsimp only
       set ms1 := mc.target.next ms with hms1
       set p := applyOracleHOL mc.nextInterfer ms1 with hp
@@ -1111,41 +1109,41 @@ theorem holEval_expand {width : Nat} [NeZero width]
           (∀ x, ¬ mc'.progAddresses x →
             mc'.target.getByte ms1 x = mc'.target.getByte ms x)
       · dsimp only [mc', ms1, ms2, p] at hstate
-        rw [if_pos hstate]
+        rw [ite_eq_left hstate]
         apply holEval_eq_of_recursive mc ms mc' ms2
         intro j
         simp only [holEvalTo]
-        rw [if_pos hprog, if_pos henc]
-        rw [if_pos hstate]
+        rw [ite_eq_left hprog, ite_eq_left henc]
+        rw [ite_eq_left hstate]
       · dsimp only [mc', ms1, ms2, p] at hstate
-        rw [if_neg hstate]
+        rw [ite_eq_right hstate]
         have h1 : holEvalTo 1 mc ms = .ret .error := by
           simp only [holEvalTo]
-          rw [if_pos hprog, if_pos henc]
-          rw [if_neg hstate]
+          rw [ite_eq_left hprog, ite_eq_left henc]
+          rw [ite_eq_right hstate]
         exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-    · rw [if_neg henc]
+    · rw [ite_eq_right henc]
       have h1 : holEvalTo 1 mc ms = .ret .error := by
         simp only [holEvalTo]
-        rw [if_pos hprog, if_neg henc]
+        rw [ite_eq_left hprog, ite_eq_right henc]
       exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-  · rw [if_neg hprog]
+  · rw [ite_eq_right hprog]
     by_cases hhalt : mc.target.getPc ms = mc.haltPc
-    · rw [if_pos hhalt]
+    · rw [ite_eq_left hhalt]
       by_cases hreg : mc.target.getReg ms mc.ptrReg = 0
-      · rw [if_pos hreg]
+      · rw [ite_eq_left hreg]
         have h1 : holEvalTo 1 mc ms = .ret .termination := by
           simp only [holEvalTo]
-          rw [if_neg hprog, if_pos hhalt, if_pos hreg]
+          rw [ite_eq_right hprog, ite_eq_left hhalt, ite_eq_left hreg]
         exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-      · rw [if_neg hreg]
+      · rw [ite_eq_right hreg]
         have h1 : holEvalTo 1 mc ms = .ret .outOfMemory := by
           simp only [holEvalTo]
-          rw [if_neg hprog, if_pos hhalt, if_neg hreg]
+          rw [ite_eq_right hprog, ite_eq_left hhalt, ite_eq_right hreg]
         exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-    · rw [if_neg hhalt]
+    · rw [ite_eq_right hhalt]
       by_cases hccache : mc.target.getPc ms = mc.ccachePc
-      · rw [if_pos hccache]
+      · rw [ite_eq_left hccache]
         dsimp only
         set p := applyOracleHOL mc.ccacheInterfer
           (mc.target.getReg ms mc.ptrReg, mc.target.getReg ms mc.lenReg, ms)
@@ -1155,14 +1153,14 @@ theorem holEval_expand {width : Nat} [NeZero width]
         apply holEval_eq_of_recursive mc ms mc' ms1
         intro j
         simp only [holEvalTo]
-        rw [if_neg hprog, if_neg hhalt, if_pos hccache]
-      · rw [if_neg hccache]
+        rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_left hccache]
+      · rw [ite_eq_right hccache]
         cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
         | none =>
             dsimp only
             have h1 : holEvalTo 1 mc ms = .ret .error := by
               simp only [holEvalTo]
-              rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+              rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
               rw [hfind]
             exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
         | some ffiIndex =>
@@ -1175,7 +1173,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                     dsimp only
                     have h1 : holEvalTo 1 mc ms = .ret .error := by
                       simp only [holEvalTo]
-                      rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                      rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                       rw [hfind]
                       dsimp only
                       rw [hname]
@@ -1197,7 +1195,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                 mc.sharedAddresses (mc.target.getReg ms r + off) ∧
                                 isValidMappedRead (mc.target.getPc ms) nb (.addr r off)
                                   reg pc' mc.target ms mc.progAddresses
-                            · rw [if_pos hguard]
+                            · rw [ite_eq_left hguard]
                               have h1 : holEvalTo 1 mc ms =
                                   .vis (.sharedMem .mappedRead, [nb],
                                     HolByte.wordToBytes
@@ -1207,26 +1205,26 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                           holShiftSeq 1 mc.ffiInterfer },
                                         mc.ffiInterfer 0 (ffiIndex, newBytes, ms))) := by
                                 simp only [holEvalTo]
-                                rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                 rw [hfind]
                                 dsimp only
                                 rw [hname]
                                 dsimp only
                                 rw [hlook]
                                 dsimp only
-                                rw [if_pos hguard]
+                                rw [ite_eq_left hguard]
                               exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-                            · rw [if_neg hguard]
+                            · rw [ite_eq_right hguard]
                               have h1 : holEvalTo 1 mc ms = .ret .error := by
                                 simp only [holEvalTo]
-                                rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                 rw [hfind]
                                 dsimp only
                                 rw [hname]
                                 dsimp only
                                 rw [hlook]
                                 dsimp only
-                                rw [if_neg hguard]
+                                rw [ite_eq_right hguard]
                               exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
                         | mappedWrite =>
                             dsimp only
@@ -1237,7 +1235,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                 mc.sharedAddresses (mc.target.getReg ms r + off) ∧
                                 isValidMappedWrite (mc.target.getPc ms) nb (.addr r off)
                                   reg pc' mc.target ms mc.progAddresses
-                            · rw [if_pos hguard]
+                            · rw [ite_eq_left hguard]
                               have h1 : holEvalTo 1 mc ms =
                                   .vis (.sharedMem .mappedWrite, [nb],
                                     (if nb = 0 then
@@ -1251,26 +1249,26 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                           holShiftSeq 1 mc.ffiInterfer },
                                         mc.ffiInterfer 0 (ffiIndex, newBytes, ms))) := by
                                 simp only [holEvalTo]
-                                rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                 rw [hfind]
                                 dsimp only
                                 rw [hname]
                                 dsimp only
                                 rw [hlook]
                                 dsimp only
-                                rw [if_pos hguard]
+                                rw [ite_eq_left hguard]
                               exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
-                            · rw [if_neg hguard]
+                            · rw [ite_eq_right hguard]
                               have h1 : holEvalTo 1 mc ms = .ret .error := by
                                 simp only [holEvalTo]
-                                rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                 rw [hfind]
                                 dsimp only
                                 rw [hname]
                                 dsimp only
                                 rw [hlook]
                                 dsimp only
-                                rw [if_neg hguard]
+                                rw [ite_eq_right hguard]
                               exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
             | extCall callName =>
                 dsimp only
@@ -1279,7 +1277,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                     dsimp only
                     have h1 : holEvalTo 1 mc ms = .ret .error := by
                       simp only [holEvalTo]
-                      rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                      rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                       rw [hfind]
                       dsimp only
                       rw [hname]
@@ -1295,7 +1293,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                             dsimp only
                             have h1 : holEvalTo 1 mc ms = .ret .error := by
                               simp only [holEvalTo]
-                              rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                              rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                               rw [hfind]
                               dsimp only
                               rw [hname]
@@ -1310,7 +1308,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                 dsimp only
                                 have h1 : holEvalTo 1 mc ms = .ret .error := by
                                   simp only [holEvalTo]
-                                  rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                  rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                   rw [hfind]
                                   dsimp only
                                   rw [hname]
@@ -1323,14 +1321,14 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                 dsimp only
                                 by_cases hguard : HolFfiName.extCall callName =
                                     HolFfiName.extCall (MlString.implode [])
-                                · rw [if_pos hguard]
+                                · rw [ite_eq_left hguard]
                                   apply holEval_eq_of_recursive mc ms
                                     { mc with ffiInterfer :=
                                         holShiftSeq 1 mc.ffiInterfer }
                                     (mc.ffiInterfer 0 (ffiIndex, bytes2, ms))
                                   intro j
                                   simp only [holEvalTo]
-                                  rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                  rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                   rw [hfind]
                                   dsimp only
                                   rw [hname]
@@ -1339,8 +1337,8 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                   dsimp only
                                   rw [hread]
                                   dsimp only
-                                  rw [if_pos hguard]
-                                · rw [if_neg hguard]
+                                  rw [ite_eq_left hguard]
+                                · rw [ite_eq_right hguard]
                                   have h1 : holEvalTo 1 mc ms =
                                       .vis (.extCall callName, bytes, bytes2)
                                         (fun newBytes : List (BitVec 8) =>
@@ -1348,7 +1346,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                               holShiftSeq 1 mc.ffiInterfer },
                                             mc.ffiInterfer 0 (ffiIndex, newBytes, ms))) := by
                                     simp only [holEvalTo]
-                                    rw [if_neg hprog, if_neg hhalt, if_neg hccache]
+                                    rw [ite_eq_right hprog, ite_eq_right hhalt, ite_eq_right hccache]
                                     rw [hfind]
                                     dsimp only
                                     rw [hname]
@@ -1357,7 +1355,7 @@ theorem holEval_expand {width : Nat} [NeZero width]
                                     dsimp only
                                     rw [hread]
                                     dsimp only
-                                    rw [if_neg hguard]
+                                    rw [ite_eq_right hguard]
                                   exact holEval_eq_of_evalTo_one mc ms _ h1 (by simp)
 
 

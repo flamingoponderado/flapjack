@@ -142,7 +142,7 @@ theorem evaluate_letrec_ioEvents_step {C F : Type} (names : List Flapjack.AstHOL
   dsimp only at run
   repeat' split at run
   all_goals try (solve | simp_all)
-  all_goals exact bodyIH _ run
+  exact bodyIH _ run
 
 /-- A direct call extends the argument trace by that of its selected body. -/
 theorem evaluate_call_ioEvents_step {C F : Type} (trace : BackendCommon.Tra)

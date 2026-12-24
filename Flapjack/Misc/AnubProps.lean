@@ -29,21 +29,21 @@ theorem alookup_anub {α β : Type} [DecidableEq α] (ls : List (α × β)) (acc
   | cons p rest ih =>
     obtain ⟨a, b⟩ := p
     by_cases hka : a ∈ acc
-    · simp only [anub, if_pos hka]
+    · simp only [anub, ite_eq_left hka]
       rw [ih acc]
       by_cases hk : k ∈ acc
-      · rw [if_pos hk, if_pos hk]
-      · rw [if_neg hk, if_neg hk]
+      · rw [ite_eq_left hk, ite_eq_left hk]
+      · rw [ite_eq_right hk, ite_eq_right hk]
         have hne : (k == a) = false := by
           have hka' : k ≠ a := by
             intro heq
             exact hk (heq ▸ hka)
           simpa [beq_iff_eq] using hka'
         simp only [List.lookup_cons, hne]
-    · simp only [anub, if_neg hka]
+    · simp only [anub, ite_eq_right hka]
       by_cases hk : k ∈ acc
-      · rw [if_pos hk]
-      · rw [if_neg hk]
+      · rw [ite_eq_left hk]
+      · rw [ite_eq_right hk]
         simp only [List.lookup_cons]
         rw [ih (a :: acc)]
         cases hka2 : (k == a) with
@@ -55,7 +55,7 @@ theorem alookup_anub {α β : Type} [DecidableEq α] (ls : List (α × β)) (acc
             rcases List.mem_cons.mp hmem with heq | hmem
             · exact hne heq
             · exact hk hmem
-          simp only [if_neg hmem]
+          simp only [ite_eq_right hmem]
 
 /-- Original `MEM_anub_ALOOKUP`: a member of the pruned list is found by the
 original lookup. -/
@@ -68,7 +68,7 @@ theorem mem_anub_alookup {α β : Type} [DecidableEq α] (k : α) (v : β) (ls :
     simpa using h
   have h1 : List.lookup k (anub ls []) = some v := (memAlookup (anub ls []) k v hnd).mp hmem
   have h2 := alookup_anub ls [] k
-  rw [if_neg (by simp)] at h2
+  rw [ite_eq_right (by simp)] at h2
   rw [← h2]
   exact h1
 
@@ -84,13 +84,13 @@ theorem anub_tl_anub {α β : Type} [DecidableEq α] (x : List (α × β)) (y : 
   | cons p rest ih =>
     obtain ⟨a0, b0⟩ := p
     by_cases ha : a0 ∈ y
-    · rw [anub, if_pos ha] at heq
+    · rw [anub, ite_eq_left ha] at heq
       obtain ⟨a, b, ht, hsub1, hsub2⟩ := ih y heq
       have hsub1' : {q | q ∈ a} ⊆ {q | q ∈ ((a0, b0) :: rest)} := by
         intro q hq
         exact List.mem_cons_of_mem _ (hsub1 hq)
       exact ⟨a, b, ht, hsub1', hsub2⟩
-    · rw [anub, if_neg ha] at heq
+    · rw [anub, ite_eq_right ha] at heq
       simp only [List.cons.injEq] at heq
       obtain ⟨hpair, ht⟩ := heq
       subst hpair
@@ -120,7 +120,7 @@ theorem every_anub_suff {α β : Type} [DecidableEq α] :
     intro acc P h p hp
     obtain ⟨a0, b0⟩ := q
     by_cases ha : a0 ∈ acc
-    · rw [anub, if_pos ha] at hp
+    · rw [anub, ite_eq_left ha] at hp
       refine ih acc P (fun x hx => ?_) p hp
       have hxa : x ≠ a0 := by
         intro heq
@@ -129,7 +129,7 @@ theorem every_anub_suff {α β : Type} [DecidableEq α] :
       have hl := h x hx
       simp only [List.lookup_cons, hne] at hl
       exact hl
-    · rw [anub, if_neg ha] at hp
+    · rw [anub, ite_eq_right ha] at hp
       rcases List.mem_cons.mp hp with rfl | hp
       · have hsome : List.lookup a0 ((a0, b0) :: rest) = some b0 := by
           simp only [List.lookup_cons]

@@ -24,6 +24,7 @@ theorem evaluate_list_clock_step {C F : Type} (env : List Value) (state : BviSta
   cases result with
   | err error => exact bound
   | val values =>
+    dsimp only
     have tailBound := Nat.le_trans (tailClock next bound) bound
     generalize tailRun : evaluate (second :: rest) env next = evaluatedTail at *
     obtain ⟨tailResult, last⟩ := evaluatedTail

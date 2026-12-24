@@ -255,7 +255,8 @@ theorem traverseHeap_roots_visited {α β : Type} (heap : List (HeapElement α �
   | empty => simp
   | @append before middle after first second vars firstRun secondRun same ih1 ih2 =>
     intro ptr value member
-    have inAppend : .pointer ptr value ∈ first ++ second := (Iff.of_eq (congrFun same _)).mp member
+    have inAppend : .pointer ptr value ∈ first ++ second :=
+      (Set.ext_iff.mp same _).mp member
     rcases List.mem_append.mp inAppend with inFirst | inSecond
     · exact traverseHeap_visited_mono heap middle second after secondRun (ih1 ptr value inFirst)
     · exact ih2 ptr value inSecond
@@ -781,7 +782,7 @@ decreasing_by
     apply Prod.Lex.right
     have hv : 0 < sizeOf value := by cases value <;> simp_wf
     omega
-  all_goals exact sizeSound_tail_measure _ _ _ _ _ _
+  exact sizeSound_tail_measure _ _ _ _ _ _
 
 
 end Flapjack.Compiler.Backend.DataToWord.Proofs.Gc

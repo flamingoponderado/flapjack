@@ -722,7 +722,7 @@ theorem gcInv_moveLoop {α β : Type} (h1 h2 heap heap0 : List (HeapElement α �
       gcInv_moveLoop (h1 ++ [.dataElement (addrMap (heapMap1 heap1) ys) len data]) (tail ++ added)
         heap1 heap0 a1 n1 limit ok1 roots0 shifted
     refine ⟨h13, a3, n3, heap3, c3, ?_, ?_, resultInv⟩
-    · simp only [gcMoveLoop, if_neg guard, moved, List.cons_append, List.drop, List.head?]
+    · simp only [gcMoveLoop, ite_eq_right guard, moved, List.cons_append, List.drop, List.head?]
       simpa using scan
     · intro i j old
       exact submap2 i j (submap1 i j old)
@@ -944,6 +944,8 @@ theorem gcInv_final_filterLength {α β : Type} (heap2 heap3 heap : List (HeapEl
       simpa [mapValue, below] using newFound
   have filtered := heapLength_heapFilter_eq source target (heapMap1 heap3) heap heap2
     bij finiteSource finiteTarget matching
+  change heapLength (heapFilter (heapAddresses 0 heap2) heap2) =
+    heapLength (heapFilter (fun ptr => (heapMap 0 heap3).lookup ptr ≠ none) heap) at filtered
   rw [heapLength_heapFilter_addresses] at filtered
   exact filtered
 

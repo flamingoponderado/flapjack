@@ -15,7 +15,7 @@ theorem doInstall_error {C F R : Type} (args : List Value) (state : BvlSem.State
     (error : Flapjack.SemanticPrimitivesHOL.ErrorResult R)
     (run : BvlSem.doInstall args state = .err error) : error = .abort .typeError := by
   unfoldSplit BvlSem.doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Installation satisfies pass simulation given operand simulation.
 Untagged pending BVI evaluator and dispatcher correspondence review. -/

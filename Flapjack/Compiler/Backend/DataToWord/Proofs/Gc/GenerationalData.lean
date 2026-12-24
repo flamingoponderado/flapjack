@@ -233,7 +233,7 @@ theorem dataScan_wordStep {width : Nat} [NeZero width] (conf : Config) (k : Nat)
     omega
   refine ⟨header, words, encoded, wordLen, bound, info, ?_⟩
   dsimp only
-  rw [wordGenGcMoveData, if_neg different, if_neg (Nat.ne_of_gt positive)]
+  rw [wordGenGcMoveData, ite_eq_right different, ite_eq_right (Nat.ne_of_gt positive)]
   simp only [present, read, wordSemIsWordLoc, wordSemTheWord, Bool.true_and, decoded]
 
 /-- A raw data object has no roots to move, so a successful abstract scan
@@ -731,7 +731,7 @@ theorem wordGenGcMoveData_thm {width : Nat} [NeZero width] (conf : Config)
       (state1.r4 ++ state1.r3 ++ state1.r2 ++ state1.r1).all (isRefElement genConf.isRef) = true := by
   classical
   induction k using Nat.strong_induction_on generalizing state state1 memory memory1 xs pb1 pa1 ib1 i1 c1 with
-  | h k ih =>
+| ind k ih =>
     cases pending : state.h2 with
     | nil =>
       simpa only [pending] using wordGenGcMoveData_empty conf genConf k state state1 memory memory1 domain curr p xs

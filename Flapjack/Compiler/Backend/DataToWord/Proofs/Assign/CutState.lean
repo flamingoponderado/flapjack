@@ -124,7 +124,7 @@ theorem cutEnv_idempotent {α : Type} (names : NumSet) (source env : Spt α)
       apply (sptMem_iff_lookup _ _).mpr
       refine ⟨value, ?_⟩
       rw [sptLookup_mkWf, sptLookup_sptInterCases, sourceFound, nameFound]
-    simp only [DataSem.cutEnv, if_pos liveCut, Option.some.injEq]
+    simp only [DataSem.cutEnv, ite_eq_left liveCut, Option.some.injEq]
     apply (sptEqThm _ _ ⟨sptWf_mkWf _, sptWf_mkWf _⟩).2
     intro key
     simp only [sptLookup_mkWf, sptLookup_sptInterCases]
@@ -165,7 +165,7 @@ theorem cutEnv_cutEnv_listInsert {α : Type} (args : List Nat) (names : NumSet)
         apply (sptMem_iff_lookup _ _).mpr
         refine ⟨v, ?_⟩
         rw [sptLookup_mkWf, sptLookup_sptInterCases, sourceFound, wideFound]
-      simp only [DataSem.cutEnv, if_pos narrowWide, Option.some.injEq]
+      simp only [DataSem.cutEnv, ite_eq_left narrowWide, Option.some.injEq]
       apply (sptEqThm _ _ ⟨sptWf_mkWf _, sptWf_mkWf _⟩).2
       intro key
       simp only [sptLookup_mkWf, sptLookup_sptInterCases]
@@ -197,7 +197,7 @@ private theorem cutEnv_insert {α : Type} (names : NumSet) (env cut : Spt α)
       rcases member with same | member
       · exact Or.inl same
       · exact Or.inr (live key member)
-    simp only [DataSem.cutEnv, if_pos liveInserted, Option.some.injEq]
+    simp only [DataSem.cutEnv, ite_eq_left liveInserted, Option.some.injEq]
     apply (sptEqThm _ _ ⟨sptWf_mkWf _, sptWfInsert _ _ _ (sptWf_mkWf _)⟩).2
     intro key
     rw [sptLookup_mkWf]

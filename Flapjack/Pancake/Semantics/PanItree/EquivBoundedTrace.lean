@@ -66,13 +66,13 @@ private theorem iteLogEq {width : Nat} {σ : Type} [NeZero width]
   rw [evalExact_bstate_classical st guard]
   simp only [hg]
   by_cases hw : w = 0
-  · rw [if_pos hw]
+  · rw [ite_eq_left hw]
     have hnot : ¬ w ≠ 0 := by
       intro hne
       exact hne hw
-    rw [if_neg hnot]
-  · rw [if_neg hw]
-    rw [if_pos hw]
+    rw [ite_eq_right hnot]
+  · rw [ite_eq_right hw]
+    rw [ite_eq_left hw]
 
 private theorem btFs_eq_of_eval {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
@@ -136,7 +136,7 @@ private theorem while_eval_of_body_result {width : Nat} {σ : Type} [NeZero widt
   simp only [evalHOLFinite_eq_toExact]
   rw [evalExact_bstate_classical s guard]
   simp only [hg]
-  rw [if_pos hw, if_neg hc]
+  rw [ite_eq_left hw, ite_eq_right hc]
   rw [hbody]
   rcases hres with hres | hres
   · rw [hres]
@@ -155,7 +155,7 @@ private theorem while_eval_clock_zero {width : Nat} {σ : Type} [NeZero width]
   simp only [evalHOLFinite_eq_toExact]
   rw [evalExact_bstate_classical s guard]
   simp only [hg]
-  rw [if_pos hw, if_pos hc]
+  rw [ite_eq_left hw, ite_eq_left hc]
 
 private theorem while_eval_timeout_result {width : Nat} {σ : Type} [NeZero width]
     (s : PanSemStateFiniteExact width σ) (guard : ExpHOL width)
@@ -172,7 +172,7 @@ private theorem while_eval_timeout_result {width : Nat} {σ : Type} [NeZero widt
   simp only [evalHOLFinite_eq_toExact]
   rw [evalExact_bstate_classical s guard]
   simp only [hg]
-  rw [if_pos hw, if_neg hc]
+  rw [ite_eq_left hw, ite_eq_right hc]
   rw [hbody]
 
 private theorem evalListHOLFinite_setClock {width : Nat} {σ : Type} [NeZero width]
@@ -217,7 +217,7 @@ private theorem decCall_eval_clock_zero {width : Nat} {σ : Type} [NeZero width]
       (some .timeOut, emptyLocalsHOLFinite state) := by
   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
   simp only [hargs, hlookup]
-  rw [if_pos hclock]
+  rw [ite_eq_left hclock]
 
 private theorem decCall_eval_body_timeout {width : Nat} {σ : Type} [NeZero width]
     (state : PanSemStateFiniteExact width σ)
@@ -239,7 +239,7 @@ private theorem decCall_eval_body_timeout {width : Nat} {σ : Type} [NeZero widt
       (some .timeOut, emptyLocalsHOLFinite postState) := by
   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
   simp only [hargs, hlookup]
-  rw [if_neg hclock]
+  rw [ite_eq_right hclock]
   rw [hbody]
 
 private theorem decCall_eval_returned_cont {width : Nat} {σ : Type} [NeZero width]
@@ -270,7 +270,7 @@ private theorem decCall_eval_returned_cont {width : Nat} {σ : Type} [NeZero wid
              (resultName, state.locals.lookup resultName) })) := by
   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
   simp only [hargs, hlookup]
-  rw [if_neg hclock]
+  rw [ite_eq_right hclock]
   rw [hbody]
   simp only [hshape1, hshape2]
   rfl
@@ -293,7 +293,7 @@ private theorem notDiv_vis_tau_ret {width : Nat} {σ : Type} [NeZero width]
         have hL : holLtree (γ := PanItreePayload width) fs (vis e G) =
             (tau^[2]) (ret r) := by
           rw [holLtreeVis]
-          simp only [hm, if_pos hlen]
+          simp only [hm, ite_eq_left hlen]
           rw [hr, holLtreeTau, holLtreeRet]
           simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
         exact hd 2 r hL
@@ -301,7 +301,7 @@ private theorem notDiv_vis_tau_ret {width : Nat} {σ : Type} [NeZero width]
         have hL : holLtree (γ := PanItreePayload width) fs (vis e G) =
             (tau^[2]) (ret r) := by
           rw [holLtreeVis]
-          simp only [hm, if_neg hlen]
+          simp only [hm, ite_eq_right hlen]
           rw [hr, holLtreeTau, holLtreeRet]
           simp only [Function.iterate_succ_apply', Function.iterate_zero_apply]
         exact hd 2 r hL
@@ -655,10 +655,10 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                     sizeOf (.ite guard thenBranch elseBranch : ProgHOL width) := by
                   dsimp only [branch]
                   by_cases hw : w ≠ 0
-                  · rw [if_pos hw]
+                  · rw [ite_eq_left hw]
                     simp
                     omega
-                  · rw [if_neg hw]
+                  · rw [ite_eq_right hw]
                     simp
                 have hPb := btRel_of_clock_le_size_lt
                   (.ite guard thenBranch elseBranch) branch s s le_rfl hsizeBranch
@@ -1092,7 +1092,7 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
               rw [btTree, @holMrecWhile width ‹NeZero width› guard body (bstHOL s)
                 (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
               simp only [hg]
-              rw [if_pos hw0]
+              rw [ite_eq_left hw0]
             rw [hTree] at hdiv
             exact (notDiv_ret (btFs s) _ hdiv).elim
           · let s0 : PanSemStateFiniteExact width σ := decClockHOLFinite s
@@ -1118,7 +1118,7 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                 rw [btTree, @holMrecWhile width ‹NeZero width› guard body
                   (bstHOL s) (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                 simp only [hg]
-                rw [if_neg hw0]
+                rw [ite_eq_right hw0]
                 dsimp only [K, btTree]
                 rfl
               have hdivBind : holDiv (btFs s)
@@ -1795,47 +1795,47 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
             cases resC with
             | none =>
               simp only [hHandleCallRet] at hdivK
-              try dsimp only at hdivK
+
               simp only [holMrec_simps_ret] at hdivK
               exact ((holDivRet _ _).mp hdivK).elim
             | some rC =>
               cases rC with
               | error =>
                 simp only [hHandleCallRet] at hdivK
-                try dsimp only at hdivK
+
                 simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | timeOut =>
                 simp only [hHandleCallRet] at hdivK
-                try dsimp only at hdivK
+
                 simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | «break» =>
                 simp only [hHandleCallRet] at hdivK
-                try dsimp only at hdivK
+
                 simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | «continue» =>
                 simp only [hHandleCallRet] at hdivK
-                try dsimp only at hdivK
+
                 simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | finalFfi event =>
                 simp only [hHandleCallRet] at hdivK
-                try dsimp only at hdivK
+
                 simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | returned retVal =>
                 cases info with
                 | none =>
                   simp only [hHandleCallRet] at hdivK
-                  try dsimp only at hdivK
+
                   by_cases hs : shapeEqHOL (shapeOfHOLExact retVal) returnShape = true
-                  · rw [if_pos hs] at hdivK
-                    try simp only [holMrec_simps_ret] at hdivK
+                  · rw [ite_eq_left hs] at hdivK
+                    simp only [holMrec_simps_ret] at hdivK
                     exact ((holDivRet _ _).mp hdivK).elim
-                  · rw [if_neg hs] at hdivK
-                    try simp only [holMrec_simps_ret] at hdivK
+                  · rw [ite_eq_right hs] at hdivK
+                    simp only [holMrec_simps_ret] at hdivK
                     exact ((holDivRet _ _).mp hdivK).elim
                 | some inner =>
                   rcases inner with ⟨returnOpt, handlerOpt⟩
@@ -1844,64 +1844,64 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                     cases returnOpt with
                     | none =>
                       simp only [hHandleCallRet] at hdivK
-                      try dsimp only at hdivK
+
                       by_cases hs : shapeEqHOL (shapeOfHOLExact retVal) returnShape = true
-                      · rw [if_pos hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_left hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
-                      · rw [if_neg hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_right hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
                     | some returnPair =>
                       rcases returnPair with ⟨kind, name⟩
                       simp only [hHandleCallRet] at hdivK
-                      try dsimp only at hdivK
+
                       by_cases hs : shapeEqHOL (shapeOfHOLExact retVal) returnShape = true
-                      · rw [if_pos hs] at hdivK
+                      · rw [ite_eq_left hs] at hdivK
                         by_cases hv : isValidValueBState (bstHOL s) kind name retVal = true
-                        · rw [if_pos hv] at hdivK
-                          try simp only [holMrec_simps_ret] at hdivK
+                        · rw [ite_eq_left hv] at hdivK
+                          simp only [holMrec_simps_ret] at hdivK
                           exact ((holDivRet _ _).mp hdivK).elim
-                        · rw [if_neg hv] at hdivK
-                          try simp only [holMrec_simps_ret] at hdivK
+                        · rw [ite_eq_right hv] at hdivK
+                          simp only [holMrec_simps_ret] at hdivK
                           exact ((holDivRet _ _).mp hdivK).elim
-                      · rw [if_neg hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_right hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
                   | some handler =>
                     rcases handler with ⟨handlerId, handlerVar, handlerProgram⟩
                     cases returnOpt with
                     | none =>
                       simp only [hHandleCallRet] at hdivK
-                      try dsimp only at hdivK
+
                       by_cases hs : shapeEqHOL (shapeOfHOLExact retVal) returnShape = true
-                      · rw [if_pos hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_left hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
-                      · rw [if_neg hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_right hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
                     | some returnPair =>
                       rcases returnPair with ⟨kind, name⟩
                       simp only [hHandleCallRet] at hdivK
-                      try dsimp only at hdivK
+
                       by_cases hs : shapeEqHOL (shapeOfHOLExact retVal) returnShape = true
-                      · rw [if_pos hs] at hdivK
+                      · rw [ite_eq_left hs] at hdivK
                         by_cases hv : isValidValueBState (bstHOL s) kind name retVal = true
-                        · rw [if_pos hv] at hdivK
-                          try simp only [holMrec_simps_ret] at hdivK
+                        · rw [ite_eq_left hv] at hdivK
+                          simp only [holMrec_simps_ret] at hdivK
                           exact ((holDivRet _ _).mp hdivK).elim
-                        · rw [if_neg hv] at hdivK
-                          try simp only [holMrec_simps_ret] at hdivK
+                        · rw [ite_eq_right hv] at hdivK
+                          simp only [holMrec_simps_ret] at hdivK
                           exact ((holDivRet _ _).mp hdivK).elim
-                      · rw [if_neg hs] at hdivK
-                        try simp only [holMrec_simps_ret] at hdivK
+                      · rw [ite_eq_right hs] at hdivK
+                        simp only [holMrec_simps_ret] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
               | exception eid exn =>
                 cases info with
                 | none =>
                   simp only [hHandleCallRet] at hdivK
-                  try dsimp only at hdivK
+
                   simp only [holMrec_simps_ret] at hdivK
                   exact ((holDivRet _ _).mp hdivK).elim
                 | some inner =>
@@ -1909,7 +1909,7 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                   cases handlerOpt with
                   | none =>
                     simp only [hHandleCallRet] at hdivK
-                    try dsimp only at hdivK
+
                     simp only [holMrec_simps_ret] at hdivK
                     exact ((holDivRet _ _).mp hdivK).elim
                   | some handler =>
@@ -1918,17 +1918,17 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                       (some (returnInfo, some (handlerId, handlerVar, handlerProgram)))
                       returnShape (bstHOL s)
                       (.inr (some (.exception eid exn), stC))] at hdivK
-                    try dsimp only at hdivK
+                    dsimp only at hdivK
                     by_cases heq : eid = handlerId
                     · subst eid
-                      rw [if_pos rfl] at hdivK
+                      rw [ite_eq_left rfl] at hdivK
                       cases hsl : (bstHOL s).eshapes.lookup handlerId with
                       | none =>
                         simp only [hsl] at hdivK
                         exact ((holDivRet _ _).mp hdivK).elim
                       | some declaredShape =>
                         rw [hsl] at hdivK
-                        try dsimp only at hdivK
+                        dsimp only at hdivK
                         by_cases hcond :
                             (shapeEqHOL (shapeOfHOLExact exn) declaredShape = true ∧
                               isValidValueBState (bstHOL s) .local handlerVar exn = true)
@@ -2457,9 +2457,9 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                               dsimp only at hHandlerEq'
                               simpa only [handlerState, setVarHOLFinite]
                                 using hHandlerEq'
-                        · rw [if_neg hcond] at hdivK
+                        · rw [ite_eq_right hcond] at hdivK
                           exact ((holDivRet _ _).mp hdivK).elim
-                    · rw [if_neg heq] at hdivK
+                    · rw [ite_eq_right heq] at hdivK
                       exact ((holDivRet _ _).mp hdivK).elim
   | decCall resultVariable shape functionName arguments continuation =>
     intro hk hdiv
@@ -2650,46 +2650,46 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
             cases resC with
             | none =>
               simp only [hHandleDecCallRet] at hdivK
-              try dsimp only at hdivK
-              try simp only [holMrec_simps_ret] at hdivK
+
+              simp only [holMrec_simps_ret] at hdivK
               exact ((holDivRet _ _).mp hdivK).elim
             | some rC =>
               cases rC with
               | error =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | timeOut =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | «break» =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | «continue» =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | exception eid exn =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | finalFfi event =>
                 simp only [hHandleDecCallRet] at hdivK
-                try dsimp only at hdivK
-                try simp only [holMrec_simps_ret] at hdivK
+
+                simp only [holMrec_simps_ret] at hdivK
                 exact ((holDivRet _ _).mp hdivK).elim
               | returned retVal =>
                 rw [holMrecHandleDecCallRetLemma resultVariable shape
                   continuation returnShape (bstHOL s)
                   (.inr (some (.returned retVal), stC))] at hdivK
-                try dsimp only at hdivK
+                dsimp only at hdivK
                 by_cases hshape :
                     (shapeEqHOL (shapeOfHOLExact retVal) shape = true ∧
                       shapeEqHOL (shapeOfHOLExact retVal) returnShape = true)
@@ -3140,7 +3140,7 @@ private theorem boundedTraceAll {width : Nat} {σ : Type} [NeZero width] [Nonemp
                       have hContEq' := hContEq
                       dsimp only at hContEq'
                       simpa only [contState, setVarHOLFinite] using hContEq'
-                · rw [if_neg hshape] at hdivK
+                · rw [ite_eq_right hshape] at hdivK
                   exact ((holDivRet _ _).mp hdivK).elim
   intro p s
   exact hmain (p, s)

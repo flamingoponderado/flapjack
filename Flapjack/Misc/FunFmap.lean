@@ -33,7 +33,7 @@ noncomputable def holFunFmap {α β : Type} (f : α → β) (s : Set α) (hs : s
     intro key hkey
     have hmem : key ∈ s := by
       by_contra h
-      rw [if_neg h] at hkey
+      rw [ite_eq_right h] at hkey
       exact hkey rfl
     exact Finset.mem_toList.mpr ((ht key).mpr hmem)
 
@@ -50,7 +50,7 @@ theorem holFunFmapFapplyEmpty {α β : Type} [Nonempty β]
       holFapply (HolFiniteMapExact.empty (α := α) (β := β)) x := by
   classical
   by_cases hx : x ∈ s
-  · simp only [holFapply, holFunFmap, hx, if_true, HolFiniteMapExact.empty]
-  · simp only [holFapply, holFunFmap, hx, if_false, HolFiniteMapExact.empty]
+  · simp only [holFapply, holFunFmap, hx, ite_true, HolFiniteMapExact.empty]
+  · simp only [holFapply, holFunFmap, hx, ite_false, HolFiniteMapExact.empty]
 
 end Flapjack

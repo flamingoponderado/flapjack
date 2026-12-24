@@ -23,7 +23,7 @@ theorem smallBignumCompare {width : Nat} [NeZero width] (i1 i2 : Int)
   all_goals refine ⟨neq, ?_⟩
   all_goals simp only [negative, ↓reduceIte, wordCmpRes, neq]
   all_goals split
-  all_goals try simp_all
+  all_goals simp_all
   all_goals omega
 
 /-- Comparing equal-length magnitude lists in sign-adjusted order yields the
@@ -42,7 +42,8 @@ theorem bignumMagnitudeCompare {width : Nat} [NeZero width] (i1 i2 : Int)
     rw [mwCmpThm _ _ sameLength, mw2n_n2mw, mw2n_n2mw]
     cases i1 <;> cases i2 <;> simp_all [wordCmpRes]
     all_goals repeat' first | split | contradiction
-    all_goals simp_all <;> omega
+    all_goals simp_all
+    all_goals omega
   · have nonnegative2 : ¬ i2 < 0 := fun h => negative (sameSign.mpr h)
     simp only [negative, ↓reduceIte]
     rw [mwCmpThm _ _ sameLength.symm, mw2n_n2mw, mw2n_n2mw]

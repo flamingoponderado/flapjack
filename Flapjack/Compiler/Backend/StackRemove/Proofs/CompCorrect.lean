@@ -92,7 +92,7 @@ private theorem correctnessMeasure {width : Nat} [NeZero width] {C F : Type} :
     | solve | refine (by normalize_result result using (Flapjack.Compiler.Backend.StackRemove.CompCorrect.CodeBufferWrite.compCorrectCodeBufferWrite _ _ _ _ _ _ _ _ _ hypothesis))
     | solve | refine (by normalize_result result using (Flapjack.Compiler.Backend.StackRemove.CompCorrect.StackSize.compCorrectStackGetSize _ _ _ _ _ _ _ _ hypothesis))
     | solve | refine (by normalize_result result using (Flapjack.Compiler.Backend.StackRemove.CompCorrect.StackSize.compCorrectStackSetSize _ _ _ _ _ _ _ _ hypothesis))
-    | skip
+    | fail_if_success trivial
   case seq first second =>
     refine (by normalize_result result using (Seq.compCorrectSeq first second source result postSource target pointer bounds jump ?_ ?_ hypothesis))
     · intro r post t k off j h

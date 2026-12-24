@@ -116,7 +116,7 @@ theorem compile_semantics {C F : Type} (ffi : HolFfiState F) (c c' : Config)
           (co 0).1.2.2.1 = (ClosCall.compile c.doCall (compileIncPostKcompile c es).2).2.1) ∧
         (c.knownConf.isSome → 1 ≤ c.maxApp ∧
           oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-            (setOfBag (elistGlobals es)) co ∧
+            (setOfBag (elistGlobals es) : Set Nat) co ∧
           isStateOracle (ClosKnown.compileInc (holThe c.knownConf))
             (pureCo (ClosFvs.compileIncSource (α := List (Nat × Nat × ClosLang.Exp))
               (β := Nat × Nat × ClosLang.Exp)) ∘

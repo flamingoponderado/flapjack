@@ -9,23 +9,19 @@ public import Flapjack.Compiler.Encoders.Arm8.BitVecLemmas
 /-!
 # The closed ARMv8 `skip` case of `encoder_correct`
 
-This is the ARM8 analogue of the `start`/`straightCase'` machinery in
-`Flapjack/Mips32/TargetProof/Step.lean` and of `case_skip` in
-`Flapjack/Mips32/TargetProof/Arith.lean`, reduced to what the `skip` case
-needs.  A `skip` lowers to the single instruction `[.noOp]`
-(`arm8Ast_skip`) and therefore encodes to `encodeBytes .noOp`, four bytes
-(`arm8Enc_skip`, `arm8Enc_skip_length`).  `arm8Next_noOp` then shows that one
-`arm8Next` step from a state holding those bytes only advances the PC, so the
-`skip` case is a one-step `encoderCase` run with `n = 0`.
+A `skip` lowers to the single instruction `[.noOp]` (`arm8Ast_skip`) and
+therefore encodes to `encodeBytes .noOp`, four bytes (`arm8Enc_skip`,
+`arm8Enc_skip_length`).  `arm8Next_noOp` then shows that one `arm8Next` step
+from a state holding those bytes only advances the PC, so the `skip` case is a
+one-step `encoderCase` run with `n = 0`.
 
 `Arm8Start` collects the facts every ARM8 case reads off `asmStep` and the
-initial `targetStateRel`, and `arm8Start` extracts them.  Unlike the MIPS
-`Start`, the encoded-byte fact is stated over the target memory `ms.mem`
-(mirroring MIPS's `CodeIn ms.mem ...`): the source bytes are moved across
+initial `targetStateRel`, and `arm8Start` extracts them.  The encoded-byte fact
+is stated over the target memory `ms.mem`: the source bytes are moved across
 with `bytesInMemory_changeMem`, using the domain membership
 `bytesInMemoryHOL_domain` and the initial memory relation.  The closed ARM8
-machine has no `nextPc`/`trapped` fields, so `NextSafe` is stated without the
-MIPS stop condition (see `Machine/Simulate.lean`).
+machine has no `nextPc`/`trapped` fields, so `NextSafe` is stated without a
+stop condition (see `Machine/Simulate.lean`).
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8

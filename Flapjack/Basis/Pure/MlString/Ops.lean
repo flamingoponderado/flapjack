@@ -186,25 +186,25 @@ theorem strlen_substring (s : MlString) (i j : Nat) :
   | implode data =>
     simp only [substring, strlen_eq_explode_length, explode_implode]
     by_cases h1 : i + j ≤ data.length
-    · simp only [h1, if_true, List.length_take, List.length_drop]
+    · simp only [h1, ite_true, List.length_take, List.length_drop]
       omega
-    · simp only [h1, if_false]
+    · simp only [h1, ite_false]
       by_cases h2 : i ≤ data.length
-      · simp only [h2, if_true, List.length_drop]
-      · simp only [h2, if_false, List.length_nil]
+      · simp only [h2, ite_true, List.length_drop]
+      · simp only [h2, ite_false, List.length_nil]
 
 /-- The clamped substring is never longer than the remaining suffix. -/
 private theorem strlen_substring_le (s : MlString) (i j : Nat) :
     strlen (substring s i j) ≤ strlen s - i := by
   rw [strlen_substring]
   by_cases h1 : i + j ≤ strlen s
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     omega
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : i ≤ strlen s
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       omega
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       omega
 
 /-- Original `strlen_extract_le`: the extraction fits in the remaining suffix. -/
@@ -240,12 +240,12 @@ theorem strsub_substring_zero (m n : Nat) (l : MlString) (h : m < n) :
   | implode data =>
     by_cases h1 : n ≤ data.length
     · simp only [strsub, substring, strlen_eq_explode_length, explode_implode, Nat.zero_add,
-        if_pos h1,
+        ite_eq_left h1,
         List.drop_zero]
       exact holEl_take_eq data h
     · simp only [strsub, substring, strlen_eq_explode_length, explode_implode, Nat.zero_add,
-        if_neg h1,
-        if_pos (Nat.zero_le _), List.drop_zero]
+        ite_eq_right h1,
+        ite_eq_left (Nat.zero_le _), List.drop_zero]
 
 /-- Original `substring_full`: the whole string is its own substring. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "substring_full"]
@@ -253,7 +253,7 @@ theorem substring_full (s : MlString) : substring s 0 (strlen s) = s := by
   cases s with
   | implode data =>
     simp only [substring, strlen_eq_explode_length, explode_implode, Nat.zero_add,
-      if_pos (Nat.le_refl _),
+      ite_eq_left (Nat.le_refl _),
       List.drop_zero, List.take_length]
 
 /-- Original `substring_too_long`: an offset past the end gives the empty string. -/
@@ -266,13 +266,13 @@ theorem substring_too_long (s : MlString) (i j : Nat) (h : strlen s ≤ i) :
     rw [substring]
     by_cases h1 : i + j ≤ strlen (.implode data)
     · have hj : j = 0 := by omega
-      simp only [if_pos h1]
+      simp only [ite_eq_left h1]
       simp only [hj, List.take_zero]
     · by_cases h2 : i ≤ strlen (.implode data)
       · have hi : i = data.length := by omega
-        simp only [if_neg h1, if_pos h2]
+        simp only [ite_eq_right h1, ite_eq_left h2]
         simp only [explode_implode, hi, List.drop_length]
-      · simp only [if_neg h1, if_neg h2]
+      · simp only [ite_eq_right h1, ite_eq_right h2]
 
 /-- Original `concat_cons`: prepending a string prepends its characters. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "concat_cons"]
@@ -455,7 +455,7 @@ theorem substring_one_strsub (i : Nat) (s : MlString) (h : i < strlen s) :
     have hi : i < data.length := by simpa [strlen_eq_explode_length] using h
     have h1 : i + 1 ≤ data.length := hi
     simp only [substring, strlen_eq_explode_length, explode_implode]
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     simp only [chrToStr, strsub, explode_implode, List.drop_eq_getElem_cons hi]
     simp only [List.take_succ_cons, List.take_zero]
     rw [holEl_eq_getElem i data hi]
@@ -470,7 +470,7 @@ theorem substring_add (i x y : Nat) (s : MlString) (h : i + x + y ≤ strlen s) 
     have hx : i + x ≤ data.length := by omega
     have hxy : i + x + y ≤ data.length := by omega
     simp only [substring, hlen, explode_implode]
-    rw [if_pos (by omega : i + (x + y) ≤ data.length), if_pos hx, if_pos hxy]
+    rw [ite_eq_left (by omega : i + (x + y) ≤ data.length), ite_eq_left hx, ite_eq_left hxy]
     rw [strcat_eq_implode_append]
     simp only [explode_implode]
     rw [List.take_add, List.drop_drop]

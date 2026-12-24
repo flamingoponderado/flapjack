@@ -109,7 +109,6 @@ theorem shapeOfConvertVInd {width : Nat} [NeZero width] (context : StructContext
       · rename_i j' he
         rw [hfound] at he
         cases he
-        dsimp only
         rw [hel]
         simpa [convertV, shapeOfHOLExact, List.map_map, Function.comp_def] using congrArg ShapeHOL.comb hc
   | case5 n values _ _ hs =>

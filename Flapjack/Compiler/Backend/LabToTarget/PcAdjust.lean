@@ -61,7 +61,7 @@ private theorem numPcs_filterSkip {width : Nat} [NeZero width] (code : LabProgHO
 private theorem adjustPc_zeroHOL {width : Nat} [NeZero width] (code : LabProgHOL width) :
     adjustPc 0 code = 0 := by
   rw [adjustPc.eq_def]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- Flapjack infrastructure: an empty section does not change `adjustPc`. -/
 private theorem adjustPc_emptyHOL {width : Nat} [NeZero width] (pc k : Nat)
@@ -71,7 +71,7 @@ private theorem adjustPc_emptyHOL {width : Nat} [NeZero width] (pc k : Nat)
   · subst hp
     rw [adjustPc_zeroHOL, adjustPc_zeroHOL]
   · rw [adjustPc.eq_def]
-    rw [if_neg hp]
+    rw [ite_eq_right hp]
 
 /-- Flapjack infrastructure: one non-empty section step of `adjustPc` for a
 nonzero source PC, as the literal definition writes it. -/
@@ -83,7 +83,7 @@ private theorem adjustPc_consHOL {width : Nat} [NeZero width] (pc k : Nat)
       else if notSkip l then adjustPc (pc - 1) (⟨k, ls⟩ :: rest) + 1
       else adjustPc (pc - 1) (⟨k, ls⟩ :: rest) := by
   rw [adjustPc.eq_def]
-  rw [if_neg hpc]
+  rw [ite_eq_right hpc]
 
 /-- Flapjack infrastructure: walking one section advances `adjustPc` by its kept
 line count and lowers the source PC by its non-label line count, provided the
@@ -111,7 +111,7 @@ private theorem adjustPc_section {width : Nat} [NeZero width] (k : Nat)
         · subst hp
           rw [adjustPc_zeroHOL, adjustPc_zeroHOL]
         · rw [adjustPc_consHOL pc k l ls rest hp]
-          rw [if_pos hl]
+          rw [ite_eq_left hl]
       rw [hstep, hNL, hKL]
       exact ih pc hpc'
     · have hf : isLabelHOL l = false := Bool.eq_false_iff.mpr hl
@@ -129,8 +129,8 @@ private theorem adjustPc_section {width : Nat} [NeZero width] (k : Nat)
         have hstep : adjustPc pc (⟨k, l :: ls⟩ :: rest) =
             adjustPc (pc - 1) (⟨k, ls⟩ :: rest) + 1 := by
           rw [adjustPc_consHOL pc k l ls rest hpc0]
-          rw [if_neg hl]
-          rw [if_pos hn]
+          rw [ite_eq_right hl]
+          rw [ite_eq_left hn]
         rw [hstep, hNL, hKL, ih (pc - 1) hpc']
         have harg : pc - 1 - nonLabelLines ls = pc - (1 + nonLabelLines ls) := by
           omega
@@ -145,8 +145,8 @@ private theorem adjustPc_section {width : Nat} [NeZero width] (k : Nat)
         have hstep : adjustPc pc (⟨k, l :: ls⟩ :: rest) =
             adjustPc (pc - 1) (⟨k, ls⟩ :: rest) := by
           rw [adjustPc_consHOL pc k l ls rest hpc0]
-          rw [if_neg hl]
-          rw [if_neg hn']
+          rw [ite_eq_right hl]
+          rw [ite_eq_right hn']
         rw [hstep, hNL, hKL, ih (pc - 1) hpc']
         have harg : pc - 1 - nonLabelLines ls = pc - (1 + nonLabelLines ls) := by
           omega

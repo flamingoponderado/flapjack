@@ -104,7 +104,7 @@ theorem sptLookup_exists_bn {width : Nat} [NeZero width] (left right : Spt (Word
     by_cases hzero : key = 0
     · rw [hzero, sptLookup] at hkey
       simp at hkey
-    · rw [sptLookup, if_neg hzero] at hkey
+    · rw [sptLookup, ite_eq_right hzero] at hkey
       by_cases heven : key % 2 = 0
       · left
         exact ⟨(key - 1) / 2, offset, by simpa [heven] using hkey⟩
@@ -113,14 +113,14 @@ theorem sptLookup_exists_bn {width : Nat} [NeZero width] (left right : Spt (Word
   · rintro (⟨key, offset, hkey⟩ | ⟨key, offset, hkey⟩)
     · refine ⟨2 * key + 2, offset, ?_⟩
       rw [sptLookup]
-      simp only [if_neg (by omega : ¬ 2 * key + 2 = 0),
-        if_pos (by omega : (2 * key + 2) % 2 = 0)]
+      simp only [ite_eq_right (by omega : ¬ 2 * key + 2 = 0),
+        ite_eq_left (by omega : (2 * key + 2) % 2 = 0)]
       rw [show (2 * key + 2 - 1) / 2 = key by omega]
       exact hkey
     · refine ⟨2 * key + 1, offset, ?_⟩
       rw [sptLookup]
-      simp only [if_neg (by omega : ¬ 2 * key + 1 = 0),
-        if_neg (by omega : ¬(2 * key + 1) % 2 = 0)]
+      simp only [ite_eq_right (by omega : ¬ 2 * key + 1 = 0),
+        ite_eq_right (by omega : ¬(2 * key + 1) % 2 = 0)]
       rw [show (2 * key + 1 - 1) / 2 = key by omega]
       exact hkey
 
@@ -138,7 +138,7 @@ theorem sptLookup_exists_bs {width : Nat} [NeZero width] (left : Spt (WordLocW w
     · left
       rw [hzero, sptLookup] at hkey
       exact ⟨offset, by simpa using hkey⟩
-    · rw [sptLookup, if_neg hzero] at hkey
+    · rw [sptLookup, ite_eq_right hzero] at hkey
       by_cases heven : key % 2 = 0
       · right
         left
@@ -152,14 +152,14 @@ theorem sptLookup_exists_bs {width : Nat} [NeZero width] (left : Spt (WordLocW w
       simpa using hvalue
     · refine ⟨2 * key + 2, offset, ?_⟩
       rw [sptLookup]
-      simp only [if_neg (by omega : ¬ 2 * key + 2 = 0),
-        if_pos (by omega : (2 * key + 2) % 2 = 0)]
+      simp only [ite_eq_right (by omega : ¬ 2 * key + 2 = 0),
+        ite_eq_left (by omega : (2 * key + 2) % 2 = 0)]
       rw [show (2 * key + 2 - 1) / 2 = key by omega]
       exact hkey
     · refine ⟨2 * key + 1, offset, ?_⟩
       rw [sptLookup]
-      simp only [if_neg (by omega : ¬ 2 * key + 1 = 0),
-        if_neg (by omega : ¬(2 * key + 1) % 2 = 0)]
+      simp only [ite_eq_right (by omega : ¬ 2 * key + 1 = 0),
+        ite_eq_right (by omega : ¬(2 * key + 1) % 2 = 0)]
       rw [show (2 * key + 1 - 1) / 2 = key by omega]
       exact hkey
 
@@ -192,12 +192,12 @@ theorem domainGetLocalsLookup {width : Nat} [NeZero width] (location : Nat)
           · rintro ⟨key, other, hkey⟩
             by_cases hzero : key = 0
             · rw [hzero] at hkey
-              simp only [if_true] at hkey
+              simp only [ite_true] at hkey
               have hloc : (.loc block offset : WordLocW width) = .loc location other :=
                 Option.some.inj hkey
               injection hloc with hblock _
               exact hblock.symm
-            · rw [if_neg hzero] at hkey
+            · rw [ite_eq_right hzero] at hkey
               simp at hkey
   | bn left right ih_left ih_right =>
       rw [getLocals_bn, sptMem_sptUnion, sptLookup_exists_bn]

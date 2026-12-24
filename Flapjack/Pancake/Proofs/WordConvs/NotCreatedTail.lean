@@ -42,7 +42,10 @@ theorem notCreated_threeToTwoRegProg {width : Nat} [NeZero width] (P : WordLangP
     fun_cases threeToTwoReg program <;> simp_all +zetaDelta [notCreatedSubprogsHOL]
     all_goals
       repeat' first
-        | (apply ih; change sizeOf _ < sizeOf _; simp <;> omega)
+        | (apply ih
+           change sizeOf _ < sizeOf _
+           simp_wf
+           try omega)
         | assumption
         | simp_all +zetaDelta [notCreatedSubprogsHOL]
         | split
@@ -72,7 +75,7 @@ theorem notCreated_simpSeq {width : Nat} [NeZero width] (P : WordLangProgHOL (Bi
     notCreatedSubprogsHOL P (simpSeq ps qs) = true := by
   obtain ⟨firstValid, secondValid⟩ := h
   fun_cases simpSeq ps qs <;> simp_all +zetaDelta [notCreatedSubprogsHOL]
-  all_goals apply notCreated_ofDestSeqMove P qs <;> assumption
+  apply notCreated_ofDestSeqMove P qs <;> assumption
 
 /-- HOL `Seq_assoc_right_not_created_subprogs` (`wordConvsProofScript.sml:2413-2425`). -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "Seq_assoc_right_not_created_subprogs"
@@ -90,7 +93,10 @@ theorem notCreated_seqAssocRight {width : Nat} [NeZero width] (P : WordLangProgH
     all_goals
       repeat' first
         | (apply notCreated_simpSeq; constructor)
-        | (apply ih; change sizeOf _ < sizeOf _; simp <;> omega)
+        | (apply ih
+           change sizeOf _ < sizeOf _
+           simp_wf
+           try omega)
         | assumption
         | simp_all +zetaDelta only [notCreatedSubprogsHOL, Bool.and_eq_true]
         | split

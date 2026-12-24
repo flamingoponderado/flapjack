@@ -214,6 +214,7 @@ theorem consCons {C F : Type} (first second : Bvi.Exp) (rest : List Bvi.Exp)
             rw [evaluate, BviSem.fixClock_evaluate, headRun] at h
             cases tailRun : evaluate (second :: rest) env next with
             | mk tailResult final =>
+              dsimp only at h
               rw [tailRun] at bad h
               simp at bad
               subst tailResult
@@ -228,9 +229,13 @@ theorem consCons {C F : Type} (first second : Bvi.Exp) (rest : List Bvi.Exp)
             refine ⟨targetLast, ?_, ?_⟩
             · rw [evaluate, BviSem.fixClock_evaluate, targetRun]
               simp only
-              rw [targetTail, evaluate, BviSem.fixClock_evaluate, headRun, tailRun]
+              rw [targetTail, evaluate, BviSem.fixClock_evaluate, headRun]
+              dsimp only
+              rw [tailRun]
               cases tailResult <;> rfl
-            · rw [evaluate, BviSem.fixClock_evaluate, headRun, tailRun]
+            · rw [evaluate, BviSem.fixClock_evaluate, headRun]
+              dsimp only
+              rw [tailRun]
               cases tailResult <;> exact lastRel
 
 /-- Flapjack infrastructure: related tick expressions either time out at the

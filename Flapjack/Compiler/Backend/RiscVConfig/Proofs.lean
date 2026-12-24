@@ -70,7 +70,7 @@ theorem riscvBackendConfigOk : backendConfigOk riscvConfig riscvBackendConfig :=
   unfold backendConfigOk
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals first | rfl | skip
+  all_goals try rfl
   case refine_2 => show 0 < 10; decide
   case refine_4 => decide
   case refine_7 =>
@@ -131,14 +131,14 @@ theorem riscvBackendConfigOk : backendConfigOk riscvConfig riscvBackendConfig :=
   case refine_25 =>
     intro s
     cases s
-    all_goals first | decide | skip
+    all_goals try decide
     rename_i w
     revert w
     decide
   case refine_26 =>
     intro s
     cases s
-    all_goals first | decide | skip
+    all_goals try decide
     rename_i w
     revert w
     decide

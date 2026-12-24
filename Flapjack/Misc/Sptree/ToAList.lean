@@ -280,7 +280,7 @@ theorem sptLookup_sptRight {α : Type} (i : Nat) (tree : Spt α) :
   have hne : i * 2 + 1 ≠ 0 := by omega
   cases tree with
   | ln => rfl
-  | ls value => simp only [sptRight, sptLookup, hne, if_false]
+  | ls value => simp only [sptRight, sptLookup, hne, ite_false]
   | bn left right =>
       have hmod : (i * 2 + 1) % 2 = 1 := by omega
       simp [sptRight, sptLookup, hmod]
@@ -296,7 +296,7 @@ theorem sptLookup_sptLeft {α : Type} (i : Nat) (tree : Spt α) :
   have hne : i * 2 + 2 ≠ 0 := by omega
   cases tree with
   | ln => rfl
-  | ls value => simp only [sptLeft, sptLookup, hne, if_false]
+  | ls value => simp only [sptLeft, sptLookup, hne, ite_false]
   | bn left right =>
       have hmod : (i * 2 + 2) % 2 = 0 := by omega
       have hdiv : (i * 2 + 1) / 2 = i := by omega
@@ -468,7 +468,7 @@ theorem sptsToAListAux_size {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     simp only [sptsToAListAux] at h
     cases hs : sptIsEmpty spt
     case false =>
-      simp only [hs, Bool.false_eq_true, if_false] at h
+      simp only [hs, Bool.false_eq_true, ite_false] at h
       have h' := ih (i + j0) ((match sptCenter spt with
             | none => []
             | some c => [(i, c)]) ++ accCent)
@@ -488,7 +488,7 @@ theorem sptsToAListAux_size {α : Type} (i : Nat) (xs : List (Nat × Spt α))
           _ < pendingSize ((j0, spt) :: (tail ++ accRight ++ accLeft)) :=
               pendingSize_step_lt j0 spt hs tail accRight accLeft
     case true =>
-      simp only [hs, if_true] at h
+      simp only [hs, ite_true] at h
       have h' := ih (i + j0) accCent (sptsToAListAddPause j0 accRight)
         (sptsToAListAddPause j0 accLeft) repeatFlag j ys acc2 repeat2 h
       obtain ⟨hle, hlt⟩ := h'
@@ -627,7 +627,7 @@ theorem inclistStable_cons_ln {α : Type} (j : Nat) (ys : List (Nat × Spt α)) 
   rw [show gatherInclistOffsets ((j, .ln) :: ys) =
       (0, .ln) :: (gatherInclistOffsets ys).map (fun p => (j + p.1, p.2)) from rfl]
   rw [List.filter_cons]
-  simp only [sptIsEmpty_ln, Bool.not_true, Bool.false_eq_true, if_false]
+  simp only [sptIsEmpty_ln, Bool.not_true, Bool.false_eq_true, ite_false]
   rw [List.filter_map]
   rw [hpred]
 
@@ -644,7 +644,7 @@ theorem inclistStable_cons {α : Type} (j : Nat) (spt : Spt α) (ys : List (Nat 
     inclistStable_append (α := α) [(j, spt)] ys
   rw [h1]
   rw [inclistStable_single]
-  simp only [h, Bool.false_eq_true, if_false]
+  simp only [h, Bool.false_eq_true, ite_false]
   have hs : ((([(j, spt)] : List (Nat × Spt α)).map Prod.fst).sum) = j := rfl
   rw [hs]
   rfl
@@ -769,7 +769,7 @@ theorem sptsToAListAux_properties {α : Type} (i : Nat) (xs : List (Nat × Spt �
     simp only [sptsToAListAux] at h
     cases hs : sptIsEmpty spt
     case true =>
-      simp only [hs, if_true] at h
+      simp only [hs, ite_true] at h
       obtain ⟨h1, h2, h3, h4, h5⟩ :=
         ih (i + j0) accCent (sptsToAListAddPause j0 accRight)
           (sptsToAListAddPause j0 accLeft) repeatFlag j ys acc2 repeat2 h
@@ -806,7 +806,7 @@ theorem sptsToAListAux_properties {α : Type} (i : Nat) (xs : List (Nat × Spt �
         rw [inclistStable_cons_ln]
         simp
     case false =>
-      simp only [hs, Bool.false_eq_true, if_false] at h
+      simp only [hs, Bool.false_eq_true, ite_false] at h
       cases hc : sptCenter spt
       case none =>
         simp only [hc] at h
@@ -954,7 +954,7 @@ theorem sptsToAListAux_sorted {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     simp only [sptsToAListAux] at h
     cases hs : sptIsEmpty spt
     case true =>
-      simp only [hs, if_true] at h
+      simp only [hs, ite_true] at h
       refine ih (i + j0) accCent (sptsToAListAddPause j0 accRight)
         (sptsToAListAddPause j0 accLeft) repeatFlag j ys acc2 repeat2 h htail ?_ ?_ ?_
       · intro p hp
@@ -987,7 +987,7 @@ theorem sptsToAListAux_sorted {α : Type} (i : Nat) (xs : List (Nat × Spt α))
         rw [List.reverse_cons]
         exact pairwise_lt_replace_last i (i + j0) hSp (by omega)
     case false =>
-      simp only [hs, Bool.false_eq_true, if_false] at h
+      simp only [hs, Bool.false_eq_true, ite_false] at h
       cases hc : sptCenter spt
       case none =>
         simp only [hc] at h
@@ -1060,7 +1060,7 @@ theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
       sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' true hrep
         ⟨hxs, hR, hL, hS⟩
     rw [hrep]
-    simp only [if_true]
+    simp only [ite_true]
     exact ih hS' hxs'
   | case2 i xs accCent i' xs' accCent' repeatFlag' hrep hne =>
     have hR : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
@@ -1069,7 +1069,7 @@ theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
       sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' repeatFlag' hrep
         ⟨hxs, hR, hL, hS⟩
     rw [hrep]
-    simp only [hne, Bool.false_eq_true, if_false]
+    simp only [hne, Bool.false_eq_true, ite_false]
     rw [List.map_reverse]
     rw [List.reverse_cons] at hS'
     exact holSorted_lt_prefix i' hS'

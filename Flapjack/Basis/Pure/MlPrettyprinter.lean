@@ -217,10 +217,10 @@ private theorem substring_self_take (s : MlString) (i : Nat) :
     substring s i (strlen s - i) = .implode ((explode s).drop i) := by
   rw [substring]
   by_cases h : i ≤ strlen s
-  · rw [if_pos (by omega)]
+  · rw [ite_eq_left (by omega)]
     congr 1
     rw [strlen_eq_explode_length, ← List.length_drop, List.take_length]
-  · rw [if_neg (by omega), if_neg (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     have hle : (explode s).length ≤ i := by
       have := strlen_eq_explode_length s
       omega
@@ -229,7 +229,7 @@ private theorem substring_self_take (s : MlString) (i : Nat) :
 /-- `substring` in range is the clamped `take` of the remaining characters. -/
 private theorem substring_take (s : MlString) (i len : Nat) (h : i + len ≤ strlen s) :
     substring s i len = .implode (((explode s).drop i).take len) := by
-  rw [substring, if_pos h]
+  rw [substring, ite_eq_left h]
 
 /-- Original `escape_str_app_list_thm`: concatenating the escaped-character
     tree from `i` gives the escaped characters from `i`. The proof follows

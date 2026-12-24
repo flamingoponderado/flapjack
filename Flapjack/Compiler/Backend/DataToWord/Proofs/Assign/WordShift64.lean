@@ -148,7 +148,7 @@ private theorem rorHighSmall (v : BitVec 64) (n : Nat) (hn : n < 32) :
   · have h1 : i < 32 - n := by omega
     have h2 : 32 + i < 64 - n := by omega
     have h3 : 32 + (n + i) = n + (32 + i) := by omega
-    simp [h, h0, h1, h2, h3]
+    simp [h, h1, h2, h3]
   · have h1 : ¬ i < 32 - n := by omega
     have h2 : ¬ 32 + i < 64 - n := by omega
     have h3 : i - (32 - n) = 32 + i - (64 - n) := by omega

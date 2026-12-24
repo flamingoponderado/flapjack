@@ -124,8 +124,9 @@ theorem blockInspect_error {C F : Type} (op : BlockInspect) (args : List ClosSem
   | nil => simpa [BlockInspect.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
   | cons a rest =>
     cases rest with
-    | nil => cases a <;> simp_all [BlockInspect.op, ClosSem.doApp, ClosSem.applyBlock] <;>
-        split at run <;> simp_all
+    | nil =>
+      cases a <;> simp_all [BlockInspect.op, ClosSem.doApp, ClosSem.applyBlock]
+      repeat' (split at run <;> simp_all)
     | cons b rest => simpa [BlockInspect.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
 
 /-- Evaluation of an inspection evaluates arguments before dispatch. -/

@@ -74,7 +74,7 @@ private theorem simulationFor_all {C F : Type} (xs : List Bvi.Exp) (env : List B
 termination_by (state.clock, BviSem.expsWeight xs)
 decreasing_by
   all_goals simp only [Prod.lex_def, BviSem.expsWeight, BviSem.expWeight, BviSem.decClock]
-  all_goals try (have := BviSem.expWeight_pos exp)
+  all_goals (have := BviSem.expWeight_pos exp)
   all_goals try (have := BviSem.expWeight_pos condition)
   all_goals try (have := BviSem.expWeight_pos yes)
   all_goals try (have := BviSem.expWeight_pos no)
@@ -83,7 +83,7 @@ decreasing_by
   all_goals try (simp only [BviSem.decClock] at lastBound)
   all_goals try omega
   all_goals try (cases choice <;> simp_all <;> omega)
-  all_goals try (cases handler <;> simp [BviSem.expWeight] <;> omega)
+  (cases handler <;> simp [BviSem.expWeight] <;> omega)
 
 /- The canonical BVI reference carrier and its broad view roundtrip. -/
 namespace SimulationCarrier

@@ -889,7 +889,8 @@ theorem beq_ofString_cons_cons (s : MlString) :
     (s == ofString "::") = decide (s.explode = [58, 58]) := by
   cases s with
   | implode d =>
-    simp [implode_beq, ofString, MlString.explode] <;> rfl
+    simp [implode_beq, ofString, MlString.explode]
+    rfl
 
 /-- `isConstructorHOL` on an exploded name is the executed `constructorName`. -/
 theorem isConstructorHOL_eq_constructorName (s : MlString) :
@@ -1141,14 +1142,14 @@ theorem ptreeOpHOL_toGrammarTree (pt : CakeParser.ParseTree) :
                   Misc.Grammar.destLf, Misc.Grammar.destTokSym, tokchecklHOL, tokcheckHOL,
                   singleSymPHOL]
               | inr tk =>
-                cases tk <;>
-                  simp [ptreeOpHOL, PtreeConversion.ptreeOp, PtreeConversion.tokcheck,
-                    PtreeConversion.symOp, ParseTree.toGrammarTree, ParseTree.toGrammarTrees,
-                    ParseTree.toGrammarSymbol, ParseTree.token,
-                    Misc.Grammar.destLf, Misc.Grammar.destTokSym, tokchecklHOL, tokcheckHOL,
-                    token_beq_eq, singleSymPHOL,
-                    CakeParser.destSymbolT] <;>
-                  (try (split <;> rfl))
+                cases tk
+                all_goals simp [ptreeOpHOL, PtreeConversion.ptreeOp, PtreeConversion.tokcheck,
+                  PtreeConversion.symOp, ParseTree.toGrammarTree, ParseTree.toGrammarTrees,
+                  ParseTree.toGrammarSymbol, ParseTree.token,
+                  Misc.Grammar.destLf, Misc.Grammar.destTokSym, tokchecklHOL, tokcheckHOL,
+                  token_beq_eq, singleSymPHOL,
+                  CakeParser.destSymbolT]
+                split <;> rfl
             | node r' l' cs' =>
               simp [ptreeOpHOL, PtreeConversion.ptreeOp, PtreeConversion.tokcheck,
                 PtreeConversion.symOp, ParseTree.toGrammarTree, ParseTree.toGrammarTrees,

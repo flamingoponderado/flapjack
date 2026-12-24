@@ -152,7 +152,7 @@ theorem displayToStrTree_ranged {e : DisplayExpr} (h : DisplayExprRanged e) :
     cases children with
     | nil =>
         simp only [displayToStrTree, DisplayStrTreeRanged]
-        decide
+        simp [Pancake.PanLang.NameRanged]
     | cons c cs =>
         simp only [DisplayExprRanged] at h
         simp only [displayToStrTree, DisplayStrTreeRanged]
@@ -161,7 +161,7 @@ theorem displayToStrTree_ranged {e : DisplayExpr} (h : DisplayExprRanged e) :
     cases children with
     | nil =>
         simp only [displayToStrTree, DisplayStrTreeRanged]
-        decide
+        simp [Pancake.PanLang.NameRanged]
     | cons c cs =>
         simp only [DisplayExprRanged] at h
         simp only [displayToStrTree, DisplayStrTreeRanged]

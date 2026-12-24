@@ -40,7 +40,7 @@ theorem compare1Code_correct {width : Nat} [NeZero width] {C F : Type}
       optionLe smx (Option.map₂ max t.stackMax (Option.map₂ (· + ·) (wordSemStackSize t.stack) t.localsSize)) ∧
       t.clock ≤ len.toNat + ck := by
   induction hn : len.toNat using Nat.strong_induction_on generalizing len a1 a2 t res with
-  | h n ih =>
+| ind n ih =>
     by_cases zero : len = 0
     · subst len
       simp [wordCmpLoop] at loop
@@ -104,7 +104,9 @@ theorem compare1Code_correct {width : Nat} [NeZero width] {C F : Type}
                 simp only [entry, StackRemove.bytesInWord] at eval
                 have oneEq : (BitVec.ofNat width 1) = (1 : BitVec width) := by rfl
                 rw [← oneEq] at eval
-                rw [compare1Code, wordListSeq]
+                rw [compare1Code]
+                dsimp only
+                rw [wordListSeq.eq_def]
                 simp [wordListSeq, WordSemStateFiniteExact.evaluate,
                   WordSemStateFiniteExact.getVarImm, WordSemStateFiniteExact.wordExp,
                   WordSemStateFiniteExact.memLoad, WordSemStateFiniteExact.setVar,

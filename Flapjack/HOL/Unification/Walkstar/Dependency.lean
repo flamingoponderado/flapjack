@@ -35,7 +35,7 @@ theorem tcVRVarsWalkstar {α : Type} (s : HolFiniteMapExact Nat (Term α)) (t : 
         have hvq : vars q v := by simpa [vR, found] using edge
         have hvnorm := notFdomWalkstar s v hw q absent hvq
         classical
-        simp only [walkstar, dif_pos hw] at hvnorm ⊢
+        simp only [walkstar, dite_eq_left hw] at hvnorm ⊢
         rw [normalizeVar s hw u, found]
         exact hvnorm
     | @tail z u chain edge ih =>
@@ -47,7 +47,7 @@ theorem tcVRVarsWalkstar {α : Type} (s : HolFiniteMapExact Nat (Term α)) (t : 
         have hzq : vars q z := by simpa [vR, found] using edge
         have hvnorm := ih q hzq
         classical
-        simp only [walkstar, dif_pos hw] at hvnorm ⊢
+        simp only [walkstar, dite_eq_left hw] at hvnorm ⊢
         rw [normalizeVar s hw u, found]
         exact hvnorm
   exact main u path t htu

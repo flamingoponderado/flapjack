@@ -216,8 +216,8 @@ termination_by sizeOf e
 decreasing_by
   all_goals simp_wf
   all_goals try omega
-  all_goals have bound := sizeOf_map_snd_le fns
-  all_goals omega
+  have bound := sizeOf_map_snd_le fns
+  omega
 
 private theorem fvList (es : List Exp) (s : State) :
     List.Forall₂ FVSub es (callsSingList es s).1 := by
@@ -234,7 +234,9 @@ private theorem fvList (es : List Exp) (s : State) :
         simp only [hs] at h₂
         simpa [callsSingList, he, hs] using List.Forall₂.cons h₁ h₂
 termination_by sizeOf es
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 end
 
 /-- Each transformed expression has no new free variables. -/

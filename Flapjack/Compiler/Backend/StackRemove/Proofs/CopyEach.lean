@@ -212,13 +212,12 @@ theorem copyBodyRun {width : Nat} [NeZero width] {C F : Type}
     patternRead, addressRead, offsetRead, bitmapRead,
     tOne, tTwo, tThree, bOne, bTwo, bThree, tb, bt, Ne.symm tOne, Ne.symm tTwo, Ne.symm tThree, Ne.symm bOne, Ne.symm bTwo, Ne.symm bThree, loadRead, StackSemStateOps.memStore, storeDomain,
     wordSemBytesInWord, bytesInWord]
-  all_goals
-    apply HolFiniteMapExact.ext_lookup
-    intro query
-    by_cases same : query = temporary
-    · subst query
-      simp [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, tb, tOne, tTwo]
-    · simp [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, same]
+  apply HolFiniteMapExact.ext_lookup
+  intro query
+  by_cases same : query = temporary
+  · subst query
+    simp [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, tb, tOne, tTwo]
+  · simp [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, same]
 
 /-- Exact intermediate state after one original bitmap-bit iteration.
 Local factoring only; the source memory update uses the same relocated word. -/
@@ -355,7 +354,7 @@ theorem copyEachReenter {width : Nat} [NeZero width] {C F : Type}
   have comparison : (pattern == (1 : BitVec width)) = false := by simp [notSentinel]
   rw [comparison]
   simp only [Bool.not_false, bodyRun, unclamped, StackSemControl.contLoop,
-    if_true, postClock, clock, if_false]
+    ite_true, postClock, clock, ite_false]
 
 /-- Canonical codec for the actual imported native state; local infrastructure. -/
 theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C F : Type} :
@@ -470,7 +469,7 @@ theorem copyEachThm {width : Nat} [NeZero width] {C F : Type}
       resultMemory, ?_, finalHeap⟩
     change StackSemEvaluate.evaluate (copyEach temporary bitmap, boosted) = _
     rw [reentry, reentryState, recursiveRun]
-    simp only [hone, if_false, post, copyStepState]
+    simp only [hone, ite_false, post, copyStepState]
     congr 2
     apply HolFiniteMapExact.ext_lookup
     intro query

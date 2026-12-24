@@ -64,8 +64,7 @@ theorem sptSubspt_ln {α : Type} (sp : Spt α) :
     · intro h k hk
       have hmem : sptMem k sp := hk
       have hempty : k ∈ (∅ : Set Nat) := by
-        rw [← h]
-        exact hmem
+        simpa using (congrFun h k).mp hmem
       exact absurd hempty (by simp)
 
 /-- Exact HOL `map_LN` (`sptreeScript.sml:272-276`): mapping the empty tree is

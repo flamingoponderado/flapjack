@@ -221,6 +221,7 @@ theorem evaluate_forceThunkCode_factor {C F : Type} (t : BvlSem.State C F)
       | (.val values, next) => BvlSem.evaluate [forceMemoize] (values ++ [thunk, function]) next) := by
     cases p with
     | mk result next => cases result <;> rfl
+  dsimp only
   split
   · rfl
   · split

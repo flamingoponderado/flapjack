@@ -531,8 +531,6 @@ def phase_of(lean_path: str) -> str:
         return "Compiler · front-end passes"
     if p.startswith("Flapjack/RiscV/"):
         return "Target · RISC-V model"
-    if p.startswith("Flapjack/Mips32/"):
-        return "Target · MIPS32 (experimental)"
     if p.startswith("Flapjack/Arm8/"):
         return "Target · ARMv8 (experimental)"
     if p.startswith("Flapjack/X64/"):

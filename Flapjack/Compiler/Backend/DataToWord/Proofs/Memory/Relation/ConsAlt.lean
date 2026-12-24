@@ -31,7 +31,7 @@ theorem consThm_alt {width : Nat} [NeZero width] {β γ : Type} (conf : Flapjack
   obtain ⟨pre, post, shape, aEq⟩ := heapLookup_split heap a _ found
   have expand : (heapExpand (sp + sp1) : ValueHeap width) = [.unused (sp + sp1 - 1)] := by
     unfold heapExpand
-    rw [if_neg positive]
+    rw [ite_eq_right positive]
   have inv1 : absMlInv conf (xs ++ stack) refs (rs ++ roots2, pre ++ heapExpand (sp + sp1) ++ post, be,
       heapLength pre, sp, sp1, gens) limit ts := by
     simpa [rootEq, shape, aEq, expand, List.append_assoc] using inv

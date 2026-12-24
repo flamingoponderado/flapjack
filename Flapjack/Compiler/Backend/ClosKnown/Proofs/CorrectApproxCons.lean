@@ -95,6 +95,7 @@ theorem knownCorrectApproxCons {C F : Type} (c : Config) (x y : ClosLang.Exp)
             have tailResultApprox := tailIH [(headExpr, headApprox)] g1 hk.symm tailEas g2 env extra middle tailResult last
               ⟨ht, tr, nextUnique, related, headResultApprox.1, nextDisjoint, nextOracle, middleSafe,
                 envSafe, tailSafe, approxSafe, nextGlobalsSafe⟩
+            dsimp only at run
             rw [tr] at run
             cases tailResult with
             | err error =>

@@ -136,8 +136,8 @@ theorem wordToStackStackAsmNameSet {width : Nat} [NeZero width]
   subst perf
   cases name <;> cases exp
   all_goals simp only [compNative, wReg1, stackAsmName]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, storeNameOfWord]
+  all_goals split_ifs
+  all_goals simp only [loadName, stackAsmName, storeNameOfWord]
 
 /-- Complete original Store naming case, with all seven source guards and
 actual compiler output. Full naming assembly remains separate open work. -/
@@ -235,9 +235,9 @@ theorem wordToStackStackAsmNameReturn {width : Nat} [NeZero width]
     (_minimum : 4 < frame.1) :
     stackAsmName conf (compNative conf perf (.return v vs) bs frame).1 := by
   subst perf
-  all_goals simp only [compNative, wReg1, seqStackFreeNative]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, regName]
+  simp only [compNative, wReg1, seqStackFreeNative]
+  split_ifs
+  all_goals simp only [loadName, stackAsmName, regName]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 
@@ -318,12 +318,12 @@ theorem wordToStackStackAsmNameOpCurrHeap {width : Nat} [NeZero width]
   have rawConstraint : conf.twoRegArith = true → v = src := by
     simpa [everyInst, twoRegInstExact, HolInst.ofWordLangInst,
       HolArith.ofWordLangArith, HolRegImm.ofWordRegImm] using _twoReg
-  all_goals simp only [compNative, wRegWrite1Native, wReg1]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, regName]
+  simp only [compNative, wRegWrite1Native, wReg1]
+  split_ifs
+  all_goals simp only [loadName, stackAsmName, regName]
   all_goals simp_all []
   all_goals repeat' first | apply And.intro | intro
-  all_goals first | trivial | omega | (have equal := rawConstraint ‹conf.twoRegArith = true›; omega)
+  all_goals first  | omega | (have equal := rawConstraint ‹conf.twoRegArith = true›; omega)
 
 /-- Complete original LocValue naming case, with all seven source guards and
 actual compiler output. Full naming assembly remains separate open work. -/
@@ -365,9 +365,9 @@ theorem wordToStackStackAsmNameInstall {width : Nat} [NeZero width]
   simp only [postAllocConventionsHOL, Bool.and_eq_true] at convention
   have calls := convention.2.2
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [loadName, stackAsmName, List.append_nil, List.nil_append, List.cons_append]
 
 /-- Complete original CodeBufferWrite naming case, with all seven source guards and
 actual compiler output. Full naming assembly remains separate open work. -/
@@ -386,9 +386,10 @@ theorem wordToStackStackAsmNameCodeBufferWrite {width : Nat} [NeZero width]
     (_minimum : 4 < frame.1) :
     stackAsmName conf (compNative conf perf (.codeBufferWrite r1 r2) bs frame).1 := by
   subst perf
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 
@@ -409,9 +410,10 @@ theorem wordToStackStackAsmNameDataBufferWrite {width : Nat} [NeZero width]
     (_minimum : 4 < frame.1) :
     stackAsmName conf (compNative conf perf (.dataBufferWrite r1 r2) bs frame).1 := by
   subst perf
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 

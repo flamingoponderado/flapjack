@@ -255,7 +255,9 @@ private theorem handleSimp_labels_expr (e : Bvl.Exp) : getCodeLabels (handleSimp
     simp only [handleSimp, getCodeLabels]
     exact makeHandle_labels x y 0
 termination_by handleSize e
-decreasing_by all_goals simp_all [handleSize] <;> omega
+decreasing_by
+  all_goals simp_all [handleSize]
+  all_goals omega
 private theorem handleSimp_labels_list (xs : List Bvl.Exp) :
     getCodeLabelsList (handleSimpList xs) ⊆ getCodeLabelsList xs := by
   cases xs with
@@ -313,7 +315,7 @@ decreasing_by
   all_goals simp_wf
   all_goals try simp only [handleSize]
   all_goals have h := handleSize_nonzero d
-  all_goals try omega
+  all_goals omega
 end
 
 /-- Handler simplification introduces no code labels in expressions, lists, or handlers. -/

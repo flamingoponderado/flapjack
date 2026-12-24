@@ -3485,7 +3485,8 @@ theorem rewriteTail_op_intOp_through {C F : Type} (limit : Nat) (operation : Clo
     exact rewriteTail_op_accumulator_through limit .times args source env1 result sourceNext optimized target acc env2 loc ts ty
       argsIH subIH clockIH clockBound hyp
   | _ =>
-    all_goals exact rewriteTail_op_nonAccumulatorInt_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
+    exact rewriteTail_op_nonAccumulatorInt_through limit _ args source env1 result sourceNext
+      optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
 
 
 /-- Both subexpressions of a worker candidate are structurally smaller in
@@ -3628,7 +3629,8 @@ theorem rewriteTail_op_blockOp_of_size_through {C F : Type} (limit : Nat) (opera
   | fromList tag => exact rewriteTail_op_blockFromList_through limit tag args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH clockBound hyp
   | listAppend => exact rewriteTail_op_accumulator_of_size_through limit .append args source env1 result sourceNext optimized target acc env2 loc ts ty structuralIH clockIH clockBound hyp
   | _ =>
-    all_goals apply rewriteTail_op_block_delegated_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH
+    apply rewriteTail_op_block_delegated_through limit _ args source env1 result sourceNext
+      optimized target acc env2 loc ts ty argsIH
     all_goals try (intro tag; simp)
     all_goals try (simp)
     all_goals first | exact clockBound | exact hyp
@@ -3710,7 +3712,7 @@ theorem rewriteTail_op_memOp_through {C F : Type} (limit : Nat) (operation : Clo
     | false => exact rewriteTail_op_memory_delegated_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
     | true => exact rewriteTail_op_memory_rejected_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
   | _ =>
-    all_goals first
+    first
       | exact rewriteTail_op_memory_delegated_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
       | exact rewriteTail_op_memory_rejected_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
 

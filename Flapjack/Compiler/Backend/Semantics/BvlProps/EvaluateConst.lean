@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Backend.Bvl.Boolean
 public import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateList
 public import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateClockShift
 public import Flapjack.HolRef
+public import Mathlib.Tactic.Conv
 
 @[expose] public section
 

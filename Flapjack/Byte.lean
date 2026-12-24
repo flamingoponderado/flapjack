@@ -44,10 +44,10 @@ private theorem byteIndexModEight {width : Nat} [NeZero width] (x : BitVec width
     (be : Bool) : byteIndex x be % 8 = 0 := by
   cases be
   · unfold byteIndex
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     omega
   · unfold byteIndex
-    simp only [if_true]
+    simp only [ite_true]
     omega
 
 /-- `byte_index` is below the word width when the width is 32 or 64 bits: the
@@ -60,19 +60,19 @@ private theorem byteIndexLtWidth {width : Nat} [NeZero width] (x : BitVec width)
     have hm : x.toNat % 4 < 4 := Nat.mod_lt _ (by omega)
     cases be
     · unfold byteIndex
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       omega
     · unfold byteIndex
-      simp only [if_true]
+      simp only [ite_true]
       omega
   · subst hd
     have hm : x.toNat % 8 < 8 := Nat.mod_lt _ (by omega)
     cases be
     · unfold byteIndex
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       omega
     · unfold byteIndex
-      simp only [if_true]
+      simp only [ite_true]
       omega
 
 /-- Original `byte_index_LESS_IMP` (`cakeml/misc/miscScript.sml`, a `[local]`

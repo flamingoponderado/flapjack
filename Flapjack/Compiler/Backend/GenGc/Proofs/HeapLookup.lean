@@ -32,10 +32,10 @@ theorem heapLookup_append {α β : Type} (offset : Nat) (first second : List (He
             offset - elLength head < (tail.map elLength).sum := by omega
         by_cases below : offset - elLength head < (tail.map elLength).sum
         · have under : offset < elLength head + (tail.map elLength).sum := relation.mpr below
-          simp only [heapLookup, zero, if_false, inside, under, if_true, ih, heapLength, below]
+          simp only [heapLookup, zero, ite_false, inside, under, ite_true, ih, heapLength, below]
         · have under : ¬offset < elLength head + (tail.map elLength).sum := by
             intro h; exact below (relation.mp h)
-          simp only [heapLookup, zero, if_false, inside, under, ih, heapLength, below, Nat.sub_sub]
+          simp only [heapLookup, zero, ite_false, inside, under, ih, heapLength, below, Nat.sub_sub]
 
 /-- Every successful lookup is at an element starting address. -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_IMP_heap_addresses"]
@@ -79,7 +79,7 @@ theorem heapLookup_length_append {α β : Type} (xs : List (HeapElement α β))
     (same : heapLength xs = l) : heapLookup l (xs ++ x :: ys) = some x := by
   subst l
   rw [heapLookup_append]
-  simp only [Nat.lt_irrefl, if_false, Nat.sub_self]
+  simp only [Nat.lt_irrefl, ite_false, Nat.sub_self]
   simp [heapLookup]
 
 /-- Original `IMP_reachable_addresses`: a pointer stored in a reachable data
@@ -143,7 +143,7 @@ theorem heapLookup_length {α β : Type} (xs : List (HeapElement α β)) (x : He
     have zero : l - heapLength (head :: tail) = 0 := by
       rw [hl]
       omega
-    simp only [notBelow, if_false, zero]
+    simp only [notBelow, ite_false, zero]
     simp [heapLookup]
 
 end Flapjack.Compiler.Backend.GenGc

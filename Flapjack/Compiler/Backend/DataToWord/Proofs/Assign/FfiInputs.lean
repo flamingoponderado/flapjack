@@ -44,7 +44,7 @@ private theorem ffi_header_length {width : Nat} [NeZero width]
     · simp [BitVec.ofNat_add, BitVec.toNat_ofNat]
       norm_num at lengthBound
       exact lengthBound
-  · simp only [show 64 ≠ 32 by decide, if_false] at bounds
+  · simp only [show 64 ≠ 32 by decide, ite_false] at bounds
     have shiftEq : 64 - wordShiftAmount 64 - conf.lenSize = 64 - conf.lenSize - 3 := by
       simp [wordShiftAmount]
       omega

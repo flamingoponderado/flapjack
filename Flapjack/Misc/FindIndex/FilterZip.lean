@@ -41,13 +41,13 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
       by_cases hx : h = x
       · subst hx
         have hj1 : j1 = 0 := by
-          rw [findIndex, if_pos rfl] at hfi
+          rw [findIndex, ite_eq_left rfl] at hfi
           have h0 : n1 + j1 = n1 := Option.some.inj hfi.symm
           omega
         have hfil2 : l2 = (h, v) :: (t.zip vs).filter (fun p => P p.1) := by
-          rw [← hfil, List.zip_cons_cons, List.filter_cons, if_pos (by simpa using hpx)]
+          rw [← hfil, List.zip_cons_cons, List.filter_cons, ite_eq_left (by simpa using hpx)]
         have hj2 : j2 = 0 := by
-          rw [hfil2, List.map_cons, findIndex, if_pos rfl] at hfj
+          rw [hfil2, List.map_cons, findIndex, ite_eq_left rfl] at hfj
           have h0 : n2 + j2 = n2 := Option.some.inj hfj.symm
           omega
         refine ⟨?_, ?_, ?_⟩
@@ -58,7 +58,7 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
         · rw [hj1, hj2, hfil2]
           simp [holEl, holHd]
       · rw [findIndex] at hfi
-        rw [if_neg hx] at hfi
+        rw [ite_eq_right hx] at hfi
         cases j1 with
         | zero =>
           have hb := (findIndexLessLength t x (n1 + 1) n1 hfi).1
@@ -68,8 +68,8 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
           have hzip : (h :: t).zip (v :: vs) = (h, v) :: t.zip vs := List.zip_cons_cons ..
           by_cases hph : P h = true
           · have hfil2 : l2 = (h, v) :: (t.zip vs).filter (fun p => P p.1) := by
-              rw [← hfil, hzip, List.filter_cons, if_pos (by simpa using hph)]
-            rw [hfil2, List.map_cons, findIndex, if_neg (by simpa using hx)] at hfj
+              rw [← hfil, hzip, List.filter_cons, ite_eq_left (by simpa using hph)]
+            rw [hfil2, List.map_cons, findIndex, ite_eq_right (by simpa using hx)] at hfj
             cases j2 with
             | zero =>
               have hb := (findIndexLessLength _ x (n2 + 1) n2 hfj).1
@@ -86,7 +86,7 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
               · rw [hfil2, hzip]
                 simpa [holEl] using heq
           · have hfil2 : l2 = (t.zip vs).filter (fun p => P p.1) := by
-              rw [← hfil, hzip, List.filter_cons, if_neg (by simpa using hph)]
+              rw [← hfil, hzip, List.filter_cons, ite_eq_right (by simpa using hph)]
             have ihk := ih l2 x (n1 + 1) n2 vs k j2
               ⟨htlen, hfil2.symm, hfi, hfj, hpx⟩
             obtain ⟨hb1, hb2, heq⟩ := ihk

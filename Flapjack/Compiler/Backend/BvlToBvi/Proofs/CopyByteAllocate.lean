@@ -127,9 +127,9 @@ theorem copyByteAllocate_shape {C F : Type} (args : List BvlSem.Value) (source n
   unfold BvlSem.applyMemory at run
   repeat' first | split at run | contradiction
   all_goals simp_all [Option.bind_eq_some_iff]
-  all_goals obtain ⟨srcCell, srcLookup, remainder⟩ := run
-  all_goals cases srcCell <;> simp_all [Option.bind_eq_some_iff]
-  all_goals aesop (add safe cases Bool)
+  obtain ⟨srcCell, srcLookup, remainder⟩ := run
+  cases srcCell <;> simp_all [Option.bind_eq_some_iff]
+  aesop (add safe cases Bool)
 
 /-- Allocating byte copies satisfy pass simulation given operand simulation.
 Untagged pending BVI evaluator and dispatcher correspondence review. -/

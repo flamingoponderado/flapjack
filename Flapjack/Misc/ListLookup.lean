@@ -157,7 +157,7 @@ theorem llookupThm {α : Type} [Nonempty α] (xs : List α) (n : Nat) :
     llookup xs n = if n < xs.length then some (holEl n xs) else none := by
   unfold llookup
   by_cases hn : n < xs.length
-  · rw [if_pos hn, List.getElem?_eq_getElem hn, holEl_eq_getElem n xs hn]
-  · rw [if_neg hn, List.getElem?_eq_none (by omega)]
+  · rw [ite_eq_left hn, List.getElem?_eq_getElem hn, holEl_eq_getElem n xs hn]
+  · rw [ite_eq_right hn, List.getElem?_eq_none (by omega)]
 
 end Flapjack.Misc

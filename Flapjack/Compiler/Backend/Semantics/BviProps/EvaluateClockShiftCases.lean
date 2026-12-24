@@ -109,6 +109,7 @@ theorem evaluate_list_addClock {C F : Type} (first second : Bvi.Exp) (rest : Lis
     | val values =>
       cases tailRun : evaluate (second :: rest) env headNext with
       | mk tailResult tailNext =>
+        dsimp only at run
         rw [tailRun] at run
         have tailNotTimeout : tailResult ≠ .err (.abort .timeoutError) := by
           intro bad
@@ -117,7 +118,9 @@ theorem evaluate_list_addClock {C F : Type} (first second : Bvi.Exp) (rest : Lis
           exact notTimeout run.1.symm
         have shiftedHead := headIH (.val values) headNext headRun (by simp)
         have shiftedTail := tailIH headNext tailNext tailResult headBound tailRun tailNotTimeout
-        rw [evaluate, fixClock_evaluate, shiftedHead, shiftedTail]
+        rw [evaluate, fixClock_evaluate, shiftedHead]
+        dsimp only
+        rw [shiftedTail]
         cases tailResult <;> simp_all
 
 
@@ -284,10 +287,11 @@ theorem evaluate_force_addClock {C F : Type} (location index : Nat)
     evaluate [.force location index] env { state with clock := state.clock + extra } =
       (result, { next with clock := next.clock + extra }) := by
   rw [evaluate] at run ⊢
+  split at run
+  all_goals simp_all
   split at run <;> try simp_all
   split at run <;> try simp_all
-  split at run <;> try simp_all
-  split at run <;> try simp_all
+  split at run <;> simp_all
   rename_i args body found nonzero
   have smaller : (decClock 1 state).clock < state.clock := by simp [decClock]; omega
   have clocks : decClock 1 { state with clock := state.clock + extra } =

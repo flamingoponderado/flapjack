@@ -47,8 +47,10 @@ private theorem equalHeadStackBound (a b localSize eqSize eq1Size cmpSize k : Op
       (Option.map₂ max a
         (Option.map₂ (· + ·) b
           (Option.map₂ (· + ·) (Option.map₂ max eqSize (Option.map₂ max eq1Size cmpSize)) k))) := by
-  cases a <;> cases b <;> cases localSize <;> cases eqSize <;> cases eq1Size <;> cases cmpSize <;> cases k <;>
-    (simp_all [optionLe, wordSemOptionMax, wordSemOptionAdd]; all_goals omega)
+  cases a <;> cases b <;> cases localSize <;> cases eqSize <;>
+    cases eq1Size <;> cases cmpSize <;> cases k
+  all_goals simp_all [optionLe, wordSemOptionMax, wordSemOptionAdd]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem equalTailStackBound (a b head e total : Option Nat)
@@ -57,8 +59,9 @@ private theorem equalTailStackBound (a b head e total : Option Nat)
     optionLe (Option.map₂ max (Option.map₂ max head (Option.map₂ (· + ·) b e))
       (Option.map₂ (· + ·) b total))
       (Option.map₂ max a (Option.map₂ (· + ·) b total)) := by
-  cases a <;> cases b <;> cases head <;> cases e <;> cases total <;>
-    (simp_all [optionLe]; all_goals omega)
+  cases a <;> cases b <;> cases head <;> cases e <;> cases total
+  all_goals simp_all [optionLe]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem tagMask_eq_slice {width : Nat} [NeZero width] (conf : Config)
@@ -101,7 +104,9 @@ private theorem shiftBytes {width : Nat} [NeZero width] (w : BitVec width) (good
 private theorem compareStackBound (a b e total : Option Nat) (h : optionLe e total) :
     optionLe (Option.map₂ max (Option.map₂ max a (Option.map₂ (· + ·) b e)) (Option.map₂ (· + ·) b e))
       (Option.map₂ max a (Option.map₂ (· + ·) b total)) := by
-  cases a <;> cases b <;> cases e <;> cases total <;> (simp_all [optionLe]; all_goals omega)
+  cases a <;> cases b <;> cases e <;> cases total
+  all_goals simp_all [optionLe]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem equalCode_same {width : Nat} [NeZero width] {C F : Type}
@@ -336,7 +341,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
       remaining ≤ ck) := by
     intro limit
     induction limit using Nat.strong_induction_on with
-    | h limit ih =>
+| ind limit ih =>
       constructor
       · intro conf store domain memory clock v1 v2 t loc1 loc2 res remaining remainingClock h
         obtain ⟨run, dom, mem, storeEq, time, shift, code, code1, codeCmp, r0, r2, r4,
@@ -581,7 +586,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                     · subst head2
                       by_cases limitZero : limit = 0
                       · simp [blockRaw, closure, limitZero] at run
-                      · rw [if_pos blockZero] at run
+                      · rw [ite_eq_left blockZero] at run
                         simp only [closure, ↓reduceIte, limitZero] at run
                         have limitPositive : 0 < limit := by omega
                         have clockPositive : 0 < t.clock := by omega
@@ -860,7 +865,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                       (.ite .test 21 (.imm 12) block .skip) heapState = (none, heapState) := by
                     simp [WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.getVarImm,
                       wordSemWordCmp, Encoders.Asm.wordCmpHOL, AndOp.and, heapRead21, cmpBlock]
-                  rw [if_neg blockZero] at run
+                  rw [ite_eq_right blockZero] at run
                   by_cases heads : head1 = head2
                   · subst head2
                     have skipHeads : WordSemStateFiniteExact.evaluate
@@ -1322,7 +1327,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                     rw [headEvalExpanded]
                     simp [  clockNotLt,
                       ]
-                    rw [if_neg clockNotLt]
+                    rw [ite_eq_right clockNotLt]
                     rw [popExpanded]
                     simp [domainEq,
                       LoopSemStateFiniteExact.sptAlistInsert]

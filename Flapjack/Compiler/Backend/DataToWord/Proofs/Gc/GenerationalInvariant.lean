@@ -28,7 +28,7 @@ theorem genMove_dataIndex {α β : Type} (conf : GenGc.Config β) (root root1 : 
           simp [GenGc.gcMove, found, test, Prod.mk.injEq] at run <;>
           obtain ⟨_, rfl⟩ := run
         all_goals simp [heapLength, elLength]
-        all_goals omega
+        omega
 
 /-- Root traversal preserves the allocation-index/work-list relationship. -/
 theorem genMoveList_dataIndex {α β : Type} (conf : GenGc.Config β) (roots roots1 : List (HeapAddress α))

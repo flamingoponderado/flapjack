@@ -191,7 +191,7 @@ private theorem jumpExc_limitSwap {C F : Type} {lim : Limits} (state other jumpe
                 handler := n
                 locals := e } := by
     unfold jumpExc
-    rw [if_pos hltX, ← wordSemLastN_eq_drop, lastX]
+    rw [ite_eq_left hltX, ← wordSemLastN_eq_drop, lastX]
   refine ⟨_, jumpSwap, ?_⟩
   rw [h]
   simp
@@ -324,13 +324,13 @@ private theorem limitSwap_tick {C F : Type} (lim : Limits) (state : State C F) :
   · simp only [evaluate, zero, timeoutError] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨flushState true other, ?_, ?_⟩
-    · simp [evaluate, timeoutError, clockEq, if_pos zero]
+    · simp [evaluate, timeoutError, clockEq, ite_eq_left zero]
     · rw [h]
       simp [flushState]
   · simp only [evaluate, zero] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨decClock other, ?_, ?_⟩
-    · simp [evaluate, clockEq, if_neg zero]
+    · simp [evaluate, clockEq, ite_eq_right zero]
     · rw [h]
       simp [decClock]
 
@@ -539,7 +539,7 @@ private theorem limitSwap_raise {C F : Type} (lim : Limits) (name : Nat)
           have jumpSome : jumpExc state =
               some { state with localsSize := ls, stack := xs1, handler := n, locals := e } := by
             unfold jumpExc
-            rw [if_pos hlt, ← wordSemLastN_eq_drop, lastN]
+            rw [ite_eq_left hlt, ← wordSemLastN_eq_drop, lastN]
           rw [jumpSome] at jump
           cases jump
       refine ⟨other, ?_, h⟩
@@ -608,13 +608,13 @@ private theorem limitSwap_tailForce {C F : Type} (lim : Limits) (label src : Nat
             rw [codeEq, limitSwapState_stackFrameSizes h]
             exact found
           by_cases zero : state.clock = 0
-          · simp only [evaluate, read, th, found, if_pos zero, timeoutError] at run
+          · simp only [evaluate, read, th, found, ite_eq_left zero, timeoutError] at run
             obtain ⟨rfl, rfl⟩ := run
             let callState := DataSem.callEnv args size (DataSem.decClock state)
             let callOther := DataSem.callEnv args size (DataSem.decClock other)
             refine ⟨{ other with stack := [], locals := .ln }, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, read, refsEq, th, foundOther,
-                clockEq, if_pos zero]
+                clockEq, ite_eq_left zero]
             · exact clearState_limitSwap h
           · let callState := DataSem.callEnv args size (DataSem.decClock state)
             let callOther := DataSem.callEnv args size (DataSem.decClock other)
@@ -639,7 +639,7 @@ private theorem limitSwap_tailForce {C F : Type} (lim : Limits) (label src : Nat
               have bodyOther' :
                   evaluate body (DataSem.callEnv args size (DataSem.decClock other)) =
                     (outcome, lastOther) := bodyOther
-              simp only [evaluate, read, th, found, if_neg zero] at run
+              simp only [evaluate, read, th, found, ite_eq_right zero] at run
               rw [bodyRun'] at run
               cases outcome with
               | none =>
@@ -647,12 +647,12 @@ private theorem limitSwap_tailForce {C F : Type} (lim : Limits) (label src : Nat
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨lastOther, ?_, relBody⟩
                 simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                  if_neg zero, bodyOther', typeError]
+                  ite_eq_right zero, bodyOther', typeError]
               | some stopped =>
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨lastOther, ?_, relBody⟩
                 simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                  if_neg zero, bodyOther']
+                  ite_eq_right zero, bodyOther']
 
 /-- The `Force` case with a destination. -/
 private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat)
@@ -725,7 +725,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
             simp [evaluate, typeError, localsEq, read, refsEq, th, foundOther, cut]
           | some env =>
             by_cases zero : state.clock = 0
-            · simp only [evaluate, read, th, found, cut, if_pos zero, timeoutError] at run
+            · simp only [evaluate, read, th, found, cut, ite_eq_left zero, timeoutError] at run
               obtain ⟨rfl, rfl⟩ := run
               let callState :=
                 DataSem.callEnv args size (DataSem.pushEnv env false (DataSem.decClock state))
@@ -733,7 +733,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                 DataSem.callEnv args size (DataSem.pushEnv env false (DataSem.decClock other))
               refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_⟩
               · simp [evaluate, timeoutError, localsEq, read, refsEq, th, foundOther,
-                  clockEq, cut, callOther, if_pos zero]
+                  clockEq, cut, callOther, ite_eq_left zero]
               · simpa [zero, callState, callOther] using
                   clearState_limitSwap
                     (callEnv_limitSwap args size
@@ -776,7 +776,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                     { last with clock := min callState.clock last.clock }
                     { lastOther with clock := min callOther.clock lastOther.clock } :=
                   fixClock_limitSwap outcome last lastOther relCall relBody
-                simp only [evaluate, read, th, found, cut, if_neg zero] at run
+                simp only [evaluate, read, th, found, cut, ite_eq_right zero] at run
                 rw [bodyRun'] at run
                 have clampEq :
                     (fixClock callState (outcome, last)).2 =
@@ -789,14 +789,14 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                   obtain ⟨rfl, rfl⟩ := run
                   refine ⟨_, ?_, relClamp⟩
                   simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                    cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                    cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                 | some stopped =>
                   cases stopped with
                   | err error =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                      cut, callOther, if_neg zero, bodyOther', fixClock]
+                      cut, callOther, ite_eq_right zero, bodyOther', fixClock]
                   | val values =>
                     cases values with
                     | nil =>
@@ -804,7 +804,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨_, ?_, relClamp⟩
                       simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                        cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                        cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                     | cons value rest =>
                       cases rest with
                       | cons otherValue tail =>
@@ -812,7 +812,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                         obtain ⟨rfl, rfl⟩ := run
                         refine ⟨_, ?_, relClamp⟩
                         simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                          cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                          cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                       | nil =>
                         cases pop : DataSem.popEnv
                             ({ last with clock := min callState.clock last.clock } : State C F) with
@@ -822,7 +822,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                           have popOtherNone := popEnv_none_limitSwap _ _ relClamp pop
                           refine ⟨_, ?_, relClamp⟩
                           simp only [evaluate, localsEq, read, refsEq, th, foundOther, clockEq,
-                            cut, callOther, if_neg zero, bodyOther', fixClock, popOtherNone,
+                            cut, callOther, ite_eq_right zero, bodyOther', fixClock, popOtherNone,
                             typeError]
                         | some popped =>
                           obtain ⟨poppedOther, popOther, relPopped⟩ :=
@@ -831,7 +831,7 @@ private theorem limitSwap_returningForce {C F : Type} (lim : Limits) (dest : Nat
                           obtain ⟨rfl, rfl⟩ := run
                           refine ⟨setVar dest value poppedOther, ?_, ?_⟩
                           · simp only [evaluate, localsEq, read, refsEq, th, foundOther,
-                              clockEq, cut, callOther, if_neg zero, bodyOther', fixClock,
+                              clockEq, cut, callOther, ite_eq_right zero, bodyOther', fixClock,
                               popOther]
                           · exact setVar_limitSwap dest value relPopped
 
@@ -872,18 +872,18 @@ private theorem limitSwap_tailCall {C F : Type} (lim : Limits) (dest : Option Na
         exact found
       cases handler with
       | some handled =>
-        simp only [evaluate, vars, found, Option.isSome_some, if_true, typeError,
+        simp only [evaluate, vars, found, Option.isSome_some, ite_true, typeError,
           Prod.mk.injEq] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h⟩
         simp [evaluate, typeError, varsOther, foundOther]
       | none =>
         by_cases zero : state.clock = 0
-        · simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, if_false,
+        · simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, ite_false,
             zero, timeoutError] at run
           obtain ⟨rfl, rfl⟩ := run
           refine ⟨flushState true other, ?_, ?_⟩
-          · simp [evaluate, timeoutError, varsOther, foundOther, clockEq, if_pos zero]
+          · simp [evaluate, timeoutError, varsOther, foundOther, clockEq, ite_eq_left zero]
           · rw [h]
             simp [flushState]
         · let called := DataSem.callEnv args size (DataSem.decClock state)
@@ -906,7 +906,7 @@ private theorem limitSwap_tailCall {C F : Type} (lim : Limits) (dest : Option Na
             have bodyOther' :
                 evaluate body (DataSem.callEnv args size (DataSem.decClock other)) =
                   (outcome, lastOther) := bodyOther
-            simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, if_false,
+            simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, ite_false,
               zero] at run
             rw [bodyRun'] at run
             cases outcome with
@@ -914,12 +914,12 @@ private theorem limitSwap_tailCall {C F : Type} (lim : Limits) (dest : Option Na
               simp only [typeError] at run
               obtain ⟨rfl, rfl⟩ := run
               refine ⟨lastOther, ?_, relBody⟩
-              simp [evaluate, varsOther, foundOther, clockEq, if_neg zero,
+              simp [evaluate, varsOther, foundOther, clockEq, ite_eq_right zero,
                 Option.isSome_none, bodyOther', typeError]
             | some stopped =>
               obtain ⟨rfl, rfl⟩ := run
               refine ⟨lastOther, ?_, relBody⟩
-              simp [evaluate, varsOther, foundOther, clockEq, if_neg zero,
+              simp [evaluate, varsOther, foundOther, clockEq, ite_eq_right zero,
                 Option.isSome_none, bodyOther']
 
 /-- The `Call` case that returns into a variable list without an exception
@@ -976,7 +976,7 @@ private theorem limitSwap_returningCall_noHandler {C F : Type} (lim : Limits)
               DataSem.callEnv args size (DataSem.pushEnv env false (DataSem.decClock other))
             refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, vars, foundOther, clockEq, cut, callOther,
-                distinct, if_pos zero]
+                distinct, ite_eq_left zero]
             · simpa [zero, callState, callOther] using
                 clearState_limitSwap
                   (callEnv_limitSwap args size
@@ -1020,7 +1020,7 @@ private theorem limitSwap_returningCall_noHandler {C F : Type} (lim : Limits)
                   { lastOther with clock := min callOther.clock lastOther.clock } :=
                 fixClock_limitSwap outcome last lastOther relCall relBody
               simp only [evaluate, vars, found, distinct, decide_true, Bool.not_true,
-                Bool.false_eq_true, if_false, Option.isSome_none, cut, zero] at run
+                Bool.false_eq_true, ite_false, Option.isSome_none, cut, zero] at run
               rw [bodyRun'] at run
               have clampEq :
                   (fixClock callState (outcome, last)).2 =
@@ -1033,13 +1033,13 @@ private theorem limitSwap_returningCall_noHandler {C F : Type} (lim : Limits)
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨_, ?_, relClamp⟩
                 simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                  distinct, if_neg zero, bodyOther', fixClock, typeError]
+                  distinct, ite_eq_right zero, bodyOther', fixClock, typeError]
               | some stopped =>
                 cases stopped with
                 | val results =>
                   dsimp only at run
                   by_cases length : results.length = returns.length
-                  · rw [if_pos length] at run
+                  · rw [ite_eq_left length] at run
                     cases pop : DataSem.popEnv
                         ({ last with clock := min callState.clock last.clock } : State C F) with
                     | none =>
@@ -1048,7 +1048,7 @@ private theorem limitSwap_returningCall_noHandler {C F : Type} (lim : Limits)
                       have popOtherNone := popEnv_none_limitSwap _ _ relClamp pop
                       refine ⟨_, ?_, relClamp⟩
                       simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                        distinct, if_neg zero, bodyOther', fixClock, popOtherNone, typeError]
+                        distinct, ite_eq_right zero, bodyOther', fixClock, popOtherNone, typeError]
                     | some popped =>
                       obtain ⟨poppedOther, popOther, relPopped⟩ :=
                         popEnv_limitSwap _ _ popped relClamp pop
@@ -1056,26 +1056,26 @@ private theorem limitSwap_returningCall_noHandler {C F : Type} (lim : Limits)
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨setVars returns results poppedOther, ?_, ?_⟩
                       · simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                          distinct, if_pos length, if_neg zero, bodyOther', fixClock, popOther]
+                          distinct, ite_eq_left length, ite_eq_right zero, bodyOther', fixClock, popOther]
                       · exact setVars_limitSwap returns results relPopped
-                  · rw [if_neg length] at run
+                  · rw [ite_eq_right length] at run
                     simp only [typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock, if_neg length, typeError]
+                      distinct, ite_eq_right zero, bodyOther', fixClock, ite_eq_right length, typeError]
                 | err error =>
                   cases error with
                   | raise value =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
                   | abort reason =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
       · simp [evaluate, vars, found, distinct, typeError] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h⟩
@@ -1136,7 +1136,7 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
               DataSem.callEnv args size (DataSem.pushEnv env true (DataSem.decClock other))
             refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, vars, foundOther, clockEq, cut, callOther,
-                distinct, if_pos zero]
+                distinct, ite_eq_left zero]
             · simpa [zero, callState, callOther] using
                 clearState_limitSwap
                   (callEnv_limitSwap args size
@@ -1180,7 +1180,7 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
                   { lastOther with clock := min callOther.clock lastOther.clock } :=
                 fixClock_limitSwap outcome last lastOther relCall relBody
               simp only [evaluate, vars, found, distinct, decide_true, Bool.not_true,
-                Bool.false_eq_true, if_false, Option.isSome_some, cut, zero] at run
+                Bool.false_eq_true, ite_false, Option.isSome_some, cut, zero] at run
               rw [bodyRun'] at run
               have clampEq :
                   (fixClock callState (outcome, last)).2 =
@@ -1193,13 +1193,13 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨_, ?_, relClamp⟩
                 simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                  distinct, if_neg zero, bodyOther', fixClock, typeError]
+                  distinct, ite_eq_right zero, bodyOther', fixClock, typeError]
               | some stopped =>
                 cases stopped with
                 | val results =>
                   dsimp only at run
                   by_cases length : results.length = returns.length
-                  · rw [if_pos length] at run
+                  · rw [ite_eq_left length] at run
                     cases pop : DataSem.popEnv
                         ({ last with clock := min callState.clock last.clock } : State C F) with
                     | none =>
@@ -1208,7 +1208,7 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
                       have popOtherNone := popEnv_none_limitSwap _ _ relClamp pop
                       refine ⟨_, ?_, relClamp⟩
                       simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                        distinct, if_neg zero, bodyOther', fixClock, popOtherNone, typeError]
+                        distinct, ite_eq_right zero, bodyOther', fixClock, popOtherNone, typeError]
                     | some popped =>
                       obtain ⟨poppedOther, popOther, relPopped⟩ :=
                         popEnv_limitSwap _ _ popped relClamp pop
@@ -1216,14 +1216,14 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨setVars returns results poppedOther, ?_, ?_⟩
                       · simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                          distinct, if_pos length, if_neg zero, bodyOther', fixClock, popOther]
+                          distinct, ite_eq_left length, ite_eq_right zero, bodyOther', fixClock, popOther]
                       · exact setVars_limitSwap returns results relPopped
-                  · rw [if_neg length] at run
+                  · rw [ite_eq_right length] at run
                     simp only [typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock, if_neg length, typeError]
+                      distinct, ite_eq_right zero, bodyOther', fixClock, ite_eq_right length, typeError]
                 | err error =>
                   cases error with
                   | raise value =>
@@ -1254,13 +1254,13 @@ private theorem limitSwap_returningCall_handler {C F : Type} (lim : Limits)
                             State C F)) runHandler relHandler
                     refine ⟨handlerOther, ?_, relHandlerOut⟩
                     simp only [evaluate, localsEq, vars, foundOther, clockEq, cut,
-                      Option.isSome_some, distinct, if_neg zero, bodyOther', fixClock]
+                      Option.isSome_some, distinct, ite_eq_right zero, bodyOther', fixClock]
                     exact handlerRun
                   | abort reason =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp⟩
                     simp [evaluate, localsEq, vars, foundOther, clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
       · simp [evaluate, vars, found, distinct, typeError] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h⟩

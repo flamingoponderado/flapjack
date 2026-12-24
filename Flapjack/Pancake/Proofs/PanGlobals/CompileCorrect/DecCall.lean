@@ -86,13 +86,13 @@ theorem compileCorrect_DecCall {width : Nat} {σ : Type} [NeZero width]
     | some entry =>
       panGlobalsCallLookupStep
       · have htz : target.clock = 0 := hc ▸ hz
-        simp only [if_pos hz] at hev
+        simp only [ite_eq_left hz] at hev
         obtain ⟨rfl,rfl⟩ := Prod.mk.inj hev
-        exact ⟨emptyLocalsHOLFinite target,by simp only [if_pos htz],
+        exact ⟨emptyLocalsHOLFinite target,by simp only [ite_eq_left htz],
           (PanGlobalsStateRelationLocals.stateRelEmptyLocalsHOL context source target false).1 hrel⟩
       · have htz : target.clock ≠ 0 := hc ▸ hz
-        simp only [if_neg hz] at hev
-        simp only [if_neg htz]
+        simp only [ite_eq_right hz] at hev
+        simp only [ite_eq_right htz]
         have he := PanGlobalsStateRelationLocals.callEntryStateRelHOL context source
           target callee hrel
         rcases hb : evaluateHOLFiniteState (callEntryStateHOLFinite source callee) body with ⟨br,bs⟩
@@ -106,7 +106,7 @@ theorem compileCorrect_DecCall {width : Nat} {σ : Type} [NeZero width]
           | returned value =>
             by_cases hs : (shapeEqHOL (shapeOfHOLExact value) shape &&
                 shapeEqHOL (shapeOfHOLExact value) returnShape) = true
-            · simp only [if_pos hs] at hev
+            · simp only [ite_eq_left hs] at hev
               rcases hk : evaluateHOLFiniteState
                 (setVarHOLFinite resultName value {bs with locals := source.locals})
                 continuation with ⟨cr, cs⟩
@@ -130,10 +130,10 @@ theorem compileCorrect_DecCall {width : Nat} {σ : Type} [NeZero width]
                 ⟨by simpa only [hlocals] using hentry, hk, hne⟩
               refine ⟨{ct with locals := (HolFiniteMapExact.resVarEq ct.locals
                 (resultName, target.locals.lookup resultName))}, ?_, ?_⟩
-              · simp only [hbt, if_pos hs, hct]
+              · simp only [hbt, ite_eq_left hs, hct]
               · exact PanGlobalsCompileCorrectResVar.stateRelResVar (goodResHOL cr)
                   context cs ct source target resultName resultName ⟨hrc, hrel⟩
-            · exact errorPairImpossible (by simpa only [if_neg hs] using hev) hne
+            · exact errorPairImpossible (by simpa only [ite_eq_right hs] using hev) hne
           | exception eid value | timeOut | finalFfi outcome =>
             obtain ⟨rfl,rfl⟩ := Prod.mk.inj hev
             obtain ⟨bt,hbt,hr⟩ := hbody _ context (callEntryStateHOLFinite target callee) bs ⟨he,hb,by simp⟩

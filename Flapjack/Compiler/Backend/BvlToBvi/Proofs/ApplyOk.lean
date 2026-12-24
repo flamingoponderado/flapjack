@@ -52,9 +52,9 @@ theorem doApp_ok_ffi {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlString)
   have preserve := fun envOk => bvOkList_domain_mono s.refs env t.refs envOk subset
   simp only [doApp] at run
   repeat' first | split at run | contradiction
-  all_goals simp only [Flapjack.SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
-  all_goals rcases run with ⟨rfl, rfl⟩
-  all_goals exact ⟨stateOk_updateByteArray _ _ _ _ ok, by simp [bvOk, bvOkList, BvlSem.unitValue], preserve⟩
+  simp only [Flapjack.SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
+  rcases run with ⟨rfl, rfl⟩
+  exact ⟨stateOk_updateByteArray _ _ _ _ ok, by simp [bvOk, bvOkList, BvlSem.unitValue], preserve⟩
 
 /-- Integer-operation case of primitive application. -/
 @[hol "cakeml/compiler/backend/proofs/bvl_to_bviProofScript.sml" "do_app_ok"
@@ -73,7 +73,7 @@ theorem doApp_ok_int {C F : Type} (op : ClosLang.IntOp)
     have resultOk : bvOk s.refs result := by
       unfold BvlSem.doIntApp at h
       repeat' first | split at h | contradiction
-      all_goals try simp only [Option.some.injEq] at h
+      all_goals simp only [Option.some.injEq] at h
       all_goals subst result
       all_goals simp [bvOk, bvOkList, BvlSem.boolValue]
     exact ⟨ok, resultOk, id⟩
@@ -96,8 +96,8 @@ theorem doApp_ok_word {C F : Type} (op : ClosLang.WordOp)
       unfold BvlSem.doWordApp at h
       repeat' split at h
       all_goals try (simp only [Option.some.injEq] at h; subst result; simp [bvOk, bvOkList, BvlSem.boolValue])
-      all_goals unfold BvlSem.doWordAppIntegral at h
-      all_goals repeat' first | split at h | contradiction
+      unfold BvlSem.doWordAppIntegral at h
+      repeat' first | split at h | contradiction
       all_goals try dsimp only [bind, Option.bind, pure] at h
       all_goals try split at h
       all_goals try contradiction
@@ -105,7 +105,7 @@ theorem doApp_ok_word {C F : Type} (op : ClosLang.WordOp)
       all_goals try split at h
       all_goals try contradiction
       all_goals try dsimp only [pure] at h
-      all_goals try simp only [Option.some.injEq] at h
+      all_goals simp only [Option.some.injEq] at h
       all_goals subst result
       all_goals simp [bvOk, bvOkList, BvlSem.boolValue]
     exact ⟨ok, resultOk, id⟩

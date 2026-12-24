@@ -33,10 +33,10 @@ theorem destConstant_iff (expression : ClosLang.Exp) (constant : ClosLang.Const)
       cases operation <;> simp
       case intOp op =>
         cases op <;> simp [eq_comm]
-        all_goals aesop
+        aesop
       case blockOp op =>
         cases op <;> simp [eq_comm]
-        all_goals aesop
+        aesop
 
 @[hol "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml" "dest_Constants_IMP"]
 theorem destConstants_imp (expressions : List ClosLang.Exp) (constants : List ClosLang.Const)

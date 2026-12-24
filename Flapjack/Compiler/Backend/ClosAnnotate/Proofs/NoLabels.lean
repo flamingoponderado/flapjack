@@ -70,7 +70,9 @@ theorem shiftFuns_noLabels (functions : List (Nat × Exp)) (count m : Nat) (i : 
       exact ⟨shiftSing_noLabels body m (arity + count) i safe.1,
         shiftFuns_noLabels tail count m i safe.2⟩
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals (subst_vars; simp_wf)
+  omega
 end
 
 /-- Source shifting preserves the no-labels predicate for every expression. -/
@@ -151,7 +153,9 @@ theorem altFreeFuns_noLabels (functions : List (Nat × Exp)) (count : Nat)
       simpa [altFreeFuns, noLabelsFuns] using And.intro (altFreeSing_noLabels body safe.1)
         (altFreeFuns_noLabels rest count safe.2)
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals (subst_vars; simp_wf)
+  omega
 end
 
 /-- Original free-variable discovery preserves the no-labels predicate. -/

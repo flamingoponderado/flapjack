@@ -135,7 +135,7 @@ theorem wordToStackRegBoundIf {width : Nat} [NeZero width]
   have h2 := ih2 (compNative conf perf first bs frame).2 frame secondConv room plain
   cases ri
   all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
+  all_goals split_ifs
   all_goals simp only [wStackLoadNative, List.append_nil, List.nil_append, List.cons_append, regBound, regBoundInst]
   all_goals repeat' apply And.intro
   all_goals first | exact h1 | exact h2 | trivial | omega
@@ -182,7 +182,7 @@ theorem wordToStackRegBoundCallReturn {width : Nat} [NeZero width]
     | exact hd.2
     | exact Flapjack.WordToStackProofs.RegisterBoundFlat.liveBound _ _ _
     | exact stackArgsBound _ _ _
-    | exact pushHandlerBound _ _ _
+
     | trivial
     | simp
     | omega
@@ -224,12 +224,12 @@ theorem wordToStackRegBoundCallHandler {width : Nat} [NeZero width]
     | exact hd.2
     | exact Flapjack.WordToStackProofs.RegisterBoundFlat.liveBound _ _ _
     | exact stackArgsBound _ _ _
-    | exact pushHandlerBound _ _ _
+
     | exact handlerSafe
     | trivial
     | simp
     | omega
     | apply Flapjack.WordToStackProofs.copyRetRegBound
-      first | exact retSafe | exact popHandlerBound _ _ retSafe
+      first  | exact popHandlerBound _ _ retSafe
 
 end Flapjack.WordToStackProofs.RegisterBoundRecursive

@@ -63,7 +63,7 @@ theorem floatingName {width : Nat} [NeZero width] (conf : AsmConfigExact width)
     stackAsmName conf (wInstNative (.fp instruction) frame) := by
   cases instruction
   all_goals by_cases hw : width = 64
-  all_goals simp only [wInstNative, hw, if_true, if_false, loadName,
+  all_goals simp only [wInstNative, hw, ite_true, ite_false, loadName,
     writeNameEquation, write2NameEquation, wReg1, wReg2]
   all_goals try split_ifs
   all_goals simp_all [stackAsmName, instName, fpName, regName, everyVarInstHOL, isPhyVar,
@@ -105,7 +105,7 @@ theorem arithmeticName {width : Nat} [NeZero width] (conf : AsmConfigExact width
     | simpa only [or_assoc] using valid
     | (rcases valid with valid | valid
        all_goals try simp_all
-       all_goals omega)
+       omega)
 
 /-- Entire original Inst case of the naming theorem, with all seven original
 guards retained and the actual compiler output. All arithmetic, memory and FP

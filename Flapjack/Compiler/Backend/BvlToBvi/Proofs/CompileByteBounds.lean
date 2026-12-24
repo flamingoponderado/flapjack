@@ -68,16 +68,13 @@ theorem simulation_byteBounds {C F : Type} (loose : Bool) (arguments : List Bvl.
                     rw [doByteBounds_target loose flag mutableRef ptr fields index newRelocate middle targetNext relatedNext lookup]
                     simp
                   | _ =>
-                    all_goals
-                      simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                      exact (notTypeError run.1.symm).elim
+                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                    exact (notTypeError run.1.symm).elim
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+                exact (notTypeError run.1.symm).elim
             | _ =>
-              all_goals
-                cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                  exact (notTypeError run.1.symm).elim
+              cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

@@ -181,10 +181,10 @@ macro "ntMem " key:ident " via " parent:ident : tactic => `(tactic|
      generalize hl : cmlPEG.rules.lookup (mkNT .$parent) = l
      simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
        FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT] at hl
-     simp at hl
+     simp (maxSteps := 500000) at hl
      subst l
      refine ⟨_, rfl, ?_⟩
-     simp [subexprs, choicelCml, seqlCml, pegfCml, tryCml, pegLinfix, tokeq,
+     simp (maxSteps := 500000) [subexprs, choicelCml, seqlCml, pegfCml, tryCml, pegLinfix, tokeq,
        tokSymP, pnt, pegV, pegLongV, pegTypeDec, pegUQConstructorName,
        pegStructName, pegEbaseParen]
    obtain ⟨rule, hlk, he⟩ := hlook

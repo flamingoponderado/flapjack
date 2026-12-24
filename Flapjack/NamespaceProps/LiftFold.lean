@@ -56,7 +56,7 @@ theorem nsLookup_foldr_nsLift_some {M N V : Type} [DecidableEq M] [DecidableEq N
       simp only [List.foldr_cons, nsLookup_nsLift]
       by_cases same : mn = m'
       · subst same
-        rw [if_pos rfl, ih rest]
+        rw [ite_eq_left rfl, ih rest]
         constructor
         · rintro (⟨empty, found⟩ | ⟨ne, p2, n, sameId, found⟩)
           · subst empty
@@ -70,7 +70,7 @@ theorem nsLookup_foldr_nsLift_some {M N V : Type} [DecidableEq M] [DecidableEq N
             · subst empty
               exact Or.inl ⟨rfl, sameRest ▸ found⟩
             · exact Or.inr ⟨empty, p2, n, sameRest, found⟩
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         constructor
         · intro h
           simp at h
@@ -109,7 +109,7 @@ theorem nsLookupMod_foldr_nsLift_none {M N V : Type} [DecidableEq M]
       simp only [List.foldr_cons, nsLookupMod_nsLift]
       by_cases sameModule : mn = mn'
       · subst sameModule
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         have prefLeft : List.IsPrefix (mn :: p1) (mn :: rest) ↔ List.IsPrefix p1 rest := by
           constructor
           · rintro ⟨t, same⟩
@@ -133,7 +133,7 @@ theorem nsLookupMod_foldr_nsLift_none {M N V : Type} [DecidableEq M]
           intro pref
           obtain ⟨p3, same, h3⟩ := h pref
           exact ⟨p3, by simpa using same, h3⟩
-      · rw [if_neg sameModule]
+      · rw [ite_eq_right sameModule]
         constructor
         · intro _
           intro pref

@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.Semantics.TargetSem.Machine
 public import Flapjack.Misc.Words.ReadBytearrayAllWords
 public import Flapjack.Pancake.Semantics.LoopSem

@@ -92,7 +92,7 @@ No `sorry`/`admit` anywhere under `Machine/`, `Backend/X64Config/`, or
   `calleeSavedRegs=[12,13,14]`), `x64MachineConfigOk`, `x64InitOk`.
 * `Flapjack/Pancake/Proofs/PanToTarget/X64Instance.lean` —
   `x64PancakeHeapLimit_lt`, `panToTargetCompileSemanticsX64`.
-* The driver chain, mirroring the MIPS32 one:
+* The driver chain:
   * `X64InstanceExecutable.lean` — `panToTargetCompileSemanticsX64Executable`
     (compiler premise on the callable `compileProgMaxExecutable`).
   * `X64Source.lean` — `panToTargetCompileSemanticsX64AsmExecutable` (assembler
@@ -104,7 +104,7 @@ No `sorry`/`admit` anywhere under `Machine/`, `Backend/X64Config/`, or
   * `X64NativeCLICorrect.lean` — `NativeX64Correctness`,
     `x64CLIOutput_correct`: a successful `X64.NativeCLI.output` prints the
     rendering of a compiled tuple satisfying `NativeX64Correctness` for the
-    parsed program, which is the same level as `mips32CLIOutput_correct`.
+    parsed program.
 * `Flapjack.lean` imports `Machine/MemCase`, `Machine/FpCase`,
   `Machine/JumpCmpCase`, `Machine/Complete`, `X64Config/BackendProof`,
   `X64Config/Proofs`, `PanToTarget/X64Instance`, `Misc/MachineIeee/SignBits`,
@@ -216,7 +216,7 @@ Other traps found while closing the remaining cases:
 ## Remaining work
 
 None of the seven items this note previously listed are open, and the x86-64 driver
-now reaches the same level as the MIPS32 one (`x64CLIOutput_correct`). Possible
+now reaches `x64CLIOutput_correct`. Possible
 follow-ups, not required for this port:
 
 * The machine model is a closed model of the emitted instruction subset, not a

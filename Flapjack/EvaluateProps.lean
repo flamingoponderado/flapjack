@@ -26,9 +26,9 @@ theorem callFFIHOL_return_unchanged {σ : Type} (ffi : HolFfiState σ) (s : HolF
       s = .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) ∧ bytes' = bytes := by
   unfold callFFIHOL
   by_cases h : s = .extCall (Flapjack.Basis.Pure.MlString.MlString.implode [])
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     simp [h, eq_comm]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro heq
       exfalso
@@ -37,7 +37,7 @@ theorem callFFIHOL_return_unchanged {σ : Type} (ffi : HolFfiState σ) (s : HolF
       | ret nextState nextBytes =>
         simp only [hor] at heq
         by_cases hlen : nextBytes.length = bytes.length
-        · rw [if_pos hlen] at heq
+        · rw [ite_eq_left hlen] at heq
           simp only [HolFfiResult.ret.injEq] at heq
           have hlen2 := congrArg (fun st : HolFfiState σ => st.ioEvents.length) heq.1
           simp at hlen2

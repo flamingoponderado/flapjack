@@ -149,8 +149,8 @@ private theorem collateAux_lt (f : HolChar → HolChar → Ordering) (s1 s2 : Ml
     have hsub2 : strsub s2 n = (explode s2)[n] := holEl_eq_getElem n (explode s2) hi2
     rw [collateAux, hsub1, hsub2, List.drop_eq_getElem_cons hi1, List.drop_eq_getElem_cons hi2]
     by_cases heq : f (explode s1)[n] (explode s2)[n] = .eq
-    · rw [if_pos heq, ih (n + 1) hnext hlt, Flapjack.Basis.Pure.MlList.collate, if_pos heq]
-    · rw [if_neg heq, Flapjack.Basis.Pure.MlList.collate, if_neg heq]
+    · rw [ite_eq_left heq, ih (n + 1) hnext hlt, Flapjack.Basis.Pure.MlList.collate, ite_eq_left heq]
+    · rw [ite_eq_right heq, Flapjack.Basis.Pure.MlList.collate, ite_eq_right heq]
 
 /-- Original `collate_aux_equal_thm[local]`: the equal-length scan is the
 lexicographic comparison of the suffixes. -/
@@ -194,8 +194,8 @@ private theorem collateAux_eq (f : HolChar → HolChar → Ordering) (s1 s2 : Ml
     have hsub2 : strsub s2 n = (explode s2)[n] := holEl_eq_getElem n (explode s2) hi2
     rw [collateAux, hsub1, hsub2, List.drop_eq_getElem_cons hi1, List.drop_eq_getElem_cons hi2]
     by_cases hf : f (explode s1)[n] (explode s2)[n] = .eq
-    · rw [if_pos hf, ih (n + 1) hnext heq, Flapjack.Basis.Pure.MlList.collate, if_pos hf]
-    · rw [if_neg hf, Flapjack.Basis.Pure.MlList.collate, if_neg hf]
+    · rw [ite_eq_left hf, ih (n + 1) hnext heq, Flapjack.Basis.Pure.MlList.collate, ite_eq_left hf]
+    · rw [ite_eq_right hf, Flapjack.Basis.Pure.MlList.collate, ite_eq_right hf]
 
 /-- Original `collate_aux_greater_thm[local]`: the longer-string scan is the
 lexicographic comparison of the suffixes. -/
@@ -239,8 +239,8 @@ private theorem collateAux_gt (f : HolChar → HolChar → Ordering) (s1 s2 : Ml
     have hsub2 : strsub s2 n = (explode s2)[n] := holEl_eq_getElem n (explode s2) hi2
     rw [collateAux, hsub1, hsub2, List.drop_eq_getElem_cons hi1, List.drop_eq_getElem_cons hi2]
     by_cases hf : f (explode s1)[n] (explode s2)[n] = .eq
-    · rw [if_pos hf, ih (n + 1) hnext hlt, Flapjack.Basis.Pure.MlList.collate, if_pos hf]
-    · rw [if_neg hf, Flapjack.Basis.Pure.MlList.collate, if_neg hf]
+    · rw [ite_eq_left hf, ih (n + 1) hnext hlt, Flapjack.Basis.Pure.MlList.collate, ite_eq_left hf]
+    · rw [ite_eq_right hf, Flapjack.Basis.Pure.MlList.collate, ite_eq_right hf]
 
 /-- Original `collate_thm`: the string scan agrees with the list comparison. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "collate_thm"]
@@ -249,13 +249,13 @@ theorem collate_thm (f : HolChar → HolChar → Ordering) (s1 s2 : MlString) :
       Flapjack.Basis.Pure.MlList.collate f (explode s1) (explode s2) := by
   rw [collate]
   by_cases hlt : strlen s1 < strlen s2
-  · rw [if_pos hlt, collateAux_lt f s1 s2 0 (strlen s1) (by omega) hlt]
+  · rw [ite_eq_left hlt, collateAux_lt f s1 s2 0 (strlen s1) (by omega) hlt]
     simp only [List.drop_zero]
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     by_cases hgt : strlen s2 < strlen s1
-    · rw [if_pos hgt, collateAux_gt f s1 s2 0 (strlen s2) (by omega) hgt]
+    · rw [ite_eq_left hgt, collateAux_gt f s1 s2 0 (strlen s2) (by omega) hgt]
       simp only [List.drop_zero]
-    · rw [if_neg hgt, collateAux_eq f s1 s2 0 (strlen s2) (by omega) (by omega)]
+    · rw [ite_eq_right hgt, collateAux_eq f s1 s2 0 (strlen s2) (by omega) (by omega)]
       simp only [List.drop_zero]
 
 /-- Original `collate_aux_less_thm` (a `[local]` theorem): a shorter left
@@ -299,7 +299,7 @@ theorem compareAux_equal {s1 s2 : MlString} (ord : Ordering) (start len : Nat)
     exact h
   | succ n ih =>
     rw [compareAux] at h
-    simp only [Nat.succ_ne_zero, if_false] at h
+    simp only [Nat.succ_ne_zero, ite_false] at h
     split at h
     · exact absurd h (by simp)
     · split at h
@@ -335,26 +335,26 @@ theorem compareAux_sym (s1 s2 : MlString) (ordIn : Ordering) (start len : Nat)
         else if strsub s1 start < strsub s2 start then Ordering.lt
         else compareAux s1 s2 ordIn (start + 1) n := by
       rw [compareAux]
-      simp only [Nat.succ_ne_zero, if_false, hsub]
+      simp only [Nat.succ_ne_zero, ite_false, hsub]
     have hR : compareAux s2 s1 ordIn.swap start (n + 1) =
         if strsub s1 start < strsub s2 start then Ordering.gt
         else if strsub s2 start < strsub s1 start then Ordering.lt
         else compareAux s2 s1 ordIn.swap (start + 1) n := by
       rw [compareAux]
-      simp only [Nat.succ_ne_zero, if_false, hsub]
+      simp only [Nat.succ_ne_zero, ite_false, hsub]
     rw [hL, hR]
     by_cases h1 : strsub s2 start < strsub s1 start
     · have h2 : ¬ strsub s1 start < strsub s2 start := by
         rw [BitVec.lt_def] at h1 ⊢
         omega
-      simp only [if_pos h1, if_neg h2]
+      simp only [ite_eq_left h1, ite_eq_right h2]
       cases ordOut
       all_goals simp
     · by_cases h2 : strsub s1 start < strsub s2 start
-      · simp only [if_pos h2, if_neg h1]
+      · simp only [ite_eq_left h2, ite_eq_right h1]
         cases ordOut
         all_goals simp
-      · simp only [if_neg h2, if_neg h1]
+      · simp only [ite_eq_right h2, ite_eq_right h1]
         exact ih ordIn (start + 1) ordOut
 
 end Flapjack.Basis.Pure.MlString.Order

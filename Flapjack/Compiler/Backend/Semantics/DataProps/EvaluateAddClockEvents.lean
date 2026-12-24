@@ -112,19 +112,19 @@ private theorem addClockEvents_tick {C F : Type} (state : State C F) :
   intro extra
   simp only [evaluate]
   by_cases zero : state.clock = 0
-  · rw [if_pos zero]
+  · rw [ite_eq_left zero]
     by_cases extraZero : extra = 0
     · have shiftZero : state.clock + extra = 0 := by omega
-      rw [if_pos shiftZero]
+      rw [ite_eq_left shiftZero]
       simp only [timeoutError, flushState]
       exact List.prefix_refl _
     · have shiftPos : ¬ state.clock + extra = 0 := by omega
-      rw [if_neg shiftPos]
+      rw [ite_eq_right shiftPos]
       simp only [timeoutError, flushState, decClock]
       exact List.prefix_refl _
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     have shiftPos : ¬ state.clock + extra = 0 := by omega
-    rw [if_neg shiftPos]
+    rw [ite_eq_right shiftPos]
     simp only [decClock]
     exact List.prefix_refl _
 
@@ -319,14 +319,14 @@ private theorem addClockEvents_force {C F : Type} (ret : Option (Nat × NumSet))
           | none =>
             simp only []
             by_cases zero : state.clock = 0
-            · rw [if_pos zero]
+            · rw [ite_eq_left zero]
               by_cases extraZero : extra = 0
               · have shiftZero : state.clock + extra = 0 := by omega
-                rw [if_pos shiftZero]
+                rw [ite_eq_left shiftZero]
                 simp only [timeoutError]
                 exact List.prefix_refl _
               · have shiftPos : ¬ state.clock + extra = 0 := by omega
-                rw [if_neg shiftPos]
+                rw [ite_eq_right shiftPos]
                 simp only [timeoutError]
                 have ffiEq : (callEnv args size
                     (decClock (addClockState state extra))).ffi = state.ffi := by
@@ -342,9 +342,9 @@ private theorem addClockEvents_force {C F : Type} (ret : Option (Nat × NumSet))
                   cases res with
                   | none => simpa [typeError] using start
                   | some value => simpa using start
-            · rw [if_neg zero]
+            · rw [ite_eq_right zero]
               have shiftPos : ¬ state.clock + extra = 0 := by omega
-              rw [if_neg shiftPos]
+              rw [ite_eq_right shiftPos]
               rw [decClock_addClockState state extra zero, callEnv_addClockState]
               have h := bodyIH body (callEnv args size (decClock state)) (by
                 simp only [callEnv, decClock]
@@ -366,14 +366,14 @@ private theorem addClockEvents_force {C F : Type} (ret : Option (Nat × NumSet))
             | some env =>
               simp only []
               by_cases zero : state.clock = 0
-              · rw [if_pos zero]
+              · rw [ite_eq_left zero]
                 by_cases extraZero : extra = 0
                 · have shiftZero : state.clock + extra = 0 := by omega
-                  rw [if_pos shiftZero]
+                  rw [ite_eq_left shiftZero]
                   simp only [timeoutError]
                   exact List.prefix_refl _
                 · have shiftPos : ¬ state.clock + extra = 0 := by omega
-                  rw [if_neg shiftPos]
+                  rw [ite_eq_right shiftPos]
                   simp only [timeoutError]
                   have ffiEq : (callEnv args size
                       (pushEnv env false (decClock (addClockState state extra)))).ffi =
@@ -391,9 +391,9 @@ private theorem addClockEvents_force {C F : Type} (ret : Option (Nat × NumSet))
                   simp only [fixClock] at rightEq
                   simp only [callEnv, pushEnv, decClock] at rightEq ⊢
                   exact rightEq.symm ▸ start
-              · rw [if_neg zero]
+              · rw [ite_eq_right zero]
                 have shiftPos : ¬ state.clock + extra = 0 := by omega
-                rw [if_neg shiftPos]
+                rw [ite_eq_right shiftPos]
                 rw [decClock_addClockState state extra zero, pushEnv_addClockState,
                   callEnv_addClockState]
                 have h := bodyIH body
@@ -444,14 +444,14 @@ private theorem callRetDispatchEvents_ge {C F : Type} (returns : List Nat)
       | val values =>
         simp only []
         by_cases sameLength : values.length = returns.length
-        · rw [if_pos sameLength]
+        · rw [ite_eq_left sameLength]
           cases stackEq : next.stack with
           | nil => simp [popEnv, stackEq, typeError]
           | cons frame frames =>
             cases frame with
             | env frameSize envSpt => simp [popEnv, stackEq, setVars]
             | exc frameSize envSpt frameHandler => simp [popEnv, stackEq, setVars]
-        · rw [if_neg sameLength]
+        · rw [ite_eq_right sameLength]
           simp [typeError]
       | err error =>
         cases error with
@@ -492,14 +492,14 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
         simp only []
         by_cases someHandler : handler.isSome = true
         · simp [someHandler, typeError, addClockState]
-        · simp only [someHandler, Bool.false_eq_true, if_false] at ⊢
+        · simp only [someHandler, Bool.false_eq_true, ite_false] at ⊢
           by_cases zero : state.clock = 0
           · by_cases extraZero : extra = 0
             · have shiftZero : state.clock + extra = 0 := by omega
-              rw [if_pos zero, if_pos shiftZero]
+              rw [ite_eq_left zero, ite_eq_left shiftZero]
               simp [someHandler, timeoutError, flushState, addClockState]
             · have shiftPos : ¬ state.clock + extra = 0 := by omega
-              rw [if_pos zero, if_neg shiftPos]
+              rw [ite_eq_left zero, ite_eq_right shiftPos]
               simp only [timeoutError, flushState]
               have ffiEq : (DataSem.callEnv args size
                   (decClock (addClockState state extra))).ffi = state.ffi := by
@@ -515,9 +515,9 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
                 cases res with
                 | none => simpa [typeError] using start
                 | some value => simpa using start
-          · rw [if_neg zero]
+          · rw [ite_eq_right zero]
             have shiftPos : ¬ state.clock + extra = 0 := by omega
-            rw [if_neg shiftPos]
+            rw [ite_eq_right shiftPos]
             rw [decClock_addClockState state extra zero, callEnv_addClockState]
             have h := bodyIH body (DataSem.callEnv args size (decClock state)) (by
               simp only [DataSem.callEnv, decClock]
@@ -537,21 +537,21 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
         simp only []
         by_cases nodup : (!returns.Nodup) = true
         · simp [nodup, typeError, addClockState]
-        · simp only [nodup, Bool.false_eq_true, if_false] at ⊢
+        · simp only [nodup, Bool.false_eq_true, ite_false] at ⊢
           cases cut : DataSem.cutEnv live state.locals with
           | none =>
             simp [nodup, typeError, addClockState]
           | some env =>
             simp only []
             by_cases zero : state.clock = 0
-            · rw [if_pos zero]
+            · rw [ite_eq_left zero]
               by_cases extraZero : extra = 0
               · have shiftZero : state.clock + extra = 0 := by omega
-                rw [if_pos shiftZero]
+                rw [ite_eq_left shiftZero]
                 simp [nodup, timeoutError, DataSem.callEnv, DataSem.pushEnv, decClock,
                   addClockState]
               · have shiftPos : ¬ state.clock + extra = 0 := by omega
-                rw [if_neg shiftPos]
+                rw [ite_eq_right shiftPos]
                 simp only [timeoutError]
                 have ffiEq : (DataSem.callEnv args size
                     (DataSem.pushEnv env handler.isSome
@@ -577,9 +577,9 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
                   simp only [fixClock] at geRight ⊢
                   refine List.IsPrefix.trans ?_ geRight
                   exact start
-            · rw [if_neg zero]
+            · rw [ite_eq_right zero]
               have shiftPos : ¬ state.clock + extra = 0 := by omega
-              rw [if_neg shiftPos]
+              rw [ite_eq_right shiftPos]
               simp only [decClock_addClockState state extra zero, pushEnv_addClockState,
                 callEnv_addClockState] at ⊢
               have h := bodyIH body
@@ -617,7 +617,7 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
                       | mk res' next' =>
                         rw [shiftEq] at h
                         simp only [fixClock] at ⊢
-                        simp only [if_pos sameLength] at ⊢
+                        simp only [ite_eq_left sameLength] at ⊢
                         have geRight := callRetDispatchEvents_ge returns handler (fixClock
                           (addClockState (DataSem.callEnv args size
                             (DataSem.pushEnv env handler.isSome (decClock state))) extra)
@@ -644,7 +644,7 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
                       | mk res' next' =>
                         rw [shiftEq] at h
                         simp only [fixClock] at ⊢
-                        simp only [if_neg sameLength] at ⊢
+                        simp only [ite_eq_right sameLength] at ⊢
                         have geRight := callRetDispatchEvents_ge returns handler (fixClock
                           (addClockState (DataSem.callEnv args size
                             (DataSem.pushEnv env handler.isSome (decClock state))) extra)
@@ -671,7 +671,7 @@ private theorem addClockEvents_call {C F : Type} (ret : Option (List Nat × NumS
                       cases handlerEq : handler with
                       | none =>
                         rw [handlerEq] at h
-                        simp only [Option.isSome_none, Bool.false_eq_true, if_false] at h ⊢
+                        simp only [Option.isSome_none, Bool.false_eq_true, ite_false] at h ⊢
                         cases shiftEq : evaluate body
                             (addClockState (DataSem.callEnv args size
                               (DataSem.pushEnv env false (decClock state))) extra) with

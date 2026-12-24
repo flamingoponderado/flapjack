@@ -41,8 +41,9 @@ theorem substVarsFupdate {α : Type} (s : HolFiniteMapExact Nat (Term α)) (v : 
         HolFiniteMapExact.eraseEq, FDOMSUB_HOL, h]
   rw [substVars, domain, range, substVars]
   ext x
-  change (((s.eraseEq v).domain x ∨ x = v) ∨ (rangeVars (s.eraseEq v) x ∨ vars t x)) ↔
-    (((s.eraseEq v).domain x ∨ rangeVars (s.eraseEq v) x) ∨ x = v) ∨ vars t x
+  change (((x ∈ (s.eraseEq v).domain ∨ x = v) ∨
+      (x ∈ rangeVars (s.eraseEq v) ∨ vars t x))) ↔
+    (((x ∈ (s.eraseEq v).domain ∨ x ∈ rangeVars (s.eraseEq v)) ∨ x = v) ∨ vars t x)
   tauto
 
 end Flapjack.HOL.Unification

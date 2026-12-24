@@ -51,7 +51,8 @@ theorem traverseHeap_reachable_aux {α β : Type} (heap : List (HeapElement α �
     · simp
     · simpa using closed
   | @append before middle after first second vars firstRun secondRun same ih1 ih2 =>
-    have membership : ∀ v, v ∈ vars ↔ v ∈ first ++ second := fun v => Iff.of_eq (congrFun same v)
+    have membership : ∀ v, v ∈ vars ↔ v ∈ first ++ second := fun v =>
+      (Set.ext_iff.mp same v)
     have firstClosed : ∀ y z, y ∈ before → gcEdge heap y z →
         z ∈ before ∨ ∃ value, .pointer z value ∈ first ++ (second ++ remaining) := by
       intro y z member edge

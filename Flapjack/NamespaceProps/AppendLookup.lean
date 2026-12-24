@@ -231,7 +231,7 @@ theorem nsLookupMod_nsAppend_some {M N V : Type} [DecidableEq M]
   | nil => simp [nsLookupMod, eq_comm]
   | cons mn rest =>
     rw [nsLookupMod_append_cons]
-    simp only [List.cons_ne_nil, if_false]
+    simp only [List.cons_ne_nil, ite_false]
     cases modFound : nsLookupMod e1 [mn] with
     | some module =>
       have notAll : ¬ ∀ p1 p2 : List M, p1 ≠ [] ∧ mn :: rest = p1 ++ p2 →

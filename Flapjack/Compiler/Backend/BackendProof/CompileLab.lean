@@ -40,7 +40,7 @@ theorem compileLab_some {width : Nat} [NeZero width] {asmConf : AsmConfigExact w
   unfold compileLab at h
   cases hc : c.ffiNames with
   | none =>
-    simp only [hc, if_true] at h
+    simp only [hc, ite_true] at h
     split at h
     · rename_i secs' l1 _
       simp only [Option.some.injEq, Prod.mk.injEq] at h
@@ -121,6 +121,5 @@ theorem compileLab_domainLabels {width : Nat} [NeZero width] (asmConf : AsmConfi
   obtain ⟨ffis, -, secs', l1, -, hrem, -, hc'⟩ := compileLab_some prog h
   rw [hc']
   simp only [removeLabels_domain c.initClock asmConf c.pos c.labels ffis prog secs' l1 hrem]
-  rfl
 
 end Flapjack.Compiler.Backend.BackendProof

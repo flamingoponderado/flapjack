@@ -432,7 +432,7 @@ private theorem jumpExc_agree {C F : Type} (left right : State C F)
   unfold jumpExc at run ⊢
   rw [← sameStack, ← sameHandler] at ⊢
   by_cases guard : left.handler < left.stack.length
-  · rw [if_pos guard] at run ⊢
+  · rw [ite_eq_left guard] at run ⊢
     cases drop : left.stack.drop (left.stack.length - (left.handler + 1)) with
     | nil =>
       simp only [drop] at run
@@ -446,7 +446,7 @@ private theorem jumpExc_agree {C F : Type} (left right : State C F)
         simp only [drop, Option.some.injEq] at run
         subst next
         exact ⟨_, rfl, rfl, rfl, rfl⟩
-  · rw [if_neg guard] at run
+  · rw [ite_eq_right guard] at run
     simp at run
 
 /-- The `Call` case with a tail call. Flapjack infrastructure toward the port of
@@ -472,14 +472,14 @@ private theorem stackLocalsSwap_tailCall {C F : Type} (dest : Option Nat) (names
       obtain ⟨args, body, size⟩ := entry
       cases handler with
       | some handled =>
-        simp only [evaluate, read, found, Option.isSome_some, if_true, typeError,
+        simp only [evaluate, read, found, Option.isSome_some, ite_true, typeError,
           Prod.mk.injEq] at run
         obtain ⟨rfl, rfl⟩ := run
         trivial
       | none =>
         by_cases zero : state.clock = 0
-        · simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true, if_false,
-            zero, if_true, timeoutError, Prod.mk.injEq] at run
+        · simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true, ite_false,
+            zero, ite_true, timeoutError, Prod.mk.injEq] at run
           obtain ⟨rfl, rfl⟩ := run
           refine ⟨?_, ?_⟩
           · simp [flushState]
@@ -494,8 +494,8 @@ private theorem stackLocalsSwap_tailCall {C F : Type} (dest : Option Nat) (names
           have calledHandler : called.handler = state.handler := rfl
           cases bodyRun : evaluate body called with
           | mk outcome last =>
-            simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true, if_false,
-              zero, if_false] at run ⊢
+            simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true, ite_false,
+              zero, ite_false] at run ⊢
             simp only [called] at bodyRun
             rw [bodyRun] at run
             cases outcome with
@@ -728,7 +728,7 @@ private theorem stackLocalsSwap_tailForce {C F : Type} (label src : Nat) (state 
             have calledHandler : called.handler = state.handler := rfl
             cases bodyRun : evaluate body called with
             | mk outcome last =>
-              simp only [evaluate, read, th, found, zero, if_false] at run ⊢
+              simp only [evaluate, read, th, found, zero, ite_false] at run ⊢
               simp only [called] at bodyRun
               rw [bodyRun] at run
               cases outcome with
@@ -941,7 +941,7 @@ private theorem jumpExc_envFrame {C F : Type} (state : State C F) (size : Option
     exact lastN'
   refine ⟨{ state with handler := n, locals := e, stack := xs, localsSize := ls }, ?_, ?_, ?_, ?_⟩
   · unfold jumpExc
-    rw [if_pos inside, dropEq]
+    rw [ite_eq_left inside, dropEq]
   · rw [nextEq]
   · rw [nextEq]
   · rw [nextEq]
@@ -972,7 +972,7 @@ private theorem jumpExc_prepend {C F : Type} (state : State C F) (size : Option 
       stack := xs
       localsSize := ls }, ?_, ?_, ?_, ?_⟩
   · unfold jumpExc
-    rw [if_pos guard, dropEq]
+    rw [ite_eq_left guard, dropEq]
   · rw [nextEq]
   · rw [nextEq]
   · rw [nextEq]
@@ -1070,7 +1070,7 @@ private theorem jumpExc_excHead {C F : Type} (state : State C F) (size : Option 
   unfold DataSem.jumpExc
   rw [stackEq, handlerEq]
   simp only [List.length_cons]
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   simp only [Nat.sub_self, List.drop_zero]
 
 /-- Restoring the frame that a call pushed keeps the stack tail and installs
@@ -1090,10 +1090,10 @@ private theorem popEnv_pushedFrame {C F : Type} (handler : Option (Nat × DataLa
       handler := if handler.isSome then source.handler else frameState.handler } := by
   cases handler with
   | none =>
-    simp only [Option.isSome_none, Bool.false_eq_true, if_false] at stackEq
+    simp only [Option.isSome_none, Bool.false_eq_true, ite_false] at stackEq
     exact popEnv_env_some frameState lsz env rest stackEq
   | some entry =>
-    simp only [Option.isSome_some, if_true] at stackEq
+    simp only [Option.isSome_some, ite_true] at stackEq
     exact popEnv_exc_some frameState lsz env source.handler rest stackEq
 
 /-- The callee of a returning call, evaluated at the stack-and-locals-swapped
@@ -1299,7 +1299,7 @@ private theorem stackLocalsSwap_returningForce {C F : Type} (dest : Nat) (live :
               have callHandler : callState.handler = state.handler := rfl
               cases bodyRun : evaluate body callState with
               | mk outcome last =>
-                simp only [evaluate, read, th, found, cut, zero, if_false] at run ⊢
+                simp only [evaluate, read, th, found, cut, zero, ite_false] at run ⊢
                 simp only [callState] at bodyRun
                 rw [bodyRun] at run
                 simp only [fixClock] at run ⊢
@@ -1594,8 +1594,8 @@ private theorem stackLocalsSwap_returningCall_noHandler {C F : Type} (dest : Opt
                 targetCall.peakHeapLength, ?_⟩
               simp only [evaluate, vars, found, distinct, cut, zero, timeoutError]
               simp only [targetCall, DataSem.callEnv, DataSem.pushEnv, DataSem.decClock,
-                Option.isSome_none, Bool.false_eq_true, decide_true, Bool.not_true, if_true,
-                if_false]
+                Option.isSome_none, Bool.false_eq_true, decide_true, Bool.not_true, ite_true,
+                ite_false]
               rw [← zero]
           · let callState := DataSem.callEnv args size
               (DataSem.pushEnv env false (DataSem.decClock state))
@@ -1606,7 +1606,7 @@ private theorem stackLocalsSwap_returningCall_noHandler {C F : Type} (dest : Opt
             have callHandler : callState.handler = state.handler := rfl
             cases bodyRun : evaluate body callState with
             | mk outcome last =>
-              simp only [evaluate, vars, found, distinct, cut, zero, if_false,
+              simp only [evaluate, vars, found, distinct, cut, zero, ite_false,
                 Option.isSome_none, Bool.false_eq_true, decide_true, Bool.not_true] at run ⊢
               simp only [callState] at bodyRun
               rw [bodyRun] at run
@@ -1703,7 +1703,7 @@ private theorem stackLocalsSwap_returningCall_noHandler {C F : Type} (dest : Opt
                         rw [← targetEq, bridge, moved]
                         have clockEq : min callState.clock last.clock =
                             min targetCall.clock movedState.clock := rfl
-                        simp only [length, clockEq, if_true]
+                        simp only [length, clockEq, ite_true]
                         rfl
                   · simp only [length, typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
@@ -1960,7 +1960,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                 targetCall.peakHeapLength, ?_⟩
               simp only [evaluate, vars, found, distinct, cut, zero, timeoutError]
               simp only [targetCall, DataSem.callEnv, DataSem.pushEnv, DataSem.decClock,
-                Option.isSome_some, if_true, Bool.false_eq_true, if_false, decide_true,
+                Option.isSome_some, ite_true, Bool.false_eq_true, ite_false, decide_true,
                 Bool.not_true]
               rw [← zero, len]
           · let callState := DataSem.callEnv args size
@@ -1973,7 +1973,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
             have callHandler : callState.handler = state.stack.length := rfl
             cases bodyRun : evaluate body callState with
             | mk outcome last =>
-              simp only [evaluate, vars, found, distinct, cut, zero, if_false,
+              simp only [evaluate, vars, found, distinct, cut, zero, ite_false,
                 Option.isSome_some, Bool.false_eq_true, decide_true, Bool.not_true] at run ⊢
               simp only [callState] at bodyRun
               rw [bodyRun] at run
@@ -2053,7 +2053,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                               safeForSpace := targetCall.safeForSpace
                               peakHeapLength := targetCall.peakHeapLength } := by
                           simp only [targetCall, callState, DataSem.callEnv, DataSem.pushEnv,
-                            DataSem.decClock, if_true, len]
+                            DataSem.decClock, ite_true, len]
                         let movedState : State C F :=
                           { { last with
                               localsSize := lss
@@ -2068,7 +2068,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                         rw [← targetEq, bridge, moved]
                         have clockEq : min callState.clock last.clock =
                             min targetCall.clock movedState.clock := rfl
-                        simp only [length, clockEq, if_true]
+                        simp only [length, clockEq, ite_true]
                         rfl
                   · simp only [length, typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
@@ -2125,7 +2125,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                             safeForSpace := targetCall.safeForSpace
                             peakHeapLength := targetCall.peakHeapLength } := by
                         simp only [targetCall, callState, DataSem.callEnv, DataSem.pushEnv,
-                          DataSem.decClock, if_true, len]
+                          DataSem.decClock, ite_true, len]
                       refine ⟨lss, safe', mx', peak', ?_⟩
                       rw [← targetEq, bridge, moved]
                     | ffiError event =>
@@ -2172,7 +2172,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                             safeForSpace := targetCall.safeForSpace
                             peakHeapLength := targetCall.peakHeapLength } := by
                         simp only [targetCall, callState, DataSem.callEnv, DataSem.pushEnv,
-                          DataSem.decClock, if_true, len]
+                          DataSem.decClock, ite_true, len]
                       refine ⟨lss, safe', mx', peak', ?_⟩
                       rw [← targetEq, bridge, moved]
                   | raise t =>
@@ -2250,7 +2250,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                               Stack.exc lsz env state.handler :: xs := rfl
                           have targetHandler : targetCall.handler = xs.length := by
                             simp only [targetCall, DataSem.callEnv, DataSem.pushEnv,
-                              DataSem.decClock, if_true]
+                              DataSem.decClock, ite_true]
                           have targetJumped : jumpExc targetCall = some
                               { targetCall with
                                 handler := state.handler
@@ -2304,7 +2304,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                                 Stack.exc lsz env state.handler :: xs := rfl
                             have targetHandler : targetCall.handler = xs.length := by
                               simp only [targetCall, DataSem.callEnv, DataSem.pushEnv,
-                                DataSem.decClock, if_true]
+                                DataSem.decClock, ite_true]
                             have targetJumped : jumpExc targetCall = some
                                 { targetCall with
                                   handler := state.handler
@@ -2363,7 +2363,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                                   Stack.exc lsz env state.handler :: xs := rfl
                               have targetHandler : targetCall.handler = xs.length := by
                                 simp only [targetCall, DataSem.callEnv, DataSem.pushEnv,
-                                  DataSem.decClock, if_true]
+                                  DataSem.decClock, ite_true]
                               have targetJumped : jumpExc targetCall = some
                                   { targetCall with
                                     handler := state.handler
@@ -2419,7 +2419,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                                   Stack.exc lsz env state.handler :: xs := rfl
                               have targetHandler : targetCall.handler = xs.length := by
                                 simp only [targetCall, DataSem.callEnv, DataSem.pushEnv,
-                                  DataSem.decClock, if_true]
+                                  DataSem.decClock, ite_true]
                               have targetJumped : jumpExc targetCall = some
                                   { targetCall with
                                     handler := state.handler
@@ -2487,7 +2487,7 @@ private theorem stackLocalsSwap_returningCall_handler {C F : Type} (dest : Optio
                                   Stack.exc lsz env state.handler :: xs := rfl
                               have targetHandler : targetCall.handler = xs.length := by
                                 simp only [targetCall, DataSem.callEnv, DataSem.pushEnv,
-                                  DataSem.decClock, if_true]
+                                  DataSem.decClock, ite_true]
                               have targetJumped : jumpExc targetCall = some
                                   { targetCall with
                                     handler := state.handler
@@ -2567,10 +2567,10 @@ private theorem doSpace_swapStackLocals {C F : Type} (op : ClosLang.Op)
         safeForSpace := sfs
         peakHeapLength := phl } := by
   by_cases reset : DataLang.opSpaceReset op
-  · rw [doSpaceAlt, if_pos reset] at run ⊢
+  · rw [doSpaceAlt, ite_eq_left reset] at run ⊢
     cases run
     exact ⟨_, _, rfl⟩
-  · rw [doSpaceAlt, if_neg reset] at run ⊢
+  · rw [doSpaceAlt, ite_eq_right reset] at run ⊢
     cases consume : consumeSpace (DataSpace.opSpaceReq op values.length) state with
     | none =>
       simp only [consume] at run
@@ -2590,9 +2590,9 @@ private theorem doSpace_swapStackLocals_none {C F : Type} (op : ClosLang.Op)
     (run : doSpace op values state = none) :
     doSpace op values { state with stack := xs, localsSize := lsz } = none := by
   by_cases reset : DataLang.opSpaceReset op
-  · rw [doSpaceAlt, if_pos reset] at run
+  · rw [doSpaceAlt, ite_eq_left reset] at run
     simp at run
-  · rw [doSpaceAlt, if_neg reset] at run ⊢
+  · rw [doSpaceAlt, ite_eq_right reset] at run ⊢
     cases consume : consumeSpace (DataSpace.opSpaceReq op values.length) state with
     | none =>
       have swap := consumeSpace_swapStackLocals (DataSpace.opSpaceReq op values.length) state xs lsz
@@ -3019,11 +3019,11 @@ private theorem stackLocalsSwap_assign {C F : Type} (dest : Nat) (op : ClosLang.
             trivial
           · subst errorEq
             constructor
-            · simp only [flushState, if_true]
+            · simp only [flushState, ite_true]
             · intro xs lsz len
               refine ⟨some 0, (flushState true (installSfs op mid)).safeForSpace,
                 mid.stackMax, mid.peakHeapLength, ?_⟩
-              simp only [Bool.false_eq_true, if_false,
+              simp only [Bool.false_eq_true, ite_false,
                 cutStateOpt_swapStackLocals_val live state xs lsz mid cut,
                 doApp_swapStackLocals_err op values mid xs lsz (.abort (.ffiError outcome)) app]
               rfl
@@ -3052,7 +3052,7 @@ private theorem stackLocalsSwap_assign {C F : Type} (dest : Nat) (op : ClosLang.
                 safeForSpace := sfs1
                 stackMax := smx1
                 peakHeapLength := phl1 }).safeForSpace, smx1, phl1, ?_⟩
-            simp only [Bool.false_eq_true, if_false,
+            simp only [Bool.false_eq_true, ite_false,
               cutStateOpt_swapStackLocals_val live state xs lsz mid cut, appVal]
             rfl
 
@@ -3342,12 +3342,12 @@ theorem evaluate_NONE_jump_exc {C F : Type} (program : DataLang.Prog) (state u1 
   · rename_i hlt
     split
     · rename_i size env handler rest heq
-      rw [heq, if_pos hlt] at jumped
+      rw [heq, ite_eq_left hlt] at jumped
       simp only [Option.some.injEq] at jumped
       subst jumped
       rfl
     · rename_i hno
-      rw [if_pos hlt] at jumped
+      rw [ite_eq_left hlt] at jumped
       cases hdrop : List.drop (state.stack.length - (state.handler + 1)) state.stack with
       | nil =>
         rw [hdrop] at jumped
@@ -3360,7 +3360,7 @@ theorem evaluate_NONE_jump_exc {C F : Type} (program : DataLang.Prog) (state u1 
         | exc size env handler =>
           exact absurd hdrop (hno size env handler rest)
   · rename_i hge
-    rw [if_neg hge] at jumped
+    rw [ite_eq_right hge] at jumped
     exact absurd jumped (by simp)
 
 /-- The alternative form of the unwinding statement: when the evaluation
@@ -3387,12 +3387,12 @@ theorem evaluate_NONE_jump_exc_ALT {C F : Type} (program : DataLang.Prog)
   · rename_i hlt
     split
     · rename_i size env handler rest heq
-      rw [heq, if_pos hlt] at jumped
+      rw [heq, ite_eq_left hlt] at jumped
       simp only [Option.some.injEq] at jumped
       subst jumped
       rfl
     · rename_i hno
-      rw [if_pos hlt] at jumped
+      rw [ite_eq_left hlt] at jumped
       cases hdrop : List.drop (state.stack.length - (state.handler + 1)) state.stack with
       | nil =>
         rw [hdrop] at jumped
@@ -3405,7 +3405,7 @@ theorem evaluate_NONE_jump_exc_ALT {C F : Type} (program : DataLang.Prog)
         | exc size env handler =>
           exact absurd hdrop (hno size env handler rest)
   · rename_i hge
-    rw [if_neg hge] at jumped
+    rw [ite_eq_right hge] at jumped
     exact absurd jumped (by simp)
 
 /-- The locals-empty-or-raise property for one program and state: a terminal
@@ -3807,14 +3807,14 @@ private theorem localsLN_call {C F : Type} (ret : Option (List Nat × NumSet))
       | none =>
         cases handler with
         | some handled =>
-          simp only [evaluate, read, found, Option.isSome_some, if_true, typeError,
+          simp only [evaluate, read, found, Option.isSome_some, ite_true, typeError,
             Prod.mk.injEq] at run
           obtain ⟨rfl, rfl⟩ := run
           exact absurd rfl hty
         | none =>
           by_cases zero : state.clock = 0
           · simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true,
-              if_false, zero, timeoutError] at run
+              ite_false, zero, timeoutError] at run
             obtain ⟨rfl, rfl⟩ := run
             left
             simp [flushState]
@@ -3825,7 +3825,7 @@ private theorem localsLN_call {C F : Type} (ret : Option (List Nat × NumSet))
             cases bodyRun : evaluate body called with
             | mk outcome last =>
               simp only [evaluate, read, found, Option.isSome_none, Bool.false_eq_true,
-                if_false, zero] at run
+                ite_false, zero] at run
               simp only [called] at bodyRun
               rw [bodyRun] at run
               cases outcome with

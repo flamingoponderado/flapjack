@@ -104,7 +104,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals cases y <;> simp_wf <;> omega
+  cases y <;> simp_wf <;> omega
 
 /-- Full source-shaped constant-propagation simulation. The final `ys` binder
 is vacuous in the HOL statement and has an independent type. -/

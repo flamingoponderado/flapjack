@@ -177,9 +177,9 @@ private theorem sizeOfApproxOf_aux (limits : Limits) (values : List DataSem.Valu
           intro key inner lookup
           rw [sptLookup_sptDelete] at lookup ⊢
           by_cases same : key = address
-          · rw [if_pos same] at lookup
+          · rw [ite_eq_left same] at lookup
             simp at lookup
-          · rw [if_neg same] at lookup ⊢
+          · rw [ite_eq_right same] at lookup ⊢
             exact (sptSubsptLookup _ _).mp sub key inner lookup
         simp only [sizeOfValues] at run
         split at run
@@ -249,10 +249,10 @@ private theorem sizeOfApproxOf_aux (limits : Limits) (values : List DataSem.Valu
         | cons value rest =>
           simp only [sizeOfValues, approxOf] at run ⊢
           by_cases visited : (sptLookup timestamp seen).isSome = true
-          · rw [if_pos visited] at run
+          · rw [ite_eq_left visited] at run
             obtain ⟨rfl, rfl, rfl⟩ := run
             exact ⟨Nat.zero_le _, sub⟩
-          · rw [if_neg visited] at run
+          · rw [ite_eq_right visited] at run
             have ih := sizeOfApproxOf_aux limits (value :: rest) refs (sptInsert timestamp () seen)
               (sizeOfValues limits (value :: rest) refs (sptInsert timestamp () seen)).1
               (sizeOfValues limits (value :: rest) refs (sptInsert timestamp () seen)).2.1

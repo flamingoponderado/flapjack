@@ -27,7 +27,7 @@ theorem joinEnv_eq_zip {width : Nat} [NeZero width] {β : Type} [Nonempty β]
     have hn : n ≠ 0 ∧ n % 2 = 0 := h.1 (n,v) (by simp)
     have ht : ∀ p ∈ vs, p.1 ≠ 0 ∧ p.1 % 2 = 0 := by
       intro p hp; exact h.1 p (by simp [hp])
-    rw [joinEnv_cons, if_pos hn] at h
+    rw [joinEnv_cons, ite_eq_left hn] at h
     simp only [List.length_cons, List.map_cons] at h
     cases zs with
     | nil => simp at h
@@ -45,12 +45,12 @@ theorem joinEnv_eq_zip {width : Nat} [NeZero width] {β : Type} [Nonempty β]
           cases z with
           | loc a b => simp [wordSemIsWordLoc] at hr
           | word z =>
-            simp only [List.map_cons, List.filter_cons, wordSemIsWordLoc, ↓reduceIte, locMerge, List.zip_cons_cons, joinEnv_cons, if_pos hn]
+            simp only [List.map_cons, List.filter_cons, wordSemIsWordLoc, ↓reduceIte, locMerge, List.zip_cons_cons, joinEnv_cons, ite_eq_left hn]
             rw [hind]
         | loc a b =>
           have hz : z = .loc a b := (hr.2 rfl).symm
           subst z
-          simp only [List.map_cons, List.filter_cons, wordSemIsWordLoc, Bool.false_eq_true, ↓reduceIte, locMerge, List.zip_cons_cons, joinEnv_cons, if_pos hn]
+          simp only [List.map_cons, List.filter_cons, wordSemIsWordLoc, Bool.false_eq_true, ↓reduceIte, locMerge, List.zip_cons_cons, joinEnv_cons, ite_eq_left hn]
           rw [hind]
 
 @[hol "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml" "LENGTH_MAP_SND_join_env_IMP"
@@ -71,7 +71,7 @@ theorem length_filter_snd_joinEnv_imp {width : Nat} [NeZero width] {β : Type} [
     have hn : n ≠ 0 ∧ n % 2 = 0 := h.2.1 (n,v) (by simp)
     have ht : ∀ p ∈ vs, p.1 ≠ 0 ∧ p.1 % 2 = 0 := by
       intro p hp; exact h.2.1 p (by simp [hp])
-    rw [joinEnv_cons, if_pos hn] at h
+    rw [joinEnv_cons, ite_eq_left hn] at h
     simp only [List.length_cons, List.map_cons] at h
     cases zs with
     | nil => cases h.1

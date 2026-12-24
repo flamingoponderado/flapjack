@@ -52,7 +52,7 @@ theorem compileCorrect_Return {width : Nat} {σ : Type} [NeZero width]
   | some value =>
     simp only [he] at hev
     by_cases hsize : sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
-    · simp only [if_pos hsize] at hev
+    · simp only [ite_eq_left hsize] at hev
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj hev
       have het := PanGlobalsCompileExpCorrect.compileExpCorrectHOL s expression value ctxt t ⟨hrel, he⟩
       change @evalHOLExact width σ _ t.toExact
@@ -61,8 +61,8 @@ theorem compileCorrect_Return {width : Nat} {σ : Type} [NeZero width]
       have hsizeT : sizeOfShapeWithContextHOL t.structs (shapeOfHOLExact value) ≤ 32 := by
         simpa only [hss, hts] using hsize
       refine ⟨t.emptyLocalsHOLFinite, ?_, ?_⟩
-      · simp only [compileProgExactHOL, evaluateHOLFiniteState_return, het, if_pos hsizeT]
+      · simp only [compileProgExactHOL, evaluateHOLFiniteState_return, het, ite_eq_left hsizeT]
       · exact (PanGlobalsStateRelationLocals.stateRelEmptyLocalsHOL ctxt s t _).1 hrel
-    · exact errorPairImpossible (by simpa only [if_neg hsize] using hev) hne
+    · exact errorPairImpossible (by simpa only [ite_eq_right hsize] using hev) hne
 
 end Flapjack.PanGlobalsCompileCorrectReturn

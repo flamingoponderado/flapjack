@@ -30,7 +30,7 @@ noncomputable def holSumSet (s : Set Nat) : Nat := by
 theorem holSumSet_finite {s : Set Nat} (h : s.Finite) :
     holSumSet s = ∑ x ∈ h.toFinset, x := by
   unfold holSumSet
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 /-- `insert` enumerates as the Finset insert. -/
 theorem toFinset_insert_eq {s : Set Nat} {x : Nat} (hs : s.Finite) :
@@ -112,10 +112,10 @@ theorem holSumSet_delete {s : Set Nat} (hs : s.Finite) (e : Nat) :
   rw [holSumSet_finite (Set.Finite.sdiff (t := {e}) hs), holSumSet_finite hs,
     toFinset_sdiff_eq hs]
   by_cases he : e ∈ hs.toFinset
-  · rw [if_pos (by simpa [Set.Finite.mem_toFinset] using he)]
+  · rw [ite_eq_left (by simpa [Set.Finite.mem_toFinset] using he)]
     have hsum := Finset.sum_erase_add hs.toFinset (fun y => y) he
     omega
-  · rw [if_neg (by simpa [Set.Finite.mem_toFinset] using he),
+  · rw [ite_eq_right (by simpa [Set.Finite.mem_toFinset] using he),
       Finset.erase_eq_of_notMem he]
 
 /-- Original `SUM_SET_UNION`: the union sum counts the intersection twice. -/

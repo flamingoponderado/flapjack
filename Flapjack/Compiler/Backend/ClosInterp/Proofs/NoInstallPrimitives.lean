@@ -101,14 +101,15 @@ theorem doWordAppIntegral_noInstall (op : ClosLang.WordOp) (args : List ClosSem.
     (run : ClosSem.doWordAppIntegral op args = some value) : valueNoInstall value = true := by
   unfoldSplit ClosSem.doWordAppIntegral
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq]
-  all_goals try (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall]))
+  all_goals (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall]))
 
 /-- Successful word primitives, including floating-point operations, return
 no-install values. -/
 theorem doWordApp_noInstall (op : ClosLang.WordOp) (args : List ClosSem.Value) (value : ClosSem.Value)
     (run : ClosSem.doWordApp op args = some value) : valueNoInstall value = true := by
   unfoldSplit ClosSem.doWordApp
-  all_goals try (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall, doWordAppIntegral_noInstall]))
+  all_goals (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall,
+    doWordAppIntegral_noInstall]))
 
 /-- Successful numeric dispatch returns a no-install value. -/
 theorem applyNumeric_noInstall {C F : Type} (op : ClosLang.Op) (args : List ClosSem.Value)
@@ -162,25 +163,33 @@ theorem applyMemory_noInstall {C F : Type} (op : ClosLang.MemOp) (args : List Cl
   all_goals try subst value
   all_goals try (solve | simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall])
   all_goals try (solve | constructor <;> first | exact refsOk | (apply valuesNoInstall_lookup <;> assumption))
-  all_goals try (solve | simp only [valueNoInstall, ClosSem.unitValue, valuesNoInstall, true_and] <;>
-    apply refsNoInstall_update <;> first | exact refsOk | (simp only [refNoInstall] <;> first | trivial | assumption | (simp_all [valuesNoInstall_iff])))
-  all_goals try (solve | apply listToValue_noInstall <;> simp [valuesNoInstall_iff, valueNoInstall])
+  all_goals try (solve |
+    (simp only [valueNoInstall, ClosSem.unitValue, valuesNoInstall, true_and]
+     apply refsNoInstall_update) <;>
+    first | exact refsOk | (simp_all [refNoInstall, valuesNoInstall_iff]))
+  all_goals try (solve |
+    (apply listToValue_noInstall
+     simp [valuesNoInstall_iff, valueNoInstall]))
   all_goals try (solve | exact boolValue_noInstall _)
   all_goals try (have arrayOk := refsOk _ (.valueArray _) (by assumption))
   all_goals try (solve | constructor <;> first | exact refsOk | (apply valuesNoInstall_lookup <;> assumption))
-  all_goals try (solve | simp only [valueNoInstall, ClosSem.unitValue, valuesNoInstall, true_and] <;>
-    apply refsNoInstall_update <;> first | exact refsOk | (simp only [refNoInstall]; apply valuesNoInstall_set <;> assumption))
+  all_goals try (solve |
+    (simp only [valueNoInstall, ClosSem.unitValue, valuesNoInstall, true_and]
+     apply refsNoInstall_update) <;>
+    first | exact refsOk | (simp only [refNoInstall]; apply valuesNoInstall_set <;> assumption))
   case h_16 | h_17 | h_19 | h_20 =>
     rcases run with ⟨entry, _, run⟩
     cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
-    all_goals try (solve | rcases run with ⟨_, _, rfl, rfl⟩ <;>
-      simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall] <;>
-      apply refsNoInstall_update <;> simp_all [refNoInstall])
-    all_goals rcases run with ⟨entry, _, run⟩
-    all_goals cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
-    all_goals rcases run with ⟨_, _, rfl, rfl⟩
-    all_goals simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall]
-    all_goals apply refsNoInstall_update <;> simp_all [refNoInstall]
+    solve
+    | rcases run with ⟨_, _, rfl, rfl⟩
+      simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall]
+      repeat' apply refsNoInstall_update <;>
+        simp_all [refNoInstall]
+    | rcases run with ⟨entry, _, run⟩
+      cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+      rcases run with ⟨_, _, rfl, rfl⟩
+      simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall]
+      apply refsNoInstall_update <;> simp_all [refNoInstall]
 
 /-- Every initialized global contains a no-install value. -/
 def globalsNoInstall (globals : List (Option ClosSem.Value)) : Prop :=
@@ -243,7 +252,7 @@ theorem applyBlock_state {C F : Type} (op : ClosLang.BlockOp) (args : List ClosS
     (state next : ClosSem.State C F) (value : ClosSem.Value)
     (run : ClosSem.applyBlock op args state = some (value, next)) : next = state := by
   unfoldSplit ClosSem.applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric operations leave the state unchanged. -/

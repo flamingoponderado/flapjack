@@ -190,7 +190,7 @@ private theorem native_low_extract (n : Nat) (w : BitVec 64)
   all_goals
     apply BitVec.eq_of_toNat_eq
     simp [RiscV.L3.holWordExtract, BitVec.extractLsb'_toNat]
-  all_goals exact w.isLt
+  exact w.isLt
 
 /-- Whole original target relation after the actual native memory step, for
 every source memory constructor. The only correctness premises are the original

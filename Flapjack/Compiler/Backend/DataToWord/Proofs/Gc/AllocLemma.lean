@@ -127,7 +127,7 @@ theorem allocLemma_gen {width : Nat} [NeZero width] {C F : Type}
     cases ha : target.stackMax <;> cases hb : source.stackMax <;>
       cases hc : wordSemStackSize target.stack <;> cases hd : target.localsSize <;>
       simp [ha, hb, hc, hd, wordSemOptionAdd, wordSemOptionMax, optionLe] at acc maxBound ⊢
-    all_goals omega
+    omega
   have zeroRel : stateRel conf l1 l2 {source with locals := cutData, space := 0} t2 none locs := by
     rcases postRel with ⟨hffi, hclock, hhandler, hgc, hcode, horacle, hgood, hshift,
       htstamp, hglobal, hzero, hpresent, hstack, hlocs, hacc, hmax, hsizes, hlocals, hlim, hmem⟩

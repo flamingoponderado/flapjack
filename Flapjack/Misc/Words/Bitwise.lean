@@ -53,9 +53,9 @@ private theorem holNumBitwise_testBit (n : Nat) (op : Bool → Bool → Bool)
       (a := (if op (holBit k x) (holBit k y) then 1 else 0))
       (b := holNumBitwise k op x y) (i := k) hlt i]
     by_cases hik : i < k
-    · rw [if_pos hik]
+    · rw [ite_eq_left hik]
       exact ih i hik
-    · rw [if_neg hik]
+    · rw [ite_eq_right hik]
       have hik' : i = k := by omega
       subst i
       cases hb : op (holBit k x) (holBit k y) with
@@ -385,9 +385,9 @@ private theorem holSetWidth_ofNat_mod {widthA : Nat} {widthB : Nat}
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth]
   by_cases hle : widthB ≤ widthA
-  · rw [if_pos hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  · rw [ite_eq_left hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
     rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hle)]
-  · rw [if_neg hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  · rw [ite_eq_right hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
 
 /-- Original `w2w_n2w` (`wordsScript.sml:1858`):
     `w2w (n2w n : α word) : β word =
@@ -427,8 +427,8 @@ private theorem holWordExtract_zero_eq_ofNat
     have hlt' := Nat.mod_lt a.toNat (Nat.two_pow_pos (min h (inWidth - 1) + 1))
     exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hmI)
   by_cases hle : outWidth ≤ inWidth
-  · rw [if_pos hle]
-  · rw [if_neg hle, Nat.mod_eq_of_lt hlt]
+  · rw [ite_eq_left hle]
+  · rw [ite_eq_right hle, Nat.mod_eq_of_lt hlt]
 
 private theorem mod_two_pow_min (n a b : Nat) :
     (n % 2 ^ a) % 2 ^ b = n % 2 ^ (min a b) := by

@@ -49,7 +49,7 @@ theorem asmWriteBytearrayUnchangedAllWords {width : Nat} [NeZero width]
         rw [List.length_cons]
         simp only [allWords]
         exact Set.mem_insert_iff.mpr (Or.inr hmem)
-      simp only [asmWriteBytearrayHOL, if_neg hne]
+      simp only [asmWriteBytearrayHOL, ite_eq_right hne]
       exact ih (a + 1) ⟨hnotin', hz⟩
 
 end Flapjack

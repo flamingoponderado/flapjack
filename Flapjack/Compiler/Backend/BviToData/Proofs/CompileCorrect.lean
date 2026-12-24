@@ -108,7 +108,7 @@ private theorem jumpExc_setVar_ne_none {C F : Type} (state : DataSem.State C F)
     DataSem.jumpExc (DataSem.setVar name value state) ≠ none ↔ DataSem.jumpExc state ≠ none := by
   simp only [DataSem.jumpExc, DataSem.setVar]
   by_cases h : state.handler < state.stack.length
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
   · simp [h]
 
 /-- A continuing compilation preserves each live local and supplies every
@@ -356,7 +356,9 @@ theorem compileCorrect_cons {C F : Type} (x y : Bvi.Exp) (xs : List Bvi.Exp)
           cases restResult with
           | val tailValues =>
             have whole : BviSem.evaluate (x :: y :: xs) env s1 = (.val (head :: tailValues), slast) := by
-              rw [BviSem.evaluate, BviSem.fixClock_evaluate, firstRun, restRun]
+              rw [BviSem.evaluate, BviSem.fixClock_evaluate, firstRun]
+              dsimp only
+              rw [restRun]
               rfl
             rw [whole] at run
             cases run
@@ -376,7 +378,9 @@ theorem compileCorrect_cons {C F : Type} (x y : Bvi.Exp) (xs : List Bvi.Exp)
               · exact correctOutcome_cons head tailValues t1 tmid t2 n nmid next corr live names name env ls1 ls2 firstOutcome restOutcome
           | err error =>
             have whole : BviSem.evaluate (x :: y :: xs) env s1 = (.err error, slast) := by
-              rw [BviSem.evaluate, BviSem.fixClock_evaluate, firstRun, restRun]
+              rw [BviSem.evaluate, BviSem.fixClock_evaluate, firstRun]
+              dsimp only
+              rw [restRun]
             rw [whole] at run
             cases run
             obtain ⟨t2, rest, pres, names, next, ls2, restCompiled, targetRest, finalRel, restOutcome⟩ :=
@@ -470,7 +474,7 @@ private theorem jumpExc_decClock {C F : Type} (state : DataSem.State C F) :
     DataSem.jumpExc (DataSem.decClock state) = (DataSem.jumpExc state).map DataSem.decClock := by
   simp only [DataSem.jumpExc, DataSem.decClock]
   by_cases h : state.handler < state.stack.length
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     split <;> simp [DataSem.decClock]
   · simp [h]
 

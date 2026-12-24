@@ -305,5 +305,5 @@ theorem evaluate_letrec_preserves_safe_step {C F : Type} (names : List Flapjack.
   dsimp only at run
   repeat' split at run
   all_goals try (simp_all; done)
-  all_goals exact bodyIH _ result next run code oracle
+  exact bodyIH _ result next run code oracle
 end Flapjack.Compiler.Backend.ClosAnnotate

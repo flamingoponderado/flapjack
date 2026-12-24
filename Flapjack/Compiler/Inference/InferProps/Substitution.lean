@@ -16,8 +16,8 @@ mutual
     HOL proves the combined theorem by induction rather than naming this helper. -/
 private theorem typeSubmap (t : InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m : Nat)
     (sub : s1.submap s2)
-    (covered : ∀ v, tVars t v → m ≤ v → s1.domain v)
-    (newBound : ∀ v, s2.domain v → ¬ s1.domain v → m ≤ v) :
+    (covered : ∀ v, tVars t v → m ≤ v → v ∈ s1.domain)
+    (newBound : ∀ v, v ∈ s2.domain → ¬ v ∈ s1.domain → m ≤ v) :
     inferSubst s1 t = inferSubst s2 t := by
   cases t with
   | varDb n => simp [inferSubst]
@@ -29,13 +29,13 @@ private theorem typeSubmap (t : InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m :
       cases second : s2.lookup n with
       | none => rfl
       | some value =>
-        have hd2 : s2.domain n := by
+        have hd2 : n ∈ s2.domain := by
           change s2.lookup n ≠ none
           simp [second]
-        have hd1 : ¬ s1.domain n := by
+        have hd1 : ¬ n ∈ s1.domain := by
           change ¬ s1.lookup n ≠ none
           simp [first]
-        have hv : tVars (.uvar n) n := by rw [tVarsEqn.2.2]; rfl
+        have hv : n ∈ Set.ofPred (tVars (.uvar n)) := by rw [tVarsEqn.2.2]; rfl
         exact (hd1 (covered n hv (newBound n hd2 hd1))).elim
   | app ts name =>
     simp only [inferSubst]
@@ -43,8 +43,10 @@ private theorem typeSubmap (t : InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m :
     apply listSubmap ts s1 s2 m sub
     · intro v t ht hv hm
       apply covered v _ hm
+      change v ∈ Set.ofPred (tVars (.app ts name))
       rw [tVarsEqn.2.1]
-      exact ⟨tVars t, ⟨t, ht, rfl⟩, hv⟩
+      exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars t),
+        Set.mem_image_of_mem (fun t => Set.ofPred (tVars t)) (by simpa using ht), hv⟩
     · exact newBound
 termination_by sizeOf t
 
@@ -52,8 +54,8 @@ termination_by sizeOf t
     HOL declaration. -/
 private theorem listSubmap (ts : List InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m : Nat)
     (sub : s1.submap s2)
-    (covered : ∀ v t, t ∈ ts → tVars t v → m ≤ v → s1.domain v)
-    (newBound : ∀ v, s2.domain v → ¬ s1.domain v → m ≤ v) :
+    (covered : ∀ v t, t ∈ ts → tVars t v → m ≤ v → v ∈ s1.domain)
+    (newBound : ∀ v, v ∈ s2.domain → ¬ v ∈ s1.domain → m ≤ v) :
     ts.map (inferSubst s1) = ts.map (inferSubst s2) := by
   cases ts with
   | nil => rfl
@@ -92,7 +94,7 @@ theorem inferSubstSubmap :
       inferSubst s1 t = inferSubst s2 t) ∧
     (∀ (ts : List InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m : Nat),
       s1.submap s2 ∧
-      {v | ∃ s : Set Nat, s v ∧ s ∈ ts.map tVars ∧ m ≤ v} ⊆ s1.domain ∧
+      {v | ∃ s : Nat → Prop, s v ∧ s ∈ ts.map tVars ∧ m ≤ v} ⊆ s1.domain ∧
       (∀ v, v ∈ s2.domain \ s1.domain → m ≤ v) →
       ts.map (inferSubst s1) = ts.map (inferSubst s2)) := by
   constructor

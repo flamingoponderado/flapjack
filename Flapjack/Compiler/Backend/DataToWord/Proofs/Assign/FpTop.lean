@@ -194,7 +194,7 @@ private theorem fpTopPrefix32 {C F : Type} (conf : Config) (fpt : FpTop)
       domain11, domain12, domain21, domain22, domain31, domain32, load11, load12, load21, load22, load31, load32,
       fpTopInst, fpSemFpTopComp, HolFiniteMapExact.updateEq, FUPDATE_HOL,
       sptLookup_sptInsert_same, sptLookup_sptInsert_ne, extractLow, extractHigh]
-  all_goals rw [combineExact w1, combineExact w2, combineExact w3]; simp
+  rw [combineExact w1, combineExact w2, combineExact w3]; simp
 
 /-- Ternary floating-point operations satisfy the full data-to-word assignment goal. -/
 @[hol "cakeml/compiler/backend/proofs/data_to_word_assignProofScript.sml" "assign_FP_top" 14159

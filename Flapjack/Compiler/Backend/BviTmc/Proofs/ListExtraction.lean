@@ -373,7 +373,7 @@ private theorem evaluateOne_inr {C F : Type} (n loc tag : Nat) (e : Bvi.Exp)
     | _ => simp only [extractOneSource] at extracted; split at extracted <;> simp_all
   | _ => simp only [extractOneSource] at extracted; split at extracted <;> simp_all
 termination_by expBudget e
-decreasing_by all_goals subst_vars; simp only [expBudget]; omega
+decreasing_by subst_vars; simp only [expBudget]; omega
 
 /-- Recursive-call extraction simulates evaluation for every argument list. -/
 @[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "evaluate_bvi_to_cb_aux_inr"

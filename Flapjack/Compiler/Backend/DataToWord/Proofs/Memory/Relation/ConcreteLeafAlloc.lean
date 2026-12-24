@@ -26,7 +26,7 @@ theorem heapInMemoryStore_allocateLeaf {width : Nat} [NeZero width]
   obtain ⟨pre, post, heapShape, aEq⟩ := heapLookup_split heap a _ found
   have expand : (heapExpand (sp0 + sp1) : ValueHeap width) = [.unused (sp0 + sp1 - 1)] := by
     unfold heapExpand
-    rw [if_neg positive]
+    rw [ite_eq_right positive]
   have heapOld : heap = pre ++ heapExpand (sp0 + sp1) ++ post := by
     simpa [expand, List.append_assoc] using heapShape
   have heap2Shape : heap2 = pre ++ [.dataElement [] payload.length (tag, payload)] ++ heapExpand (sp0 + sp1 - (payload.length + 1)) ++ post := by

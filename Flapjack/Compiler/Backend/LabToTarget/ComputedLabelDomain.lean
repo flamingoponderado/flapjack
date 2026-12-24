@@ -3,7 +3,11 @@ module
 public import Flapjack.Compiler.Backend.LabToTarget.SectionLabelExtraction
 public import Flapjack.Compiler.Backend.LabToTarget.LabsDomain
 public import Flapjack.Misc.Sptree.ToAList
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 @[expose] public section
 namespace Flapjack.Compiler.Backend.LabToTarget
@@ -49,7 +53,7 @@ theorem labsDomain_computeLabelsAlt {width : Nat} [NeZero width] (pos : Nat)
     (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) (labs : Spt (Spt Nat)) :
     (code.map (fun sec => sec.sectionId)).Nodup ∧
-    Disjoint (sptDomain labs) {n | n ∈ code.map (fun sec => sec.sectionId)} →
+    Disjoint (Set.ofPred (sptDomain labs)) {n | n ∈ code.map (fun sec => sec.sectionId)} →
       labsDomain (computeLabelsAlt pos code labs) = getCodeLabels code ∪ labsDomain labs := by
   induction code generalizing pos labs with
   | nil => simp [computeLabelsAlt,getCodeLabels]
@@ -63,7 +67,7 @@ theorem labsDomain_computeLabelsAlt {width : Nat} [NeZero width] (pos : Nat)
     generalize hsec : sectionLabels pos sec.lines [] = entry
     rcases entry with ⟨newPos,secLabs⟩
     let inner := sptFromAList ((0,pos)::secLabs)
-    have hdisj : Disjoint (sptDomain (sptInsert sec.sectionId inner labs))
+    have hdisj : Disjoint (Set.ofPred (sptDomain (sptInsert sec.sectionId inner labs)))
         {n | n ∈ rest.map (fun sec => sec.sectionId)} := by
       apply Set.disjoint_left.mpr
       intro n hn hm

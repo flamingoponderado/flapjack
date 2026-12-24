@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.HOL.Transfer.Fmsp.Inverse
 public import Flapjack.FiniteMap.DomainExact
 public import Flapjack.Misc.SptreeLookup

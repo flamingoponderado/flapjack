@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.BviInline.Proofs.StateRelation
 public import Flapjack.Compiler.Backend.BviInline.Proofs.CodeLabels
 public import Flapjack.Misc.Sptree.Subspt

@@ -16,7 +16,7 @@ theorem gc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       (StackSemAllocation.gc source).map (fun post => { post with code := code }) := by
   simp only [StackSemAllocation.gc]
   split_ifs <;> simp_all
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  repeat' (split <;> try simp_all)
 
 /-- A successful original optional stub check yields the target stub through
 stateRel's actual per-entry compilation witness. It is not invariant under an
@@ -53,7 +53,7 @@ theorem alloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
   cases h : StackSemAllocation.gc (setStore .allocSize (.word amount) source) <;>
     simp only [setStore] at h
   all_goals simp only [h, Option.map_none, Option.map_some]
-  all_goals repeat' (first | rfl | (split <;> try simp_all [emptyEnv]))
+  repeat' (split <;> simp_all [emptyEnv])
 
 /-- Unconditional actual Alloc evaluator transport. -/
 theorem evaluateAlloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
@@ -76,7 +76,7 @@ theorem storeConstSem_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       let outcome := StackSemStoreConsts.storeConstSem (resultWidth := width) first second source
       (outcome.1, { outcome.2 with code := code }) := by
   simp only [StackSemStoreConsts.storeConstSem, getVar, setVar]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  repeat' (first | rfl | (split <;> try simp_all))
 
 /-- Real code equality and postrelation derived from unconditional operation
 transport. Flapjack infrastructure; final case theorems derive transport from
@@ -116,28 +116,28 @@ theorem evaluateStoreConsts_stateRel {width : Nat} [NeZero width] {C F : Type}
       StackSemEvaluate.evaluate (.storeConsts first second stub, target) = (result, targetPost) := by
   have useStore : ¬ (¬ source.useStore) := by
     intro h
-    rw [StackSemEvaluate.evaluate_storeConsts, if_pos h] at execution
+    rw [StackSemEvaluate.evaluate_storeConsts, ite_eq_left h] at execution
     exact nonerror (Prod.mk.inj execution).1.symm
   have useAlloc : ¬ (¬ source.useAlloc ∧ stub.isSome) := by
     intro h
-    rw [StackSemEvaluate.evaluate_storeConsts, if_neg useStore, if_pos h] at execution
+    rw [StackSemEvaluate.evaluate_storeConsts, ite_eq_right useStore, ite_eq_left h] at execution
     exact nonerror (Prod.mk.inj execution).1.symm
   have checked : StackSemStoreConstsGuard.checkStoreConstsOpt first second stub source.code = true := by
     by_contra h
-    rw [StackSemEvaluate.evaluate_storeConsts, if_neg useStore, if_neg useAlloc, if_pos h] at execution
+    rw [StackSemEvaluate.evaluate_storeConsts, ite_eq_right useStore, ite_eq_right useAlloc, ite_eq_left h] at execution
     exact nonerror (Prod.mk.inj execution).1.symm
   have targetChecked := checkStoreConstsOpt_target first second stub info source target relation checked
   have sourceBody : StackSemStoreConsts.storeConstSem (resultWidth := width) first second source = (result, post) := by
-    simpa only [StackSemEvaluate.evaluate_storeConsts, if_neg useStore, if_neg useAlloc,
-      checked, Bool.true_eq, not_true_eq_false, if_false] using execution
+    simpa only [StackSemEvaluate.evaluate_storeConsts, ite_eq_right useStore, ite_eq_right useAlloc,
+      checked, Bool.true_eq, not_true_eq_false, ite_false] using execution
   obtain ⟨targetPost, postRelation, targetBody⟩ := postRelationOfTransport
     (StackSemStoreConsts.storeConstSem (resultWidth := width) first second)
     source target post info result (storeConstSem_codeUpdate first second source) sourceBody relation
   refine ⟨targetPost, postRelation, ?_⟩
   obtain ⟨code, _, targetEq, _, _⟩ := relation
   subst target
-  simpa only [StackSemEvaluate.evaluate_storeConsts, if_neg useStore, if_neg useAlloc,
-    targetChecked, Bool.true_eq, not_true_eq_false, if_false] using targetBody
+  simpa only [StackSemEvaluate.evaluate_storeConsts, ite_eq_right useStore, ite_eq_right useAlloc,
+    targetChecked, Bool.true_eq, not_true_eq_false, ite_false] using targetBody
 
 /-- Canonical roundtrip of the actual imported evaluator state; representation
 infrastructure, without a duplicate carrier or an assumed relation. -/

@@ -173,7 +173,7 @@ private theorem equalFastEval {width : Nat} [NeZero width] {C F : Type}
       change (((x &&& x) &&& (1 : BitVec width)) == 0) = false
       exact beq_eq_false_iff_ne.mpr hb
     rw [evalIfLocal t .test 5 (.imm 1) _ _ _ _ false t5 (by rfl) test]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     rw [evalIfLocal t .equal 1 (.reg 3) _ _ _ _ true t1 (by simpa [WordSemStateFiniteExact.getVarImm] using t3) (by
       simp [wordSemWordCmp, Compiler.Encoders.Asm.wordCmpHOL])]
     simp only [ite_true, WordSemStateFiniteExact.evaluate]
@@ -243,12 +243,12 @@ private theorem equalDirectCall {width : Nat} [NeZero width] {C F : Type}
       (.call (some ([1], names, .skip, n, l)) (some equalLocation) [1,3] none) s =
       (none, WordSemStateFiniteExact.setVars [1] [.word res] restored) := by
   rw [WordSemStateFiniteExact.evaluate]
-  simp only [args, wordSemBadDestArgs, Bool.false_eq_true, if_false, wordSemAddRetLoc,
+  simp only [args, wordSemBadDestArgs, Bool.false_eq_true, ite_false, wordSemAddRetLoc,
     wordSemFindCode, code, List.length_cons, live, not_false_eq_true,
     List.nodup_cons, List.mem_nil_iff, cut, clock]
   simp
   rw [WordSemStateFiniteExact.fix_clock_evaluate, run]
-  simp only [List.length_cons, List.length_nil, not_true_eq_false, false_or, if_false]
+  simp only [List.length_cons, List.length_nil, not_true_eq_false, false_or, ite_false]
   rw [pop]
   simp [domain, WordSemStateFiniteExact.evaluate]
 
@@ -640,10 +640,10 @@ theorem assignEqual_correct {width : Nat} [NeZero width] {C F : Type}
           rw [equalPrefix conf n l dest a1 a2 (some names) target x y reads.1 reads.2]
           change WordSemStateFiniteExact.evaluate (.seq _ _) t5 = _
           rw [evalSeqLocal, evalIfLocal t5 .test 5 (.imm 1) _ _ _ _ false get5 (by rfl) eqTest]
-          simp only [Bool.false_eq_true, if_false]
+          simp only [Bool.false_eq_true, ite_false]
           rw [evalIfLocal t5 .equal 1 (.reg 3) _ _ _ _ false get1
             (by simpa [WordSemStateFiniteExact.getVarImm] using get3) eqWords]
-          simp only [Bool.false_eq_true, if_false]
+          simp only [Bool.false_eq_true, ite_false]
           rw [evalSeqLocal]
           simp only [Option.getD_some]
           rw [wrapped]

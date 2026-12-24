@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.ClosCall.InsertEach
 public import Mathlib.Data.Set.Defs
 

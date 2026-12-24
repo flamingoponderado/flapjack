@@ -25,7 +25,7 @@ theorem riscv_encode_not_nil (i : instruction) : riscvEncode i ≠ [] := by
 empty list, including the original fail encoding for unsupported ASM forms. -/
 private theorem ast_nonempty (i : HolAsm 64) : riscvAst i ≠ [] := by
   fun_cases riscvAst i <;> simp_all [riscvConst32, riscvEncodeFail]
-  all_goals split <;> simp_all
+  split <;> simp_all
 
 /-- Flapjack list-fold length infrastructure over every native instruction;
 no separately claimed original theorem. -/

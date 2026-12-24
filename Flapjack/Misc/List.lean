@@ -129,25 +129,25 @@ theorem alookupGenlist {α : Type} (f : Nat → α) (n k : Nat) :
     simp only [List.map_cons, List.map_nil]
     rw [hsingle]
     by_cases hlt : k < n
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       have hne : ¬ ((k == n) = true) := by
         rw [beq_iff_eq]
         omega
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       simp only [Option.or]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
     · by_cases heq : k = n
       · subst heq
-        rw [if_neg hlt]
-        rw [if_pos (by simp)]
+        rw [ite_eq_right hlt]
+        rw [ite_eq_left (by simp)]
         simp only [Option.or]
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
       · have hne : ¬ ((k == n) = true) := by
           rw [beq_iff_eq]
           exact heq
-        rw [if_neg hlt, if_neg hne]
+        rw [ite_eq_right hlt, ite_eq_right hne]
         simp only [Option.or]
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
 
 /-- Original `MEM_ALOOKUP`: with distinct keys, a pair is a member exactly when
 the lookup returns its value. -/

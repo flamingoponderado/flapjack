@@ -61,7 +61,7 @@ theorem gcForwardPtr_lookup_dataElement {α β : Type} (hs : List (HeapElement �
   | cons head tail ih =>
       simp only [gcForwardPtr] at run
       by_cases h0 : n = 0
-      · rw [if_pos h0] at run
+      · rw [ite_eq_left h0] at run
         cases head with
         | unused len => simp at run
         | forwardPointer p v len => simp at run
@@ -71,15 +71,15 @@ theorem gcForwardPtr_lookup_dataElement {α β : Type} (hs : List (HeapElement �
             subst heapEq
             simp only [heapLookup, elLength] at found ⊢
             by_cases h1 : n1 = 0
-            · simp only [if_pos h1] at found ⊢
+            · simp only [ite_eq_left h1] at found ⊢
               cases found
             · by_cases h2 : n1 < len + 1
               · simp_all
               · simp_all
       · by_cases h2 : n < elLength head
-        · rw [if_neg h0, if_pos h2] at run
+        · rw [ite_eq_right h0, ite_eq_left h2] at run
           simp at run
-        · rw [if_neg h0, if_neg h2] at run
+        · rw [ite_eq_right h0, ite_eq_right h2] at run
           cases step : gcForwardPtr (n - elLength head) tail x a true with
           | mk ys ok' =>
               simp only [step, Prod.mk.injEq] at run
@@ -90,7 +90,7 @@ theorem gcForwardPtr_lookup_dataElement {α β : Type} (hs : List (HeapElement �
                 rw [step, okEq]
               simp only [heapLookup] at found ⊢
               by_cases h1 : n1 = 0
-              · simp only [if_pos h1] at found ⊢
+              · simp only [ite_eq_left h1] at found ⊢
                 exact found
               · by_cases h3 : n1 < elLength head
                 · simp_all
@@ -116,7 +116,7 @@ theorem gcForwardPtr_append {α β : Type} (x0 : List (HeapElement α β)) (n : 
   | cons head tail ih =>
       simp only [List.cons_append, gcForwardPtr] at run
       by_cases h0 : n = 0
-      · rw [if_pos h0] at run
+      · rw [ite_eq_left h0] at run
         cases head with
         | unused len => simp at run
         | forwardPointer p v len => simp at run
@@ -131,12 +131,12 @@ theorem gcForwardPtr_append {α β : Type} (x0 : List (HeapElement α β)) (n : 
               rw [hexp]
               simp only [elLength]
               omega
-            rw [if_pos hpos]
+            rw [ite_eq_left hpos]
             exact ⟨.forwardPointer a1 a len :: tail, by simp [gcForwardPtr, elLength, h0], rfl⟩
       · by_cases h2 : n < elLength head
-        · rw [if_neg h0, if_pos h2] at run
+        · rw [ite_eq_right h0, ite_eq_left h2] at run
           simp at run
-        · rw [if_neg h0, if_neg h2] at run
+        · rw [ite_eq_right h0, ite_eq_right h2] at run
           cases step : gcForwardPtr (n - elLength head) (tail ++ x1) a1 a true with
           | mk ys ok' =>
               simp only [step, Prod.mk.injEq] at run
@@ -148,7 +148,7 @@ theorem gcForwardPtr_append {α β : Type} (x0 : List (HeapElement α β)) (n : 
                 rw [step, okEq]
               have ihApp := ih (n - elLength head) ys stepTrue
               by_cases h3 : n - elLength head < heapLength tail
-              · rw [if_pos h3] at ihApp
+              · rw [ite_eq_left h3] at ihApp
                 obtain ⟨y0, runY0, eqY0⟩ := ihApp
                 have hlt : n < heapLength (head :: tail) := by
                   have hexp : heapLength (head :: tail) =
@@ -156,11 +156,11 @@ theorem gcForwardPtr_append {α β : Type} (x0 : List (HeapElement α β)) (n : 
                     simp [heapLength]
                   rw [hexp]
                   omega
-                rw [if_pos hlt]
+                rw [ite_eq_left hlt]
                 refine ⟨head :: y0, ?_, ?_⟩
                 · simp [gcForwardPtr, h0, h2, runY0]
                 · simp [eqY0]
-              · rw [if_neg h3] at ihApp
+              · rw [ite_eq_right h3] at ihApp
                 obtain ⟨y1, runY1, eqY1⟩ := ihApp
                 have hnlt : ¬ n < heapLength (head :: tail) := by
                   have hexp : heapLength (head :: tail) =
@@ -175,7 +175,7 @@ theorem gcForwardPtr_append {α β : Type} (x0 : List (HeapElement α β)) (n : 
                     simp [heapLength]
                   rw [hexp]
                   omega
-                rw [if_neg hnlt]
+                rw [ite_eq_right hnlt]
                 refine ⟨y1, ?_, ?_⟩
                 · rw [hsub]
                   exact runY1

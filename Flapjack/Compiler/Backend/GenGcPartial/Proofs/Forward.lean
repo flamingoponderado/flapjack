@@ -207,11 +207,11 @@ theorem gcForwardPtr_appendAppend {α β : Type} (x0 x1 x2 : List (HeapElement �
     (lower : heapLength x0 ≤ n) (upper : n < heapLength (x0 ++ x1)) :
     ∃ y, heap1 = x0 ++ y ++ x2 ∧ heapLength y = heapLength x1 := by
   have outer := gcForwardPtr_append (x0 ++ x1) n a1 a x2 heap1 run
-  rw [if_pos upper] at outer
+  rw [ite_eq_left upper] at outer
   obtain ⟨y0, runY0, heapEq⟩ := outer
   have inner := gcForwardPtr_append x0 n a1 a x1 y0 runY0
   have hnot : ¬ n < heapLength x0 := by omega
-  rw [if_neg hnot] at inner
+  rw [ite_eq_right hnot] at inner
   obtain ⟨y1, runY1, eqY1⟩ := inner
   refine ⟨y1, ?_, ?_⟩
   · rw [heapEq, eqY1, List.append_assoc]
@@ -241,7 +241,7 @@ theorem heapSegment_gcForwardPtr {α β : Type} (heap heap1 : List (HeapElement 
     rw [← firstLen]
     rw [heapSplit_appendAt x0 (y ++ x2)]
     dsimp only
-    rw [if_neg hlk]
+    rw [ite_eq_right hlk]
     rw [hsub]
     rw [heapSplit_appendAt y x2]
     rfl

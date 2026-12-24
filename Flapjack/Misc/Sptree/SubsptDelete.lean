@@ -29,12 +29,12 @@ theorem subsptDelete {α : Type} (a b : Spt α) (x : Nat) :
     simp at hv
   have hsame : sptLookup k a = some v := by
     rw [sptLookup_sptDelete] at hv
-    rw [if_neg hkx] at hv
+    rw [ite_eq_right hkx] at hv
     exact hv
   have hk' : sptMem k a := (sptMem_iff_lookup k a).mpr ⟨v, hsame⟩
   obtain ⟨hb, hlook⟩ := h k hk'
   exact ⟨hb, by
-    rw [sptLookup_sptDelete, if_neg hkx]
+    rw [sptLookup_sptDelete, ite_eq_right hkx]
     exact hlook⟩
 
 end Flapjack

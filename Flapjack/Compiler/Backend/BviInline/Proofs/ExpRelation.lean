@@ -128,7 +128,9 @@ private theorem expRelMonoAux (source target : Spt (Nat × Bvi.Exp)) (expression
     have present := (sptMem_iff_lookup _ source).2 ⟨_, lookup⟩
     exact .inlineCall (expsRelMonoAux source target _ _ hxs subset) ((subset _ present).2.trans lookup) length
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Flapjack infrastructure: code extension also preserves the pointwise
 relation on expression lists. -/
@@ -215,7 +217,9 @@ theorem expRel_refl (code : Spt (Nat × Bvi.Exp)) (expression : Bvi.Exp) : ExpRe
     | none => exact .callNone (expsRel_refl code xs)
     | some body => exact .callSome (expsRel_refl code xs) (expRel_refl code body)
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Flapjack infrastructure: reflexivity extends pointwise to lists. -/
 private theorem expsRel_refl (code : Spt (Nat × Bvi.Exp)) (expressions : List Bvi.Exp) :
@@ -282,7 +286,9 @@ private theorem inlineExpSource_rel (cache code : Spt (Nat × Bvi.Exp)) (express
       exact inlineCallNoneExpRel cache code xs ticks target
         ⟨subset, inlineExpsSource_rel cache code xs subset⟩
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Flapjack infrastructure: inlining a list preserves the pointwise
 expression relation under the same cache inclusion. -/

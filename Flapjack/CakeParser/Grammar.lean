@@ -1,8 +1,6 @@
 module
 
 public import Flapjack.CakeParser.Tokens
-public import Std.Tactic.BVDecide.Bitblast.BoolExpr.Basic
-public import Std.Tactic.BVDecide.Bitblast.BVExpr.Basic
 
 @[expose] public section
 

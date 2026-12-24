@@ -31,7 +31,7 @@ theorem doConversion_inl (sourceType : PrimType) (v : SemanticPrimitivesHOL.Valu
     cases sourceType <;> try (rename_i width; cases width)
     all_goals cases targetType <;> try (rename_i width; cases width)
     all_goals simp [doConversion] at converted
-    all_goals split at converted <;> simp_all
+    split at converted <;> simp_all
   rw [equal]
   exact ⟨exception, checked, exn, converted⟩
 

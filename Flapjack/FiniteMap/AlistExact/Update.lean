@@ -53,7 +53,7 @@ theorem afUpdKey_alookup {K V : Type} (k2 : K) (f : V → V) (al : List (K × V)
           intro h
           exact hkk h.symm
         simp [holALookup, hk1, hne]
-      · simp only [holALookup, if_neg hk1]
+      · simp only [holALookup, ite_eq_right hk1]
         rw [ih]
 
 /-- Updating one key preserves the key list (`MAP_FST_AFUPDKEY`). HOL's binder

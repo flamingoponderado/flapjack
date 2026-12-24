@@ -59,10 +59,10 @@ theorem checkFreevarsSubst (tvs : Nat) (names : List MlString) (t : SemanticT) :
     simp only [checkFreevars, decide_eq_true_eq] at checked
     by_cases small : n < targs.length
     · have inside : 0 ≤ n ∧ n < targs.length + 0 := by omega
-      simp only [deBruijnSubst, dif_pos inside]
+      simp only [deBruijnSubst, dite_eq_left inside]
       exact List.all_eq_true.mp all _ (List.getElem_mem small)
     · have outside : ¬ (0 ≤ n ∧ n < targs.length + 0) := by omega
-      simp only [deBruijnSubst, dif_neg outside, if_pos (Nat.zero_le n)]
+      simp only [deBruijnSubst, dite_eq_right outside, ite_eq_left (Nat.zero_le n)]
       simp only [checkFreevars, decide_eq_true_eq]
       omega
   | app ts id =>
@@ -265,12 +265,12 @@ theorem checkFreevarsLem (l : Nat) (names : List MlString) (t : SemanticT) :
         omega
       have targChecked : checkFreevars tvs names targs[n - n1] = true :=
         (List.all_eq_true.mp all) _ (List.getElem_mem within)
-      simp only [deBruijnSubst, dif_pos branch, List.getElem_map]
+      simp only [deBruijnSubst, dite_eq_left branch, List.getElem_map]
       exact checkFreevarsDeBruijnInc tvs names targs[n - n1] targChecked n1 0
     · have outside : ¬ (n1 ≤ n ∧ n < (targs.map (deBruijnInc 0 n1)).length + n1) := by
         rw [List.length_map]
         omega
-      simp only [deBruijnSubst, dif_neg outside, if_neg inside, checkFreevars,
+      simp only [deBruijnSubst, dite_eq_right outside, ite_eq_right inside, checkFreevars,
         decide_eq_true_eq]
       omega
   | app ts id =>
@@ -472,7 +472,7 @@ theorem deBruijn_subst_freevars (skip : Nat) (targs : List SemanticT) (t : Seman
     · intro m range checked
       have bound : m < targs.length := by simpa [checkFreevars] using checked
       have inside : 0 ≤ m ∧ m < targs.length + 0 := by omega
-      simp only [deBruijnSubst, dif_pos inside]
+      simp only [deBruijnSubst, dite_eq_left inside]
       exact (List.all_eq_true.mp hall) targs[m] (List.getElem_mem bound)
     · intro m range lower checked
       have bound : m < targs.length := by simpa [checkFreevars] using checked
@@ -534,8 +534,8 @@ theorem subst_inc_cancel :
       have notRange : ¬ (0 ≤ n + (inc + ts.length) ∧ n + (inc + ts.length) < ts.length + 0) := by
         omega
       have nonneg : 0 ≤ n + (inc + ts.length) := by omega
-      simp only [deBruijnInc, deBruijnSubst, Nat.not_lt_zero, ↓reduceIte, dif_neg notRange,
-        if_pos nonneg]
+      simp only [deBruijnInc, deBruijnSubst, Nat.not_lt_zero, ↓reduceIte, dite_eq_right notRange,
+        ite_eq_left nonneg]
       congr 1
       omega
     · intro us id ih ts inc
@@ -594,7 +594,7 @@ theorem deBruijnSubst_id :
       simp [deBruijnSubst]
     · intro m range checked
       have inside : 0 ≤ m ∧ m < replacement.length + 0 := by omega
-      simp only [deBruijnSubst, dif_pos inside]
+      simp only [deBruijnSubst, dite_eq_left inside]
       exact point m (by omega)
     · intro m range lower checked
       have lt : m < replacement.length := by simpa [checkFreevars] using checked
@@ -659,14 +659,14 @@ theorem typeESubstLem3 (tvs : Nat) (tvs2 : List MlString) (t : SemanticT) :
     simp only [deBruijnSubst, List.length_map]
     by_cases hnk : n ≤ k
     · have hklt : k < targs.length + n := by omega
-      rw [dif_pos (show n ≤ k ∧ k < targs.length + n from ⟨hnk, hklt⟩)]
+      rw [dite_eq_left (show n ≤ k ∧ k < targs.length + n from ⟨hnk, hklt⟩)]
       simp only [List.getElem_map]
       have hidx : k - n < targs.length := by omega
       exact checkFreevarsDeBruijnInc tvs' tvs2 (targs[k - n])
         ((List.all_eq_true.mp hall) _ (List.getElem_mem hidx)) n 0
     · have hk : k < n := by omega
-      rw [dif_neg (by omega : ¬ (n ≤ k ∧ k < targs.length + n))]
-      rw [if_neg hnk]
+      rw [dite_eq_right (by omega : ¬ (n ≤ k ∧ k < targs.length + n))]
+      rw [ite_eq_right hnk]
       simp only [checkFreevars, decide_eq_true_eq]
       omega
   · intro ts id ih hck tvs' targs n hcond

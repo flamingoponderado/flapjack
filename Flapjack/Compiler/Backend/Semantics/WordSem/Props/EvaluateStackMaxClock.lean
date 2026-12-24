@@ -63,8 +63,8 @@ theorem fixClock_addClock {β : Type} (s : WordSemStateFiniteExact width C F)
       ⟨step.1, { (fixClock s step).2 with clock := (fixClock s step).2.clock + ck }⟩ := by
   simp only [fixClock]
   by_cases h : s.clock < step.2.clock
-  · rw [if_pos h, if_pos (by omega)]
-  · rw [if_neg h, if_neg (by omega)]
+  · rw [ite_eq_left h, ite_eq_left (by omega)]
+  · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 /-- Flapjack infrastructure toward HOL `evaluate_stack_max_only_grows`
     (`wordPropsScript.sml:4479`): `dec_clock` keeps the stack maximum. -/
@@ -189,13 +189,13 @@ theorem loopTail_stackMax {width : Nat} [NeZero width] {C : Type} {F : Type}
             | _x => (wordSemExitLoop res, u))) :
         Option (WordSemResult width) × WordSemStateFiniteExact width C F).2.stackMax := by
   by_cases hcont : wordSemContLoop res = true
-  · rw [if_pos hcont]
+  · rw [ite_eq_left hcont]
     by_cases hz : u.clock = 0
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       exact optionLe_refl _
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       exact evaluate_stack_max_le (.loop names c exitNames) (decClock u) _ _ rfl
-  · rw [if_neg hcont, loopExitTail_stackMax exitNames u res]
+  · rw [ite_eq_right hcont, loopExitTail_stackMax exitNames u res]
     exact optionLe_refl _
 
 /-- Flapjack infrastructure toward HOL `evaluate_stack_max_only_grows`
@@ -248,20 +248,20 @@ theorem callTailSome_optionLe {width : Nat} [NeZero width] {C : Type} {F : Type}
     exact optionLe_refl _
   · dsimp only
     by_cases hx : x ≠ .loc l1 l2 ∨ ys.length ≠ n.length
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       exact optionLe_refl _
-    · rw [if_neg hx]
+    · rw [ite_eq_right hx]
       rcases hp : popEnv st with _ | s1
       · exact optionLe_refl _
       · dsimp only
         by_cases hdom : sptDomainEqUnion s1.locals envs.1 envs.2
-        · rw [if_pos hdom]
+        · rw [ite_eq_left hdom]
           have h1 := popEnv_stackMax st s1 hp
           have h2 : (setVars n ys s1).stackMax = s1.stackMax := setVars_stackMax n ys s1
           have h3 := evaluate_stack_max_le retHandler (setVars n ys s1) _ _ rfl
           rw [h2, h1] at h3
           exact h3
-        · rw [if_neg hdom]
+        · rw [ite_eq_right hdom]
           have h1 := popEnv_stackMax st s1 hp
           rw [h1]
           exact optionLe_refl _
@@ -272,16 +272,16 @@ theorem callTailSome_optionLe {width : Nat} [NeZero width] {C : Type} {F : Type}
       obtain ⟨n', hprog, l1', l2'⟩ := hv
       dsimp only
       by_cases hx : x ≠ .loc l1' l2'
-      · rw [if_pos hx]
+      · rw [ite_eq_left hx]
         exact optionLe_refl _
-      · rw [if_neg hx]
+      · rw [ite_eq_right hx]
         by_cases hdom : sptDomainEqUnion st.locals envs.1 envs.2
-        · rw [if_pos hdom]
+        · rw [ite_eq_left hdom]
           have h2 : (setVar n' y st).stackMax = st.stackMax := setVar_stackMax n' y st
           have h3 := evaluate_stack_max_le hprog (setVar n' y st) _ _ rfl
           rw [h2] at h3
           exact h3
-        · rw [if_neg hdom]
+        · rw [ite_eq_right hdom]
           exact optionLe_refl _
   · change optionLe st.stackMax st.stackMax
     exact optionLe_refl _
@@ -417,29 +417,29 @@ theorem stackMax_incClock :
           obtain ⟨hrb', hu1'⟩ := hlong
           rw [hrb', hu1'] at ih ⊢
           by_cases hcont : wordSemContLoop rb = true
-          · rw [if_pos hcont]
-            rw [if_pos hcont]
+          · rw [ite_eq_left hcont]
+            rw [ite_eq_left hcont]
             simp only []
             by_cases hz : u1.clock = 0
-            · rw [if_pos hz]
+            · rw [ite_eq_left hz]
               by_cases hz2 : u1.clock + ck = 0
-              · rw [if_pos hz2]
+              · rw [ite_eq_left hz2]
                 exact ih
-              · rw [if_neg hz2]
+              · rw [ite_eq_right hz2]
                 exact optionLe_trans ih
                   (evaluate_stack_max_le (.loop names c exitNames)
                     (decClock { u1 with clock := u1.clock + ck }) _ _ rfl)
-            · rw [if_neg hz]
+            · rw [ite_eq_right hz]
               have hz2 : u1.clock + ck ≠ 0 := by omega
-              rw [if_neg hz2]
+              rw [ite_eq_right hz2]
               have hd : decClock { u1 with clock := u1.clock + ck } =
                   { decClock u1 with clock := (decClock u1).clock + ck } := by
                 simp only [decClock]
                 rw [show u1.clock + ck - 1 = u1.clock - 1 + ck by omega]
               rw [hd]
               exact stackMax_incClock (.loop names c exitNames) (decClock u1) ck
-          · rw [if_neg hcont]
-            rw [if_neg hcont]
+          · rw [ite_eq_right hcont]
+            rw [ite_eq_right hcont]
             rcases rb with _ | ⟨x, ys⟩ | ⟨x, y⟩ | n | n | _ | _ | _ | _
             · exact ih
             · exact ih
@@ -474,10 +474,10 @@ theorem stackMax_incClock :
         exact optionLe_refl _
       simp only [hg]
       by_cases hbad : wordSemBadDestArgs dest args = true
-      · simp only [hbad, if_true]
+      · simp only [hbad, ite_true]
         exact optionLe_refl _
       have hbad' : wordSemBadDestArgs dest args = false := by simpa using hbad
-      simp only [hbad', Bool.false_eq_true, if_false]
+      simp only [hbad', Bool.false_eq_true, ite_false]
       rcases hf : wordSemFindCode dest (wordSemAddRetLoc ret xs) s.code s.stackSize with
         _ | ⟨args1, prog, ss⟩
       · dsimp only
@@ -489,11 +489,11 @@ theorem stackMax_incClock :
         | some _ => exact optionLe_refl _
         | none =>
           by_cases hz : s.clock = 0
-          · rw [if_pos hz]
+          · rw [ite_eq_left hz]
             by_cases hz2 : s.clock + ck = 0
-            · rw [if_pos hz2, flushState_stackMax, flushState_stackMax]
+            · rw [ite_eq_left hz2, flushState_stackMax, flushState_stackMax]
               exact optionLe_refl _
-            · rw [if_neg hz2, flushState_stackMax]
+            · rw [ite_eq_right hz2, flushState_stackMax]
               rcases hcv : evaluate prog
                   (callEnv args1 ss (decClock { s with clock := s.clock + ck }))
                 with ⟨rc, sc⟩
@@ -510,13 +510,13 @@ theorem stackMax_incClock :
               have h2 := evaluate_stack_max_le prog
                 (callEnv args1 ss (decClock { s with clock := s.clock + ck })) rc sc hcv
               by_cases hb : wordSemBadFunReturn rc = true
-              · rw [if_pos hb]
+              · rw [ite_eq_left hb]
                 exact optionLe_trans h1 h2
-              · rw [if_neg hb]
+              · rw [ite_eq_right hb]
                 exact optionLe_trans h1 h2
-          · rw [if_neg hz]
+          · rw [ite_eq_right hz]
             have hz2 : s.clock + ck ≠ 0 := by omega
-            rw [if_neg hz2]
+            rw [ite_eq_right hz2]
             have hd : callEnv args1 ss (decClock { s with clock := s.clock + ck }) =
                 { callEnv args1 ss (decClock s) with
                   clock := (callEnv args1 ss (decClock s)).clock + ck } := by
@@ -530,37 +530,37 @@ theorem stackMax_incClock :
             have hrec := stackMax_incClock prog (callEnv args1 ss (decClock s)) ck
             rw [hcv, hcv'] at hrec
             by_cases hb : wordSemBadFunReturn rc = true
-            · rw [if_pos hb]
+            · rw [ite_eq_left hb]
               by_cases hb' : wordSemBadFunReturn rc' = true
-              · rw [if_pos hb']
+              · rw [ite_eq_left hb']
                 exact hrec
-              · rw [if_neg hb']
+              · rw [ite_eq_right hb']
                 exact hrec
-            · rw [if_neg hb]
+            · rw [ite_eq_right hb]
               by_cases hb' : wordSemBadFunReturn rc' = true
-              · rw [if_pos hb']
+              · rw [ite_eq_left hb']
                 exact hrec
-              · rw [if_neg hb']
+              · rw [ite_eq_right hb']
                 exact hrec
       | some rv =>
         obtain ⟨n, names, retHandler, l1, l2⟩ := rv
         by_cases hdc : sptDomainEmpty names.1 ∨ ¬ n.Nodup
-        · simp only [hdc, if_true]
+        · simp only [hdc, ite_true]
           exact optionLe_refl _
         have hdc' : ¬ (sptDomainEmpty names.1 ∨ ¬ n.Nodup) := hdc
-        simp only [hdc', if_false]
+        simp only [hdc', ite_false]
         rcases hce : wordSemCutEnvs names s.locals with _ | envs
         · exact optionLe_refl _
         simp only [hce]
         by_cases hz : s.clock = 0
-        · rw [if_pos hz]
+        · rw [ite_eq_left hz]
           by_cases hz2 : s.clock + ck = 0
-          · rw [if_pos hz2]
+          · rw [ite_eq_left hz2]
             dsimp only
             rw [flushState_stackMax, flushState_stackMax]
             rw [show s.clock + ck = s.clock by omega]
             exact optionLe_refl _
-          · rw [if_neg hz2, flushState_stackMax]
+          · rw [ite_eq_right hz2, flushState_stackMax]
             rcases hcv : evaluate prog
                 (callEnv args1 ss
                   (pushEnv envs handler (decClock { s with clock := s.clock + ck })))
@@ -572,9 +572,9 @@ theorem stackMax_incClock :
             rw [callEnv_pushEnv_stackMax_decClock] at h2
             exact optionLe_trans h2
               (callTailSome_optionLe envs handler retHandler n l1 l2 rc sc)
-        · rw [if_neg hz]
+        · rw [ite_eq_right hz]
           have hz2 : s.clock + ck ≠ 0 := by omega
-          rw [if_neg hz2]
+          rw [ite_eq_right hz2]
           have hd : callEnv args1 ss
               (pushEnv envs handler (decClock { s with clock := s.clock + ck })) =
               { callEnv args1 ss (pushEnv envs handler (decClock s)) with
@@ -611,23 +611,23 @@ theorem stackMax_incClock :
               exact optionLe_refl _
             · dsimp only
               by_cases hx : x ≠ .loc l1 l2 ∨ ys.length ≠ n.length
-              · simp only [if_pos hx]
+              · simp only [ite_eq_left hx]
                 exact optionLe_refl _
-              simp only [if_neg hx]
+              simp only [ite_eq_right hx]
               rw [popEnv_withClock sc (sc.clock + ck)]
               rcases hp : popEnv sc with _ | s1
               · dsimp only
                 exact optionLe_refl _
               · simp only [hp, Option.map_some]
                 by_cases hdom : sptDomainEqUnion s1.locals envs.1 envs.2
-                · simp only [if_pos hdom]
+                · simp only [ite_eq_left hdom]
                   have hc := evaluate_clock prog
                     (callEnv args1 ss (pushEnv envs handler (decClock s))) _ sc hcv
                   have hc2 : s1.clock = sc.clock ∧ s1.termdep = sc.termdep :=
                     ⟨popEnv_clock sc s1 hp, popEnv_termdep sc s1 hp⟩
                   rw [show sc.clock = s1.clock from (popEnv_clock sc s1 hp).symm]
                   exact stackMax_incClock retHandler (setVars n ys s1) ck
-                · simp only [if_neg hdom]
+                · simp only [ite_eq_right hdom]
                   exact optionLe_refl _
             · dsimp only
               cases handler with
@@ -637,13 +637,13 @@ theorem stackMax_incClock :
                   (callEnv args1 ss (pushEnv envs (some hv) (decClock s))) _ sc hcv
                 obtain ⟨n', hprog, l1', l2'⟩ := hv
                 by_cases hx : x ≠ .loc l1' l2'
-                · simp only [if_pos hx]
+                · simp only [ite_eq_left hx]
                   exact optionLe_refl _
-                simp only [if_neg hx]
+                simp only [ite_eq_right hx]
                 by_cases hdom : sptDomainEqUnion sc.locals envs.1 envs.2
-                · simp only [if_pos hdom]
+                · simp only [ite_eq_left hdom]
                   exact stackMax_incClock hprog (setVar n' y sc) ck
-                · simp only [if_neg hdom]
+                · simp only [ite_eq_right hdom]
                   exact optionLe_refl _
             · dsimp only
               exact optionLe_refl _
@@ -684,7 +684,7 @@ decreasing_by
     apply wordSemLex
     try (rcases hc with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
+    simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
       true_and] at *
     omega
 

@@ -54,24 +54,24 @@ theorem sptLookupFromList2 {α : Type} (values : List α) (key : Nat) :
   | append_singleton values value ih =>
     rw [sptFromList2_append_singleton, sptFromList_append_singleton]
     by_cases hparity : Even key
-    · rw [if_pos hparity]
+    · rw [ite_eq_left hparity]
       by_cases hkey : key = 2 * values.length
       · have hhalfLen : 2 * values.length / 2 = values.length := by omega
         rw [hkey, hhalfLen, sptLookup_sptInsert_same, sptLookup_sptInsert_same]
       · obtain ⟨half, hhalf⟩ := hparity
         have hhalfNe : key / 2 ≠ values.length := by omega
         rw [sptLookup_sptInsert_ne (2 * values.length) key value (sptFromList2 values) hkey,
-          ih, if_pos ⟨half, hhalf⟩]
+          ih, ite_eq_left ⟨half, hhalf⟩]
         exact (sptLookup_sptInsert_ne values.length (key / 2) value (sptFromList values)
           hhalfNe).symm
-    · rw [if_neg hparity]
+    · rw [ite_eq_right hparity]
       by_cases hkey : key = 2 * values.length
       · exfalso
         have heven : Even (2 * values.length) := ⟨values.length, by omega⟩
         rw [hkey] at hparity
         exact hparity heven
       · rw [sptLookup_sptInsert_ne (2 * values.length) key value (sptFromList2 values) hkey,
-          ih, if_neg hparity]
+          ih, ite_eq_right hparity]
 
 /-- Original `fromList2_value`: the HOL statement carries the vacuous binders
 `t` and `n`, which are omitted here (they occur nowhere in the body). -/
@@ -82,20 +82,20 @@ theorem fromList2Value {α : Type} (element : α) (values : List α) :
   · intro hmem
     obtain ⟨index, hbound, hvalue⟩ := List.mem_iff_getElem.mp hmem
     refine ⟨2 * index, ?_⟩
-    rw [sptLookupFromList2, if_pos ⟨index, by omega⟩]
+    rw [sptLookupFromList2, ite_eq_left ⟨index, by omega⟩]
     have hhalf : 2 * index / 2 = index := by omega
-    rw [hhalf, sptLookupFromList, dif_pos hbound, hvalue]
+    rw [hhalf, sptLookupFromList, dite_eq_left hbound, hvalue]
   · intro ⟨key, hkey⟩
     by_cases hparity : Even key
-    · rw [sptLookupFromList2, if_pos hparity] at hkey
+    · rw [sptLookupFromList2, ite_eq_left hparity] at hkey
       rw [sptLookupFromList] at hkey
       by_cases hbound : key / 2 < values.length
-      · rw [dif_pos hbound] at hkey
+      · rw [dite_eq_left hbound] at hkey
         have hvalue : values[key / 2]'hbound = element := Option.some.inj hkey
         exact List.mem_iff_getElem.mpr ⟨key / 2, hbound, hvalue⟩
-      · rw [dif_neg hbound] at hkey
+      · rw [dite_eq_right hbound] at hkey
         exact absurd hkey (by simp)
-    · rw [sptLookupFromList2, if_neg hparity] at hkey
+    · rw [sptLookupFromList2, ite_eq_right hparity] at hkey
       exact absurd hkey (by simp)
 
 end Flapjack

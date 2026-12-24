@@ -37,7 +37,7 @@ private noncomputable def finiteBagMultiset {α : Type} (b : Bag α) : Multiset 
 private theorem finiteBagMultisetCount {α : Type} (b : Bag α) (h : finiteBag b) :
     multisetCount (finiteBagMultiset b) = b := by
   classical
-  simp only [finiteBagMultiset, dif_pos h]
+  simp only [finiteBagMultiset, dite_eq_left h]
   exact Classical.choose_spec (finiteBagHasMultiset b h)
 
 private theorem finiteBagMultisetCountAt {α : Type} (b : Bag α) (h : finiteBag b) (x : α) :
@@ -61,7 +61,7 @@ theorem wfBagMultisetStep {α : Type} (r : α → α → Prop) (hr : WellFounded
         · subst b
           exact (notBack .refl).elim
         · exact path⟩ }
-  let : WellFoundedLT α := ⟨hr.transGen⟩
+  let : WellFoundedLT α := hr.transGen
   apply Subrelation.wf _ (InvImage.wf finiteBagMultiset Multiset.wellFounded_isDershowitzMannaLT)
   rintro left right ⟨hl, hr', e, rep, res, eqLeft, eqRight, related⟩
   have hparts : finiteBag rep ∧ finiteBag res := (finiteBagUnionIff rep res).mp (eqLeft ▸ hl)

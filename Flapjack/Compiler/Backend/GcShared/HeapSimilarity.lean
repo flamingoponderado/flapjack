@@ -46,7 +46,7 @@ theorem isSomeDataOrForward_replace {α β : Type} (ha hb : List (HeapElement α
   rw [GenGc.heapLookup_append ptr ha, GenGc.heapLookup_append ptr ha]
   by_cases below : ptr < heapLength ha
   · simp [below]
-  · simp only [below, if_false]
+  · simp only [below, ite_false]
     by_cases zero : ptr - heapLength ha = 0
     · simp [heapLookup, zero, isSomeDataOrForward, isSomeDataElement, isSomeForwardPointer]
     · by_cases inside : ptr - heapLength ha < len + 1
@@ -128,7 +128,7 @@ theorem heapSimilar_data_imp_dataOrForward {α β : Type} (heap0 heap1 : List (H
       · subst old; rfl
     by_cases zero : ptr = 0
     · subst ptr
-      simp only [heapLookup, if_true, isSomeDataElement, Option.some.injEq] at present
+      simp only [heapLookup, ite_true, isSomeDataElement, Option.some.injEq] at present
       obtain ⟨xs, len, data, oldEq⟩ := present
       subst old
       cases now with
@@ -140,9 +140,9 @@ theorem heapSimilar_data_imp_dataOrForward {α β : Type} (heap0 heap1 : List (H
     · by_cases inside : ptr < elLength old
       · simp [heapLookup, zero, inside, isSomeDataElement] at present
       · have next : isSomeDataElement (heapLookup (ptr - elLength old) oldTail) := by
-          simpa only [heapLookup, zero, inside, if_false] using present
+          simpa only [heapLookup, zero, inside, ite_false] using present
         have notInside : ¬ ptr < elLength now := by simpa [← lengthEq] using inside
-        simpa only [heapLookup, zero, notInside, inside, if_false, ← lengthEq] using ih _ next
+        simpa only [heapLookup, zero, notInside, inside, ite_false, ← lengthEq] using ih _ next
 
 /-- A data element in the current heap occurs at the same boundary in the
 original heap. -/
@@ -230,32 +230,32 @@ theorem heapsSimilar_dataOrForward {α β : Type} (h1 h2 : List (HeapElement α 
       obtain ⟨rel, rest⟩ := similar
       have sameLength : elLength head2 = elLength head := by
         by_cases fwd : isForwardPointer head2 = true
-        · rw [if_pos fwd] at rel
+        · rw [ite_eq_left fwd] at rel
           exact rel.1
-        · rw [if_neg fwd] at rel
+        · rw [ite_eq_right fwd] at rel
           rw [rel]
       by_cases zero : ptr = 0
       · subst zero
-        simp only [heapLookup, if_true] at data ⊢
+        simp only [heapLookup, ite_true] at data ⊢
         obtain ⟨xs, len, payload, found⟩ := data
         have headData : head = .dataElement xs len payload := Option.some.inj found
         subst headData
         by_cases fwd : isForwardPointer head2 = true
-        · rw [if_pos fwd] at rel
+        · rw [ite_eq_left fwd] at rel
           cases head2 with
           | unused len => simp [isForwardPointer] at fwd
           | forwardPointer p v l => exact Or.inl ⟨p, v, l, rfl⟩
           | dataElement xs len d => simp [isForwardPointer] at fwd
-        · rw [if_neg fwd] at rel
+        · rw [ite_eq_right fwd] at rel
           subst rel
           exact Or.inr ⟨xs, len, payload, rfl⟩
-      · simp only [heapLookup, if_neg zero] at data ⊢
+      · simp only [heapLookup, ite_eq_right zero] at data ⊢
         by_cases inside : ptr < elLength head
         · simp [isSomeDataElement] at data
           obtain ⟨bound, _⟩ := data
           omega
         · rw [sameLength]
-          rw [if_neg inside] at data ⊢
+          rw [ite_eq_right inside] at data ⊢
           exact ih tail2 (ptr - elLength head) ⟨by simpa [heapsSimilar] using rest, data⟩
 
 end Flapjack.Compiler.Backend

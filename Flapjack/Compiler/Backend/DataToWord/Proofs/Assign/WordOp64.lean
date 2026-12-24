@@ -89,7 +89,7 @@ private theorem addHigh (a b : BitVec 64) :
   simp [Nat.add_mod]
 
   split_ifs <;> simp_all
-  all_goals omega
+  omega
 
 private theorem subLow (a b : BitVec 64) :
     (wordAddCarryHOL (a.setWidth 32) (~~~(b.setWidth 32)) 1).1 = (a-b).setWidth 32 := by
@@ -610,7 +610,7 @@ theorem assignWordOp_correct {width : Nat} [NeZero width] {C F : Type}
               contradiction
             refine ⟨some .notEnoughSpace, out, ?_, ?_, ?_⟩
             · rcases related.2.2.2.2.2.2.1 with h | h <;> subst width <;>
-                simp only [show (32 : Nat) ≠ 64 by decide, if_false, if_true] at header ⊢ <;>
+                simp only [show (32 : Nat) ≠ 64 by decide, ite_false, ite_true] at header ⊢ <;>
                 simpa [compileAssign, DataToWord.arg2, assignWordOpW64, header] using outEval
             · intro _
               refine ⟨outFfi.trans targetFfi.symm, ?_, ?_⟩

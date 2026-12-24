@@ -224,7 +224,7 @@ theorem destClosure_fullSplit (maxApp : Nat) (loc : Option Nat) (v : Value)
               supplied.length < arity) := by
             rw [hlen]
             omega
-          rw [if_pos ⟨hcheck, hok.2⟩, if_pos hge']
+          rw [ite_eq_left ⟨hcheck, hok.2⟩, ite_eq_left hge']
           simp only [List.reverse_reverse, List.take_take, Nat.min_self,
             List.length_take, Nat.min_le_left, List.drop_eq_nil_of_le]
           rfl
@@ -280,9 +280,9 @@ theorem destClosure_fullSplit (maxApp : Nat) (loc : Option Nat) (v : Value)
                 supplied.length < arity) := by
               rw [hlen]
               omega
-            rw [if_pos (by
+            rw [ite_eq_left (by
               simp only [Bool.and_eq_true, decide_eq_true_eq]
-              exact ⟨hcheck, hok.2⟩), if_neg hge']
+              exact ⟨hcheck, hok.2⟩), ite_eq_right hge']
             simp only [List.reverse_reverse, List.take_take, Nat.min_self,
               List.length_take, Nat.min_le_left, List.drop_eq_nil_of_le]
             rfl

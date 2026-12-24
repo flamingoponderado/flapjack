@@ -94,7 +94,7 @@ theorem copyAw8Str_operands {F : Type} (source : State F) (first second third : 
       case intLit offset =>
         cases third <;> try simp at successful
         case litv thirdLit =>
-          cases thirdLit <;> try simp at successful
+          cases thirdLit <;> simp at successful
           case intLit length =>
             cases lookup : storeLookup address source.refs with
             | none => simp [lookup] at successful
@@ -133,7 +133,7 @@ theorem xorAw8Str_operands {F : Type} (source : State F) (first second : Value)
       storeLookup address source.refs = some (.w8array bytes) ∧ xorBytes text.explode bytes = some result := by
   cases first <;> cases second <;> simp [doApp, doAppNumericCore, doAppBasic] at successful
   case loc.litv flag address lit =>
-    cases lit <;> try simp at successful
+    cases lit <;> simp at successful
     case strLit text =>
       cases lookup : storeLookup address source.refs with
       | none => simp [lookup] at successful
@@ -270,7 +270,7 @@ theorem copyStrAw8_operands {F : Type} (source : State F) (a b c d e : Value)
               case loc flag address =>
                 cases e <;> try simp at successful
                 case litv eLit =>
-                  cases eLit <;> try simp at successful
+                  cases eLit <;> simp at successful
                   case intLit dstOffset =>
                     cases lookup : storeLookup address source.refs with
                     | none => simp [lookup] at successful
@@ -303,7 +303,7 @@ theorem copyAw8Aw8_operands {F : Type} (source : State F) (a b c d e : Value)
             case loc dstFlag dstAddress =>
               cases e <;> try simp at successful
               case litv eLit =>
-                cases eLit <;> try simp at successful
+                cases eLit <;> simp at successful
                 case intLit dstOffset =>
                   cases srcLookup : storeLookup srcAddress source.refs with
                   | none => simp [srcLookup] at successful

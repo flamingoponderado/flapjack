@@ -157,11 +157,11 @@ theorem strAppListOpt_concat (l : AppList MlString) :
       obtain ⟨x2, n2⟩ := a2
       simp only [strAppListOpt, makeAppListAnn, h1, h2]
       by_cases hn : n1 + n2 < appListSizeLimit
-      · rw [if_pos hn]
+      · rw [ite_eq_left hn]
         dsimp only
         simp only [shrink, appListAppend, appendAux, concat, List.map_cons, List.map_nil,
           List.flatten_cons, List.flatten_nil, List.append_nil]
-      · rw [if_neg hn]
+      · rw [ite_eq_right hn]
         dsimp only
         simp only [shrink]
         rw [(appListAppend_thm_sameType (shrink x1) (shrink x2) ([] : List MlString)).1]

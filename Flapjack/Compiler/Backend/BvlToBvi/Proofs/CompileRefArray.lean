@@ -84,8 +84,7 @@ theorem simulation_refArray {C F : Type} (arguments : List Bvl.Exp)
                   simp [keyEq]
                 · simpa [adjustRef] using relatedAlloc
             | _ =>
-              all_goals
-                simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                exact (notTypeError run.1.symm).elim
+              simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+              exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

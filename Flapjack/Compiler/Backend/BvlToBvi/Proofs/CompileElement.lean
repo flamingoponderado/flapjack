@@ -102,16 +102,13 @@ theorem simulation_element {C F : Type} (arguments : List Bvl.Exp)
                         simp only [List.map_cons, List.map_nil]
                         rw [doArrayElement_target flag ptr fields index value newRelocate middle targetNext relatedNext lookup nonnegative selected]
                   | _ =>
-                    all_goals
-                      simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                      exact (notTypeError run.1.symm).elim
+                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                    exact (notTypeError run.1.symm).elim
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+                exact (notTypeError run.1.symm).elim
             | _ =>
-              all_goals
-                cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                  exact (notTypeError run.1.symm).elim
+              cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

@@ -154,7 +154,7 @@ theorem rewriteWrapper_getCodeLabels (loc next n : Nat) (e y : Bvi.Exp)
   case case3 =>
     obtain ⟨w, run, rfl⟩ := h
     simp_all [getCodeLabels]
-    all_goals grind
+    grind
   case case4 =>
     obtain ⟨w, run, rfl⟩ := h
     simp_all [getCodeLabels]
@@ -177,13 +177,13 @@ theorem rewriteWorker_getCodeLabels (loc next ptr idx n : Nat) (e : Bvi.Exp) :
     have bound := toBlock_getCodeLabels n loc (.op op xs) bs cb run
     simp only [← getCodeLabelsList_eq] at bound
     simp_all [worker_getCodeLabels, getCodeLabels, ClosLang.assignGetCodeLabel, Set.subset_def]
-    all_goals grind
+    grind
   case case7 =>
     rename_i ptr idx n ticks dest args handler bs cb run
     have bound := toBlock_getCodeLabels n loc (.call ticks dest args handler) bs cb run
     simp only [← getCodeLabelsList_eq] at bound
     simp_all [worker_getCodeLabels, Set.subset_def]
-    all_goals grind
+    grind
   all_goals grind
 
 @[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "compile_exp_code_labels"]

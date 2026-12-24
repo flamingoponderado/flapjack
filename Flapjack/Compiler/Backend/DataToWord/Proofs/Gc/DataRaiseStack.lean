@@ -33,7 +33,7 @@ theorem evaluate_raise_stackShorter {C F : Type} (c : DataLang.Prog) (ys : List 
     DataSem.jumpExc_callEnv_push_noHandler_inv_locals s s2 x ys ss jump
   obtain ⟨inside, n, env, size, xs, suffix, origEq⟩ := DataSem.jumpExcImp s orig origJump
   have bound : (wordSemLastN (s.handler + 1) s.stack).length ≤ s.stack.length := by
-    simpa [wordSemLastN] using Nat.min_le_right (s.handler + 1) s.stack.length
+    simp [wordSemLastN]
   have lengthEq := congrArg List.length suffix
   simp only [List.length_cons] at lengthEq
   have lt : xs.length < s.stack.length := by omega

@@ -51,7 +51,7 @@ theorem doEq_relocate (relocate : Nat → Nat)
         doEqList_relocate relocate source target fields fields2 related firstFields secondFields]
       rw [propext closure1, propext closure2]
     | _ =>
-      all_goals simp [adjustBv_block, adjustBv, BvlSem.doEq]
+      simp [adjustBv_block, adjustBv, BvlSem.doEq]
 termination_by sizeOf first
 
 /-- List equality commutes with relocation when each value is well formed. -/

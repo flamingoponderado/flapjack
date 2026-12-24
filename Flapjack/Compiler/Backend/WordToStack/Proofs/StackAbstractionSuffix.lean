@@ -47,7 +47,6 @@ theorem stackRelAuxDrop {locWidth width frameWidth : Nat}
                   rcases entry with ⟨targetHandler, bits, words⟩
                   cases handler <;> cases targetHandler <;> simp only [stackRelAux] at related
                   all_goals
-                    try contradiction
                     simp only [List.drop_succ_cons]
                     apply ih
                     first | exact related.2.2.2 | exact related.2.2.2.2.2
@@ -76,8 +75,9 @@ theorem absStackSuffix {width frameWidth : Nat} [NeZero width] [NeZero frameWidt
       subst h
       cases lens <;> simp only [absStack] at decoded
       all_goals
-        try contradiction
-        try split at decoded <;> simp_all [wordSemLastN, handlerVal, absStack]
+        first
+          | contradiction
+          | (split at decoded <;> simp_all [wordSemLastN, handlerVal, absStack])
   | cons frame frames ih =>
       have sizes := absStackImpLength bs (frame :: frames) words lens stack decoded
       by_cases whole : h = (frame :: frames).length
@@ -102,7 +102,7 @@ theorem absStackSuffix {width frameWidth : Nat} [NeZero width] [NeZero frameWidt
                 | none => simp [absStack, bitmap] at decoded
                 | some bits =>
                   simp only [absStack, bitmap] at decoded
-                  try split at decoded <;> simp_all
+                  split at decoded <;> simp_all
                   cases tail : absStack bs frames (words.drop len) lens with
                   | none => simp [tail] at decoded
                   | some rest =>
@@ -130,7 +130,7 @@ theorem absStackSuffix {width frameWidth : Nat} [NeZero width] [NeZero frameWidt
                       | none => simp [absStack, bitmap] at decoded
                       | some bits =>
                         simp only [absStack, bitmap] at decoded
-                        try split at decoded <;> simp_all
+                        split at decoded <;> simp_all
                         cases tail : absStack bs frames (words.drop len) lens with
                         | none => simp [tail] at decoded
                         | some rest =>

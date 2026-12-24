@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.BviToData.Proofs.CutEnv
 
 @[expose] public section

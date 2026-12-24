@@ -465,9 +465,9 @@ theorem stackMaxOk_ite_result {r s : WordSemStateFiniteExact width C F}
     StackMaxOk (if c then (none, r)
       else (some (WordSemResult.error : WordSemResult width), s)).2 := by
   by_cases hc : c
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     exact stackMaxOk_of_stackMax_none hr
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     exact hs
 
 /-- The `ShareInst` clause keeps the frame-size bound: the shared-memory
@@ -524,9 +524,9 @@ theorem stackMaxOk_evaluate :
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.1
       rw [ht]
       by_cases hz : s.termdep = 0
-      · simp only [hz, dite_true, if_true]
+      · simp only [hz, dite_true, ite_true]
         exact h
-      · simp only [hz, dite_false, if_false]
+      · simp only [hz, dite_false, ite_false]
         have hq : StackMaxOk
             { s with clock := wordSemMustTerminateLimit width, termdep := s.termdep - 1 } :=
           stackMaxOk_congr rfl rfl rfl h
@@ -582,14 +582,14 @@ theorem stackMaxOk_evaluate :
       dsimp only
       have hc := evaluate_clock c s' rb t1 hb
       by_cases hcont : wordSemContLoop rb = true
-      · simp only [hcont, if_true]
+      · simp only [hcont, ite_true]
         by_cases hz : t1.clock = 0
-        · simp only [if_pos hz]
+        · simp only [ite_eq_left hz]
           exact stackMaxOk_flushState true ih
-        · simp only [if_neg hz, wordSemSTOP]
+        · simp only [ite_eq_right hz, wordSemSTOP]
           exact stackMaxOk_evaluate (.loop names c exitNames) (decClock t1)
             ((stackMaxOk_decClock t1).mpr ih)
-      · simp only [hcont, Bool.false_eq_true, if_false]
+      · simp only [hcont, Bool.false_eq_true, ite_false]
         split
         · split
           · exact ih
@@ -604,9 +604,9 @@ theorem stackMaxOk_evaluate :
       rcases hg : getVars args s with _ | xs
       · exact h
       by_cases hbad : wordSemBadDestArgs dest args = true
-      · simp only [hbad, if_true]
+      · simp only [hbad, ite_true]
         exact h
-      simp only [hbad, Bool.false_eq_true, if_false]
+      simp only [hbad, Bool.false_eq_true, ite_false]
       rcases hf : wordSemFindCode dest (wordSemAddRetLoc ret xs) s.code s.stackSize with
         _ | ⟨args1, prog, ss⟩
       · exact h
@@ -616,9 +616,9 @@ theorem stackMaxOk_evaluate :
         | some _ => exact h
         | none =>
           by_cases hz : s.clock = 0
-          · simp only [hz, if_true]
+          · simp only [hz, ite_true]
             exact stackMaxOk_flushState true h
-          simp only [hz, if_false]
+          simp only [hz, ite_false]
           have hcall : StackMaxOk (callEnv args1 ss (decClock s)) :=
             stackMaxOk_callEnv _ _ _
           have ih := stackMaxOk_evaluate prog (callEnv args1 ss (decClock s)) hcall
@@ -627,22 +627,22 @@ theorem stackMaxOk_evaluate :
           have hc := evaluate_clock prog (callEnv args1 ss (decClock s)) rc sc hcv
           dsimp only
           by_cases hret : wordSemBadFunReturn rc = true
-          · simp only [hret, if_true]
+          · simp only [hret, ite_true]
             exact ih
-          simp only [hret, Bool.false_eq_true, if_false]
+          simp only [hret, Bool.false_eq_true, ite_false]
           exact ih
       | some rv =>
         obtain ⟨n, names, retHandler, l1, l2⟩ := rv
         by_cases hdc : sptDomainEmpty names.1 ∨ ¬ n.Nodup
-        · simp only [hdc, if_true]
+        · simp only [hdc, ite_true]
           exact h
-        simp only [hdc, if_false]
+        simp only [hdc, ite_false]
         rcases hce : wordSemCutEnvs names s.locals with _ | envs
         · exact h
         by_cases hz : s.clock = 0
-        · simp only [hz, if_true]
+        · simp only [hz, ite_true]
           exact stackMaxOk_callTimeout args1 ss envs handler s
-        simp only [hz, if_false]
+        simp only [hz, ite_false]
         have hcall : StackMaxOk (callEnv args1 ss (pushEnv envs handler (decClock s))) :=
           stackMaxOk_callEnv _ _ _
         have ih := stackMaxOk_evaluate prog
@@ -678,14 +678,14 @@ theorem stackMaxOk_evaluate :
               obtain ⟨n2, hprog, l1', l2'⟩ := hv
               dsimp only
               by_cases hx : v ≠ .loc l1' l2'
-              · rw [if_pos hx]
+              · rw [ite_eq_left hx]
                 exact ih
-              · rw [if_neg hx]
+              · rw [ite_eq_right hx]
                 by_cases hdom : sptDomainEqUnion sc.locals envs.1 envs.2
-                · rw [if_pos hdom]
+                · rw [ite_eq_left hdom]
                   exact stackMaxOk_evaluate hprog (setVar n2 w sc)
                     ((stackMaxOk_setVar _ _ _).mpr ih)
-                · rw [if_neg hdom]
+                · rw [ite_eq_right hdom]
                   exact ih
           | «break» k => exact ih
           | «continue» k => exact ih
@@ -841,7 +841,7 @@ decreasing_by
     apply wordSemLex
     try (rcases hc with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
+    simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
       true_and] at *
     omega
 

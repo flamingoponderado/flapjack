@@ -23,7 +23,7 @@ private theorem installError {C F R : Type} (args : List BvlSem.Value)
     (state : BvlSem.State C F) (error : ErrorResult R)
     (run : doInstall args state = .err error) : error = .abort .typeError := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- Primitive errors are type errors or final external-call outcomes. -/
 @[hol "cakeml/compiler/backend/semantics/bvlPropsScript.sml" "do_app_err"
@@ -48,7 +48,7 @@ theorem doAppError {C F : Type} (op : ClosLang.Op) (args : List BvlSem.Value)
     simp only [doApp] at run
     repeat' split at run
     all_goals simp_all
-    all_goals aesop
+    aesop
   | label | thunkOp =>
     simp only [doApp] at run
     repeat' split at run

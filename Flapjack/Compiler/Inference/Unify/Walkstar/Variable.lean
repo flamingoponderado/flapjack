@@ -26,7 +26,9 @@ theorem tWalkstarTuvarProps (s : HolFiniteMapExact Nat InferT) (uv : Nat) (h : t
     rw [walkstarEqn s h (.uvar uv), tWalkEqn.1 s uv, tVwalkEq s h uv, missing]
   · intro eq
     apply tWalkstarVarsNotin s h (.uvar uv) uv
-    rw [eq, tVarsEqn.2.2 uv]
-    rfl
+    rw [eq]
+    change uv ∈ Set.ofPred (tVars (.uvar uv))
+    rw [tVarsEqn.2.2 uv]
+    exact Set.mem_singleton uv
 
 end Flapjack.Compiler.Inference.Unify

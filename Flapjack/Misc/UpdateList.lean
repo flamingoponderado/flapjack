@@ -88,7 +88,7 @@ theorem updateList_not_mem {α β : Type} [DecidableEq α] (ls : List (α × β)
     have hstep : updateList f (hd :: tl) =
         updateList (fun y => if hd.1 = y then hd.2 else f y) tl := rfl
     rw [hstep, ih _ x htl]
-    rw [if_neg (by
+    rw [ite_eq_right (by
       intro heq
       exact hne heq.symm)]
 
@@ -110,7 +110,7 @@ private theorem updateList_head_ne {α β : Type} [DecidableEq α] (f : α → �
       updateList (fun y => if k = y then v else f y) rest := rfl
   rw [hstep]
   apply updateList_congr
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 private theorem updateList_same_head {α β : Type} [DecidableEq α] (f : α → β) (k : α) (v : β)
     (rest : List (α × β)) (h : k ∉ rest.map Prod.fst) :
@@ -118,7 +118,7 @@ private theorem updateList_same_head {α β : Type} [DecidableEq α] (f : α →
   have hstep : updateList f ((k, v) :: rest) =
       updateList (fun y => if k = y then v else f y) rest := rfl
   rw [hstep, updateList_not_mem rest _ k h]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- Original `MAP_ZIP_UPDATE_LIST_ALL_DISTINCT_same`: updating a function at the
 distinct keys of a list with the paired values returns the value list. -/

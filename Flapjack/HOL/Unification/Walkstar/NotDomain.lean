@@ -24,7 +24,7 @@ theorem notFdomWalkstar {α : Type} (s : HolFiniteMapExact Nat (Term α)) (v : N
     change ¬ (s.lookup v ≠ none) at hv
     exact Classical.not_not.mp hv
   classical
-  simp only [walkstar, dif_pos hw]
+  simp only [walkstar, dite_eq_left hw]
   induction t with
   | var u =>
     change v = u at ht

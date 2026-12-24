@@ -22,7 +22,7 @@ theorem filter_isForwardPointer_eq_nil {α β : Type} (heap : List (HeapElement 
     have hhead : isForwardPointer head = false := by
       obtain ⟨ptrs, len, data, rfl⟩ := h head (by simp)
       simp [isForwardPointer]
-    simp only [List.filter_cons, hhead, Bool.false_eq_true, if_false]
+    simp only [List.filter_cons, hhead, Bool.false_eq_true, ite_false]
     exact ih (fun element member => h element (by simp [member]))
 
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "LESS_IMP_heap_lookup"]

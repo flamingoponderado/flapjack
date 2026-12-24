@@ -253,7 +253,7 @@ theorem evaluate_length {C F : Type} :
                 rw [evaluate.eq_def] at run
                 dsimp only at run
                 repeat' split at run <;> simp_all
-                all_goals aesop
+                aesop
               | raise trace body =>
                 rw [evaluate] at run
                 cases bodyRun : evaluate [body] env state with

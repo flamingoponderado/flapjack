@@ -956,6 +956,6 @@ theorem flatDoEval_config {C : Type} (vs : List FlatSem.Value) (cfg next : FlatS
   split at success <;> try contradiction
   split at success <;> try contradiction
   split at success <;> try contradiction
-  all_goals simp_all
+  simp_all
 
 end Flapjack.Compiler.Backend.SourceToFlat.OracleInvariant

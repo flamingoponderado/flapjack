@@ -144,7 +144,7 @@ theorem shmemLoadDomainError
     evalCrepSemHOLProgExact state (.shMem .load8 1 addressExp) = (some .error, state) := by
   rw [evalCrepSemHOLProgExact_shMem_holShape]
   simp only [haddress]
-  rw [if_pos (by simp [crepIsLoadMemOp])]
+  rw [ite_eq_left (by simp [crepIsLoadMemOp])]
   simp [hdestination, crepShMemOpExactHOL, crepShMemLoadExactHOL, hdomain]
 
 theorem shmemLoadExpressionError

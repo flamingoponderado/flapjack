@@ -198,7 +198,7 @@ theorem doApp_arith {C F : Type} (op : ClosLang.IntOp) (a b : Int)
     (allowed : isArith (.intOp op) = true) :
     ∃ integer, ∀ state : BviSem.BviState C F,
       BviSem.doApp (.intOp op) [.number a, .number b] state = (.val (.number integer, state)) := by
-  cases op <;> try simp [isArith] at allowed
+  cases op <;> simp [isArith] at allowed
   case add =>
     refine ⟨a + b, ?_⟩
     intro state
@@ -239,7 +239,7 @@ theorem doApp_relation {C F : Type} (op : ClosLang.IntOp) (a b : Int)
     (allowed : isRel (.intOp op) = true) :
     ∃ value, ∀ state : BviSem.BviState C F,
       BviSem.doApp (.intOp op) [.number a, .number b] state = .val (value, state) := by
-  cases op <;> try simp [isRel] at allowed
+  cases op <;> simp [isRel] at allowed
   case less =>
     refine ⟨boolValue (decide (a < b)), ?_⟩
     intro state
@@ -273,7 +273,8 @@ theorem termInt_total {C F : Type} (ts : List ValueType) (e : Bvi.Exp) (env : Li
       cases hget : ts[n]? with
       | none => simp [termInt, hget] at accepted
       | some ty =>
-        cases ty <;> simp_all [termInt, BEq.beq, Option.instBEq.beq, instBEqValueType.beq, ValueType.ctorIdx]
+        cases ty <;> simp_all [termInt, BEq.beq, instBEqOption.beq,
+          instBEqValueType.beq, ValueType.ctorIdx]
     obtain ⟨value, lookup, typed, _⟩ := tyRel_lookup related n .int found
     obtain ⟨integer, rfl⟩ := typed rfl
     exact ⟨integer, by intro state; simp [BviSem.evaluate, lookup]⟩
@@ -367,7 +368,8 @@ theorem termAny_var_total {C F : Type} (ts : List ValueType) (list : Bool) (n : 
       cases hget : ts[n]? with
       | none => simp [termAny, hget] at accepted
       | some ty =>
-        cases ty <;> simp_all [termAny, BEq.beq, Option.instBEq.beq, instBEqValueType.beq, ValueType.ctorIdx]
+        cases ty <;> simp_all [termAny, BEq.beq, instBEqOption.beq,
+          instBEqValueType.beq, ValueType.ctorIdx]
     obtain ⟨value, lookup, _, typed⟩ := tyRel_lookup related n .list found
     refine ⟨value, (fun _ => typed rfl), ?_⟩
     intro state

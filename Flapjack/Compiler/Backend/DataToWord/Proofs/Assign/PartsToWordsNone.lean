@@ -42,7 +42,7 @@ private theorem partWords_safe {width : Nat} [NeZero width] (conf : Config)
     · have notSmall : ¬ DataSem.smallNum limits.arch64Bit i := by
         intro h
         exact small ((smallNum_iff_smallInt limits i good harch).mp h)
-      simp only [DataSem.limSafePart, if_neg notSmall] at safe
+      simp only [DataSem.limSafePart, ite_eq_right notSmall] at safe
       rw [harch, hls] at safe
       rw [Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.bignumSize_eq i good] at safe
       have lenBound : (Misc.Multiword.n2mw (width := width) i.natAbs).length < 2 ^ conf.lenSize := by omega
@@ -79,14 +79,14 @@ private theorem partWords_safe {width : Nat} [NeZero width] (conf : Config)
     have lengthEq := Flapjack.Basis.Pure.MlString.MlString.length_explode text
     have lenConf : Build.byteLen width text.explode.length < 2 ^ conf.lenSize := by
       rcases good with hw | hw
-      · simp only [Build.byteLen, hw, if_true, lengthEq]
+      · simp only [Build.byteLen, hw, ite_true, lengthEq]
         simpa [hw] using safe.2.1
       · simp only [Build.byteLen, hw, lengthEq]
         simpa [hw] using safe.2.1
     have lenWide : Build.byteLen width text.explode.length < 2 ^ (width - 4) := by
       have bound := safe.1
       rcases good with hw | hw
-      · simp only [Build.byteLen, hw, if_true, lengthEq]
+      · simp only [Build.byteLen, hw, ite_true, lengthEq]
         rw [hw] at bound
         norm_num at bound ⊢
         omega

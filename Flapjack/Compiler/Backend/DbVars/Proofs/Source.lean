@@ -43,7 +43,7 @@ theorem wf_db_to_set_acc (s : DbVarSet) (n : Nat) (a : NumSet)
     intro n a hwf
     by_cases h : v < n
     · simp [dbToSetAcc, h, hwf]
-    · simp only [dbToSetAcc, h, if_false]
+    · simp only [dbToSetAcc, h, ite_false]
       exact sptWfInsert (v - n) () a hwf
   | shift k d ih =>
     intro n a hwf

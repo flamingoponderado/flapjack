@@ -46,7 +46,7 @@ private theorem similarExtracted {width : Nat} [NeZero width]
   induction h with
   | nil => rfl
   | @cons x y xs ys h _ ih =>
-    cases x <;> cases y <;> simp only [lineSimilar] at h <;> try contradiction
+    cases x <;> cases y <;> simp only [lineSimilar] at h
     all_goals simp [extractLabels, ih, h]
 
 @[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "code_similar_extract_labels"

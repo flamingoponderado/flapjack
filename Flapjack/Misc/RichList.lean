@@ -58,9 +58,9 @@ theorem splitP_nil_fst {α : Type} (P : α → Bool) (ls r : List α) :
   | cons h t ih =>
     intro hsplit
     by_cases hp : P h
-    · rw [splitP, if_pos hp, Prod.mk.injEq] at hsplit
+    · rw [splitP, ite_eq_left hp, Prod.mk.injEq] at hsplit
       exact hsplit.2.symm
-    · rw [splitP, if_neg hp, Prod.mk.injEq] at hsplit
+    · rw [splitP, ite_eq_right hp, Prod.mk.injEq] at hsplit
       exact absurd hsplit.1 (by simp)
 
 /-- Original `SPLITP_JOIN`: the two components join back to the input. -/
@@ -76,10 +76,10 @@ theorem splitP_join {α : Type} (P : α → Bool) (ls l r : List α) :
   | cons h t ih =>
     intro hsplit
     by_cases hp : P h
-    · rw [splitP, if_pos hp, Prod.mk.injEq] at hsplit
+    · rw [splitP, ite_eq_left hp, Prod.mk.injEq] at hsplit
       rw [← hsplit.1, ← hsplit.2]
       rfl
-    · rw [splitP, if_neg hp, Prod.mk.injEq] at hsplit
+    · rw [splitP, ite_eq_right hp, Prod.mk.injEq] at hsplit
       have ht : t = (splitP P t).1 ++ (splitP P t).2 := ih _ _ rfl
       rw [← hsplit.1, ← hsplit.2]
       have hcons : h :: t = h :: ((splitP P t).1 ++ (splitP P t).2) :=
@@ -103,13 +103,13 @@ theorem splitP_append {α : Type} (P : α → Bool) (l1 l2 : List α) :
     by_cases hp : P h
     · simp [splitP, hp]
     · have hpf : P h = false := by simpa using hp
-      rw [List.cons_append, splitP, if_neg hp, splitP, if_neg hp,
+      rw [List.cons_append, splitP, ite_eq_right hp, splitP, ite_eq_right hp,
         List.any_cons, hpf, Bool.false_or]
       by_cases ht : t.any P
       · rw [ih]
-        simp only [if_pos ht]
+        simp only [ite_eq_left ht]
       · rw [ih]
-        simp only [if_neg ht]
+        simp only [ite_eq_right ht]
         rfl
 
 /-- Original `SPLITP_NIL_SND_EVERY`: nothing is left over exactly when the split
@@ -121,7 +121,7 @@ theorem splitP_snd_nil_iff {α : Type} (P : α → Bool) (ls r : List α) :
   | nil => simp [splitP]
   | cons h t ih =>
     by_cases hp : P h
-    · rw [splitP, if_pos hp, Prod.mk.injEq]
+    · rw [splitP, ite_eq_left hp, Prod.mk.injEq]
       constructor
       · intro h
         exact absurd h.2 (by simp)
@@ -129,7 +129,7 @@ theorem splitP_snd_nil_iff {α : Type} (P : α → Bool) (ls r : List α) :
         rw [List.all_cons, hp, Bool.not_true, Bool.false_and] at hall
         exact absurd hall (by simp)
     · have hpf : P h = false := by simpa using hp
-      rw [splitP, if_neg hp, List.all_cons, hpf, Bool.not_false, Bool.true_and]
+      rw [splitP, ite_eq_right hp, List.all_cons, hpf, Bool.not_false, Bool.true_and]
       constructor
       · intro hsplit
         rw [Prod.mk.injEq] at hsplit

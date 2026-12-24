@@ -99,20 +99,20 @@ private theorem asmInstCompilerFrame {width : Nat} [NeZero width] {C F : Type}
   | arith operation =>
     cases operation <;> simp only [asmInst, arithUpd, regImm]
     all_goals repeat' first
-      | rfl
+
       | simp_all [binopUpd, updReg, assertState]
       | split
   | mem operator register address =>
     cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
       memLoad32, memStore32, memLoadByte, memStoreByte, addrValue]
     all_goals repeat' first
-      | rfl
+
       | simp_all [updReg, updMem, assertState]
       | split
   | fp operation =>
     cases operation <;> simp only [asmInst, fpUpd, readFpReg]
     all_goals repeat' first
-      | rfl
+
       | simp_all [updFpReg, updReg, assertState]
       | split
 

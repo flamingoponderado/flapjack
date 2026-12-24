@@ -186,7 +186,7 @@ theorem eqPureThmConstructorMismatch {C F : Type} (tx ty : BackendCommon.Tra)
     · exact fun h => hl h.2
   have bFalse : b = false := by
     have eq := h.2.2.2
-    rw [doEq, if_neg mismatch] at eq
+    rw [doEq, ite_eq_right mismatch] at eq
     cases eq
     rfl
   subst b
@@ -232,7 +232,7 @@ theorem eqPureThmConstructorMatch {C F : Type} (tx ty : BackendCommon.Tra)
     simpa [lenX, lenY] using lengthEq
   have listEq : doEqList valuesX.reverse valuesY.reverse = .val b := by
     have eq := h.2.2.2
-    rw [doEq, if_pos ⟨tagEq, valuesLength⟩] at eq
+    rw [doEq, ite_eq_left ⟨tagEq, valuesLength⟩] at eq
     exact eq
   have simpleX : ∀ x ∈ xs, SimpleExp x := by cases h.2.1 with | cons _ _ _ children => exact children
   have simpleY : ∀ y ∈ ys, SimpleExp y := by cases h.2.2.1 with | cons _ _ _ children => exact children
@@ -289,7 +289,7 @@ theorem eqPureThmOneConstructorMismatch {C F : Type} (tx : BackendCommon.Tra)
     · exact fun h => hl h.2
   have bFalse : b = false := by
     have eq := h.2.2.2
-    rw [doEq, if_neg mismatch] at eq
+    rw [doEq, ite_eq_right mismatch] at eq
     cases eq
     rfl
   subst b
@@ -307,7 +307,7 @@ theorem eqPureThmOneConstructorMismatch {C F : Type} (tx : BackendCommon.Tra)
     dsimp only
     split
     all_goals try solve | simp_all [cons, destOp, destCons]
-    all_goals simp_all [cons, destOp, destCons, fields]
+    simp_all [cons, destOp, destCons, fields]
   have headRun : evaluate [.op .none (.blockOp (.tagLenEq tagX xs.length)) [y]] env s =
       (.val [boolValue false], s) := by
     rw [evaluate_ordinaryOp_eq .none _ _ env s (by simp) (by simp), runY]
@@ -368,7 +368,7 @@ theorem eqPureThmOneConstructorMatch {C F : Type} (tx : BackendCommon.Tra)
   have valuesLength : valuesX.reverse.length = fieldsY.length := by simpa [lenX] using lengthEq
   have listEq : doEqList valuesX.reverse fieldsY = .val b := by
     have eq := h.2.2.2
-    rw [doEq, if_pos ⟨tagEq, valuesLength⟩] at eq
+    rw [doEq, ite_eq_left ⟨tagEq, valuesLength⟩] at eq
     exact eq
   have simpleX : ∀ x ∈ xs, SimpleExp x := by cases h.2.1 with | cons _ _ _ children => exact children
   have relX := pureEvalList xs valuesX env s simpleX argsX
@@ -408,7 +408,7 @@ theorem eqPureThmOneConstructorMatch {C F : Type} (tx : BackendCommon.Tra)
     dsimp only
     split
     all_goals try solve | simp_all [cons, destOp, destCons]
-    all_goals simp_all [cons, destOp, destCons, fields]
+    simp_all [cons, destOp, destCons, fields]
   have headRun : evaluate [.op .none (.blockOp (.tagLenEq tagX xs.length)) [y]] env s =
       (.val [boolValue true], s) := by
     rw [evaluate_ordinaryOp_eq .none _ _ env s (by simp) (by simp), runY]
@@ -502,7 +502,7 @@ private theorem pureListCorrect {C F : Type} (env : List Value) (s : State C F)
     have shape : ∃ tagY fieldsY, vy = .block tagY fieldsY := by
       have cmp := h.2.2.2
       rw [valueEq] at cmp
-      cases vy <;> try simp [doEq] at cmp
+      cases vy <;> simp [doEq] at cmp
       case block => exact ⟨_, _, rfl⟩
     obtain ⟨tagY, fieldsY, rfl⟩ := shape
     cases test : (tag != tagY || xs.length != fieldsY.length) with

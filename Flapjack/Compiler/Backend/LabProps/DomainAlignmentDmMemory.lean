@@ -25,7 +25,7 @@ theorem memLoad32AlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   intro hw
   simp only [memLoad32,addrAlignDM]
   simp only [alignDm,memLoad32Exact,alignedBase hw,Bool.and_true,updReg,assertState]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_load_byte_align_dm"
   (words_as_type_indexed_bitvec)]
@@ -35,7 +35,7 @@ theorem memLoadByteAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   intro hw
   simp only [memLoadByte,addrAlignDM]
   simp only [alignDm,memLoadByteAuxExact,alignedBase hw,Bool.and_true,updReg,assertState]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_store32_align_dm"
   (words_as_type_indexed_bitvec)]
@@ -45,7 +45,7 @@ theorem memStore32AlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   intro hw
   simp only [memStore32,addrAlignDM]
   simp only [alignDm,memStore32Exact,alignedBase hw,Bool.and_true,assertState]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_store_byte_align_dm"
   (words_as_type_indexed_bitvec)]
@@ -55,7 +55,7 @@ theorem memStoreByteAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   intro hw
   simp only [memStoreByte,addrAlignDM]
   simp only [alignDm,memStoreByteAuxExact,alignedBase hw,Bool.and_true,assertState]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_op_align_dm"
   (words_as_type_indexed_bitvec)]

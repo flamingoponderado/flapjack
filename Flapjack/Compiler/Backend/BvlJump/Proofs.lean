@@ -79,7 +79,7 @@ theorem evaluate_jumpList {C F : Type} {env : List BvlSem.Value}
 termination_by xs.length
 decreasing_by
   all_goals
-    try simp_wf
+    simp_wf
     simp_all [List.length_take, List.length_drop]
     omega
 
@@ -132,7 +132,7 @@ theorem jumpList_codeLabels (n : Nat) (xs : List Bvl.Exp) :
 termination_by xs.length
 decreasing_by
   all_goals
-    try simp_wf
+    simp_wf
     simp_all
     omega
 

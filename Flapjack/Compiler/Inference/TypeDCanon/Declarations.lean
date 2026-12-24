@@ -240,8 +240,10 @@ theorem typeDTypeDCanon :
             Set.BijOn g ids (fun id => id < ids.ncard) ∧
             TypeDsCanon n mapped ds ids.ncard mappedOut ∧
             tenvEquiv (remapTenv (extendBij f g ids n) out) mappedOut) := by
-  change (∀ extra env d ids out, TypeD extra env d ids out → dGoal extra env d ids out) ∧
-    (∀ extra env ds ids out, TypeDs extra env ds ids out → dsGoal extra env ds ids out)
+  change (∀ extra env d (ids : Set Nat) out,
+      TypeD extra env d (fun x => x ∈ ids) out → dGoal extra env d ids out) ∧
+    (∀ extra env ds (ids : Set Nat) out,
+      TypeDs extra env ds (fun x => x ∈ ids) out → dsGoal extra env ds ids out)
   constructor <;> intro extra env d ids out typed
   all_goals
     first
@@ -275,12 +277,12 @@ theorem typeDTypeDCanon :
       let mappedTypes : TenvAbbrev := alistToNs ((defs.zip newIds).map fun ((params, name, _), id) =>
         (name, (params, SemanticT.app (params.map SemanticT.var) id)))
       have newTypesBound : nsAll (fun _ entry =>
-          setTidsSubset (fun id => tids id ∨ id ∈ ids) entry.2) newTypes := by
+          setTidsSubset (fun id => id ∈ tids ∨ id ∈ ids) entry.2) newTypes := by
         rw [types]
         have decEq : Classical.typeDecidableEq Basis.Pure.MlString.MlString =
             inferInstanceAs (DecidableEq Basis.Pure.MlString.MlString) := Subsingleton.elim _ _
         rw [← decEq]
-        apply nsAllAlistToNs (fun _ entry => setTidsSubset (fun id => tids id ∨ id ∈ ids) entry.2)
+        apply nsAllAlistToNs (fun _ entry => setTidsSubset (fun id => id ∈ tids ∨ id ∈ ids) entry.2)
           ((defs.zip ids).map fun ((params, name, _), id) =>
             (name, (params, SemanticT.app (params.map SemanticT.var) id)))
         intro entry mem
@@ -292,28 +294,28 @@ theorem typeDTypeDCanon :
         · exact Or.inr (equal ▸ idMem)
         · exact False.elim (tidsVars params candidate impossible)
       have oldTypesBound : nsAll (fun _ entry =>
-          setTidsSubset (fun id => tids id ∨ id ∈ ids) entry.2) env.t := by
+          setTidsSubset (fun id => id ∈ tids ∨ id ∈ ids) entry.2) env.t := by
         intro id entry found candidate occurs
         exact Or.inl (envBound.1 id entry found candidate occurs)
       have combinedTypeBound : nsAll (fun _ entry =>
-          setTidsSubset (fun id => tids id ∨ id ∈ ids) entry.2) (nsAppend newTypes env.t) := by
+          setTidsSubset (fun id => id ∈ tids ∨ id ∈ ids) entry.2) (nsAppend newTypes env.t) := by
         have decEq : Classical.typeDecidableEq Basis.Pure.MlString.MlString =
             inferInstanceAs (DecidableEq Basis.Pure.MlString.MlString) := Subsingleton.elim _ _
         rw [← decEq] at newTypesBound oldTypesBound ⊢
         exact nsAll_nsAppend _ _ _ ⟨newTypesBound, oldTypesBound⟩
       have ctorBound : nsAll (fun _ entry =>
-          (∀ t ∈ entry.2.1, setTidsSubset (fun id => tids id ∨ id ∈ ids) t) ∧
-            (tids entry.2.2 ∨ entry.2.2 ∈ ids))
+          (∀ t ∈ entry.2.1, setTidsSubset (fun id => id ∈ tids ∨ id ∈ ids) t) ∧
+            (entry.2.2 ∈ tids ∨ entry.2.2 ∈ ids))
           (buildCtorTenv (α := Basis.Pure.MlString.MlString) (nsAppend newTypes env.t) defs ids) := by
         have decEq : Classical.typeDecidableEq Basis.Pure.MlString.MlString =
             inferInstanceAs (DecidableEq Basis.Pure.MlString.MlString) := Subsingleton.elim _ _
         rw [← decEq]
         exact buildCtorTenvTypeIdentities (M := Basis.Pure.MlString.MlString)
           (nsAppend newTypes env.t) defs ids tids ⟨prim, combinedTypeBound, arity.symm⟩
-      have outputBound : setTidsTenv (fun id => tids id ∨ id ∈ ids)
+      have outputBound : setTidsTenv (fun id => id ∈ tids ∨ id ∈ ids)
           ⟨nsEmpty, buildCtorTenv (nsAppend newTypes env.t) defs ids, newTypes⟩ := by
         exact ⟨newTypesBound, ctorBound, by simp [nsAll, nsLookup_nsEmpty]⟩
-      let ext := extendBij f ids.idxOf (fun id => id ∈ ids) n
+      let ext := extendBij f ids.idxOf (fun x => x ∈ ({id | id ∈ ids} : Set Nat)) n
       have allocated : ∀ i (hi : i < ids.length), ext ids[i] = n + i := by
         intro i hi
         simp [ext, extendBij, List.getElem_mem hi, indexIds i hi]
@@ -335,7 +337,7 @@ theorem typeDTypeDCanon :
             | mk name ctors =>
               simp [tsTidRename, renameVars, allocated i idBound, mappedId, Nat.add_comm]
       have extGood : goodRemap ext := goodRemapExtendBij f ids.idxOf (fun id => id ∈ ids) n ⟨good, noPrim⟩
-      have agreeOld : ∀ id, tids id → ext id = f id := by
+      have agreeOld : ∀ id, id ∈ tids → ext id = f id := by
         intro id member
         have absent : id ∉ ids := fun present => Set.disjoint_left.1 disjoint present member
         simp [ext, extendBij, absent]
@@ -383,17 +385,16 @@ theorem typeDTypeDCanon :
       rw [idsMapped] at ctorEq
       refine ⟨ids.idxOf, ⟨nsEmpty, buildCtorTenv (nsAppend mappedTypes mapped.t) defs newIds, mappedTypes⟩,
         outputBound, noPrim, finiteIds, ?_, ?_, ?_⟩
-      · change Set.BijOn ids.idxOf {id | id ∈ ids} (fun id => id < ({id | id ∈ ids} : Set Nat).ncard)
-        rw [cardIds]
+      · rw [cardIds]
         exact bijIds
-      · change TypeDCanon n mapped (.dtype loc defs) ({id | id ∈ ids} : Set Nat).ncard _
-        rw [cardIds, arity]
+      · rw [cardIds, arity]
         exact TypeDCanon.datatype n newIds mapped defs mappedTypes loc primitiveBound rfl mappedValid rfl
       · have envEq : remapTenv ext
             ⟨nsEmpty, buildCtorTenv (nsAppend newTypes env.t) defs ids, newTypes⟩ =
             ⟨nsEmpty, buildCtorTenv (nsAppend mappedTypes mapped.t) defs newIds, mappedTypes⟩ := by
           simp [remapTenv, nsMap, nsEmpty, mappedTypesEq, ctorEq]
-        rw [show extendBij f ids.idxOf (fun id => id ∈ ids) n = ext from rfl, envEq]
+        rw [show extendBij f ids.idxOf (fun x => x ∈ ({id | id ∈ ids} : Set Nat)) n = ext from rfl,
+          envEq]
         exact tenvEquivRefl _
     case value =>
       intro tvs env p e t bindings loc isVal distinct pattern expression principal
@@ -492,7 +493,8 @@ theorem typeDTypeDCanon :
       · simpa [renamedBindings] using
           TypeDCanon.value n tvs mapped p e (tsTidRename f t) renamedBindings loc
             isVal distinct canonicalPattern canonicalExpression canonicalPrincipal
-      · have extEq : extendBij f id (∅ : Set Nat) n = f := (extendBijId f id (∅ : Set Nat) n).2
+      · have extEq : extendBij f id (fun _ => False) n = f :=
+          (extendBijId f id (fun _ => False) n).2
         simpa [remapTenv, nsMap, nsEmpty, alistToNs, tenvAddTvs, renamedBindings,
           List.map_map, Function.comp_def, extEq] using
           tenvEquivRefl ⟨alistToNs (tenvAddTvs tvs renamedBindings), nsEmpty, nsEmpty⟩
@@ -546,7 +548,8 @@ theorem typeDTypeDCanon :
       · simpa [renamedBindings] using
           TypeDCanon.monomorphic n mapped p e (tsTidRename f t) renamedBindings loc
             ⟨notValue, canonicalDeterm⟩ distinct canonicalPattern canonicalExpression
-      · have extEq : extendBij f id (∅ : Set Nat) n = f := (extendBijId f id (∅ : Set Nat) n).2
+      · have extEq : extendBij f id (fun _ => False) n = f :=
+          (extendBijId f id (fun _ => False) n).2
         simpa [remapTenv, nsMap, nsEmpty, alistToNs, tenvAddTvs, renamedBindings,
           List.map_map, Function.comp_def, extEq] using
           tenvEquivRefl ⟨alistToNs (tenvAddTvs 0 renamedBindings), nsEmpty, nsEmpty⟩
@@ -645,7 +648,8 @@ theorem typeDTypeDCanon :
           simp at bound
       · simpa [renamedBindings] using
           TypeDCanon.recursive n mapped funs renamedBindings tvs loc canonicalFuns canonicalPrincipal
-      · have extEq : extendBij f id (∅ : Set Nat) n = f := (extendBijId f id (∅ : Set Nat) n).2
+      · have extEq : extendBij f id (fun _ => False) n = f :=
+          (extendBijId f id (fun _ => False) n).2
         simpa [remapTenv, nsMap, nsEmpty, alistToNs, tenvAddTvs, renamedBindings,
           List.map_map, Function.comp_def, extEq] using
           tenvEquivRefl ⟨alistToNs (tenvAddTvs tvs renamedBindings), nsEmpty, nsEmpty⟩
@@ -685,7 +689,8 @@ theorem typeDTypeDCanon :
           change _ < (∅ : Set Nat).ncard at bound
           simp at bound
       · simpa using TypeDCanon.abbreviation n mapped tvs name t loc free checked distinct
-      · have extEq : extendBij f id (∅ : Set Nat) n = f := (extendBijId f id (∅ : Set Nat) n).2
+      · have extEq : extendBij f id (fun _ => False) n = f :=
+          (extendBijId f id (fun _ => False) n).2
         simpa [remapTenv, nsMap, nsEmpty, nsSing, extEq, equalTypes] using
           tenvEquivRefl ⟨nsEmpty, nsEmpty, nsSing name (tvs, typeNameSubst mapped.t t)⟩
     case module_ =>
@@ -726,7 +731,7 @@ theorem typeDTypeDCanon :
       have bijAll : Set.BijOn f1 allIds (fun id => id < n + (show Set Nat from ids1).ncard) := by
         apply bijExtendBij tids (show Set Nat from ids1) f g n
         exact ⟨fun id ht hi => Set.disjoint_left.1 disj1 hi ht, bij, bij1⟩
-      have agreeOld : ∀ id, tids id → f1 id = f id := by
+      have agreeOld : ∀ id, id ∈ tids → f1 id = f id := by
         intro id member
         have absent : ¬ ids1 id := fun present => Set.disjoint_left.1 disj1 present member
         simp [f1, extendBij, absent]
@@ -772,9 +777,10 @@ theorem typeDTypeDCanon :
       · rw [cardUnion]
         exact TypeDCanon.local_ n mapped privateDs publicDs mapped1 mapped2 _ _ canon1 canon2
       · have comp : extendBij f (extendBij g g2 ids2 (show Set Nat from ids1).ncard)
-            (unionTypeIds ids1 ids2) n =
+            (fun x => x ∈ Set.ofPred (unionTypeIds ids1 ids2)) n =
             extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) := by
-          exact (extendBijCompose f g g2 ids1 ids2 n (show Set Nat from ids1).ncard).symm
+          simpa only [Set.mem_ofPred_eq, unionTypeIds] using
+            (extendBijCompose f g g2 ids1 ids2 n (show Set Nat from ids1).ncard).symm
         rw [comp]
         exact equiv2
     case exception =>
@@ -790,7 +796,7 @@ theorem typeDTypeDCanon :
       have typeBound : ∀ t ∈ ts, setTidsSubset tids (typeNameSubst env.t t) := by
         intro t _
         exact setTidsSubsetTypeNameSubst env.t t tids ⟨prim, bound.1⟩
-      have exnBound : tids TexnNum := (prim TexnNum (by simp [primTypeNums])).2 rfl
+      have exnBound : TexnNum ∈ tids := (prim TexnNum (by simp [primTypeNums])).2 rfl
       have fixedExn : f TexnNum = TexnNum :=
         mapFixedOnMembers f (TlistNum :: TboolNum :: primTypeNums) good TexnNum (by simp [primTypeNums])
       have equalTypes : (ts.map (typeNameSubst env.t)).map (tsTidRename f) =
@@ -827,7 +833,8 @@ theorem typeDTypeDCanon :
           change _ < (∅ : Set Nat).ncard at bound
           simp at bound
       · simpa using TypeDCanon.exception n mapped name ts loc free checked
-      · have extEq : extendBij f id (∅ : Set Nat) n = f := (extendBijId f id (∅ : Set Nat) n).2
+      · have extEq : extendBij f id (fun _ => False) n = f :=
+          (extendBijId f id (fun _ => False) n).2
         simpa [remapTenv, nsMap, nsEmpty, nsSing, extEq, equalTypes, fixedExn] using
           tenvEquivRefl ⟨nsEmpty, nsSing name ([], ts.map (typeNameSubst mapped.t), TexnNum), nsEmpty⟩
     case cons =>
@@ -859,7 +866,7 @@ theorem typeDTypeDCanon :
       have bijAll : Set.BijOn f1 allIds (fun id => id < n + (show Set Nat from ids1).ncard) := by
         apply bijExtendBij tids (show Set Nat from ids1) f g n
         exact ⟨fun id ht hi => Set.disjoint_left.1 disj1 hi ht, bij, bij1⟩
-      have agreeOld : ∀ id, tids id → f1 id = f id := by
+      have agreeOld : ∀ id, id ∈ tids → f1 id = f id := by
         intro id member
         have absent : ¬ ids1 id := fun present => Set.disjoint_left.1 disj1 present member
         simp [f1, extendBij, absent]
@@ -908,11 +915,13 @@ theorem typeDTypeDCanon :
       · rw [cardUnion]
         exact TypeDsCanon.cons n mapped d ds mapped1 mapped2 _ _ canon1 canon2
       · have comp : extendBij f (extendBij g g2 ids2 (show Set Nat from ids1).ncard)
-            (unionTypeIds ids1 ids2) n =
+            (fun x => x ∈ Set.ofPred (unionTypeIds ids1 ids2)) n =
             extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) := by
-          exact (extendBijCompose f g g2 ids1 ids2 n (show Set Nat from ids1).ncard).symm
+          simpa only [Set.mem_ofPred_eq, unionTypeIds] using
+            (extendBijCompose f g g2 ids1 ids2 n (show Set Nat from ids1).ncard).symm
         rw [remapTenvExtendDecTenv, comp]
-        have agreeFirst : ∀ id, allIds id → extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) id = f1 id := by
+        have agreeFirst : ∀ id, id ∈ allIds →
+            extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) id = f1 id := by
           intro id member
           have absent : ¬ ids2 id := fun present => Set.disjoint_left.1 disj2 present member
           simp [extendBij, absent]
@@ -943,6 +952,6 @@ theorem typeDTypeDCanon :
       · simpa [remapTenv, Flapjack.NamespaceHOL.nsMap, Flapjack.NamespaceHOL.nsEmpty] using
           tenvEquivRefl ⟨Flapjack.NamespaceHOL.nsEmpty, Flapjack.NamespaceHOL.nsEmpty,
             Flapjack.NamespaceHOL.nsEmpty⟩
-    all_goals exact typed
+    exact typed
 
 end Flapjack.Compiler.Inference.TypeDCanon

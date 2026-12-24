@@ -151,7 +151,7 @@ theorem jumpExc_castCompiler {C1 C2 F : Type} (s : State C1 F) (t : State C2 F) 
       (jumpExc s).map (fun next => castCompiler next t) := by
   simp only [jumpExc]
   by_cases inside : s.handler < s.stack.length
-  · simp only [inside, if_true]
+  · simp only [inside, ite_true]
     cases h : s.stack.drop (s.stack.length - (s.handler + 1)) with
     | nil => rfl
     | cons frame rest =>
@@ -367,13 +367,13 @@ private theorem ccCoOnlyDiffAt_assign {C F : Type} (dest : Nat) (op : ClosLang.O
       ffi, space, tstamps, limits, safeFlag, peak⟩
   by_cases namesReq : DataLang.opRequiresNames op == live.isNone
   · simp only [evaluate] at run ⊢
-    rw [if_pos namesReq] at run ⊢
+    rw [ite_eq_left namesReq] at run ⊢
     simp only [typeError, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     exact ⟨target, rfl, ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs,
       clock, code, ffi, space, tstamps, limits, safeFlag, peak⟩⟩
   · simp only [evaluate] at run ⊢
-    rw [if_neg namesReq] at run ⊢
+    rw [ite_eq_right namesReq] at run ⊢
     cases read : getVars names state.locals with
     | none =>
       simp only [read, typeError, Prod.mk.injEq] at run
@@ -439,9 +439,9 @@ private theorem ccCoOnlyDiffAt_tick {C F : Type} (state : State C F) :
     ffi, space, tstamps, limits, safeFlag, peak⟩ := diff
   by_cases zero : state.clock = 0
   · simp only [evaluate] at run ⊢
-    rw [if_pos zero] at run
+    rw [ite_eq_left zero] at run
     rw [← clock] at ⊢
-    rw [if_pos zero] at ⊢
+    rw [ite_eq_left zero] at ⊢
     simp only [timeoutError, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨flushState true target, ?_, ?_⟩
@@ -450,9 +450,9 @@ private theorem ccCoOnlyDiffAt_tick {C F : Type} (state : State C F) :
         ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock, code,
           ffi, space, tstamps, limits, safeFlag, peak⟩
   · simp only [evaluate] at run ⊢
-    rw [if_neg zero] at run
+    rw [ite_eq_right zero] at run
     rw [← clock] at ⊢
-    rw [if_neg zero] at ⊢
+    rw [ite_eq_right zero] at ⊢
     simp only [Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨decClock target, ?_, ?_⟩
@@ -621,18 +621,18 @@ private theorem ccCoOnlyDiffAt_if {C F : Type} (name : Nat) (yes no : DataLang.P
   | some value =>
     by_cases yesValue : isBool true value
     · simp only [evaluate, ← locals, read] at run ⊢
-      rw [if_pos yesValue] at run ⊢
+      rw [ite_eq_left yesValue] at run ⊢
       exact yesIH C' target result next run safe
         ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock, code,
           ffi, space, tstamps, limits, safeFlag, peak⟩
     · by_cases noValue : isBool false value
       · simp only [evaluate, ← locals, read] at run ⊢
-        rw [if_neg yesValue, if_pos noValue] at run ⊢
+        rw [ite_eq_right yesValue, ite_eq_left noValue] at run ⊢
         exact noIH C' target result next run safe
           ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock, code,
             ffi, space, tstamps, limits, safeFlag, peak⟩
       · simp only [evaluate, ← locals, read] at run ⊢
-        rw [if_neg yesValue, if_neg noValue] at run ⊢
+        rw [ite_eq_right yesValue, ite_eq_right noValue] at run ⊢
         simp only [typeError, Prod.mk.injEq] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨target, ?_, ?_⟩
@@ -751,13 +751,13 @@ private theorem ccCoOnlyDiffAt_tailForce {C F : Type} (label src : Nat) (state :
           obtain ⟨args, body, size⟩ := entry
           by_cases zero : state.clock = 0
           · simp only [evaluate, read, th, found] at run
-            rw [if_pos zero] at run
+            rw [ite_eq_left zero] at run
             simp only [timeoutError, Prod.mk.injEq] at run
             obtain ⟨rfl, rfl⟩ := run
             refine ⟨{ target with stack := [], locals := .ln }, ?_, ?_⟩
             · simp only [evaluate, ← locals, ← refs, ← code, ← frameSizes, read, th, found]
               rw [← clock]
-              rw [if_pos zero]
+              rw [ite_eq_left zero]
               simp only [timeoutError]
             · exact stackClear_agree state target
                 ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock,
@@ -775,7 +775,7 @@ private theorem ccCoOnlyDiffAt_tailForce {C F : Type} (label src : Nat) (state :
             generalize bodyRun : evaluate body called = res
             obtain ⟨outcome, last⟩ := res
             simp only [evaluate, read, th, found] at run
-            rw [if_neg zero] at run
+            rw [ite_eq_right zero] at run
             rw [bodyRun] at run
             cases outcome with
             | none =>
@@ -786,7 +786,7 @@ private theorem ccCoOnlyDiffAt_tailForce {C F : Type} (label src : Nat) (state :
               refine ⟨t1, ?_, tAgree⟩
               simp only [evaluate, ← locals, ← refs, ← code, ← frameSizes, read, th, found]
               rw [← clock]
-              rw [if_neg zero]
+              rw [ite_eq_right zero]
               simp only [targetCalled, tRun, typeError]
             | some value =>
               simp only [Prod.mk.injEq] at run
@@ -796,7 +796,7 @@ private theorem ccCoOnlyDiffAt_tailForce {C F : Type} (label src : Nat) (state :
               refine ⟨t1, ?_, tAgree⟩
               simp only [evaluate, ← locals, ← refs, ← code, ← frameSizes, read, th, found]
               rw [← clock]
-              rw [if_neg zero]
+              rw [ite_eq_right zero]
               simp only [targetCalled, tRun]
 /-- Flapjack infrastructure toward the parked HOL `evaluate_cc_co_only_diff`
     (returning-call Force case); no separate HOL original. -/
@@ -885,7 +885,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                   code, ffi, space, tstamps, limits, safeFlag, peak⟩
             by_cases zero : state.clock = 0
             · simp only [evaluate, read, th, found, cut] at run
-              rw [if_pos zero] at run
+              rw [ite_eq_left zero] at run
               simp only [timeoutError, Prod.mk.injEq] at run
               obtain ⟨rfl, rfl⟩ := run
               refine ⟨{ targetCallState with stack := [], locals := .ln }, ?_, ?_⟩
@@ -893,7 +893,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                 rw [cut]
                 simp only [← refs, ← code, ← frameSizes, read, th, found]
                 rw [← clock]
-                rw [if_pos zero]
+                rw [ite_eq_left zero]
                 simp only [timeoutError]
               · exact stackClear_agree callState targetCallState agreeCall
             · have clockLt : callState.clock < state.clock := by
@@ -906,7 +906,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                 simp only [callState] at called bodyRun
                 simp only [bodyRun] at called
                 simp only [evaluate, read, th, found, cut] at run
-                rw [if_neg zero] at run
+                rw [ite_eq_right zero] at run
                 simp only [bodyRun, called] at run
                 cases outcome with
                 | none =>
@@ -921,7 +921,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                   simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read, th,
                     found]
                   rw [← clock]
-                  rw [if_neg zero]
+                  rw [ite_eq_right zero]
                   simp only [targetCallState, clampedT, typeError]
                 | some stopped =>
                   cases stopped with
@@ -937,7 +937,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                     simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read, th,
                       found]
                     rw [← clock]
-                    rw [if_neg zero]
+                    rw [ite_eq_right zero]
                     simp only [targetCallState, clampedT]
                   | val values =>
                     cases values with
@@ -953,7 +953,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                       simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read, th,
                         found]
                       rw [← clock]
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       simp only [targetCallState, clampedT, typeError]
                     | cons head tail =>
                       cases tail with
@@ -970,7 +970,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                         simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read,
                           th, found]
                         rw [← clock]
-                        rw [if_neg zero]
+                        rw [ite_eq_right zero]
                         simp only [targetCallState, clampedT, typeError]
                       | nil =>
                         cases pop : popEnv last with
@@ -987,7 +987,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                           simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read,
                             th, found]
                           rw [← clock]
-                          rw [if_neg zero]
+                          rw [ite_eq_right zero]
                           simp only [targetCallState, clampedT, tPop, typeError]
                         | some popped =>
                           simp only [pop, Prod.mk.injEq] at run
@@ -1009,7 +1009,7 @@ private theorem ccCoOnlyDiffAt_returningForce {C F : Type} (dest : Nat) (live : 
                           · simp only [evaluate, ← locals, cut, ← refs, ← code, ← frameSizes, read,
                               th, found]
                             rw [← clock]
-                            rw [if_neg zero]
+                            rw [ite_eq_right zero]
                             simp only [targetCallState, clampedT, tPop, setVar]
                           · exact setVar_agree popped t2 dest head agreePopped
 
@@ -1127,12 +1127,12 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
       · cases cut : cutEnv live state.locals with
         | none =>
           simp only [evaluate, read, found, cut] at run
-          rw [if_neg (by simp [distinct])] at run
+          rw [ite_eq_right (by simp [distinct])] at run
           simp only [typeError, Prod.mk.injEq] at run
           obtain ⟨rfl, rfl⟩ := run
           refine ⟨target, ?_, ?_⟩
           · simp only [evaluate, ← locals, ← code, ← frameSizes, read, found, cut, typeError]
-            rw [if_neg (by simp [distinct])]
+            rw [ite_eq_right (by simp [distinct])]
           · exact ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock,
               code, ffi, space, tstamps, limits, safeFlag, peak⟩
         | some env =>
@@ -1145,17 +1145,17 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                 code, ffi, space, tstamps, limits, safeFlag, peak⟩
           by_cases zero : state.clock = 0
           · simp only [evaluate, read, found, cut] at run
-            rw [if_neg (by simp [distinct])] at run
-            rw [if_pos zero] at run
+            rw [ite_eq_right (by simp [distinct])] at run
+            rw [ite_eq_left zero] at run
             simp only [timeoutError, Prod.mk.injEq] at run
             obtain ⟨rfl, rfl⟩ := run
             refine ⟨{ targetCallState with stack := [], locals := .ln }, ?_, ?_⟩
             · simp only [evaluate, targetCallState, ← locals, ← code, ← frameSizes]
               rw [cut]
               simp only [read, found]
-              rw [if_neg (by simp [distinct])]
+              rw [ite_eq_right (by simp [distinct])]
               rw [← clock]
-              rw [if_pos zero]
+              rw [ite_eq_left zero]
               simp only [timeoutError]
             · exact stackClear_agree callState targetCallState agreeCall
           · have clockLt : callState.clock < state.clock := by
@@ -1169,8 +1169,8 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                 change last.clock ≤ callState.clock at bound
                 omega
               simp only [evaluate, read, found, cut] at run
-              rw [if_neg (by simp [distinct])] at run
-              rw [if_neg zero] at run
+              rw [ite_eq_right (by simp [distinct])] at run
+              rw [ite_eq_right zero] at run
               simp only [fixClockEvaluate] at run
               simp only [callState] at bodyRun
               rw [bodyRun] at run
@@ -1187,9 +1187,9 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                 simp only [evaluate, ← locals, ← code, ← frameSizes]
                 rw [cut]
                 simp only [read, found]
-                rw [if_neg (by simp [distinct])]
+                rw [ite_eq_right (by simp [distinct])]
                 rw [← clock]
-                rw [if_neg zero]
+                rw [ite_eq_right zero]
                 simp only [targetCallState, clampedT, typeError]
               | some stopped =>
                 cases stopped with
@@ -1197,7 +1197,7 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                   by_cases lengthEq : returned.length = returns.length
                   · cases pop : popEnv last with
                     | none =>
-                      simp only [if_pos lengthEq, pop, typeError, Prod.mk.injEq] at run
+                      simp only [ite_eq_left lengthEq, pop, typeError, Prod.mk.injEq] at run
                       obtain ⟨rfl, rfl⟩ := run
                       obtain ⟨t1, tRun, tAgree⟩ := bodyIH body callState clockLt C'
                         targetCallState (some (.val returned)) last bodyRun safe agreeCall
@@ -1209,12 +1209,12 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                       simp only [evaluate, ← locals, ← code, ← frameSizes]
                       rw [cut]
                       simp only [read, found]
-                      rw [if_neg (by simp [distinct])]
+                      rw [ite_eq_right (by simp [distinct])]
                       rw [← clock]
-                      rw [if_neg zero]
-                      simp only [targetCallState, clampedT, if_pos lengthEq, tPop, typeError]
+                      rw [ite_eq_right zero]
+                      simp only [targetCallState, clampedT, ite_eq_left lengthEq, tPop, typeError]
                     | some popped =>
-                      simp only [if_pos lengthEq, pop, Prod.mk.injEq] at run
+                      simp only [ite_eq_left lengthEq, pop, Prod.mk.injEq] at run
                       obtain ⟨rfl, rfl⟩ := run
                       have nextSafe : popped.safeForSpace = true := by
                         rw [setVars_safeForSpace] at safe
@@ -1233,12 +1233,12 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                       · simp only [evaluate, ← locals, ← code, ← frameSizes]
                         rw [cut]
                         simp only [read, found]
-                        rw [if_neg (by simp [distinct])]
+                        rw [ite_eq_right (by simp [distinct])]
                         rw [← clock]
-                        rw [if_neg zero]
-                        simp only [targetCallState, clampedT, if_pos lengthEq, tPop, setVars]
+                        rw [ite_eq_right zero]
+                        simp only [targetCallState, clampedT, ite_eq_left lengthEq, tPop, setVars]
                       · exact setVars_agree popped t2 returns returned agreePopped
-                  · simp only [if_neg lengthEq, typeError, Prod.mk.injEq] at run
+                  · simp only [ite_eq_right lengthEq, typeError, Prod.mk.injEq] at run
                     obtain ⟨rfl, rfl⟩ := run
                     obtain ⟨t1, tRun, tAgree⟩ := bodyIH body callState clockLt C'
                       targetCallState (some (.val returned)) last bodyRun safe agreeCall
@@ -1249,10 +1249,10 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                     simp only [evaluate, ← locals, ← code, ← frameSizes]
                     rw [cut]
                     simp only [read, found]
-                    rw [if_neg (by simp [distinct])]
+                    rw [ite_eq_right (by simp [distinct])]
                     rw [← clock]
-                    rw [if_neg zero]
-                    simp only [targetCallState, clampedT, if_neg lengthEq, typeError]
+                    rw [ite_eq_right zero]
+                    simp only [targetCallState, clampedT, ite_eq_right lengthEq, typeError]
                 | err error =>
                   cases error with
                   | abort reason =>
@@ -1267,9 +1267,9 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                     simp only [evaluate, ← locals, ← code, ← frameSizes]
                     rw [cut]
                     simp only [read, found]
-                    rw [if_neg (by simp [distinct])]
+                    rw [ite_eq_right (by simp [distinct])]
                     rw [← clock]
-                    rw [if_neg zero]
+                    rw [ite_eq_right zero]
                     simp only [targetCallState, clampedT]
                   | raise value =>
                     cases handler with
@@ -1285,9 +1285,9 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                       simp only [evaluate, ← locals, ← code, ← frameSizes]
                       rw [cut]
                       simp only [read, found]
-                      rw [if_neg (by simp [distinct])]
+                      rw [ite_eq_right (by simp [distinct])]
                       rw [← clock]
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       simp only [targetCallState, clampedT]
                     | some entry =>
                       obtain ⟨hname, hbody⟩ := entry
@@ -1313,17 +1313,17 @@ private theorem ccCoOnlyDiffAt_returningCall {C F : Type} (returns : List Nat) (
                       simp only [evaluate, ← locals, ← code, ← frameSizes]
                       rw [cut]
                       simp only [read, found]
-                      rw [if_neg (by simp [distinct])]
+                      rw [ite_eq_right (by simp [distinct])]
                       rw [← clock]
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       simp only [targetCallState, clampedT, tRun2]
       · simp only [evaluate, read, found] at run
-        rw [if_pos (by simp [distinct])] at run
+        rw [ite_eq_left (by simp [distinct])] at run
         simp only [typeError, Prod.mk.injEq] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨target, ?_, ?_⟩
         · simp only [evaluate, ← locals, ← code, ← frameSizes, read, found, typeError]
-          rw [if_pos (by simp [distinct])]
+          rw [ite_eq_left (by simp [distinct])]
         · exact ⟨locals, localsSize, stack, stackMax, frameSizes, global, handlerEq, refs, clock,
             code, ffi, space, tstamps, limits, safeFlag, peak⟩
 

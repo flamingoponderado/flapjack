@@ -70,11 +70,11 @@ theorem valueToList_nil_iff {v : Value} :
           constructor
           · intro h
             by_cases htag : tag = consTag
-            · rw [if_pos htag] at h
+            · rw [ite_eq_left htag] at h
               cases htl : valueToList head2 with
               | none => simp [htl] at h
               | some l => simp [htl] at h
-            · rw [if_neg htag] at h
+            · rw [ite_eq_right htag] at h
               simp at h
           · rintro ⟨ts', heq⟩
             cases heq

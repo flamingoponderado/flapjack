@@ -33,7 +33,7 @@ theorem getCodeLabels_pushOutIf {width : Nat} [NeZero width]
     getCodeLabelsHOL (pushOutIf program) ⊆ getCodeLabelsHOL program := by
   unfold pushOutIf
   fun_induction pushOutIfAux program <;>
-    try simp_all only [getCodeLabelsHOL]
+    simp_all only [getCodeLabelsHOL]
   case case2 =>
     exact Set.Subset.refl _
   case case3 =>

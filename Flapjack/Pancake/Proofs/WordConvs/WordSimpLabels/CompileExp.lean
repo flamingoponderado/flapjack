@@ -37,6 +37,6 @@ theorem getCodeLabels_compileExp {width : Nat} [NeZero width]
   refine (getCodeLabels_simpDuplicateIf _).trans ?_
   refine (getCodeLabels_constFp _).trans ?_
   rw [getCodeLabels_seqAssoc .skip program]
-  simp [getCodeLabelsHOL, Set.empty_union]
+  simp [getCodeLabelsHOL]
 
 end Flapjack.WordConvs.WordSimpLabels

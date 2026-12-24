@@ -30,11 +30,11 @@ theorem oracleEvalThrough_of_step {C D F : Type} (compiler : Compiler D) (f : C 
     ∀ limit xs, oracleEvalThrough (F := F) compiler f limit xs := by
   intro limit
   induction limit using Nat.strong_induction_on with
-  | h limit clockIH =>
+| ind limit clockIH =>
     have bySize : ∀ n xs, sizeOf xs = n → oracleEvalThrough (F := F) compiler f limit xs := by
       intro n
       induction n using Nat.strong_induction_on with
-      | h n sizeIH =>
+| ind n sizeIH =>
         intro xs sizeEq
         apply step limit xs
         · intro ys smaller
@@ -216,6 +216,7 @@ theorem oracleEval_cons {C D F : Type} (compiler : Compiler D) (f : C → D) (li
           simp [headRun, tailRun] at run
           exact notType run.1.symm
         obtain ⟨adjustedTail, lastOk⟩ := tailIH env middle last tailResult middleBound tailRun tailNotType middleOk
+        dsimp only
         rw [adjustedTail]
         cases tailResult <;> simp_all
 

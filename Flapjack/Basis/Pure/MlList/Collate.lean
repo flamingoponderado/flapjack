@@ -58,7 +58,7 @@ theorem collateEqual {α : Type} (l : List α) (f : α → α → Ordering)
   | nil => rfl
   | cons x t ih =>
       simp only [collate]
-      rw [if_pos (h x (by simp))]
+      rw [ite_eq_left (h x (by simp))]
       exact ih (fun y hy => h y (by simp [hy]))
 
 /-- Original `collate_short_thm`: a proper prefix compares `LESS`. -/
@@ -89,7 +89,7 @@ theorem collateShort {α : Type} (f : α → α → Ordering) (l1 l2 : List α)
           have hpre' : xs <+: xs ++ y :: ys := ⟨y :: ys, rfl⟩
           rw [hl2]
           simp only [collate]
-          rw [if_pos (h x)]
+          rw [ite_eq_left (h x)]
           exact ih _ hne' hpre'
 
 /-- Original `collate_long_thm`: a proper extension compares `GREATER`. -/
@@ -121,7 +121,7 @@ theorem collateLong {α : Type} (f : α → α → Ordering) (l1 l2 : List α)
                 rw [hy, hc]
               have hpre' : ys <+: xs := ⟨z :: zs, hxs⟩
               simp only [collate]
-              rw [if_pos (h x)]
+              rw [ite_eq_left (h x)]
               exact ih _ hne' hpre'
 
 /-- Original `collate_cpn_reln_thm`: under an equality-reflecting comparison,
@@ -154,9 +154,9 @@ theorem collate_cpn_reln_thm {α : Type} [DecidableEq α] (f : α → α → Ord
           rfl
         have hcoll : collate f (x :: xs) (y :: ys) = collate f xs ys := by
           simp only [collate]
-          rw [if_pos hf]
+          rw [ite_eq_left hf]
         simp only [cpnToRel, holLLex_cons_cons, hcoll, hR]
-        rw [if_pos hxy]
+        rw [ite_eq_left hxy]
         exact ih ys
       | gt =>
         have hR : (f x y == Ordering.lt) = false := by
@@ -168,7 +168,7 @@ theorem collate_cpn_reln_thm {α : Type} [DecidableEq α] (f : α → α → Ord
           rw [heq] at hf
           exact absurd hf (by decide : Ordering.eq ≠ Ordering.gt)
         simp only [cpnToRel, collate, holLLex_cons_cons, hf]
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         rfl
 
 end Flapjack.Basis.Pure.MlList

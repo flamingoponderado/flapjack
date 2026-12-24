@@ -24,11 +24,11 @@ constant. This local theorem is tagged after the typed original proof replay. -/
 @[hol "cakeml/compiler/backend/proofs/bvl_constProofScript.sml" "dest_simple_eq"]
 theorem simple_eq (expression : Bvl.Exp) (n : Int) :
     simple expression = some n ↔ expression = .op (.intOp (.const n)) [] := by
-  cases expression <;> try simp [simple]
+  cases expression <;> simp [simple]
   case op op args =>
-    cases op <;> try simp
+    cases op <;> simp
     case intOp operation =>
-      cases operation <;> try simp
+      cases operation <;> simp
       case const value => cases args <;> simp
 
 /-- The binary-operation recognizer succeeds exactly for a constant second
@@ -38,7 +38,7 @@ theorem opConst_eq (expression : Bvl.Exp) (result : ClosLang.Op × Bvl.Exp × In
     opConst expression = some result ↔
       ∃ op x n, result = (op, x, n) ∧
         expression = .op op [x, .op (.intOp (.const n)) []] := by
-  cases expression <;> try simp [opConst]
+  cases expression <;> simp [opConst]
   case op op args =>
     cases args with
     | nil => simp
@@ -49,11 +49,11 @@ theorem opConst_eq (expression : Bvl.Exp) (result : ClosLang.Op × Bvl.Exp × In
         cases rest with
         | cons z rest => simp
         | nil =>
-          cases y <;> try simp
+          cases y <;> simp
           case op inner operands =>
-            cases inner <;> try simp
+            cases inner <;> simp
             case intOp operation =>
-              cases operation <;> try simp
+              cases operation <;> simp
               case const n =>
                 cases operands <;> simp
                 constructor
@@ -304,7 +304,7 @@ theorem smartOp2_div_correct {C F : Type} (x y : Bvl.Exp) (env : List Value)
       · simpa [smartOp2, simple, zero] using run
       · simp [evaluateTuple, evaluate, fixClock, doApp, applyNumeric, doIntApp, zero] at run
         rcases run with ⟨rfl, rfl⟩
-        simp only [smartOp2, simple, beq_iff_eq, if_neg zero]
+        simp only [smartOp2, simple, beq_iff_eq, ite_eq_right zero]
         change evaluateTuple ([.op (.intOp (.const (b.fdiv a))) []], env, state) = _
         exact evaluate_intConst (b.fdiv a) env state
 
@@ -331,7 +331,7 @@ theorem smartOp2_mod_correct {C F : Type} (x y : Bvl.Exp) (env : List Value)
       · simpa [smartOp2, simple, zero] using run
       · simp [evaluateTuple, evaluate, fixClock, doApp, applyNumeric, doIntApp, zero] at run
         rcases run with ⟨rfl, rfl⟩
-        simp only [smartOp2, simple, beq_iff_eq, if_neg zero]
+        simp only [smartOp2, simple, beq_iff_eq, ite_eq_right zero]
         change evaluateTuple ([.op (.intOp (.const (b.fmod a))) []], env, state) = _
         exact evaluate_intConst (b.fmod a) env state
 

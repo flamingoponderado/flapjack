@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.FiniteMap.BroadCodec
 public import Flapjack.FiniteMap.DomainExact
 public import Flapjack.Misc.FiniteMapApply
@@ -153,7 +154,7 @@ theorem injFapplyFupdate {α β : Type} [DecidableEq α] [Nonempty β]
         rcases Set.mem_insert_iff.mp hx with h | h
         · exact absurd h hxk
         · exact h
-      rw [holFapplyFupdate, if_neg hxk]
+      rw [holFapplyFupdate, ite_eq_right hxk]
       rw [Set.mem_insert_iff]
       exact Or.inr ⟨x, hxd, rfl⟩
   · intro x y hxy heq
@@ -165,7 +166,7 @@ theorem injFapplyFupdate {α β : Type} [DecidableEq α] [Nonempty β]
           rcases Set.mem_insert_iff.mp hy with h | h
           · exact absurd h hyk
           · exact h
-        simp only [holFapplyFupdate, if_pos hxk, if_neg hyk] at heq
+        simp only [holFapplyFupdate, ite_eq_left hxk, ite_eq_right hyk] at heq
         have hvmem : v ∈ holFrange f := by
           rw [heq]
           exact ⟨y, hyd, rfl⟩
@@ -175,7 +176,7 @@ theorem injFapplyFupdate {α β : Type} [DecidableEq α] [Nonempty β]
         · exact absurd h hxk
         · exact h
       by_cases hyk : y = k
-      · simp only [holFapplyFupdate, if_neg hxk, if_pos hyk] at heq
+      · simp only [holFapplyFupdate, ite_eq_right hxk, ite_eq_left hyk] at heq
         have hvmem : v ∈ holFrange f := by
           rw [← heq]
           exact ⟨x, hxd, rfl⟩
@@ -184,7 +185,7 @@ theorem injFapplyFupdate {α β : Type} [DecidableEq α] [Nonempty β]
           rcases Set.mem_insert_iff.mp hy with h | h
           · exact absurd h hyk
           · exact h
-        simp only [holFapplyFupdate, if_neg hxk, if_neg hyk] at heq
+        simp only [holFapplyFupdate, ite_eq_right hxk, ite_eq_right hyk] at heq
         exact hinj2 x y ⟨hxd, hyd⟩ heq
 
 end Flapjack

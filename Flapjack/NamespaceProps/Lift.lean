@@ -12,7 +12,8 @@ preserves domain equality, as needed by the frontend HOL proofs. -/
 theorem nsDom_lift_eq {M N V W : Type} [DecidableEq M] [DecidableEq N]
     (mn : M) (left : Namespace M N V) (right : Namespace M N W)
     (domain : nsDom left = nsDom right) : nsDom (nsLift mn left) = nsDom (nsLift mn right) := by
-  rw [nsDom_nsLift, nsDom_nsLift, domain]
+  apply Set.ofPred.inj
+  rw [nsDom_nsLift, nsDom_nsLift, congrArg Set.ofPred domain]
 
 /-- Flapjack infrastructure: lifting namespaces with equal module domains
 preserves module-domain equality, as needed by the frontend HOL proofs. -/
@@ -20,7 +21,8 @@ theorem nsDomMod_lift_eq {M N V W : Type} [DecidableEq M]
     (mn : M) (left : Namespace M N V) (right : Namespace M N W)
     (domain : nsDomMod left = nsDomMod right) :
     nsDomMod (nsLift mn left) = nsDomMod (nsLift mn right) := by
-  rw [nsDomMod_nsLift, nsDomMod_nsLift, domain]
+  apply Set.ofPred.inj
+  rw [nsDomMod_nsLift, nsDomMod_nsLift, congrArg Set.ofPred domain]
 
 /-- Mapping and lifting commute for namespaces. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsLift_nsMap"]

@@ -189,7 +189,7 @@ theorem readWriteBytearrayLemma {width : Nat} [NeZero width]
                       domain (panByteAlignHOL (width := width) address)
                   · have hb : b = panGetByteHOL address v bigEndian := by
                       have hEq : some (panGetByteHOL address v bigEndian) = some b := by
-                        simpa only [panMemLoadByteHOL, hcell, hdom, if_true] using hload
+                        simpa only [panMemLoadByteHOL, hcell, hdom, ite_true] using hload
                       injection hEq with h
                       exact h.symm
                     have hstore : panMemStoreByteHOL memory domain bigEndian address b
@@ -198,20 +198,20 @@ theorem readWriteBytearrayLemma {width : Nat} [NeZero width]
                               .word (panSetByteHOL address
                                 (BitVec.ofNat width b.toNat) v bigEndian)
                             else memory current) := by
-                      simp only [panMemStoreByteHOL, hcell, hdom, if_true]
+                      simp only [panMemStoreByteHOL, hcell, hdom, ite_true]
                     rw [hstore]
                     dsimp only
                     funext current
                     by_cases hcur :
                         current = panByteAlignHOL (width := width) address
                     · subst hcur
-                      rw [if_pos rfl, hcell]
+                      rw [ite_eq_left rfl, hcell]
                       congr 1
                       rw [hb]
                       exact panSetByteHOL_panGetByteHOL address v bigEndian hwidth
-                    · rw [if_neg hcur]
+                    · rw [ite_eq_right hcur]
                   · exfalso
-                    simp only [panMemLoadByteHOL, hcell, hdom, if_false] at hload
+                    simp only [panMemLoadByteHOL, hcell, hdom, ite_false] at hload
                     exact absurd hload (Option.some_ne_none b).symm
 
 /-- Flapjack bridge (no HOL declaration): the `word8` byte extraction agrees
@@ -281,7 +281,7 @@ theorem readWriteBytearrayLemmaWord8 {width : Nat} [NeZero width]
                   by_cases hdom : addrs (panByteAlignHOL (width := width) addr)
                   · have hb : b = panGetByteWord8HOL addr v be := by
                       have hEq : some (panGetByteWord8HOL addr v be) = some b := by
-                        simpa only [panMemLoadByteWord8HOL, hcell, hdom, if_true] using hload
+                        simpa only [panMemLoadByteWord8HOL, hcell, hdom, ite_true] using hload
                       injection hEq with h
                       exact h.symm
                     have hstore : panMemStoreByteWord8HOL m addrs be addr b
@@ -289,19 +289,19 @@ theorem readWriteBytearrayLemmaWord8 {width : Nat} [NeZero width]
                             if current = panByteAlignHOL (width := width) addr then
                               .word (panSetByteHOL addr (BitVec.ofNat width b.toNat) v be)
                             else m current) := by
-                      simp only [panMemStoreByteWord8HOL, hcell, hdom, if_true]
+                      simp only [panMemStoreByteWord8HOL, hcell, hdom, ite_true]
                     rw [hstore]
                     dsimp only
                     funext current
                     by_cases hcur : current = panByteAlignHOL (width := width) addr
                     · subst hcur
-                      rw [if_pos rfl, hcell]
+                      rw [ite_eq_left rfl, hcell]
                       congr 1
                       rw [hb, panGetByteWord8HOL_toNat addr v be]
                       exact panSetByteHOL_panGetByteHOL addr v be hwidth
-                    · rw [if_neg hcur]
+                    · rw [ite_eq_right hcur]
                   · exfalso
-                    simp only [panMemLoadByteWord8HOL, hcell, hdom, if_false] at hload
+                    simp only [panMemLoadByteWord8HOL, hcell, hdom, ite_false] at hload
                     exact absurd hload (Option.some_ne_none b).symm
 
 end Flapjack

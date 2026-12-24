@@ -97,7 +97,8 @@ theorem tVwalkInd (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
     apply ih u
     rw [tVREqn]
     rw [hv]
-    simp [tVarsEqn]
+    change u ∈ Set.ofPred (tVars (InferT.uvar u))
+    rw [tVarsEqn.2.2]
     exact Set.mem_singleton u
 
 end Flapjack.Compiler.Inference.Unify

@@ -93,7 +93,7 @@ theorem doApp_err {C F : Type} (op : ClosLang.Op) (args : List Value)
   · unfold doInstall at run
     repeat' split at run
     all_goals simp_all
-    all_goals split at run
+    split at run
     all_goals simp_all
   · simp only [doAppFallback] at run
     cases aux : doAppAux op args state with

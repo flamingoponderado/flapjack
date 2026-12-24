@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Misc.PredSet
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Set.Card
@@ -24,7 +25,7 @@ def holPermutes {α : Type} (f : α → α) (s : α → Prop) : Prop := holBij f
 
 /-- Original `I_PERMUTES`: the identity permutes every set. -/
 @[hol "cakeml/misc/miscScript.sml" "I_PERMUTES"]
-theorem holPermutes_id {α : Type} (s : Set α) : holPermutes id s := by
+theorem holPermutes_id {α : Type} (s : Set α) : holPermutes (id : α → α) s := by
   unfold holPermutes holBij holInj holSurj
   refine ⟨⟨fun x h => h, fun x y _ heq => heq⟩, ⟨fun x h => h, ?_⟩⟩
   intro x hx
@@ -78,7 +79,7 @@ theorem bijUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
     rw [Set.mem_insert_iff]
     by_cases h1 : z = x
     · exact Or.inl (by simp [h1])
-    · simp only [if_neg h1]
+    · simp only [ite_eq_right h1]
       exact Or.inr (hmap z (hz'.resolve_left h1))
   · intro z1 z2 hz heq
     obtain ⟨hz1, hz2⟩ := hz
@@ -91,19 +92,19 @@ theorem bijUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
       · exact h2.symm
       · have hval : f z2 = y := by
           have hcopy := heq
-          simp only [if_neg h2, if_true] at hcopy
+          simp only [ite_eq_right h2, ite_true] at hcopy
           exact hcopy.symm
         exact (hy (hval ▸ hmap _ (hz2'.resolve_left h2))).elim
     · by_cases h2 : z2 = x
       · subst z2
         have hval : f z1 = y := by
           have hcopy := heq
-          simp only [if_neg h1, if_true] at hcopy
+          simp only [ite_eq_right h1, ite_true] at hcopy
           exact hcopy
         exact (hy (hval ▸ hmap _ (hz1'.resolve_left h1))).elim
       · have hval : f z1 = f z2 := by
           have hcopy := heq
-          simp only [if_neg h1, if_neg h2] at hcopy
+          simp only [ite_eq_right h1, ite_eq_right h2] at hcopy
           exact hcopy
         exact hinj _ _ ⟨hz1'.resolve_left h1, hz2'.resolve_left h2⟩ hval
   · intro z hz
@@ -113,7 +114,7 @@ theorem bijUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
     rw [Set.mem_insert_iff]
     by_cases h1 : z = x
     · exact Or.inl (by simp [h1])
-    · simp only [if_neg h1]
+    · simp only [ite_eq_right h1]
       exact Or.inr (hmap z (hz'.resolve_left h1))
   · intro z hz
     have hz' : z ∈ (insert y t : Set β) := hz
@@ -125,7 +126,7 @@ theorem bijUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
         intro heq
         exact hx (heq ▸ hz0)
       refine ⟨z0, Set.mem_insert_of_mem x hz0, ?_⟩
-      simp only [if_neg hne]
+      simp only [ite_eq_right hne]
       exact hz0eq
 
 /-- Original `INJ_UPDATE`: extending an injection by one fresh pair keeps it an
@@ -146,7 +147,7 @@ theorem injUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
     rw [Set.mem_insert_iff]
     by_cases h1 : z = x
     · exact Or.inl (by simp [h1])
-    · simp only [if_neg h1]
+    · simp only [ite_eq_right h1]
       exact Or.inr (hmap z (hz'.resolve_left h1))
   · intro z1 z2 hz heq
     obtain ⟨hz1, hz2⟩ := hz
@@ -159,19 +160,19 @@ theorem injUpdate {α β : Type} [DecidableEq α] (f : α → β) (s : Set α) (
       · exact h2.symm
       · have hval : f z2 = y := by
           have hcopy := heq
-          simp only [if_neg h2, if_true] at hcopy
+          simp only [ite_eq_right h2, ite_true] at hcopy
           exact hcopy.symm
         exact (hy (hval ▸ hmap _ (hz2'.resolve_left h2))).elim
     · by_cases h2 : z2 = x
       · subst z2
         have hval : f z1 = y := by
           have hcopy := heq
-          simp only [if_neg h1, if_true] at hcopy
+          simp only [ite_eq_right h1, ite_true] at hcopy
           exact hcopy
         exact (hy (hval ▸ hmap _ (hz1'.resolve_left h1))).elim
       · have hval : f z1 = f z2 := by
           have hcopy := heq
-          simp only [if_neg h1, if_neg h2] at hcopy
+          simp only [ite_eq_right h1, ite_eq_right h2] at hcopy
           exact hcopy
         exact hinj _ _ ⟨hz1'.resolve_left h1, hz2'.resolve_left h2⟩ hval
 

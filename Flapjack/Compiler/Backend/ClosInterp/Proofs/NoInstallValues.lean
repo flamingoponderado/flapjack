@@ -302,9 +302,8 @@ theorem destThunk_value_noInstall (values : List ClosSem.Value)
   unfold ClosSem.destThunk at found
   repeat' split at found
   all_goals simp_all
-  all_goals
-    rename_i _ _ index _ _ _ heq _
-    exact valid index (.thunk mode value) heq
+  rename_i _ _ index _ _ _ heq _
+  exact valid index (.thunk mode value) heq
 
 /-- Updating a thunk with a no-install result preserves safe references. -/
 theorem updateThunk_noInstall (targets values : List ClosSem.Value)
@@ -314,10 +313,9 @@ theorem updateThunk_noInstall (targets values : List ClosSem.Value)
   unfold ClosSem.updateThunk ClosSem.storeThunk at run
   repeat' split at run
   all_goals simp_all [valuesNoInstall]
-  all_goals
-    rw [← run]
-    apply refsNoInstall_update
-    · exact valid
-    · exact valuesOk
+  rw [← run]
+  apply refsNoInstall_update
+  · exact valid
+  · exact valuesOk
 
 end Flapjack.Compiler.Backend.ClosInterp

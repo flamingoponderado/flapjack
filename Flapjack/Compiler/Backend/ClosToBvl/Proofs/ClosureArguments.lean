@@ -332,7 +332,7 @@ theorem destClosure_full_of_part (maxApp : Nat) (location : Option Nat) (func : 
           have notPartial : ¬ (args ++ argEnv).length + supplied.length < arity0 := by
             simp only [List.length_append] at enough ⊢
             omega
-          simp only [if_pos suppliedLt, if_neg notPartial, Option.some.injEq,
+          simp only [ite_eq_left suppliedLt, ite_eq_right notPartial, Option.some.injEq,
             ClosSem.AppKind.fullApp.injEq, true_and]
           have prefixBound : argEnv.length ≤ arity0 - supplied.length := by
             simp only [List.length_append] at valid
@@ -379,7 +379,7 @@ theorem destClosure_full_of_part (maxApp : Nat) (location : Option Nat) (func : 
               have notPartial : ¬ (args ++ argEnv).length + supplied.length < arity0 := by
                 simp only [List.length_append] at enough ⊢
                 omega
-              simp only [if_pos suppliedLt, if_neg notPartial, Option.some.injEq,
+              simp only [ite_eq_left suppliedLt, ite_eq_right notPartial, Option.some.injEq,
                 ClosSem.AppKind.fullApp.injEq, true_and]
               have prefixBound : argEnv.length ≤ arity0 - supplied.length := by
                 simp only [List.length_append] at valid

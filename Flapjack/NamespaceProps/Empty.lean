@@ -45,9 +45,9 @@ theorem nsAll2_nsEmpty {M N V W : Type} [DecidableEq M] [DecidableEq N]
 /-- The empty namespace has no identifiers in its domain. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsEmpty"]
 theorem nsDom_nsEmpty {M N V : Type} [DecidableEq M] [DecidableEq N] :
-    nsDom (nsEmpty : Namespace M N V) = (∅ : Set (Ident M N)) := by
-  funext id
-  apply propext
+    Set.ofPred (nsDom (nsEmpty : Namespace M N V)) = (∅ : Set (Ident M N)) := by
+  apply Set.ext
+  intro id
   change (∃ v, nsLookup (nsEmpty : Namespace M N V) id = some v) ↔ False
   cases id
   all_goals simp [nsEmpty, nsLookup, List.lookup]
@@ -55,9 +55,9 @@ theorem nsDom_nsEmpty {M N V : Type} [DecidableEq M] [DecidableEq N] :
 /-- The empty namespace's module domain contains only the empty path. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDomMod_nsEmpty"]
 theorem nsDomMod_nsEmpty {M N V : Type} [DecidableEq M] :
-    nsDomMod (nsEmpty : Namespace M N V) = ({[]} : Set (List M)) := by
-  funext path
-  apply propext
+    Set.ofPred (nsDomMod (nsEmpty : Namespace M N V)) = ({[]} : Set (List M)) := by
+  apply Set.ext
+  intro path
   change (∃ v, nsLookupMod (nsEmpty : Namespace M N V) path = some v) ↔ path = []
   cases path with
   | nil => simp [nsEmpty, nsLookupMod]

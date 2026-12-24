@@ -20,7 +20,7 @@ theorem holFmapAsFiniteSupportParamWitness_rangeVars_s {α κ : Type}
 @[hol "HOL/examples/algorithms/unification/triangular/first-order/substScript.sml" "rangevars_def"
   (fmap_as_finite_support_parameters := [s])]
 def rangeVars {α κ : Type} (s : HolFiniteMapExact κ (Term α)) : Set Nat :=
-  Set.sUnion (Set.image vars {t | ∃ key, s.lookup key = some t})
+  Set.sUnion (Set.image (fun t => Set.ofPred (vars t)) {t | ∃ key, s.lookup key = some t})
 
 /-- Canonical map codec roundtrip for the range-variable finiteness theorem. -/
 theorem holFmapAsFiniteSupportParamWitness_finiteRangeVars_s {α κ : Type}
@@ -43,7 +43,8 @@ theorem finiteRangeVars {α κ : Type} (s : HolFiniteMapExact κ (Term α)) :
     refine ⟨key, ?_, ?_⟩
     · exact List.mem_toFinset.mpr (hkeys key (by simp [found]))
     · simp [f, found]
-  apply Set.Finite.sUnion (hrange.image vars)
+  rw [rangeVars]
+  apply Set.Finite.sUnion (hrange.image (fun t => Set.ofPred (vars t)))
   rintro _ ⟨t, _, rfl⟩
   exact finiteVars t
 
@@ -60,7 +61,7 @@ theorem holFmapAsFiniteSupportParamWitness_inFrangeRangeVars_s {α κ : Type}
 theorem inFrangeRangeVars {α κ : Type} (s : HolFiniteMapExact κ (Term α)) (t : Term α)
     (h : t ∈ {t | ∃ key, s.lookup key = some t}) : Set.Subset (vars t) (rangeVars s) := by
   intro v hv
-  exact Set.mem_sUnion.mpr ⟨vars t, ⟨t, h, rfl⟩, hv⟩
+  exact Set.mem_sUnion.mpr ⟨Set.ofPred (vars t), ⟨t, h, rfl⟩, hv⟩
 
 /-- Canonical map codec roundtrip for range variables after update. -/
 theorem holFmapAsFiniteSupportParamWitness_rangeVarsUpdate_s {α κ : Type}

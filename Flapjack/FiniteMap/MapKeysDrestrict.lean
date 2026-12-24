@@ -61,10 +61,10 @@ theorem mapKeys_eraseEqBij {α β γ : Type} [DecidableEq α] [DecidableEq β]
     by_cases hxs : x = s
     · subst hxs
       simp
-    · rw [if_neg hxs, if_neg (fun h => hxs (hf.1 h)), lookup_mapKeys_of_injective hf.1]
+    · rw [ite_eq_right hxs, ite_eq_right (fun h => hxs (hf.1 h)), lookup_mapKeys_of_injective hf.1]
   · have hj' : ∀ x, j ≠ f x := fun x h => hj ⟨x, h⟩
     simp only [eraseEq, FDOMSUB_HOL]
-    rw [if_neg (hj' s)]
+    rw [ite_eq_right (hj' s)]
     rw [show (mapKeys f fm).lookup j = none from lookup_mapKeys_of_not_range fm hj']
     exact (lookup_mapKeys_of_not_range _ hj').symm
 
@@ -103,7 +103,7 @@ theorem mapKeys_drestrictImage {α β γ : Type} {f : α → β} (hf : Function.
     have hnot : j ∉ f '' s := by
       rintro ⟨y, -, hfy⟩
       exact hj' y hfy.symm
-    rw [flookupDrestrict, if_neg hnot]
+    rw [flookupDrestrict, ite_eq_right hnot]
     exact (lookup_mapKeys_of_not_range (drestrict fm s) hj').symm
 
 end Flapjack.HolFiniteMapExact

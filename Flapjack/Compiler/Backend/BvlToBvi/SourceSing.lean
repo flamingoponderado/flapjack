@@ -228,13 +228,13 @@ Hygiene is disabled on purpose: the macro binds the conventional local names
 (`argsCode`, `argsAux`, `finalName`, `shape`, `run`, ...) that the following
 case analysis refers to, so those names must not be renamed. -/
 set_option hygiene false in
-macro "bvlArgsSetup" "using" lemma:Lean.Parser.Tactic.simpLemma : tactic =>
+macro "bvlArgsSetup" "using" lem:Lean.Parser.Tactic.simpLemma : tactic =>
   `(tactic| (
     intro n res next target n2 ys aux relocate run notTypeError compiled related sourceOk envOk
       installed handlers global
     rcases argsCompile : compileListSource n arguments with ⟨argsCode, argsAux, finalName⟩
     have nilRight : smartAppend argsAux .nil = argsAux := (smartAppend_nil argsAux).1
-    simp [compileListSource, compileSingSource, argsCompile, nilRight, $lemma] at compiled
+    simp [compileListSource, compileSingSource, argsCompile, nilRight, $lem] at compiled
     rcases compiled with ⟨rfl, rfl, rfl⟩
     have shape : BvlHandle.Proofs.handleOk arguments :=
       by simpa [BvlHandle.Proofs.handleOk] using handlers

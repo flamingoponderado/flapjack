@@ -288,7 +288,7 @@ theorem localsRel_cutNames {width : Nat} [NeZero width] {γ : Type} (temp : Nat)
       obtain ⟨u, hu⟩ := (sptMem_iff_lookup k names).mp hk
       simp [sptDomain, hu]
     exact (sptMem_iff_lookup k loc').mpr ⟨v, (hr k (hn k hkd)) ▸ hv⟩
-  simp only [wordSemCutNames, htsub, if_true, Option.some.injEq]
+  simp only [wordSemCutNames, htsub, ite_true, Option.some.injEq]
   rw [sptEqThm _ _ ⟨sptWfInter _ _, sptWfInter _ _⟩]
   intro k
   rw [sptLookup_sptInterCases, sptLookup_sptInterCases]
@@ -486,14 +486,14 @@ theorem lr_tick (temp : Nat) (st : WordSemStateFiniteExact width C F) : LrGoal t
   rw [evaluate] at he ⊢
   by_cases hz : st.clock = 0
   · have hz' : ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-    rw [if_pos hz']
-    rw [if_pos hz] at he
+    rw [ite_eq_left hz']
+    rw [ite_eq_left hz] at he
     simp only [Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
     exact ⟨(flushState true st).locals, by rw [flushState_withLocals], rfl⟩
   · have hz' : ¬ ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-    rw [if_neg hz']
-    rw [if_neg hz] at he
+    rw [ite_eq_right hz']
+    rw [ite_eq_right hz] at he
     simp only [Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
     exact ⟨loc, rfl, hl⟩
@@ -533,8 +533,8 @@ theorem lr_set (temp : Nat) (v : WordStoreHOL) (e : WordLangExpHOL (BitVec width
   rw [evaluate] at he ⊢
   rw [locals_rel_word_exp_simp temp loc st e ⟨hv, hl⟩]
   by_cases hb : v = .handler ∨ v = .bitmapBase
-  · simp only [hb, if_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
-  · simp only [hb, if_false] at he ⊢
+  · simp only [hb, ite_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  · simp only [hb, ite_false] at he ⊢
     cases hw : wordExp st e with
     | none => rw [hw] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
     | some w =>
@@ -552,7 +552,7 @@ theorem lr_store (temp v : Nat) (e : WordLangExpHOL (BitVec width))
     locals_rel_get_var_simp v temp st loc ⟨hv.1, hl⟩]
   rcases hw : wordExp st e with _ | (a | _) <;> rcases hg : getVar v st with _ | w <;>
     rw [hw, hg] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   rw [memStore_withLocals]
   cases hm : memStore a w st with
@@ -586,12 +586,12 @@ theorem lr_locValue (temp r l1 : Nat) (st : WordSemStateFiniteExact width C F) :
   rw [evaluate] at he ⊢
   by_cases hc : sptMem l1 st.code
   · have hc' : sptMem l1 ({ st with locals := loc } : WordSemStateFiniteExact width C F).code := hc
-    rw [if_pos hc] at he
-    rw [if_pos hc']
+    rw [ite_eq_left hc] at he
+    rw [ite_eq_left hc']
     simp only [Prod.mk.injEq] at he ⊢
     obtain ⟨rfl, rfl⟩ := he
     exact ⟨sptInsert r (.loc l1 0) loc, ⟨rfl, rfl⟩, locals_rel_set_var temp _ r _ _ hl⟩
-  · rw [if_neg hc] at he
+  · rw [ite_eq_right hc] at he
     simp only [Prod.mk.injEq] at he
     exact absurd he.1.symm herr
 
@@ -601,7 +601,7 @@ theorem lr_move (temp pri : Nat) (moves : List (Nat × Nat))
   simp only [everyVarHOL, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hv
   rw [evaluate] at he ⊢
   by_cases hd : (moves.map Prod.fst).Nodup
-  · rw [if_pos hd] at he ⊢
+  · rw [ite_eq_left hd] at he ⊢
     rw [locals_rel_get_vars_simp _ temp st loc ⟨hv.2, hl⟩]
     cases hg : getVars (moves.map Prod.snd) st with
     | none => rw [hg] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
@@ -611,7 +611,7 @@ theorem lr_move (temp pri : Nat) (moves : List (Nat × Nat))
         obtain ⟨rfl, rfl⟩ := he
         exact ⟨LoopSemStateFiniteExact.sptAlistInsert (moves.map Prod.fst) vs loc, ⟨rfl, rfl⟩,
           locals_rel_alist_insert temp _ vs _ _ ⟨hl, hv.1⟩⟩
-  · rw [if_neg hd] at he
+  · rw [ite_eq_right hd] at he
     simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
 
 theorem lr_raise (temp n : Nat) (st : WordSemStateFiniteExact width C F) :
@@ -643,7 +643,7 @@ theorem lr_return (temp n : Nat) (ms : List Nat) (st : WordSemStateFiniteExact w
     locals_rel_get_vars_simp ms temp st loc ⟨hv.2, hl⟩, flushState_withLocals]
   rcases hg : getVar n st with _ | (_ | ⟨l1, l2⟩) <;> rcases hgs : getVars ms st with _ | ys <;>
     rw [hg, hgs] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only [Prod.mk.injEq] at he ⊢
   obtain ⟨rfl, rfl⟩ := he
   exact ⟨(flushState false st).locals, ⟨rfl, rfl⟩, rfl⟩
@@ -657,7 +657,7 @@ theorem lr_codeBufferWrite (temp r1 r2 : Nat) (st : WordSemStateFiniteExact widt
     locals_rel_get_var_simp r2 temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar r1 st with _ | (w1 | _) <;> rcases hg2 : getVar r2 st with _ | (w2 | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   cases hb : wordSemBufferWrite st.codeBuffer w1 (w2.setWidth 8) with
   | none => rw [hb] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
@@ -676,7 +676,7 @@ theorem lr_dataBufferWrite (temp r1 r2 : Nat) (st : WordSemStateFiniteExact widt
     locals_rel_get_var_simp r2 temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar r1 st with _ | (w1 | _) <;> rcases hg2 : getVar r2 st with _ | (w2 | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   cases hb : wordSemBufferWrite st.dataBuffer w1 w2 with
   | none => rw [hb] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
@@ -696,16 +696,16 @@ theorem lr_storeConsts (temp t1 t2 addr offset : Nat) (words : List (Bool × Bit
     locals_rel_get_var_simp offset temp st loc ⟨hv.2, hl⟩]
   rcases hg1 : getVar addr st with _ | (a | _) <;> rcases hg2 : getVar offset st with _ | (off | _) <;>
     rw [hg1, hg2] at he <;> simp only [Prod.mk.injEq] at he <;>
-    first | exact absurd he.1.symm herr | skip
+    try exact absurd he.1.symm herr
   simp only at he ⊢
   have hd : wordSemConstAddresses a words
       ({ st with locals := loc } : WordSemStateFiniteExact width C F).mdomain =
       wordSemConstAddresses a words st.mdomain := rfl
   rw [hd]
   by_cases hc : ¬ wordSemConstAddresses a words st.mdomain = true
-  · rw [if_pos hc] at he
+  · rw [ite_eq_left hc] at he
     simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
-  · rw [if_neg hc] at he ⊢
+  · rw [ite_eq_right hc] at he ⊢
     simp only [Prod.mk.injEq] at he ⊢
     obtain ⟨rfl, rfl⟩ := he
     refine ⟨_, ⟨rfl, rfl⟩, ?_⟩
@@ -760,7 +760,7 @@ theorem lr_alloc (temp n : Nat) (names : WordLangCutsetsHOL)
   rw [evaluate] at he ⊢
   rw [locals_rel_get_var_simp n temp st loc ⟨hv.1, hl⟩]
   rcases hg : getVar n st with _ | (w | _) <;> rw [hg] at he <;> simp only at he ⊢ <;>
-    first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+    try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   cases hc : wordSemCutEnvs names st.locals with
   | none =>
       unfold alloc at he
@@ -793,7 +793,7 @@ theorem lr_install (temp ptr len dptr dlen : Nat) (names : WordLangCutsetsHOL)
       repeat' split at he
       all_goals first
         | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
-        | (rw [← he]; simp only [*, and_self, if_true])
+        | (rw [← he]; simp only [*, and_self, ite_true])
 
 theorem lr_ffi (temp : Nat) (idx : Basis.Pure.MlString.MlString) (ptr1 len1 ptr2 len2 : Nat)
     (names : WordLangCutsetsHOL) (st : WordSemStateFiniteExact width C F) :
@@ -808,9 +808,7 @@ theorem lr_ffi (temp : Nat) (idx : Basis.Pure.MlString.MlString) (ptr1 len1 ptr2
   refine ⟨rst.locals, ?_, lrPost_refl temp res rst.locals⟩
   change _ = (res, rst)
   repeat' split at he
-  all_goals first
-    | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
-    | skip
+  all_goals try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   all_goals
     have hc' := locals_rel_cut_env temp st.locals loc names _
       ⟨hl, hv.2, ‹wordSemCutEnv names st.locals = some _›⟩
@@ -827,7 +825,7 @@ theorem lr_shareInst (temp : Nat) (op : WordMemOp) (v : Nat) (exp : WordLangExpH
   rw [locals_rel_word_exp_simp temp loc st exp ⟨hv.2, hl⟩]
   have hg := locals_rel_get_var_simp v temp st loc ⟨hv.1, hl⟩
   rcases hw : wordExp st exp with _ | (ad | _) <;> rw [hw] at he <;> simp only at he ⊢ <;>
-    first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+    try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
   cases op <;>
     simp only [shareInst, shMemSetVar, shMemLoad, shMemLoadByte, shMemLoad16, shMemLoad32,
       shMemStore, shMemStoreByte, shMemStore16, shMemStore32, hg] at he ⊢
@@ -835,12 +833,12 @@ theorem lr_shareInst (temp : Nat) (op : WordMemOp) (v : Nat) (exp : WordLangExpH
   all_goals first
     | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
     | (obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-       exact ⟨_, by simp only [*, flushState_withLocals, if_true], rfl⟩)
+       exact ⟨_, by simp only [*, flushState_withLocals, ite_true], rfl⟩)
     | (obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-       exact ⟨loc, by simp only [*, if_true], hl⟩)
+       exact ⟨loc, by simp only [*, ite_true], hl⟩)
     | (obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
        refine ⟨_, ?_, locals_rel_set_var temp _ _ _ _ hl⟩
-       simp only [*, setVar, if_true])
+       simp only [*, setVar, ite_true])
 
 theorem lr_loop (temp : Nat) (names : WordLangNumSetHOL) (c : WordLangProgHOL (BitVec width))
     (exitNames : WordLangNumSetHOL) (st : WordSemStateFiniteExact width C F) :
@@ -877,7 +875,7 @@ theorem lr_call (temp : Nat)
     rcases ret with _ | ⟨n, names, retHandler, l1, l2⟩ <;>
       rcases handler with _ | ⟨a, b, c, d⟩ <;>
       simp only [everyVarHOL, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hv <;>
-      first | exact hv | exact hv.1
+      first | exact hv.1
   have hnames : ∀ n names r l1 l2, ret = some (n, names, r, l1, l2) →
       everyNameHOL (fun x => decide (x < temp)) names = true := by
     intro n names r l1 l2 hr
@@ -896,8 +894,8 @@ theorem lr_call (temp : Nat)
       rw [hg] at he
       simp only at he ⊢
       by_cases hbad : wordSemBadDestArgs dest args = true
-      · simp only [hbad, if_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
-      simp only [hbad, Bool.false_eq_true, if_false] at he ⊢
+      · simp only [hbad, ite_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+      simp only [hbad, Bool.false_eq_true, ite_false] at he ⊢
       cases hf : wordSemFindCode dest (wordSemAddRetLoc ret xs) st.code st.stackSize with
       | none => rw [hf] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
       | some fc =>
@@ -912,17 +910,17 @@ theorem lr_call (temp : Nat)
                   simp only
                   by_cases hz : st.clock = 0
                   · have hz' : ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-                    rw [if_pos hz', if_pos hz, flushState_withLocals]
+                    rw [ite_eq_left hz', ite_eq_left hz, flushState_withLocals]
                   · have hz' : ¬ ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-                    rw [if_neg hz', if_neg hz]
+                    rw [ite_eq_right hz', ite_eq_right hz]
                     rfl
           | some rv =>
               obtain ⟨n, names, retHandler, l1, l2⟩ := rv
               have hnm := hnames n names retHandler l1 l2 rfl
               simp only at he ⊢
               by_cases hdc : sptDomainEmpty names.fst ∨ ¬ n.Nodup
-              · simp only [hdc, if_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
-              simp only [hdc, if_false] at he ⊢
+              · simp only [hdc, ite_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+              simp only [hdc, ite_false] at he ⊢
               cases hce : wordSemCutEnvs names st.locals with
               | none => rw [hce] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
               | some envs =>
@@ -939,10 +937,10 @@ theorem lr_call (temp : Nat)
                   rw [e1, e2]
                   by_cases hz : st.clock = 0
                   · have hz' : ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-                    rw [if_pos hz', if_pos hz]
+                    rw [ite_eq_left hz', ite_eq_left hz]
                     rfl
                   · have hz' : ¬ ({ st with locals := loc } : WordSemStateFiniteExact width C F).clock = 0 := hz
-                    rw [if_neg hz', if_neg hz]
+                    rw [ite_eq_right hz', ite_eq_right hz]
 
 /-- `locals_rel_evaluate_thm` by recursion on `evaluate`'s measure (HOL:
     `completeInduct_on prog_size`). -/
@@ -955,11 +953,11 @@ theorem lr_aux (temp : Nat) :
       simp only [everyVarHOL] at hv
       rw [ht] at he ⊢
       by_cases hz : st.termdep = 0
-      · rw [if_pos hz] at he
+      · rw [ite_eq_left hz] at he
         simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
       · have hz' : ¬ ({ st with locals := loc } : WordSemStateFiniteExact width C F).termdep = 0 := hz
-        rw [if_neg hz] at he
-        rw [if_neg hz']
+        rw [ite_eq_right hz] at he
+        rw [ite_eq_right hz']
         rcases hq : evaluate q { st with
             clock := wordSemMustTerminateLimit width
             termdep := st.termdep - 1 } with ⟨r, s1⟩
@@ -1009,7 +1007,7 @@ theorem lr_aux (temp : Nat) :
         locals_rel_get_var_imm_simp temp ri st loc ⟨hv.1.1.2, hl⟩]
       rcases hx : getVar r1 st with _ | x <;> rcases hy : getVarImm ri st with _ | y <;>
         simp only [hx, hy] at he ⊢ <;>
-        first | (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+        try (simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
       rcases hc : wordSemWordCmp cmp x y with _ | _ | _ <;> simp only [hc] at he ⊢
       · simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
       · exact lr_aux temp c2 st res rst loc he herr hv.2 hl

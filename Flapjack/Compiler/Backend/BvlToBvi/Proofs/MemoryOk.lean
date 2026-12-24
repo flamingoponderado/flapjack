@@ -33,7 +33,7 @@ theorem stateOk_updateValueArray {C F : Type} (s : State C F) (key : Nat)
     | some value => exact bvOk_domain_mono s.refs value refs original subset
   · intro k
     by_cases eq : k = key
-    · simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, eq, if_true]
+    · simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, eq, ite_true]
       exact bvOkList_domain_mono s.refs values refs valuesOk subset
     · have prior := ok.2 k
       have lookup : refs.lookup k = s.refs.lookup k := by
@@ -83,7 +83,7 @@ theorem doApp_ok_refArray {C F : Type}
     cases h : BvlSem.applyMemory .refArray args s <;> simp_all
   unfold BvlSem.applyMemory at hval
   repeat' first | split at hval | contradiction
-  all_goals simp_all [bvOk, bvOkList]
+  simp_all [bvOk, bvOkList]
   rcases hval with ⟨rfl, rfl⟩
   constructor
   · apply stateOk_updateValueArray _ _ _ ok
@@ -109,7 +109,7 @@ theorem doApp_ok_update {C F : Type}
     cases h : BvlSem.applyMemory .update args s <;> simp_all
   unfold BvlSem.applyMemory at hval
   repeat' first | split at hval | contradiction
-  all_goals simp_all [bvOk, bvOkList, BvlSem.unitValue]
+  simp_all [bvOk, bvOkList, BvlSem.unitValue]
   rcases hval with ⟨rfl, rfl⟩
   constructor
   · apply stateOk_updateValueArray _ _ _ ok
@@ -169,14 +169,14 @@ theorem doApp_ok_memory {C F : Type} (op : ClosLang.MemOp)
     all_goals simp_all [bvOk, bvOkList, BvlSem.boolValue, BvlSem.unitValue]
     all_goals try (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
     all_goals try (rcases hval with ⟨rfl, _⟩; apply listToValue_ok; simp [bvOk])
-    all_goals try simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
+    all_goals simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
     all_goals repeat' first
       | (rcases hval with ⟨rfl, rfl⟩
          constructor
          · first | exact stateOk_updateByteArray s _ _ _ ok | exact ok
          · simp [bvOk, bvOkList, HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL])
       | (obtain ⟨_, _, hval⟩ := hval
-         try simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval)
+         )
       | simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
       | split at hval
 

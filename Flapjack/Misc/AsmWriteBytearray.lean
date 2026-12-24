@@ -51,8 +51,8 @@ theorem memEqImpAsmWriteBytearrayEq {width : Nat} [NeZero width]
   | cons x xs ih =>
       simp only [asmWriteBytearrayHOL]
       by_cases hk : k = a
-      · simp only [if_pos hk]
-      · simp only [if_neg hk]
+      · simp only [ite_eq_left hk]
+      · simp only [ite_eq_right hk]
         exact ih _ _ _ h
 
 /-- Original `asm_write_bytearray_id`: if the memory already agrees with the
@@ -72,9 +72,9 @@ theorem asmWriteBytearrayId {width : Nat} [NeZero width] (a : BitVec width)
       simp only [asmWriteBytearrayHOL]
       by_cases hx : x = a
       · subst hx
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact h0.symm
-      · simp only [if_neg hx]
+      · simp only [ite_eq_right hx]
         apply ih (a + 1) ?_
         intro j hj
         have hj' : j + 1 < (b :: bs).length := by simp [hj]
@@ -110,7 +110,7 @@ theorem asmWriteBytearrayUnchangedAlt {width : Nat} [NeZero width] (a : BitVec w
         rw [← he, BitVec.ofNat_add]
         ac_rfl
       simp only [asmWriteBytearrayHOL]
-      rw [if_neg hxa]
+      rw [ite_eq_right hxa]
       exact ih (a + 1) hnotin'
 
 /-- Original `asm_write_bytearray_EL`: writing a byte list makes the address
@@ -153,7 +153,7 @@ theorem asmWriteBytearrayEL {width : Nat} [NeZero width] (a : BitVec width)
           have heq : (a + 1) + BitVec.ofNat width j = a + BitVec.ofNat width (j + 1) := by
             rw [BitVec.ofNat_add]
             ac_rfl
-          simp only [asmWriteBytearrayHOL, if_neg hne]
+          simp only [asmWriteBytearrayHOL, ite_eq_right hne]
           rw [← heq]
           rw [ih (a + 1) j ⟨hj, hlen'⟩]
           simp only [holEl, List.tail_cons]
@@ -243,11 +243,11 @@ theorem asmWriteBytearrayAppend {width : Nat} [NeZero width] (a : BitVec width)
         have hinnerEq : asmWriteBytearrayHOL a (b :: l1) m k =
             asmWriteBytearrayHOL (a + 1) l1 m k := by
           simp only [asmWriteBytearrayHOL]
-          rw [if_neg hk]
+          rw [ite_eq_right hk]
         have hL : asmWriteBytearrayHOL a ((b :: l1) ++ l2) m k =
             asmWriteBytearrayHOL (a + 1) (l1 ++ l2) m k := by
           simp only [asmWriteBytearrayHOL, List.cons_append]
-          rw [if_neg hk]
+          rw [ite_eq_right hk]
         rw [hL]
         simp only [List.length_cons]
         rw [hstep]

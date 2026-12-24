@@ -74,7 +74,7 @@ theorem holFmapAsFiniteSupportResultWitness_toFmap {α β : Type} [DecidableEq �
       simp only [toFmap, toFmapAux, toFmapRawLookup] at ihl ihr ⊢
       by_cases hq : query = k
       · simp [hq, Flapjack.HolFiniteMapExact.updateEq, Flapjack.FUPDATE_HOL]
-      · simp only [hq, if_false, Flapjack.HolFiniteMapExact.updateEq,
+      · simp only [hq, ite_false, Flapjack.HolFiniteMapExact.updateEq,
           Flapjack.FUPDATE_HOL, Flapjack.HolFiniteMapExact.union]
         rw [ihl, ihr]
         rfl
@@ -98,9 +98,10 @@ theorem fmapLookupEq {α β : Type} (f1 f2 : HolFiniteMapExact α β) :
 theorem singletonSet_injective {α : Type} :
     Function.Injective (fun x : α => ({x} : Set α)) := by
   intro a b h
-  have hfun : (fun x : α => x = a) = (fun x : α => x = b) := h
-  have := congrFun hfun a
-  simpa using this
+  have hmem : a ∈ ({b} : Set α) := by
+    have := congrArg (fun s : Set α => a ∈ s) h
+    simpa using this
+  simpa using hmem
 
 /-- `MAP_KEYS` commutes with domain subtraction under an injective rename
     (Flapjack infrastructure for `MAP_KEYS_sing_set_DOMSUB`). -/
@@ -117,11 +118,11 @@ theorem mapKeysEraseEq_of_injective {α β γ : Type} [DecidableEq α] [Decidabl
     by_cases hxs : x = s
     · subst hxs
       simp
-    · rw [if_neg (fun h => hxs (hf h)), if_neg hxs]
+    · rw [ite_eq_right (fun h => hxs (hf h)), ite_eq_right hxs]
   · have hj' : ∀ x, j ≠ f x := fun x h => hj ⟨x, h⟩
     rw [lookup_mapKeys_of_not_range _ hj']
     simp only [eraseEq, FDOMSUB_HOL]
-    rw [if_neg (hj' s), lookup_mapKeys_of_not_range _ hj']
+    rw [ite_eq_right (hj' s), lookup_mapKeys_of_not_range _ hj']
 
 /-- `MAP_KEYS` commutes with left-biased union under an injective rename
     (Flapjack infrastructure for `MAP_KEYS_sing_set_FUNION`). -/
@@ -223,8 +224,8 @@ theorem lookup_insert {α β : Type} [DecidableEq α] (m : Mlmap α β) (k1 : α
     rw [keySetEq cmp k2 k1 hgood]
     exact ⟨fun he => ((htot.1 k2 k1).mp he).symm, fun he => (htot.1 k2 k1).mpr he.symm⟩
   by_cases h12 : k1 = k2
-  · rw [if_pos h12, if_pos (hkey.mpr h12)]
-  · rw [if_neg h12, if_neg (fun he => h12 (hkey.mp he))]
+  · rw [ite_eq_left h12, ite_eq_left (hkey.mpr h12)]
+  · rw [ite_eq_right h12, ite_eq_right (fun he => h12 (hkey.mp he))]
 
 /-- Exact port of HOL `TotOrd_key_set` (`mlmapScript.sml:205-208`): under a
     total order, the comparator-equivalence class of a key is its singleton. -/

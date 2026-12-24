@@ -54,7 +54,7 @@ theorem wRegWrite1Thm1 {width : Nat} [NeZero width] {C F : Type}
       post.stackSpace = target.stackSpace := by
   have half : 2*m/2 = m := by omega
   by_cases physical : m < k
-  · simp only [wRegWrite1Native,half,if_pos physical]
+  · simp only [wRegWrite1Native,half,ite_eq_left physical]
     exact ⟨StackSemStateOps.setVar m value target,run m (by omega),
       StateRelRegisterUpdate.stateRelSetVar m value related physical,rfl,rfl⟩
   · have shape : if frame=0 then f=0 else f=frame+1 :=
@@ -68,7 +68,7 @@ theorem wRegWrite1Thm1 {width : Nat} [NeZero width] {C F : Type}
     let post := {StackSemStateOps.setVar k value target with
       stack := target.stack.set (target.stackSpace+(f-1-(m-k))) value}
     refine ⟨post,?_,?_,by simp [post],rfl⟩
-    · simp only [wRegWrite1Native,half,if_neg physical,StackSemEvaluate.evaluate_seq,
+    · simp only [wRegWrite1Native,half,ite_eq_right physical,StackSemEvaluate.evaluate_seq,
         run k (Nat.le_refl k)]
       simp [StackSemControl.fixClock,StackSemStateOps.setVar,
         StackSemEvaluate.evaluate_stackStore,useStack,slotBound,
@@ -133,7 +133,7 @@ theorem wRegWrite2Thm1 {width : Nat} [NeZero width] {C F : Type}
   obtain ⟨related, bound, run⟩ := h
   have half : 2*m/2 = m := by omega
   by_cases physical : m < k
-  · simp only [wRegWrite2Native,half,if_pos physical]
+  · simp only [wRegWrite2Native,half,ite_eq_left physical]
     exact ⟨StackSemStateOps.setVar m value target, run m (by omega),
       StateRelRegisterUpdate.stateRelSetVar m value related physical⟩
   · have shape : if frame=0 then f=0 else f=frame+1 :=
@@ -147,7 +147,7 @@ theorem wRegWrite2Thm1 {width : Nat} [NeZero width] {C F : Type}
     let post := {StackSemStateOps.setVar (k+1) value target with
       stack := target.stack.set (target.stackSpace+(f-1-(m-k))) value}
     refine ⟨post,?_,?_⟩
-    · simp only [wRegWrite2Native,half,if_neg physical,StackSemEvaluate.evaluate_seq,
+    · simp only [wRegWrite2Native,half,ite_eq_right physical,StackSemEvaluate.evaluate_seq,
         run (k+1) (by omega)]
       simp [StackSemControl.fixClock,StackSemStateOps.setVar,
         StackSemEvaluate.evaluate_stackStore,useStack,slotBound,
@@ -187,7 +187,7 @@ theorem wRegWrite1Thm2 {width : Nat} [NeZero width] {C F : Type}
   have hk : 4 < k := related.2.2.2.2.2.2.2.2.2.1
   have hk0 : k ≠ 0 := by omega
   by_cases physical : m < k
-  · simp only [wRegWrite1Native,half,if_pos physical]
+  · simp only [wRegWrite1Native,half,ite_eq_left physical]
     have r1 := StateRelRegisterUpdate.stateRelSetVar m value related physical
     have r2 := StateRelRegisterUpdate.stateRelSetVar 0 v' r1 (by omega)
     exact ⟨StackSemStateOps.setVar 0 v' (StackSemStateOps.setVar m value target),
@@ -204,7 +204,7 @@ theorem wRegWrite1Thm2 {width : Nat} [NeZero width] {C F : Type}
       {StackSemStateOps.setVar k value target with
         stack := target.stack.set (target.stackSpace+(f-1-(m-k))) value}
     refine ⟨post,?_,?_,by simp [post, StackSemStateOps.setVar, List.length_set],rfl⟩
-    · simp only [wRegWrite1Native,half,if_neg physical,StackSemEvaluate.evaluate_seq,
+    · simp only [wRegWrite1Native,half,ite_eq_right physical,StackSemEvaluate.evaluate_seq,
         run k (Nat.le_refl k)]
       simp [StackSemControl.fixClock,StackSemStateOps.setVar,
         StackSemEvaluate.evaluate_stackStore,useStack,slotBound,
@@ -245,7 +245,7 @@ theorem evaluateWStackStoreWReg1Strong {width : Nat} [NeZero width] {C F : Type}
   have hr : r = 2*m := by omega
   rw [Flapjack.Compiler.Backend.WordToStackRegFormat.wReg1, half] at wregEq
   by_cases physical : m < k
-  · rw [if_pos physical] at wregEq
+  · rw [ite_eq_left physical] at wregEq
     obtain ⟨hx, hr'⟩ := Prod.mk.inj wregEq
     subst hx
     subst hr'
@@ -253,7 +253,7 @@ theorem evaluateWStackStoreWReg1Strong {width : Nat} [NeZero width] {C F : Type}
     · simp only [wStackStoreNative, StackSemEvaluate.evaluate_skip]
     · have := StateRelRegisterUpdate.stateRelSetVar m c related physical
       simpa only [hr] using this
-  · rw [if_neg physical] at wregEq
+  · rw [ite_eq_right physical] at wregEq
     obtain ⟨hx, hr'⟩ := Prod.mk.inj wregEq
     subst hx
     subst hr'
@@ -314,7 +314,7 @@ theorem evaluateWStackStoreWReg1New {width : Nat} [NeZero width] {C F : Type}
   have hr : r = 2*m := by omega
   rw [Flapjack.Compiler.Backend.WordToStackRegFormat.wReg1, half] at wregEq
   by_cases physical : m < k
-  · rw [if_pos physical] at wregEq
+  · rw [ite_eq_left physical] at wregEq
     obtain ⟨hx, hr'⟩ := Prod.mk.inj wregEq
     subst hx
     subst hr'
@@ -332,7 +332,7 @@ theorem evaluateWStackStoreWReg1New {width : Nat} [NeZero width] {C F : Type}
       exact lenEq
     · simp only [StackSemStateOps.setVar]
       exact spaceEq
-  · rw [if_neg physical] at wregEq
+  · rw [ite_eq_right physical] at wregEq
     obtain ⟨hx, hr'⟩ := Prod.mk.inj wregEq
     subst hx
     subst hr'

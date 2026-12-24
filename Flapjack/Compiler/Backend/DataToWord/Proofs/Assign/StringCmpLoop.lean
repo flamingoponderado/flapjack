@@ -66,7 +66,7 @@ theorem evaluateStringCmpLoop {width : Nat} [NeZero width] {C F : Type}
       simp [stringCmpLoopCode, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.getVarImm,
         WordSemStateFiniteExact.getVar, WordSemStateFiniteExact.getVars, WordSemStateFiniteExact.flushState, wordSemWordCmp, h0,h6,h8,h10,
         hlen, wordSemBytesInWord, Compiler.Encoders.Asm.wordCmpHOL]
-    · simp only [wordStrCmpLoop, if_neg hlen] at loop
+    · simp only [wordStrCmpLoop, ite_eq_right hlen] at loop
       cases read1 : memLoadByteAuxExact m dm be a1 with
       | none => simp [read1] at loop
       | some b1 =>

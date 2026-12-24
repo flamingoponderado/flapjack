@@ -44,9 +44,9 @@ theorem doApp_ok {C F : Type} (op : ClosLang.Op)
   | install =>
     simp only [doApp, BvlSem.doInstall] at run
     repeat' first | split at run | contradiction
-    all_goals simp only [Flapjack.SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
-    all_goals rcases run with ⟨rfl, rfl⟩
-    all_goals exact ⟨ok, by simp [bvOk], id⟩
+    simp only [Flapjack.SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
+    rcases run with ⟨rfl, rfl⟩
+    exact ⟨ok, by simp [bvOk], id⟩
   | thunkOp op => exact doApp_ok_thunk op args env s t value ok argsOk run
 
 /-- A successful primitive application preserves state and result validity. -/

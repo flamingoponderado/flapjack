@@ -193,7 +193,7 @@ theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
       else ∅ := by
   ext t
   by_cases hdom : ∃ prods, G.rules.lookup N = some prods
-  · rw [if_pos hdom]
+  · rw [ite_eq_left hdom]
     constructor
     · intro ht
       rw [firstSet, Set.mem_ofPred_eq] at ht
@@ -203,7 +203,7 @@ theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
       rcases Z1 with - | ⟨z, zs⟩
       · rw [List.nil_append] at hsplit
         refine Set.mem_union_right _ ?_
-        rw [if_pos ?_]
+        rw [ite_eq_left ?_]
         · exact ⟨rest', hsplit ▸ h2⟩
         · rw [nullable]
           exact h1
@@ -247,7 +247,7 @@ theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
           (sf21 := rest) (sf22 := rest) ⟨hdr, Relation.ReflTransGen.refl⟩
         simpa only [List.cons_append] using this
       · by_cases hnull : nullable G [Symbol.nt N]
-        · rw [if_pos hnull] at ht
+        · rw [ite_eq_left hnull] at ht
           rw [firstSet, Set.mem_ofPred_eq] at ht
           obtain ⟨rest0, hdr⟩ := ht
           refine ⟨rest0, ?_⟩
@@ -255,9 +255,9 @@ theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
           have hpaste := derives_paste_horizontally G (sf11 := [Symbol.nt N])
             (sf12 := []) (sf21 := rest) (sf22 := Symbol.tok t :: rest0) ⟨hnil, hdr⟩
           simpa only [List.singleton_append, List.nil_append] using hpaste
-        · rw [if_neg hnull] at ht
+        · rw [ite_eq_right hnull] at ht
           exact absurd ht (by simp)
-  · rw [if_neg hdom]
+  · rw [ite_eq_right hdom]
     constructor
     · intro ht
       rw [firstSet, Set.mem_ofPred_eq] at ht
@@ -380,14 +380,14 @@ theorem firstSet_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (h : Symbol
   | nt N =>
     rw [firstSet_NT] at htk ⊢
     by_cases hdom : ∃ prods, G.rules.lookup N = some prods
-    · rw [if_pos hdom, firstSet_NIL] at htk
-      rw [if_pos hdom]
+    · rw [ite_eq_left hdom, firstSet_NIL] at htk
+      rw [ite_eq_left hdom]
       by_cases hnull : nullable G [Symbol.nt N]
-      · rw [if_pos hnull, Set.union_empty] at htk
+      · rw [ite_eq_left hnull, Set.union_empty] at htk
         exact Set.mem_union_left _ htk
-      · rw [if_neg hnull, Set.union_empty] at htk
+      · rw [ite_eq_right hnull, Set.union_empty] at htk
         exact Set.mem_union_left _ htk
-    · rw [if_neg hdom] at htk
+    · rw [ite_eq_right hdom] at htk
       exact absurd htk (by simp)
 
 /-- Original `firstSet_singleton` (`NTpropertiesScript.sml:519`): a token is in
@@ -434,16 +434,16 @@ theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : Li
       constructor
       · intro htk
         by_cases hdom : ∃ prods, G.rules.lookup N = some prods
-        · rw [if_pos hdom] at htk
+        · rw [ite_eq_left hdom] at htk
           rw [Set.mem_union] at htk
           rcases htk with htk | htk
           · rw [Set.mem_iUnion₂] at htk
             obtain ⟨r, ⟨prods, hlook, hmem⟩, hr⟩ := htk
             refine ⟨[], Symbol.nt N, tl, by simp, nullable_NIL G, ?_⟩
-            rw [firstSet_NT, if_pos ⟨prods, hlook⟩]
+            rw [firstSet_NT, ite_eq_left ⟨prods, hlook⟩]
             exact Set.mem_union_left _ (Set.mem_iUnion₂.2 ⟨r, ⟨prods, hlook, hmem⟩, hr⟩)
           · by_cases hnull : nullable G [Symbol.nt N]
-            · rw [if_pos hnull] at htk
+            · rw [ite_eq_left hnull] at htk
               obtain ⟨p, e, s, hs, hpn, hte⟩ := ih.1 htk
               refine ⟨Symbol.nt N :: p, e, s, ?_, ?_, hte⟩
               · simp only [List.cons_append]
@@ -453,9 +453,9 @@ theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : Li
                 rcases List.mem_cons.mp ha with rfl | ha
                 · exact hnull
                 · exact (nullable_by_singletons G p).1 hpn a ha
-            · rw [if_neg hnull] at htk
+            · rw [ite_eq_right hnull] at htk
               exact absurd htk (by simp)
-        · rw [if_neg hdom] at htk
+        · rw [ite_eq_right hdom] at htk
           exact absurd htk (by simp)
       · rintro ⟨p, e, s, hs, hnull, htk'⟩
         cases p with
@@ -464,14 +464,14 @@ theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : Li
           injection hs with he _
           rw [← he, firstSet_NT] at htk'
           by_cases hdom : ∃ prods, G.rules.lookup N = some prods
-          · rw [if_pos hdom] at htk' ⊢
+          · rw [ite_eq_left hdom] at htk' ⊢
             rw [firstSet_NIL] at htk'
             by_cases hnull : nullable G [Symbol.nt N]
-            · rw [if_pos hnull, Set.union_empty] at htk'
+            · rw [ite_eq_left hnull, Set.union_empty] at htk'
               exact Set.mem_union_left _ htk'
-            · rw [if_neg hnull, Set.union_empty] at htk'
+            · rw [ite_eq_right hnull, Set.union_empty] at htk'
               exact Set.mem_union_left _ htk'
-          · rw [if_neg hdom] at htk'
+          · rw [ite_eq_right hdom] at htk'
             exact absurd htk' (by simp)
         | cons p0 p' =>
           rw [List.cons_append] at hs
@@ -479,9 +479,9 @@ theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : Li
           rw [← hp0] at hnull
           obtain ⟨hpn, ⟨prods, hlook⟩, hr⟩ := (nullable_cons_nt_gen G N p').1 hnull
           have htl : tk ∈ firstSet G tl := ih.2 ⟨p', e, s, hs', hpn, htk'⟩
-          rw [if_pos ⟨prods, hlook⟩]
+          rw [ite_eq_left ⟨prods, hlook⟩]
           refine Set.mem_union_right _ ?_
-          rw [if_pos ?_]
+          rw [ite_eq_left ?_]
           · exact htl
           · simp only [nullable_cons_nt_gen, nullable_NIL, true_and]
             exact ⟨⟨prods, hlook⟩, hr⟩
@@ -510,7 +510,7 @@ theorem firstSet_nt_cons_of_not_nullable {α β : Type} (G : Grammar α β) {N :
     firstSet G (Symbol.nt N :: rest) = firstSet G [Symbol.nt N] := by
   rw [firstSet_NT (rest := rest)]
   rw [firstSet_NT (rest := [])]
-  simp only [if_neg h, Set.union_empty]
+  simp only [ite_eq_right h, Set.union_empty]
 
 /-- Along a left-recursive chain whose productions all start with `N` itself or
     with the non-nullable `M`, every derivation from `N` must eventually switch
@@ -579,7 +579,7 @@ theorem firstSet_nt_subset_of_prods {α β : Type} (G : Grammar α β) {N M : Su
     firstSet G [Symbol.nt N] ⊆ firstSet G [Symbol.nt M] := by
   intro tk ht
   obtain ⟨prods, hlook⟩ := hdom
-  rw [firstSet_NT, if_pos ⟨prods, hlook⟩, if_neg hne, Set.union_empty] at ht
+  rw [firstSet_NT, ite_eq_left ⟨prods, hlook⟩, ite_eq_right hne, Set.union_empty] at ht
   obtain ⟨r, hr, htk⟩ := Set.mem_iUnion₂.mp ht
   rw [Set.mem_ofPred_eq] at hr
   exact hsub r hr htk
@@ -591,7 +591,7 @@ theorem firstSet_mem_prod_subset {α β : Type} (G : Grammar α β) {N : Sum β 
     firstSet G r ⊆ firstSet G [Symbol.nt N] := by
   intro tk ht
   obtain ⟨prods, hlook, hmem⟩ := h
-  rw [firstSet_NT, if_pos ⟨prods, hlook⟩, Set.mem_union]
+  rw [firstSet_NT, ite_eq_left ⟨prods, hlook⟩, Set.mem_union]
   exact Or.inl (Set.mem_iUnion₂.mpr ⟨r, by
     rw [Set.mem_ofPred_eq]
     exact ⟨prods, hlook, hmem⟩, ht⟩)
@@ -625,7 +625,7 @@ private theorem length_filter_lt_of_mem {γ : Type} {l : List γ} {p : γ → Bo
   | cons y ys ih =>
     rw [List.filter_cons]
     by_cases hy : p y = true
-    · rw [if_pos hy]
+    · rw [ite_eq_left hy]
       simp only [List.length_cons]
       have hx' : x ∈ ys := by
         rcases List.mem_cons.mp hx with rfl | h
@@ -633,7 +633,7 @@ private theorem length_filter_lt_of_mem {γ : Type} {l : List γ} {p : γ → Bo
         · exact h
       have := ih hx'
       omega
-    · rw [if_neg hy]
+    · rw [ite_eq_right hy]
       simp only [List.length_cons]
       exact Nat.lt_succ_of_le (List.length_filter_le p ys)
 
@@ -702,17 +702,17 @@ private theorem firstSet_nt_subset_cons {α β : Type} (G : Grammar α β) {N : 
   intro tk ht
   obtain ⟨prods, hlook⟩ := hdom
   rw [firstSet_NT (rest := [])] at ht
-  rw [if_pos ⟨prods, hlook⟩] at ht
+  rw [ite_eq_left ⟨prods, hlook⟩] at ht
   rw [firstSet_NT]
-  rw [if_pos ⟨prods, hlook⟩]
+  rw [ite_eq_left ⟨prods, hlook⟩]
   rw [Set.mem_union] at ht
   rw [Set.mem_union]
   rcases ht with ht | ht
   · exact Or.inl ht
   · by_cases hnull : nullable G [Symbol.nt N]
-    · rw [if_pos hnull, firstSet_NIL] at ht
+    · rw [ite_eq_left hnull, firstSet_NIL] at ht
       simp at ht
-    · rw [if_neg hnull] at ht
+    · rw [ite_eq_right hnull] at ht
       simp at ht
 
 /-- When `N` is nullable, `firstSet G rest` sits inside `firstSet G (nt N :: rest)`. -/
@@ -723,8 +723,8 @@ private theorem firstSet_rest_subset_cons {α β : Type} (G : Grammar α β) {N 
   intro tk ht
   obtain ⟨prods, hlook⟩ := hdom
   rw [firstSet_NT]
-  rw [if_pos ⟨prods, hlook⟩]
-  rw [if_pos hnull, Set.mem_union]
+  rw [ite_eq_left ⟨prods, hlook⟩]
+  rw [ite_eq_left hnull, Set.mem_union]
   exact Or.inr ht
 
 /-- The index set of `firstSetML`'s union, read through `Classical.choose`, is
@@ -751,17 +751,17 @@ theorem firstSetML_nt_token {α β : Type} (G : Grammar α β) {N : Sum β Nat}
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
           firstSetML G (insert N sn) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
-    rw [if_neg hN]
-    rw [if_neg hnull]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [ite_eq_right hN]
+    rw [ite_eq_right hnull]
     rw [Set.union_empty]
   have hR : firstSetML G ∅ [Symbol.nt N]
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
           firstSetML G (insert N ∅) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
-    rw [if_neg (by simp)]
-    rw [if_neg hnull]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [ite_eq_right (by simp)]
+    rw [ite_eq_right hnull]
     rw [Set.union_empty]
   rw [hL, hR]
   apply Set.iUnion₂_congr
@@ -777,8 +777,8 @@ theorem firstSetML_nt_nonnull_rest {α β : Type} (G : Grammar α β) {M : Sum �
     (rest : List (Symbol α β)) :
     firstSetML G seen (Symbol.nt M :: rest) = firstSetML G seen [Symbol.nt M] := by
   simp only [firstSetML]
-  rw [if_neg hnull]
-  rw [if_neg hnull]
+  rw [ite_eq_right hnull]
+  rw [ite_eq_right hnull]
 
 /-- A nonterminal head already in the seen set contributes nothing. -/
 theorem firstSetML_nt_seen {α β : Type} (G : Grammar α β) {N : Sum β Nat}
@@ -787,11 +787,11 @@ theorem firstSetML_nt_seen {α β : Type} (G : Grammar α β) {N : Sum β Nat}
     firstSetML G seen (Symbol.nt N :: rest) = ∅ := by
   simp only [firstSetML]
   by_cases hd : ∃ prods, G.rules.lookup N = some prods
-  · rw [dif_pos hd]
-    rw [if_pos h]
-    rw [if_neg hnull]
+  · rw [dite_eq_left hd]
+    rw [ite_eq_left h]
+    rw [ite_eq_right hnull]
     rw [Set.empty_union]
-  · rw [dif_neg hd]
+  · rw [dite_eq_right hd]
 
 /-- The head's own contribution is empty on both sides of the `firstSetML` comparison. -/
 theorem firstSetML_nt_self_eq {α β : Type} (G : Grammar α β) {N : Sum β Nat}
@@ -841,17 +841,17 @@ theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
           firstSetML G (insert N sn) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
-    rw [if_neg hN]
-    rw [if_neg hnull]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [ite_eq_right hN]
+    rw [ite_eq_right hnull]
     rw [Set.union_empty]
   have hR : firstSetML G ∅ [Symbol.nt N]
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
           firstSetML G (insert N (∅ : Set (Sum β Nat))) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
-    rw [if_neg (by simp)]
-    rw [if_neg hnull]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [ite_eq_right (by simp)]
+    rw [ite_eq_right hnull]
     rw [Set.union_empty]
   rw [hL, hR]
   apply Set.iUnion₂_congr
@@ -918,27 +918,27 @@ theorem firstSetML_firstSet {α β : Type} (G : Grammar α β) :
   · intro seen n rest h ih ihRest tk ht
     have hdom : ∃ prods, G.rules.lookup n = some prods := ⟨h.choose, h.choose_spec⟩
     simp only [firstSetML] at ht
-    rw [dif_pos h] at ht
+    rw [dite_eq_left h] at ht
     by_cases hseen : n ∈ seen
-    · rw [if_pos hseen, Set.empty_union] at ht
+    · rw [ite_eq_left hseen, Set.empty_union] at ht
       by_cases hnull : nullable G [Symbol.nt n]
-      · rw [if_pos hnull] at ht
+      · rw [ite_eq_left hnull] at ht
         exact firstSet_rest_subset_cons G hdom hnull rest (ihRest ht)
-      · rw [if_neg hnull] at ht
+      · rw [ite_eq_right hnull] at ht
         simp at ht
-    · rw [if_neg hseen, Set.mem_union] at ht
+    · rw [ite_eq_right hseen, Set.mem_union] at ht
       rcases ht with ht | ht
       · obtain ⟨r, hr, htk⟩ := Set.mem_iUnion₂.mp ht
         exact firstSet_nt_subset_cons G hdom rest
           (firstSet_mem_prod_subset G ⟨h.choose, h.choose_spec, hr⟩ (ih hseen r hr htk))
       · by_cases hnull : nullable G [Symbol.nt n]
-        · rw [if_pos hnull] at ht
+        · rw [ite_eq_left hnull] at ht
           exact firstSet_rest_subset_cons G hdom hnull rest (ihRest ht)
-        · rw [if_neg hnull] at ht
+        · rw [ite_eq_right hnull] at ht
           simp at ht
   · intro seen n rest hdom tk ht
     simp only [firstSetML] at ht
-    rw [dif_neg hdom] at ht
+    rw [dite_eq_right hdom] at ht
     simp at ht
 
 /-- Original `firstSetML_nullable_prefix` (`NTpropertiesScript.sml:420`): a
@@ -961,8 +961,8 @@ theorem firstSetML_nullable_prefix {α β : Type} (x : α) (G : Grammar α β)
         (nullable_cons_nt_gen G n []).mpr ⟨nullable_NIL G, hdom, r, hrule, hrnull⟩
       simp only [List.cons_append]
       simp only [firstSetML]
-      rw [dif_pos hdom]
-      rw [if_pos hnullnt, Set.mem_union]
+      rw [dite_eq_left hdom]
+      rw [ite_eq_left hnullnt, Set.mem_union]
       exact Or.inr ihx
 
 /-- Original `firstSetML_CONS_I` (`NTpropertiesScript.sml:428`): a one-symbol
@@ -979,17 +979,17 @@ theorem firstSetML_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (sn : Set
   | nt n =>
     simp only [firstSetML] at hx ⊢
     by_cases hdom : ∃ prods, G.rules.lookup n = some prods
-    · rw [dif_pos hdom] at hx ⊢
+    · rw [dite_eq_left hdom] at hx ⊢
       rw [Set.mem_union] at hx
       rw [Set.mem_union]
       rcases hx with hx | hx
       · exact Or.inl hx
       · by_cases hnull : nullable G [Symbol.nt n]
-        · rw [if_pos hnull] at hx
+        · rw [ite_eq_left hnull] at hx
           simp at hx
-        · rw [if_neg hnull] at hx
+        · rw [ite_eq_right hnull] at hx
           simp at hx
-    · rw [dif_neg hdom] at hx ⊢
+    · rw [dite_eq_right hdom] at hx ⊢
       simp at hx
 
 /-- Original `distinct_nts_derive_firstSetML` (`NTpropertiesScript.sml:438`):
@@ -1021,7 +1021,7 @@ theorem distinct_nts_derive_firstSetML {α β : Type} (G : Grammar α β)
         have hs := hdom.choose_spec
         exact (Option.some.inj (hs.symm.trans hlook)).symm ▸ hmem
       simp only [holHd, firstSetML]
-      rw [dif_pos hdom, if_neg hN, Set.mem_union]
+      rw [dite_eq_left hdom, ite_eq_right hN, Set.mem_union]
       refine Or.inl ?_
       rw [Set.mem_iUnion₂]
       refine ⟨p ++ [Symbol.tok tok] ++ s, hmem', ?_⟩
@@ -1044,7 +1044,7 @@ theorem distinct_nts_derive_firstSetML {α β : Type} (G : Grammar α β)
         · exact hNnot (h ▸ hn)
         · exact hdisj n (List.mem_cons_of_mem N hn) h
       simp only [holHd, firstSetML]
-      rw [dif_pos hdom, if_neg hN, Set.mem_union]
+      rw [dite_eq_left hdom, ite_eq_right hN, Set.mem_union]
       refine Or.inl ?_
       rw [Set.mem_iUnion₂]
       refine ⟨p ++ [Symbol.nt N2] ++ s, hmem', ?_⟩

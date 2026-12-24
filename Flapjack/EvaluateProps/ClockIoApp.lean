@@ -22,7 +22,7 @@ theorem updateThunk_length (targets values : List Value) (store updated : Store 
     (h : updateThunk targets store values = some updated) : store.length = updated.length := by
   unfold updateThunk at h
   repeat' first | split at h | simp_all
-  all_goals exact (storeAssign_length _ _ _ _ (by assumption)).symm
+  exact (storeAssign_length _ _ _ _ (by assumption)).symm
 
 /-- Flapjack helper: committing a thunk result preserves the invariant. -/
 theorem clockIo_updateThunk {σ : Type} (st : State σ) (targets values : List Value) :

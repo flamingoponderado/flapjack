@@ -91,7 +91,7 @@ theorem uRWellFounded {α : Type} : WellFounded (@uR α) := by
       refine ⟨contained, ?_⟩
       obtain ⟨k, memNew, notOld⟩ := newKey
       intro reverse
-      have inChild : allVars sx c1 c2 k := Or.inr (Or.inl memNew)
+      have inChild : k ∈ allVars sx c1 c2 := Or.inr (Or.inl memNew)
       have inParent := edge.2.2.1 inChild
       exact (reverse ⟨inParent, notOld⟩).2 memNew
     apply Prod.Lex.left

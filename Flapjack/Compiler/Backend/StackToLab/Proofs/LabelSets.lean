@@ -47,8 +47,8 @@ def complexGetCodeLabels {width : Nat} [NeZero width] : HolProg width → Set (N
 open Classical in
 /-- The right-hand side of `complex_flatten_labels` over an arbitrary line
 list (Flapjack infrastructure). -/
-def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
-    (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
+noncomputable def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width)
+    (n : Nat) (cs bs : List Nat) (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
   insert (n, 0) (insert (n, if t = true ∧ ∃ p1 p2, p = .seq p1 p2 then 1 else 0)
     ({x | x ∈ (cs ++ bs).map (fun l => (n, l))} ∪
       (fun n2 => (n, n2)) '' ⋃₀ (lineGetCodeLabels '' {ln | ln ∈ out}) ∪
@@ -75,7 +75,7 @@ theorem rhs_lift {width : Nat} [NeZero width] {t : Bool} {p q : HolProg width}
     (hcx : complexGetCodeLabels q ⊆ complexGetCodeLabels p) :
     rhs false q n cs' bs' out' ⊆ rhs t p n cs bs out := by
   intro x hx
-  simp only [rhs, Bool.false_eq_true, false_and, if_false, Set.mem_insert_iff, Set.mem_union,
+  simp only [rhs, Bool.false_eq_true, false_and, ite_false, Set.mem_insert_iff, Set.mem_union,
     Set.mem_ofPred_eq, Set.mem_image, Set.mem_sUnion, List.mem_map] at hx
   rcases hx with rfl | rfl | ((⟨l, hl, rfl⟩ | ⟨n2, ⟨_, ⟨ln, hln, rfl⟩, hn2⟩, rfl⟩) | hc)
   · simp [rhs]
@@ -141,14 +141,14 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
     all_goals (try assumption)
     intro ln hln
     simp at hln
-  all_goals (try rename_i ih2 ih1)
+  all_goals rename_i ih2 ih1
   all_goals
     rw [flattenHOL]
-    try simp (config := { zetaDelta := true }) only [*] at *
+    simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split)
   all_goals intro ln hln
-  all_goals (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
-    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln)
+  all_goals simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln
   case case11 =>
     rcases hln with (rfl | h) | rfl | rfl
     · simp [lineGetLabels]
@@ -175,7 +175,6 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
        | exact findLab_breaks_mem_rhs _)
     | (subst hln; simp only [lineGetLabels, labsOf, Set.mem_singleton_iff] at hx; subst hx
        first
-       | exact zero_mem_rhs
        | (apply codeLabel_mem_rhs (s := n) (e := 0); simp)
        | (apply complex_mem_rhs; simp [complexGetCodeLabels]))
     | (first
@@ -237,7 +236,7 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
       rcases complexLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h with
         h' | ⟨e, he⟩
       · exact .inl (by rw [StackProps.getCodeLabels]; exact h')
-      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [he]
+      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [hb, he]
   | .ite c r ri a b, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
@@ -399,7 +398,7 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
       simp only
       obtain ⟨h1, e, he⟩ := handlerLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h
       rw [hb] at he; simp only at he
-      exact ⟨h1, e, by simp [he]⟩
+      exact ⟨h1, e, by simp [hb, he]⟩
   | .call none d hd, t, n, m, cs, bs, lab, h => by
       simp [StackProps.stackGetHandlerLabels] at h
   | .call (some (rp, lr, l1, l2)) d none, t, n, m, cs, bs, lab, h => by
@@ -536,12 +535,12 @@ theorem progToSectionLabels {width : Nat} [NeZero width] {n : Nat} {p : HolProg 
     · exact .inl (.inl rfl)
     · by_cases hs : ∃ p1 p2, p = .seq p1 p2
       · obtain ⟨a, b, rfl⟩ := hs
-        rw [if_pos (show True ∧ ∃ p1 p2 : HolProg width,
+        rw [ite_eq_left (show True ∧ ∃ p1 p2 : HolProg width,
           (StackLang.Prog.seq a b : HolProg width) = .seq p1 p2 from ⟨trivial, a, b, rfl⟩)]
         refine .inl (.inr ⟨1, ⟨.label n 1 0, ?_, by simp [lineGetCodeLabels]⟩, rfl⟩)
         rw [flattenHOL]
         simp
-      · simp only [true_and, hs, if_false]
+      · simp only [true_and, hs, ite_false]
         exact .inl (.inl rfl)
     · exact .inl (.inr ⟨n2, ⟨ln', by simp [hl'], hn2⟩, rfl⟩)
     · exact .inr h

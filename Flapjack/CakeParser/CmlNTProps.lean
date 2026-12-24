@@ -24,7 +24,7 @@ private theorem firstSet_nt_single (N : Nonterminal) (t : Token)
     (hlook : cmlG.rules.lookup (mkNT N) = some (fun r => r = Symbol.tok t :: rest)) :
     firstSet cmlG [Symbol.nt (mkNT N)] = {t} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, hlook⟩, hlook]
+  rw [ite_eq_left ⟨_, hlook⟩, hlook]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT N)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -102,7 +102,7 @@ private theorem cmlG_lookup_LetDec :
 theorem firstSet_nLetDec :
     firstSet cmlG [Symbol.nt (mkNT .nLetDec)] = {.valT, .funT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_LetDec⟩, cmlG_lookup_LetDec]
+  rw [ite_eq_left ⟨_, cmlG_lookup_LetDec⟩, cmlG_lookup_LetDec]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nLetDec)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -157,7 +157,7 @@ theorem firstSet_nDecl :
     firstSet cmlG [Symbol.nt (mkNT .nDecl)] =
       {.valT, .funT, .datatypeT, .exceptionT, .typeT, .localT, .structureT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Decl⟩, cmlG_lookup_Decl]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Decl⟩, cmlG_lookup_Decl]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nDecl)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -242,8 +242,8 @@ theorem firstSet_nUQTyOp (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nUQTyOp) :: rest) =
       Set.range Token.alphaT ∪ Set.range Token.symbolT := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_UQTyOp⟩, cmlG_lookup_UQTyOp]
-  rw [if_neg not_nullable_UQTyOp, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_UQTyOp⟩, cmlG_lookup_UQTyOp]
+  rw [ite_eq_right not_nullable_UQTyOp, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_range]
@@ -296,8 +296,8 @@ theorem firstSet_nTyOp (rest : List (Symbol Token Nonterminal)) :
       Set.range Token.alphaT ∪ Set.range Token.symbolT ∪
         Set.range (fun p : Path × MlString => Token.longidT p.1 p.2) := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_TyOp⟩, cmlG_lookup_TyOp]
-  rw [if_neg not_nullable_TyOp, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_TyOp⟩, cmlG_lookup_TyOp]
+  rw [ite_eq_right not_nullable_TyOp, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_range]
@@ -362,7 +362,7 @@ private theorem cmlG_lookup_LetDecs :
 theorem firstSet_nLetDecs :
     firstSet cmlG [Symbol.nt (mkNT .nLetDecs)] = {.valT, .funT, .semicolonT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_LetDecs⟩, cmlG_lookup_LetDecs]
+  rw [ite_eq_left ⟨_, cmlG_lookup_LetDecs⟩, cmlG_lookup_LetDecs]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nLetDecs)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -433,7 +433,7 @@ theorem firstSet_nSpecLine :
     firstSet cmlG [Symbol.nt (mkNT .nSpecLine)] =
       {.valT, .datatypeT, .typeT, .exceptionT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_SpecLine⟩, cmlG_lookup_SpecLine]
+  rw [ite_eq_left ⟨_, cmlG_lookup_SpecLine⟩, cmlG_lookup_SpecLine]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nSpecLine)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -485,7 +485,7 @@ theorem firstSet_nSpecLineList :
     firstSet cmlG [Symbol.nt (mkNT .nSpecLineList)] =
       {.valT, .datatypeT, .typeT, .semicolonT, .exceptionT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_SpecLineList⟩, cmlG_lookup_SpecLineList]
+  rw [ite_eq_left ⟨_, cmlG_lookup_SpecLineList⟩, cmlG_lookup_SpecLineList]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nSpecLineList)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -555,8 +555,8 @@ theorem firstSet_nCompOps (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nCompOps) :: rest) =
       {.alphaT (ofString "o"), .symbolT (ofString ":=")} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_CompOps⟩, cmlG_lookup_CompOps]
-  rw [if_neg not_nullable_CompOps, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_CompOps⟩, cmlG_lookup_CompOps]
+  rw [ite_eq_right not_nullable_CompOps, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -609,8 +609,8 @@ theorem firstSet_nAddOps (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nAddOps) :: rest) =
       {t : Token | ∃ s, t = .symbolT s ∧ validAddSym (MlString.explode s) = true} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_AddOps⟩, cmlG_lookup_AddOps]
-  rw [if_neg not_nullable_AddOps, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_AddOps⟩, cmlG_lookup_AddOps]
+  rw [ite_eq_right not_nullable_AddOps, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -650,8 +650,8 @@ theorem firstSet_nListOps (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nListOps) :: rest) =
       {t : Token | ∃ s, t = .symbolT s ∧ validListSym (MlString.explode s) = true} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_ListOps⟩, cmlG_lookup_ListOps]
-  rw [if_neg not_nullable_ListOps, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_ListOps⟩, cmlG_lookup_ListOps]
+  rw [ite_eq_right not_nullable_ListOps, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -694,8 +694,8 @@ theorem firstSet_nRelOps (rest : List (Symbol Token Nonterminal)) :
       insert .equalsT {t : Token | ∃ s, t = .symbolT s ∧
         validRelSym (MlString.explode s) = true} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_RelOps⟩, cmlG_lookup_RelOps]
-  rw [if_neg not_nullable_RelOps, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_RelOps⟩, cmlG_lookup_RelOps]
+  rw [ite_eq_right not_nullable_RelOps, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_insert_iff]
@@ -751,8 +751,8 @@ theorem firstSet_nMultOps (rest : List (Symbol Token Nonterminal)) :
       {.alphaT (ofString "div"), .alphaT (ofString "mod"), .starT} ∪
         {t : Token | ∃ s, t = .symbolT s ∧ validMultSym (MlString.explode s) = true} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_MultOps⟩, cmlG_lookup_MultOps]
-  rw [if_neg not_nullable_MultOps, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_MultOps⟩, cmlG_lookup_MultOps]
+  rw [ite_eq_right not_nullable_MultOps, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -818,7 +818,7 @@ theorem firstSet_nEliteral :
       Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
         Set.range Token.wordT ∪ Set.range Token.ffiT := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Eliteral⟩, cmlG_lookup_Eliteral]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Eliteral⟩, cmlG_lookup_Eliteral]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nEliteral)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -899,8 +899,8 @@ theorem firstSet_nUQConstructorName (rest : List (Symbol Token Nonterminal)) :
       {t : Token | ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
         t = .alphaT s} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_UQConstructorName⟩, cmlG_lookup_UQConstructorName]
-  rw [if_neg not_nullable_UQConstructorName, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_UQConstructorName⟩, cmlG_lookup_UQConstructorName]
+  rw [ite_eq_right not_nullable_UQConstructorName, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -962,8 +962,8 @@ theorem firstSet_nV (rest : List (Symbol Token Nonterminal)) :
         {t : Token | ∃ s, t = .symbolT s ∧
           validPrefixSym (MlString.explode s) = true} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_V⟩, cmlG_lookup_V]
-  rw [if_neg not_nullable_V, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_V⟩, cmlG_lookup_V]
+  rw [ite_eq_right not_nullable_V, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union]
@@ -1047,8 +1047,8 @@ theorem firstSet_nConstructorName (rest : List (Symbol Token Nonterminal)) :
         {t : Token | ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
           t = .alphaT s} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_ConstructorName⟩, cmlG_lookup_ConstructorName]
-  rw [if_neg not_nullable_ConstructorName, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_ConstructorName⟩, cmlG_lookup_ConstructorName]
+  rw [ite_eq_right not_nullable_ConstructorName, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union]
@@ -1111,7 +1111,7 @@ theorem firstSet_nFQV :
           (isAlphaChar (strsub s 0) = true → isUpperChar (strsub s 0) = false) ∧
           t = .longidT str s} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_FQV⟩, cmlG_lookup_FQV]
+  rw [ite_eq_left ⟨_, cmlG_lookup_FQV⟩, cmlG_lookup_FQV]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nFQV)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -1165,7 +1165,7 @@ theorem firstSet_nEbase :
         firstSet cmlG [Symbol.nt (mkNT .nEliteral)] ∪
         firstSet cmlG [Symbol.nt (mkNT .nConstructorName)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Ebase⟩, cmlG_lookup_Ebase]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Ebase⟩, cmlG_lookup_Ebase]
   have hnull : (if nullable cmlG [Symbol.nt (mkNT .nEbase)] then firstSet cmlG [] else ∅)
       = (∅ : Set Token) := by
     split
@@ -1358,8 +1358,8 @@ theorem firstSet_nEapp :
     · exact Or.inr ⟨[], rfl⟩
   · intro tk ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Eapp⟩, cmlG_lookup_Eapp]
-    rw [if_neg not_nullable_Eapp, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Eapp⟩, cmlG_lookup_Eapp]
+    rw [ite_eq_right not_nullable_Eapp, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEbase)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Eapp, Or.inr rfl⟩
@@ -1416,8 +1416,8 @@ theorem firstSet_nEmult :
   · intro tk ht
     rw [← firstSet_nEapp] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Emult⟩, cmlG_lookup_Emult]
-    rw [if_neg not_nullable_Emult, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Emult⟩, cmlG_lookup_Emult]
+    rw [ite_eq_right not_nullable_Emult, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEapp)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Emult, Or.inr rfl⟩
@@ -1470,8 +1470,8 @@ theorem firstSet_nEadd :
   · intro tk ht
     rw [← firstSet_nEmult] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Eadd⟩, cmlG_lookup_Eadd]
-    rw [if_neg not_nullable_Eadd, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Eadd⟩, cmlG_lookup_Eadd]
+    rw [ite_eq_right not_nullable_Eadd, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEmult)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Eadd, Or.inr rfl⟩
@@ -1509,8 +1509,8 @@ theorem firstSet_nElistop (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nElistop) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Elistop⟩, cmlG_lookup_Elistop]
-  rw [if_neg not_nullable_Elistop, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Elistop⟩, cmlG_lookup_Elistop]
+  rw [ite_eq_right not_nullable_Elistop, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -1574,8 +1574,8 @@ private theorem firstSet_nErel_single :
   · intro tk ht
     rw [← firstSet_nElistop (rest := [])] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Erel⟩, cmlG_lookup_Erel]
-    rw [if_neg not_nullable_Erel, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Erel⟩, cmlG_lookup_Erel]
+    rw [ite_eq_right not_nullable_Erel, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nElistop)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Erel, Or.inr rfl⟩
@@ -1634,8 +1634,8 @@ private theorem firstSet_nEcomp_single :
   · intro tk ht
     rw [← firstSet_nErel (rest := [])] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Ecomp⟩, cmlG_lookup_Ecomp]
-    rw [if_neg not_nullable_Ecomp, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Ecomp⟩, cmlG_lookup_Ecomp]
+    rw [ite_eq_right not_nullable_Ecomp, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nErel)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Ecomp, Or.inr rfl⟩
@@ -1695,8 +1695,8 @@ private theorem firstSet_nEbefore_single :
   · intro tk ht
     rw [← firstSet_nEcomp (rest := [])] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_Ebefore⟩, cmlG_lookup_Ebefore]
-    rw [if_neg not_nullable_Ebefore, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_Ebefore⟩, cmlG_lookup_Ebefore]
+    rw [ite_eq_right not_nullable_Ebefore, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEcomp)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_Ebefore, Or.inr rfl⟩
@@ -1741,8 +1741,8 @@ theorem firstSet_nEtyped (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nEtyped) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Etyped⟩, cmlG_lookup_Etyped]
-  rw [if_neg not_nullable_Etyped, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Etyped⟩, cmlG_lookup_Etyped]
+  rw [ite_eq_right not_nullable_Etyped, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -1807,8 +1807,8 @@ private theorem firstSet_nElogicAND_single :
   · intro tk ht
     rw [← firstSet_nEtyped (rest := [])] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_ElogicAND⟩, cmlG_lookup_ElogicAND]
-    rw [if_neg not_nullable_ElogicAND, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_ElogicAND⟩, cmlG_lookup_ElogicAND]
+    rw [ite_eq_right not_nullable_ElogicAND, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEtyped)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_ElogicAND, Or.inr rfl⟩
@@ -1868,8 +1868,8 @@ private theorem firstSet_nElogicOR_single :
   · intro tk ht
     rw [← firstSet_nElogicAND (rest := [])] at ht
     rw [firstSet_NT]
-    rw [if_pos ⟨_, cmlG_lookup_ElogicOR⟩, cmlG_lookup_ElogicOR]
-    rw [if_neg not_nullable_ElogicOR, Set.union_empty]
+    rw [ite_eq_left ⟨_, cmlG_lookup_ElogicOR⟩, cmlG_lookup_ElogicOR]
+    rw [ite_eq_right not_nullable_ElogicOR, Set.union_empty]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nElogicAND)], ?_, ht⟩
     simp only [Set.mem_ofPred_eq]
     exact ⟨_, cmlG_lookup_ElogicOR, Or.inr rfl⟩
@@ -1914,8 +1914,8 @@ theorem firstSet_nEhandle (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nEhandle) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Ehandle⟩, cmlG_lookup_Ehandle]
-  rw [if_neg not_nullable_Ehandle, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Ehandle⟩, cmlG_lookup_Ehandle]
+  rw [ite_eq_right not_nullable_Ehandle, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -1981,8 +1981,8 @@ theorem firstSet_nE (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nE) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nEbase)] ∪ {.ifT, .caseT, .fnT, .raiseT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_E⟩, cmlG_lookup_E]
-  rw [if_neg not_nullable_E, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_E⟩, cmlG_lookup_E]
+  rw [ite_eq_right not_nullable_E, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -2056,8 +2056,8 @@ theorem firstSet_nEseq (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nEseq) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nE)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Eseq⟩, cmlG_lookup_Eseq]
-  rw [if_neg not_nullable_Eseq, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Eseq⟩, cmlG_lookup_Eseq]
+  rw [ite_eq_right not_nullable_Eseq, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -2101,8 +2101,8 @@ theorem firstSet_nElist1 (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nElist1) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nE)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Elist1⟩, cmlG_lookup_Elist1]
-  rw [if_neg not_nullable_Elist1, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Elist1⟩, cmlG_lookup_Elist1]
+  rw [ite_eq_right not_nullable_Elist1, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -2143,8 +2143,8 @@ theorem firstSet_nElist2 (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nElist2) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nE)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Elist2⟩, cmlG_lookup_Elist2]
-  rw [if_neg not_nullable_Elist2, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Elist2⟩, cmlG_lookup_Elist2]
+  rw [ite_eq_right not_nullable_Elist2, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -2187,8 +2187,8 @@ private theorem not_nullable_Ptuple : ¬ nullable cmlG [Symbol.nt (mkNT .nPtuple
 theorem firstSet_nPtuple (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nPtuple) :: rest) = {.lparT} := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Ptuple⟩, cmlG_lookup_Ptuple]
-  rw [if_neg not_nullable_Ptuple, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Ptuple⟩, cmlG_lookup_Ptuple]
+  rw [ite_eq_right not_nullable_Ptuple, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_singleton_iff]
@@ -2269,8 +2269,8 @@ theorem firstSet_nPbase (rest : List (Symbol Token Nonterminal)) :
         ∪ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]
         ∪ firstSet cmlG [Symbol.nt (mkNT .nV)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Pbase⟩, cmlG_lookup_Pbase]
-  rw [if_neg not_nullable_Pbase, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Pbase⟩, cmlG_lookup_Pbase]
+  rw [ite_eq_right not_nullable_Pbase, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -2401,8 +2401,8 @@ theorem firstSet_nPTbase (rest : List (Symbol Token Nonterminal)) :
       firstSet cmlG [Symbol.nt (mkNT .nTyOp)] ∪ ({.lparT} : Set Token)
         ∪ Set.range Token.tyvarT := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_PTbase⟩, cmlG_lookup_PTbase]
-  rw [if_neg not_nullable_PTbase, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_PTbase⟩, cmlG_lookup_PTbase]
+  rw [ite_eq_right not_nullable_PTbase, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_singleton_iff, Set.mem_range]
@@ -2445,8 +2445,8 @@ theorem firstSet_nTbaseList (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nTbaseList) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nPTbase)] ∪ firstSet cmlG rest := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_TbaseList⟩, cmlG_lookup_TbaseList]
-  rw [if_pos nullable_TbaseList]
+  rw [ite_eq_left ⟨_, cmlG_lookup_TbaseList⟩, cmlG_lookup_TbaseList]
+  rw [ite_eq_left nullable_TbaseList]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union]
@@ -2491,8 +2491,8 @@ private theorem not_nullable_TyvarN : ¬ nullable cmlG [Symbol.nt (mkNT .nTyvarN
 private theorem firstSet_nTyvarN :
     firstSet cmlG [Symbol.nt (mkNT .nTyvarN)] = Set.range Token.tyvarT := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_TyvarN⟩, cmlG_lookup_TyvarN]
-  rw [if_neg not_nullable_TyvarN, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_TyvarN⟩, cmlG_lookup_TyvarN]
+  rw [ite_eq_right not_nullable_TyvarN, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_range]
@@ -2555,8 +2555,8 @@ private theorem tyvarN_subset_tyVarList :
       firstSet cmlG [Symbol.nt (mkNT .nTyVarList)] := by
   intro tk ht
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_TyVarList⟩, cmlG_lookup_TyVarList]
-  rw [if_neg not_nullable_TyVarList, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_TyVarList⟩, cmlG_lookup_TyVarList]
+  rw [ite_eq_right not_nullable_TyVarList, Set.union_empty]
   refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nTyvarN)], ?_, ht⟩
   simp only [Set.mem_ofPred_eq]
   exact ⟨_, cmlG_lookup_TyVarList, Or.inl rfl⟩
@@ -2960,8 +2960,8 @@ theorem firstSet_nPEsfx (rest : List (Symbol Token Nonterminal)) :
     firstSet cmlG (Symbol.nt (mkNT .nPEsfx) :: rest) =
       ({.barT} : Set Token) ∪ {.handleT} ∪ firstSet cmlG rest := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_PEsfx⟩, cmlG_lookup_PEsfx]
-  rw [if_pos nullable_PEsfx]
+  rw [ite_eq_left ⟨_, cmlG_lookup_PEsfx⟩, cmlG_lookup_PEsfx]
+  rw [ite_eq_left nullable_PEsfx]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union, Set.mem_singleton_iff]
@@ -3062,8 +3062,8 @@ theorem firstSet_nDecls :
       ({.valT, .datatypeT, .funT, .semicolonT, .exceptionT, .typeT, .localT,
         .structureT} : Set Token) := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_Decls⟩, cmlG_lookup_Decls]
-  rw [if_pos nullable_Decls, firstSet_NIL, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_Decls⟩, cmlG_lookup_Decls]
+  rw [ite_eq_left nullable_Decls, firstSet_NIL, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -3136,8 +3136,8 @@ theorem firstSet_nNonETopLevelDecs :
       ({.valT, .funT, .semicolonT, .datatypeT, .structureT, .exceptionT, .typeT,
         .localT} : Set Token) := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_NonETopLevelDecs⟩, cmlG_lookup_NonETopLevelDecs]
-  rw [if_pos nullable_NonETopLevelDecs, firstSet_NIL, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_NonETopLevelDecs⟩, cmlG_lookup_NonETopLevelDecs]
+  rw [ite_eq_left nullable_NonETopLevelDecs, firstSet_NIL, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
   constructor
@@ -3175,8 +3175,8 @@ theorem firstSet_nTopLevelDecs :
       ({.valT, .funT, .semicolonT, .datatypeT, .structureT, .exceptionT, .typeT,
         .localT} : Set Token) ∪ firstSet cmlG [Symbol.nt (mkNT .nE)] := by
   rw [firstSet_NT]
-  rw [if_pos ⟨_, cmlG_lookup_TopLevelDecs⟩, cmlG_lookup_TopLevelDecs]
-  rw [if_pos nullable_TopLevelDecs, firstSet_NIL, Set.union_empty]
+  rw [ite_eq_left ⟨_, cmlG_lookup_TopLevelDecs⟩, cmlG_lookup_TopLevelDecs]
+  rw [ite_eq_left nullable_TopLevelDecs, firstSet_NIL, Set.union_empty]
   ext tk
   simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
     Set.mem_union]
@@ -3483,18 +3483,18 @@ theorem firstSetML_nEbase (sn : Set (Sum Nonterminal Nat))
             ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p).choose r},
         firstSetML cmlG (insert (mkNT .nEbase) sn) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
-    rw [if_neg hEb]
-    rw [if_neg not_nullable_Ebase]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
+    rw [ite_eq_right hEb]
+    rw [ite_eq_right not_nullable_Ebase]
     rw [Set.union_empty]
   have hR : firstSetML cmlG ∅ [Symbol.nt (mkNT .nEbase)] =
       ⋃ r ∈ {r | (⟨prods, hlook⟩ :
             ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p).choose r},
         firstSetML cmlG (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat))) r := by
     simp only [firstSetML]
-    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
-    rw [if_neg (by simp)]
-    rw [if_neg not_nullable_Ebase]
+    rw [dite_eq_left (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
+    rw [ite_eq_right (by simp)]
+    rw [ite_eq_right not_nullable_Ebase]
     rw [Set.union_empty]
   have hIns : ∀ (M : Nonterminal), M ≠ .nEbase → mkNT M ∉ sn →
       mkNT M ∉ insert (mkNT .nEbase) sn := by
@@ -3621,9 +3621,9 @@ private theorem firstSetML_nt_chain {N M : Nonterminal}
               ∃ p, cmlG.rules.lookup (mkNT N) = some p).choose r},
           firstSetML cmlG (insert (mkNT N) sn) r := by
       simp only [firstSetML]
-      rw [dif_pos (⟨prodsN, hlookN⟩ : ∃ p, cmlG.rules.lookup (mkNT N) = some p)]
-      rw [if_neg hN]
-      rw [if_neg hnullN]
+      rw [dite_eq_left (⟨prodsN, hlookN⟩ : ∃ p, cmlG.rules.lookup (mkNT N) = some p)]
+      rw [ite_eq_right hN]
+      rw [ite_eq_right hnullN]
       rw [Set.union_empty]
     rw [hL]
     refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT M)], ?_, ?_⟩
@@ -3889,9 +3889,9 @@ theorem firstSetML_nE (sn : Set (Sum Nonterminal Nat)) (rest : List (Symbol Toke
               ∃ p, cmlG.rules.lookup (mkNT .nE) = some p).choose r},
           firstSetML cmlG (insert (mkNT .nE) sn) r := by
       simp only [firstSetML]
-      rw [dif_pos (⟨_, cmlG_lookup_E⟩ : ∃ p, cmlG.rules.lookup (mkNT .nE) = some p)]
-      rw [if_neg hE]
-      rw [if_neg not_nullable_E]
+      rw [dite_eq_left (⟨_, cmlG_lookup_E⟩ : ∃ p, cmlG.rules.lookup (mkNT .nE) = some p)]
+      rw [ite_eq_right hE]
+      rw [ite_eq_right not_nullable_E]
       rw [Set.union_empty]
     rw [hL]
     rw [firstSet_nE []] at hx
@@ -3968,13 +3968,13 @@ theorem firstSetML_nPbase (sn : Set (Sum Nonterminal Nat))
               ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p).choose r},
           firstSetML cmlG (insert (mkNT .nPbase) sn) r := by
       simp only [firstSetML]
-      rw [dif_pos (⟨_, cmlG_lookup_Pbase⟩ : ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p)]
-      rw [if_neg hPbase]
-      rw [if_neg not_nullable_Pbase]
+      rw [dite_eq_left (⟨_, cmlG_lookup_Pbase⟩ : ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p)]
+      rw [ite_eq_right hPbase]
+      rw [ite_eq_right not_nullable_Pbase]
       rw [Set.union_empty]
     rw [hL]
     rw [firstSet_NT (rest := [])] at hx
-    rw [if_pos ⟨_, cmlG_lookup_Pbase⟩, if_neg not_nullable_Pbase, Set.union_empty] at hx
+    rw [ite_eq_left ⟨_, cmlG_lookup_Pbase⟩, ite_eq_right not_nullable_Pbase, Set.union_empty] at hx
     obtain ⟨r, hr, hx⟩ := Set.mem_iUnion₂.mp hx
     rw [Set.mem_ofPred_eq] at hr
     obtain ⟨prods', hlook', hmem⟩ := hr

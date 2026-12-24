@@ -383,10 +383,10 @@ theorem resVarCommutesHOL [DecidableEq α] (n h : α) (lc : HolFiniteMapExact α
   · by_cases hkh : key = h
     · exfalso
       exact absurd (hkn.symm.trans hkh) hne
-    · simp only [if_pos hkn, if_neg hkh]
+    · simp only [ite_eq_left hkn, ite_eq_right hkh]
   · by_cases hkh : key = h
-    · simp only [if_neg hkn, if_pos hkh]
-    · simp only [if_neg hkn, if_neg hkh]
+    · simp only [ite_eq_right hkn, ite_eq_left hkh]
+    · simp only [ite_eq_right hkn, ite_eq_right hkh]
 
 /-! The `mem_comp_field` proof helper over the faithful HOL carriers. -/
 private theorem compFieldHOL_mem_of_index_lt {width : Nat} [NeZero width]
@@ -1132,8 +1132,8 @@ private theorem holAlookup_map_snd {α β γ : Type} [DecidableEq α] (g : β �
   | (k, v) :: t, q => by
       simp only [List.map_cons, holAlookup]
       by_cases hk : k = q
-      · simp only [hk, if_true, Option.map_some]
-      · simp only [hk, if_false]
+      · simp only [hk, ite_true, Option.map_some]
+      · simp only [hk, ite_false]
         exact holAlookup_map_snd g t q
 
 /-- Exact port of HOL `alookup_compile_prog_code`
@@ -1876,7 +1876,7 @@ theorem panValueFfiSharedLoad_stateRel_final
        simp only [opSizeToCrepLoadOp, crepRuntimeMemWidth,
          riscv64CrepRuntimeTarget_ffi, riscv64CrepRuntimeTarget_ffiContext,
          riscv64SharedMemCallFfiHandler_sharedMem, crepSharedMemOperator,
-         crepRuntimeSharedMem, clearCrepRuntimeLocals, hvalid, if_true,
+         crepRuntimeSharedMem, clearCrepRuntimeLocals, hvalid, ite_true,
          hcallBase])
   · simpa only [stateRel, clearCrepRuntimeLocals] using hstate
 
@@ -1939,7 +1939,7 @@ theorem panValueFfiSharedStore_stateRel_final
        simp only [opSizeToCrepStoreOp, riscv64CrepRuntimeTarget_ffi,
          riscv64CrepRuntimeTarget_ffiContext,
          riscv64SharedMemCallFfiHandler_sharedMem, crepSharedMemOperator,
-         crepRuntimeSharedMem, hname, Option.map_some, panTheWord, hvalid, if_true]
+         crepRuntimeSharedMem, hname, Option.map_some, panTheWord, hvalid, ite_true]
        erw [hcallGoal])
   · simpa only [stateRel] using hstate
 

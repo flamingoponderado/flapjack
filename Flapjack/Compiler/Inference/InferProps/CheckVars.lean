@@ -15,23 +15,26 @@ private theorem checkVars (t : InferT) (tvs : Nat) (uvs : Nat → Prop)
   cases t with
   | varDb n =>
     intro v hv
-    have hn : tVars (.varDb n) = (∅ : Set Nat) := tVarsEqn.1 n
-    rw [hn] at hv
-    exact hv.elim
+    have hn : Set.ofPred (tVars (.varDb n)) = (∅ : Set Nat) := tVarsEqn.1 n
+    have hv' : v ∈ Set.ofPred (tVars (.varDb n)) := hv
+    rw [hn] at hv'
+    exact hv'.elim
   | uvar n =>
     intro v hv
     have hn : v = n := by
       have he := tVarsEqn.2.2 n
-      rw [he] at hv
-      exact hv
+      have hv' : v ∈ Set.ofPred (tVars (.uvar n)) := hv
+      rw [he] at hv'
+      exact Set.mem_singleton_iff.mp hv'
     subst v
     exact (checkT_uvar tvs n uvs).mp h
   | app ts tc =>
     intro v hv
     have eq := tVarsEqn.2.1 ts tc
-    rw [eq] at hv
-    change ∃ p : Nat → Prop, (∃ t, t ∈ ts ∧ tVars t = p) ∧ p v at hv
-    obtain ⟨_, ⟨t, ht, rfl⟩, hv⟩ := hv
+    have hv' : v ∈ Set.ofPred (tVars (.app ts tc)) := hv
+    rw [eq] at hv'
+    simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq] at hv'
+    obtain ⟨_, ⟨t, ht, rfl⟩, hv⟩ := hv'
     exact checkList ts tvs uvs ((checkT_app tvs tc uvs ts).mp h) t ht v hv
 termination_by sizeOf t
 
@@ -52,7 +55,8 @@ end
 
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_t_vars"]
 theorem checkTTVars (tvs : Nat) (uvs : Nat → Prop) (t : InferT)
-    (h : checkT tvs uvs t) : Set.Subset (tVars t) uvs := checkVars t tvs uvs h
+    (h : checkT tvs uvs t) :
+    Set.Subset (Set.ofPred (tVars t)) (Set.ofPred uvs) := checkVars t tvs uvs h
 
 end Flapjack.Compiler.Inference.InferProps
 

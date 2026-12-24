@@ -70,9 +70,9 @@ private theorem applyNonFfiFields_thunk {C F : Type} (op : AstHOL.ThunkOp) (valu
   cases op <;> cases values <;> simp only [applyNonFfi] <;>
     repeat' (split <;> simp_all)
   all_goals try simp_all
-  all_goals simp only [apply_ite]
-  all_goals split <;> try simp_all
-  all_goals split <;> simp_all
+  simp only [apply_ite]
+  split <;> try simp_all
+  split <;> simp_all
 
 private theorem applyNonFfiFields_globalsPtr {C F : Type} (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.globOp .globalsPtr) values := by
@@ -135,7 +135,7 @@ private theorem applyNonFfiFields_setGlobalsPtr {C F : Type} (values : List Data
     | cons value' rest => simp [applyNonFfi]
     | nil =>
       cases value <;> simp [applyNonFfi]
-      all_goals split <;> simp_all
+      split <;> simp_all
 
 private theorem applyNonFfiFields_globalOp {C F : Type} (op : ClosLang.GlobOp) (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.globOp op) values := by
@@ -331,21 +331,21 @@ private theorem applyNonFfiFields_equalConst {C F : Type} (constant : ClosLang.C
           | none => simp [applyNonFfi, lookup]
           | some entry =>
             cases entry <;> simp [applyNonFfi, lookup]
-            all_goals split <;> simp_all
+            split <;> simp_all
         | number _ | word64 _ | block _ _ _ | codePtr _ => simp [applyNonFfi]
 
 private theorem applyNonFfiFields_consExtend {C F : Type} (tag : Nat) (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.blockOp (.consExtend tag)) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
   rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, _ | ⟨fourth, rest⟩⟩⟩⟩ <;>
-    try simp [applyNonFfi]
+    simp [applyNonFfi]
   cases first <;> try simp
   case block timestamp previousTag previous =>
     cases second <;> try simp
     case number lower =>
       cases third <;> try simp
       case number length =>
-        cases fourth <;> try simp
+        cases fourth <;> simp
         case number total =>
           cases stamps : state.tstamps <;>
             simp [withFreshTimestamp, checkLim, stamps, apply_ite] <;> split <;> omega
@@ -378,16 +378,16 @@ private theorem applyNonFfiFields_ref {C F : Type} (values : List DataSem.Value)
 private theorem applyNonFfiFields_refArray {C F : Type} (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.memOp .refArray) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
-  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp [applyNonFfi]
+  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> simp [applyNonFfi]
   cases first <;> simp [apply_ite]
 
 private theorem applyNonFfiFields_refByte {C F : Type} (flag : Bool) (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.memOp (.refByte flag)) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
-  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp [applyNonFfi]
+  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> simp [applyNonFfi]
   cases first <;> try simp
   case number count =>
-    cases second <;> try simp
+    cases second <;> simp
     case number byte =>
       cases result : ClosSem.intToByte byte <;> simp [apply_ite]
 
@@ -424,7 +424,7 @@ private theorem applyNonFfiFields_copyByteTrue {C F : Type} (values : List DataS
 private theorem applyNonFfiFields_configGC {C F : Type} (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.memOp .configGC) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
-  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp [applyNonFfi]
+  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> simp [applyNonFfi]
   cases first <;> cases second <;> simp
 
 private theorem applyNonFfiFields_mutCons {C F : Type} (tag index : Nat) (values : List DataSem.Value) :
@@ -592,10 +592,10 @@ private theorem applyNonFfiFields_update {C F : Type} (values : List DataSem.Val
     applyNonFfiFields (C := C) (F := F) (.memOp .update) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
   rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, _ | ⟨fourth, rest⟩⟩⟩⟩ <;>
-    try simp [applyNonFfi]
+    simp [applyNonFfi]
   cases first <;> try simp
   case refPtr bit pointer =>
-    cases second <;> try simp
+    cases second <;> simp
     case number index =>
       cases lookup : sptLookup pointer state.refs with
       | none => simp
@@ -609,12 +609,12 @@ private theorem applyNonFfiFields_updateByte {C F : Type} (values : List DataSem
     applyNonFfiFields (C := C) (F := F) (.memOp .updateByte) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
   rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, _ | ⟨fourth, rest⟩⟩⟩⟩ <;>
-    try simp [applyNonFfi]
+    simp [applyNonFfi]
   cases first <;> try simp
   case refPtr bit pointer =>
     cases second <;> try simp
     case number index =>
-      cases third <;> try simp
+      cases third <;> simp
       case number byte =>
         cases lookup : sptLookup pointer state.refs with
         | none => simp
@@ -630,10 +630,10 @@ private theorem applyNonFfiFields_updateCons {C F : Type} (values : List DataSem
     applyNonFfiFields (C := C) (F := F) (.memOp .updateCons) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
   rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, _ | ⟨fourth, rest⟩⟩⟩⟩ <;>
-    try simp [applyNonFfi]
+    simp [applyNonFfi]
   cases first <;> try simp
   case refPtr bit pointer =>
-    cases second <;> try simp
+    cases second <;> simp
     case number index =>
       cases lookup : sptLookup pointer state.refs with
       | none => simp
@@ -646,10 +646,10 @@ private theorem applyNonFfiFields_updateCons {C F : Type} (values : List DataSem
 private theorem applyNonFfiFields_xorByte {C F : Type} (values : List DataSem.Value) :
     applyNonFfiFields (C := C) (F := F) (.memOp .xorByte) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
-  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> try simp [applyNonFfi]
+  rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;> simp [applyNonFfi]
   cases first <;> try simp
   case refPtr bit1 dst =>
-    cases second <;> try simp
+    cases second <;> simp
     case refPtr bit2 src =>
       cases sourceLookup : sptLookup src state.refs with
       | none => simp
@@ -669,7 +669,7 @@ private theorem applyNonFfiFields_copyByteFalse {C F : Type} (values : List Data
     applyNonFfiFields (C := C) (F := F) (.memOp (.copyByte false)) values := by
   intro state stack localsSize mx peak locals space handler clock frameSizes compiler
   rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, _ | ⟨fourth, _ | ⟨fifth, _ | ⟨sixth, rest⟩⟩⟩⟩⟩⟩ <;>
-    try simp [applyNonFfi]
+    simp [applyNonFfi]
   cases first <;> try simp
   case refPtr bit1 src =>
     cases second <;> try simp
@@ -678,7 +678,7 @@ private theorem applyNonFfiFields_copyByteFalse {C F : Type} (values : List Data
       case number length =>
         cases fourth <;> try simp
         case refPtr bit2 dst =>
-          cases fifth <;> try simp
+          cases fifth <;> simp
           case number dstOffset =>
             cases sourceLookup : sptLookup src state.refs with
             | none => simp
@@ -748,11 +748,11 @@ theorem doAppAux_withFields {C F : Type} (op : ClosLang.Op) (values : List DataS
   cases op with
   | ffi name =>
     rcases values with _ | ⟨first, _ | ⟨second, _ | ⟨third, rest⟩⟩⟩ <;>
-      try simp [doAppAux, Flapjack.SemanticPrimitivesProps.mapResult,
+      simp [doAppAux, Flapjack.SemanticPrimitivesProps.mapResult,
         Flapjack.SemanticPrimitivesProps.mapErrorResult]
     cases first <;> try simp
     case refPtr configBit configPtr =>
-      cases second <;> try simp
+      cases second <;> simp
       case refPtr dataBit dataPtr =>
         cases configLookup : sptLookup configPtr state.refs with
         | none => simp

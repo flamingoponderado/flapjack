@@ -154,7 +154,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals try have bound := sizeOf_map_snd_le fns
+  all_goals have bound := sizeOf_map_snd_le fns
   all_goals omega
 
 /-- Flapjack structural induction over the executed list traversal. -/
@@ -175,7 +175,11 @@ private theorem noLabelsMany (es : List Exp) (s : State)
           And.intro (And.intro (by simpa [he] using h1.1) (by simpa [hs] using h2.1))
             (by simpa [hs] using h2.2)
 termination_by sizeOf es
-decreasing_by all_goals subst_vars; all_goals simp_wf <;> omega
+decreasing_by
+  all_goals (
+    subst_vars
+    simp_wf
+    omega)
 end
 
 /-- Direct-call conversion preserves label absence in output and accumulated code. -/

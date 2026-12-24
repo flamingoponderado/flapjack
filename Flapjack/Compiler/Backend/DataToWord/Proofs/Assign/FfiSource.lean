@@ -36,11 +36,11 @@ private theorem doAppAux_ffi_success {C F : Type}
       | nil =>
         cases a <;> cases b <;> simp only [DataSem.doAppAux] at run
         all_goals try contradiction
-        all_goals split at run <;> try contradiction
-        all_goals split at run <;> try contradiction
-        all_goals simp only [SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
-        all_goals obtain ⟨rfl, rfl⟩ := run
-        all_goals exact ⟨_, _, _, _, _, _, _, _, rfl, by assumption,
+        split at run <;> try contradiction
+        split at run <;> try contradiction
+        simp only [SemanticPrimitivesHOL.Result.val.injEq, Prod.mk.injEq] at run
+        obtain ⟨rfl, rfl⟩ := run
+        exact ⟨_, _, _, _, _, _, _, _, rfl, by assumption,
           by assumption, by assumption, rfl, rfl⟩
 
 /-- A successful source FFI application has precisely the byte-array reads and
@@ -110,15 +110,15 @@ private theorem doAppAux_ffi_final {C F : Type}
         cases a <;> cases b <;> simp only [DataSem.doAppAux] at run
         all_goals try (simp only [SemanticPrimitivesHOL.Result.err.injEq,
           SemanticPrimitivesHOL.ErrorResult.abort.injEq, reduceCtorEq] at run)
-        all_goals split at run <;> try contradiction
+        split at run
         all_goals try (simp only [SemanticPrimitivesHOL.Result.err.injEq,
           SemanticPrimitivesHOL.ErrorResult.abort.injEq, reduceCtorEq] at run)
-        all_goals split at run <;> try contradiction
-        all_goals simp only [SemanticPrimitivesHOL.Result.err.injEq,
+        split at run <;> try contradiction
+        simp only [SemanticPrimitivesHOL.Result.err.injEq,
           SemanticPrimitivesHOL.ErrorResult.abort.injEq,
           SemanticPrimitivesHOL.Abort.ffiError.injEq] at run
-        all_goals subst event
-        all_goals exact ⟨_, _, _, _, _, _, rfl, by assumption, by assumption, by assumption⟩
+        subst event
+        exact ⟨_, _, _, _, _, _, rfl, by assumption, by assumption, by assumption⟩
 
 /-- A final source FFI application has exactly two reference arguments, the
 corresponding byte arrays, and a final foreign-call event. This factors the

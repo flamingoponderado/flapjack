@@ -61,7 +61,7 @@ def valueRel (g : State) (allowed : Nat → Prop)
 termination_by x _ => sizeOf x
 decreasing_by
   all_goals simp_wf
-  all_goals try have bound := List.sizeOf_lt_of_mem x.property
+  all_goals have bound := List.sizeOf_lt_of_mem x.property
   all_goals omega
 
 private theorem attachListRel {A B : Type} (R : A → B → Prop) (xs : List A) (ys : List B) :

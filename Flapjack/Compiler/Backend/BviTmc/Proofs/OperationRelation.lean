@@ -2066,7 +2066,7 @@ theorem doApp_op_rel_consExtend {C F : Type} (f : HolFiniteMapExact Nat Nat) (ta
           cases first <;> simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyBlock] at run
           cases second <;> try simp at run
           cases third <;> try simp at run
-          cases fourth <;> try simp at run
+          cases fourth <;> simp at run
           rename_i oldTag fields lower len total
           cases valuesRelated with
           | cons blockRel tailRel =>

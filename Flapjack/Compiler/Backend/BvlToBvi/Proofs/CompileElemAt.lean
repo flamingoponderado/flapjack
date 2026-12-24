@@ -90,12 +90,10 @@ theorem simulation_elemAt {C F : Type} (index : Nat) (arguments : List Bvl.Exp)
                   simp only [List.map_cons, List.map_nil]
                   rw [doArrayElemAt_target index flag ptr fields value newRelocate middle targetNext relatedNext lookup selected]
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyBlock, reversed, lookup] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyBlock, reversed, lookup] at run
+                exact (notTypeError run.1.symm).elim
           | _ =>
-            all_goals
-              simp [BvlSem.doApp, BvlSem.applyBlock, reversed] at run
-              exact (notTypeError run.1.symm).elim
+            simp [BvlSem.doApp, BvlSem.applyBlock, reversed] at run
+            exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

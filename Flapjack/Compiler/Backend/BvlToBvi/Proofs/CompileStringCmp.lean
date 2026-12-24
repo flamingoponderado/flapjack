@@ -22,11 +22,11 @@ theorem stringCmp_shape {C F : Type} (fast : Bool) (op : Opb) (args : List Value
       next = source := by
   unfold BvlSem.applyMemory at run
   repeat' first | split at run | contradiction
-  all_goals simp_all [Option.bind_eq_some_iff]
-  all_goals obtain ⟨leftCell, leftLookup, remainder⟩ := run
-  all_goals cases leftCell <;> simp_all [Option.bind_eq_some_iff]
-  all_goals obtain ⟨rightCell, rightLookup, result⟩ := remainder
-  all_goals cases rightCell <;> simp_all
+  simp_all [Option.bind_eq_some_iff]
+  obtain ⟨leftCell, leftLookup, remainder⟩ := run
+  cases leftCell <;> simp_all [Option.bind_eq_some_iff]
+  obtain ⟨rightCell, rightLookup, result⟩ := remainder
+  cases rightCell <;> simp_all
 
 /-- String comparison sees the same byte arrays after relocation. Untagged
 pending BVI dispatcher correspondence review. -/

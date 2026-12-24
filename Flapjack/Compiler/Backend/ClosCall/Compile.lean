@@ -144,7 +144,7 @@ theorem calls_singleton_closure_equations :
     cases loc <;> simp only [calls, callsSingList, callsSing, Flapjack.holHd,
       Option.isSome_none, Option.isSome_some, Option.getD_none, Option.getD_some,
       Bool.false_and, Bool.true_and, Bool.false_eq_true, ↓reduceIte]
-    all_goals split_ifs <;> rfl
+    split_ifs <;> rfl
   · constructor
     · intros
       simp only [calls, callsSingList, callsSing, Flapjack.holHd]

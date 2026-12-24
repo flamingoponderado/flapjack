@@ -41,38 +41,38 @@ theorem noMtFindCode {width : Nat} {progWidth : Nat} [NeZero width] [NeZero prog
     | some entry =>
       obtain ⟨arity, exp⟩ := entry
       by_cases hlen : args.length = arity
-      · simp only [wordSemFindCode, hl, if_pos hlen, Option.some.injEq,
+      · simp only [wordSemFindCode, hl, ite_eq_left hlen, Option.some.injEq,
           Prod.mk.injEq] at run
         obtain ⟨-, rfl, -⟩ := run
         exact ok p arity exp hl
-      · simp only [wordSemFindCode, hl, if_neg hlen] at run
+      · simp only [wordSemFindCode, hl, ite_eq_right hlen] at run
         simp at run
   | none =>
     by_cases hempty : args = []
-    · simp only [wordSemFindCode, dif_pos hempty] at run
+    · simp only [wordSemFindCode, dite_eq_left hempty] at run
       simp at run
     · cases hlast : args.getLast hempty with
       | word value =>
-        simp only [wordSemFindCode, dif_neg hempty, hlast] at run
+        simp only [wordSemFindCode, dite_eq_right hempty, hlast] at run
         simp at run
       | loc block offset =>
         cases offset with
         | zero =>
           cases hl : sptLookup block code with
           | none =>
-            simp only [wordSemFindCode, dif_neg hempty, hlast, hl] at run
+            simp only [wordSemFindCode, dite_eq_right hempty, hlast, hl] at run
             simp at run
           | some entry =>
             obtain ⟨arity, exp⟩ := entry
             by_cases hlen : args.length = arity + 1
-            · simp only [wordSemFindCode, dif_neg hempty, hlast, hl, if_pos hlen,
+            · simp only [wordSemFindCode, dite_eq_right hempty, hlast, hl, ite_eq_left hlen,
                 Option.some.injEq, Prod.mk.injEq] at run
               obtain ⟨-, rfl, -⟩ := run
               exact ok block arity exp hl
-            · simp only [wordSemFindCode, dif_neg hempty, hlast, hl, if_neg hlen] at run
+            · simp only [wordSemFindCode, dite_eq_right hempty, hlast, hl, ite_eq_right hlen] at run
               simp at run
         | succ offset =>
-          simp only [wordSemFindCode, dif_neg hempty, hlast] at run
+          simp only [wordSemFindCode, dite_eq_right hempty, hlast] at run
           simp at run
 end WordProps
 end Flapjack

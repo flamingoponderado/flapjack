@@ -46,8 +46,8 @@ theorem compileOp_codeLabels (op : ClosLang.Op) (c : List Bvi.Exp) (x y : Nat) :
   all_goals simp_all [compileOp, argsOrZero, listLength, zero,
     BviProps.getCodeLabels, BviProps.getCodeLabelsList, ClosLang.assignGetCodeLabel, stubs,
     Nat.mul_comm]
-  all_goals repeat' first | split at member | split at *
-  all_goals try simp_all [compileInt_codeLabels, BviProps.getCodeLabelsList_eq,
+  all_goals repeat' first | split at member
+  all_goals simp_all [compileInt_codeLabels, BviProps.getCodeLabelsList_eq,
     BviProps.getCodeLabels, ClosLang.assignGetCodeLabel]
   all_goals aesop
 

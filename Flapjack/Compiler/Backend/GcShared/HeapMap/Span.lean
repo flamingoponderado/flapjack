@@ -115,22 +115,22 @@ theorem fdom_heapMap {α β : Type} (xs : List (HeapElement α β)) :
 /-- The starting addresses of a heap form a finite set. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "FINITE_heap_addresses"]
 theorem finite_heapAddresses {α β : Type} (xs : List (HeapElement α β)) (n : Nat) :
-    Set.Finite (heapAddresses n xs) := by
+    Set.Finite (Set.ofPred (heapAddresses n xs)) := by
   induction xs generalizing n with
   | nil => exact Set.finite_empty
   | cons head tail ih =>
-    let rest : Set Nat := heapAddresses (n + elLength head) tail
+    let rest : Set Nat := Set.ofPred (heapAddresses (n + elLength head) tail)
     show Set.Finite (insert n rest)
     exact (ih (n + elLength head)).insert n
 
 /-- A heap has exactly one starting address per element. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "CARD_heap_addresses"]
 theorem card_heapAddresses {α β : Type} (xs : List (HeapElement α β)) (n : Nat) :
-    Set.ncard (heapAddresses n xs) = xs.length := by
+    Set.ncard (Set.ofPred (heapAddresses n xs)) = xs.length := by
   induction xs generalizing n with
   | nil => exact Set.ncard_empty ℕ
   | cons head tail ih =>
-    let rest : Set Nat := heapAddresses (n + elLength head) tail
+    let rest : Set Nat := Set.ofPred (heapAddresses (n + elLength head) tail)
     have positive : 0 < elLength head := by
       cases head
       all_goals simp [elLength]
@@ -141,7 +141,7 @@ theorem card_heapAddresses {α β : Type} (xs : List (HeapElement α β)) (n : N
     have finite : rest.Finite := finite_heapAddresses tail (n + elLength head)
     have step := Set.ncard_insert_of_notMem notMem finite
     have restCard : rest.ncard = tail.length := ih (n + elLength head)
-    rw [show heapAddresses n (head :: tail) = insert n rest from rfl]
+    rw [show Set.ofPred (heapAddresses n (head :: tail)) = insert n rest from rfl]
     rw [step, restCard]
     simp
 

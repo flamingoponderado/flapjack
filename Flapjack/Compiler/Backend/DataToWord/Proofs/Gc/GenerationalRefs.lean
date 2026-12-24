@@ -274,7 +274,7 @@ theorem refScan_wordStep {width : Nat} [NeZero width] (conf : Config)
   have notLast := refScan_addresses_ne state _ tail p xs.length pending invariant bytesBound good
   have nonzero : k ≠ 0 := by simp [pending] at countBound; omega
   dsimp only
-  rw [wordGenGcMoveRefs, if_neg notLast, if_neg nonzero]
+  rw [wordGenGcMoveRefs, ite_eq_right notLast, ite_eq_right nonzero]
   simp only [read, present, wordSemIsWordLoc, wordSemTheWord, Bool.true_and, decoded]
 
 /-- Run the established major-collector root-list simulation on the first
@@ -731,7 +731,7 @@ theorem wordGenGcMoveRefs_thm {width : Nat} [NeZero width] (conf : Config)
       genLenInv state1 ∧
       (state1.r4 ++ state1.r3 ++ state1.r2 ++ state1.r1).all (isRefElement genConf.isRef) = true := by
   induction k using Nat.strong_induction_on generalizing state state1 memory memory1 xs pb1 pa1 ib1 i1 p1 c1 with
-  | h k ih =>
+| ind k ih =>
     cases pending : state.r2 with
     | nil =>
       simpa only [pending] using wordGenGcMoveRefs_empty conf genConf k state state1 memory memory1 domain curr p xs

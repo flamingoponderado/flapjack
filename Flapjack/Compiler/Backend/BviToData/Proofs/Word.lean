@@ -54,8 +54,8 @@ theorem doWordApp_bvi_success (op : ClosLang.WordOp) (args : List DataSem.Value)
       all_goals try (cases_type Bool)
       all_goals simp_all [DataSem.doWordApp, BvlSem.doWordApp, DataSem.doWordAppIntegral,
         BvlSem.doWordAppIntegral, dataToBviValue, DataSem.boolValue, BvlSem.boolValue]
-      all_goals try (simp only [Option.bind] at run ⊢)
-      all_goals try (split at run <;> simp_all [dataToBviValue])
+      all_goals (simp only [Option.bind] at run ⊢)
+      all_goals (split at run <;> simp_all [dataToBviValue])
     | cons b rest =>
       cases rest with
       | nil =>
@@ -67,14 +67,14 @@ theorem doWordApp_bvi_success (op : ClosLang.WordOp) (args : List DataSem.Value)
         all_goals simp_all [DataSem.doWordApp, BvlSem.doWordApp, DataSem.doWordAppIntegral,
           BvlSem.doWordAppIntegral, dataToBviValue, DataSem.boolValue, BvlSem.boolValue,
           (intCmp_lt_leq _ _).1, (intCmp_lt_leq _ _).2]
-        all_goals try (simp only [Option.bind] at run ⊢)
-        all_goals try (split at run <;> simp_all [dataToBviValue])
-        all_goals try (split at run <;> simp_all [dataToBviValue])
+        (simp only [Option.bind] at run ⊢)
+        (split at run <;> simp_all [dataToBviValue])
+        (split at run <;> simp_all [dataToBviValue])
       | cons c rest =>
         cases rest with
         | nil =>
           cases op <;> simp_all [BvlSem.doWordApp, BvlSem.doWordAppIntegral]
-          all_goals cases a <;> cases b <;> cases c <;>
+          cases a <;> cases b <;> cases c <;>
             simp_all [DataSem.doWordApp, BvlSem.doWordApp, DataSem.doWordAppIntegral,
               BvlSem.doWordAppIntegral, dataToBviValue, DataSem.boolValue, BvlSem.boolValue]
         | cons d rest =>

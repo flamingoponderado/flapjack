@@ -42,13 +42,15 @@ theorem doAppAux_frame {C D F G : Type} (op : ClosLang.Op) (args : List Value)
     unfold doAppAux runtimeFrame
     repeat' split
     all_goals simp_all [Option.map_bind, Function.comp_def]
-    all_goals try (cases h : source.global <;> simp_all)
-    all_goals try (rename_i ptr; cases h : source.refs.lookup ptr <;>
+    all_goals (cases h : source.global <;> simp_all)
+    all_goals (rename_i ptr; cases h : source.refs.lookup ptr <;>
       simp_all)
     all_goals try (split <;> simp_all)
-    all_goals (expose_names; first
-      | (cases val <;> simp_all <;> split <;> simp_all)
-      | exact h_1 tag left a_2 right rfl rfl rfl rfl)
+    repeat' first
+      | (expose_names
+         cases val <;> simp_all
+         repeat' (split
+                  all_goals simp_all))
 
 /-- Converting a framed BVI state retains its own arbitrary BVL fields
 while taking the source runtime fields. This helper has no standalone HOL declaration. -/

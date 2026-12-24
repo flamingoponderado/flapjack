@@ -200,6 +200,8 @@ theorem evaluateDlet_pattern_growing {C F : Type} [Nonempty C]
                       [(compilePat compMap pattern, makeVarls 0 .none start.vidx (AstHOL.patBindings pattern).reverse)]
                       flatValue FlatSem.bindExnV = .error (.raise FlatSem.bindExnV) := by
                     simp [FlatSem.selectRow, FlatSem.pmatchRows, flatMatched]
+                  dsimp only
+                  simp only [holHd]
                   rw [selection]
                 have errorRel := (valueRel_lemmas middleGenv current.1).2.2.2.1
                 unfold DletOutcomeGrowing
@@ -257,6 +259,8 @@ theorem evaluateDlet_pattern_growing {C F : Type} [Nonempty C]
                       flatValue FlatSem.bindExnV =
                       .ok (flatBindings, makeVarls 0 .none start.vidx (AstHOL.patBindings pattern).reverse) := by
                     simp [FlatSem.selectRow, FlatSem.pmatchRows, flatMatch, compilePat_bindings, distinct]
+                  dsimp only
+                  simp only [holHd]
                   rw [selection]
                   simp [initializerRun, FlatSem.evaluateDecs, FlatSem.unitValue]
                 rw [compiled] at flatDec

@@ -560,7 +560,7 @@ theorem nameRanged_varName (n : Nat) : NameRanged (varName n) := by
   induction n using varName.induct with
   | case1 n hlt =>
     unfold varName
-    rw [if_pos hlt]
+    rw [ite_eq_left hlt]
     unfold NameRanged
     rw [String.singleton_eq_ofList, String.toList_ofList]
     intro c hc
@@ -573,7 +573,7 @@ theorem nameRanged_varName (n : Nat) : NameRanged (varName n) := by
     omega
   | case2 n hge ih =>
     unfold varName
-    rw [if_neg hge]
+    rw [ite_eq_right hge]
     unfold NameRanged
     rw [String.toList_append]
     intro c hc

@@ -166,7 +166,7 @@ theorem alistToFmapReverseNodup [DecidableEq α] (entries : List (α × β))
       show ¬ (alistToFmap rest).lookup k ≠ none
       rw [hlookup]
       simp
-    rw [funionFupdate2, if_neg hnotmem, union_empty_right]
+    rw [funionFupdate2, ite_eq_right hnotmem, union_empty_right]
 
 /-- Canonical-map witness for the `DISTINCT_FUPDATE_LIST_UNION` map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_distinctFupdateListUnion_f {α β : Type}

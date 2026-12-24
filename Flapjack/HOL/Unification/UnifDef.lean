@@ -171,7 +171,7 @@ theorem allVarsSym {α β : Type} (s : HolFiniteMapExact Nat (Term α)) (t1 t2 :
     allVars s t1 t2 = allVars s t2 t1 := by
   unfold allVars
   congr 1
-  exact Set.union_comm (vars t1) (vars t2)
+  exact Set.union_comm (vars t1 : Set Nat) (vars t2 : Set Nat)
 
 /-- Canonical map codec roundtrip for the walked-pair containment theorem. -/
 theorem holFmapAsFiniteSupportParamWitness_vwalkPairSubsetRangeVars_s {α : Type}
@@ -224,8 +224,8 @@ theorem allVarsSubset {α : Type} (s : HolFiniteMapExact Nat (Term α))
   obtain ⟨ha, hd⟩ := part t1 t1a t1d h.2.1
   obtain ⟨ha', hd'⟩ := part t2 t2a t2d h.2.2
   constructor <;> intro v hv <;>
-    change (vars t1 v ∨ vars t2 v) ∨ substVars s v <;>
-    change (_ ∨ _) ∨ substVars s v at hv <;>
+    change (vars t1 v ∨ vars t2 v) ∨ v ∈ substVars s <;>
+    change (_ ∨ _) ∨ v ∈ substVars s at hv <;>
     rcases hv with (hv | hv) | hv
   · rcases ha hv with hv | hv <;> tauto
   · rcases ha' hv with hv | hv <;> tauto
@@ -278,13 +278,13 @@ theorem allVarsSubsetFupdate {α : Type} (s : HolFiniteMapExact Nat (Term α))
     by_cases same : walk s t = t
     · exact Or.inl (same ▸ hx)
     · exact Or.inr (inFrangeRangeVars s (walk s t) (walkInFrange s t ⟨h.2.2.2, same⟩) hx)
-  have first : ∀ x, vars t1a x → allVars s t1 t2 x :=
+  have first : ∀ x, vars t1a x → x ∈ allVars s t1 t2 :=
     fun _ hx => parts.1 (Or.inl (Or.inl hx))
-  have second : ∀ x, vars t2a x → allVars s t1 t2 x :=
+  have second : ∀ x, vars t2a x → x ∈ allVars s t1 t2 :=
     fun _ hx => parts.1 (Or.inl (Or.inr hx))
-  have range : ∀ x, rangeVars s x → allVars s t1 t2 x :=
+  have range : ∀ x, x ∈ rangeVars s → x ∈ allVars s t1 t2 :=
     fun _ hx => Or.inr (Or.inr hx)
-  have inV : allVars s t1 t2 v := by
+  have inV : v ∈ allVars s t1 t2 := by
     have hv : vars (walk s t1a) v := by rw [h.2.2.1]; rfl
     rcases walked t1a hv with hv | hv
     · exact first v hv
@@ -299,21 +299,21 @@ theorem allVarsSubsetFupdate {α : Type} (s : HolFiniteMapExact Nat (Term α))
     exact rangeVarsUpdate s v (walk s t2a) free
   intro x hx
   change (vars t1d x ∨ vars t2d x) ∨
-    ((s.updateEq (v, walk s t2a)).domain x ∨
-      rangeVars (s.updateEq (v, walk s t2a)) x) at hx
+    (x ∈ (s.updateEq (v, walk s t2a)).domain ∨
+      x ∈ rangeVars (s.updateEq (v, walk s t2a))) at hx
   rcases hx with (hfirst | hsecond) | (hdom | hran)
   · exact parts.2 (Or.inl (Or.inl hfirst))
   · exact parts.2 (Or.inl (Or.inr hsecond))
   · by_cases eq : x = v
     · subst x; exact inV
-    · have old : s.domain x := by
+    · have old : x ∈ s.domain := by
         change (s.updateEq (v, walk s t2a)).lookup x ≠ none at hdom
         change s.lookup x ≠ none
         simpa [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, eq] using hdom
       exact Or.inr (Or.inl old)
   · change x ∈ rangeVars (s.updateEq (v, walk s t2a)) at hran
     rw [updatedRange] at hran
-    change rangeVars s x ∨ vars (walk s t2a) x at hran
+    change x ∈ rangeVars s ∨ vars (walk s t2a) x at hran
     rcases hran with old | new
     · exact range x old
     · rcases walked t2a new with old | old
@@ -432,7 +432,7 @@ theorem uPFupdate {α : Type} (s : HolFiniteMapExact Nat (Term α))
     by_cases same : walk s t = t
     · exact Or.inl (same ▸ hx)
     · exact Or.inr (inFrangeRangeVars s (walk s t) (walkInFrange s t ⟨h.1, same⟩) hx)
-  have inV : allVars s t1 t2 v := by
+  have inV : v ∈ allVars s t1 t2 := by
     have hv : vars (walk s t1) v := by rw [h.2.2.2]; rfl
     rcases walked t1 hv with hv | hv
     · exact Or.inl (Or.inl hv)
@@ -447,19 +447,19 @@ theorem uPFupdate {α : Type} (s : HolFiniteMapExact Nat (Term α))
     exact rangeVarsUpdate s v (walk s t2) h.2.1
   refine ⟨hw, sub, ?_⟩
   intro x hx
-  change (s.updateEq (v, walk s t2)).domain x ∨
-    rangeVars (s.updateEq (v, walk s t2)) x at hx
+  change x ∈ (s.updateEq (v, walk s t2)).domain ∨
+    x ∈ rangeVars (s.updateEq (v, walk s t2)) at hx
   rcases hx with hdom | hran
   · by_cases eq : x = v
     · subst x; exact inV
-    · have old : s.domain x := by
+    · have old : x ∈ s.domain := by
         change (s.updateEq (v, walk s t2)).lookup x ≠ none at hdom
         change s.lookup x ≠ none
         simpa [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, eq] using hdom
       exact Or.inr (Or.inl old)
   · change x ∈ rangeVars (s.updateEq (v, walk s t2)) at hran
     rw [updatedRange] at hran
-    change rangeVars s x ∨ vars (walk s t2) x at hran
+    change x ∈ rangeVars s ∨ vars (walk s t2) x at hran
     rcases hran with old | new
     · exact Or.inr (Or.inr old)
     · rcases walked t2 new with old | old
@@ -646,7 +646,7 @@ theorem uPImpSubtermUR {α : Type} (sx : HolFiniteMapExact Nat (Term α))
     · exact ⟨second.1, second.2.1, fun _ hx => parts.2 (second.2.2 hx)⟩
   have subset : Set.Subset (allVars sx t1d t2d) (allVars s t1 t2) := by
     intro x hx
-    change (vars t1d x ∨ vars t2d x) ∨ substVars sx x at hx
+    change (vars t1d x ∨ vars t2d x) ∨ x ∈ substVars sx at hx
     rcases hx with (ha | hd) | hs
     · exact parts.2 (Or.inl (Or.inl ha))
     · exact parts.2 (Or.inl (Or.inr hd))
