@@ -1008,6 +1008,14 @@ theorem callEntryHOLExact_finiteSupport {width : Nat} {σ : Type} [NeZero width]
     (lookupCodeHOLExact_calleeLocals_finiteSupport state.code function values body calleeLocals
       returnShape hlookup) h
 
+/-- Finite support of a call result after clamping the clock. -/
+private theorem callFixedContext_finiteSupport {width : Nat} {σ : Type} [NeZero width]
+    (entry : PanSemStateExact width σ) (bodyResult : Option (PanSemResultExact width))
+    (postContext : PanSemExactEvalContext width σ)
+    (h : postContext.state.FiniteSupport) :
+    (callFixedContextHOLExact entry bodyResult postContext).state.FiniteSupport :=
+  PanSemStateExact.finiteSupport_fixClock entry (bodyResult, postContext.state) h
+
 macro "closeCase" : tactic => `(tactic|
   (intro result hres) <;> (try (simp only [Option.some.injEq] at hres)) <;> (try (cases hres)) <;>
   (try (dsimp (config := { zetaDelta := true }))) <;>
@@ -1061,15 +1069,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
           PanSemStateExact width σ).FiniteSupport
         exact callEntryHOLExact_finiteSupport state calleeLocals function values body
           returnShape hlookup h
-      first
-      | exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-          (ih1 hentry (none, postContext) hbody)
-      | exact PanSemStateExact.finiteSupport_fixClock entry
-          (some PanSemResultExact.break, postContext.state)
-          (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-      | exact PanSemStateExact.finiteSupport_fixClock entry
-          (some PanSemResultExact.continue, postContext.state)
-          (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
+      exact callFixedContext_finiteSupport entry _ postContext (ih1 hentry _ hbody)
     | rename_i inst context state resultName shape function arguments continuation values hargs body
           calleeLocals returnShape hlookup hclock entry entryContext postContext hbody
           fixedContext ih1
@@ -1081,15 +1081,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
           PanSemStateExact width σ).FiniteSupport
         exact callEntryHOLExact_finiteSupport state calleeLocals function values body
           returnShape hlookup h
-      first
-      | exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-          (ih1 hentry (none, postContext) hbody)
-      | exact PanSemStateExact.finiteSupport_fixClock entry
-          (some PanSemResultExact.break, postContext.state)
-          (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-      | exact PanSemStateExact.finiteSupport_fixClock entry
-          (some PanSemResultExact.continue, postContext.state)
-          (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
+      exact callFixedContext_finiteSupport entry _ postContext (ih1 hentry _ hbody)
     | closeCase
   case case3 =>
       rename_i inst context state name shape initializer body value hval hshape bodyState bodyContext

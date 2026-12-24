@@ -157,8 +157,8 @@ theorem compileExpExactHOLW_vars_from_context {width : Nat} [NeZero width]
     intro expression
     apply compileExpExactHOLW.induct (context := context)
       (motive1 := expSupport) (motive2 := listSupport)
-    -- Routine cases: the membership is rebuilt from a constant or from the
-    -- induction hypothesis, or is directly contradictory.
+    -- Routine cases: unfolding the compiler clause makes the membership
+    -- hypothesis contradictory.
     close_cases leaving case2 case3 case5 case6 case10 case11 case12 case14 case16
         case17 case18 case19 case20 case22 case27 case28 =>
       dsimp only [expSupport, listSupport]
