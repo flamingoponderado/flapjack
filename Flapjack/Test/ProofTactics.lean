@@ -244,6 +244,60 @@ example (o : Option Nat) (y : Nat) (h : twice o = some y) : twice o = some y := 
   case_eqs at h
   exact h
 
+/-! ## `case_eqs` checks each branch against its context -/
+
+-- A hypothesis outside `h` closes the branch it contradicts: here `hne` closes
+-- the `none` branch, as `res ≠ some .error` does in a simulation proof.
+example (f : Nat → Option Nat) (x : Nat) (r : Option Nat)
+    (h : (match f x with | some v => some (v + 1) | none => none) = r) (hne : r ≠ none) :
+    ∃ v, f x = some v := by
+  case_eqs at h
+  exact ⟨_, ‹_›⟩
+
+-- A discriminant equation between constructor applications is taken apart, so
+-- the pattern variables `a` and `b` are replaced by `x` and `y`.
+example (p : Nat → Nat → Prop) (x y : Nat)
+    (h : match (x, y) with | (a, b) => p a b) : p x y := by
+  case_eqs at h
+  exact h
+
+-- Two equations about the same term are combined: `f x = some v` from `h₁`
+-- and `f x = some w` from `h₂` identify `v` and `w`, and `f x = none` from
+-- one of them closes the branch.
+example (f : Nat → Option Nat) (x a b : Nat)
+    (h₁ : (match f x with | some v => some v | none => some 0) = some a)
+    (h₂ : (match f x with | some w => some w | none => none) = some b) : a = b := by
+  case_eqs at h₁ h₂
+  rfl
+
+-- `case_eqs at ⊢` splits the conclusion. The branch that disagrees with the
+-- hypothesis `hf` is closed.
+example (f : Nat → Option Nat) (x v : Nat) (hf : f x = some v) :
+    (match f x with | some w => w | none => 0) = v := by
+  case_eqs at ⊢
+  rfl
+
+-- A second run is followed in step with the first one: after `h`, only the
+-- branch of the conclusion with the same choices stays open.
+example (f g : Nat → Option Nat) (x y : Nat) (hg : ∀ v, g v = some v)
+    (h : (match f x with | some v => (if v = 0 then none else some v) | none => none) = some y) :
+    (match f x with | some v => (if v = 0 then none else g v) | none => none) = some y := by
+  case_eqs at h ⊢
+  exact hg _
+
+-- The catch-all branch of a `match` in the conclusion is closed when an
+-- equation of the context gives the scrutinee one of the earlier patterns.
+example (f : Nat → Option (Nat × Nat)) (x a : Nat) (hf : f x = some (a, 0)) :
+    (match f x with | some (v, 0) => v | _ => 7) = a := by
+  case_eqs at ⊢
+  rfl
+
+/-- error: case_eqs: name a hypothesis or `⊢` after `at` -/
+#guard_msgs in
+example : True := by
+  case_eqs at
+  trivial
+
 /-! ## `case_eqs` on literals -/
 
 /-- Equal large `Nat` literals are dropped, not peeled one successor at a time. -/
