@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.BvlToBvi.Proofs.CompileMemory
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -75,150 +76,121 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
       rcases run with ⟨rfl, rfl⟩
       exact ⟨target, doBlockCons_target tag args.reverse relocate target, related⟩
     | tagEq wanted =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases input with
-          | block tag fields =>
-            simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            rcases run with ⟨rfl, rfl⟩
-            refine ⟨target, ?_, related⟩
-            simpa [rev, BlockObservation.op, BlockObservation.result] using
-              doBlockObservation_target (.tagEq wanted) tag fields relocate target
-          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.tagEq wanted) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock] at app
+        case_eqs at app
+        rename_i _ _ tag fields heq
+        refine ⟨target, ?_, related⟩
+        simpa [heq, BlockObservation.op, BlockObservation.result] using
+          doBlockObservation_target (.tagEq wanted) tag fields relocate target
     | lenEq wanted =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases input with
-          | block tag fields =>
-            simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            rcases run with ⟨rfl, rfl⟩
-            refine ⟨target, ?_, related⟩
-            simpa [rev, BlockObservation.op, BlockObservation.result] using
-              doBlockObservation_target (.lenEq wanted) tag fields relocate target
-          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.lenEq wanted) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock] at app
+        case_eqs at app
+        rename_i _ _ tag fields heq
+        refine ⟨target, ?_, related⟩
+        simpa [heq, BlockObservation.op, BlockObservation.result] using
+          doBlockObservation_target (.lenEq wanted) tag fields relocate target
     | tagLenEq wanted len =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases input with
-          | block tag fields =>
-            simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            rcases run with ⟨rfl, rfl⟩
-            refine ⟨target, ?_, related⟩
-            simpa [rev, BlockObservation.op, BlockObservation.result] using
-              doBlockObservation_target (.tagLenEq wanted len) tag fields relocate target
-          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.tagLenEq wanted len) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock] at app
+        case_eqs at app
+        rename_i _ _ tag fields heq
+        refine ⟨target, ?_, related⟩
+        simpa [heq, BlockObservation.op, BlockObservation.result] using
+          doBlockObservation_target (.tagLenEq wanted len) tag fields relocate target
     | lengthBlock  =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases input with
-          | block tag fields =>
-            simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            rcases run with ⟨rfl, rfl⟩
-            refine ⟨target, ?_, related⟩
-            simpa [rev, BlockObservation.op, BlockObservation.result] using
-              doBlockObservation_target (.length) tag fields relocate target
-          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.lengthBlock) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock] at app
+        case_eqs at app
+        rename_i _ _ tag fields heq
+        refine ⟨target, ?_, related⟩
+        simpa [heq, BlockObservation.op, BlockObservation.result] using
+          doBlockObservation_target (.length) tag fields relocate target
     | elemAt index =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases input with
-          | block tag fields =>
-            cases selected : fields[index]? with
-            | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, selected] at run
-            | some value =>
-              simp [BvlSem.doApp, BvlSem.applyBlock, rev, selected] at run
-              rcases run with ⟨rfl, rfl⟩
-              refine ⟨target, ?_, related⟩
-              simpa [rev] using doBlockElemAt_target index tag fields value relocate target selected
-          | refPtr flag ptr =>
-            cases lookup : source.refs.lookup ptr with
-            | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup] at run
-            | some cell =>
-              cases cell with
-              | valueArray fields =>
-                cases selected : fields[index]? with
-                | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup, selected] at run
-                | some value =>
-                  simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup, selected] at run
-                  rcases run with ⟨rfl, rfl⟩
-                  refine ⟨target, ?_, related⟩
-                  simpa [rev] using doArrayElemAt_target index flag ptr fields value relocate source target related lookup selected
-              | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup] at run
-          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-    | boolTest test =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons left tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | cons right rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-          | nil =>
-            cases ld : BvlSem.asBool left with
-            | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, ld] at run
-            | some lf =>
-              cases rd : BvlSem.asBool right with
-              | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, ld, rd] at run
-              | some rf =>
-                simp [BvlSem.doApp, BvlSem.applyBlock, rev, ld, rd] at run
-                rcases run with ⟨rfl, rfl⟩
-                refine ⟨target, ?_, related⟩
-                simpa [rev] using doBoolTest_target test left right lf rf relocate target ld rd
-    | boundsCheckBlock =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons first tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | cons second rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-          | nil =>
-            cases first with
-            | block tag fields =>
-              cases second with
-              | number index =>
-                simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-                rcases run with ⟨rfl, rfl⟩
-                refine ⟨target, ?_, related⟩
-                simpa [rev] using doBlockBounds_target tag fields index relocate target
-              | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-    | boolNot =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-      | cons value rest =>
-        cases rest with
-        | cons other tail => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-        | nil =>
-          cases decoded : BvlSem.asBool value with
-          | none => simp [BvlSem.doApp, BvlSem.applyBlock, rev, decoded] at run
-          | some flag =>
-            simp [BvlSem.doApp, BvlSem.applyBlock, rev, decoded] at run
-            rcases run with ⟨rfl, rfl⟩
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.elemAt index) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock, Option.bind] at app
+        case_eqs at app
+        all_goals
+          first
+          | rename_i _ _ tag fields hargs _ _ value selected
             refine ⟨target, ?_, related⟩
-            simpa [rev] using doBoolNot_target value flag relocate target decoded
+            simpa [hargs] using
+              doBlockElemAt_target index tag fields value relocate target selected
+          | rename_i _ _ flag ptr hargs _ fields hlookup _ _ value selected
+            refine ⟨target, ?_, related⟩
+            simpa [hargs] using
+              doArrayElemAt_target index flag ptr fields value relocate source target related
+                hlookup selected
+    | boolTest test =>
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.boolTest test) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock, bind, Option.bind] at app
+        case_eqs at app
+        refine ⟨target, ?_, related⟩
+        have hargs := ‹args.reverse = [_, _]›
+        simpa [hargs] using doBoolTest_target test _ _ _ _ relocate target ‹_› ‹_›
+    | boundsCheckBlock =>
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.boundsCheckBlock) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock] at app
+        case_eqs at app
+        rename_i _ _ tag fields index heq
+        refine ⟨target, ?_, related⟩
+        simpa [heq] using doBlockBounds_target tag fields index relocate target
+    | boolNot =>
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyBlock (.boolNot) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyBlock, Option.bind] at app
+        case_eqs at app
+        rename_i _ _ value heq _ _ flag decoded
+        refine ⟨target, ?_, related⟩
+        simpa [heq] using doBoolNot_target value flag relocate target decoded
     | constant part => simp [BvlSem.doApp, BvlSem.applyBlock] at run
     | equalConst part =>
       cases rev : args.reverse with
@@ -314,169 +286,92 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
     | updateCons => simp [BvlSem.doApp, BvlSem.applyMemory] at run
     | finaliseCons => simp [BvlSem.doApp, BvlSem.applyMemory] at run
     | length =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | nil =>
-          cases input with
-          | refPtr flag ptr =>
-            cases lookup : source.refs.lookup ptr with
-            | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-            | some cell =>
-              cases cell with
-              | valueArray fields =>
-                simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                rcases run with ⟨rfl, rfl⟩
-                refine ⟨target, ?_, related⟩
-                simpa [rev] using doArrayLength_target flag ptr fields relocate source target related lookup
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-          | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.length) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory] at app
+        case_eqs at app
+        rename_i _ _ flag ptr heq _ values lookup
+        refine ⟨target, ?_, related⟩
+        simpa [heq] using doArrayLength_target flag ptr values relocate source target related lookup
     | lengthByte =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons input rest =>
-        cases rest with
-        | cons second tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | nil =>
-          cases input with
-          | refPtr flag ptr =>
-            cases lookup : source.refs.lookup ptr with
-            | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-            | some cell =>
-              cases cell with
-              | byteArray mutableRef fields =>
-                simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                rcases run with ⟨rfl, rfl⟩
-                refine ⟨target, ?_, related⟩
-                simpa [rev] using doByteArrayLength_target flag mutableRef ptr fields relocate source target related lookup
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-          | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.lengthByte) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory] at app
+        case_eqs at app
+        refine ⟨target, ?_, related⟩
+        have hargs := ‹args.reverse = [Value.refPtr _ _]›
+        simpa [hargs] using doByteArrayLength_target _ _ _ _ relocate source target related ‹_›
     | boundsCheckArray =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons first tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | cons second rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-          | nil =>
-            cases second with
-            | number index =>
-              cases first with
-              | refPtr flag ptr =>
-                cases lookup : source.refs.lookup ptr with
-                | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                | some cell =>
-                  cases cell with
-                  | valueArray fields =>
-                    simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                    rcases run with ⟨rfl, rfl⟩
-                    refine ⟨target, ?_, related⟩
-                    simpa [rev] using doArrayBounds_target flag ptr fields index relocate source target related lookup
-                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.boundsCheckArray) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory] at app
+        case_eqs at app
+        refine ⟨target, ?_, related⟩
+        have hargs := ‹args.reverse = [Value.refPtr _ _, Value.number _]›
+        simpa [hargs] using doArrayBounds_target _ _ _ _ relocate source target related ‹_›
     | boundsCheckByte loose =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons first tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | cons second rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-          | nil =>
-            cases second with
-            | number index =>
-              cases first with
-              | refPtr flag ptr =>
-                cases lookup : source.refs.lookup ptr with
-                | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                | some cell =>
-                  cases cell with
-                  | byteArray mutableRef fields =>
-                    simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                    rcases run with ⟨rfl, rfl⟩
-                    refine ⟨target, ?_, related⟩
-                    simpa [rev] using doByteBounds_target loose flag mutableRef ptr fields index relocate source target related lookup
-                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.boundsCheckByte loose) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory] at app
+        case_eqs at app
+        all_goals
+          refine ⟨target, ?_, related⟩
+          have hargs := ‹args.reverse = [Value.refPtr _ _, Value.number _]›
+          simpa [hargs, *] using
+            doByteBounds_target loose _ _ _ _ _ relocate source target related ‹_›
     | el =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons first tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | cons second rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-          | nil =>
-            cases second with
-            | number index =>
-              cases first with
-              | block tag fields =>
-                by_cases neg : index < 0
-                · simp [BvlSem.doApp, BvlSem.applyMemory, rev, neg] at run
-                · cases selected : fields[index.toNat]? with
-                  | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, neg, selected] at run
-                  | some value =>
-                    simp [BvlSem.doApp, BvlSem.applyMemory, rev, neg, selected] at run
-                    rcases run with ⟨rfl, rfl⟩
-                    refine ⟨target, ?_, related⟩
-                    simpa [rev] using doBlockElement_target tag fields index value relocate target neg selected
-              | refPtr flag ptr =>
-                cases lookup : source.refs.lookup ptr with
-                | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                | some cell =>
-                  cases cell with
-                  | valueArray fields =>
-                    by_cases neg : index < 0
-                    · simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg] at run
-                    · cases selected : fields[index.toNat]? with
-                      | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg, selected] at run
-                      | some value =>
-                        simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg, selected] at run
-                        rcases run with ⟨rfl, rfl⟩
-                        refine ⟨target, ?_, related⟩
-                        simpa [rev] using doArrayElement_target flag ptr fields index value relocate source target related lookup neg selected
-                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.el) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory, Option.bind] at app
+        case_eqs at app
+        all_goals
+          first
+          | refine ⟨target, ?_, related⟩
+            have hargs := ‹args.reverse = [Value.block _ _, Value.number _]›
+            simpa [hargs] using doBlockElement_target _ _ _ _ relocate target ‹_› ‹_›
+          | refine ⟨target, ?_, related⟩
+            have hargs := ‹args.reverse = [Value.refPtr _ _, Value.number _]›
+            simpa [hargs] using
+              doArrayElement_target _ _ _ _ _ relocate source target related ‹_› ‹_› ‹_›
     | derefByte =>
-      cases rev : args.reverse with
-      | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-      | cons first tail =>
-        cases tail with
-        | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-        | cons second rest =>
-          cases rest with
-          | cons other tail => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-          | nil =>
-            cases second with
-            | number index =>
-              cases first with
-              | refPtr flag ptr =>
-                cases lookup : source.refs.lookup ptr with
-                | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                | some cell =>
-                  cases cell with
-                  | byteArray mutableRef fields =>
-                    by_cases neg : index < 0
-                    · simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg] at run
-                    · cases selected : fields[index.toNat]? with
-                      | none => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg, selected] at run
-                      | some value =>
-                        simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup, neg, selected] at run
-                        rcases run with ⟨rfl, rfl⟩
-                        refine ⟨target, ?_, related⟩
-                        simpa [rev] using doByteRead_target flag mutableRef ptr fields index value relocate source target related lookup neg selected
-                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+      simp only [BvlSem.doApp] at run
+      cases app : BvlSem.applyMemory (.derefByte) args.reverse source with
+      | none => simp [app] at run
+      | some pair =>
+        rcases pair with ⟨value, state⟩
+        simp only [app] at run
+        rcases run with ⟨rfl, rfl⟩
+        simp only [BvlSem.applyMemory, Option.bind] at app
+        case_eqs at app
+        refine ⟨target, ?_, related⟩
+        have hargs := ‹args.reverse = [Value.refPtr _ _, Value.number _]›
+        simpa [hargs, *] using
+          doByteRead_target _ _ _ _ _ _ relocate source target related ‹_› ‹_› ‹_›
     | update =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
