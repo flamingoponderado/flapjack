@@ -55,7 +55,8 @@ def FlattenConcl {width : Nat} [NeZero width] {C F : Type}
         (∀ k, (sptLookup k s2.code).isSome → (locToPc k 0 t2.code).isSome) ∧
           ∀ w, locToPc n1 n2 t2.code = some w → w = t2.pc ∧ stateRel s2 t2
       | some (.vcont n1 n2) =>
-        stateRel s2 t2 ∧ codeInstalled t2.pc [.labAsm (.jump (.lab n1 n2)) 0 [] 0] t2.code
+        stateRel s2 t2 ∧ ∀ p c, locToPc n1 n2 t2.code = some p →
+          evaluate { t2 with clock := c + 1 } = evaluate { t2 with pc := p, clock := c }
       | some .vtimeout => t2.ffi = s2.ffi ∧ t2.clock = 0
       | some .verr => False
 

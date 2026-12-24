@@ -61,6 +61,7 @@ example : programs.map progToSectionHOL =
       .labAsm (.jump (.lab 10 13)) 0 [] 0, .label 10 11 0,
       .asm (.asmi (.inst .skip)) [] 0, .label 10 13 0, .label 10 1 0]⟩] := by
   simp [programs, progToSectionHOL, flattenHOL, Flapjack.Compiler.Backend.StackAlloc.nextLab,
-    appListAppend, appendAux, isSeqHOL, stackIsSkip, negateHOL, compileJumpHOL, findLabHOL]
+    appListAppend, appendAux, isSeqHOL, stackIsSkip, negateHOL, compileJumpHOL, findLabHOL,
+    jumpLabHOL]
 
 end Flapjack.Test.StackToLabFullEncodingParity

@@ -57,6 +57,15 @@ def compileJumpHOL {width : Nat} [NeZero width] (target : Sum Nat Nat) :
   | .inl sectionId => .labAsm (.jump (.lab sectionId 0)) 0 [] 0
   | .inr register => .asm (.asmi (.jumpReg register)) [] 0
 
+/-- The label of a statement that is a single `break` or `continue`. Flapjack
+extension, no HOL counterpart. -/
+def jumpLabHOL {width : Nat} [NeZero width] (conts breaks : List Nat) :
+    HolProg width → Option Nat
+  | .break index => some (findLabHOL index breaks)
+  | .continue index => some (findLabHOL index conts)
+  | .seq first second => if stackIsSkip first then jumpLabHOL conts breaks second else none
+  | _ => none
+
 /-- The complete native recursive flatten quotation, including its fallback case. -/
 @[hol "cakeml/compiler/backend/stack_to_labScript.sml" "flatten_def"
   (words_as_type_indexed_bitvec)]
@@ -77,6 +86,14 @@ def flattenHOL {width : Nat} [NeZero width]
         let (ys, nr2, next) := flattenHOL false elseBranch sectionId next conts breaks
         if stackIsSkip thenBranch && stackIsSkip elseBranch then
           (.list [], false, next)
+        else if (jumpLabHOL conts breaks thenBranch).isSome then
+          (.append (.list [.labAsm (.jumpCmp condition register right
+              (.lab sectionId ((jumpLabHOL conts breaks thenBranch).getD 0))) 0 [] 0])
+            ys, nr2, next)
+        else if (jumpLabHOL conts breaks elseBranch).isSome then
+          (.append (.list [.labAsm (.jumpCmp (negateHOL condition) register right
+              (.lab sectionId ((jumpLabHOL conts breaks elseBranch).getD 0))) 0 [] 0])
+            xs, nr1, next)
         else if stackIsSkip thenBranch then
           (.append (.append (.list [.labAsm (.jumpCmp condition register right (.lab sectionId next)) 0 [] 0])
             ys) (.list [.label sectionId next 0]), false, next + 1)

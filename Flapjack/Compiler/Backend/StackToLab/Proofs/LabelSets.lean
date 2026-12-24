@@ -117,6 +117,18 @@ theorem findLab_breaks_mem_rhs {width : Nat} [NeZero width] {t : Bool} {p : HolP
   · rw [h]; exact zero_mem_rhs
   · exact stack_mem_rhs (by simp [h])
 
+/-- The label of a conditional jump made from a `break`/`continue` statement is one of
+the enclosing loop labels (or the default `0`). Flapjack extension. -/
+theorem jumpLab_getD_mem_rhs {width : Nat} [NeZero width] {t : Bool} {p : HolProg width}
+    {n : Nat} {cs bs : List Nat} {out : List (LabSem.LabLineHOL width)} (q : HolProg width) :
+    (n, (jumpLabHOL cs bs q).getD 0) ∈ rhs t p n cs bs out := by
+  fun_induction jumpLabHOL cs bs q
+  · exact findLab_breaks_mem_rhs _
+  · exact findLab_conts_mem_rhs _
+  · assumption
+  · exact zero_mem_rhs
+  · exact zero_mem_rhs
+
 theorem compileJump_labels {width : Nat} [NeZero width] (target : Nat ⊕ Nat)
     (ret : Option (HolProg width × Nat × Nat × Nat)) (handler : Option (HolProg width × Nat × Nat))
     {x : Nat × Nat} (h : x ∈ lineGetLabels (compileJumpHOL (width := width) target)) :
@@ -136,7 +148,7 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
         lineGetLabels ln ⊆ rhs t p n cs bs (appListAppend (flattenHOL t p n m cs bs).1) := by
   intro t p n m cs bs
   induction t, p, m, cs, bs using flattenHOL.induct n
-  case case26 =>
+  case case28 =>
     rw [flattenHOL]
     all_goals (try assumption)
     intro ln hln
@@ -145,11 +157,12 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
   all_goals
     rw [flattenHOL]
     try simp (config := { zetaDelta := true }) only [*] at *
-  all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split)
+  all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+    (try split) <;> (try split)
   all_goals intro ln hln
   all_goals (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln)
-  case case11 =>
+  case case13 =>
     rcases hln with (rfl | h) | rfl | rfl
     · simp [lineGetLabels]
     · intro x hx
@@ -172,7 +185,8 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
     | (subst hln; simp only [lineGetLabels, labsOf, Set.mem_singleton_iff] at hx; subst hx
        first
        | exact findLab_conts_mem_rhs _
-       | exact findLab_breaks_mem_rhs _)
+       | exact findLab_breaks_mem_rhs _
+       | exact jumpLab_getD_mem_rhs _)
     | (subst hln; simp only [lineGetLabels, labsOf, Set.mem_singleton_iff] at hx; subst hx
        first
        | exact zero_mem_rhs
@@ -208,6 +222,17 @@ theorem complexFlattenLabels {width : Nat} [NeZero width] :
 theorem complex_of_isSkip {width : Nat} [NeZero width] {p : HolProg width}
     (h : stackIsSkip p = true) : complexGetCodeLabels p = ∅ := by
   cases p <;> simp_all [stackIsSkip, complexGetCodeLabels]
+
+/-- A statement recognised by `jumpLabHOL` mentions no code labels. Flapjack extension. -/
+theorem complex_of_jumpLab {width : Nat} [NeZero width] (cs bs : List Nat) (p : HolProg width)
+    (h : (jumpLabHOL cs bs p).isSome = true) : complexGetCodeLabels p = ∅ := by
+  fun_induction jumpLabHOL cs bs p
+  · simp [complexGetCodeLabels]
+  · simp [complexGetCodeLabels]
+  · rename_i first second hs ih
+    rw [complexGetCodeLabels, complex_of_isSkip hs, ih h]; simp
+  · cases h
+  · cases h
 
 /-- Labels of `complexGetCodeLabels` are referenced code labels of the
 program or labels placed in its flattening (Flapjack infrastructure for
@@ -249,12 +274,24 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inl h')
         · rw [ha] at he; simp only at he; refine .inr ⟨e, ?_⟩
           split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-            simp_all [complex_of_isSkip]
+            (try split) <;> (try split) <;>
+            first
+            | (exfalso
+               have hj := complex_of_jumpLab _ _ _ (by assumption)
+               rw [hj] at h
+               exact h)
+            | simp_all [complex_of_isSkip]
       · rcases complexLabelsPlaced b false n m1 cs bs lab h with h' | ⟨e, he⟩
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inr h')
         · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩
           split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-            simp_all [complex_of_isSkip]
+            (try split) <;> (try split) <;>
+            first
+            | (exfalso
+               have hj := complex_of_jumpLab _ _ _ (by assumption)
+               rw [hj] at h
+               exact h)
+            | simp_all [complex_of_isSkip]
   | .call none d hd, t, n, m, cs, bs, lab, h => by
       left
       rw [complexGetCodeLabels.eq_def] at h
@@ -353,6 +390,20 @@ theorem flattenLabels {width : Nat} [NeZero width] :
       rw [hl.1]
       exact mid l2 ⟨_, he, by simp [lineGetCodeLabels]⟩
 
+/-- A statement recognised by `jumpLabHOL` has no handler labels. Flapjack extension. -/
+theorem handler_of_jumpLab {width : Nat} [NeZero width] (n : Nat) (cs bs : List Nat)
+    (p : HolProg width) (h : (jumpLabHOL cs bs p).isSome = true) :
+    StackProps.stackGetHandlerLabels n p = ∅ := by
+  fun_induction jumpLabHOL cs bs p
+  · simp [StackProps.stackGetHandlerLabels]
+  · simp [StackProps.stackGetHandlerLabels]
+  · rename_i first second hs ih
+    have e : first = .skip := by cases first <;> simp_all [stackIsSkip]
+    subst e
+    rw [StackProps.stackGetHandlerLabels, ih h]; simp [StackProps.stackGetHandlerLabels]
+  · cases h
+  · cases h
+
 /-- Owned handler labels have their `Label` line in the flattening
 (Flapjack infrastructure for `flatten_preserves_handler_labels`). -/
 theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
@@ -383,14 +434,26 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
         rw [ha] at he; simp only at he
         refine ⟨h1, e, ?_⟩
         split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-          simp_all
+          (try split) <;> (try split) <;>
+          first
+          | (exfalso
+             have hj := handler_of_jumpLab n _ _ _ (by assumption)
+             rw [hj] at h
+             exact h)
+          | simp_all
         all_goals (rename_i hs _
                    cases a <;> simp_all [stackIsSkip, StackProps.stackGetHandlerLabels])
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced b false n m1 cs bs lab h
         rw [hb] at he; simp only at he
         refine ⟨h1, e, ?_⟩
         split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-          simp_all
+          (try split) <;> (try split) <;>
+          first
+          | (exfalso
+             have hj := handler_of_jumpLab n _ _ _ (by assumption)
+             rw [hj] at h
+             exact h)
+          | simp_all
         all_goals (cases b <;> simp_all [stackIsSkip, StackProps.stackGetHandlerLabels])
   | .loop body, t, n, m, cs, bs, lab, h => by
       rw [StackProps.stackGetHandlerLabels] at h

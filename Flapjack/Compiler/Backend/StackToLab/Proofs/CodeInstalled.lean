@@ -828,6 +828,20 @@ private theorem skipNoLabels {width : Nat} [NeZero width] (p : HolProg width)
     (l : Nat × Nat) : stackIsSkip p = true → ¬ StackSem.getLabelsExact p l := by
   cases p <;> simp [stackIsSkip, StackSem.getLabelsExact]
 
+/-- A statement that `flattenHOL` compiles to a conditional jump has no label. -/
+theorem jumpLabNoLabels {width : Nat} [NeZero width] (conts breaks : List Nat) (l : Nat × Nat) :
+    ∀ (p : HolProg width), (jumpLabHOL conts breaks p).isSome = true →
+      ¬ StackSem.getLabelsExact p l := by
+  intro p
+  fun_induction jumpLabHOL conts breaks p <;> intro h
+  · simp [StackSem.getLabelsExact]
+  · simp [StackSem.getLabelsExact]
+  · rename_i first second hs ih
+    simp only [StackSem.getLabelsExact, not_or]
+    exact ⟨skipNoLabels _ _ hs, ih h⟩
+  · cases h
+  · cases h
+
 set_option linter.unusedSimpArgs false in
 /-- Every StackSem label of a program is a label line of its flattening. -/
 private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId : Nat) :
@@ -838,7 +852,7 @@ private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId :
   intro tail e next conts breaks
   induction tail, e, next, conts, breaks using flattenHOL.induct sectionId <;> intro h
   all_goals (try (simp [StackSem.getLabelsExact] at h; done))
-  case case26 =>
+  case case28 =>
     exfalso
     rw [StackSem.getLabelsExact] at h
     all_goals first | exact h | assumption | skip
@@ -854,6 +868,7 @@ private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId :
     all_goals (try split_ifs) <;> first
       | contradiction
       | (exfalso; refine skipNoLabels _ _ ?_ h; simp only [Bool.and_eq_true] at *; tauto)
+      | (exfalso; exact jumpLabNoLabels _ _ _ _ (by assumption) h)
       | (simp only [h, forall_const] at *
          obtain ⟨x, hx⟩ := ‹∃ x, Line.label l1 l2 x ∈ _›
          exact ⟨x, by simp [appAppend, appList, hx]⟩)

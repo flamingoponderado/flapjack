@@ -50,14 +50,6 @@ theorem jumpCmpStep {t : Flapjack.Compiler.Backend.LabSem.State width C F} {cmp 
   · simp only [ite_true, getPcValue]
     cases locToPc n L t.code <;> simp [updPc, decClock]
 
-/-- A fetched unconditional jump. -/
-theorem jumpStep {t : Flapjack.Compiler.Backend.LabSem.State width C F} {n L p : Nat} (c : Nat)
-    (fetch : asmFetchAux t.pc t.code = some (.labAsm (.jump (.lab n L)) 0 [] 0))
-    (hpc : locToPc n L t.code = some p) :
-    evaluate { t with clock := c + 1 } = evaluate { t with pc := p, clock := c } := by
-  rw [evaluate]
-  simp [asmFetch, fetch, getPcValue, hpc, updPc, decClock]
-
 /-- Composition for a branch that produces a result: the final program
 counter is irrelevant. -/
 theorem flattenConclComposeSome {p p' : HolProg width} {t t' : Bool}
@@ -103,6 +95,49 @@ theorem labelAt {pc n L : Nat} {rest : List (LabLineHOL width)} {code : LabProgH
   rw [codeInstalled_cons] at h
   simpa [isLabelHOL] using h
 
+/-- A conditional jump whose test holds, standing for a statement that only breaks
+or continues to the jump's label (`jumpLabHOL`). Flapjack extension. -/
+theorem flattenConclJumpTaken {p J : HolProg width} {t : Bool}
+    {s1 s2 : StackSemStateFiniteExact width C F} {res : Option (StackSemResult width)}
+    {n l : Nat} {cs bs : List Nat} {t1 : Flapjack.Compiler.Backend.LabSem.State width C F}
+    {cmp : HolCmp} {reg : Nat} {ri : HolRegImm width}
+    (hj : (jumpLabHOL cs bs J).isSome = true)
+    (ev : StackSemEvaluate.evaluate (J, s1) = (res, s2))
+    (fetch : asmFetchAux t1.pc t1.code =
+      some (.labAsm (.jumpCmp cmp reg ri (.lab n ((jumpLabHOL cs bs J).getD 0))) 0 [] 0))
+    (hcmp : wordSemWordCmp cmp (t1.regs reg) (regImm ri t1) = some true)
+    (rel : stateRel s1 t1)
+    (labs : ∀ k ∈ cs ++ bs ++ [0], (locToPc n k t1.code).isSome) :
+    FlattenConcl p t res s2 n l cs bs t1 := by
+  have step := fun c => jumpCmpStep (b := true) c fetch hcmp
+  simp only [ite_true] at step
+  rcases jumpLabEvaluate cs bs J hj s1 with ⟨i, e, hl⟩ | ⟨i, e, hl⟩
+  · rw [e] at ev
+    simp only [Prod.mk.injEq] at ev
+    obtain ⟨rfl, rfl⟩ := ev
+    rw [hl] at step
+    simp only [Option.getD_some] at step
+    have some_ : (locToPc n (findLabHOL i bs) t1.code).isSome := by
+      by_cases hm : findLabHOL i bs ∈ bs
+      · exact labs _ (by simp [hm])
+      · rw [notMemFindLabImp bs i hm]; exact labs 0 (by simp)
+    obtain ⟨pc, hpc⟩ := Option.isSome_iff_exists.mp some_
+    simp only [hpc] at step
+    refine ⟨1, { t1 with pc := pc }, runToPc step, rfl, rfl, rfl, rfl, rfl, List.prefix_refl _,
+      codeLookupLocToPc rel, fun w hw => ?_⟩
+    have hw' : locToPc n (findLabHOL i bs) t1.code = some w := hw
+    rw [hpc] at hw'
+    exact ⟨(Option.some.inj hw').symm, rel⟩
+  · rw [e] at ev
+    simp only [Prod.mk.injEq] at ev
+    obtain ⟨rfl, rfl⟩ := ev
+    rw [hl] at step
+    simp only [Option.getD_some] at step
+    refine ⟨0, t1, fun ck1 => rfl, rfl, rfl, rfl, rfl, rfl, List.prefix_refl _, rel,
+      fun p c hp => ?_⟩
+    have hp' : locToPc n (findLabHOL i cs) t1.code = some p := hp
+    rw [step c, hp']
+
 /-- `If` case. -/
 theorem flattenCorrectIf (s1 : StackSemStateFiniteExact width C F) (cmp : HolCmp) (reg : Nat)
     (ri : HolRegImm width) (c1 c2 : HolProg width)
@@ -142,7 +177,7 @@ theorem flattenCorrectIf (s1 : StackSemStateFiniteExact width C F) (cmp : HolCmp
       ((appListAppend (flattenHOL t (.ite cmp reg ri c1 c2) n l cs bs).1).filter
         (fun x => !isLabelHOL x)).length = (L.filter (fun x => !isLabelHOL x)).length :=
     fun L h => by rw [h]
-  split_ifs at unfold with k1 k2 k3 k4 k5
+  split_ifs at unfold with k1 j1 j2 k2 k3 k4 k5
   · -- both branches `Skip`
     simp only [Bool.and_eq_true] at k1
     rw [isSkipEq k1.1, isSkipEq k1.2] at evb
@@ -151,6 +186,46 @@ theorem flattenCorrectIf (s1 : StackSemStateFiniteExact width C F) (cmp : HolCmp
     simp only [Prod.mk.injEq] at evb
     obtain ⟨rfl, rfl⟩ := evb
     exact flattenConclStay rel (by rw [unfold]; simp [appListAppendList])
+  · -- then-branch is a single jump: a conditional jump to its label
+    have hflat : appListAppend (flattenHOL t (.ite cmp reg ri c1 c2) n l cs bs).1 =
+        .labAsm (.jumpCmp cmp reg ri (.lab n ((jumpLabHOL cs bs c1).getD 0))) 0 [] 0 ::
+          appListAppend ys := by
+      rw [unfold]; simp [appListAppendAppend, appListAppendList]
+    rw [hflat] at inst
+    obtain ⟨fetch0, instYs⟩ := lineAt (nolab _) inst
+    cases b
+    · -- condition false: fall through into the else-branch
+      have step := fun c => (jumpCmpStep (b := false) c fetch0 hcmp)
+      simp only [Bool.false_eq_true, ite_false] at step
+      refine flattenConclCompose (runToPc step) rfl rfl rfl rfl rfl (List.prefix_refl _) ?_
+        (ih c2 s1 lt2 false res s2 n l1 cs bs { t1 with pc := t1.pc + 1 }
+          ⟨evb, nerr, rel, ca.2, by rw [h2]; exact instYs, labs⟩)
+      rw [hlenOf _ hflat, h2]
+      simp [List.filter_append, isLabelHOL]
+      omega
+    · -- condition true: the jump is taken
+      simp only [ite_true] at evb
+      exact flattenConclJumpTaken j1 evb fetch0 hcmp rel labs
+  · -- else-branch is a single jump: the negated conditional jump to its label
+    have hflat : appListAppend (flattenHOL t (.ite cmp reg ri c1 c2) n l cs bs).1 =
+        .labAsm (.jumpCmp (negateHOL cmp) reg ri (.lab n ((jumpLabHOL cs bs c2).getD 0))) 0 [] 0 ::
+          appListAppend xs := by
+      rw [unfold]; simp [appListAppendAppend, appListAppendList]
+    rw [hflat] at inst
+    obtain ⟨fetch0, instXs⟩ := lineAt (nolab _) inst
+    cases b
+    · -- condition false: the jump is taken
+      simp only [Bool.false_eq_true, ite_false] at evb
+      exact flattenConclJumpTaken j2 evb fetch0 hneg rel labs
+    · -- condition true: fall through into the then-branch
+      have step := fun c => (jumpCmpStep (b := false) c fetch0 hneg)
+      simp only [Bool.false_eq_true, ite_false] at step
+      refine flattenConclCompose (runToPc step) rfl rfl rfl rfl rfl (List.prefix_refl _) ?_
+        (ih c1 s1 lt1 false res s2 n l cs bs { t1 with pc := t1.pc + 1 }
+          ⟨evb, nerr, rel, ca.1, by rw [h1]; exact instXs, labs⟩)
+      rw [hlenOf _ hflat, h1]
+      simp [List.filter_append, isLabelHOL]
+      omega
   · -- then-branch `Skip`
     have hflat : appListAppend (flattenHOL t (.ite cmp reg ri c1 c2) n l cs bs).1 =
         .labAsm (.jumpCmp cmp reg ri (.lab n l2)) 0 [] 0 :: (appListAppend ys ++

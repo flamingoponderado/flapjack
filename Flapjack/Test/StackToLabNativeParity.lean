@@ -103,27 +103,27 @@ example : flattenHOL false (.dataBufferWrite 3 4 : HolProg 64) 7 2 [] [] =
 -- Complete original native_if_left_skip_tree.
 example : flattenHOL false (.ite .less 3 (.reg 4) (.skip) (.tick) : HolProg 64) 7 2 [] [] =
     (.append (.append (.list [.labAsm (.jumpCmp .less 3 (.reg 4) (.lab 7 2)) 0 [] 0]) (.list [.asm (.asmi (.inst .skip)) [] 0])) (.list [.label 7 2 0]), false, 3) := by
-  simp [flattenHOL, stackIsSkip]
+  simp [flattenHOL, stackIsSkip, jumpLabHOL]
 
 -- Complete original native_if_right_skip_tree.
 example : flattenHOL false (.ite .less 3 (.reg 4) (.tick) (.skip) : HolProg 64) 7 2 [] [] =
     (.append (.append (.list [.labAsm (.jumpCmp .notLess 3 (.reg 4) (.lab 7 2)) 0 [] 0]) (.list [.asm (.asmi (.inst .skip)) [] 0])) (.list [.label 7 2 0]), false, 3) := by
-  simp [flattenHOL, stackIsSkip, negateHOL]
+  simp [flattenHOL, stackIsSkip, negateHOL, jumpLabHOL]
 
 -- Complete original native_if_left_noreturn_tree.
 example : flattenHOL false (.ite .less 3 (.reg 4) (.halt 5) (.tick) : HolProg 64) 7 2 [] [] =
     (.append (.append (.append (.list [.labAsm (.jumpCmp .notLess 3 (.reg 4) (.lab 7 2)) 0 [] 0]) (.list [.labAsm .halt 0 [] 0])) (.list [.label 7 2 0])) (.list [.asm (.asmi (.inst .skip)) [] 0]), false, 3) := by
-  simp [flattenHOL, stackIsSkip, negateHOL]
+  simp [flattenHOL, stackIsSkip, negateHOL, jumpLabHOL]
 
 -- Complete original native_if_right_noreturn_tree.
 example : flattenHOL false (.ite .less 3 (.reg 4) (.tick) (.halt 5) : HolProg 64) 7 2 [] [] =
     (.append (.append (.append (.list [.labAsm (.jumpCmp .less 3 (.reg 4) (.lab 7 2)) 0 [] 0]) (.list [.labAsm .halt 0 [] 0])) (.list [.label 7 2 0])) (.list [.asm (.asmi (.inst .skip)) [] 0]), false, 3) := by
-  simp [flattenHOL, stackIsSkip]
+  simp [flattenHOL, stackIsSkip, jumpLabHOL]
 
 -- Complete original native_if_fallthrough_tree.
 example : flattenHOL false (.ite .less 3 (.reg 4) (.tick) (.tick) : HolProg 64) 7 2 [] [] =
     (.append (.append (.append (.append (.list [.labAsm (.jumpCmp .less 3 (.reg 4) (.lab 7 2)) 0 [] 0]) (.list [.asm (.asmi (.inst .skip)) [] 0])) (.list [.labAsm (.jump (.lab 7 3)) 0 [] 0, .label 7 2 0])) (.list [.asm (.asmi (.inst .skip)) [] 0])) (.list [.label 7 3 0]), false, 4) := by
-  simp [flattenHOL, stackIsSkip]
+  simp [flattenHOL, stackIsSkip, jumpLabHOL]
 
 -- Complete original native_call_handler_tree, including inner association.
 example : flattenHOL false (.call (some (.tick,3,8,9)) (.inl 4)
@@ -202,7 +202,7 @@ example : flattenHOL false (.bitmapLoad 1 2 : HolProg 64) 7 2 [] [] =
 -- The both-Skip If branch discards both recursively empty outputs.
 example : flattenHOL false (.ite .less 3 (.reg 4) .skip .skip : HolProg 64) 7 2 [] [] =
     (.list [], false, 2) := by
-  simp [flattenHOL, stackIsSkip]
+  simp [flattenHOL, stackIsSkip, jumpLabHOL]
 -- Returned Call without a handler emits exactly the prefix and return body.
 example : flattenHOL false (.call (some (.tick,3,8,9)) (.inr 4) none : HolProg 64) 7 2 [] [] =
     (.append (.list [.labAsm (.locValue 3 (.lab 8 9)) 0 [] 0,

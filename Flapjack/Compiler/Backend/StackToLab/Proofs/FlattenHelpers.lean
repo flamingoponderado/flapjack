@@ -27,13 +27,43 @@ theorem flattenLeq {width : Nat} [NeZero width] :
       z ≤ (flattenHOL t x y z cs bs).2.2 := by
   intro t x y z cs bs
   induction t, x, z, cs, bs using flattenHOL.induct y
-  case case26 =>
+  case case28 =>
     rw [flattenHOL]
     all_goals assumption
   all_goals
     rw [flattenHOL]
     try simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split_ifs) <;> (try simp_all) <;> omega
+
+/-- A statement recognised by `jumpLabHOL` ends in `Break` or `Continue` to the
+recognised label and leaves the state unchanged. Flapjack extension. -/
+theorem jumpLabEvaluate {width : Nat} [NeZero width] {C F : Type} (cs bs : List Nat) :
+    ∀ (p : HolProg width), (jumpLabHOL cs bs p).isSome = true →
+      ∀ s : StackSemStateFiniteExact width C F,
+        (∃ i, StackSemEvaluate.evaluate (p, s) = (some (.break i), s) ∧
+          jumpLabHOL cs bs p = some (findLabHOL i bs)) ∨
+        (∃ i, StackSemEvaluate.evaluate (p, s) = (some (.continue i), s) ∧
+          jumpLabHOL cs bs p = some (findLabHOL i cs)) := by
+  intro p
+  fun_induction jumpLabHOL cs bs p <;> intro h s
+  · exact .inl ⟨_, StackSemEvaluate.evaluate_break _ _, rfl⟩
+  · exact .inr ⟨_, StackSemEvaluate.evaluate_continue _ _, rfl⟩
+  · rename_i first second hs ih
+    have e : first = .skip := by cases first <;> simp_all [stackIsSkip]
+    subst e
+    have es : StackSemEvaluate.evaluate ((.seq .skip second : HolProg width), s) =
+        StackSemEvaluate.evaluate (second, s) := by
+      rw [StackSemEvaluate.evaluate_seq, StackSemEvaluate.evaluate_skip]
+      simp [StackSemControl.fixClock]
+    rw [es]; exact ih h s
+  · cases h
+  · cases h
+
+/-- A statement recognised by `jumpLabHOL` always produces a result. -/
+theorem jumpLabEvalSome {width : Nat} [NeZero width] {C F : Type} (cs bs : List Nat)
+    (p : HolProg width) (h : (jumpLabHOL cs bs p).isSome = true)
+    (s : StackSemStateFiniteExact width C F) : (StackSemEvaluate.evaluate (p, s)).1.isSome := by
+  rcases jumpLabEvaluate cs bs p h s with ⟨i, e, -⟩ | ⟨i, e, -⟩ <;> rw [e] <;> rfl
 
 /-- A non-bad function return is present. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "NOT_bad_fun_return_IMP_SOME"
@@ -126,7 +156,7 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
   intro t p y z cs bs
   induction t, p, z, cs, bs using flattenHOL.induct y
   all_goals intro hnr s
-  case case26 =>
+  case case28 =>
     rw [flattenHOL] at hnr
     all_goals first | assumption | simp at hnr
   all_goals rw [flattenHOL] at hnr
@@ -134,10 +164,10 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
   all_goals try (simp at hnr; done)
   all_goals try simp at hnr
   case case3 => rw [StackSemEvaluate.evaluate_halt]; split <;> rfl
-  case case12 => rw [StackSemEvaluate.evaluate_raise]; split <;> rfl
-  case case13 => rw [StackSemEvaluate.evaluate_ret]; split <;> rfl
-  case case14 => rw [StackSemEvaluate.evaluate_break]; rfl
-  case case15 => rw [StackSemEvaluate.evaluate_continue]; rfl
+  case case14 => rw [StackSemEvaluate.evaluate_raise]; split <;> rfl
+  case case15 => rw [StackSemEvaluate.evaluate_ret]; split <;> rfl
+  case case16 => rw [StackSemEvaluate.evaluate_break]; rfl
+  case case17 => rw [StackSemEvaluate.evaluate_continue]; rfl
   case case4 =>
     rename_i ihFirst ihSecond
     rw [StackSemEvaluate.evaluate_seq]
@@ -154,29 +184,39 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
       cases res with
       | none => exact absurd rfl hres
       | some r => rfl
-  case case8 =>
+  case case6 =>
+    rw [StackSemEvaluate.evaluate_ite]
+    repeat' split
+    all_goals first | rfl | exact jumpLabEvalSome _ _ _ (by assumption) _ |
+      (apply_assumption <;> assumption)
+  case case7 =>
+    rw [StackSemEvaluate.evaluate_ite]
+    repeat' split
+    all_goals first | rfl | exact jumpLabEvalSome _ _ _ (by assumption) _ |
+      (apply_assumption <;> assumption)
+  case case10 =>
     rename_i ihThen ihElse
     rw [StackSemEvaluate.evaluate_ite]
     repeat' split
     all_goals first | rfl | exact ihThen trivial _ | exact ihElse hnr _
-  case case16 =>
+  case case18 =>
     rw [StackSemEvaluate.evaluate_rawCall]
     repeat' split
     all_goals first | rfl |
       (rename_i hb; obtain ⟨n, hn⟩ := notBadFunReturnImpSome _ hb; simp [hn])
-  case case17 =>
+  case case19 =>
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
     all_goals first | rfl |
       (rename_i hb; obtain ⟨n, hn⟩ := notBadFunReturnImpSome _ hb; simp [hn])
-  case case6 => split_ifs at hnr
-  case case18 =>
+  case case8 => split_ifs at hnr
+  case case20 =>
     rename_i ihRet
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
     all_goals first | rfl | exact ihRet hnr _ | (simp_all; done) |
       exact Option.isSome_iff_ne_none.mpr ‹¬_ = none›
-  case case19 =>
+  case case21 =>
     rename_i ihRet ihHandler
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
@@ -325,9 +365,15 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
         ++ [], e.2 < nl := by simpa using bnd
     rw [flattenHOL]
     simp only [h1, h2]
-    split_ifs with s1 s2 s3 s4 s5
+    split_ifs with s1 j1 j2 s2 s3 s4 s5
     · simp only [appList, LabProps.LabelSets.extractLabels]
       exact labPresNil' _ (by omega)
+    · have := labPresApp (labPresNil' (StackPropsCodeLabels.extractLabels a) le1) pb hD bnd
+      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
+        LabProps.LabelSets.extractLabels] using this
+    · have := labPresApp pa (labPresNil' (StackPropsCodeLabels.extractLabels b) le2) hD bnd
+      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
+        LabProps.LabelSets.extractLabels] using this
     · have := labPresApp (labPresApp (labPresNil' (StackPropsCodeLabels.extractLabels a) le1) pb
         hD bnd) fr hD' bnd'
       simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,

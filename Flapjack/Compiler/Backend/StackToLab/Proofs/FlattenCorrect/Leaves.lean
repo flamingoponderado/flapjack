@@ -286,6 +286,14 @@ theorem flattenCorrectCodeBufferWrite (s1 : StackSemStateFiniteExact width C F) 
   · simp only [Prod.mk.injEq] at ev
     exact absurd ev.1.symm nerr
 
+/-- A fetched unconditional jump. -/
+theorem jumpStep {t : Flapjack.Compiler.Backend.LabSem.State width C F} {n L p : Nat} (c : Nat)
+    (fetch : asmFetchAux t.pc t.code = some (.labAsm (.jump (.lab n L)) 0 [] 0))
+    (hpc : locToPc n L t.code = some p) :
+    evaluate { t with clock := c + 1 } = evaluate { t with pc := p, clock := c } := by
+  rw [evaluate]
+  simp [asmFetch, fetch, getPcValue, hpc, updPc, decClock]
+
 /-- `Continue` case. -/
 theorem flattenCorrectContinue (s1 : StackSemStateFiniteExact width C F) (k : Nat) :
     FlattenProp (.continue k : HolProg width) s1 := by
@@ -293,8 +301,9 @@ theorem flattenCorrectContinue (s1 : StackSemStateFiniteExact width C F) (k : Na
   rw [StackSemEvaluate.evaluate_continue] at ev
   simp only [Prod.mk.injEq] at ev
   obtain ⟨rfl, rfl⟩ := ev
-  refine ⟨0, t1, fun ck1 => rfl, rfl, rfl, rfl, rfl, rfl, List.prefix_refl _, rel, ?_⟩
-  simpa [flattenHOL, appList'] using inst
+  refine ⟨0, t1, fun ck1 => rfl, rfl, rfl, rfl, rfl, rfl, List.prefix_refl _, rel,
+    fun p c hp => ?_⟩
+  exact jumpStep c (fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)) hp
 
 end
 

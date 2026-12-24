@@ -34,13 +34,14 @@ theorem loopReentry {body : HolProg width} {s1' : StackSemStateFiniteExact width
         evaluate { t2 with clock := t2.clock + ck1 }) ∧
       t2.lenReg = t1.lenReg ∧ t2.ptrReg = t1.ptrReg ∧ t2.len2Reg = t1.len2Reg ∧
       t2.ptr2Reg = t1.ptr2Reg ∧ t2.linkReg = t1.linkReg ∧ t1.code <+: t2.code ∧
-      stateRel s1' t2 ∧ asmFetchAux t2.pc t2.code = some (.labAsm (.jump (.lab n l)) 0 [] 0) := by
+      stateRel s1' t2 ∧ ∀ p c, locToPc n l t2.code = some p →
+        evaluate { t2 with clock := c + 1 } = evaluate { t2 with pc := p, clock := c } := by
   cases res with
   | none =>
     obtain ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, hpc, rel2⟩ := flattenConclNone bh
     rw [h1] at hpc
-    exact ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, rel2, by
-      rw [hpc]; exact asmFetchAuxSomeIsPrefix _ _ _ _ ⟨fetchJ, pre⟩⟩
+    exact ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, rel2, fun p c hp => jumpStep c (by
+      rw [hpc]; exact asmFetchAuxSomeIsPrefix _ _ _ _ ⟨fetchJ, pre⟩) hp⟩
   | some x =>
     rcases x with _ | _ | _ | k | _ | _ | _ | _
     case «continue» =>
@@ -50,7 +51,7 @@ theorem loopReentry {body : HolProg width} {s1' : StackSemStateFiniteExact width
       simp only [haltView, Option.map_some, resultView, findLabHOL,
         List.getElem?_cons_zero, Option.getD_some] at h
       obtain ⟨run, f1, f2, f3, f4, f5, pre, rel2, inst2⟩ := h
-      exact ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, rel2, fetchSingle rfl inst2⟩
+      exact ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, rel2, inst2⟩
     all_goals simp [StackSemControl.contLoop] at hc
 
 /-- Results with the same halt view and result view have the same
@@ -143,7 +144,7 @@ theorem flattenCorrectLoop (s1 : StackSemStateFiniteExact width C F) (body : Hol
       refine flattenConclCompose (ck := ck) (t2 := { t2 with pc := t1.pc, clock := t2.clock - 1 })
         (fun ck1 => ?_) f1 f2 f3 f4 f5 pre rfl lh
       rw [run, show t2.clock + ck1 = (t2.clock - 1 + ck1) + 1 by omega,
-        jumpStep (t2.clock - 1 + ck1) fetch2 locL2]
+        fetch2 _ (t2.clock - 1 + ck1) locL2]
   · rw [ite_eq_right hc] at ev
     simp only [Prod.mk.injEq] at ev
     obtain ⟨rfl, rfl⟩ := ev
