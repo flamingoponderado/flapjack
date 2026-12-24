@@ -3433,15 +3433,9 @@ private theorem localsLN_skip {C F : Type} (state : State C F) :
 private theorem localsLN_move {C F : Type} (dest src : Nat) (state : State C F) :
     LocalsLNOrRaiseAt (.move dest src) state := by
   intro res next run hne hty
-  cases read : getVar src state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some value =>
-    simp only [evaluate, read, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hne
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
 
 /-- The `Assign` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
@@ -3449,61 +3443,26 @@ private theorem localsLN_assign {C F : Type} (dest : Nat) (op : ClosLang.Op)
     (names : List Nat) (live : Option NumSet) (state : State C F) :
     LocalsLNOrRaiseAt (.assign dest op names live) state := by
   intro res next run hne hty
-  by_cases needs : (DataLang.opRequiresNames op == live.isNone) = true
-  · simp only [evaluate, needs, typeError] at run
-    obtain ⟨rfl, rfl⟩ := run
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
+  rcases doApp_err _ _ _ _ ‹doApp _ _ _ = Result.err _› with htype | ⟨name, outcome, opEq, errorEq⟩
+  · subst htype
     exact absurd rfl hty
-  · have needsFalse : (DataLang.opRequiresNames op == live.isNone) = false := by
-      simpa using needs
-    simp only [evaluate, needsFalse] at run
-    cases vars : DataSem.getVars names state.locals with
-    | none =>
-      simp only [vars, typeError] at run
-      obtain ⟨rfl, rfl⟩ := run
-      exact absurd rfl hty
-    | some values =>
-      simp only [vars] at run
-      cases cut : cutStateOpt live state with
-      | none =>
-        simp only [cut, typeError] at run
-        obtain ⟨rfl, rfl⟩ := run
-        exact absurd rfl hty
-      | some mid =>
-        simp only [cut] at run
-        cases app : doApp op values mid with
-        | err error =>
-          simp only [app] at run
-          have resEq : res = some (.err error) := by
-            simpa using (congrArg Prod.fst run).symm
-          have nextEq : next = flushState true (installSfs op mid) := by
-            simpa using (congrArg Prod.snd run).symm
-          rcases doApp_err op values mid error app with htype | ⟨name, outcome, opEq, errorEq⟩
-          · subst htype
-            exact absurd resEq hty
-          · subst errorEq
-            left
-            rw [nextEq]
-            simp [flushState]
-        | val pair =>
-          obtain ⟨value, last⟩ := pair
-          simp only [app] at run
-          have resEq : res = none := by
-            simpa using (congrArg Prod.fst run).symm
-          exact absurd resEq hne
+  · subst errorEq
+    left
+    simp [flushState]
 
 /-- The `Tick` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
 private theorem localsLN_tick {C F : Type} (state : State C F) :
     LocalsLNOrRaiseAt (.tick : DataLang.Prog) state := by
   intro res next run hne hty
-  by_cases zero : state.clock = 0
-  · simp only [evaluate, zero, timeoutError] at run
-    obtain ⟨rfl, rfl⟩ := run
-    left
-    simp [flushState]
-  · simp only [evaluate, zero] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hne
+  rw [evaluate] at run
+  simp only [timeoutError] at run
+  case_eqs at run
+  left
+  simp [flushState]
 
 /-- The `MakeSpace` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
@@ -3511,53 +3470,31 @@ private theorem localsLN_makeSpace {C F : Type} (amount : Nat) (names : NumSet)
     (state : State C F) :
     LocalsLNOrRaiseAt (.makeSpace amount names) state := by
   intro res next run hne hty
-  cases cut : cutEnv names state.locals with
-  | none =>
-    simp only [evaluate, cut, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some env =>
-    simp only [evaluate, cut, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hne
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
 
 /-- The `Raise` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
 private theorem localsLN_raise {C F : Type} (name : Nat) (state : State C F) :
     LocalsLNOrRaiseAt (.raise name) state := by
   intro res next run hne hty
-  cases read : getVar name state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some value =>
-    cases jump : jumpExc state with
-    | none =>
-      simp only [evaluate, read, jump, typeError, Prod.mk.injEq] at run
-      obtain ⟨rfl, rfl⟩ := run
-      exact absurd rfl hty
-    | some jumped =>
-      simp only [evaluate, read, jump, Prod.mk.injEq] at run
-      obtain ⟨rfl, rfl⟩ := run
-      right
-      exact ⟨value, rfl⟩
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
+  right
+  exact ⟨_, rfl⟩
 
 /-- The `Return` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
 private theorem localsLN_return {C F : Type} (names : List Nat) (state : State C F) :
     LocalsLNOrRaiseAt (.return names) state := by
   intro res next run hne hty
-  cases read : DataSem.getVars names state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some values =>
-    simp only [evaluate, read, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    left
-    simp [flushState]
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
+  left
+  simp [flushState]
 
 /-- The `If` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
