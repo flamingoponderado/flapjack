@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordSimp.Proofs.ConstFp
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -165,33 +166,14 @@ theorem evalEq_call_ret_gc {h1 h2 : WordLangProgHOL (BitVec width)}
   have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   rw [ht, ht]
   simp only [wordSemAddRetLoc]
-  rcases getVars args s with _ | xs
-  · rfl
-  simp only
-  split
-  · rfl
-  rcases wordSemFindCode dest (.loc l1 l2 :: xs) s.code s.stackSize with _ | ⟨args1, prog, ss⟩
-  · rfl
-  simp only
-  split
-  · rfl
-  rcases wordSemCutEnvs names s.locals with _ | envs
-  · rfl
-  simp only
-  split
-  · rfl
-  rcases hcv : evaluate prog (callEnv args1 ss (pushEnv envs handler (decClock s))) with ⟨rc, s2⟩
-  have hok2 : gcFunConstOk s2.gcFun := by
-    rw [← (evaluate_consts prog _ _ s2 hcv).1, gcFun_callEnv_pushEnv]; exact hok
-  rcases rc with _ | ⟨x, ys⟩ | ⟨x, y⟩ | _ | _ | _ | _ | _ | _ <;> simp only
-  split
-  · rfl
-  rcases hp : popEnv s2 with _ | s1
-  · rfl
-  simp only
-  split
-  · exact h _ (pop_env_gc_fun_const_ok s2 s1 ⟨hp, hok2⟩)
-  · rfl
+  case_eqs at ⊢
+  apply h
+  have hcv := ‹evaluate _ _ = (some (WordSemResult.result _ _), _)›
+  have hpop := ‹(_ : WordSemStateFiniteExact width C F).popEnv = some _›
+  have hok1 := (evaluate_gc_fun_const_ok _ _ _ _ ⟨hcv, by
+    simpa only [gcFun_callEnv_pushEnv] using hok⟩)
+  have hgoal := pop_env_gc_fun_const_ok _ _ ⟨hpop, hok1⟩
+  exact hgoal
 
 theorem evalEq_call_handler_gc {e1 e2 : WordLangProgHOL (BitVec width)}
     (h : ∀ v : WordSemStateFiniteExact width C F, gcFunConstOk v.gcFun →
@@ -208,36 +190,12 @@ theorem evalEq_call_handler_gc {e1 e2 : WordLangProgHOL (BitVec width)}
     fun _ _ => rfl
   rw [ht, ht]
   simp only [hp]
-  rcases getVars args s with _ | xs
-  · rfl
-  simp only
-  split
-  · rfl
-  rcases wordSemFindCode dest (wordSemAddRetLoc ret xs) s.code s.stackSize with _ | ⟨args1, prog, ss⟩
-  · rfl
-  simp only
-  cases ret with
-  | none => rfl
-  | some rv =>
-    obtain ⟨rn, names, retHandler, rl1, rl2⟩ := rv
-    simp only
-    split
-    · rfl
-    rcases wordSemCutEnvs names s.locals with _ | envs
-    · rfl
-    simp only
-    split
-    · rfl
-    rcases hcv : evaluate prog (callEnv args1 ss (pushEnv envs (some (n, e2, l1, l2)) (decClock s)))
-      with ⟨rc, s2⟩
-    have hok2 : gcFunConstOk s2.gcFun := by
-      rw [← (evaluate_consts prog _ _ s2 hcv).1]; exact hok
-    rcases rc with _ | ⟨x, ys⟩ | ⟨x, y⟩ | _ | _ | _ | _ | _ | _ <;> simp only
-    split
-    · rfl
-    split
-    · exact h _ hok2
-    · rfl
+  case_eqs at ⊢
+  apply h
+  have hcv := ‹evaluate _ _ = (some (WordSemResult.exception _ _), _)›
+  have hok1 := (evaluate_gc_fun_const_ok _ _ _ _ ⟨hcv, by
+    simpa only [gcFun_callEnv_pushEnv] using hok⟩)
+  exact hok1
 
 end GcCongruence
 
