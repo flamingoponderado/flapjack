@@ -616,10 +616,9 @@ theorem holEvaluate'_min {width : Nat} [NeZero width]
       refine ⟨k', le_trans hk'le (Nat.le_succ k), ?_, hk'min⟩
       exact hk'res.trans h.1
 
-set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_1_ffi_unchanged`
-    (`target_itreeEquivScript.sml:255-265`).  The proof is longer than 2x the
-    HOL proof because it case-splits the literal one-step FFI match. -/
+    (`target_itreeEquivScript.sml:255-265`).  The proof case-splits the literal
+    one-step FFI match. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_1_ffi_unchanged" 255 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
@@ -632,59 +631,8 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
     ffi = ffi' := by
   rcases h with ⟨h1, hnt⟩
   simp only [holEvaluate'] at h1
-  split_ifs at h1
+  case_eqs at h1
   all_goals simp_all
-  cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-  | none => simp_all
-  | some ffiIndex =>
-    cases hname : holEl ffiIndex mc.ffiNames with
-    | sharedMem op =>
-      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-      | none => simp_all
-      | some info =>
-        rcases info with ⟨nb, address, reg, pc'⟩
-        cases address with
-        | addr r off =>
-          cases op with
-          | mappedRead =>
-            simp only [hfind, hname, hlook] at h1
-            split_ifs at h1
-            all_goals try simp_all
-            cases hcall : callFFIHOL ffi
-                (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                (HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
-            | final event => simp_all
-            | ret newFfi newBytes => simp_all
-          | mappedWrite =>
-            simp only [hfind, hname, hlook] at h1
-            split_ifs at h1
-            all_goals simp_all
-            all_goals
-              cases hcall : callFFIHOL ffi
-                  (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                  ((if nb = 0 then
-                      HolByte.wordToBytes (mc.target.getReg ms reg) false
-                    else HolByte.wordToBytesAux nb.toNat
-                      (mc.target.getReg ms reg) false) ++
-                    HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
-              | final event => simp_all
-              | ret newFfi newBytes => simp_all
-    | extCall name =>
-      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-      | some entry => simp_all
-      | none =>
-        cases hread : readFfiBytearraysHOL mc ms with
-        | mk b1 b2 =>
-          cases b1 with
-          | none => simp_all
-          | some bytes =>
-            cases b2 with
-            | none => simp_all
-            | some bytes2 =>
-              cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
-                  bytes bytes2 with
-              | final event => simp_all
-              | ret newFfi newBytes => simp_all
 
 set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_1_ffi_changed`
