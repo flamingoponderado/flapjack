@@ -508,15 +508,25 @@ private def resolveClashes (targets : Array Name) (goal : MVarId) (fuel : Nat)
       match ← destructHyps (cleared.getD introduced) [unique] with
       | none => return none
       | some (next, remaining) =>
-        -- Beside a second equation that was kept, what is left of the
-        -- combined equation is redundant.
+        -- What is left of the combined equation stays as an anonymous
+        -- hypothesis, since it can clash with a further one. A leftover that
+        -- repeats a hypothesis is dropped; without this a pair whose second
+        -- equation was kept would add its leftover again on a later call.
         let mut current := next
-        if cleared.isNone then
-          for name in remaining do
-            current ← current.withContext do
-              match (← getLCtx).findFromUserName? name with
-              | some decl => return (← observing? (current.clear decl.fvarId)).getD current
-              | none => return current
+        for name in remaining do
+          current ← current.withContext do
+            let lctx ← getLCtx
+            let some decl := lctx.findFromUserName? name
+              | return current
+            let type ← instantiateMVars decl.type
+            let mut repeated := false
+            for other in lctx do
+              if other.fvarId != decl.fvarId && !other.isImplementationDetail then
+                if (← instantiateMVars other.type) == type then
+                  repeated := true
+            if repeated then
+              return (← observing? (current.clear decl.fvarId)).getD current
+            return current
         resolveClashes targets current fuel handled
 
 /-- Find proofs for the propositional `holes` from position `index` on among
