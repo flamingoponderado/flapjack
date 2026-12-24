@@ -2102,11 +2102,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       obtain ⟨heHead, heTail⟩ := he
       simp only [evalPanValueExp.evalPanValueExps, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      dsimp only at h
-      simp only [pure] at h
-      case_eqs at h
       intro v hv
       rcases List.mem_cons.mp hv with rfl | hv
       · exact ihHead heHead v (by assumption)
@@ -2152,10 +2147,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       obtain ⟨hname, hfieldsRanged⟩ := he
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      try simp only [pure] at h
-      try case_eqs at h
       simp only [PanValueByteRanged]
       refine ⟨hname, ?_⟩
       intro p hp
@@ -2200,8 +2191,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       obtain ⟨hshape, _⟩ := he
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       exact panValueFlatLoad_byteRanged state.structs state.memory
         panSemBitVec64BytesInWord _ shape memoryAccess v
         (ctxBR_of_structContextByteRanged state.structs hranged.2.2) hshape (by assumption))
@@ -2209,14 +2198,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro address memoryAccess ih he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2224,14 +2205,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro address memoryAccess ih he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2239,14 +2212,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro operator arguments memoryAccess ih he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2254,14 +2219,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro operator arguments memoryAccess ih he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2269,14 +2226,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro operator left right memoryAccess ihLeft ihRight he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2284,14 +2233,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro operator left right memoryAccess ihLeft ihRight he v h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [PanValueByteRanged]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals simp [PanValueByteRanged])
@@ -2318,11 +2259,6 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       simp only [ListFieldByteRanged] at he
       obtain ⟨_, heHead, heTail⟩ := he
       simp only [evalPanValueExp.evalPanValueFields, bind, Option.bind] at h
-      case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      dsimp only at h
-      simp only [pure] at h
       case_eqs at h
       intro p hp
       rcases List.mem_cons.mp hp with rfl | hp

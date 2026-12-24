@@ -1910,11 +1910,6 @@ theorem evalPanValueExp_isWfShape [BEq α] [OfNat α 0] [OfNat α 1] [Add α] [M
       simp only [evalPanValueExps, evalPanValueExp.evalPanValueExps,
         bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      dsimp only at h
-      simp only [pure] at h
-      case_eqs at h
       simp only [panValueIsWfValues, Bool.and_eq_true]
       exact ⟨ihHead _ (by assumption), ihTail _ (by assumption)⟩
     · intro memoryAccess payload value h
@@ -1948,10 +1943,6 @@ theorem evalPanValueExp_isWfShape [BEq α] [OfNat α 0] [OfNat α 1] [Add α] [M
     · intro name fields memoryAccess ih values h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      try simp only [pure] at h
-      try case_eqs at h
       simp only [panValueIsWf, Bool.and_eq_true]
       refine ⟨?_, ih _ (by assumption)⟩
       rw [Option.isSome_iff_exists]
@@ -1959,101 +1950,47 @@ theorem evalPanValueExp_isWfShape [BEq α] [OfNat α 0] [OfNat α 1] [Add α] [M
     · intro name expression memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      try simp only [pure] at h
-      try case_eqs at h
       have hinner := ih _ (by assumption)
       simp only [panValueIsWf, Bool.and_eq_true] at hinner
       exact panValueIsWfFields_lookupPanValueField hinner.2 (by assumption)
     · intro shape address memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       exact panValueFlatLoad_wf structs memory bytesInWord _ shape memoryAccess value
         (by assumption)
     · intro address memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [panValueIsWf]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
     · intro address memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [panValueIsWf]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
     · intro operator arguments memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [panValueIsWf]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
     · intro operator arguments memoryAccess ih value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
     · intro operator left right memoryAccess ihLeft ihRight value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [panValueIsWf]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
     · intro operator left right memoryAccess ihLeft ihRight value h
       simp only [evalPanValueExp, bind, Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       all_goals simp_all [panValueIsWf]
       all_goals rcases h with ⟨w, _, rfl⟩
       all_goals exact panValueIsWf_word structs w
@@ -2075,11 +2012,6 @@ theorem evalPanValueExp_isWfShape [BEq α] [OfNat α 0] [OfNat α 1] [Add α] [M
       simp [panValueIsWfFields]
     · intro name expression fields memoryAccess ihHead ihTail values h
       simp only [evalPanValueExp.evalPanValueFields, bind, Option.bind] at h
-      case_eqs at h
-      dsimp only at h
-      case_eqs at h
-      dsimp only at h
-      simp only [pure] at h
       case_eqs at h
       simp only [panValueIsWfFields, Bool.and_eq_true]
       exact ⟨ihHead _ (by assumption), ihTail _ (by assumption)⟩
@@ -2162,8 +2094,6 @@ theorem evalPanValueExp_isSome_local
       simp only [evalPanValueExp.evalPanValueExps] at hvalues
       simp only [bind, Option.bind] at hvalues
       case_eqs at hvalues
-      dsimp only at hvalues
-      case_eqs at hvalues
       simp only [expLocalVars.expLocalVarsList, List.mem_append] at hmem
       rcases hmem with hmem | hmem
       · exact ihExpr _ (by assumption) name hmem
@@ -2189,8 +2119,6 @@ theorem evalPanValueExp_isSome_local
     · intro name fields memoryAccess ihFields value hvalue name' hmem
       simp only [evalPanValueExp, bind, Option.bind] at hvalue
       case_eqs at hvalue
-      dsimp only at hvalue
-      case_eqs at hvalue
       simp only [expLocalVars] at hmem
       exact ihFields _ (by assumption) name' hmem
     · intro name expression memoryAccess ihExpr value hvalue name' hmem
@@ -2206,15 +2134,11 @@ theorem evalPanValueExp_isSome_local
     · intro address memoryAccess ihAddr value hvalue name hmem
       simp only [evalPanValueExp, bind, Option.bind] at hvalue
       case_eqs at hvalue
-      all_goals dsimp only at hvalue
-      all_goals case_eqs at hvalue
       all_goals simp only [expLocalVars] at hmem
       all_goals exact ihAddr _ (by assumption) name hmem
     · intro address memoryAccess ihAddr value hvalue name hmem
       simp only [evalPanValueExp, bind, Option.bind] at hvalue
       case_eqs at hvalue
-      all_goals dsimp only at hvalue
-      all_goals case_eqs at hvalue
       all_goals simp only [expLocalVars] at hmem
       all_goals exact ihAddr _ (by assumption) name hmem
     · intro operator arguments memoryAccess ihArgs value hvalue name hmem
@@ -2232,16 +2156,12 @@ theorem evalPanValueExp_isSome_local
       | none =>
           simp only [evalPanValueExp, bind, Option.bind] at hvalue
           case_eqs at hvalue
-          dsimp only at hvalue
-          case_eqs at hvalue
           simp only [expLocalVars, List.mem_append] at hmem
           rcases hmem with hmem | hmem
           · exact ihLeft _ (by assumption) name hmem
           · exact ihRight _ (by assumption) name hmem
       | some access =>
           simp only [evalPanValueExp, bind, Option.bind] at hvalue
-          case_eqs at hvalue
-          dsimp only at hvalue
           case_eqs at hvalue
           simp only [expLocalVars, List.mem_append] at hmem
           rcases hmem with hmem | hmem
@@ -2252,16 +2172,12 @@ theorem evalPanValueExp_isSome_local
       | none =>
           simp only [evalPanValueExp, bind, Option.bind] at hvalue
           case_eqs at hvalue
-          dsimp only at hvalue
-          case_eqs at hvalue
           simp only [expLocalVars, List.mem_append] at hmem
           rcases hmem with hmem | hmem
           · exact ihLeft _ (by assumption) name hmem
           · exact ihRight _ (by assumption) name hmem
       | some access =>
           simp only [evalPanValueExp, bind, Option.bind] at hvalue
-          case_eqs at hvalue
-          dsimp only at hvalue
           case_eqs at hvalue
           simp only [expLocalVars, List.mem_append] at hmem
           rcases hmem with hmem | hmem
@@ -2277,8 +2193,6 @@ theorem evalPanValueExp_isSome_local
       simp [evalPanValueExp.evalPanValueFields, expLocalVars.expLocalVarsFieldList] at *
     · intro fieldName expression fields memoryAccess ihExpr ihFields values hvalues name hmem
       simp only [evalPanValueExp.evalPanValueFields, bind, Option.bind] at hvalues
-      case_eqs at hvalues
-      dsimp only at hvalues
       case_eqs at hvalues
       simp only [expLocalVars.expLocalVarsFieldList, List.mem_append] at hmem
       rcases hmem with hmem | hmem

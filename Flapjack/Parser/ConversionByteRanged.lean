@@ -1164,8 +1164,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
           simpa [NameRanged, StringByteRanged, CharsByteRanged] using
@@ -1176,8 +1174,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
         convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
@@ -1185,8 +1181,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
-      case_eqs at h
-      dsimp only at h
       case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
@@ -1196,8 +1190,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
         convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
@@ -1205,8 +1197,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
       all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
       simp only [Option.bind] at h
-      case_eqs at h
-      dsimp only at h
       case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
@@ -1218,8 +1208,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
           simpa [NameRanged, StringByteRanged, CharsByteRanged] using
@@ -1230,8 +1218,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
           simpa [NameRanged, StringByteRanged, CharsByteRanged] using
@@ -1241,8 +1227,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
       all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
       simp only [Option.bind] at h
-      case_eqs at h
-      dsimp only at h
       case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
@@ -1342,8 +1326,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
       case_eqs at h
-      dsimp only at h
-      case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
           simpa [NameRanged, StringByteRanged, CharsByteRanged] using
@@ -1362,20 +1344,6 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
       all_goals try simp [convNonRecStmt] at h
       simp only [Option.bind] at h
       case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try dsimp only at h
-      all_goals try case_eqs at h
-      all_goals try simp only [pure] at h
-      all_goals try case_eqs at h
       simp only [ProgByteRanged]
       exact ⟨by
           simpa [NameRanged, StringByteRanged, CharsByteRanged] using
