@@ -6,6 +6,7 @@ public import Flapjack.EvaluateProps.DoApp
 public import Flapjack.SemanticPrimitivesHOL.ApplyProps
 public import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
 public import Flapjack.SemanticPrimitivesHOL.StoreSource
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -263,104 +264,11 @@ private theorem smallContinue_ioEventsMono {σ : Type}
     ioEventsMonoHOL s.2 ffi' := by
   rcases s with ⟨st0, ffi0⟩
   change ioEventsMonoHOL ffi0 ffi'
-  cases cs with
-  | nil => simp [smallContinue] at h
-  | cons frame rest =>
-      cases frame with
-      | mk f env =>
-          cases f with
-          | craise _ =>
-              simp only [smallContinue] at h
-              exact estep_ioEventsMono h
-          | chandle _ pes =>
-              simp only [smallContinue, smallReturn] at h
-              exact estep_ioEventsMono h
-          | capp op vs u es =>
-              cases es with
-              | nil =>
-                  simp only [smallContinue] at h
-                  exact smallApplication_ioEventsMono op env st0 ffi0 (v :: vs)
-                    rest env' st' ffi' ev' cs' h
-              | cons e es' =>
-                  simp only [smallContinue, smallPush] at h
-                  exact estep_ioEventsMono h
-          | cforce n =>
-              cases hd : destThunk [v] st0 with
-              | badRef => simp [smallContinue, hd] at h
-              | notThunk =>
-                  cases hs : storeAssign n (.thunk .evaluated v) st0 with
-                  | none => simp [smallContinue, hd, hs] at h
-                  | some s' =>
-                      simp only [smallContinue, hd, hs, smallReturn] at h
-                      exact estep_ioEventsMono h
-              | isThunk mode val => simp [smallContinue, hd] at h
-          | clog l _ e =>
-              cases hl : doLog l v e with
-              | none => simp [smallContinue, hl] at h
-              | some res =>
-                  cases res with
-                  | exp e' =>
-                      simp only [smallContinue, hl] at h
-                      exact estep_ioEventsMono h
-                  | val v' =>
-                      simp only [smallContinue, hl, smallReturn] at h
-                      exact estep_ioEventsMono h
-          | cif _ e1 e2 =>
-              cases hi : doIf v e1 e2 with
-              | none => simp [smallContinue, hi] at h
-              | some e =>
-                  simp only [smallContinue, hi] at h
-                  exact estep_ioEventsMono h
-          | cmatCheck _ pes errV =>
-              by_cases hp : canPmatchAll env.c st0 (pes.map Prod.fst) v = true
-              · simp only [smallContinue, hp, ite_true] at h
-                exact estep_ioEventsMono h
-              · simp [smallContinue, hp] at h
-          | cmat _ pes errV =>
-              cases pes with
-              | nil =>
-                  simp only [smallContinue] at h
-                  exact estep_ioEventsMono h
-              | cons pe restPes =>
-                  cases pe with
-                  | mk p e =>
-                      by_cases hb : (patBindings p).Nodup
-                      · simp only [smallContinue, hb, ite_true] at h
-                        cases hp : pmatch env.c st0 p v [] with
-                        | typeError => simp [hp] at h
-                        | noMatch =>
-                            simp only [hp] at h
-                            exact estep_ioEventsMono h
-                        | «match» env'' =>
-                            simp only [hp] at h
-                            exact estep_ioEventsMono h
-                      · simp [smallContinue, hb] at h
-          | clet n _ e =>
-              simp only [smallContinue] at h
-              exact estep_ioEventsMono h
-          | ccon n vs _ es =>
-              cases es with
-              | nil =>
-                  by_cases hc : doConCheck env.c n (vs.length + 1) = true
-                  · simp only [smallContinue, hc, ite_true] at h
-                    cases hb : buildConv env.c n (v :: vs) with
-                    | none => simp [hb] at h
-                    | some v' =>
-                        simp only [hb, smallReturn] at h
-                        exact estep_ioEventsMono h
-                  · simp [smallContinue, hc] at h
-              | cons e es' =>
-                  by_cases hc : doConCheck env.c n
-                      (vs.length + 1 + 1 + es'.length) = true
-                  · simp only [smallContinue, hc, ite_true, smallPush] at h
-                    exact estep_ioEventsMono h
-                  · simp [smallContinue, hc] at h
-          | ctannot _ _ =>
-              simp only [smallContinue, smallReturn] at h
-              exact estep_ioEventsMono h
-          | clannot _ _ =>
-              simp only [smallContinue, smallReturn] at h
-              exact estep_ioEventsMono h
+  simp only [smallContinue, smallReturn, smallPush] at h
+  case_eqs at h
+  all_goals first
+    | exact ioEventsMonoHOL_refl _
+    | exact smallApplication_ioEventsMono _ _ _ _ _ _ _ _ _ _ _ h
 
 
 private theorem smallEStep_ioEventsMono {σ : Type} (env : SemEnv Value)
@@ -371,83 +279,12 @@ private theorem smallEStep_ioEventsMono {σ : Type} (env : SemEnv Value)
     ioEventsMonoHOL s.2 ffi' := by
   rcases s with ⟨st0, ffi0⟩
   change ioEventsMonoHOL ffi0 ffi'
-  cases ev with
-  | val v =>
-      simp only [smallEStep] at h
-      exact smallContinue_ioEventsMono (st0, ffi0) v cs env' st' ffi' ev' cs' h
-  | exp e =>
-      cases e with
-      | lit l =>
-          simp only [smallEStep, smallReturn] at h
-          exact estep_ioEventsMono h
-      | raise e =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | handle e pes =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | con n es =>
-          by_cases hc : doConCheck env.c n es.length = true
-          · cases hr : es.reverse with
-            | nil =>
-                cases hb : buildConv env.c n [] with
-                | none => simp [smallEStep, hc, hr, hb] at h
-                | some v =>
-                    simp only [smallEStep, hc, hr, hb, smallReturn] at h
-                    exact estep_ioEventsMono h
-            | cons e es' =>
-                simp only [smallEStep, hc, hr, smallPush] at h
-                exact estep_ioEventsMono h
-          · simp [smallEStep, hc] at h
-      | var n =>
-          cases hv : nsLookup env.v n with
-          | none => simp [smallEStep, hv] at h
-          | some v =>
-              simp only [smallEStep, hv, smallReturn] at h
-              exact estep_ioEventsMono h
-      | fn n e =>
-          simp only [smallEStep, smallReturn] at h
-          exact estep_ioEventsMono h
-      | app op es =>
-          cases hr : es.reverse with
-          | nil =>
-              simp only [smallEStep, hr] at h
-              exact smallApplication_ioEventsMono op env st0 ffi0 [] cs env'
-                st' ffi' ev' cs' h
-          | cons e es' =>
-              simp only [smallEStep, hr, smallPush] at h
-              exact estep_ioEventsMono h
-      | log l e1 e2 =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | if_ e1 e2 e3 =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | mat e pes =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | let_ n e1 e2 =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | letrec funs e =>
-          by_cases hd : (funs.map Prod.fst).Nodup
-          · simp only [smallEStep, hd] at h
-            exact estep_ioEventsMono h
-          · simp [smallEStep, hd] at h
-      | tannot e t =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-      | lannot e l =>
-          simp only [smallEStep, smallPush] at h
-          exact estep_ioEventsMono h
-  | exn v =>
-      cases cs with
-      | nil => simp [smallEStep] at h
-      | cons frame rest =>
-          cases frame with
-          | mk f env0 =>
-              cases f
-              all_goals exact estep_ioEventsMono h
+  simp only [smallEStep, smallReturn, smallPush] at h
+  case_eqs at h
+  all_goals first
+    | exact ioEventsMonoHOL_refl _
+    | exact smallContinue_ioEventsMono _ _ _ _ _ _ _ _ h
+    | exact smallApplication_ioEventsMono _ _ _ _ _ _ _ _ _ _ _ h
 
 
 private theorem dstep_state_eq {σ : Type} {st st' : State σ}
@@ -541,97 +378,12 @@ private theorem smallDeclStep_ioEventsMono {σ : Type} (env : SemEnv Value)
   rcases dst1 with ⟨st, dev, c⟩
   rcases dst2 with ⟨st2, dev2, c2⟩
   change ioEventsMonoHOL st.ffi st2.ffi
-  cases dev with
-  | decl d =>
-      cases d with
-      | dlet locs p e =>
-          simp only [smallDeclStep] at h
-          by_cases hc : (patBindings p).Nodup ∧
-              everyExp (oneConCheck (collapseEnv env c).c) e
-          · rw [ite_eq_left hc] at h
-            exact dstep_ioEventsMono_same h
-          · rw [ite_eq_right hc] at h
-            simp at h
-      | dletrec locs funs =>
-          simp only [smallDeclStep] at h
-          by_cases hc : (funs.map Prod.fst).Nodup ∧
-              funs.all (fun (_, _, z) =>
-                everyExp (oneConCheck (collapseEnv env c).c) z)
-          · rw [ite_eq_left hc] at h
-            exact dstep_ioEventsMono_same h
-          · rw [ite_eq_right hc] at h
-            simp at h
-      | dtype locs tds =>
-          simp only [smallDeclStep] at h
-          by_cases hc : tds.all checkDupCtors = true
-          · rw [ite_eq_left hc] at h
-            have hmono := dstep_ioEventsMono_same h
-            exact hmono
-          · rw [ite_eq_right hc] at h
-            simp at h
-      | dtabbrev locs tvs n t =>
-          simp only [smallDeclStep] at h
-          exact dstep_ioEventsMono_same h
-      | dexn locs cn ts =>
-          simp only [smallDeclStep] at h
-          have hmono := dstep_ioEventsMono_same h
-          exact hmono
-      | dmod mn ds =>
-          simp only [smallDeclStep] at h
-          exact dstep_ioEventsMono_same h
-      | dlocal lds gds =>
-          simp only [smallDeclStep] at h
-          exact dstep_ioEventsMono_same h
-      | denv n =>
-          simp only [smallDeclStep] at h
-          cases hdecl : declareEnv st.evalState (collapseEnv env c) with
-          | none => simp [hdecl] at h
-          | some res =>
-              rcases res with ⟨x, es'⟩
-              simp only [hdecl] at h
-              have hmono := dstep_ioEventsMono_same h
-              exact hmono
-  | env env' =>
-      simp only [smallDeclStep] at h
-      exact smallDeclContinue_ioEventsMono env' st c st2 dev2 c2 h
-  | expVal env0 ev ec locs p =>
-      cases ev with
-      | val v =>
-          cases ec with
-          | nil =>
-              simp only [smallDeclStep] at h
-              by_cases hc : (patBindings p).Nodup
-              · simp only [hc, ite_true] at h
-                cases hp : pmatch (collapseEnv env c).c st.refs p v [] with
-                | typeError => simp [hp] at h
-                | noMatch => simp [hp] at h
-                | «match» newVals =>
-                    simp only [hp] at h
-                    exact dstep_ioEventsMono_same h
-              · simp [hc] at h
-          | cons e es =>
-              simp only [smallDeclStep] at h
-              exact smallDeclStep_expVal_rest_ioEventsMono env0 st
-                (.val v) (e :: es) locs p c st2 dev2 c2 h
-      | exn v =>
-          cases ec with
-          | nil =>
-              simp only [smallDeclStep] at h
-              simp at h
-          | cons e es =>
-              simp only [smallDeclStep] at h
-              exact smallDeclStep_expVal_rest_ioEventsMono env0 st
-                (.exn v) (e :: es) locs p c st2 dev2 c2 h
-      | exp e =>
-          cases ec with
-          | nil =>
-              simp only [smallDeclStep] at h
-              exact smallDeclStep_expVal_rest_ioEventsMono env0 st
-                (.exp e) [] locs p c st2 dev2 c2 h
-          | cons e' es =>
-              simp only [smallDeclStep] at h
-              exact smallDeclStep_expVal_rest_ioEventsMono env0 st
-                (.exp e) (e' :: es) locs p c st2 dev2 c2 h
+  simp only [smallDeclStep] at h
+  case_eqs at h
+  all_goals first
+    | exact ioEventsMonoHOL_refl _
+    | exact smallDeclContinue_ioEventsMono _ _ _ _ _ _ h
+    | exact smallEStep_ioEventsMono _ _ _ _ _ _ _ _ _ (by assumption)
 
 /-- HOL `io_events_mono_decl_step`
     (`smallStepPropsScript.sml:1805-1813`). -/
@@ -725,89 +477,10 @@ private theorem smallContinue_eq_estuck_step {σ : Type}
     smallContinue s v cs = .estuck ↔ cs = [] := by
   constructor
   · intro h
-    cases cs with
-    | nil => rfl
-    | cons frame rest =>
-        cases frame with
-        | mk f env' =>
-            cases f with
-            | craise _ =>
-                simp [smallContinue] at h
-            | chandle _ pes =>
-                simp [smallContinue, smallReturn] at h
-            | capp op vs u es =>
-                cases es with
-                | nil =>
-                    simp [smallContinue] at h
-                    exact False.elim
-                      (smallApplication_ne_estuck_step op env' s (v :: vs) rest h)
-                | cons e es' =>
-                    simp [smallContinue, smallPush] at h
-            | cforce n =>
-                cases hd : destThunk [v] s.1 with
-                | badRef =>
-                    simp [smallContinue, hd] at h
-                | notThunk =>
-                    cases hs : storeAssign n (.thunk .evaluated v) s.1 with
-                    | none =>
-                        simp [smallContinue, hd, hs] at h
-                    | some s' =>
-                        simp [smallContinue, hd, hs, smallReturn] at h
-                | isThunk mode val =>
-                    simp [smallContinue, hd] at h
-            | clog l _ e =>
-                cases hl : doLog l v e with
-                | none =>
-                    simp [smallContinue, hl] at h
-                | some res =>
-                    cases res with
-                    | exp e' =>
-                        simp [smallContinue, hl] at h
-                    | val v' =>
-                        simp [smallContinue, hl, smallReturn] at h
-            | cif _ e1 e2 =>
-                cases hi : doIf v e1 e2 with
-                | none =>
-                    simp [smallContinue, hi] at h
-                | some e =>
-                    simp [smallContinue, hi] at h
-            | cmatCheck _ pes errV =>
-                by_cases hp : canPmatchAll env'.c s.1 (pes.map Prod.fst) v = true
-                · simp [smallContinue, hp] at h
-                · simp [smallContinue, hp] at h
-            | cmat _ pes errV =>
-                cases pes with
-                | nil => simp [smallContinue] at h
-                | cons pe restPes =>
-                    cases pe with
-                    | mk p e =>
-                        by_cases hb : (patBindings p).Nodup
-                        · simp only [smallContinue, hb, ite_true] at h
-                          cases hp : pmatch env'.c s.1 p v [] with
-                          | typeError => simp [hp] at h
-                          | noMatch => simp [hp] at h
-                          | «match» env'' => simp [hp] at h
-                        · simp [smallContinue, hb] at h
-            | clet n _ e =>
-                simp [smallContinue] at h
-            | ccon n vs _ es =>
-                cases es with
-                | nil =>
-                    by_cases hc : doConCheck env'.c n (vs.length + 1) = true
-                    · simp only [smallContinue, hc, ite_true] at h
-                      cases hb : buildConv env'.c n (v :: vs) with
-                      | none => simp [hb] at h
-                      | some v' => simp [hb, smallReturn] at h
-                    · simp [smallContinue, hc] at h
-                | cons e es' =>
-                    by_cases hc : doConCheck env'.c n
-                        (vs.length + 1 + 1 + es'.length) = true
-                    · simp [smallContinue, hc, smallPush] at h
-                    · simp [smallContinue, hc] at h
-            | ctannot _ _ =>
-                simp [smallContinue, smallReturn] at h
-            | clannot _ _ =>
-                simp [smallContinue, smallReturn] at h
+    simp only [smallContinue, smallReturn, smallPush] at h
+    case_eqs at h
+    · rfl
+    · exact absurd h (smallApplication_ne_estuck_step _ _ _ _ _)
   · intro hc
     cases hc
     simp [smallContinue]
@@ -1079,163 +752,29 @@ private theorem smallApplication_ffi_changed {σ : Type} (op : Op)
       ffi'.ffiState = ffiSt ∧
       ffi'.ioEvents = ffi.ioEvents ++
         [{ name := .extCall s, configuration := conf.explode, bytes := ws.zip ws' }] := by
-  unfold smallApplication at h
-  cases hc : getOpClass op with
-  | funApp =>
-      rw [hc] at h
-      cases hop : doOpApp vs with
-      | none => simp [hop] at h
-      | some p =>
-          rcases p with ⟨env2, e⟩
-          simp only [hop] at h
-          have hstate := estep_state_eq h
-          have hffi : ffi = ffi' := congrArg Prod.snd hstate
-          exact absurd hffi hne
-  | force =>
-      rw [hc] at h
-      cases vs with
-      | nil => simp at h
-      | cons v rest =>
-          cases rest with
-          | nil =>
-              cases v with
-              | litv l => simp at h
-              | conv st0 vals => simp at h
-              | closure env0 n e => simp at h
-              | recclosure env0 funs n => simp at h
-              | loc b n =>
-                  cases hd : destThunk [.loc b n] st with
-                  | badRef => simp [hd] at h
-                  | notThunk => simp [hd] at h
-                  | isThunk mode val =>
-                      cases mode with
-                      | evaluated =>
-                          simp only [hd] at h
-                          have hstate := estep_state_eq h
-                          have hffi : ffi = ffi' := congrArg Prod.snd hstate
-                          exact absurd hffi hne
-                      | notEvaluated =>
-                          simp only [hd] at h
-                          have hstate := estep_state_eq h
-                          have hffi : ffi = ffi' := congrArg Prod.snd hstate
-                          exact absurd hffi hne
-              | vectorv vals => simp at h
-              | env st0 id => simp at h
-          | cons w rest' => simp at h
-  | evalOp =>
-      rw [hc] at h
-      cases hdo : doApp (st, ffi) op vs with
-      | none => simp [hdo] at h
-      | some p =>
-          rcases p with ⟨sp, res⟩
-          rcases sp with ⟨st0, ffi0⟩
-          simp only [hdo] at h
-          cases res with
-          | val v =>
-              simp only [smallReturn] at h
-              rw [estep_inj_eq] at h
-              rcases h with ⟨henv, hstate, hevEq, hcs⟩
-              have hst0 : st0 = st' := congrArg Prod.fst hstate
-              have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
-              have hffi : ffi ≠ ffi0 := by
-                intro hc
-                exact hne (hc.trans hffi0)
-              obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
-                  hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
-                doApp_ffi_changed st ffi op vs st0 ffi0 (.val v)
-                  ⟨hdo, hffi⟩
-              have hv : v = .conv none [] := by
-                have hval := doApp_ffi_changed_result st ffi s conf b lnum ws
-                  ffiSt ws' st0 ffi0 (.val v) hsne hlook hor hlen (by
-                    simpa only [hop, hvs] using hdo)
-                exact (Result.val.injEq _ _).mp hval
-              refine ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv.symm,
-                ?_, hcs.symm, hlook, hsne, hor, hlen, ?_, ?_, ?_, ?_⟩
-              · rw [← hevEq, hv]
-              · rw [← hst0]
-                exact hset
-              · rw [← hffi0]
-                exact hor'
-              · rw [← hffi0]
-                exact hffiS
-              · rw [← hffi0]
-                exact hio
-          | err e =>
-              cases e with
-              | raise v =>
-                  simp only at h
-                  rw [estep_inj_eq] at h
-                  rcases h with ⟨henv, hstate, hevEq, hcs⟩
-                  have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
-                  have hffi : ffi ≠ ffi0 := by
-                    intro hc
-                    exact hne (hc.trans hffi0)
-                  obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
-                      hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
-                    doApp_ffi_changed st ffi op vs st0 ffi0 (.err (.raise v))
-                      ⟨hdo, hffi⟩
-                  have hres := doApp_ffi_changed_result st ffi s conf b lnum ws
-                    ffiSt ws' st0 ffi0 (.err (.raise v)) hsne hlook hor hlen (by
-                      simpa only [hop, hvs] using hdo)
-                  simp at hres
-              | abort a => simp at h
-  | simple =>
-      rw [hc] at h
-      cases hdo : doApp (st, ffi) op vs with
-      | none => simp [hdo] at h
-      | some p =>
-          rcases p with ⟨sp, res⟩
-          rcases sp with ⟨st0, ffi0⟩
-          simp only [hdo] at h
-          cases res with
-          | val v =>
-              simp only [smallReturn] at h
-              rw [estep_inj_eq] at h
-              rcases h with ⟨henv, hstate, hevEq, hcs⟩
-              have hst0 : st0 = st' := congrArg Prod.fst hstate
-              have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
-              have hffi : ffi ≠ ffi0 := by
-                intro hc
-                exact hne (hc.trans hffi0)
-              obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
-                  hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
-                doApp_ffi_changed st ffi op vs st0 ffi0 (.val v)
-                  ⟨hdo, hffi⟩
-              have hv : v = .conv none [] := by
-                have hval := doApp_ffi_changed_result st ffi s conf b lnum ws
-                  ffiSt ws' st0 ffi0 (.val v) hsne hlook hor hlen (by
-                    simpa only [hop, hvs] using hdo)
-                exact (Result.val.injEq _ _).mp hval
-              refine ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv.symm,
-                ?_, hcs.symm, hlook, hsne, hor, hlen, ?_, ?_, ?_, ?_⟩
-              · rw [← hevEq, hv]
-              · rw [← hst0]
-                exact hset
-              · rw [← hffi0]
-                exact hor'
-              · rw [← hffi0]
-                exact hffiS
-              · rw [← hffi0]
-                exact hio
-          | err e =>
-              cases e with
-              | raise v =>
-                  simp only at h
-                  rw [estep_inj_eq] at h
-                  rcases h with ⟨henv, hstate, hevEq, hcs⟩
-                  have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
-                  have hffi : ffi ≠ ffi0 := by
-                    intro hc
-                    exact hne (hc.trans hffi0)
-                  obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
-                      hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
-                    doApp_ffi_changed st ffi op vs st0 ffi0 (.err (.raise v))
-                      ⟨hdo, hffi⟩
-                  have hres := doApp_ffi_changed_result st ffi s conf b lnum ws
-                    ffiSt ws' st0 ffi0 (.err (.raise v)) hsne hlook hor hlen (by
-                      simpa only [hop, hvs] using hdo)
-                  simp at hres
-              | abort a => simp at h
+  simp only [smallApplication, smallReturn] at h
+  case_eqs at h
+  · rename_i _ _ _ _ v heq
+    obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook, hsne,
+      hor, hlen, hset, hor', hffiS, hio⟩ :=
+      doApp_ffi_changed st ffi op vs st' ffi' (.val v) ⟨heq, hne⟩
+    have hv : v = .conv none [] := by
+      have hval := doApp_ffi_changed_result st ffi s conf b lnum ws ffiSt ws'
+        st' ffi' (.val v) hsne hlook hor hlen (by
+          simpa only [hop, hvs] using heq)
+      exact (Result.val.injEq _ _).mp hval
+    refine ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, rfl, ?_, rfl,
+      hlook, hsne, hor, hlen, hset, hor', hffiS, hio⟩
+    rw [hv]
+  · rename_i _ _ _ _ v heq
+    obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook, hsne,
+      hor, hlen, hset, hor', hffiS, hio⟩ :=
+      doApp_ffi_changed st ffi op vs st' ffi' (.err (.raise v))
+        ⟨heq, hne⟩
+    have hres := doApp_ffi_changed_result st ffi s conf b lnum ws ffiSt ws'
+      st' ffi' (.err (.raise v)) hsne hlook hor hlen (by
+        simpa only [hop, hvs] using heq)
+    simp at hres
 
 private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
     (ffi0 : HolFfiState σ) (v : Value) (cs : List SmallCtxt)
@@ -1260,112 +799,15 @@ private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
       ffi'.ioEvents = ffi0.ioEvents ++
         [{ name := .extCall s, configuration := conf.explode,
            bytes := ws.zip ws' }] := by
-  cases cs with
-  | nil => simp [smallContinue] at h
-  | cons frame rest =>
-      cases frame with
-      | mk f env =>
-          cases f with
-          | craise _ =>
-              simp only [smallContinue] at h
-              exact absurd (estep_ffi_eq h) hne
-          | chandle _ pes =>
-              simp only [smallContinue, smallReturn] at h
-              exact absurd (estep_ffi_eq h) hne
-          | capp op vs u es =>
-              cases es with
-              | nil =>
-                  simp only [smallContinue] at h
-                  obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs,
-                      henv, hev, hrest, hlook, hsne, hor, hlen, hset, hor',
-                      hffiS, hio⟩ :=
-                    smallApplication_ffi_changed op env st0 ffi0 (v :: vs) rest
-                      env' st' ffi' ev' cs' h hne
-                  injection hvs with hv hvs'
-                  refine ⟨s, conf, lnum, rest, ws, ffiSt, ws', b, hv, ?_,
-                    hlook, hsne, hor, hlen, hev, hrest, hset, hor', hffiS,
-                    hio⟩
-                  simp only [hop, hvs', henv]
-              | cons e es' =>
-                  simp only [smallContinue, smallPush] at h
-                  exact absurd (estep_ffi_eq h) hne
-          | cforce n =>
-              cases hd : destThunk [v] st0 with
-              | badRef => simp [smallContinue, hd] at h
-              | notThunk =>
-                  cases hs : storeAssign n (.thunk .evaluated v) st0 with
-                  | none => simp [smallContinue, hd, hs] at h
-                  | some s' =>
-                      simp only [smallContinue, hd, hs, smallReturn] at h
-                      exact absurd (estep_ffi_eq h) hne
-              | isThunk mode val => simp [smallContinue, hd] at h
-          | clog l _ e =>
-              cases hl : doLog l v e with
-              | none => simp [smallContinue, hl] at h
-              | some res =>
-                  cases res with
-                  | exp e' =>
-                      simp only [smallContinue, hl] at h
-                      exact absurd (estep_ffi_eq h) hne
-                  | val v' =>
-                      simp only [smallContinue, hl, smallReturn] at h
-                      exact absurd (estep_ffi_eq h) hne
-          | cif _ e1 e2 =>
-              cases hi : doIf v e1 e2 with
-              | none => simp [smallContinue, hi] at h
-              | some e =>
-                  simp only [smallContinue, hi] at h
-                  exact absurd (estep_ffi_eq h) hne
-          | cmatCheck _ pes errV =>
-              by_cases hp : canPmatchAll env.c st0 (pes.map Prod.fst) v = true
-              · simp only [smallContinue, hp, ite_true] at h
-                exact absurd (estep_ffi_eq h) hne
-              · simp [smallContinue, hp] at h
-          | cmat _ pes errV =>
-              cases pes with
-              | nil =>
-                  simp only [smallContinue] at h
-                  exact absurd (estep_ffi_eq h) hne
-              | cons pe restPes =>
-                  cases pe with
-                  | mk p e =>
-                      by_cases hb : (patBindings p).Nodup
-                      · simp only [smallContinue, hb, ite_true] at h
-                        cases hp : pmatch env.c st0 p v [] with
-                        | typeError => simp [hp] at h
-                        | noMatch =>
-                            simp only [hp] at h
-                            exact absurd (estep_ffi_eq h) hne
-                        | «match» env'' =>
-                            simp only [hp] at h
-                            exact absurd (estep_ffi_eq h) hne
-                      · simp [smallContinue, hb] at h
-          | clet n _ e =>
-              simp only [smallContinue] at h
-              exact absurd (estep_ffi_eq h) hne
-          | ccon n vs _ es =>
-              cases es with
-              | nil =>
-                  by_cases hc : doConCheck env.c n (vs.length + 1) = true
-                  · simp only [smallContinue, hc, ite_true] at h
-                    cases hb : buildConv env.c n (v :: vs) with
-                    | none => simp [hb] at h
-                    | some v' =>
-                        simp only [hb, smallReturn] at h
-                        exact absurd (estep_ffi_eq h) hne
-                  · simp [smallContinue, hc] at h
-              | cons e es' =>
-                  by_cases hc : doConCheck env.c n
-                      (vs.length + 1 + 1 + es'.length) = true
-                  · simp only [smallContinue, hc, ite_true, smallPush] at h
-                    exact absurd (estep_ffi_eq h) hne
-                  · simp [smallContinue, hc] at h
-          | ctannot _ _ =>
-              simp only [smallContinue, smallReturn] at h
-              exact absurd (estep_ffi_eq h) hne
-          | clannot _ _ =>
-              simp only [smallContinue, smallReturn] at h
-              exact absurd (estep_ffi_eq h) hne
+  simp only [smallContinue, smallReturn, smallPush] at h
+  case_eqs at h
+  obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv, hev, hrest,
+    hlook, hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+    smallApplication_ffi_changed _ _ _ _ _ _ _ _ _ _ _ h hne
+  injection hvs with hv hvs'
+  refine ⟨s, conf, lnum, _, ws, ffiSt, ws', b, hv, ?_, hlook, hsne,
+    hor, hlen, hev, hrest, hset, hor', hffiS, hio⟩
+  simp only [hop, hvs', henv]
 
 /-- HOL `e_step_ffi_changed`
     (`smallStepPropsScript.sml:1711-1752`). -/
@@ -1398,88 +840,14 @@ theorem holEStepFfiChanged {σ : Type} :
              bytes := ws.zip ws' }] := by
   intro env st ffi ev cs ffi' env' st' ev' cs' h
   obtain ⟨hstep, hne⟩ := h
-  cases ev with
-  | val v =>
-      simp only [smallEStep] at hstep
-      simpa only [ExpValExn.val.injEq] using
-        smallContinue_ffi_changed st ffi v cs env' st' ffi' ev' cs'
-          hstep hne
-  | exp e =>
-      cases e with
-      | lit l =>
-          simp only [smallEStep, smallReturn] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | raise e =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | handle e pes =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | con n es =>
-          by_cases hc : doConCheck env.c n es.length = true
-          · cases hr : es.reverse with
-            | nil =>
-                cases hb : buildConv env.c n [] with
-                | none => simp [smallEStep, hc, hr, hb] at hstep
-                | some v =>
-                    simp only [smallEStep, hc, hr, hb, smallReturn] at hstep
-                    exact absurd (estep_ffi_eq hstep) hne
-            | cons e es' =>
-                simp only [smallEStep, hc, hr, smallPush] at hstep
-                exact absurd (estep_ffi_eq hstep) hne
-          · simp [smallEStep, hc] at hstep
-      | var n =>
-          cases hv : nsLookup env.v n with
-          | none => simp [smallEStep, hv] at hstep
-          | some v =>
-              simp only [smallEStep, hv, smallReturn] at hstep
-              exact absurd (estep_ffi_eq hstep) hne
-      | fn n e =>
-          simp only [smallEStep, smallReturn] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | app op es =>
-          cases hr : es.reverse with
-          | nil =>
-              simp only [smallEStep, hr] at hstep
-              obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv,
-                hev, hrest, hlook, hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
-                smallApplication_ffi_changed op env st ffi [] cs env' st' ffi'
-                  ev' cs' hstep hne
-              simp at hvs
-          | cons e es' =>
-              simp only [smallEStep, hr, smallPush] at hstep
-              exact absurd (estep_ffi_eq hstep) hne
-      | log l e1 e2 =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | if_ e1 e2 e3 =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | mat e pes =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | let_ n e1 e2 =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | letrec funs e =>
-          by_cases hd : (funs.map Prod.fst).Nodup
-          · simp only [smallEStep, hd] at hstep
-            exact absurd (estep_ffi_eq hstep) hne
-          · simp [smallEStep, hd] at hstep
-      | tannot e t =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-      | lannot e l =>
-          simp only [smallEStep, smallPush] at hstep
-          exact absurd (estep_ffi_eq hstep) hne
-  | exn v =>
-      cases cs with
-      | nil => simp [smallEStep] at hstep
-      | cons frame rest =>
-          cases frame with
-          | mk f env0 =>
-              cases f
-              all_goals exact absurd (estep_ffi_eq hstep) hne
+  simp only [smallEStep, smallReturn, smallPush] at hstep
+  case_eqs at hstep
+  · simpa only [ExpValExn.val.injEq] using
+      smallContinue_ffi_changed _ _ _ _ _ _ _ _ _ hstep hne
+  · obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv, hev, hrest,
+      hlook, hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+      smallApplication_ffi_changed _ _ _ _ _ _ _ _ _ _ _ hstep hne
+    simp at hvs
 
 private theorem dstep_parts_eq {σ : Type} {st st' : State σ}
     {dev dev' : DeclEval} {dcs dcs' : DeclCtxt}
