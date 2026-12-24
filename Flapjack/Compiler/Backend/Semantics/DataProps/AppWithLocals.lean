@@ -6,6 +6,7 @@ public import Flapjack.Compiler.Backend.Semantics.DataProps.ApplyAuxFields
 public import Flapjack.Compiler.Backend.Semantics.DataProps.NonFfiResources
 public import Flapjack.Misc.MiscThe
 public import Aesop
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -239,82 +240,12 @@ theorem doAppAux_safeForSpace_of_false {C F : Type} (op : ClosLang.Op) (values :
     (run : doAppAux op values state = .val (value, next))
     (hsafe : state.safeForSpace = false) :
     next.safeForSpace = false := by
-  cases op with
-  | ffi name => exact doAppAuxFfi_safeForSpace_of_false name values state next value run hsafe
-  | install =>
-    rcases values with _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩ <;>
-      simp only [doAppAux] at run ⊢
-    all_goals repeat' (first | split at run | simp_all [applyNonFfi])
-  | intOp op' =>
-    cases h : applyNonFfi (.intOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.intOp op') values state next value h hsafe
-  | wordOp op' =>
-    cases h : applyNonFfi (.wordOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.wordOp op') values state next value h hsafe
-  | label l =>
-    cases h : applyNonFfi (.label l) values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.label l) values state next value h hsafe
-  | thunkOp op' =>
-    cases h : applyNonFfi (.thunkOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.thunkOp op') values state next value h hsafe
-  | globOp op' =>
-    cases h : applyNonFfi (.globOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.globOp op') values state next value h hsafe
-  | blockOp op' =>
-    cases h : applyNonFfi (.blockOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.blockOp op') values state next value h hsafe
-  | memOp op' =>
-    cases h : applyNonFfi (.memOp op') values state with
-    | none =>
-      simp only [doAppAux, h] at run
-      cases run
-    | some pair =>
-      simp only [doAppAux, h] at run
-      injection run with hp
-      rw [hp] at h
-      exact applyNonFfi_safeForSpace_of_false (.memOp op') values state next value h hsafe
+  cases op
+  all_goals simp only [doAppAux] at run
+  all_goals case_eqs at run
+  all_goals first
+    | assumption
+    | exact applyNonFfi_safeForSpace_of_false _ values state next value (by assumption) hsafe
 
 /-- Successful auxiliary application keeps its value when only the safety
     flag is replaced, recording the new flag existentially.  Flapjack
