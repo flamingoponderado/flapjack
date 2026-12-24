@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Backend.Semantics.TargetSem.MachineSem
 public import Flapjack.EvaluateProps
 public import Flapjack.Misc.LprefixLub
 public import Flapjack.Misc.LList
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -420,180 +421,16 @@ private theorem holEvaluate'_one_ioEventsMono {width : Nat} [NeZero width]
     (h : holEvaluate' mc ffi 1 ms = (res, mc', ms', ffi')) :
     ioEventsMonoHOL ffi ffi' := by
   simp only [holEvaluate'] at h
-  by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
-      mc.target.getPc ms ∉ mc.ffiEntryPcs
-  · simp only [ite_eq_left hprog] at h
-    by_cases henc : encodedBytesInMemHOL mc.target.config
-        (mc.target.getPc ms) (mc.target.getByte ms) mc.progAddresses
-    · simp only [ite_eq_left henc] at h
-      by_cases hstate : [ms, mc.target.next ms,
-          (applyOracleHOL mc.nextInterfer (mc.target.next ms)).1].all
-            mc.target.stateOk = true ∧
-          ∀ x, ¬ mc.progAddresses x →
-            mc.target.getByte (mc.target.next ms) x = mc.target.getByte ms x
-      · simp only [ite_eq_left hstate] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-      · simp only [ite_eq_right hstate] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-    · simp only [ite_eq_right henc] at h
-      simp only [Prod.mk.injEq] at h
-      rw [← h.2.2.2]
-      exact ioEventsMonoHOL_refl ffi
-  · simp only [ite_eq_right hprog] at h
-    by_cases hhalt : mc.target.getPc ms = mc.haltPc
-    · simp only [ite_eq_left hhalt] at h
-      simp only [Prod.mk.injEq] at h
-      rw [← h.2.2.2]
-      exact ioEventsMonoHOL_refl ffi
-    · simp only [ite_eq_right hhalt] at h
-      by_cases hcc : mc.target.getPc ms = mc.ccachePc
-      · simp only [ite_eq_left hcc] at h
-        simp only [Prod.mk.injEq] at h
-        rw [← h.2.2.2]
-        exact ioEventsMonoHOL_refl ffi
-      · simp only [ite_eq_right hcc] at h
-        cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-        | none =>
-          simp only [hfind] at h
-          simp only [Prod.mk.injEq] at h
-          rw [← h.2.2.2]
-          exact ioEventsMonoHOL_refl ffi
-        | some ffiIndex =>
-          cases hname : holEl ffiIndex mc.ffiNames with
-          | sharedMem op =>
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | none =>
-              simp only [hfind, hname, hlook] at h
-              simp only [Prod.mk.injEq] at h
-              rw [← h.2.2.2]
-              exact ioEventsMonoHOL_refl ffi
-            | some info =>
-              rcases info with ⟨nb, address, reg, pc'⟩
-              cases address with
-              | addr r off =>
-                cases op with
-                | mappedRead =>
-                  by_cases hguard :
-                      (if nb = 0 then
-                        (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                        else True) ∧
-                      mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                        isValidMappedRead (mc.target.getPc ms) nb
-                          (HolAddr.addr r off) reg pc' mc.target ms
-                          mc.progAddresses
-                  · simp only [ite_eq_left hguard, hfind, hname, hlook] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                        (HolByte.wordToBytes (mc.target.getReg ms r + off)
-                          false) with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.sharedMem HolShmemOp.mappedRead, [nb],
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
-                  · simp only [ite_eq_right hguard, hfind, hname, hlook] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-                | mappedWrite =>
-                  by_cases hguard :
-                      (if nb = 0 then
-                        (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                        else True) ∧
-                      mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                        isValidMappedWrite (mc.target.getPc ms) nb
-                          (HolAddr.addr r off) reg pc' mc.target ms
-                          mc.progAddresses
-                  · simp only [ite_eq_left hguard, hfind, hname, hlook] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                        ((if nb = 0 then
-                            HolByte.wordToBytes (mc.target.getReg ms reg) false
-                          else HolByte.wordToBytesAux nb.toNat
-                            (mc.target.getReg ms reg) false) ++
-                          HolByte.wordToBytes (mc.target.getReg ms r + off)
-                            false) with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.sharedMem HolShmemOp.mappedWrite, [nb],
-                          (if nb = 0 then
-                            HolByte.wordToBytes (mc.target.getReg ms reg) false
-                          else HolByte.wordToBytesAux nb.toNat
-                            (mc.target.getReg ms reg) false) ++
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
-                  · simp only [ite_eq_right hguard, hfind, hname, hlook] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-          | extCall name =>
-            cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-            | some entry =>
-              simp only [hfind, hname, hlook] at h
-              simp only [Prod.mk.injEq] at h
-              rw [← h.2.2.2]
-              exact ioEventsMonoHOL_refl ffi
-            | none =>
-              cases hread : readFfiBytearraysHOL mc ms with
-              | mk b1 b2 =>
-                cases b1 with
-                | none =>
-                  simp only [hfind, hname, hlook, hread] at h
-                  simp only [Prod.mk.injEq] at h
-                  rw [← h.2.2.2]
-                  exact ioEventsMonoHOL_refl ffi
-                | some bytes =>
-                  cases b2 with
-                  | none =>
-                    simp only [hfind, hname, hlook, hread] at h
-                    simp only [Prod.mk.injEq] at h
-                    rw [← h.2.2.2]
-                    exact ioEventsMonoHOL_refl ffi
-                  | some bytes2 =>
-                    simp only [hfind, hname, hlook, hread] at h
-                    cases hcall : callFFIHOL ffi
-                        (HolFfiName.extCall name) bytes bytes2 with
-                    | final event =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      exact ioEventsMonoHOL_refl ffi
-                    | ret newFfi newBytes =>
-                      simp only [hcall] at h
-                      simp only [Prod.mk.injEq] at h
-                      rw [← h.2.2.2]
-                      have hrel : callFFIRelHOL ffi newFfi :=
-                        ⟨HolFfiName.extCall name, bytes, bytes2, newBytes, hcall⟩
-                      exact callFFIRelHOL_ioEventsMono hrel
+  case_eqs at h
+  all_goals first
+    | exact ioEventsMonoHOL_refl ffi
+    | exact callFFIRelHOL_ioEventsMono ⟨_, _, _, _, by assumption⟩
 
 set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_io_events_mono`
     (`target_itreeEquivScript.sml:183-196`).  The one-step helper
     `holEvaluate'_one_ioEventsMono` mirrors HOL's inline `evaluate'_ind` FFI
-    case split and is longer than 2x the HOL proof; the tagged theorem
-    composes it with the clock induction. -/
+    case split; the tagged theorem composes it with the clock induction. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_io_events_mono" 183 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_ioEventsMono {width : Nat} [NeZero width]
