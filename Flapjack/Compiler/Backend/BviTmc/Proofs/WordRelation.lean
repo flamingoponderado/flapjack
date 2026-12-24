@@ -67,8 +67,11 @@ theorem doWordApp_result_rel (op : ClosLang.WordOp) (values : List Value) (resul
     valueRel f result result := by
   unfold doWordApp at run
   repeat' split at run
-  all_goals try (simp only [Option.some.injEq] at run; subst result;
-    first  | exact .word64 _ | apply boolValue_related)
+  all_goals
+    try
+      simp only [Option.some.injEq] at run
+      subst result
+      first  | exact .word64 _ | apply boolValue_related
   unfold doWordAppIntegral at run
   repeat' first | split at run | contradiction
   all_goals try dsimp only [Bind.bind, Option.bind, pure] at run

@@ -161,8 +161,8 @@ proof infrastructure for the source primitive-safety theorem. -/
 private theorem wordResultSafe (op : ClosLang.WordOp) (args : List ClosSem.Value)
     (value : ClosSem.Value) (run : doWordApp op args = some value) : vsgcFree value := by
   unfoldSplit doWordApp
-  all_goals (solve | aesop (add simp [vsgcFree])
-    (add safe apply [vsgcFreeBool, integralWordResultSafe]))
+  all_goals
+    solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool, integralWordResultSafe])
 
 /-- Every word operation satisfies the complete primitive-safety result. -/
 @[hol "cakeml/compiler/backend/proofs/clos_knownProofScript.sml" "do_app_ssgc"

@@ -360,8 +360,8 @@ private theorem extraClockMeasure {width : Nat} [NeZero width] {C F : Type} (ext
   intro program source sameMeasure
   subst sameMeasure
   cases program
-  all_goals try exact eventsPrefixOfClockFree extra _ source
-    (EvaluateAddClock.clockFree_of_ctor _ rfl)
+  all_goals try
+    exact eventsPrefixOfClockFree extra _ source (EvaluateAddClock.clockFree_of_ctor _ rfl)
   case inst instruction =>
     exact eventsPrefixOfClockFree extra _ source (EvaluateAddClock.clockFree_inst instruction)
   case alloc register =>
