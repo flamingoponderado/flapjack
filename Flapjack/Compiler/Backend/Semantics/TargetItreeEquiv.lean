@@ -634,10 +634,9 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
   case_eqs at h1
   all_goals simp_all
 
-set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_1_ffi_changed`
-    (`target_itreeEquivScript.sml:267-365`).  The proof is longer than 2x the
-    HOL proof because it expands the one-step FFI branch in both directions. -/
+    (`target_itreeEquivScript.sml:267-365`).  The proof expands the one-step FFI
+    branch in both directions. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_1_ffi_changed" 267 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
@@ -704,10 +703,10 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
         · simp only [ite_eq_right hcc] at h1
           cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
           | none => simp_all
-          | some n =>
-            cases hname : holEl n mc.ffiNames with
+          | some index =>
+            cases hname : holEl index mc.ffiNames with
             | sharedMem op =>
-              cases hlook : sptAListLookup n mc.mmioInfo with
+              cases hlook : sptAListLookup index mc.mmioInfo with
               | none => simp_all
               | some info =>
                 rcases info with ⟨nb, address, reg, pc'⟩
@@ -715,75 +714,15 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
                 | addr r off =>
                   cases op with
                   | mappedRead =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedRead (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h1
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                          (HolByte.wordToBytes (mc.target.getReg ms r + off)
-                            false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, [nb],
-                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
-                          newBytes, ?_⟩
-                        refine ⟨rfl, Or.inl ?_, ?_, hms.symm⟩
-                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
-                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
-                            hguard.2.2, rfl, rfl⟩
-                        · simpa only [hname, ← hffi] using hcall
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h1
-                      simp_all
+                    simp only [hfind, hname, hlook] at h1
+                    case_eqs at h1
+                    all_goals simp_all [applyOracleHOL]
                   | mappedWrite =>
-                    by_cases hguard :
-                        (if nb = 0 then
-                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
-                          else True) ∧
-                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
-                          isValidMappedWrite (mc.target.getPc ms) nb
-                            (HolAddr.addr r off) reg pc' mc.target ms
-                            mc.progAddresses
-                    · simp only [ite_eq_left hguard, hfind, hname, hlook] at h1
-                      cases hcall : callFFIHOL ffi
-                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
-                          ((if nb = 0 then
-                              HolByte.wordToBytes (mc.target.getReg ms reg) false
-                            else HolByte.wordToBytesAux nb.toNat
-                              (mc.target.getReg ms reg) false) ++
-                            HolByte.wordToBytes (mc.target.getReg ms r + off)
-                              false) with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, [nb],
-                          (if nb = 0 then
-                              HolByte.wordToBytes (mc.target.getReg ms reg) false
-                            else HolByte.wordToBytesAux nb.toNat
-                              (mc.target.getReg ms reg) false) ++
-                            HolByte.wordToBytes (mc.target.getReg ms r + off)
-                              false, newBytes, ?_⟩
-                        refine ⟨rfl, Or.inr (Or.inl ?_), ?_, hms.symm⟩
-                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
-                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
-                            hguard.2.2, rfl, rfl⟩
-                        · simpa only [hname, ← hffi] using hcall
-                    · simp only [ite_eq_right hguard, hfind, hname, hlook] at h1
-                      simp_all
+                    simp only [hfind, hname, hlook] at h1
+                    case_eqs at h1
+                    all_goals simp_all [applyOracleHOL]
             | extCall name =>
-              cases hlook : sptAListLookup n mc.mmioInfo with
+              cases hlook : sptAListLookup index mc.mmioInfo with
               | some entry => simp_all
               | none =>
                 cases hread : readFfiBytearraysHOL mc ms with
@@ -795,30 +734,14 @@ theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
                     | none => simp_all
                     | some bytes2 =>
                       simp only [hfind, hname, hlook, hread] at h1
-                      cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
-                          bytes bytes2 with
-                      | final event => simp_all
-                      | ret newFfi newBytes =>
-                        simp only [hcall, applyOracleHOL] at h1
-                        simp only [Prod.mk.injEq] at h1
-                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
-                        have hneName : name ≠ MlString.implode [] := by
-                          intro hn
-                          have hcall' : callFFIHOL ffi
-                              (HolFfiName.extCall name) bytes bytes2 =
-                              .ret newFfi newBytes := hcall
-                          rw [hn] at hcall'
-                          simp only [callFFIHOL] at hcall'
-                          injection hcall' with hstate hbytes
-                          exact hne (hstate.trans hffi).symm
-                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
-                        refine ⟨n, bytes, bytes2, newBytes, ?_⟩
-                        refine ⟨rfl, Or.inr (Or.inr ?_), ?_, hms.symm⟩
-                        · refine ⟨⟨name, ?_, hneName⟩, ?_, ?_⟩
-                          · exact hname
-                          · exact hlook
-                          · rfl
-                        · simpa only [hname, ← hffi] using hcall
+                      case_eqs at h1
+                      all_goals first
+                        | (simp_all [applyOracleHOL]
+                           done)
+                        | (simp_all [applyOracleHOL]
+                           intro hn
+                           subst hn
+                           simp_all [callFFIHOL])
   · intro hR
     rcases hR with ⟨hr, hprog, hhalt, hcc, hmc, hrest⟩
     rcases hrest with ⟨n, ws1, ws2, l, hfind, hdisj, hcall, hms⟩
