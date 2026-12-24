@@ -158,6 +158,16 @@ includes the rows above it.
 - **Compile time.** The verified allocator is about 90% of the 226 s. With
   colourings: dump 9 s, `ra4.py` 17 s (8 processes), compile 13 s.
 
+### Functional fix: locals under `ld32` and `st32`
+
+- **File:** `Parser/Localise.lean`. CakeML's `localise_exp` and `localise_prog` have no
+  clause for `Load32` and `Store32`, so a local variable in their operands stayed
+  marked global and the static check rejected the program. Flapjack now localises
+  these operands. This is a deliberate deviation from CakeML's parser; the tests in
+  `Test/Parser.lean` record it.
+- **Proof:** `Parser/LocaliseByteRanged.lean` (two cases).
+- **Impact:** none on the checker (it does not use `ld32` on locals).
+
 ## Pre-existing fixes in the same branch
 
 These are needed for the end-to-end theorem to build on the Lean/Mathlib

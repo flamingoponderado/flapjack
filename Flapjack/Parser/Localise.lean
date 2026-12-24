@@ -62,9 +62,9 @@ def localiseExp (scope : List VarName) : Exp α → Exp α
   | .nStruct name fields => .nStruct name (localiseFields scope fields)
   | .nField name value => .nField name (localiseExp scope value)
   | .load shape address => .load shape (localiseExp scope address)
-  -- Cake's `localise_exp` has no Load32 clause: preserve the expression
-  -- unchanged through its catch-all case.
-  | .load32 address => .load32 address
+  -- Cake's `localise_exp` has no Load32 clause (locals under `ld32` then fail
+  -- the static check). Flapjack localises the address.
+  | .load32 address => .load32 (localiseExp scope address)
   | .loadByte address => .loadByte (localiseExp scope address)
   | .op operator args => .op operator (localiseExps scope args)
   | .panOp operator args => .panOp operator (localiseExps scope args)
@@ -106,9 +106,9 @@ def localiseProg (scope : List VarName) : Prog α → Prog α
   | .primitive name operator args =>
       .primitive name operator (localiseExpList scope args)
   | .store address value => .store (localiseExp scope address) (localiseExp scope value)
-  -- Cake's `localise_prog` has no Store32 clause: preserve the program
-  -- unchanged through its catch-all case.
-  | .store32 address value => .store32 address value
+  -- Cake's `localise_prog` has no Store32 clause. Flapjack localises both operands.
+  | .store32 address value =>
+      .store32 (localiseExp scope address) (localiseExp scope value)
   | .storeByte address value =>
       .storeByte (localiseExp scope address) (localiseExp scope value)
   | .seq first second => .seq (localiseProg scope first) (localiseProg scope second)

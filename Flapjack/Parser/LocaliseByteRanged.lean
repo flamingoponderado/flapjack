@@ -65,9 +65,9 @@ theorem localiseExp_byteRanged {width : Nat} :
     · intro shape address ih h
       simp only [ExpByteRanged, localiseExp] at h ⊢
       exact ⟨h.1, ih h.2⟩
-    · intro address h
+    · intro address ih h
       simp only [ExpByteRanged, localiseExp]
-      exact h
+      exact ih h
     · intro address ih h
       simp only [ExpByteRanged, localiseExp]
       exact ih h
@@ -173,7 +173,8 @@ theorem localiseProg_byteRanged {width : Nat} :
       (localiseExp_byteRanged scope).2.1 value h.2⟩
   · intro scope address value h
     simp only [ProgByteRanged, localiseProg] at h ⊢
-    exact h
+    exact ⟨(localiseExp_byteRanged scope).2.1 address h.1,
+      (localiseExp_byteRanged scope).2.1 value h.2⟩
   · intro scope address value h
     simp only [ProgByteRanged, localiseProg] at h ⊢
     exact ⟨(localiseExp_byteRanged scope).2.1 address h.1,
