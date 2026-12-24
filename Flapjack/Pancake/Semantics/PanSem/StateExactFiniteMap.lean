@@ -4041,21 +4041,18 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
   dsimp only at heval
   cases hcond : evalHOLFinite context.state (h := context.memaddrsDecidable) condition with
   | none =>
-      rw [hcond] at heval; try simp only [] at heval
-      simp only [Option.some.injEq, Prod.mk.injEq] at heval
-      rcases heval with ⟨_, rfl⟩
+      simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+      obtain ⟨_, rfl⟩ := heval
       rfl
   | some v =>
       cases v with
       | rStruct fields =>
-          rw [hcond] at heval; try simp only [] at heval
-          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-          rcases heval with ⟨_, rfl⟩
+          simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+          obtain ⟨_, rfl⟩ := heval
           rfl
       | nStruct name fields =>
-          rw [hcond] at heval; try simp only [] at heval
-          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-          rcases heval with ⟨_, rfl⟩
+          simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+          obtain ⟨_, rfl⟩ := heval
           rfl
       | val w =>
           cases w with
@@ -4087,37 +4084,12 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
                           (br, bodyContext.state)).2 = globalsShapes context.state
                         rw [globalsShapes_fixClockHOLFinite]
                         exact hbodyGlob
-                      cases bodyResult with
-                      | none =>
-                          exact hloopInv none bodyContext hbody (Or.inl rfl) result output heval
-                      | some r =>
-                          cases r with
-                          | «continue» =>
-                              exact hloopInv (some .continue) bodyContext hbody (Or.inr rfl) result output heval
-                          | error =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .error)
-                          | timeOut =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .timeOut)
-                          | «break» =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .break)
-                          | returned value =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.returned value))
-                          | exception exceptionId value =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.exception exceptionId value))
-                          | finalFfi event =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.finalFfi event))
+                      case_eqs at heval
+                      -- Routine while exits keep globals via fixClock; loop bodies use hloopInv.
+                      close_cases =>
+                        first
+                        | exact hfixedGlob _
+                        | exact hloopInv _ _ hbody (by simp) _ _ heval
               · rw [ite_eq_right hw] at heval; try simp only [] at heval
                 simp only [Option.some.injEq, Prod.mk.injEq] at heval
                 rcases heval with ⟨_, rfl⟩
