@@ -24,7 +24,7 @@ allocation. -/
 def preAlloc {width : Nat} [NeZero width] (twoRegArith : Bool) (c : AsmConfigExact width)
     (p : Nat × Nat × WordLangProgHOL (BitVec width)) : WordLangProgHOL (BitVec width) :=
   let (_, argCount, prog) := p
-  let prog := WordSimp.compileExp prog
+  let prog := WordInst.foldLoadOffset c (WordSimp.compileExp prog)
   let maxv := maxVarHOL prog + 1
   let instProg := WordInst.instSelectExecutable c maxv prog
   let ssaProg := WordAlloc.fullSsaCcTrans argCount instProg

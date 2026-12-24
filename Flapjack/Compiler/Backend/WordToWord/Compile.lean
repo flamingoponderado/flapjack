@@ -27,18 +27,16 @@ routed through them (production routing is tracked separately).
 namespace Flapjack.Compiler.Backend.WordToWord
 open Flapjack Flapjack.Compiler.Encoders.Asm
 
-/-- Exact HOL `compile_single_def` (`word_to_wordScript.sml:21-35`): one
-function body through word_simp, inst_select, SSA, remove_dead, CSE, copy
-propagation, three-to-two registers, remove_unreach, remove_dead and the
-register allocator. -/
-@[hol "cakeml/compiler/backend/word_to_wordScript.sml" "compile_single_def"
-  (words_as_type_indexed_bitvec)]
+/-- HOL `compile_single_def` (`word_to_wordScript.sml:21-35`) with one more pass: one
+function body through word_simp, `foldLoadOffset` (a Flapjack deviation, so no longer a
+literal port), inst_select, SSA, remove_dead, CSE, copy propagation, three-to-two
+registers, remove_unreach, remove_dead and the register allocator. -/
 noncomputable def compileSingle {width : Nat} [NeZero width] (twoRegArith : Bool)
     (regCount alg : Nat) (c : AsmConfigExact width)
     (p : (Nat × Nat × WordLangProgHOL (BitVec width)) × Option (Spt Nat)) :
     Nat × Nat × WordLangProgHOL (BitVec width) :=
   let ((nameNum, argCount, prog), colOpt) := p
-  let prog := WordSimp.compileExp prog
+  let prog := WordInst.foldLoadOffset c (WordSimp.compileExp prog)
   let maxv := maxVarHOL prog + 1
   let instProg := WordInst.instSelect c maxv prog
   let ssaProg := WordAlloc.fullSsaCcTrans argCount instProg

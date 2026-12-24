@@ -370,6 +370,53 @@ includes the rows above it.
   is unsound without a guard-page model; `call`/`ret` and callee-saved registers
   change `word_to_stack` (≈ 40k proof lines) and `stack_alloc` (≈ 20k); no cheap
   verified part was found.
+## Third round: the kernel checker `nm-pancake`
+
+Same branch, same three theorems with the same statements and axioms after every item.
+
+**Measure:** instructions executed (10^9 = G) by the single-process kernel checker
+`nm-pancake` (`/home/yoichi-bkp/nm-pancake`, commit `de038e0`; `build/full/nm.pnk`,
+15,195 lines of Pancake) on the lean-kernel-arena tests `init` and `std`; the verdict
+lines are compared too. The same `.pnk` translated to C and compiled with `gcc -O2`
+needs 20.228 G / 34.407 G. Each row includes the rows above it.
+
+| # | optimization | init G | std G | step (init) | ratio to gcc (init / std) | compile time |
+|---|---|---|---|---|---|---|
+| | `cdc84d415e` (items 1 to 12) | 28.073 | 48.062 | | 1.388 / 1.397 | 2.3 s |
+| 13 | offset of a sub-word load folded into the load | 26.896 | 46.142 | −4.2% | 1.330 / 1.341 | 2.3 s |
+<!-- ROWS3 -->
+
+### 13. The offset of a sub-word load is folded into the load
+
+- **Files:** `Compiler/Backend/WordInst.lean` (`foldLoadPair`, `foldLoadOffset`); the
+  pass runs in `compileSingle` (`WordToWord/Compile.lean`) between `word_simp` and
+  `inst_select`, and in the copies of that pipeline (`ExecutableCompile.lean`,
+  `FastCompile.lean`, `BackendPasses/WordOptimise.lean`, `X64/ColourOracle.lean`).
+- **What.** `ld32 (e + k)` and `ld8 (e + k)` reach `word` as
+  `t := e + k; t := mem32[t + 0]`: only the word-sized `Load` expression got its offset
+  from `inst_select`. The pass rewrites the pair to `t := e; t := mem32[t + k]` when `k`
+  passes `addr_offset_ok` (`byte_offset_ok` for `ld8`). `ld32 ((w << 5) + 24)` was
+  `shl; add; mov (reg)` and is now `shl; mov 24(reg)`. The pair is recognised at the end
+  of the left-nested sequences that `word_simp` produces.
+- **Why it is sound.** The destination of the load is the temporary that held the
+  address, so the first assignment is overwritten either way and both programs end in
+  the same state.
+- **Proof.** `WordInst/Proofs/FoldLoadOffset.lean` (361 lines): `evaluate_foldLoadPair`
+  for the pair, `foldLoadOffset_correct` for the pass (the congruence cases follow
+  `swapOps_correct`). `Pancake/Proofs/WordConvs/FoldLoadOffset.lean` (137 lines): labels,
+  handlers, created sub-programs unchanged, instructions stay valid
+  (`foldLoadOffset_everyInstOkLess`). Each chain proof over `compileSingle` gets one
+  step (`compile_single_lem`, `singleValid`, `singleLabels`,
+  `goodHandlers_fullCompileSingle`, `compile_single_not_created_subprogs`). End-to-end
+  statements unchanged.
+- **HOL correspondence.** `compileSingle` is no longer a literal port of
+  `compile_single_def`; its `@[hol]` tag is removed.
+- **Not covered.** Stores `st32 (e + k), v` and `st8`: the address temporary is not
+  overwritten, so the rewrite needs either a base that is a variable or a liveness
+  argument. After this item `add $k,r` directly before a memory access through `r` is
+  0.19% of executed instructions (2.3% before).
+- **Impact:** 26.896 G init / 46.142 G std, −4.2% / −4.0%.
+
 ### Functional fix: locals under `ld32` and `st32`
 
 - **File:** `Parser/Localise.lean`. CakeML's `localise_exp` and `localise_prog` have no

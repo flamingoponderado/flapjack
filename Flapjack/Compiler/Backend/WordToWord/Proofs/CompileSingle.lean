@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Compiler.Backend.WordInst.Proofs.FoldLoadOffset
 public import Flapjack.Compiler.Backend.WordToWord.Compile
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.WordAllocCorrect
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.FullSSACorrect
@@ -152,7 +153,7 @@ theorem compile_single_lem {width : Nat} [NeZero width] {C F : Type} (t : Bool) 
             | some _ => rst.locals = rcst.locals := by
   intro prog n st ⟨hdom, hgc⟩
   -- the pass pipeline of `compile_single`
-  let p0 := WordSimp.compileExp prog
+  let p0 := WordInst.foldLoadOffset c (WordSimp.compileExp prog)
   let p1 := WordInst.instSelect c (maxVarHOL p0 + 1) p0
   let p2 := Compiler.Backend.WordAlloc.fullSsaCcTrans n p1
   let p3 := WordAlloc.removeDeadProg p2
@@ -200,7 +201,8 @@ theorem compile_single_lem {width : Nat} [NeZero width] {C F : Type} (t : Bool) 
   rename_i herr
   -- word_simp
   have e0 : evaluate p0 { st with permute := perm2 } = (res, rst) :=
-    compile_exp_thm prog _ _ res ⟨hrun, herr, hgc⟩
+    WordInst.foldLoadOffset_correct c _ _ _ _
+      ⟨compile_exp_thm prog _ _ res ⟨hrun, herr, hgc⟩, herr⟩
   -- inst_select
   have hb : everyVarHOL (fun x => decide (x < maxVarHOL p0 + 1)) p0 = true :=
     everyVarMono _ p0 _ ⟨fun x hx => by simp only [decide_eq_true_eq] at hx ⊢; omega,

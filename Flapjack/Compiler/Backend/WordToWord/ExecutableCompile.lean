@@ -15,7 +15,7 @@ def compileSingleExecutable {width : Nat} [NeZero width] (twoRegArith : Bool)
     (p : (Nat × Nat × WordLangProgHOL (BitVec width)) × Option (Spt Nat)) :
     Nat × Nat × WordLangProgHOL (BitVec width) :=
   let ((nameNum, argCount, prog), colOpt) := p
-  let prog := WordSimp.compileExp prog
+  let prog := WordInst.foldLoadOffset c (WordSimp.compileExp prog)
   let maxv := maxVarHOL prog + 1
   let instProg := WordInst.instSelectExecutable c maxv prog
   let ssaProg := WordAlloc.fullSsaCcTrans argCount instProg

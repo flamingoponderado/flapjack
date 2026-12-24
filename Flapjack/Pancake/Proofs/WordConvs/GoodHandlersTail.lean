@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Pancake.Proofs.WordConvs.FoldLoadOffset
 public import Flapjack.Pancake.Proofs.WordConvs.HandlerPasses
 public import Flapjack.Pancake.Proofs.WordConvs.GoodHandlersPasses
 public import Flapjack.Pancake.Proofs.WordConvs.GoodHandlersSSA
@@ -37,7 +38,7 @@ theorem goodHandlers_fullCompileSingle {width : Nat} [NeZero width] (tra : Bool)
   apply goodHandlers_removeUnreach
   rw [goodHandlers_threeToTwoRegProg, word_good_handlers_copy_prop,
     word_good_handlers_word_common_subexp_elim, goodHandlers_removeDeadProg,
-    goodHandlers_fullSsaCcTrans, goodHandlers_instSelect]
+    goodHandlers_fullSsaCcTrans, goodHandlers_instSelect, foldLoadOffset_goodHandlers]
   exact goodHandlers_compileExp name prog h
 
 /-- HOL `word_good_handlers_word_to_word_incr_helper` (`wordConvsProofScript.sml:2992-3013`,

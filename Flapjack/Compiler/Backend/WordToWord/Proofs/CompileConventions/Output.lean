@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Pancake.Proofs.WordConvs.FoldLoadOffset
 public import Flapjack.Compiler.Backend.WordToWord.Proofs.CompileConventions.Labels
 public import Flapjack.Pancake.Proofs.WordConvs.SSAFlatFull
 public import Flapjack.Pancake.Proofs.WordConvs.Unreach
@@ -76,6 +77,7 @@ private theorem singleValid {width : Nat} [NeZero width] (two : Bool)
   apply (removeDeadProgConventions (fun _ => true) _ c).2.1
   apply WordAlloc.fullSsaCcTrans_fullInstOkLess
   apply instSelect_fullInstOkLess _ _ _ addressZero halfZero byteZero
+  apply foldLoadOffset_everyInstOkLess
   exact WordSimpInstructions.compileExpNoInst _ _ source
 
 /-- Flapjack infrastructure: original inline enabled two-register proof. -/

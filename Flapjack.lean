@@ -3005,6 +3005,7 @@ import Flapjack.Pancake.Proofs.WordConvs.SSALabelFull
 import Flapjack.Pancake.Proofs.WordConvs.InstSelectExp
 import Flapjack.Pancake.Proofs.WordConvs.InstSelectProgram
 import Flapjack.Pancake.Proofs.WordConvs.ThreeToTwo
+import Flapjack.Pancake.Proofs.WordConvs.FoldLoadOffset
 import Flapjack.Pancake.Proofs.WordConvs.Unreach
 import Flapjack.Pancake.Proofs.WordConvs.UnreachLabels
 import Flapjack.Pancake.Proofs.WordConvs.WordSimpInstructions
@@ -4184,6 +4185,7 @@ import Flapjack.Compiler.Backend.WordInst.ExecutableInstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.PullExp
 import Flapjack.Compiler.Backend.WordInst.Proofs.InstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.ThreeToTwo
+import Flapjack.Compiler.Backend.WordInst.Proofs.FoldLoadOffset
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Invariant
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Models
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Move

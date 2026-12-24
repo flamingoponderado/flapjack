@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Pancake.Proofs.WordConvs.FoldLoadOffset
 public import Flapjack.Pancake.Proofs.WordConvs.NotCreatedPasses
 public import Flapjack.Pancake.Proofs.WordConvs.NotCreatedSSA
 public import Flapjack.Pancake.Proofs.WordConvs.Unreach
@@ -156,6 +157,7 @@ theorem compile_single_not_created_subprogs {width : Nat} [NeZero width] (P : Wo
   apply removeDeadProg_notCreatedSubprogs
   apply notCreated_fullSsaCcTrans
   apply notCreated_instSelect
+  rw [foldLoadOffset_notCreated]
   exact notCreated_compileExp P prog h
 
 end Flapjack.WordConvs

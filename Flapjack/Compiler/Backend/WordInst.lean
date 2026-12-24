@@ -287,6 +287,49 @@ noncomputable def instSelect {width : Nat} [NeZero width] (c : AsmConfigExact wi
   | .loop names body exitNames => .loop names (instSelect c temp body) exitNames
   | prog => prog
 
+/-- A load whose address was just computed as `e + w` into the destination itself:
+`t := e + w; t := mem[t + 0]` becomes `t := e; t := mem[t + w]`. Only for the
+sub-word loads `load32` and `load8` (the word-sized `Load` expression already gets its
+offset in `instSelectExp`). Flapjack extension, no HOL counterpart. -/
+def foldLoadPair {width : Nat} [NeZero width] (c : AsmConfigExact width) :
+    WordLangProgHOL (BitVec width) → WordLangProgHOL (BitVec width) →
+      Option (WordLangProgHOL (BitVec width) × WordLangProgHOL (BitVec width))
+  | .assign t (.op .add [e, .const w]), .inst (.mem m r (.addr a off)) =>
+      if t = r ∧ t = a ∧ off = 0 ∧
+          ((m = .load32 ∧ addrOffsetOk c w = true) ∨ (m = .load8 ∧ byteOffsetOk c w = true)) then
+        some (.assign t e, .inst (.mem m t (.addr t w)))
+      else none
+  | _, _ => none
+
+/-- Apply `foldLoadPair` to adjacent statements of the left-nested sequences that
+`WordSimp.compileExp` produces. Runs between `word_simp` and `inst_select`. Flapjack
+extension, no HOL counterpart. -/
+def foldLoadOffset {width : Nat} [NeZero width] (c : AsmConfigExact width) :
+    WordLangProgHOL (BitVec width) → WordLangProgHOL (BitVec width)
+  | .seq (.seq q a) b =>
+      match foldLoadPair c a b with
+      | some (a', b') => .seq (.seq (foldLoadOffset c q) a') b'
+      | none => .seq (foldLoadOffset c (.seq q a)) (foldLoadOffset c b)
+  | .seq a b =>
+      match foldLoadPair c a b with
+      | some (a', b') => .seq a' b'
+      | none => .seq (foldLoadOffset c a) (foldLoadOffset c b)
+  | .mustTerminate p1 => .mustTerminate (foldLoadOffset c p1)
+  | .ite cmp r1 ri c1 c2 => .ite cmp r1 ri (foldLoadOffset c c1) (foldLoadOffset c c2)
+  | .call ret dest args handler =>
+      let retsel :=
+        match ret with
+        | none => none
+        | some (n, names, retHandler, l1, l2) =>
+            some (n, names, foldLoadOffset c retHandler, l1, l2)
+      let handlersel :=
+        match handler with
+        | none => none
+        | some (n, h, l1, l2) => some (n, foldLoadOffset c h, l1, l2)
+      .call retsel dest args handlersel
+  | .loop names body exitNames => .loop names (foldLoadOffset c body) exitNames
+  | prog => prog
+
 /-- Exact HOL `three_to_two_reg_def` (`word_instScript.sml:394-431`). -/
 @[hol "cakeml/compiler/backend/word_instScript.sml" "three_to_two_reg_def"
   (words_as_type_indexed_bitvec)]

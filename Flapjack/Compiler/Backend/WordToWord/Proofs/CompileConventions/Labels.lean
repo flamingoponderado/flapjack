@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Pancake.Proofs.WordConvs.FoldLoadOffset
 public import Flapjack.Compiler.Backend.WordToWord.Proofs.Syntactic
 public import Flapjack.Pancake.Proofs.WordConvs.WordSimpLabels.CompileExp
 public import Flapjack.Pancake.Proofs.WordConvs.InstSelectProgram
@@ -48,11 +49,13 @@ private theorem singleLabels {width : Nat} [NeZero width] (two : Bool)
     (WordInst.threeToTwoRegProg two
       (WordCopy.copyProp (WordCse.wordCommonSubexpElim
         (WordAlloc.removeDeadProg (WordAlloc.fullSsaCcTrans args
-          (WordInst.instSelect c (maxVarHOL (WordSimp.compileExp program) + 1)
-            (WordSimp.compileExp program)))))))
+          (WordInst.instSelect c
+            (maxVarHOL (WordInst.foldLoadOffset c (WordSimp.compileExp program)) + 1)
+            (WordInst.foldLoadOffset c (WordSimp.compileExp program))))))))
   simpa only [← threeToTwoRegProg_labPres, extract_labels_copy_prop,
     extract_labels_word_common_subexp_elim, ← deadLabels c,
-    ← WordAlloc.fullSsaCcTrans_labPres, ← instSelect_labPres] using h
+    ← WordAlloc.fullSsaCcTrans_labPres, ← instSelect_labPres,
+    foldLoadOffset_labPres] using h
 
 /-- Flapjack infrastructure: equal-length actual oracle zip induction; HOL uses EL/ZIP. -/
 private theorem zipSections {width : Nat} [NeZero width] (two : Bool)

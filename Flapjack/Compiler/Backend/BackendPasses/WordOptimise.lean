@@ -41,7 +41,7 @@ private def mapBody (f : Nat → WordLangProgHOL (BitVec 64) → WordLangProgHOL
 /-- Apply the executable word passes in CakeML's stage order. -/
 def captureWordOptimise (asm : AsmConfigExact 64) (config : WordToWord.Config)
     (stage : WordStage) : WordOptimiseStages :=
-  let simp := mapBody (fun _ p => WordSimp.compileExp p) stage.functions
+  let simp := mapBody (fun _ p => WordInst.foldLoadOffset asm (WordSimp.compileExp p)) stage.functions
   let inst := mapBody (fun _ p => WordInst.instSelectExecutable asm (maxVarHOL p + 1) p) simp
   let ssa := mapBody (fun arity p => WordAlloc.fullSsaCcTrans arity p) inst
   let firstDead := mapBody (fun _ p => WordAlloc.removeDeadProg p) ssa
