@@ -2904,9 +2904,10 @@ private theorem doOpApp_eq_none_of_length_ne_two {vs : List Value}
           | cons c t3 => simp [doOpApp]
 
 /-- HOL `small_eval_opapp_err` (`smallStepPropsScript.sml:666`).
-    Proof-length note: HOL's proof is 14 lines, and this port is about 3.2x that,
-    because Lean decomposes the `doOpApp` list cases and error result without
-    the HOL `every_case_tac` automation. -/
+    Proof-length note: HOL's proof is 14 lines; this port is about 3.9x that
+    with the shared private `doOpApp_eq_none_of_length_ne_two` helper counted
+    (45 own lines), because Lean decomposes the `doOpApp` list cases and error
+    result without the HOL `every_case_tac` automation. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_opapp_err" 666]
 theorem smallEvalOpappErr {α : Type} :
@@ -5145,9 +5146,10 @@ theorem smallEvalDecsRerrDmodLemma {σ : Type} :
 
 /-- HOL `small_eval_decs_Rerr_Dmod`
     (`smallStepPropsScript.sml:1387-1399`).
-    Proof-length note: HOL's proof is 7 lines, and this port is about 3.6x that,
-    because Lean routes through the private Aux induction with explicit
-    result-pair cases and error-step weakening. -/
+    Proof-length note: HOL's proof is 7 lines; this port is about 4.6x that
+    with the shared private `extendDecEnv_empty_left_hol` helper counted
+    (25 own lines), because Lean routes through the private Aux induction with
+    explicit result-pair cases and error-step weakening. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dmod" 1387]
 theorem smallEvalDecsRerrDmod {α β : Type} :
@@ -6470,8 +6472,8 @@ private theorem rtcDeclStepReln_ignoreClock_aux {σ : Type}
 
 /-- HOL `RTC_decl_step_reln_ignore_clock`
     (`smallStepPropsScript.sml:1681-1692`).
-    Proof-length note: HOL's proof is 4 lines; this port is about 3.8x that
-    with the private `rtcDeclStepReln_ignoreClock_aux` helper counted (5 own
+    Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that
+    with the private `rtcDeclStepReln_ignoreClock_aux` helper counted (3 own
     lines), because closure induction and endpoint reconstruction are explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_ignore_clock" 1681]

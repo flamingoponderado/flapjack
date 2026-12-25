@@ -321,11 +321,11 @@ private theorem bigStepEvaluateMatchIgnoresTypesExnsEval {σ : Type} :
 
 /-- HOL `evaluate_ignores_types_exns_eval`
     (`bigStepPropsScript.sml:42-62`).
-    Proof-length note: HOL's proof is 3 lines; this port is about 36.7x that
+    Proof-length note: HOL's proof is 3 lines; this port is about 25x that
     with the three private mutual recursor helpers
     `bigStepEvaluateIgnoresTypesExnsEval`,
     `bigStepEvaluateListIgnoresTypesExnsEval` and
-    `bigStepEvaluateMatchIgnoresTypesExnsEval` counted (26 own lines), because
+    `bigStepEvaluateMatchIgnoresTypesExnsEval` counted (3 own lines), because
     the simultaneous three-part inductive statement needs explicit constructor
     cases for each relation; `bigStepIgnoreCases` is this file's Lean macro,
     not HOL's, and HOL uses `rw` and `metis_tac`. -/

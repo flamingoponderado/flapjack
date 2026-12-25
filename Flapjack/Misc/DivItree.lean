@@ -2427,8 +2427,10 @@ theorem holItruncate_def {α ε ρ : Type} [Nonempty ρ] :
     simp only [holItruncate, holDivCase_vis, Nat.succ_sub_one]
 
 /-- HOL `itruncate_ret` (`itreeScript.sml:802-808`): truncating to a return
-    yields that return exactly for a return and nonzero depth. Proof length:
-    HOL 3 lines; Lean 25 proof lines (about 8.3x), because the constructor
+    yields that return exactly for a return and nonzero depth.
+    Proof-length note: HOL's proof is 3 lines; this port is about 11x that
+    with the shared private `holDivCase_ret`, `holDivCase_div` and
+    `holDivCase_vis` helpers counted (25 own lines), because the constructor
     cases and distinctness are explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_ret" 802
   (total_function_inhabitants := [ρ])]
@@ -2463,9 +2465,10 @@ theorem holItruncate_ret {α ε ρ : Type} [Nonempty ρ]
         simp only [holDivCase_ret]
 
 /-- HOL `itruncate_implies_ifinite` (`itreeScript.sml:810-815`): a tree that
-    is unchanged by truncation is finite. Proof length: HOL 2 lines, Lean 19
-    proof lines (about 9.5x), because the depth cases and constructor cases are
-    explicit. -/
+    is unchanged by truncation is finite.
+    Proof-length note: HOL's proof is 2 lines; this port is about 12.5x that
+    with the shared private `holDivCase_vis` helper counted (19 own lines),
+    because the depth cases and constructor cases are explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_implies_ifinite" 810
   (total_function_inhabitants := [ρ])]
 theorem holItruncate_implies_ifinite {α ε ρ : Type} [Nonempty ρ]
@@ -2492,9 +2495,11 @@ theorem holItruncate_implies_ifinite {α ε ρ : Type} [Nonempty ρ]
         exact congrFun hf iv
 
 /-- HOL `iset_truncate` (`itreeScript.sml:817-822`): every visited element
-    survives some truncation. Proof length: HOL 2 lines; Lean 13 proof lines
-    (about 6.5x), because the constructor cases and witness construction are
-    explicit. -/
+    survives some truncation.
+    Proof-length note: HOL's proof is 2 lines; this port is about 10x that
+    with the shared private `holDivCase_ret` and `holDivCase_vis` helpers
+    counted (13 own lines), because the constructor cases and witness
+    construction are explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "iset_truncate" 817
   (total_function_inhabitants := [ρ])]
 theorem holDivISet_truncate {α ε ρ : Type} [Nonempty ρ]
