@@ -117,3 +117,21 @@ val _ = emit_theory "loop_to_strs_def_typed" "loop_to_strs_def";
 val _ = emit_theory "any_pan_prog_pp_def_typed" "any_pan_prog_pp_def";
 val _ = emit_theory "pan_compile_tap_def_typed" "pan_compile_tap_def";
 val _ = emit_theory "compile_alt_typed" "compile_alt";
+
+fun dt_label label name =
+  let
+    fun try n =
+      let val ty = mk_type (name, List.tabulate (n, fn _ => alpha))
+      in SOME (TypeBase.constructors_of ty) end handle _ => NONE
+    fun first [] = NONE | first (n :: ns) =
+      case try n of SOME c => SOME c | NONE => first ns
+  in
+    case first [0, 1, 2, 3, 4] of
+      NONE => raise Fail (label ^ " is not a datatype")
+    | SOME cs => (print (label ^ "=");
+        print (String.concatWith "; "
+          (map (fn c => let val (n,t) = dest_const c in n ^ ":" ^ type_to_string t end) cs));
+        print "\n")
+  end;
+
+val _ = dt_label "any_pan_prog_typed" "any_pan_prog";

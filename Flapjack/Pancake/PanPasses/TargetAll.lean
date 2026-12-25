@@ -61,9 +61,10 @@ open Flapjack Flapjack.Pancake.PanLang Flapjack.Compiler.Backend
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Compiler.Encoders.Asm
 
-/-- Local mirror of HOL `backend_passesScript.sml:12-22` `any_prog`. Untagged
-pending a typed datatype capture; each constructor payload is a reviewed exact
-carrier and the names map is the canonical `Spt MlString`. -/
+/-- HOL `backend_passesScript.sml:12-22` `any_prog`. Each constructor payload
+is a reviewed exact carrier and the names map is the canonical `Spt MlString`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "any_prog"
+  (words_as_type_indexed_bitvec)]
 inductive AnyProgHOL (width : Nat) [NeZero width] where
   | source (decs : List AstHOL.Dec)
   | flat (exps : List FlatLang.Exp)
@@ -76,9 +77,11 @@ inductive AnyProgHOL (width : Nat) [NeZero width] where
   | stack (funs : List (Nat × StackLang.HolProg width)) (names : Spt MlString)
   | lab (secs : List (LabSem.LabSectionHOL width)) (names : Spt MlString)
 
-/-- Local mirror of HOL `pan_passesScript.sml:12-17` `any_pan_prog`. Untagged
-pending a typed datatype capture; the constructors use the reviewed exact
-`DeclHOL`, `CrepProgHOL`, `HolLoopProg`, `Spt MlString` and `AnyProgHOL`. -/
+/-- HOL `pan_passesScript.sml:12-17` `any_pan_prog`. The constructors use the
+reviewed exact `DeclHOL`, `CrepProgHOL`, `HolLoopProg`, `Spt MlString` and
+`AnyProgHOL`. -/
+@[hol "cakeml/pancake/pan_passesScript.sml" "any_pan_prog"
+  (words_as_type_indexed_bitvec)]
 inductive AnyPanProgHOL (width : Nat) [NeZero width] where
   | pan (program : List (DeclHOL width))
   | crep (program : List (MlString × List Nat × CrepProgHOL width))
@@ -118,8 +121,9 @@ def anyPanProgPPHOL {width : Nat} [NeZero width] : AnyPanProgHOL width → List 
   | .loop program names => loopToStrs names program
   | .cake program => anyProgPPHOL program
 
-/-- Helper counterpart of HOL `backend_passesScript.sml:349-355` `from_lab_all`.
-Untagged pending a typed `backend_passes` probe capture. -/
+/-- HOL `backend_passesScript.sml:349-355` `from_lab_all`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_lab_all_def"
+  (words_as_type_indexed_bitvec)]
 def fromLabAllHOL {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString) (program : LabSem.LabProgHOL width)
@@ -131,8 +135,9 @@ def fromLabAllHOL {width : Nat} [NeZero width]
   let program := LabToTarget.compileLab asmConf config.labConf program
   (ps, Backend.attachBitmaps names config bm program)
 
-/-- Helper counterpart of HOL `backend_passesScript.sml:363-382` `from_stack_all`.
-Untagged pending a typed `backend_passes` probe capture. -/
+/-- HOL `backend_passesScript.sml:363-382` `from_stack_all`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_stack_all_def"
+  (words_as_type_indexed_bitvec)]
 def fromStackAllHOL {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString)
@@ -155,8 +160,9 @@ def fromStackAllHOL {width : Nat} [NeZero width]
   let ps := ps ++ [(ofString "after stack_to_lab", .lab prog names)]
   fromLabAllHOL ps asmConf config names prog bm
 
-/-- Helper counterpart of HOL `backend_passesScript.sml:391-397` `from_word_all`.
-Untagged pending a typed `backend_passes` probe capture. -/
+/-- HOL `backend_passesScript.sml:391-397` `from_word_all`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_word_all_def"
+  (words_as_type_indexed_bitvec)]
 def fromWordAllHOL {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString)
@@ -169,8 +175,9 @@ def fromWordAllHOL {width : Nat} [NeZero width]
   let config := { config with wordConf := wordConf }
   fromStackAllHOL ps asmConf config names program bm
 
-/-- Helper counterpart of HOL `backend_passesScript.sml:193-225`
-`word_internal_all`. Untagged pending a typed `backend_passes` probe capture. -/
+/-- HOL `backend_passesScript.sml:193-225` `word_internal_all`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "word_internal_all_def"
+  (words_as_type_indexed_bitvec)]
 def wordInternalAllHOL {width : Nat} [NeZero width]
     (asmConf : AsmConfigExact width) (ps : List (MlString × AnyProgHOL width))
     (names : Spt MlString)
@@ -207,8 +214,9 @@ def wordInternalAllHOL {width : Nat} [NeZero width]
   let ps := ps ++ [(ofString "after remove_dead in word_alloc", .word p names)]
   (p, ps)
 
-/-- Helper counterpart of HOL `backend_passesScript.sml:406-420`
-`from_word_0_all`. Untagged pending a typed `backend_passes` probe capture. -/
+/-- HOL `backend_passesScript.sml:406-420` `from_word_0_all`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_word_0_all_def"
+  (words_as_type_indexed_bitvec)]
 def fromWord0AllHOL {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString)
@@ -278,7 +286,10 @@ noncomputable def panToTargetAllHOL {width : Nat} [NeZero width]
   let (ps1, out) := fromWord0AllHOL [] asmConf config names prog2
   (ps ++ ps1.map (fun entry => (entry.1, .cake entry.2)), out)
 
-private theorem fromLabAllHOL_snd {width : Nat} [NeZero width]
+/-- HOL `backend_passesScript.sml:357-359` `from_lab_thm`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_lab_thm"
+  (words_as_type_indexed_bitvec)]
+theorem fromLabAllHOL_thm {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString) (program : LabSem.LabProgHOL width)
     (bm : List (BitVec width)) :
@@ -287,32 +298,43 @@ private theorem fromLabAllHOL_snd {width : Nat} [NeZero width]
   unfold fromLabAllHOL Backend.fromLab Backend.attachBitmaps LabToTarget.compile
   rfl
 
-private theorem fromStackAllHOL_snd {width : Nat} [NeZero width]
+/-- HOL `backend_passesScript.sml:384-386` `from_stack_thm`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_stack_thm"
+  (words_as_type_indexed_bitvec)]
+theorem fromStackAllHOL_thm {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString)
     (program : List (Nat × StackLang.HolProg width)) (bm : List (BitVec width)) :
     (fromStackAllHOL ps asmConf config names program bm).2 =
       Backend.fromStack asmConf config names program bm := by
   unfold fromStackAllHOL Backend.fromStack StackToLab.compile
-  rw [fromLabAllHOL_snd]
+  rw [fromLabAllHOL_thm]
 
-private theorem fromWordAllHOL_snd {width : Nat} [NeZero width]
+/-- HOL `backend_passesScript.sml:399-401` `from_word_thm`. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_word_thm"
+  (words_as_type_indexed_bitvec)]
+theorem fromWordAllHOL_thm {width : Nat} [NeZero width]
     (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
     (config : Backend.Config) (names : Spt MlString)
     (program : List (Nat × Nat × WordLangProgHOL (BitVec width))) :
     (fromWordAllHOL ps asmConf config names program).2 =
       Backend.fromWord asmConf config names program := by
   unfold fromWordAllHOL Backend.fromWord
-  rw [fromStackAllHOL_snd]
+  rw [fromStackAllHOL_thm]
 
-private theorem fromWord0All_snd {width : Nat} [NeZero width]
-    (asmConf : AsmConfigExact width) (config : Backend.Config) (names : Spt MlString)
+/-- HOL `backend_passesScript.sml:422-424` `from_word_0_thm`: the statement
+holds for every trace prefix `ps`, not only the empty list. -/
+@[hol "cakeml/compiler/backend/backend_passesScript.sml" "from_word_0_thm"
+  (words_as_type_indexed_bitvec)]
+theorem fromWord0AllHOL_thm {width : Nat} [NeZero width]
+    (ps : List (MlString × AnyProgHOL width)) (asmConf : AsmConfigExact width)
+    (config : Backend.Config) (names : Spt MlString)
     (program : List (Nat × Nat × WordLangProgHOL (BitVec width))) :
-    (fromWord0AllHOL [] asmConf config names program).2 =
+    (fromWord0AllHOL ps asmConf config names program).2 =
       Backend.fromWord0 asmConf config names program := by
   unfold fromWord0AllHOL wordInternalAllHOL Backend.fromWord0
     WordToWord.compile WordToWord.fullCompileSingle WordToWord.compileSingle
-  rw [fromWordAllHOL_snd]
+  rw [fromWordAllHOL_thm]
   simp only [List.map_map, Function.comp_def]
   rw [List.zip_map_left]
   simp only [List.map_map, Function.comp_def, List.length_map]
@@ -358,7 +380,7 @@ theorem compileProgEqPanToTargetAll {width : Nat} [NeZero width]
       (panToTargetAllHOL asmConf config program).2 := by
   rw [PanToTarget.compileProgEqHOL]
   unfold panToTargetAllHOL
-  simp only [fromWord0All_snd]
+  simp only [fromWord0AllHOL_thm]
   unfold panToWordCompileProgHOL
   dsimp only
   have hstage := compileProgHOLExact_eq_staged asmConf

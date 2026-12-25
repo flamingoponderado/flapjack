@@ -175904,7 +175904,7 @@
   "lean_name": "panToTargetAllHOL",
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with pan_to_target_all_def_typed in pan_passes_local_typed_probe.out: forall asm_conf c prog, pan_to_target_all asm_conf c prog is the staged compiler trace and output over main-first selection, pan_simp, pan_structs, pan_globals, pan_to_crep, crep_inline, crep_arith, make_funcs/comp_func, loop_optimise, loop_to_word, the generated main and stub name-tree union, exported-program update and from_word_0_all. Lean panToTargetAllHOL keeps binder order asmConf, config, program (with HOL's word dimension as {width : Nat} [NeZero width]) and every stage label, list order and record update. The trace carrier AnyPanProgHOL mirrors HOL any_pan_prog's Pan/Crep/Loop/Cake constructors, with Cake AnyProgHOL mirroring HOL backend_passes any_prog's Source/Flat/Clos/Bvl/Bvi/Data/Word/Stack/Lab constructors over reviewed exact carriers (AstHOL.Dec, FlatLang.Exp, ClosLang.Exp, Bvl.Exp, Bvi.Exp, DataLang.Prog, WordLangProgHOL (BitVec width), StackLang.HolProg width, LabSem.LabSectionHOL width and Spt MlString); both local mirrors are untagged pending their typed datatype captures. Stage calls use the tagged exact definitions, the internal function map is the reviewed canonical crepToLoopMakeFuncsExactHOL producer, and the result option uses HOL's word8/word carriers. The words_as_type_indexed_bitvec qualifier records the width-indexed carrier translation and no other carrier, hypothesis or conclusion change."
+  "reviewer": "Source comparison with pan_to_target_all_def_typed in pan_passes_local_typed_probe.out: forall asm_conf c prog, pan_to_target_all asm_conf c prog is the staged compiler trace and output over main-first selection, pan_simp, pan_structs, pan_globals, pan_to_crep, crep_inline, crep_arith, make_funcs/comp_func, loop_optimise, loop_to_word, the generated main and stub name-tree union, exported-program update and from_word_0_all. Lean panToTargetAllHOL keeps binder order asmConf, config, program (with HOL's word dimension as {width : Nat} [NeZero width]) and every stage label, list order and record update. The trace carrier AnyPanProgHOL mirrors HOL any_pan_prog's Pan/Crep/Loop/Cake constructors, with Cake AnyProgHOL mirroring HOL backend_passes any_prog's Source/Flat/Clos/Bvl/Bvi/Data/Word/Stack/Lab constructors over reviewed exact carriers (AstHOL.Dec, FlatLang.Exp, ClosLang.Exp, Bvl.Exp, Bvi.Exp, DataLang.Prog, WordLangProgHOL (BitVec width), StackLang.HolProg width, LabSem.LabSectionHOL width and Spt MlString); both datatype mirrors now carry their reviewed rows any_pan_prog and any_prog. Stage calls use the tagged exact definitions, the internal function map is the reviewed canonical crepToLoopMakeFuncsExactHOL producer, and the result option uses HOL's word8/word carriers. The words_as_type_indexed_bitvec qualifier records the width-indexed carrier translation and no other carrier, hypothesis or conclusion change."
 },
 {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
@@ -175913,7 +175913,7 @@
   "lean_name": "compileProgEqPanToTargetAll",
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with compile_prog_eq_pan_to_target_all_typed in pan_passes_local_typed_probe.out: compile_prog asm_conf c p = SND (pan_to_target_all asm_conf c p). Lean compileProgEqPanToTargetAll keeps binder order asmConf, config, program (width implicit with [NeZero width]), the same equality conclusion between the tagged compileProgHOL and the SND projection of panToTargetAllHOL, and no premise. The result carrier option (word8 list # 'a word list # config) is rendered with List (BitVec 8) x List (BitVec width) x Backend.Config; words_as_type_indexed_bitvec records that positive-width word translation only. The proof unfolds panToTargetAllHOL, uses the reviewed fromWord0All_snd and compileProgHOLExact_eq_staged helper, and does not add hypotheses or alter quantifiers."
+  "reviewer": "Source comparison with compile_prog_eq_pan_to_target_all_typed in pan_passes_local_typed_probe.out: compile_prog asm_conf c p = SND (pan_to_target_all asm_conf c p). Lean compileProgEqPanToTargetAll keeps binder order asmConf, config, program (width implicit with [NeZero width]), the same equality conclusion between the tagged compileProgHOL and the SND projection of panToTargetAllHOL, and no premise. The result carrier option (word8 list # 'a word list # config) is rendered with List (BitVec 8) x List (BitVec width) x Backend.Config; words_as_type_indexed_bitvec records that positive-width word translation only. The proof unfolds panToTargetAllHOL, uses the reviewed fromWord0AllHOL_thm and compileProgHOLExact_eq_staged helper, and does not add hypotheses or alter quantifiers."
 },
 {
   "hol_path": "cakeml/pancake/pan_passesScript.sml",
@@ -175923,5 +175923,104 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with compile_alt_typed in pan_passes_local_typed_probe.out: compile_prog asm_conf c p = FST (pan_compile_tap asm_conf c p). Lean compileAlt keeps binder order asmConf, config, program (width implicit with [NeZero width]) and the same FST equality conclusion with no premise. The helper panCompileTapHOL is untagged because its second component is the flattened List String rendering of the trace printer while HOL pan_compile_tap returns an mlstring app_list; its first projection has exactly HOL's faithful behavior (when explore_flag is true, the output of panToTargetAllHOL; otherwise compileProgHOL), so the tagged theorem observes only that faithful FST projection and does not claim the flattened printer as an exact HOL port. words_as_type_indexed_bitvec records the positive-width word translation; the proof splits on explore_flag and uses compileProgEqPanToTargetAll for the true branch."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "any_prog",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "AnyProgHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with any_prog_typed in backend_passes_typed_probe.out: HOL Datatype any_prog = Source (ast$dec list) | Flat (flatLang$exp list) | Clos (closLang$exp list) ((num # num # closLang$exp) list) | Bvl ((num # num # bvl$exp) list) (mlstring sptree$num_map) | Bvi ... | Data ... | Word ((num # num # α prog) list) ... | Stack ((num # α stackLang$prog) list) ... | Lab (α sec list) ... . Lean AnyProgHOL has the same nine constructors in order and arity with payloads AstHOL.Dec, FlatLang.Exp, ClosLang.Exp, Bvl.Exp, Bvi.Exp, DataLang.Prog, WordLangProgHOL (BitVec width), StackLang.HolProg width, LabSem.LabSectionHOL width and the canonical Spt MlString for sptree$num_map. HOL's word type parameter α is the standard positive-width width : Nat with [NeZero width] translation recorded by words_as_type_indexed_bitvec; no other carrier, premise or constructor difference."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "any_pan_prog",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "AnyPanProgHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with any_pan_prog_typed in pan_passes_local_typed_probe.out: HOL Datatype any_pan_prog = Pan ('a decl list) | Crep ((mlstring # num list # α crepLang$prog) list) | Loop ((num # num list # α prog) list) (mlstring sptree$num_map) | Cake ('a any_prog). Lean AnyPanProgHOL has the same four constructors in order and arity over DeclHOL width, List (MlString × List Nat × CrepProgHOL width), List (Nat × List Nat × HolLoopProg width) with Spt MlString names, and AnyProgHOL width. The HOL word type parameter is rendered by width : Nat with [NeZero width] under words_as_type_indexed_bitvec; no premise or other carrier change."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "word_internal_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "wordInternalAllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with word_internal_all_def_typed in backend_passes_typed_probe.out: forall asm_conf ps names p, word_internal_all asm_conf ps names p is the staged word-simp, word-inst, word-ssa, remove-dead, word-cse, word-copy, three-to-two-reg, word-unreach and remove-dead map sequence with trace entries appended in that order. Lean wordInternalAllHOL keeps binder order asmConf, ps, names, program and every stage, payload and trace label; it uses the reviewed exact WordSimp.compileExp, WordInst.instSelect (with maxVarHOL prog + 1), WordAlloc.fullSsaCcTrans, WordAlloc.removeDeadProg, WordCse.wordCommonSubexpElim, WordCopy.copyProp, WordInst.threeToTwoRegProg, WordUnreach.removeUnreach and WordAlloc.removeDeadProg operations over WordLangProgHOL (BitVec width) and Spt MlString. The positive-width word translation is the only qualifier; no clause, label or binder changes."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_lab_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromLabAllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_lab_all_def_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p bm, from_lab_all appends the after-filter_skip Lab trace, filters the sections, compiles with compile_lab and returns attach_bitmaps. Lean fromLabAllHOL keeps binder order ps, asmConf, config, names, program, bm and the same trace append, LabFilter.filterSkip, LabToTarget.compileLab and Backend.attachBitmaps; AnyProgHOL width and Spt MlString match the HOL carriers and words_as_type_indexed_bitvec records the positive-width word/bitmap translation. No premise or conclusion change."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_stack_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromStackAllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_stack_all_def_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p bm, from_stack_all computes max_heap = 2 * max_heap_limit (:α) c.data_conf - 1 and sp = reg_count - (LENGTH avoid_regs + 3), then runs stack_rawcall, stack_alloc, stack_remove with jump, addr_offset, is_gen_gc and InitGlobals_location, stack_names, MAP prog_to_section, and from_lab_all. Lean fromStackAllHOL keeps the same let bindings, constants and stage order with StackRawCall.compile, StackAlloc.compile, StackRemove.compileHOL, StackToLab.isGenGc, BvlToBvi.initGlobalsLocation, StackNames.compileHOL and StackToLab.progToSectionHOL; the width-indexed word carriers are recorded by words_as_type_indexed_bitvec. No premise, carrier or clause difference beyond that translation."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromWordAllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_word_all_def_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p, from_word_all invokes word_to_stack compile with c.stack_conf.perf_calls, appends the after-word_to_stack Stack trace, updates word_conf and calls from_stack_all. Lean fromWordAllHOL keeps the same destructured (bm, wordConf, frames, program), trace append, config update and fromStackAllHOL call using WordToStack.Native.compileNative; the result carrier option (word8 list # α word list # config) is rendered with BitVec 8/BitVec width and words_as_type_indexed_bitvec records only that translation. No clause or premise changes."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_0_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromWord0AllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_word_0_all_def_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p, from_word_0_all calls word_internal_all, computes reg_count = reg_count - (5 + LENGTH avoid_regs), obtains next_n_oracle of LENGTH p, maps ZIP(p, n_oracles) through remove_must_terminate (word_alloc ...), appends the after-word_alloc trace, updates col_oracle and calls from_word_all. Lean fromWord0AllHOL keeps the same binders, arithmetic, order, labels and config update through wordInternalAllHOL, WordToWord.nextNOracle, WordRemove.removeMustTerminate, Flapjack.WordAlloc.wordAlloc and fromWordAllHOL over WordLangProgHOL (BitVec width) and Spt MlString. No clause or premise changes; words_as_type_indexed_bitvec records the positive-width word translation."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_lab_thm",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromLabAllHOL_thm",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_lab_thm_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p bm, SND (from_lab_all ps asm_conf c names p bm) = from_lab asm_conf c names p bm. Lean fromLabAllHOL_thm keeps the same explicit ps binder (for every ps, not only []), binder order and the .2 projection equality to Backend.fromLab with no premise. The width-indexed AnyProgHOL and word/bitmap carriers use the reviewed words_as_type_indexed_bitvec translation; the proof unfolds the definition and is rfl."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_stack_thm",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromStackAllHOL_thm",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_stack_thm_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p bm, SND (from_stack_all ps asm_conf c names p bm) = from_stack asm_conf c names p bm. Lean fromStackAllHOL_thm keeps the explicit ps binder, the same binder order and .2 equality with no premise, using the tagged fromLabAllHOL_thm after unfolding fromStackAllHOL and Backend.fromStack; carriers and words_as_type_indexed_bitvec are the reviewed ones. No statement change."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_thm",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromWordAllHOL_thm",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_word_thm_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p, SND (from_word_all ps asm_conf c names p) = from_word asm_conf c names p. Lean fromWordAllHOL_thm keeps the explicit ps binder, binder order and .2 projection equality with no premise; it derives the result from the tagged fromStackAllHOL_thm after unfolding fromWordAllHOL and Backend.fromWord. The word/program carriers use words_as_type_indexed_bitvec and no clause changes."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backend_passesScript.sml",
+  "hol_name": "from_word_0_thm",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "fromWord0AllHOL_thm",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with from_word_0_thm_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p, SND (from_word_0_all ps asm_conf c names p) = from_word_0 asm_conf c names p. Lean fromWord0AllHOL_thm states the theorem for every trace prefix ps (not only []), with the same binder order and .2 projection equality and no premise. The proof unfolds fromWord0AllHOL, wordInternalAllHOL, Backend.fromWord0 and WordToWord.compile, applies the tagged fromWordAllHOL_thm, and uses List.zip_map_left/map_map; the word-indexed carriers are covered by the reviewed words_as_type_indexed_bitvec translation. No statement change."
 }
 ]

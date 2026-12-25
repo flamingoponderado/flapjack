@@ -11669,6 +11669,12 @@ run_probe pan_props_local_typed_probeScript.sml pan_props_local_typed_probe.out 
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
+run_probe backend_passes_typed_probeScript.sml backend_passes_typed_probe.out \
+  any_prog_typed word_internal_all_def_typed from_lab_all_def_typed \
+  from_lab_thm_typed from_stack_all_def_typed from_stack_thm_typed \
+  from_word_all_def_typed from_word_thm_typed from_word_0_all_def_typed \
+  from_word_0_thm_typed any_prog_pp_def_typed pp_with_title_def_typed \
+  "$cake_dir/compiler/backend/backend_passesScript.sml" "$cake_dir/compiler/backend"
 run_probe pan_passes_local_typed_probeScript.sml pan_passes_local_typed_probe.out \
   MAP2_MAP_typed MAP_MAP2_typed make_funcs_MAP_typed \
   pan_to_target_all_def_typed compile_prog_eq_pan_to_target_all_typed \
@@ -11680,7 +11686,7 @@ run_probe pan_passes_local_typed_probeScript.sml pan_passes_local_typed_probe.ou
   crep_fun_to_display_def_typed crep_to_strs_def_typed loop_exp_to_display_def_typed \
   loop_seqs_def_typed MEM_append_loop_seqs_typed loop_prog_to_display_def_typed \
   loop_fun_to_display_def_typed loop_to_strs_def_typed any_pan_prog_pp_def_typed \
-  pan_compile_tap_def_typed compile_alt_typed \
+  pan_compile_tap_def_typed compile_alt_typed any_pan_prog_typed \
   "$cake_dir/pancake/pan_passesScript.sml" "$cake_dir/pancake"
 
 run_probe flat_elim_local_typed_probeScript.sml flat_elim_local_typed_probe.out \
