@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.WordCopy.Proofs.Inst
 public import Flapjack.Misc.Sptree.InsertUnchanged
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -200,8 +201,7 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
       Flapjack.WordSemStateFiniteExact.evaluate prog' st = (err, st') ∧
         (err = none → cpStateModels cs' st')
   | .skip, cs, st, prog', cs', err, st', ⟨_, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun _ => ?_⟩
       rw [evSkip'] at he
       simp only [Prod.mk.injEq] at he
@@ -212,8 +212,7 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
   | .inst i, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ =>
       copyPropInstCorrect ⟨hinv, hm, by simpa only [copyPropProg] using hp, he⟩
   | .assign n e, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .get n name, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, hne, he⟩ => by
       have he0 := he
@@ -222,28 +221,21 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
       cases hl : lookupStoreEq cs name with
       | none =>
           rw [hl] at hp
-          simp only [Prod.mk.injEq] at hp
-          obtain ⟨rfl, rfl⟩ := hp
+          obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
           refine ⟨he0, fun herr => ?_⟩
-          cases hx : WordSemStateFiniteExact.getStore name st with
-          | none => rw [hx] at he; exact (someNotNone he herr).elim
-          | some x =>
-              rw [hx] at he
-              simp only [Prod.mk.injEq] at he
-              obtain ⟨-, rfl⟩ := he
-              exact setStoreEqModelSetVar ⟨hinv, hm, hl, hx⟩
+          case_eqs at he
+          exact setStoreEqModelSetVar ⟨hinv, hm, hl,
+            ‹WordSemStateFiniteExact.getStore name st = some _›⟩
       | some v =>
           rw [hl] at hp
           have hsv := lookupStoreEqSome ⟨hm, hl⟩
           cases hx : WordSemStateFiniteExact.getStore name st with
           | none =>
               rw [hx] at he
-              simp only [Prod.mk.injEq] at he
-              exact absurd he.1.symm hne
+              case_eqs at he
           | some x =>
               rw [hx] at he
-              simp only [Prod.mk.injEq] at he
-              obtain ⟨rfl, rfl⟩ := he
+              obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using he
               have hvx : sptLookup v st.locals = some x := by
                 rw [← hsv]; exact hx
               simp only at hp
@@ -260,8 +252,7 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
               · rename_i hvn
                 have hvn' : v = n := by simpa using hvn
                 subst hvn'
-                simp only [Prod.mk.injEq] at hp
-                obtain ⟨rfl, rfl⟩ := hp
+                obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
                 have hst : WordSemStateFiniteExact.setVar v x st = st := by
                   simp only [WordSemStateFiniteExact.setVar]
                   rw [sptInsertUnchanged _ _ _ hvx]
@@ -270,35 +261,25 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
   | .set name e, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
       cases e with
       | var n =>
-          simp only [copyPropProg, Prod.mk.injEq] at hp
-          obtain ⟨rfl, rfl⟩ := hp
+          obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
           rw [evSet] at he ⊢
           rw [cpStateModelsDVar ⟨hinv, hm⟩]
           refine ⟨he, fun herr => ?_⟩
-          split at he
-          · exact (someNotNone he herr).elim
-          · cases hx : WordSemStateFiniteExact.wordExp st (.var n) with
-            | none => rw [hx] at he; exact (someNotNone he herr).elim
-            | some w =>
-                rw [hx] at he
-                simp only [Prod.mk.injEq] at he
-                obtain ⟨-, rfl⟩ := he
-                exact setStoreEqModelSetStore ⟨hinv, hm, by
-                  simpa only [WordSemStateFiniteExact.wordExp] using hx⟩
+          case_eqs at he
+          exact setStoreEqModelSetStore ⟨hinv, hm, by
+            simpa only [WordSemStateFiniteExact.wordExp] using
+              ‹WordSemStateFiniteExact.wordExp st (.var n) = some _›⟩
       | _ =>
-          simp only [copyPropProg, Prod.mk.injEq] at hp
-          obtain ⟨rfl, rfl⟩ := hp
+          obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
           exact ⟨he, fun _ => emptyEqModel⟩
   | .store e n, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .mustTerminate p, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, hne, he⟩ => by
       simp only [copyPropProg] at hp
       rcases hq : copyPropProg p cs with ⟨p1', cs1⟩
       rw [hq] at hp
-      simp only [Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
       rw [evMT] at he ⊢
       split at he
       · simp only [Prod.mk.injEq] at he; exact absurd he.1.symm hne
@@ -315,14 +296,12 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
         have he0 := he
         split at he
         · simp only [Prod.mk.injEq] at he; exact absurd he.1.symm hne
-        · simp only [Prod.mk.injEq] at he
-          obtain ⟨rfl, rfl⟩ := he
+        · obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using he
           obtain ⟨ih1, ih2⟩ := copyPropCorrect p cs _ p1' cs1 res s1 ⟨hinv, hm1, hq, hne, hev⟩
           rw [ih1]
           exact ⟨he0, fun herr => cpStateModelsSame ⟨ih2 herr, rfl, rfl⟩⟩
   | .call ret dest args handler, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .seq p1 p2, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, hne, he⟩ => by
       simp only [copyPropProg] at hp
@@ -331,8 +310,7 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
       dsimp only at hp
       rcases hq2 : copyPropProg p2 cs1 with ⟨q2, cs2⟩
       rw [hq2] at hp
-      simp only [Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
       rw [evSeq'] at he ⊢
       rcases hev : Flapjack.WordSemStateFiniteExact.evaluate p1 st with ⟨res, s1⟩
       rw [hev] at he
@@ -344,8 +322,7 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
             ⟨copyPropProgInv ⟨hinv, hq1⟩, m1 rfl, hq2, hne, he⟩
       | some r =>
           dsimp only at he
-          simp only [Prod.mk.injEq] at he
-          obtain ⟨rfl, rfl⟩ := he
+          obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using he
           obtain ⟨e1, -⟩ := copyPropCorrect p1 cs st q1 cs1 (some r) s1 ⟨hinv, hm, hq1, hne, hev⟩
           rw [e1]
           exact ⟨rfl, fun h => by cases h⟩
@@ -354,171 +331,111 @@ theorem copyPropCorrect {width : Nat} [NeZero width] {C F : Type} :
       rcases hq1 : copyPropProg p1 cs with ⟨q1, cs1⟩
       rcases hq2 : copyPropProg p2 cs with ⟨q2, cs2⟩
       rw [hq1, hq2] at hp
-      simp only [Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
       rw [evIte] at he ⊢
       rw [cpStateModelsDGetVar ⟨hinv, hm⟩, cpStateModelsDGetVarImm ⟨hinv, hm⟩]
-      cases hx : WordSemStateFiniteExact.getVar r st with
-      | none => rw [hx] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm hne
-      | some x =>
-      cases hy : WordSemStateFiniteExact.getVarImm ri st with
-      | none => rw [hx, hy] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm hne
-      | some y =>
-      rw [hx, hy] at he
-      dsimp only at he ⊢
-      cases hc : wordSemWordCmp cmp x y with
-      | none => rw [hc] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm hne
-      | some b =>
-          rw [hc] at he
-          cases b with
-          | true =>
-              obtain ⟨e1, m1⟩ := copyPropCorrect p1 cs st q1 cs1 err st' ⟨hinv, hm, hq1, hne, he⟩
-              exact ⟨e1, fun h => mergeEqsModel1 (m1 h)⟩
-          | false =>
-              obtain ⟨e2, m2⟩ := copyPropCorrect p2 cs st q2 cs2 err st' ⟨hinv, hm, hq2, hne, he⟩
-              exact ⟨e2, fun h => mergeEqsModel2 (m2 h)⟩
+      case_eqs at he ⊢
+      · obtain ⟨e1, m1⟩ := copyPropCorrect p1 cs st q1 cs1 err st' ⟨hinv, hm, hq1, hne, he⟩
+        exact ⟨e1, fun h => mergeEqsModel1 (m1 h)⟩
+      · obtain ⟨e2, m2⟩ := copyPropCorrect p2 cs st q2 cs2 err st' ⟨hinv, hm, hq2, hne, he⟩
+        exact ⟨e2, fun h => mergeEqsModel2 (m2 h)⟩
   | .loop names c exitNames, cs, st, prog', cs', err, st', ⟨_, _, hp, hne, he⟩ => by
       simp only [copyPropProg] at hp
       rcases hq : copyPropProg c emptyEq with ⟨c', x⟩
       rw [hq] at hp
-      simp only [Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [Prod.mk.injEq] using hp
       refine ⟨evaluateLoopBodyCongErr st names c c' exitNames err st'
         ⟨fun v res s' ⟨h1, h2⟩ =>
           (copyPropCorrect c emptyEq v c' x res s' ⟨emptyEqInv, emptyEqModel, hq, h2, h1⟩).1,
           he, hne⟩, fun _ => emptyEqModel⟩
   | .alloc r live, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .storeConsts a b c d ws, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun herr => ?_⟩
       rw [evStoreConsts] at he
-      split at he
-      · split at he
-        · exact (someNotNone he herr).elim
-        · simp only [Prod.mk.injEq] at he
-          obtain ⟨-, rfl⟩ := he
-          show cpStateModels (removeEq (removeEq (removeEq (removeEq cs a) b) c) d) _
-          rw [removeEqComm (x := c) (y := d), removeEqComm (cs := cs) (x := a) (y := b)]
-          have i1 := removeEqInv cs b hinv
-          have i2 := removeEqInv _ a i1
-          have i3 := removeEqInv _ d i2
-          exact removeEqModelSetVar ⟨i3, removeEqModelSetVar ⟨i2, removeEqModelUnsetVar i1
-            (removeEqModelUnsetVar hinv (cpStateModelsSame ⟨hm, rfl, rfl⟩))⟩⟩
-      · exact (someNotNone he herr).elim
+      case_eqs at he
+      show cpStateModels (removeEq (removeEq (removeEq (removeEq cs a) b) c) d) _
+      rw [removeEqComm (x := c) (y := d), removeEqComm (cs := cs) (x := a) (y := b)]
+      have i1 := removeEqInv cs b hinv
+      have i2 := removeEqInv _ a i1
+      have i3 := removeEqInv _ d i2
+      exact removeEqModelSetVar ⟨i3, removeEqModelSetVar ⟨i2, removeEqModelUnsetVar i1
+        (removeEqModelUnsetVar hinv (cpStateModelsSame ⟨hm, rfl, rfl⟩))⟩⟩
   | .raise v, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evRaise] at he ⊢
       rw [cpStateModelsDGetVar ⟨hinv, hm⟩]
       refine ⟨he, fun herr => ?_⟩
-      split at he
-      · exact (someNotNone he herr).elim
-      · split at he
-        · exact (someNotNone he herr).elim
-        · exact (someNotNone he herr).elim
+      case_eqs at he
   | .return v1 v2, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evReturn] at he ⊢
       rw [cpStateModelsDGetVar ⟨hinv, hm⟩, cpStateModelsDGetVars ⟨hinv, hm⟩]
       refine ⟨he, fun herr => ?_⟩
-      split at he
-      · exact (someNotNone he herr).elim
-      · exact (someNotNone he herr).elim
+      case_eqs at he
   | .break k, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun herr => ?_⟩
       rw [R.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at he
-      exact (someNotNone he herr).elim
+      case_eqs at he
   | .continue k, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun herr => ?_⟩
       rw [R.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at he
-      exact (someNotNone he herr).elim
+      case_eqs at he
   | .tick, cs, st, prog', cs', err, st', ⟨_, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun herr => ?_⟩
       rw [evTick] at he
-      split at he
-      · exact (someNotNone he herr).elim
-      · simp only [Prod.mk.injEq] at he
-        obtain ⟨-, rfl⟩ := he
-        exact cpStateModelsSame ⟨hm, rfl, rfl⟩
+      case_eqs at he
+      exact cpStateModelsSame ⟨hm, rfl, rfl⟩
   | .opCurrHeap b dst src, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evOpCurrHeap] at he ⊢
       rw [wordExpCongOp (aa := [.var src, .lookup .currHeap]) ?_]
       · refine ⟨he, fun herr => ?_⟩
-        split at he
-        · exact (someNotNone he herr).elim
-        · simp only [Prod.mk.injEq] at he
-          obtain ⟨-, rfl⟩ := he
-          exact removeEqModelSetVar ⟨hinv, hm⟩
+        case_eqs at he
+        exact removeEqModelSetVar ⟨hinv, hm⟩
       · simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true]
         split
         · rfl
         · exact cpStateModelsDVar ⟨hinv, hm⟩
   | .locValue r l1, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       refine ⟨he, fun herr => ?_⟩
       rw [evLocValue] at he
-      split at he
-      · simp only [Prod.mk.injEq] at he
-        obtain ⟨-, rfl⟩ := he
-        exact removeEqModelSetVar ⟨hinv, hm⟩
-      · exact (someNotNone he herr).elim
+      case_eqs at he
+      exact removeEqModelSetVar ⟨hinv, hm⟩
   | .install r1 r2 r3 r4 live, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .codeBufferWrite r1 r2, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evCBW] at he ⊢
       rw [cpStateModelsDGetVar ⟨hinv, hm⟩, cpStateModelsDGetVar ⟨hinv, hm⟩]
       refine ⟨he, fun herr => ?_⟩
-      split at he
-      · split at he
-        · simp only [Prod.mk.injEq] at he
-          obtain ⟨-, rfl⟩ := he
-          exact cpStateModelsSame ⟨hm, rfl, rfl⟩
-        · exact (someNotNone he herr).elim
-      · exact (someNotNone he herr).elim
+      case_eqs at he
+      exact cpStateModelsSame ⟨hm, rfl, rfl⟩
   | .dataBufferWrite r1 r2, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evDBW] at he ⊢
       rw [cpStateModelsDGetVar ⟨hinv, hm⟩, cpStateModelsDGetVar ⟨hinv, hm⟩]
       refine ⟨he, fun herr => ?_⟩
-      split at he
-      · split at he
-        · simp only [Prod.mk.injEq] at he
-          obtain ⟨-, rfl⟩ := he
-          exact cpStateModelsSame ⟨hm, rfl, rfl⟩
-        · exact (someNotNone he herr).elim
-      · exact (someNotNone he herr).elim
+      case_eqs at he
+      exact cpStateModelsSame ⟨hm, rfl, rfl⟩
   | .ffi i r1 r2 r3 r4 live, cs, st, prog', cs', err, st', ⟨_, _, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       exact ⟨he, fun _ => emptyEqModel⟩
   | .shareInst op v exp, cs, st, prog', cs', err, st', ⟨hinv, hm, hp, _, he⟩ => by
-      simp only [copyPropProg, Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
+      obtain ⟨rfl, rfl⟩ := by simpa only [copyPropProg, Prod.mk.injEq] using hp
       rw [evShare] at he ⊢
       rw [cpStateModelsDCopyPropShare hinv hm]
       refine ⟨he, fun herr => ?_⟩
-      split at he
-      · subst herr; exact shareInstModel hinv hm he
-      · exact (someNotNone he herr).elim
+      case_eqs at he
+      subst herr
+      exact shareInstModel hinv hm he
 
 /-- Exact HOL `evaluate_copy_prop` (`word_copyProofScript.sml:1396-1404`). -/
 @[hol "cakeml/compiler/backend/proofs/word_copyProofScript.sml" "evaluate_copy_prop"
