@@ -112,10 +112,14 @@ private theorem mem_panSeqsHOL_size_le {width : Nat} [NeZero width]
             rw [happ] at h
             simp only [List.mem_append] at h
             rcases h with h | h
-            · have hle := ih first (by simp only [ProgHOL.seq.sizeOf_spec]; omega) h
+            · have hle := ih first (by
+                simp only [ProgHOL.seq.sizeOf_spec]
+                omega) h
               simp only [ProgHOL.seq.sizeOf_spec]
               omega
-            · have hle := ih second (by simp only [ProgHOL.seq.sizeOf_spec]; omega) h
+            · have hle := ih second (by
+                simp only [ProgHOL.seq.sizeOf_spec]
+                omega) h
               simp only [ProgHOL.seq.sizeOf_spec]
               omega
           · simp only [appListAppend, appendAux, List.append_nil, List.mem_singleton] at h
@@ -173,7 +177,9 @@ decreasing_by
       | decreasing_trivial
       | (rename_i h
          have hmem := List.sizeOf_lt_of_mem h
-         have hps : sizeOf entry.snd < sizeOf entry := by cases entry; simp +arith
+         have hps : sizeOf entry.snd < sizeOf entry := by
+           cases entry
+           simp +arith
          simp only [ExpHOL.nstruct.sizeOf_spec]
          omega)
 
@@ -897,9 +903,11 @@ private theorem ranged_mono {α : Type} (f : α → DisplayExpr)
 
 theorem holMlStringWitness_opSizeToDisplayHOL (s : OpSize) :
     DisplayExprRanged (opSizeToDisplayHOL s) := by
-  cases s <;>
+  cases s
+  all_goals
     simp only [opSizeToDisplayHOL, Data.emptyItem, DisplayExprRanged,
-      Flapjack.Pancake.PanLang.NameRanged] <;> decide
+      Flapjack.Pancake.PanLang.NameRanged]
+    decide
 
 theorem holMlStringWitness_primOpToDisplayHOL (p : PrimOp) :
     DisplayExprRanged (primOpToDisplayHOL p) := by
@@ -1134,16 +1142,18 @@ theorem holMlStringWitness_crepProgToDisplay {width : Nat} [NeZero width]
       simp only [crepProgToDisplay, Data.emptyItem, DisplayExprRanged, NameRanged]
       decide
   | case2 mop name address =>
-      cases mop <;>
-        simp only [crepProgToDisplay] <;>
-        refine ranged_item (by decide) ?_ <;>
-        intro child hc <;>
-        simp at hc <;>
-        rcases hc with rfl | rfl | rfl | rfl <;>
-        first
-          | exact ranged_string (by decide)
-          | exact ranged_num name
-          | exact holMlStringWitness_crepExpToDisplay address
+      cases mop
+      all_goals
+        simp only [crepProgToDisplay]
+        refine ranged_item (by decide) ?_
+        intro child hc
+        simp at hc
+        rcases hc with rfl | rfl | rfl | rfl
+        all_goals
+          first
+            | exact ranged_string (by decide)
+            | exact ranged_num name
+            | exact holMlStringWitness_crepExpToDisplay address
   | case3 f e1 e2 e3 e4 =>
       simp only [crepProgToDisplay]
       refine ranged_item (by decide) ?_
