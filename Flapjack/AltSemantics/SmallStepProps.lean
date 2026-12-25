@@ -4192,6 +4192,551 @@ theorem collapseEnvAppendAlt :
   rw [collapseEnvAppend]
   rw [collapseEnvSplit]
 
+/-- HOL `small_eval_dec_prefix`
+    (`smallStepPropsScript.sml:1219-1230`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_dec_prefix" 1219]
+theorem smallEvalDecPrefix {α : Type} :
+    ∀ (benv : SemEnv Value) (dst dst' : SmallDeclState α)
+      (res : State α × Result (SemEnv Value) Value),
+      Relation.ReflTransGen (smallDeclStepReln benv) dst dst' →
+      smallEvalDec benv dst' res → smallEvalDec benv dst res := by
+  intro benv dst dst' res hrtc h
+  rcases res with ⟨st, res⟩
+  cases res with
+  | val e =>
+      simp only [smallEvalDec] at h ⊢
+      exact hrtc.trans h
+  | err err =>
+      cases err with
+      | raise v =>
+          simp only [smallEvalDec] at h ⊢
+          rcases h with ⟨dev', dcs', h', hstep⟩
+          exact ⟨dev', dcs', hrtc.trans h', hstep⟩
+      | abort a =>
+          simp only [smallEvalDec] at h ⊢
+          rcases h with ⟨dev', dcs', h', hstep⟩
+          exact ⟨dev', dcs', hrtc.trans h', hstep⟩
+
+private def appendCtxtResult {α : Type} (extra : DeclCtxt) :
+    DeclStepResult α → DeclStepResult α
+  | .dstep (st, dev, c) => .dstep (st, dev, c ++ extra)
+  | .dabort a => .dabort a
+  | .ddone => .ddone
+  | .draise v => .draise v
+
+private theorem smallDeclContinue_append {α : Type} (env : SemEnv Value)
+    (st : State α) (c extra : DeclCtxt) (r : DeclStepResult α)
+    (h : smallDeclContinue env st c = r) (hne : r ≠ .ddone) :
+    smallDeclContinue env st (c ++ extra) = appendCtxtResult extra r := by
+  subst r
+  cases c with
+  | nil =>
+      simp [smallDeclContinue] at hne
+  | cons frame rest =>
+      cases frame with
+      | cdmod mn env0 ds =>
+          cases ds with
+          | nil =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+          | cons d ds =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+      | cdlocalL lenv lds gds =>
+          cases lds with
+          | nil =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+          | cons ld lds =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+      | cdlocalG lenv genv gds =>
+          cases gds with
+          | nil =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+          | cons gd gds =>
+              simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
+
+private theorem smallDeclContinue_cons_ne_ddone {α : Type}
+    (env : SemEnv Value) (st : State α) (frame : DeclCtxtFrame)
+    (rest : DeclCtxt) :
+    smallDeclContinue env st (frame :: rest) ≠ .ddone := by
+  cases frame with
+  | cdmod mn env0 ds =>
+      cases ds with
+      | nil => simp [smallDeclContinue]
+      | cons d ds => simp [smallDeclContinue]
+  | cdlocalL lenv lds gds =>
+      cases lds with
+      | nil => simp [smallDeclContinue]
+      | cons ld lds => simp [smallDeclContinue]
+  | cdlocalG lenv genv gds =>
+      cases gds with
+      | nil => simp [smallDeclContinue]
+      | cons gd gds => simp [smallDeclContinue]
+
+private theorem smallDeclStep_ctxtWeaken {α : Type} (benv : SemEnv Value)
+    (extra : DeclCtxt) (st : State α) (dev : DeclEval) (c : DeclCtxt)
+    (hnb : ¬ (c = [] ∧ ∃ e, dev = .env e)) :
+    smallDeclStep benv (st, dev, c ++ extra) =
+      appendCtxtResult extra
+        (smallDeclStep (collapseEnv benv extra) (st, dev, c)) := by
+  have hcol : collapseEnv benv (c ++ extra) =
+      collapseEnv (collapseEnv benv extra) c := collapseEnvAppend c extra benv
+  cases dev with
+  | decl d =>
+      cases d with
+      | dlet locs p e =>
+          simp only [smallDeclStep, hcol]
+          by_cases hc : (patBindings p).Nodup ∧
+              everyExp (oneConCheck (collapseEnv (collapseEnv benv extra) c).c) e
+          · simp [hc, appendCtxtResult]
+          · simp [hc, appendCtxtResult]
+      | dletrec locs funs =>
+          simp only [smallDeclStep, hcol]
+          by_cases hc : (funs.map Prod.fst).Nodup ∧
+              funs.all (fun x => everyExp
+                (oneConCheck (collapseEnv (collapseEnv benv extra) c).c) x.2.snd)
+          · simp [hc, appendCtxtResult]
+          · simp only [ite_eq_right hc, appendCtxtResult]
+      | dtype locs tds =>
+          simp only [smallDeclStep]
+          by_cases hc : tds.all checkDupCtors
+          · simp [hc, appendCtxtResult]
+          · simp [hc, appendCtxtResult]
+      | dtabbrev locs tvs n t =>
+          simp [smallDeclStep, appendCtxtResult]
+      | dexn locs cn ts =>
+          simp [smallDeclStep, appendCtxtResult]
+      | dmod mn ds =>
+          simp [smallDeclStep, appendCtxtResult, List.cons_append]
+      | dlocal lds gds =>
+          simp [smallDeclStep, appendCtxtResult, List.cons_append]
+      | denv n =>
+          simp only [smallDeclStep, hcol]
+          cases h : declareEnv st.evalState
+              (collapseEnv (collapseEnv benv extra) c) with
+          | none =>
+              simp [appendCtxtResult]
+          | some res =>
+              rcases res with ⟨x, es'⟩
+              simp [appendCtxtResult]
+  | env env0 =>
+      simp only [smallDeclStep] at ⊢
+      cases c with
+      | nil => exact (hnb ⟨rfl, ⟨env0, rfl⟩⟩).elim
+      | cons frame rest =>
+          exact smallDeclContinue_append env0 st (frame :: rest) extra
+            (smallDeclContinue env0 st (frame :: rest)) rfl
+            (smallDeclContinue_cons_ne_ddone env0 st frame rest)
+  | expVal env0 ev ec locs p =>
+      cases ev with
+      | exp e =>
+          cases ec with
+          | nil =>
+              cases hs : smallEStep (env0, (st.refs, st.ffi),
+                  .exp e, []) with
+              | estep q =>
+                  rcases q with ⟨env1, s1, ev1, ec1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | eabort a =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | estuck =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+          | cons frame rest =>
+              cases hs : smallEStep (env0, (st.refs, st.ffi),
+                  .exp e, frame :: rest) with
+              | estep q =>
+                  rcases q with ⟨env1, s1, ev1, ec1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | eabort a =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | estuck =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+      | val v =>
+          cases ec with
+          | nil =>
+              by_cases hb : (patBindings p).Nodup
+              · cases hp : pmatch (collapseEnv (collapseEnv benv extra) c).c
+                    st.refs p v [] with
+                | typeError =>
+                    simp [smallDeclStep, hcol, hb, hp, appendCtxtResult]
+                | noMatch =>
+                    simp [smallDeclStep, hcol, hb, hp, appendCtxtResult]
+                | «match» newVals =>
+                    simp [smallDeclStep, hcol, hb, hp, appendCtxtResult]
+              · simp [smallDeclStep, hb, appendCtxtResult]
+          | cons frame rest =>
+              cases hs : smallEStep (env0, (st.refs, st.ffi),
+                  .val v, frame :: rest) with
+              | estep q =>
+                  rcases q with ⟨env1, s1, ev1, ec1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | eabort a =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | estuck =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+      | exn v =>
+          cases ec with
+          | nil =>
+              simp [smallDeclStep, appendCtxtResult]
+          | cons frame rest =>
+              cases hs : smallEStep (env0, (st.refs, st.ffi),
+                  .exn v, frame :: rest) with
+              | estep q =>
+                  rcases q with ⟨env1, s1, ev1, ec1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | eabort a =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+              | estuck =>
+                  simp [smallDeclStep, hs, appendCtxtResult]
+
+private theorem smallDeclStepReln_ctxtWeaken {α : Type}
+    (benv : SemEnv Value) (extra : DeclCtxt)
+    (a b : SmallDeclState α)
+    (h : smallDeclStepReln (collapseEnv benv extra) a b) :
+    smallDeclStepReln benv
+      (a.1, a.2.1, a.2.2 ++ extra)
+      (b.1, b.2.1, b.2.2 ++ extra) := by
+  rcases a with ⟨st, dev, c⟩
+  rcases b with ⟨st', dev', c'⟩
+  have hstep : smallDeclStep (collapseEnv benv extra) (st, dev, c) =
+      .dstep (st', dev', c') := h
+  have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := by
+    rintro ⟨rfl, ⟨e, rfl⟩⟩
+    simp [smallDeclStep, smallDeclContinue] at hstep
+  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
+  rw [hstep, appendCtxtResult] at hw
+  exact hw
+
+/-- HOL `decl_step_ctxt_weaken_Dstep`
+    (`smallStepPropsScript.sml:1232-1243`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_ctxt_weaken_Dstep" 1232]
+theorem declStepCtxtWeakenDstep {σ : Type} :
+    ∀ (benv : SemEnv Value) (extra : DeclCtxt) (st : State σ)
+      (dev : DeclEval) (c : DeclCtxt) (s' : State σ) (dev' : DeclEval)
+      (c' : DeclCtxt),
+      smallDeclStep (collapseEnv benv extra) (st, dev, c) =
+          .dstep (s', dev', c') →
+        smallDeclStep benv (st, dev, c ++ extra) =
+          .dstep (s', dev', c' ++ extra) := by
+  intro benv extra st dev c s' dev' c' h
+  have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := by
+    rintro ⟨rfl, ⟨e, rfl⟩⟩
+    simp [smallDeclStep, smallDeclContinue] at h
+  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
+  rw [h, appendCtxtResult] at hw
+  exact hw
+
+/-- HOL `decl_step_ctxt_weaken_Dabort`
+    (`smallStepPropsScript.sml:1245-1256`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_ctxt_weaken_Dabort" 1245]
+theorem declStepCtxtWeakenDabort {σ α β γ : Type} :
+    ∀ (benv : SemEnv Value) (extra : DeclCtxt) (st : State σ)
+      (dev : DeclEval) (c : DeclCtxt) (_s' : α) (_dev' : β) (_c' : γ)
+      (a : Abort),
+      smallDeclStep (collapseEnv benv extra) (st, dev, c) = .dabort a →
+        smallDeclStep benv (st, dev, c ++ extra) = .dabort a := by
+  intro benv extra st dev c _s' _dev' _c' a h
+  have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := by
+    rintro ⟨rfl, ⟨e, rfl⟩⟩
+    simp [smallDeclStep, smallDeclContinue] at h
+  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
+  rw [h, appendCtxtResult] at hw
+  exact hw
+
+/-- HOL `decl_step_ctxt_weaken_Draise`
+    (`smallStepPropsScript.sml:1258-1269`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_ctxt_weaken_Draise" 1258]
+theorem declStepCtxtWeakenDraise {σ α β γ : Type} :
+    ∀ (benv : SemEnv Value) (extra : DeclCtxt) (st : State σ)
+      (dev : DeclEval) (c : DeclCtxt) (_s' : α) (_dev' : β) (_c' : γ)
+      (a : Value),
+      smallDeclStep (collapseEnv benv extra) (st, dev, c) = .draise a →
+        smallDeclStep benv (st, dev, c ++ extra) = .draise a := by
+  intro benv extra st dev c _s' _dev' _c' a h
+  have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := by
+    rintro ⟨rfl, ⟨e, rfl⟩⟩
+    simp [smallDeclStep, smallDeclContinue] at h
+  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
+  rw [h, appendCtxtResult] at hw
+  exact hw
+
+/-- HOL `decl_step_ctxt_weaken_err`
+    (`smallStepPropsScript.sml:1271-1278`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_ctxt_weaken_err" 1271]
+theorem declStepCtxtWeakenErr {σ α β γ : Type} :
+    ∀ (benv : SemEnv Value) (extra : DeclCtxt) (st : State σ)
+      (dev : DeclEval) (c : DeclCtxt) (_s' : α) (_dev' : β) (_c' : γ)
+      (a : ErrorResult Value),
+      smallDeclStep (collapseEnv benv extra) (st, dev, c) =
+          rerrToDeclStepResult a →
+        smallDeclStep benv (st, dev, c ++ extra) =
+          rerrToDeclStepResult a := by
+  intro benv extra st dev c _s' _dev' _c' a h
+  cases a with
+  | raise v =>
+      simp only [rerrToDeclStepResult] at h ⊢
+      exact declStepCtxtWeakenDraise benv extra st dev c _s' _dev' _c' v h
+  | abort ab =>
+      simp only [rerrToDeclStepResult] at h ⊢
+      exact declStepCtxtWeakenDabort benv extra st dev c _s' _dev' _c' ab h
+
+/-- HOL `RTC_decl_step_reln_ctxt_weaken`
+    (`smallStepPropsScript.sml:1280-1290`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "RTC_decl_step_reln_ctxt_weaken" 1280]
+theorem rtcDeclStepRelnCtxtWeaken {σ : Type} :
+    ∀ (benv : SemEnv Value) (extra : DeclCtxt) (st : State σ)
+      (dev : DeclEval) (c : DeclCtxt) (s' : State σ) (dev' : DeclEval)
+      (c' : DeclCtxt),
+      Relation.ReflTransGen (smallDeclStepReln (collapseEnv benv extra))
+          (st, dev, c) (s', dev', c') →
+        Relation.ReflTransGen (smallDeclStepReln benv)
+          (st, dev, c ++ extra) (s', dev', c' ++ extra) := by
+  intro benv extra st dev c s' dev' c' h
+  have hmap : ∀ (a b : SmallDeclState σ),
+      Relation.ReflTransGen (smallDeclStepReln (collapseEnv benv extra)) a b →
+      Relation.ReflTransGen (smallDeclStepReln benv)
+        (a.1, a.2.1, a.2.2 ++ extra) (b.1, b.2.1, b.2.2 ++ extra) := by
+    intro a b h
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail _ hstep ih =>
+        exact Relation.ReflTransGen.tail ih
+          (smallDeclStepReln_ctxtWeaken benv extra _ _ hstep)
+  simpa using hmap (st, dev, c) (s', dev', c') h
+
+/-- HOL `decl_step_to_Draise`
+    (`smallStepPropsScript.sml:1292-1306`). The HOL existential witness
+    `env'' : α` in the exception case is unused and has an unconstrained
+    independent type; it is omitted as vacuous, as in
+    `smallEvalListAppError`. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_to_Draise" 1292]
+theorem declStepToDraise {σ : Type} :
+    ∀ (env : SemEnv Value) (st : State σ) (dev : DeclEval) (c : DeclCtxt)
+      (ex : Value),
+      smallDeclStep env (st, dev, c) = .draise ex ↔
+        (∃ (env' : SemEnv Value) (v : Value) (locs : Locs) (p : Pat),
+            dev = .expVal env' (.val v) [] locs p ∧
+            (patBindings p).Nodup ∧
+            pmatch (collapseEnv env c).c st.refs p v [] = .noMatch ∧
+            ex = bindExnV) ∨
+          ∃ (env' : SemEnv Value) (v : Value) (locs : Locs) (p : Pat),
+            dev = .expVal env' (.exn v) [] locs p ∧ ex = v := by
+  intro benv st dev c ex
+  constructor
+  · intro h
+    cases dev with
+    | decl d =>
+        cases d with
+        | dlet locs p e =>
+            simp only [smallDeclStep] at h
+            split at h
+            · simp at h
+            · simp at h
+        | dletrec locs funs =>
+            simp only [smallDeclStep] at h
+            split at h
+            · simp at h
+            · simp at h
+        | dtype locs tds =>
+            simp only [smallDeclStep] at h
+            split at h
+            · simp at h
+            · simp at h
+        | dtabbrev locs tvs n t => simp [smallDeclStep] at h
+        | dexn locs cn ts => simp [smallDeclStep] at h
+        | dmod mn ds => simp [smallDeclStep] at h
+        | dlocal lds gds => simp [smallDeclStep] at h
+        | denv n =>
+            simp only [smallDeclStep] at h
+            cases hdecl : declareEnv st.evalState (collapseEnv benv c) with
+            | none => simp [hdecl] at h
+            | some res =>
+                rcases res with ⟨x, es'⟩
+                simp [hdecl] at h
+    | env env0 =>
+        simp only [smallDeclStep, smallDeclContinue] at h
+        cases c with
+        | nil => simp at h
+        | cons frame rest =>
+            cases frame with
+            | cdmod mn e ds =>
+                cases ds with
+                | nil => simp at h
+                | cons d ds => simp at h
+            | cdlocalL lenv lds gds =>
+                cases lds with
+                | nil => simp at h
+                | cons ld lds => simp at h
+            | cdlocalG lenv genv gds =>
+                cases gds with
+                | nil => simp at h
+                | cons gd gds => simp at h
+    | expVal env0 ev ec locs0 pat0 =>
+        cases ev with
+        | val v =>
+            cases ec with
+            | nil =>
+                simp only [smallDeclStep] at h
+                by_cases hb : (patBindings pat0).Nodup
+                · simp only [hb, ite_true] at h
+                  cases hp : pmatch (collapseEnv benv c).c st.refs pat0 v [] with
+                  | typeError => simp [hp] at h
+                  | noMatch =>
+                      simp only [hp] at h
+                      injection h with h1
+                      exact Or.inl ⟨env0, v, locs0, pat0, rfl, hb, hp, h1.symm⟩
+                  | «match» newVals => simp [hp] at h
+                · simp [hb] at h
+            | cons frame rest =>
+                simp only [smallDeclStep] at h
+                cases hs : smallEStep (env0, (st.refs, st.ffi), .val v,
+                    frame :: rest) with
+                | estep q => simp [hs] at h
+                | eabort a => simp [hs] at h
+                | estuck => simp [hs] at h
+        | exn v =>
+            cases ec with
+            | nil =>
+                simp only [smallDeclStep] at h
+                injection h with h1
+                exact Or.inr ⟨env0, v, locs0, pat0, rfl, h1.symm⟩
+            | cons frame rest =>
+                simp only [smallDeclStep] at h
+                cases hs : smallEStep (env0, (st.refs, st.ffi), .exn v,
+                    frame :: rest) with
+                | estep q => simp [hs] at h
+                | eabort a => simp [hs] at h
+                | estuck => simp [hs] at h
+        | exp e =>
+            cases ec with
+            | nil =>
+                simp only [smallDeclStep] at h
+                cases hs : smallEStep (env0, (st.refs, st.ffi), .exp e, []) with
+                | estep q => simp [hs] at h
+                | eabort a => simp [hs] at h
+                | estuck => simp [hs] at h
+            | cons frame rest =>
+                simp only [smallDeclStep] at h
+                cases hs : smallEStep (env0, (st.refs, st.ffi), .exp e,
+                    frame :: rest) with
+                | estep q => simp [hs] at h
+                | eabort a => simp [hs] at h
+                | estuck => simp [hs] at h
+  · intro h
+    rcases h with
+      ⟨env', v, locs, p, hdev, hnd, hpmatch, hex⟩ |
+      ⟨env', v, locs, p, hdev, hex⟩
+    · subst hdev
+      subst hex
+      simp only [smallDeclStep, hnd, ite_true, hpmatch]
+    · subst hdev
+      subst hex
+      simp [smallDeclStep]
+
+private theorem smallEStepReln_declStepReln {σ : Type}
+    (env : SemEnv Value) (stffi : Store Value × HolFfiState σ)
+    (ev : ExpValExn) (cs : List SmallCtxt) (env' : SemEnv Value)
+    (stffi' : Store Value × HolFfiState σ) (ev' : ExpValExn)
+    (cs' : List SmallCtxt) (benv : SemEnv Value) (st : State σ)
+    (locs : Locs) (p : Pat) (dcs : DeclCtxt)
+    (h : smallEStepReln (env, stffi, ev, cs) (env', stffi', ev', cs')) :
+    smallDeclStepReln benv
+      ({ st with refs := stffi.1, ffi := stffi.2 },
+        .expVal env ev cs locs p, dcs)
+      ({ st with refs := stffi'.1, ffi := stffi'.2 },
+        .expVal env' ev' cs' locs p, dcs) := by
+  rcases stffi with ⟨refs, ffi⟩
+  rcases stffi' with ⟨refs', ffi'⟩
+  have hstep : smallEStep (env, (refs, ffi), ev, cs) =
+      .estep (env', (refs', ffi'), ev', cs') := h
+  cases ev with
+  | val v =>
+      cases cs with
+      | nil =>
+          simp [smallEStep, smallContinue] at hstep
+      | cons frame rest =>
+          simp [smallDeclStepReln, smallDeclStep, hstep]
+  | exn v =>
+      cases cs with
+      | nil =>
+          simp [smallEStep] at hstep
+      | cons frame rest =>
+          simp [smallDeclStepReln, smallDeclStep, hstep]
+  | exp e =>
+      cases cs with
+      | nil =>
+          simp [smallDeclStepReln, smallDeclStep, hstep]
+      | cons frame rest =>
+          simp [smallDeclStepReln, smallDeclStep, hstep]
+
+private theorem smallEStepReln_rtc_declStepReln {σ : Type}
+    (benv : SemEnv Value) (st : State σ) (locs : Locs) (p : Pat)
+    (dcs : DeclCtxt) :
+    ∀ (a b : SmallStepState σ),
+      Relation.ReflTransGen smallEStepReln a b →
+      ∀ (env : SemEnv Value) (stffi : Store Value × HolFfiState σ)
+        (ev : ExpValExn) (cs : List SmallCtxt) (env' : SemEnv Value)
+        (stffi' : Store Value × HolFfiState σ) (ev' : ExpValExn)
+        (cs' : List SmallCtxt),
+        a = (env, stffi, ev, cs) → b = (env', stffi', ev', cs') →
+        Relation.ReflTransGen (smallDeclStepReln benv)
+          ({ st with refs := stffi.1, ffi := stffi.2 },
+            .expVal env ev cs locs p, dcs)
+          ({ st with refs := stffi'.1, ffi := stffi'.2 },
+            .expVal env' ev' cs' locs p, dcs) := by
+  intro a b h
+  induction h using Relation.ReflTransGen.trans_induction_on with
+  | refl =>
+      intro env stffi ev cs env' stffi' ev' cs' ha hb
+      subst ha
+      cases hb
+      exact Relation.ReflTransGen.refl
+  | single hstep =>
+      intro env stffi ev cs env' stffi' ev' cs' ha hb
+      subst ha
+      cases hb
+      exact Relation.ReflTransGen.single
+        (smallEStepReln_declStepReln env stffi ev cs env' stffi' ev' cs'
+          benv st locs p dcs hstep)
+  | trans h1 h2 ih1 ih2 =>
+      rename_i _a mid _c
+      intro env stffi ev cs env' stffi' ev' cs' ha hb
+      rcases mid with ⟨envm, stffim, evm, csm⟩
+      have h1' := ih1 env stffi ev cs envm stffim evm csm ha rfl
+      have h2' := ih2 envm stffim evm csm env' stffi' ev' cs' rfl hb
+      exact Relation.ReflTransGen.trans h1' h2'
+
+/-- HOL `e_step_reln_decl_step_reln`
+    (`smallStepPropsScript.sml:1308-1324`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "e_step_reln_decl_step_reln" 1308]
+theorem eStepRelnDeclStepReln {σ : Type} :
+    ∀ (env : SemEnv Value) (stffi : Store Value × HolFfiState σ)
+      (ev : ExpValExn) (cs : List SmallCtxt) (env' : SemEnv Value)
+      (stffi' : Store Value × HolFfiState σ) (ev' : ExpValExn)
+      (cs' : List SmallCtxt) (benv : SemEnv Value) (st : State σ)
+      (locs : Locs) (p : Pat) (dcs : DeclCtxt),
+      Relation.ReflTransGen smallEStepReln (env, stffi, ev, cs)
+          (env', stffi', ev', cs') →
+        Relation.ReflTransGen (smallDeclStepReln benv)
+          ({ st with refs := stffi.1, ffi := stffi.2 },
+            .expVal env ev cs locs p, dcs)
+          ({ st with refs := stffi'.1, ffi := stffi'.2 },
+            .expVal env' ev' cs' locs p, dcs) := by
+  intro env stffi ev cs env' stffi' ev' cs' benv st locs p dcs h
+  exact smallEStepReln_rtc_declStepReln benv st locs p dcs
+    (env, stffi, ev, cs) (env', stffi', ev', cs') h
+    env stffi ev cs env' stffi' ev' cs' rfl rfl
+
 end Flapjack.AltSemantics
 
 

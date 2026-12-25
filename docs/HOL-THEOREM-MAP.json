@@ -176777,5 +176777,85 @@
   "lean_name": "collapseEnvAppendAlt",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture collapse_env_APPEND_alt_typed: HOL states forall c1 c2 benv, collapse_env benv (c1 ++ c2) = collapse_env empty_dec_env c1 +++ collapse_env benv c2. Lean collapseEnvAppendAlt keeps binder order c1, c2, benv and renders the right-hand side as extendDecEnv (collapseEnv emptyDecEnv c1) (collapseEnv benv c2). The proof rewrites the left-hand side with the tagged collapseEnvAppend and then applies collapseEnvSplit. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_dec_prefix",
+  "hol_line": 1219,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalDecPrefix",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_dec_prefix_typed: HOL states forall benv dst dst' res, (decl_step_reln benv)^* dst dst' implies small_eval_dec benv dst' res implies small_eval_dec benv dst res, with shared state type α. Lean smallEvalDecPrefix keeps the exact binder order benv, dst, dst', res and renders the closure as ReflTransGen (smallDeclStepReln benv). The proof cases on the result value/error constructors and composes the leading closure with the suffix closure of smallEvalDec via ReflTransGen.trans. Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ctxt_weaken_Dstep",
+  "hol_line": 1232,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepCtxtWeakenDstep",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ctxt_weaken_Dstep_typed: HOL states forall benv extra st dev c s' dev' c', decl_step (collapse_env benv extra) (st,dev,c) = Dstep (s',dev',c') implies decl_step benv (st,dev,c ++ extra) = Dstep (s',dev',c' ++ extra), with shared state type. Lean declStepCtxtWeakenDstep keeps that binder order and conclusion, rendering decl_step as smallDeclStep. The proof uses the private appendCtxtResult and smallDeclStep_ctxtWeaken helpers: the private smallDeclStep_ctxtWeaken shows the step equals appendCtxtResult extra of the collapsed step for any non-ddone continuation, and the Dstep case rewrites the collapsed step and appendCtxtResult. The private helpers are untagged Flapjack infrastructure; smallDeclStep_ctxtWeaken relies on the tagged collapseEnvAppend and the private smallDeclContinue_append helpers. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ctxt_weaken_Dabort",
+  "hol_line": 1245,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepCtxtWeakenDabort",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ctxt_weaken_Dabort_typed: HOL binds benv, extra, st : state, dev, c, then the unused s' : α, dev' : β, c' : γ, then a : abort, and states decl_step (collapse_env benv extra) (st,dev,c) = Dabort a implies decl_step benv (st,dev,c ++ extra) = Dabort a. Lean declStepCtxtWeakenDabort keeps the independent types σ α β γ and binder order, retaining the unused witnesses as _s', _dev', _c', and the same implication. The proof applies the private smallDeclStep_ctxtWeaken helper, rewrites the collapsed step, and uses appendCtxtResult on the dabort result. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ctxt_weaken_Draise",
+  "hol_line": 1258,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepCtxtWeakenDraise",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ctxt_weaken_Draise_typed: HOL binds benv, extra, st : state, dev, c, then the unused s' : α, dev' : β, c' : γ, then a : v, and states decl_step (collapse_env benv extra) (st,dev,c) = Draise a implies decl_step benv (st,dev,c ++ extra) = Draise a. Lean declStepCtxtWeakenDraise keeps the independent types σ α β γ and binder order, retaining the unused witnesses as _s', _dev', _c', and the same implication. The proof applies the private smallDeclStep_ctxtWeaken helper, rewrites the collapsed step, and uses appendCtxtResult on the draise result. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ctxt_weaken_err",
+  "hol_line": 1271,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepCtxtWeakenErr",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ctxt_weaken_err_typed: HOL binds benv, extra, st : state, dev, c, then the unused s' : α, dev' : β, c' : γ, then a : v error_result, and states decl_step (collapse_env benv extra) (st,dev,c) = Rerr_to_decl_step_result a implies decl_step benv (st,dev,c ++ extra) = Rerr_to_decl_step_result a. Lean declStepCtxtWeakenErr keeps the independent types σ α β γ and binder order, retaining the unused witnesses as _s', _dev', _c', and renders Rerr_to_decl_step_result as rerrToDeclStepResult. The proof cases on a: raise uses the tagged declStepCtxtWeakenDraise, abort uses declStepCtxtWeakenDabort. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "RTC_decl_step_reln_ctxt_weaken",
+  "hol_line": 1280,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "rtcDeclStepRelnCtxtWeaken",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture RTC_decl_step_reln_ctxt_weaken_typed: HOL states forall benv extra st dev c s' dev' c', (decl_step_reln (collapse_env benv extra))^* (st,dev,c) (s',dev',c') implies (decl_step_reln benv)^* (st,dev,c ++ extra) (s',dev',c' ++ extra), over state type 'ffi. Lean rtcDeclStepRelnCtxtWeaken keeps the exact binder order and closure endpoints, rendering the closure as Relation.ReflTransGen (smallDeclStepReln ...). The proof maps the closure with private smallDeclStepReln_ctxtWeaken on each step, using smallDeclStep_ctxtWeaken and the tagged declStepCtxtWeakenDstep, and applies ReflTransGen induction. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_to_Draise",
+  "hol_line": 1292,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepToDraise",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_to_Draise_typed: HOL states forall env st dev c ex, decl_step env (st,dev,c) = Draise ex iff (exists env' v locs p, dev = ExpVal env' (Val v) [] locs p and ALL_DISTINCT (pat_bindings p) and pmatch (collapse_env env c).c st.refs p v [] = No_match and ex = bind_exn_v) or (exists env' v env'' locs p, dev = ExpVal env' (Exn v) [] locs p and ex = v), with env'' : α an unused independent witness. Lean declStepToDraise keeps the exact binder order env, st, dev, c, ex, the first disjunct with all four conjuncts in order, and the second disjunct with env', v, locs, p, dev = .expVal env' (.exn v) [] locs p and ex = v; it omits the vacuous env'' : α witness and independent type as documented beside the declaration (as in smallEvalListAppError). The proof cases on dev and declaration/expression forms, using split on the guarded declaration branches and the pmatch result in the value case; the reverse direction substitutes the witness equations and simplifies smallDeclStep with the Nodup and pmatch facts or the exception shape. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep/pmatch (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_reln_decl_step_reln",
+  "hol_line": 1308,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepRelnDeclStepReln",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_reln_decl_step_reln_typed: HOL states forall env stffi ev cs env' stffi' ev' cs' benv st locs p dcs, (e_step_reln)^* (env,stffi,ev,cs) (env',stffi',ev',cs') implies (decl_step_reln benv)^* (st with refs := FST stffi; ffi := SND stffi, ExpVal env ev cs locs p, dcs) (st with refs := FST stffi'; ffi := SND stffi', ExpVal env' ev' cs' locs p, dcs), over shared ffi type 'ffi. Lean eStepRelnDeclStepReln keeps the exact binder order and the record-update states with refs := stffi.1, ffi := stffi.2, and renders the closures as ReflTransGen smallEStepReln and ReflTransGen (smallDeclStepReln benv). The proof maps every single smallEStepReln step to a smallDeclStepReln step via the private smallEStepReln_declStepReln helper (unfolding smallDeclStep on the expVal case and using the smallEStep equation), then transports the closure with the private smallEStepReln_rtc_declStepReln helper by ReflTransGen trans_induction_on. The helpers are untagged infrastructure. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
 }
 ]
