@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.StackRemove.Proofs.CompCorrect.ShMemOp
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.BytearrayReads
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.WriteBytearrayFrame
 public import Flapjack.Compiler.Backend.StackRemove
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -97,90 +98,44 @@ theorem compCorrectFFI {width : Nat} [NeZero width] {C F : Type}
   have ffiEq : target.ffi = source.ffi :=
     (RelationLaws.stateRelConst jump bounds pointer source target relation).2.2.2.2.1
   rw [evaluate_ffi] at sourceRun
-  cases readLen : getVar len source with
-  | none =>
-    simp only [readLen] at sourceRun
-    exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-  | some value =>
-    cases value with
-    | loc block offset =>
-      simp only [readLen] at sourceRun
-      exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-    | word length1 =>
-      cases readPtr : getVar ptr source with
-      | none =>
-        simp only [readLen, readPtr] at sourceRun
-        exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-      | some value =>
-        cases value with
-        | loc block offset =>
-          simp only [readLen, readPtr] at sourceRun
-          exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-        | word address1 =>
-          cases readLen2 : getVar len2 source with
-          | none =>
-            simp only [readLen, readPtr, readLen2] at sourceRun
-            exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-          | some value =>
-            cases value with
-            | loc block offset =>
-              simp only [readLen, readPtr, readLen2] at sourceRun
-              exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-            | word length2 =>
-              cases readPtr2 : getVar ptr2 source with
-              | none =>
-                simp only [readLen, readPtr, readLen2, readPtr2] at sourceRun
-                exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-              | some value =>
-                cases value with
-                | loc block offset =>
-                  simp only [readLen, readPtr, readLen2, readPtr2] at sourceRun
-                  exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-                | word address2 =>
-                  simp only [readLen, readPtr, readLen2, readPtr2] at sourceRun
-                  cases read1 : readBytearrayWordHOL address1 length1.toNat (memLoadByteAuxExact source.memory source.mdomain source.be) with
-                  | none =>
-                    simp only [read1] at sourceRun
-                    exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-                  | some config =>
-                    cases read2 : readBytearrayWordHOL address2 length2.toNat (memLoadByteAuxExact source.memory source.mdomain source.be) with
-                    | none =>
-                      simp only [read1,read2] at sourceRun
-                      exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-                    | some bytes =>
-                      have targetRead1 := BytearrayReads.readBytearrayImp jump bounds pointer length1.toNat address1 source target config ⟨relation,read1⟩
-                      have targetRead2 := BytearrayReads.readBytearrayImp jump bounds pointer length2.toNat address2 source target bytes ⟨relation,read2⟩
-                      simp only [read1,read2] at sourceRun
-                      cases call : callFFIHOL source.ffi (.extCall name) config bytes with
-                      | final outcome =>
-                        simp only [call] at sourceRun
-                        rcases Prod.mk.inj sourceRun with ⟨resultEq,postEq⟩
-                        subst result
-                        subst postSource
-                        refine ⟨0,target,?_,ffiEq⟩
-                        simpa only [comp,Nat.zero_add] using
-                          (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
-                            simp only [← lenEq,← ptrEq,← len2Eq,← ptr2Eq,readLen,readPtr,readLen2,readPtr2,targetRead1,targetRead2,ffiEq,call])
-                      | ret newFfi newBytes =>
-                        simp only [call] at sourceRun
-                        rcases Prod.mk.inj sourceRun with ⟨resultEq,postEq⟩
-                        subst result
-                        subst postSource
-                        have returnedLength := callFFILengthHOL source.ffi (.extCall name) config bytes newBytes newFfi call
-                        have readLength := readBytearrayGenericHOL_length address2 length2.toNat
-                          (memLoadByteAuxExact source.memory source.mdomain source.be) bytes read2
-                        have writeRead : readBytearrayWordHOL address2 newBytes.length
-                            (memLoadByteAuxExact source.memory source.mdomain source.be) = some bytes := by
-                          rw [returnedLength,readLength]
-                          exact read2
-                        refine ⟨0,{target with
-                          memory := writeBytearrayExact address2 newBytes target.memory target.mdomain target.be
-                          regs := restrictIn target.regs target.ffiSaveRegs
-                          fpRegs := HolFiniteMapExact.empty
-                          ffi := newFfi},?_,?_⟩
-                        · simpa only [comp,Nat.zero_add] using
-                            (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
-                              simp only [← lenEq,← ptrEq,← len2Eq,← ptr2Eq,readLen,readPtr,readLen2,readPtr2,targetRead1,targetRead2,ffiEq,call])
-                        · exact stateRelFfiWriteback jump bounds pointer source target address2 newBytes bytes newFfi relation writeRead
+  case_eqs at sourceRun
+  case h_1 =>
+    rename_i _x6 _x5 _x4 _x3 w1 w2 w3 w4 hlen hptr hlen2 hptr2 _x2 _x1 bytes bytes2
+      hread1 hread2 _x outcome hcall
+    have targetRead1 := BytearrayReads.readBytearrayImp jump bounds pointer w1.toNat w2 source
+      target bytes ⟨relation, hread1⟩
+    have targetRead2 := BytearrayReads.readBytearrayImp jump bounds pointer w3.toNat w4 source
+      target bytes2 ⟨relation, hread2⟩
+    refine ⟨0, target, ?_, ffiEq⟩
+    simpa only [comp, Nat.zero_add] using
+      (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
+        simp only [← lenEq, ← ptrEq, ← len2Eq, ← ptr2Eq, hlen, hptr, hlen2, hptr2,
+          targetRead1, targetRead2, ffiEq, hcall])
+  case h_2 =>
+    rename_i _x6 _x5 _x4 _x3 w1 w2 w3 w4 hlen hptr hlen2 hptr2 _x2 _x1 bytes bytes2
+      hread1 hread2 _x newFfi newBytes hcall
+    have targetRead1 := BytearrayReads.readBytearrayImp jump bounds pointer w1.toNat w2 source
+      target bytes ⟨relation, hread1⟩
+    have targetRead2 := BytearrayReads.readBytearrayImp jump bounds pointer w3.toNat w4 source
+      target bytes2 ⟨relation, hread2⟩
+    have returnedLength := callFFILengthHOL source.ffi (.extCall name) bytes bytes2 newBytes
+      newFfi hcall
+    have readLength := readBytearrayGenericHOL_length w4 w3.toNat
+      (memLoadByteAuxExact source.memory source.mdomain source.be) bytes2 hread2
+    have writeRead : readBytearrayWordHOL w4 newBytes.length
+        (memLoadByteAuxExact source.memory source.mdomain source.be) = some bytes2 := by
+      rw [returnedLength, readLength]
+      exact hread2
+    refine ⟨0, { target with
+      memory := writeBytearrayExact w4 newBytes target.memory target.mdomain target.be
+      regs := restrictIn target.regs target.ffiSaveRegs
+      fpRegs := HolFiniteMapExact.empty
+      ffi := newFfi }, ?_, ?_⟩
+    · simpa only [comp, Nat.zero_add] using
+        (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
+          simp only [← lenEq, ← ptrEq, ← len2Eq, ← ptr2Eq, hlen, hptr, hlen2, hptr2,
+            targetRead1, targetRead2, ffiEq, hcall])
+    · exact stateRelFfiWriteback jump bounds pointer source target w4 newBytes bytes2 newFfi
+        relation writeRead
 
 end Flapjack.Compiler.Backend.StackRemove.CompCorrect.FFI
