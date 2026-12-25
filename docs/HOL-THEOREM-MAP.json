@@ -176695,5 +176695,87 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture untyped_safety_exp_typed: HOL states forall s env e, (exists r, small_eval env s e [] r) iff not e_diverges env s e, over state type α. Lean untypedSafetyExp keeps the exact binder order s, env, e and states the iff with smallEval and smallEDiverges. The proof combines the tagged smallExpSafety1 and smallExpSafety2 with a case split on the disjunction. Inherits reals_as_rational_cuts through smallEval/smallEDiverges/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_decs_determ",
+  "hol_line": 1095,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalDecsDeterm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture small_eval_decs_determ_typed: HOL states forall env st ds r1 r2, small_eval_decs env st ds r1 and small_eval_decs env st ds r2 imply r1 = r2, over the shared state type α and result carrier state x (sem_env, v) result. Lean smallEvalDecsDeterm keeps that binder order and the conjunction premise as one hypothesis, rendering small_eval_decs as SmallEvalDecs. The proof inducts on the first derivation and cases the second: the nil case is reflexive; consVal compares the head smallEvalDec results with the tagged smallEvalDecDeterm, substitutes the head result, and applies the induction hypothesis to the tail results; consErr compares the head result and returns the equality of error results, with mismatched val/err heads closed by determinism. The elaborated constant closure is false for reals_as_rational_cuts inheritance because the theorem statement mentions only the SmallEvalDecs inductive type, matching the SmallEvalDecs row."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_decl_total",
+  "hol_line": 1121,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallDeclTotal",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_decl_total_typed: HOL states forall env a, (forall b, not small_eval_dec env a b) iff small_decl_diverges env a, with a : state x decl_eval x decl_ctxt and b : state x (sem_env, v) result. Lean smallDeclTotal keeps the binder order env, a, the universal-no-result side with b a result pair, and smallDeclDiverges on the other side. The proof has both directions: diverging evaluation reaches a state whose next step is always a dstep, contradicting the result-ending value/draise/dabort shapes of smallEvalDec; conversely, at a reachable declaration state, a dstep is the required witness, a dabort or draise yields the corresponding error result, and ddone uses the tagged holDeclStepToDdone to recover Env e with empty context and the value result. Inherits reals_as_rational_cuts through smallEvalDec/smallDeclDiverges/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "extend_dec_env_empty_dec_env",
+  "hol_line": 1152,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "extendDecEnvEmptyDecEnv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture extend_dec_env_empty_dec_env_typed: HOL states the conjunction forall env, env +++ empty_dec_env = env and forall env, empty_dec_env +++ env = env, over v sem_env. Lean extendDecEnvEmptyDecEnv keeps the conjunction order and states extendDecEnv env emptyDecEnv = env and extendDecEnv emptyDecEnv env = env. The proof uses private helper lemmas extendDecEnv_empty_right_hol and extendDecEnv_empty_left_hol that case on the sem_env and namespace payloads and reduce nsAppend with nsEmpty to append with the empty list. Those helpers are untagged Flapjack infrastructure. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "collapse_env_def",
+  "hol_line": 1159,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "collapseEnvDef",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_def_typed: HOL's four conjuncts are collapse_env benv [] = benv, collapse_env benv (Cdmod mn env ds :: cs) = env +++ collapse_env benv cs, collapse_env benv (CdlocalL lenv lds gds :: cs) = lenv +++ collapse_env benv cs, and collapse_env benv (CdlocalG lenv genv gds :: cs) = genv +++ lenv +++ collapse_env benv cs. Lean collapseEnvDef keeps the same four conjuncts and binder order benv, mn, env, ds, cs; lenv, lds, gds, cs; lenv, genv, gds, cs, rendering the left-associated HOL +++ chain as extendDecEnv (extendDecEnv genv lenv) (collapseEnv benv cs). This is the theorem counterpart at smallStepPropsScript line 1159 distinct from the smallStepScript collapse_env_def definition already tagged on collapseEnv; each clause holds by definitional unfolding. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "collapse_env_APPEND",
+  "hol_line": 1171,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "collapseEnvAppend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_APPEND_typed: HOL states forall c1 c2 benv, collapse_env benv (c1 ++ c2) = collapse_env (collapse_env benv c2) c1. Lean collapseEnvAppend keeps the exact binder order c1, c2, benv and the same equation with collapseEnv and List.append. The proof inducts on c1 and cases on the frame constructor, unfolding collapseEnv on each side and rewriting with the induction hypothesis. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "extend_collapse_env",
+  "hol_line": 1179,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "extendCollapseEnv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture extend_collapse_env_typed: HOL states forall c benv env, (collapse_env env c) +++ benv = collapse_env (extend_dec_env env benv) c. Lean extendCollapseEnv keeps binder order c, benv, env and renders both HOL +++ occurrences as extendDecEnv in new-environment-first order. The proof inducts on c, cases on the frame constructor, unfolds collapseEnv, applies the tagged extendDecEnv_assoc to reassociate the extended environment, and rewrites with the induction hypothesis. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "collapse_env_unchanged",
+  "hol_line": 1190,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "collapseEnvUnchanged",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_unchanged_typed: HOL states forall c benv, collapse_env benv c = benv iff collapse_env empty_dec_env c = empty_dec_env. Lean collapseEnvUnchanged keeps binder order c, benv and both sides of the iff. The proof rewrites collapseEnv benv c using extendCollapseEnv with the identity extendDecEnv emptyDecEnv benv = benv, then uses the private extendDecEnv_eq_iff_empty lemma: extendDecEnv x benv = benv iff x = emptyDecEnv, proved by case analysis on sem_env and namespace payloads and the private list_append_eq_right_empty lemma. The helpers are untagged infrastructure. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "collapse_env_split",
+  "hol_line": 1204,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "collapseEnvSplit",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_split_typed: HOL states forall benv env, collapse_env benv env = collapse_env empty_dec_env env +++ benv. Lean collapseEnvSplit keeps binder order benv, env and renders the right-hand side as extendDecEnv (collapseEnv emptyDecEnv env) benv. The proof applies the tagged extendCollapseEnv at emptyDecEnv and rewrites extendDecEnv emptyDecEnv benv to benv with extendDecEnvEmptyDecEnv. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "collapse_env_APPEND_alt",
+  "hol_line": 1211,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "collapseEnvAppendAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_APPEND_alt_typed: HOL states forall c1 c2 benv, collapse_env benv (c1 ++ c2) = collapse_env empty_dec_env c1 +++ collapse_env benv c2. Lean collapseEnvAppendAlt keeps binder order c1, c2, benv and renders the right-hand side as extendDecEnv (collapseEnv emptyDecEnv c1) (collapseEnv benv c2). The proof rewrites the left-hand side with the tagged collapseEnvAppend and then applies collapseEnvSplit. The statement mentions no evaluator or real rendering, so no reals dependency is recorded."
 }
 ]

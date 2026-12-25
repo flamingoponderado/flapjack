@@ -1,7 +1,10 @@
 module
 
 public import Flapjack.AltSemantics.SmallStep
+public import Flapjack.AltSemantics.Determ
 public import Flapjack.EvaluateProps
+public import Flapjack.NamespaceProps
+public import Flapjack.SemanticPrimitivesProps.Environment
 public import Flapjack.EvaluateProps.DoApp
 public import Flapjack.SemanticPrimitivesHOL.ApplyProps
 public import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
@@ -3898,6 +3901,296 @@ theorem untypedSafetyExp {α : Type} :
     rcases smallExpSafety2 () () s env e with hdiv | heval
     · exact absurd hdiv hndiv
     · exact heval
+
+/-- HOL `small_eval_decs_determ`
+    (`smallStepPropsScript.sml:1095-1104`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_decs_determ" 1095]
+theorem smallEvalDecsDeterm {α : Type} :
+    ∀ (env : SemEnv Value) (st : State α) (ds : List Dec)
+      (r1 r2 : State α × Result (SemEnv Value) Value),
+      SmallEvalDecs env st ds r1 ∧ SmallEvalDecs env st ds r2 →
+        r1 = r2 := by
+  intro env st ds r1 r2 h
+  obtain ⟨h1, h2⟩ := h
+  revert r2
+  induction h1 with
+  | nil benv st =>
+      intro r2 h2
+      cases h2 with
+      | nil => rfl
+  | consVal hdec hrest ih =>
+      intro r2 h2
+      cases h2 with
+      | consVal hdec2 hrest2 =>
+          have hhead : (_, _) = (_, _) :=
+            smallEvalDecDeterm _ _ _ _ ⟨hdec, hdec2⟩
+          cases hhead
+          have htail := ih _ hrest2
+          injection htail with hst hres
+          rw [hst, hres]
+      | consErr hdec2 =>
+          have hhead := smallEvalDecDeterm _ _ _ _ ⟨hdec, hdec2⟩
+          cases hhead
+  | consErr hdec =>
+      intro r2 h2
+      cases h2 with
+      | consVal hdec2 hrest2 =>
+          have hhead := smallEvalDecDeterm _ _ _ _ ⟨hdec, hdec2⟩
+          cases hhead
+      | consErr hdec2 =>
+          exact smallEvalDecDeterm _ _ _ _ ⟨hdec, hdec2⟩
+
+/-- HOL `small_decl_total` (`smallStepPropsScript.sml:1121-1150`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_decl_total" 1121]
+theorem smallDeclTotal {α : Type} :
+    ∀ (env : SemEnv Value) (a : SmallDeclState α),
+      (∀ b : State α × Result (SemEnv Value) Value,
+        ¬ smallEvalDec env a b) ↔
+      smallDeclDiverges env a := by
+  intro env a
+  constructor
+  · intro hno b hrtc
+    rcases b with ⟨st, dev, dcs⟩
+    cases hstep : smallDeclStep env (st, dev, dcs) with
+    | dstep c => exact ⟨c, hstep⟩
+    | dabort ab =>
+        exfalso
+        apply hno (st, .err (.abort ab))
+        simp only [smallEvalDec]
+        exact ⟨dev, dcs, hrtc, hstep⟩
+    | ddone =>
+        exfalso
+        have hdd := (holDeclStepToDdone env st dev dcs).mp hstep
+        rcases hdd with ⟨e, rfl, rfl⟩
+        apply hno (st, .val e)
+        simp only [smallEvalDec]
+        exact hrtc
+    | draise exn =>
+        exfalso
+        apply hno (st, .err (.raise exn))
+        simp only [smallEvalDec]
+        exact ⟨dev, dcs, hrtc, hstep⟩
+  · intro hdiv b hev
+    rcases b with ⟨st, res⟩
+    cases res with
+    | val e =>
+        simp only [smallEvalDec] at hev
+        rcases hdiv (st, .env e, []) hev with ⟨c, hc⟩
+        simp only [smallDeclStepReln, smallDeclStep, smallDeclContinue] at hc
+        cases hc
+    | err err =>
+        cases err with
+        | raise v =>
+            simp only [smallEvalDec] at hev
+            rcases hev with ⟨dev', dcs', hrtc, hstep⟩
+            rcases hdiv (st, dev', dcs') hrtc with ⟨c, hc⟩
+            simp only [smallDeclStepReln] at hc
+            rw [hstep] at hc
+            cases hc
+        | abort a0 =>
+            simp only [smallEvalDec] at hev
+            rcases hev with ⟨dev', dcs', hrtc, hstep⟩
+            rcases hdiv (st, dev', dcs') hrtc with ⟨c, hc⟩
+            simp only [smallDeclStepReln] at hc
+            rw [hstep] at hc
+            cases hc
+
+private theorem extendDecEnv_empty_right_hol (env : SemEnv Value) :
+    extendDecEnv env emptyDecEnv = env := by
+  cases env with
+  | mk v c =>
+      cases v with
+      | bind vv vm =>
+          cases c with
+          | bind cv cm =>
+              simp [extendDecEnv, emptyDecEnv, nsAppend, nsEmpty]
+
+private theorem extendDecEnv_empty_left_hol (env : SemEnv Value) :
+    extendDecEnv emptyDecEnv env = env := by
+  cases env with
+  | mk v c =>
+      cases v with
+      | bind vv vm =>
+          cases c with
+          | bind cv cm =>
+              simp [extendDecEnv, emptyDecEnv, nsAppend, nsEmpty]
+
+/-- HOL `extend_dec_env_empty_dec_env`
+    (`smallStepPropsScript.sml:1152-1157`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "extend_dec_env_empty_dec_env" 1152]
+theorem extendDecEnvEmptyDecEnv :
+    (∀ env : SemEnv Value, extendDecEnv env emptyDecEnv = env) ∧
+      (∀ env : SemEnv Value, extendDecEnv emptyDecEnv env = env) :=
+  ⟨extendDecEnv_empty_right_hol, extendDecEnv_empty_left_hol⟩
+
+/-- HOL `collapse_env_def` (`smallStepPropsScript.sml:1159-1169`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "collapse_env_def" 1159]
+theorem collapseEnvDef :
+    (∀ benv : SemEnv Value, collapseEnv benv [] = benv) ∧
+      (∀ (benv : SemEnv Value) (mn : ModN) (env : SemEnv Value)
+        (ds : List Dec) (cs : DeclCtxt),
+        collapseEnv benv (.cdmod mn env ds :: cs) =
+          extendDecEnv env (collapseEnv benv cs)) ∧
+      (∀ (benv lenv : SemEnv Value) (lds gds : List Dec) (cs : DeclCtxt),
+        collapseEnv benv (.cdlocalL lenv lds gds :: cs) =
+          extendDecEnv lenv (collapseEnv benv cs)) ∧
+      ∀ (benv lenv genv : SemEnv Value) (gds : List Dec) (cs : DeclCtxt),
+        collapseEnv benv (.cdlocalG lenv genv gds :: cs) =
+          extendDecEnv (extendDecEnv genv lenv) (collapseEnv benv cs) := by
+  constructor
+  · intro benv
+    rfl
+  constructor
+  · intro benv mn env ds cs
+    rfl
+  constructor
+  · intro benv lenv lds gds cs
+    rfl
+  · intro benv lenv genv gds cs
+    rfl
+
+/-- HOL `collapse_env_APPEND`
+    (`smallStepPropsScript.sml:1171-1177`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "collapse_env_APPEND" 1171]
+theorem collapseEnvAppend :
+    ∀ (c1 c2 : DeclCtxt) (benv : SemEnv Value),
+      collapseEnv benv (c1 ++ c2) =
+        collapseEnv (collapseEnv benv c2) c1 := by
+  intro c1
+  induction c1 with
+  | nil =>
+      intro c2 benv
+      rfl
+  | cons frame rest ih =>
+      intro c2 benv
+      cases frame with
+      | cdmod mn env ds =>
+          simp only [List.cons_append, collapseEnv]
+          rw [ih]
+      | cdlocalL lenv lds gds =>
+          simp only [List.cons_append, collapseEnv]
+          rw [ih]
+      | cdlocalG lenv genv gds =>
+          simp only [List.cons_append, collapseEnv]
+          rw [ih]
+
+/-- HOL `extend_collapse_env`
+    (`smallStepPropsScript.sml:1179-1188`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "extend_collapse_env" 1179]
+theorem extendCollapseEnv :
+    ∀ (c : DeclCtxt) (benv env : SemEnv Value),
+      extendDecEnv (collapseEnv env c) benv =
+        collapseEnv (extendDecEnv env benv) c := by
+  intro c
+  induction c with
+  | nil =>
+      intro benv env
+      rfl
+  | cons frame rest ih =>
+      intro benv env
+      cases frame with
+      | cdmod mn env' ds =>
+          simp only [collapseEnv]
+          rw [← Flapjack.SemanticPrimitivesProps.extendDecEnv_assoc env'
+            (collapseEnv env rest) benv]
+          rw [ih]
+      | cdlocalL lenv lds gds =>
+          simp only [collapseEnv]
+          rw [← Flapjack.SemanticPrimitivesProps.extendDecEnv_assoc lenv
+            (collapseEnv env rest) benv]
+          rw [ih]
+      | cdlocalG lenv genv gds =>
+          simp only [collapseEnv]
+          rw [← Flapjack.SemanticPrimitivesProps.extendDecEnv_assoc
+            (extendDecEnv genv lenv) (collapseEnv env rest) benv]
+          rw [ih]
+
+private theorem list_append_eq_right_empty {α : Type} {a b : List α}
+    (h : a ++ b = b) : a = [] := by
+  induction a with
+  | nil => rfl
+  | cons x xs ih =>
+      have hlen := congrArg List.length h
+      simp only [List.length_cons, List.length_append] at hlen
+      omega
+
+private theorem extendDecEnv_eq_iff_empty (x benv : SemEnv Value) :
+    extendDecEnv x benv = benv ↔ x = emptyDecEnv := by
+  constructor
+  · intro h
+    cases x with
+    | mk xv xc =>
+        cases benv with
+        | mk bv bc =>
+            cases xv with
+            | bind xvv xvm =>
+                cases xc with
+                | bind xcv xcm =>
+                    cases bv with
+                    | bind bvv bvm =>
+                        cases bc with
+                        | bind bcv bcm =>
+                            simp only [extendDecEnv] at h
+                            injection h with hv hc
+                            simp only [nsAppend] at hv hc
+                            injection hv with hv1 hv2
+                            injection hc with hc1 hc2
+                            have e1 := list_append_eq_right_empty hv1
+                            have e2 := list_append_eq_right_empty hv2
+                            have e3 := list_append_eq_right_empty hc1
+                            have e4 := list_append_eq_right_empty hc2
+                            rw [e1, e2, e3, e4]
+                            rfl
+  · intro h
+    cases h
+    exact extendDecEnv_empty_left_hol benv
+
+/-- HOL `collapse_env_unchanged`
+    (`smallStepPropsScript.sml:1190-1202`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "collapse_env_unchanged" 1190]
+theorem collapseEnvUnchanged :
+    ∀ (c : DeclCtxt) (benv : SemEnv Value),
+      collapseEnv benv c = benv ↔
+        collapseEnv emptyDecEnv c = emptyDecEnv := by
+  intro c benv
+  have hsplit : collapseEnv benv c =
+      extendDecEnv (collapseEnv emptyDecEnv c) benv := by
+    have h := extendCollapseEnv c benv emptyDecEnv
+    rw [extendDecEnvEmptyDecEnv.2 benv] at h
+    exact h.symm
+  rw [hsplit]
+  exact extendDecEnv_eq_iff_empty _ benv
+
+/-- HOL `collapse_env_split` (`smallStepPropsScript.sml:1204-1209`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "collapse_env_split" 1204]
+theorem collapseEnvSplit :
+    ∀ (benv : SemEnv Value) (env : DeclCtxt),
+      collapseEnv benv env =
+        extendDecEnv (collapseEnv emptyDecEnv env) benv := by
+  intro benv env
+  have h := extendCollapseEnv env benv emptyDecEnv
+  rw [extendDecEnvEmptyDecEnv.2 benv] at h
+  exact h.symm
+
+/-- HOL `collapse_env_APPEND_alt`
+    (`smallStepPropsScript.sml:1211-1217`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "collapse_env_APPEND_alt" 1211]
+theorem collapseEnvAppendAlt :
+    ∀ (c1 c2 : DeclCtxt) (benv : SemEnv Value),
+      collapseEnv benv (c1 ++ c2) =
+        extendDecEnv (collapseEnv emptyDecEnv c1) (collapseEnv benv c2) := by
+  intro c1 c2 benv
+  rw [collapseEnvAppend]
+  rw [collapseEnvSplit]
 
 end Flapjack.AltSemantics
 
