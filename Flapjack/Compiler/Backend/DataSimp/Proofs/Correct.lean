@@ -66,7 +66,7 @@ theorem evaluate_call_handler_congr {C F : Type} (ret : Option (List Nat × Flap
     DataSem.evaluate (.call ret dest names (some (name, first))) state =
       DataSem.evaluate (.call ret dest names (some (name, second))) state := by
   simp only [DataSem.evaluate]
-  repeat' (split <;> try simp_all)
+  repeat' (split <;> simp_all)
 
 /-- Pointwise equivalent programs remain equivalent when sequenced. -/
 theorem evaluate_seq_congr {C F : Type} (first first' second second' : DataLang.Prog)

@@ -48,7 +48,7 @@ theorem memoryRel_depthSizeLimit {width : Nat} [NeZero width] (conf : DataToWord
       goodDimindex width → valueBlockSize v ≤ (2 ^ width) ^ (vDepth v + 1) := by
   generalize eqSize : valueBlockSize v = n
   induction n using Nat.strong_induction_on generalizing v location vars with
-  | h n ih =>
+| ind n ih =>
     rintro ⟨rel, good⟩
     rw [← eqSize]
     cases v with

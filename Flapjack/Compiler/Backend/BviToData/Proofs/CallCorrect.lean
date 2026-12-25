@@ -52,7 +52,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
     cases argsResult with
     | err error =>
       rw [BviSem.evaluate] at run
-      simp only [Bool.and_eq_true, if_neg valid] at run
+      simp only [Bool.and_eq_true, ite_eq_right valid] at run
       rw [BviSem.fixClock_evaluate, argsRun] at run
       simp only [Prod.mk.injEq] at run
       obtain ⟨rfl, rfl⟩ := run
@@ -92,7 +92,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
       | some result => simp [correctOutcome, isResult] at outcome
       | none =>
         rw [BviSem.evaluate] at run
-        simp only [Bool.and_eq_true, if_neg valid] at run
+        simp only [Bool.and_eq_true, ite_eq_right valid] at run
         rw [BviSem.fixClock_evaluate, argsRun] at run
         cases found : BvlSem.findCode dest values smid.code with
         | none =>
@@ -229,7 +229,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
             have recursive := calleeIH values smid callArgs body valid argsRun found clock
             cases handler with
             | none =>
-              simp only [found, if_neg clock] at run
+              simp only [found, ite_eq_right clock] at run
               rw [BviSem.fixClock_evaluate] at run
               have calleeFacts : BviSem.evaluate [body] callArgs (BviSem.decClock (ticks + 1) smid) = (res, s2) ∧ ¬isReturn res := by
                 cases callRun : BviSem.evaluate [body] callArgs (BviSem.decClock (ticks + 1) smid) with
@@ -290,7 +290,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                 · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
                   have run' : DataSem.evaluate (compileExp dataArgs.length body)
                       (DataSem.callEnv dataArgs size (DataSem.decClock timed)) = (some result, targetNext) := targetRun
-                  rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                  rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                   change DataSem.evaluate (.call none dest names none) timed = _
                   have readTimed : DataSem.getVars names timed.locals = some dataValues := by simpa [timed] using dataRead
                   have codeTimed : DataSem.findCode dest dataValues timed.code timed.stackFrameSizes =
@@ -367,7 +367,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                         none, [nmid], nmid + 1, none, ?_, ?_, relFinal, ?_⟩
                       · simp [compileSource, compiled]
                       · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                        rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                        rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                         change DataSem.evaluate (.call (some ([nmid], namesOfList (live ++ corr))) dest names none) timed = _
                         have clamped : DataSem.fixClock entered ((some (.val [dataResult]) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) =
                             ((some (.val [dataResult]) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) := by
@@ -388,7 +388,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                       some (.err (.abort reason)), [nmid], nmid + 1, ls2, ?_, ?_, finalRel, ?_⟩
                     · simp [compileSource, compiled]
                     · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                      rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                      rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                       change DataSem.evaluate (.call (some ([nmid], namesOfList (live ++ corr))) dest names none) timed = _
                       have clamped : DataSem.fixClock entered ((some (.err (.abort reason)) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) =
                           ((some (.err (.abort reason)) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) := by rw [← targetRun, DataSem.fixClockEvaluate]
@@ -412,7 +412,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                       some (.err (.raise raised)), [nmid], nmid + 1, ls2, ?_, ?_, finalRel, ?_⟩
                     · simp [compileSource, compiled]
                     · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                      rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                      rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                       change DataSem.evaluate (.call (some ([nmid], namesOfList (live ++ corr))) dest names none) timed = _
                       have clamped : DataSem.fixClock entered ((some (.err (.raise raised)) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) =
                           ((some (.err (.raise raised)) : Option (Result (List DataSem.Value) DataSem.Value)), targetNext) := by rw [← targetRun, DataSem.fixClockEvaluate]
@@ -420,7 +420,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                     · exact correctOutcome_seq values (.err (.raise (.exn (dataToBviValue raised)))) t1 tmid targetNext n nmid (nmid + 1)
                         corr live names [nmid] env false _ ls ls2 firstOutcome callOutcome
             | some handler =>
-              simp only [found, if_neg clock] at run
+              simp only [found, ite_eq_right clock] at run
               rw [BviSem.fixClock_evaluate] at run
               subst callArgs
               let entered := DataSem.callEnv dataArgs size (DataSem.pushEnv saved true (DataSem.decClock timed))
@@ -511,7 +511,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                           none, ?_, ?_, relMoved, ?_⟩
                         · simp [compileSource, compiled, handlerCompiled, ret, inner, call, after]
                         · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                          rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                          rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                           change DataSem.evaluate inner timed = _
                           apply evaluateSeq_continue call after timed moved _ callEval (by simpa using callBound)
                           simp [after, DataSem.evaluate]
@@ -528,7 +528,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                           none, ?_, ?_, ?_, ?_⟩
                         · simp [compileSource, compiled, handlerCompiled, ret, inner, call, after]
                         · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                          rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                          rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                           change DataSem.evaluate inner timed = _
                           exact evaluateSeq_continue call after timed moved _ callEval (by simpa using callBound) afterEval
                         · simpa [stateRel, final, DataSem.flushState] using relMoved
@@ -588,7 +588,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                     ls2, ?_, ?_, finalRel, ?_⟩
                   · simp [compileSource, compiled, handlerCompiled, ret, inner, call, after]
                   · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                    rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                    rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                     change DataSem.evaluate inner timed = _
                     exact evaluateSeq_stop call after timed targetNext _ callEval callBound
                   · exact correctOutcome_seq values (.err (.abort reason)) t1 tmid targetNext n nmid (n2 + 1)
@@ -731,7 +731,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                                     none, ?_, ?_, movedRel, ?_⟩
                                   · simp [compileSource, compiled, handlerCompiled, ret, inner, call, handlerProg, after, Flapjack.holHd]
                                   · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                                    rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                                    rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                                     change DataSem.evaluate inner timed = _
                                     apply evaluateSeq_continue call after timed moved _ callEval (by simpa using callBound)
                                     simp [after, DataSem.evaluate]
@@ -745,7 +745,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                                     none, ?_, ?_, ?_, ?_⟩
                                   · simp [compileSource, compiled, handlerCompiled, ret, inner, call, handlerProg, after, Flapjack.holHd]
                                   · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                                    rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                                    rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                                     change DataSem.evaluate inner timed = _
                                     exact evaluateSeq_continue call after timed moved _ callEval (by simpa using callBound) afterEval
                                   · simpa [stateRel, final, DataSem.flushState] using movedRel
@@ -800,7 +800,7 @@ theorem simulationFor_call {C F : Type} (ticks : Nat) (dest : Option Nat)
                                 ls3, ?_, ?_, handlerFinalRel, ?_⟩
                               · simp [compileSource, compiled, handlerCompiled, ret, inner, call, handlerProg, after, Flapjack.holHd]
                               · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                                rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                                rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                                 change DataSem.evaluate inner timed = _
                                 exact evaluateSeq_stop call after timed handlerNext result callEval (by simpa using callBound)
                               · exact correctOutcome_seq values res t1 tmid handlerNext n nmid (n2 + 1)

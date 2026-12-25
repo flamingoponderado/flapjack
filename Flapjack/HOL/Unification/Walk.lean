@@ -43,7 +43,7 @@ theorem vwalkEq {α : Type} (subst : HolFiniteMapExact Nat (Term α))
       | none => .var v := by
   intro v
   classical
-  simp only [vwalk, dif_pos h]
+  simp only [vwalk, dite_eq_left h]
   rw [WellFounded.fix_eq h (vwalkBody subst) v]
   unfold vwalkBody
   split <;> simp_all

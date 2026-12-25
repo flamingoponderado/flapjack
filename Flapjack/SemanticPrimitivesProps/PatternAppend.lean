@@ -98,11 +98,11 @@ private theorem pmatch_append_bindings (envC : Namespace ModN ConN (Nat × Stamp
               by_cases fits : (sameType expected actual && (patterns.length == arity)) = true
               · by_cases same : sameCtor expected actual = true
                 · by_cases lengthOk : (values.length == arity) = true
-                  · simp only [if_pos fits, if_pos same, if_pos lengthOk]
+                  · simp only [ite_eq_left fits, ite_eq_left same, ite_eq_left lengthOk]
                     exact pmatchList_append_bindings envC store patterns values pre suffix
-                  · simp only [if_pos fits, if_pos same, if_neg lengthOk]
-                · simp only [if_pos fits, if_neg same]
-              · simp only [if_neg fits]
+                  · simp only [ite_eq_left fits, ite_eq_left same, ite_eq_right lengthOk]
+                · simp only [ite_eq_left fits, ite_eq_right same]
+              · simp only [ite_eq_right fits]
       | litv lit => simp [pmatch, mapMatch]
       | closure env name body => simp [pmatch, mapMatch]
       | recclosure env fns name => simp [pmatch, mapMatch]

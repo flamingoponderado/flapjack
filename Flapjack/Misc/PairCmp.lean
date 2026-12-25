@@ -89,16 +89,16 @@ theorem totOrd_pairCmp {α β : Type} (c1 : α → α → Ordering) (c2 : β →
           rw [hau]
           exact (h1eq u u).mpr rfl
         have hlt1' : c2 b y = .lt := by
-          simp only [pairCmp, hc, if_true] at hlt1
+          simp only [pairCmp, hc, ite_true] at hlt1
           exact hlt1
         have hlt3' : c2 y v = .lt := by
-          simp only [pairCmp, hd, if_true] at hlt3
+          simp only [pairCmp, hd, ite_true] at hlt3
           exact hlt3
-        simp only [pairCmp, he, if_true]
+        simp only [pairCmp, he, ite_true]
         exact h2tr b y v ⟨hlt1', hlt3'⟩
       · have hax : a = x := (h1eq a x).mp hc
         have hlt : c1 x u = .lt := by
-          simp only [pairCmp, hd, if_false] at hlt3
+          simp only [pairCmp, hd, ite_false] at hlt3
           exact hlt3
         have hau : c1 a u = .lt := by
           rw [hax]
@@ -106,10 +106,10 @@ theorem totOrd_pairCmp {α β : Type} (c1 : α → α → Ordering) (c2 : β →
         have hne : c1 a u ≠ .eq := by
           rw [hau]
           simp
-        simp only [pairCmp, hne, if_false]
+        simp only [pairCmp, hne, ite_false]
         exact hau
     · have hlt : c1 a x = .lt := by
-        simp only [pairCmp, hc, if_false] at hlt1
+        simp only [pairCmp, hc, ite_false] at hlt1
         exact hlt1
       by_cases hd : c1 x u = .eq
       · have hxu : x = u := (h1eq x u).mp hd
@@ -119,16 +119,16 @@ theorem totOrd_pairCmp {α β : Type} (c1 : α → α → Ordering) (c2 : β →
         have hne : c1 a u ≠ .eq := by
           rw [hau]
           simp
-        simp only [pairCmp, hne, if_false]
+        simp only [pairCmp, hne, ite_false]
         exact hau
       · have hlt' : c1 x u = .lt := by
-          simp only [pairCmp, hd, if_false] at hlt3
+          simp only [pairCmp, hd, ite_false] at hlt3
           exact hlt3
         have hau : c1 a u = .lt := h1tr a x u ⟨hlt, hlt'⟩
         have hne : c1 a u ≠ .eq := by
           rw [hau]
           simp
-        simp only [pairCmp, hne, if_false]
+        simp only [pairCmp, hne, ite_false]
         exact hau
 
 end Flapjack

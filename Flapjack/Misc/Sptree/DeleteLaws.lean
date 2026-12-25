@@ -52,10 +52,10 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
   by_cases outside : sptLookup n t = none
   · have notmem : ¬ sptDomain t n := by
       simp [sptDomain, outside]
-    rw [if_pos outside]
+    rw [ite_eq_left outside]
     congr 1
-    funext x
-    apply propext
+    apply Set.ext
+    intro x
     constructor
     · intro both
       exact both.1
@@ -64,15 +64,15 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
       intro same
       rw [same] at inside
       exact notmem inside
-  · rw [if_neg outside]
+  · rw [ite_eq_right outside]
     have mem : sptDomain t n := by
       cases h : sptLookup n t with
       | none => exact absurd h outside
       | some v => simp [sptDomain, h]
-    have rebuild : sptDomain t =
-        (insert n {x | sptDomain t x ∧ x ≠ n} : Set Nat) := by
-      funext x
-      apply propext
+    have rebuild : Set.ofPred (sptDomain t) =
+        insert n {x | sptDomain t x ∧ x ≠ n} := by
+      apply Set.ext
+      intro x
       by_cases same : x = n
       · subst same
         constructor
@@ -95,9 +95,6 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
       ((sptDomain_finite t).subset (by
         intro x hx
         exact hx.1))]
-    have sameSet : {x | sptDomain t x ∧ x ≠ n} =
-        (fun x => sptDomain t x ∧ x ≠ n) := rfl
-    rw [sameSet]
     omega
 
 /-- Flapjack infrastructure: under well-formedness a branch node does not

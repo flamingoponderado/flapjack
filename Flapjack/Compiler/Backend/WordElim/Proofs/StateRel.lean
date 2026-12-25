@@ -524,7 +524,7 @@ theorem wordStateRel_jumpExc {width : Nat} [NeZero width] {C : Type} {F : Type}
   unfold WordSemStateFiniteExact.jumpExc at hjump ⊢
   rw [hhandler, hstack]
   by_cases hcond : s.handler < s.stack.length
-  · rw [if_pos hcond] at hjump ⊢
+  · rw [ite_eq_left hcond] at hjump ⊢
     cases hlastn : wordSemLastN (s.handler + 1) s.stack with
     | nil =>
         rw [hlastn] at hjump
@@ -555,7 +555,7 @@ theorem wordStateRel_jumpExc {width : Nat} [NeZero width] {C : Type} {F : Type}
                 intro x hx
                 exact findLocState_jumpExc_subset s reachable hdomain
                   (s.handler + 1) n lsz e0 e n m1 m2 rest (by rw [hlastn, hf, hh]) x hx
-  · rw [if_neg hcond] at hjump
+  · rw [ite_eq_right hcond] at hjump
     simp at hjump
 
 /-- Flapjack-only helper: the state `gc` returns. -/

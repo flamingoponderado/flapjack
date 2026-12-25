@@ -117,7 +117,9 @@ theorem evaluate_vars {C F : Type} (indices : List Nat) (env : List BvlSem.Value
           have headRun : BvlSem.evaluate [.var index] env state = (.val [value], state) := by
             simp [BvlSem.evaluate, headLookup]
           simp only [List.map_cons] at tailRun ⊢
-          rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, headRun, tailRun]
+          rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, headRun]
+          dsimp only
+          rw [tailRun]
           rfl
 
 namespace LookupVarsCarrier

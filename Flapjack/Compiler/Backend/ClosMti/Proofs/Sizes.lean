@@ -19,12 +19,12 @@ theorem collect_args_size (maxApp numArgs : Nat) (e : Exp) (numArgs' : Nat) (e' 
     (numArgs', e') = collectArgs maxApp numArgs e →
       numArgs' + expSizeHOL e' ≤ numArgs + expSizeHOL e) ?_ ?_ ?_
   · intro numArgs t more body cond ih numArgs' e' run
-    simp only [collectArgs, cond, if_true] at run
+    simp only [collectArgs, cond, ite_true] at run
     have step := ih numArgs' e' run
     simp only [expSizeHOL]
     omega
   · intro numArgs t more body cond numArgs' e' run
-    simp only [collectArgs, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectArgs, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     omega
   · intro numArgs e other numArgs' e' run
@@ -40,11 +40,11 @@ theorem collect_args_more (maxApp numArgs : Nat) (e : Exp) (numArgs' : Nat) (e' 
   refine collectArgs.induct maxApp (fun numArgs e => ∀ numArgs' e',
     (numArgs', e') = collectArgs maxApp numArgs e → numArgs ≤ numArgs') ?_ ?_ ?_
   · intro numArgs t more body cond ih numArgs' e' run
-    simp only [collectArgs, cond, if_true] at run
+    simp only [collectArgs, cond, ite_true] at run
     have step := ih numArgs' e' run
     omega
   · intro numArgs t more body cond numArgs' e' run
-    simp only [collectArgs, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectArgs, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     omega
   · intro numArgs e other numArgs' e' run
@@ -60,11 +60,11 @@ theorem collect_args_zero (maxApp numArgs : Nat) (e : Exp) (e' : Exp)
   refine collectArgs.induct maxApp (fun numArgs e => ∀ e',
     collectArgs maxApp numArgs e = (0, e') → numArgs = 0) ?_ ?_ ?_
   · intro numArgs t more body cond ih e' run
-    simp only [collectArgs, cond, if_true] at run
+    simp only [collectArgs, cond, ite_true] at run
     have step := ih e' run
     omega
   · intro numArgs t more body cond e' run
-    simp only [collectArgs, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectArgs, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨zero, _⟩ := run
     omega
   · intro numArgs e other e' run
@@ -91,12 +91,12 @@ theorem collect_apps_more (maxApp : Nat) (args : List Exp) (e : Exp) (args' : Li
   refine collectApps.induct maxApp (fun args e => ∀ args' e',
     (args', e') = collectApps maxApp args e → args.length ≤ args'.length) ?_ ?_ ?_
   · intro args t body more cond ih args' e' run
-    simp only [collectApps, cond, if_true] at run
+    simp only [collectApps, cond, ite_true] at run
     have step := ih args' e' run
     simp only [List.length_append] at step
     omega
   · intro args t body more cond args' e' run
-    simp only [collectApps, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectApps, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     omega
   · intro args e other args' e' run
@@ -114,13 +114,13 @@ theorem collect_apps_size (maxApp : Nat) (args : List Exp) (e : Exp) (args' : Li
     (args', e') = collectApps maxApp args e →
       expListSizeHOL args' + expSizeHOL e' ≤ expListSizeHOL args + expSizeHOL e) ?_ ?_ ?_
   · intro args t body more cond ih args' e' run
-    simp only [collectApps, cond, if_true] at run
+    simp only [collectApps, cond, ite_true] at run
     have step := ih args' e' run
     rw [exp3_size_append] at step
     simp only [expSizeHOL] at ⊢
     omega
   · intro args t body more cond args' e' run
-    simp only [collectApps, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectApps, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     omega
   · intro args e other args' e' run

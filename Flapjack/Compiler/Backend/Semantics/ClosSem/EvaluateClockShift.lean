@@ -119,6 +119,7 @@ theorem evaluate_list_addClock {C F : Type} (first second : ClosLang.Exp) (rest 
     | val values =>
       cases tailRun : evaluate (second :: rest) env headNext with
       | mk tailResult tailNext =>
+        dsimp only at run
         rw [tailRun] at run
         have tailNotTimeout : tailResult ≠ .err (.abort .timeoutError) := by
           intro bad
@@ -127,7 +128,9 @@ theorem evaluate_list_addClock {C F : Type} (first second : ClosLang.Exp) (rest 
           exact notTimeout run.1.symm
         have shiftedHead := headIH (.val values) headNext headRun (by simp)
         have shiftedTail := tailIH headNext tailNext tailResult headBound tailRun tailNotTimeout
-        rw [evaluate, fixClock_evaluate, shiftedHead, shiftedTail]
+        rw [evaluate, fixClock_evaluate, shiftedHead]
+        dsimp only
+        rw [shiftedTail]
         cases tailResult <;> simp_all
 
 

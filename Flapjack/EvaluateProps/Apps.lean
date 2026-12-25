@@ -83,7 +83,7 @@ theorem evaluate_Apps_Funs {σ : Type} (l : List AstHOL.Exp) (x : AstHOL.Exp) (n
                 have hrev2 : ([va] ++ [Value.closure env1 n1 (holFuns as e)]).reverse =
                     [Value.closure env1 n1 (holFuns as e), va] := by simp
                 rw [hrev2]
-                simp only [doOpApp, getOpClass, hclock, if_false]
+                simp only [doOpApp, getOpClass, hclock, ite_false]
               have hrev : (l1 ++ [a]).reverse = a :: l1.reverse := by simp
               have happs : holApps x (a :: l1.reverse) =
                   holApps (.app .opapp [x, a]) l1.reverse := by
@@ -248,7 +248,7 @@ theorem evaluate_Apps_Funs_timeout {σ : Type} (l : List AstHOL.Exp) (x : AstHOL
                   rw [(fixClockEvaluate mid env [a, x] []).1]
                   simp only [hargs]
                   rw [hrev2]
-                  simp only [doOpApp, getOpClass, hclock0, timeoutError, if_true]
+                  simp only [doOpApp, getOpClass, hclock0, timeoutError, ite_true]
                 cases l1 with
                 | nil =>
                   simp only [evaluate, Prod.mk.injEq, Result.val.injEq] at h1
@@ -278,7 +278,7 @@ theorem evaluate_Apps_Funs_timeout {σ : Type} (l : List AstHOL.Exp) (x : AstHOL
                   rw [(fixClockEvaluate mid env [a, x] []).1]
                   simp only [hargs]
                   rw [hrev2]
-                  simp only [doOpApp, getOpClass, hclock0, Nat.succ_ne_zero, if_false]
+                  simp only [doOpApp, getOpClass, hclock0, Nat.succ_ne_zero, ite_false]
                 cases as with
                 | nil =>
                   simp only [List.length_nil] at hclk
@@ -414,18 +414,18 @@ theorem evaluate_Apps {σ : Type} (xs : List AstHOL.Exp) (st : State σ) (env : 
                   (decClock s1', .val [.closure env1 n2 (holFuns as e)]) := by
                 intro hc
                 rw [happ]
-                simp only [hc, if_false, evaluate, holFuns]
+                simp only [hc, ite_false, evaluate, holFuns]
               have hlen3 : (l ++ [a]).length = (n2 :: as).length + 1 := by
                 simp only [List.length_append, List.length_cons, List.length_nil] at ⊢
                 omega
               rw [hlen3] at ⊢
               by_cases hlt : s1'.clock < (n2 :: as).length + 1
-              · rw [if_pos hlt]
+              · rw [ite_eq_left hlt]
                 by_cases hc : s1'.clock = 0
                 · have htimeout : evaluate mid env [.app .opapp [.var n, a]] =
                       (s1', .err (.abort .timeoutError)) := by
                     rw [happ]
-                    simp only [hc, if_true, timeoutError]
+                    simp only [hc, ite_true, timeoutError]
                   have hres := evaluate_Apps_f_err l v1 st (.app .opapp [.var n, a]) mid s1' env
                     (.abort .timeoutError) ⟨h1, htimeout⟩
                   rw [hres]
@@ -439,7 +439,7 @@ theorem evaluate_Apps {σ : Type} (xs : List AstHOL.Exp) (st : State σ) (env : 
                     ⟨h1, hm2 hc, hlen2, hne, hclock⟩
                   rw [ihres]
                   rfl
-              · rw [if_neg hlt]
+              · rw [ite_eq_right hlt]
                 have hc : s1'.clock ≠ 0 := by omega
                 have hclock : (n2 :: as).length ≤ (decClock s1').clock := by
                   have hd : (decClock s1').clock = s1'.clock - 1 := rfl

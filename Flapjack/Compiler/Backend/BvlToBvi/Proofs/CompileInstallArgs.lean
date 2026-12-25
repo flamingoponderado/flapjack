@@ -48,7 +48,7 @@ theorem install_success_shape {C F R : Type} (byteValue wordValue : Value)
         code := sptUnion state.code (sptFromAList ((key, arity, body) :: rest))
         compileOracle := fun n => state.compileOracle (n + 1) } := by
   unfoldSplit BvlSem.doInstall
-  all_goals aesop
+  aesop
 
 /-- Encoding byte lists as numeric values is injective. -/
 @[hol "cakeml/compiler/backend/proofs/bvl_to_bviProofScript.sml" "MAP_Num_11"]
@@ -121,7 +121,7 @@ theorem evaluate_listLength_at {C F : Type} (value : Value) (values : List Value
   have nonzero : start.clock ≠ 0 := by simp [start, BviProps.incClock]
   have clocks : BviSem.decClock 1 start = BviProps.incClock clock state := by simp [start, BviSem.decClock, BviProps.incClock]
   simp only [BvlSem.findCode, startCode, listLengthCode, List.length_cons, List.length_nil, ite_true,
-    Nat.zero_add, Nat.lt_one_iff, nonzero, if_false, BviSem.fixClock_evaluate]
+    Nat.zero_add, Nat.lt_one_iff, nonzero, ite_false, BviSem.fixClock_evaluate]
   simp [listLengthCode] at stub
   simp [clocks, stub]
 

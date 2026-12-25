@@ -31,14 +31,14 @@ theorem length_n2mw_le_numSize {width : Nat} [NeZero width] (good : goodDimindex
       have smaller : m / 4294967296 < m := Nat.div_lt_self mPos (by decide)
       by_cases zero : n = 0
       · subst n
-        rw [DataSpace.numSize, if_neg small]
+        rw [DataSpace.numSize, ite_eq_right small]
         simp only [Misc.Multiword.n2mw, ↓reduceIte, List.length_nil]
         omega
       · have divBound : n / 2 ^ width ≤ m / 4294967296 :=
           Nat.le_trans (Nat.div_le_div_right bound) (Nat.div_le_div_left baseLe (by decide))
         have next := ih (m / 4294967296) smaller (n / 2 ^ width) divBound
-        rw [DataSpace.numSize, if_neg small]
-        rw [Misc.Multiword.n2mw, if_neg zero]
+        rw [DataSpace.numSize, ite_eq_right small]
+        rw [Misc.Multiword.n2mw, ite_eq_right zero]
         simp only [List.length_cons]
         omega
 

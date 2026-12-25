@@ -34,7 +34,7 @@ private theorem shareName {width : Nat} [NeZero width] (conf : AsmConfigExact wi
     stackAsmName conf (wShareInstNative op v (.addr ad offset) frame) := by
   cases op
   all_goals simp only [wShareInstNative, loadName, wRegWrite1Native, wReg1, wReg2]
-  all_goals try split_ifs
+  all_goals split_ifs
   all_goals simp_all [stackAsmName, addrName, regName]
   all_goals omega
 

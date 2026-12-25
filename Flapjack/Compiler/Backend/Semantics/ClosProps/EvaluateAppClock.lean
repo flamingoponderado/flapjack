@@ -254,10 +254,10 @@ theorem evaluateApp_rw {C F : Type} (args : List ClosSem.Value) (loc_opt : Optio
       split
       · rename_i hclock
         simp only [heq, ClosSem.timeoutError]
-        rw [if_pos hclock]
+        rw [ite_eq_left hclock]
       · rename_i hclock
         simp only [heq]
-        rw [if_neg hclock]
+        rw [ite_eq_right hclock]
         rw [ClosSem.fixClock_evaluate]
         cases he : ClosSem.evaluate [exp] env
             (ClosSem.decClock ((a :: rest).length - restArgs.length) state) with
@@ -381,10 +381,10 @@ theorem evaluateApp_append {C F : Type} (args2 : List ClosSem.Value) (f : ClosSe
                 have htwice := destClosure_partial_twice state.maxApp f (a :: args1')
                   (b :: args2') cl (some (.partialApp v)) ⟨bound', hD1, hD⟩
                 by_cases hclock2 : state.clock < (b :: args2').length
-                · rw [if_pos hclock2]
+                · rw [ite_eq_left hclock2]
                   simp only []
-                  rw [if_pos (by omega)]
-                · rw [if_neg hclock2]
+                  rw [ite_eq_left (by omega)]
+                · rw [ite_eq_right hclock2]
                   simp only []
                   simp only [Flapjack.holHd]
                   rw [evaluateApp_rw (a :: args1') none cl
@@ -395,14 +395,14 @@ theorem evaluateApp_append {C F : Type} (args2 : List ClosSem.Value) (f : ClosSe
                   simp only [hmax, htwice]
                   by_cases hclock1 : (ClosSem.decClock (b :: args2').length state).clock <
                       (a :: args1').length
-                  · rw [if_pos hclock1]
-                    rw [if_pos (by
+                  · rw [ite_eq_left hclock1]
+                    rw [ite_eq_left (by
                       simp only [ClosSem.decClock] at hclock1
                       simp only [lengths]
                       omega)]
                     rfl
-                  · rw [if_neg hclock1]
-                    rw [if_neg (by
+                  · rw [ite_eq_right hclock1]
+                    rw [ite_eq_right (by
                       simp only [ClosSem.decClock] at hclock1
                       simp only [lengths]
                       omega)]
@@ -413,10 +413,10 @@ theorem evaluateApp_append {C F : Type} (args2 : List ClosSem.Value) (f : ClosSe
                 have hrest := destClosure_rest_length state.maxApp cl (a :: args1') e env
                   rest htwice
                 by_cases hclock2 : state.clock < (b :: args2').length
-                · rw [if_pos hclock2]
+                · rw [ite_eq_left hclock2]
                   simp only []
-                  rw [if_pos (by omega)]
-                · rw [if_neg hclock2]
+                  rw [ite_eq_left (by omega)]
+                · rw [ite_eq_right hclock2]
                   simp only []
                   simp only [Flapjack.holHd]
                   rw [evaluateApp_rw (a :: args1') none cl
@@ -432,13 +432,13 @@ theorem evaluateApp_append {C F : Type} (args2 : List ClosSem.Value) (f : ClosSe
                   rw [costEq]
                   by_cases hclock1 : (ClosSem.decClock (b :: args2').length state).clock <
                       (a :: args1').length - rest.length
-                  · rw [if_pos hclock1]
-                    rw [if_pos (by
+                  · rw [ite_eq_left hclock1]
+                    rw [ite_eq_left (by
                       simp only [ClosSem.decClock] at hclock1
                       omega)]
                     rfl
-                  · rw [if_neg hclock1]
-                    rw [if_neg (by
+                  · rw [ite_eq_right hclock1]
+                    rw [ite_eq_right (by
                       simp only [ClosSem.decClock] at hclock1
                       omega)]
                     rw [decClock_decClock]
@@ -454,8 +454,8 @@ theorem evaluateApp_append {C F : Type} (args2 : List ClosSem.Value) (f : ClosSe
                 omega
               rw [costEq]
               by_cases hclock : state.clock < (b :: args2').length - rest2.length
-              · simp only [if_pos hclock]
-              · simp only [if_neg hclock]
+              · simp only [ite_eq_left hclock]
+              · simp only [ite_eq_right hclock]
                 cases run : ClosSem.evaluate [body] env
                     (ClosSem.decClock ((b :: args2').length - rest2.length) state) with
                 | mk r st =>

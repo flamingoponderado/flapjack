@@ -33,12 +33,12 @@ theorem varList_codeLabels {α : Type} (n : Nat) (xs : List Bvl.Exp) (ys : List 
 private theorem destOp_labels {α : Type} (body : Bvl.Exp) (args : List α) (op : ClosLang.Op)
     (found : destOp body args = some op) : getCodeLabels body = ClosLang.assignGetCodeLabel op := by
   cases body with
-  | op operation variables =>
+  | op operation vars =>
     simp only [destOp] at found
     split at found
     · rename_i valid
       cases found
-      have empty := varList_codeLabels 0 variables args valid
+      have empty := varList_codeLabels 0 vars args valid
       rw [← getCodeLabelsList_eq] at empty
       simp only [getCodeLabels, empty, Set.union_empty]
     · simp at found

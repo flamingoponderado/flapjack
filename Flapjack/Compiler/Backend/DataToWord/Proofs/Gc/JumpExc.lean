@@ -63,7 +63,7 @@ private theorem mkLoc_pushEnv_noHandler {width : Nat} {outWidth : Nat}
   obtain ⟨values, permute⟩ := result
   by_cases hlt : state.handler < state.stack.length
   · have hle : state.handler + 1 ≤ state.stack.length := by omega
-    simp only [jumpExc, hlt, if_true, List.length_cons, Nat.lt_succ_of_lt hlt,
+    simp only [jumpExc, hlt, ite_true, List.length_cons, Nat.lt_succ_of_lt hlt,
       lastN_cons_of_le _ _ _ hle]
     split <;> simp_all [mkLoc]
   · by_cases heq : state.handler = state.stack.length
@@ -124,7 +124,7 @@ theorem jumpExc_pushEnv_none_iff {width : Nat} [NeZero width] {C F : Type}
     obtain ⟨entries, perm⟩ := result
     by_cases hlt : t.handler < t.stack.length
     · have hle : t.handler + 1 ≤ t.stack.length := by omega
-      simp only [jumpExc, hlt, if_true, List.length_cons, Nat.lt_succ_of_lt hlt,
+      simp only [jumpExc, hlt, ite_true, List.length_cons, Nat.lt_succ_of_lt hlt,
         lastN_cons_of_le _ _ _ hle]
       split <;> simp_all
     · by_cases heq : t.handler = t.stack.length

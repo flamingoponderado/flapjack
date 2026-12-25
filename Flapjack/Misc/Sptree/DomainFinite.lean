@@ -34,13 +34,15 @@ theorem sptDomain_finite {α : Type} (tree : Spt α) :
   induction tree with
   | ln =>
     have hempty : {k | sptDomain (.ln : Spt α) k} = ∅ := by
-      funext k
+      apply Set.ext
+      intro k
       simp [sptDomain, sptLookup]
     rw [hempty]
     exact Set.finite_empty
   | ls value =>
     have hsingle : {k | sptDomain (.ls value : Spt α) k} = {0} := by
-      funext k
+      apply Set.ext
+      intro k
       simp [sptDomain, sptLookup]
     rw [hsingle]
     exact Set.finite_singleton 0

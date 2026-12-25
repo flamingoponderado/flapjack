@@ -32,7 +32,7 @@ theorem simple_block_aux_same {C F : Type} (op : ClosLang.BlockOp) (args : List 
       | cons second tail => simp [doAppAux, applyNonFfi] at run
       | nil =>
         cases first <;> simp [doAppAux, applyNonFfi] at run
-        all_goals exact run.2.symm
+        exact run.2.symm
 
 /-- Block operations that inspect boolean values without updating state. -/
 def isBoolBlock : ClosLang.BlockOp → Bool
@@ -104,7 +104,7 @@ theorem equalConst_aux_same {C F : Type} (part : ClosLang.ConstPart) (args : Lis
         cases first <;> simp [doAppAux, applyNonFfi] at run
         exact run.2.symm
       | str text =>
-        cases first <;> try simp [doAppAux, applyNonFfi] at run
+        cases first <;> simp [doAppAux, applyNonFfi] at run
         case refPtr flag ptr =>
           cases found : sptLookup ptr state.refs with
           | none => simp [found] at run

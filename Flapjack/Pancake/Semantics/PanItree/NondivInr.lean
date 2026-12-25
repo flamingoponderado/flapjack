@@ -206,7 +206,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
         | some value =>
             simp only [hi] at h
             by_cases hs : shapeEqHOL (shapeOfHOLExact value) shape = true
-            · rw [if_pos hs] at h
+            · rw [ite_eq_left hs] at h
               cases n with
               | zero =>
                   rw [holLtreeTau] at h
@@ -338,10 +338,10 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
                 | word bits =>
                     dsimp only at h
                     by_cases hz : bits = 0
-                    · simp only [if_pos hz] at h
+                    · simp only [ite_eq_left hz] at h
                       rw [holLtreeRet] at h
                       exact retTreeInr _ h
-                    · simp only [if_neg hz] at h
+                    · simp only [ite_eq_right hz] at h
                       cases n with
                       | zero =>
                           rw [holLtreeTau] at h
@@ -495,7 +495,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
                                       ⟨handlerId, handlerVar, handlerProgram⟩
                                     dsimp only at hK
                                     by_cases he : eid = handlerId
-                                    · rw [if_pos he] at hK
+                                    · rw [ite_eq_left he] at hK
                                       cases hsl : s.eshapes.lookup eid with
                                       | none =>
                                           simp only [hsl] at hK
@@ -549,7 +549,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
                                                 exact ltreeRetTreeInr _ hKH
                                           · simp only [hcond, ite_false] at hK
                                             exact ltreeRetTreeInr _ hK
-                                    · rw [if_neg he] at hK
+                                    · rw [ite_eq_right he] at hK
                                       exact ltreeRetTreeInr _ hK
                         | _ =>
                             exact ltreeRetTreeInr _ hK
@@ -669,7 +669,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
     | shMemLoad operation kind name address =>
         rw [holMrecShMemLoad operation kind name address s] at h
@@ -684,7 +684,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
     | shMemStore operation address value =>
         rw [holMrecShMemStore operation address value s] at h
@@ -699,7 +699,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
 
 end Flapjack

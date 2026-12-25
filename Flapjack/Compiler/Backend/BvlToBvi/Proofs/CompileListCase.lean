@@ -60,6 +60,7 @@ theorem simulation_cons {C F : Type} (first second : Bvl.Exp) (rest : List Bvl.E
       obtain ⟨headValue, rfl⟩ := BvlSem.evaluate_singleton first env source mid headValues headRun
       cases tailRun : BvlSem.evaluate (second :: rest) env mid with
       | mk tailResult last =>
+        dsimp only at run
         rw [tailRun] at run
         have tailNotType : tailResult ≠ .err (.abort .typeError) := by
           intro bad

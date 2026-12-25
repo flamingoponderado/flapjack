@@ -150,8 +150,8 @@ theorem initGenv_constructor_index_bounds (key : ConstructorKey) (stamp : Stamp)
 are below the corresponding initialization counters (with variable counter
 one). -/
 theorem initGenv_allocated_bound (blankCount : Nat) (i : Nat) (kind : IndexKind)
-    (allocated : genvAllocatedIndices
-      { initGenv with v := some (.loc true 0) :: List.replicate blankCount none } (i, kind)) :
+    (allocated : (i, kind) ∈ genvAllocatedIndices
+      { initGenv with v := some (.loc true 0) :: List.replicate blankCount none }) :
     i < (match kind with
       | .variable => 1
       | .type => initGenvNext.tidx
@@ -161,14 +161,13 @@ theorem initGenv_allocated_bound (blankCount : Nat) (i : Nat) (kind : IndexKind)
     cases i with
     | zero => simp
     | succ i =>
-      simp [genvAllocatedIndices] at allocated
+      simp [genvAllocatedIndices, Set.mem_ofPred_eq] at allocated
       have bound : i < (List.replicate blankCount (none : Option FlatSem.Value)).length := by
         simpa using allocated.1
       simp [List.getElem?_eq_getElem bound] at allocated
   | «type» =>
+    simp only [genvAllocatedIndices, Set.mem_ofPred_eq] at allocated
     change i < initGenvNext.tidx
-    change (∃ cn arity, (initGenv.c.lookup ((cn, some i), arity)).isSome) ∨
-      (initGenv.tys.lookup i).isSome at allocated
     rcases allocated with ⟨cn, arity, present⟩ | present
     · cases found : initGenv.c.lookup ((cn, some i), arity) with
       | none => simp [found] at present
@@ -177,8 +176,8 @@ theorem initGenv_allocated_bound (blankCount : Nat) (i : Nat) (kind : IndexKind)
       | none => simp [found] at present
       | some entries => exact initGenv_type_lookup_bound i entries found
   | «exception» =>
+    simp only [genvAllocatedIndices, Set.mem_ofPred_eq] at allocated
     change i < initGenvNext.eidx
-    change ∃ arity, (initGenv.c.lookup ((i, none), arity)).isSome at allocated
     obtain ⟨arity, present⟩ := allocated
     cases found : initGenv.c.lookup ((i, none), arity) with
     | none => simp [found] at present
@@ -196,21 +195,22 @@ theorem initGenv_disjoint (blankCount : Nat) (start finish : NextIndices)
     { initGenv with v := some (.loc true 0) :: List.replicate blankCount none }
   have blockFuture : ∀ x, x ∈ idxBlock start finish → x ∈ idxFinalBlock finish → False := by
     rintro ⟨i, kind⟩ block future
-    change idxBlock start finish (i, kind) at block
-    change idxFinalBlock finish (i, kind) at future
-    cases kind <;> simp only [idxBlock, idxFinalBlock] at block future <;> omega
+    change (i, kind) ∈ idxBlock start finish at block
+    change (i, kind) ∈ idxFinalBlock finish at future
+    cases kind <;>
+      simp only [idxBlock, idxFinalBlock, Set.mem_ofPred_eq] at block future <;> omega
   have blockAllocated : ∀ x, x ∈ idxBlock start finish → x ∈ allocated → False := by
     rintro ⟨i, kind⟩ block present
     have bound := initGenv_allocated_bound blankCount i kind present
-    change idxBlock start finish (i, kind) at block
-    cases kind <;> simp only [idxBlock] at block <;> simp only at bound
+    change (i, kind) ∈ idxBlock start finish at block
+    cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at block <;> simp only at bound
     all_goals simp only [idxPrev] at initial progress
     all_goals omega
   have futureAllocated : ∀ x, x ∈ idxFinalBlock finish → x ∈ allocated → False := by
     rintro ⟨i, kind⟩ future present
     have bound := initGenv_allocated_bound blankCount i kind present
-    change idxFinalBlock finish (i, kind) at future
-    cases kind <;> simp only [idxFinalBlock] at future <;> simp only at bound
+    change (i, kind) ∈ idxFinalBlock finish at future
+    cases kind <;> simp only [idxFinalBlock, Set.mem_ofPred_eq] at future <;> simp only at bound
     all_goals simp only [idxPrev] at initial progress
     all_goals omega
   intro i j hi hj ne

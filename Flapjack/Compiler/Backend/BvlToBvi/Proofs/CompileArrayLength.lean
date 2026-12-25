@@ -60,13 +60,11 @@ theorem simulation_arrayLength {C F : Type} (arguments : List Bvl.Exp)
                 simp only [List.map_cons, List.map_nil]
                 rw [doArrayLength_target flag ptr fields newRelocate middle targetNext relatedNext lookup]
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                exact (notTypeError run.1.symm).elim
           | _ =>
-            all_goals
-              simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-              exact (notTypeError run.1.symm).elim
+            simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+            exact (notTypeError run.1.symm).elim
 
 
 /-- Related byte-array references have the same length. Untagged pending
@@ -121,12 +119,10 @@ theorem simulation_byteArrayLength {C F : Type} (arguments : List Bvl.Exp)
                 simp only [List.map_cons, List.map_nil]
                 rw [doByteArrayLength_target flag mutableRef ptr fields newRelocate middle targetNext relatedNext lookup]
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                exact (notTypeError run.1.symm).elim
           | _ =>
-            all_goals
-              simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-              exact (notTypeError run.1.symm).elim
+            simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+            exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

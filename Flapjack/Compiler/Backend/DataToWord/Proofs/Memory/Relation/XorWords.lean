@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUp
 public import Flapjack.SemanticPrimitivesHOL.Thunk
 public import Flapjack.Compiler.Backend.Semantics.WordSem.CallHelpers
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
+public import Mathlib.Data.List.Basic
 open Flapjack Flapjack.Compiler.Backend Flapjack.Compiler.Backend.DataToWord Flapjack.HolByte
 
 @[expose] public section

@@ -50,7 +50,7 @@ theorem extractOne_wf_inr (n loc tag : Nat) (e : Bvi.Exp) (bs : List Bvi.Exp) (c
     | _ => simp only [extractOneSource] at run; split at run <;> simp_all
   | _ => simp only [extractOneSource] at run; split at run <;> simp_all
 termination_by expBudget e
-decreasing_by all_goals simp_all [expBudget]
+decreasing_by simp_all [expBudget]
 
 /-- Recursive-call list extraction returns a well-formed outer frame. -/
 @[hol "cakeml/compiler/backend/bvi_tmcScript.sml" "bvi_to_cb_aux_wf_inr"]

@@ -58,8 +58,8 @@ theorem deBruijnSubst2_aux (sk : Nat) (targs targs' : List SemanticT) :
   · intro n hcase _
     simp only [checkFreevars, decide_eq_true_eq] at *
     simp only [deBruijnSubst]
-    rw [dif_pos hcase]
-    rw [dif_pos (by
+    rw [dite_eq_left hcase]
+    rw [dite_eq_left (by
       rw [List.length_map]
       omega)]
     simp [List.getElem_map]
@@ -127,8 +127,8 @@ private theorem deBruijnInc_lem1_aux (sk i2 : Nat) :
   · intro tv i1
     simp [deBruijnInc]
   · intro n i1
-    simp only [deBruijnInc, Nat.not_lt_zero, if_neg not_false]
-    rw [if_neg (by omega)]
+    simp only [deBruijnInc, Nat.not_lt_zero, ite_eq_right not_false]
+    rw [ite_eq_right (by omega)]
     congr 1
     omega
   · intro ts id ih i1
@@ -186,25 +186,25 @@ theorem type_e_subst_lem5 :
   · intro x n inc n' targs
     have hinc : ∀ y : Nat, n ≤ y → deBruijnInc n inc (.varDb y) = .varDb (y + inc) := by
       intro y hy
-      rw [deBruijnInc, if_neg (by omega)]
+      rw [deBruijnInc, ite_eq_right (by omega)]
     by_cases hxn : x < n
     · have h1 : ¬ (n + n' ≤ x) := by omega
       have h2 : ¬ (n + inc + n' ≤ x) := by omega
-      rw [deBruijnSubst, dif_neg (by omega), if_neg h1]
-      rw [deBruijnInc, if_pos hxn]
-      rw [deBruijnSubst, dif_neg (by omega), if_neg h2]
+      rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_right h1]
+      rw [deBruijnInc, ite_eq_left hxn]
+      rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_right h2]
     · by_cases hnn : n + n' ≤ x
       · by_cases hin : x < (targs.map (deBruijnInc 0 (n + n'))).length + (n + n')
         · have hlen : (targs.map (deBruijnInc 0 (n + n'))).length = targs.length := by
             simp only [List.length_map]
-          rw [deBruijnSubst, dif_pos ⟨hnn, hin⟩]
+          rw [deBruijnSubst, dite_eq_left ⟨hnn, hin⟩]
           rw [hinc x (by omega)]
           have hin2 : n + inc + n' ≤ x + inc ∧
               x + inc < (targs.map (deBruijnInc 0 (n + inc + n'))).length + (n + inc + n') := by
             have hlen2 : (targs.map (deBruijnInc 0 (n + inc + n'))).length = targs.length := by
               simp only [List.length_map]
             exact ⟨by omega, by omega⟩
-          rw [deBruijnSubst, dif_pos hin2]
+          rw [deBruijnSubst, dite_eq_left hin2]
           simp only [List.getElem_map]
           have hidx : x + inc - (n + inc + n') = x - (n + n') := by omega
           rw [getElem_congr_idx hidx]
@@ -217,17 +217,17 @@ theorem type_e_subst_lem5 :
             simp only [List.length_map]
           have hout2 : ¬ (x + inc < (targs.map (deBruijnInc 0 (n + inc + n'))).length
               + (n + inc + n')) := by omega
-          rw [deBruijnSubst, dif_neg (by omega), if_pos hnn]
+          rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_left hnn]
           rw [hinc x (by omega)]
-          rw [deBruijnSubst, dif_neg (by omega), if_pos (by omega : n + inc + n' ≤ x + inc)]
+          rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_left (by omega : n + inc + n' ≤ x + inc)]
           rw [hinc (x - (targs.map (deBruijnInc 0 (n + n'))).length) (by omega)]
           simp only [List.length_map]
           congr 1
           omega
       · have h2 : ¬ (n + inc + n' ≤ x + inc) := by omega
-        rw [deBruijnSubst, dif_neg (by omega), if_neg hnn]
+        rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_right hnn]
         rw [hinc x (by omega)]
-        rw [deBruijnSubst, dif_neg (by omega), if_neg h2]
+        rw [deBruijnSubst, dite_eq_right (by omega), ite_eq_right h2]
   · intro ts id ih n inc n' targs
     simp only [deBruijnInc, deBruijnSubst]
     rw [deBruijnSubstList_eq_map, deBruijnIncList_eq_map, deBruijnIncList_eq_map,

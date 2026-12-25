@@ -28,7 +28,7 @@ theorem absMlInv_allocateLeaf {width : Nat} [NeZero width] (conf : Config)
   obtain ⟨pre, post, shape, aEq⟩ := heapLookup_split heap a _ found
   have expand : (heapExpand (sp + sp1) : ValueHeap width) = [.unused (sp + sp1 - 1)] := by
     unfold heapExpand
-    rw [if_neg positive]
+    rw [ite_eq_right positive]
   have gcOld : gcKindInv conf (heapLength pre) sp sp1 gens (pre ++ heapExpand (sp + sp1) ++ post) := by
     simpa [shape, aEq, expand, List.append_assoc] using inv.2.2.1
   have gcNew := gcKindInv_allocateData conf pre post [] xs tag sp sp1 len gens immutable fits gcOld

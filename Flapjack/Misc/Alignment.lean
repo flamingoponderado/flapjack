@@ -1581,7 +1581,7 @@ theorem holAlign_eq_sub {width : Nat} [NeZero width] (p : Nat) (w : BitVec width
     simp only [↓reduceIte]
     exact holAlign_zero w
   · have hpos : 0 < p := Nat.pos_of_ne_zero hp0
-    rw [if_neg hp0]
+    rw [ite_eq_right hp0]
     unfold holWordExtractWidth
     rw [BitVec.setWidth_eq]
     by_cases hpw : p ≤ width
@@ -1996,7 +1996,7 @@ theorem holWordBit_eq_wordBits {width : Nat} [NeZero width] (b : Nat)
     · by_cases hw : w.getLsbD b = true
       · have hcond : (decide (b ≤ width - 1) && w.getLsbD b) = true := by
           simp [hb, hw]
-        rw [if_pos hcond]
+        rw [ite_eq_left hcond]
         by_cases hi0 : i = 0
         · subst i
           simp [hb, hw, Nat.pos_of_ne_zero (NeZero.ne width)]
@@ -2008,7 +2008,7 @@ theorem holWordBit_eq_wordBits {width : Nat} [NeZero width] (b : Nat)
           · exact absurd h hw
         have hcond : ¬ ((decide (b ≤ width - 1) && w.getLsbD b) = true) := by
           simp [hb, hwfalse]
-        rw [if_neg hcond]
+        rw [ite_eq_right hcond]
         simp [BitVec.getLsbD_zero]
         by_cases hi0 : i = 0
         · subst i
@@ -2017,7 +2017,7 @@ theorem holWordBit_eq_wordBits {width : Nat} [NeZero width] (b : Nat)
           simp [hpred]
     · have hcond : ¬ ((decide (b ≤ width - 1) && w.getLsbD b) = true) := by
         simp [hb]
-      rw [if_neg hcond]
+      rw [ite_eq_right hcond]
       simp [BitVec.getLsbD_zero]
       have hpred : ¬ (i + b ≤ min b (width - 1)) := by
         have hmin := Nat.min_le_right b (width - 1)
@@ -2889,14 +2889,14 @@ theorem holWordLiteral_add :
       holWordAdd_n2w]
   · intro width _ m n
     by_cases hmn : n ≤ m
-    · rw [if_pos hmn]
+    · rw [ite_eq_left hmn]
       have hsub : (BitVec.ofNat width (m - n) : BitVec width) =
           (BitVec.ofNat width m : BitVec width) -
             (BitVec.ofNat width n : BitVec width) := by
         rw [BitVec.eq_sub_iff_add_eq, holWordAdd_n2w, Nat.sub_add_cancel hmn]
       rw [hsub, BitVec.sub_eq_add_neg]
     · have hnm : m ≤ n := Nat.le_of_not_ge hmn
-      rw [if_neg hmn]
+      rw [ite_eq_right hmn]
       have hsub : (BitVec.ofNat width (n - m) : BitVec width) =
           (BitVec.ofNat width n : BitVec width) -
             (BitVec.ofNat width m : BitVec width) := by
@@ -3952,10 +3952,10 @@ theorem holW2n_plus1 {width : Nat} [NeZero width] (a : BitVec width) :
       else (a + (1 : BitVec width)).toNat := by
   by_cases h : a = (BitVec.allOnes width : BitVec width)
   · subst h
-    rw [if_pos rfl, BitVec.toNat_allOnes]
+    rw [ite_eq_left rfl, BitVec.toNat_allOnes]
     have h1 : 1 ≤ 2 ^ width := Nat.one_le_two_pow
     omega
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hne : a.toNat ≠ 2 ^ width - 1 := by
       intro ht
       apply h
@@ -4344,7 +4344,7 @@ theorem holWordAdd_bit {width : Nat} [NeZero width] (n : Nat)
   · subst n
     simp [BitVec.carry_zero]
   · rw [holWordBits_add_getLsbD n (Nat.pos_of_ne_zero hn0) hn a b]
-    rw [if_neg hn0]
+    rw [ite_eq_right hn0]
     cases hc : BitVec.carry n a b false
     · simp
     · simp
@@ -5060,20 +5060,20 @@ theorem holSw2sw_w2w {inWidth : Nat} {outWidth : Nat}
   rw [holSw2sw (outWidth := outWidth) w i hi]
   rw [BitVec.getLsbD_or, BitVec.getLsbD_setWidth]
   by_cases hIn : i < inWidth
-  · rw [if_pos (Or.inl hIn)]
+  · rw [ite_eq_left (Or.inl hIn)]
     by_cases hmsb : holWordMsb w
-    · rw [if_pos hmsb]
+    · rw [ite_eq_left hmsb]
       simp [hi, hIn]
-    · rw [if_neg hmsb]
+    · rw [ite_eq_right hmsb]
       simp [hIn, hi]
   · have hnot : ¬ (i < inWidth ∨ outWidth < inWidth) := by omega
-    rw [if_neg hnot]
+    rw [ite_eq_right hnot]
     have hfalse := BitVec.getLsbD_of_ge w i (Nat.le_of_not_lt hIn)
     by_cases hmsb : holWordMsb w
-    · rw [if_pos hmsb]
+    · rw [ite_eq_left hmsb]
       rw [holWordNeg_one]
       simp [hmsb, hi, hIn, hfalse]
-    · rw [if_neg hmsb]
+    · rw [ite_eq_right hmsb]
       simp [hmsb, hfalse]
 
 /-- Original `sw2sw_w2w_add` (`wordsScript.sml:3284`):
@@ -5094,13 +5094,13 @@ theorem holSw2sw_w2w_add {inWidth : Nat} {outWidth : Nat}
     rw [BitVec.getLsbD_and, BitVec.getLsbD_setWidth]
     simp only [hi, decide_true, Bool.true_and]
     by_cases hmsb : holWordMsb w
-    · rw [if_pos hmsb]
+    · rw [ite_eq_left hmsb]
       rw [holWordNeg_one]
       by_cases hIn : i < inWidth
       · simp [hi, hIn]
       · have hfalse := BitVec.getLsbD_of_ge w i (Nat.le_of_not_lt hIn)
         simp [hfalse]
-    · rw [if_neg hmsb]
+    · rw [ite_eq_right hmsb]
       simp
   rw [holWordAdd_or _ _ hdisj]
   exact holSw2sw_w2w w
@@ -5264,7 +5264,7 @@ private theorem holWordMsb_signExtend_of_le {inWidth : Nat} {outWidth : Nat}
   · have hposOut : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
     have hle : outWidth - 1 < outWidth := by omega
     have hnot : ¬ outWidth - 1 < inWidth := by omega
-    simp only [hle, decide_true, Bool.true_and, hnot, if_false]
+    simp only [hle, decide_true, Bool.true_and, hnot, ite_false]
     rw [← BitVec.msb_eq_getLsbD_last]
   · have heq : inWidth = outWidth := by omega
     subst heq
@@ -5287,7 +5287,7 @@ theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   by_cases H : widthB < widthA ∧ widthB < widthC
-  · rw [if_pos H]
+  · rw [ite_eq_left H]
     obtain ⟨hba, hbc⟩ := H
     have hmsb :
         holWordMsb (w.signExtend widthB) =
@@ -5304,13 +5304,13 @@ theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
         (w.setWidth widthB) i hi]
     by_cases hib : i < widthB
     · have hcond : i < widthB ∨ widthC < widthB := Or.inl hib
-      rw [if_pos hcond, if_pos hcond]
+      rw [ite_eq_left hcond, ite_eq_left hcond]
       rw [BitVec.getLsbD_signExtend, BitVec.getLsbD_setWidth]
       have hibA : i < widthA := by omega
       simp [hib, hibA]
     · have hcond : ¬ (i < widthB ∨ widthC < widthB) := by omega
-      rw [if_neg hcond, if_neg hcond, hmsb]
-  · rw [if_neg H]
+      rw [ite_eq_right hcond, ite_eq_right hcond, hmsb]
+  · rw [ite_eq_right H]
     by_cases hcb : widthC ≤ widthB
     · rw [BitVec.signExtend_eq_setWidth_of_le _ hcb]
       rw [BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend,
@@ -5326,16 +5326,16 @@ theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
         holSw2sw (inWidth := widthA) (outWidth := widthC) w i hi]
       by_cases hia : i < widthA
       · have hib : i < widthB := by omega
-        rw [if_pos (Or.inl hib), if_pos (Or.inl hia)]
+        rw [ite_eq_left (Or.inl hib), ite_eq_left (Or.inl hia)]
         rw [BitVec.getLsbD_signExtend]
         simp [hib, hia]
-      · rw [if_neg (show ¬ (i < widthA ∨ widthC < widthA) by omega)]
+      · rw [ite_eq_right (show ¬ (i < widthA ∨ widthC < widthA) by omega)]
         by_cases hib : i < widthB
-        · rw [if_pos (Or.inl hib)]
+        · rw [ite_eq_left (Or.inl hib)]
           rw [BitVec.getLsbD_signExtend]
           simp [hib, hia, holWordMsb_eq_bitvecMsb]
         · have hnotB : ¬ (i < widthB ∨ widthC < widthB) := by omega
-          rw [if_neg hnotB, holWordMsb_signExtend_of_le hba w]
+          rw [ite_eq_right hnotB, holWordMsb_signExtend_of_le hba w]
 
 /-- Original `w2n_add` (`wordsScript.sml:5266`):
     `¬word_msb a ∧ ¬word_msb b ⇒ w2n (a + b) = w2n a + w2n b`. -/
@@ -5502,10 +5502,10 @@ theorem holW2n_setWidth {widthA : Nat} {widthB : Nat}
       else (holWordBits (widthB - 1) 0 w).toNat := by
   rw [BitVec.toNat_setWidth]
   by_cases hle : widthA ≤ widthB
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le w.isLt
       (Nat.pow_le_pow_right (by decide) hle))
-  · rw [if_neg hle]
+  · rw [ite_eq_right hle]
     have hlt : widthB < widthA := Nat.lt_of_not_le hle
     have hposB : 0 < widthB := Nat.pos_of_ne_zero (NeZero.ne widthB)
     have hltB : (holWordBits (widthB - 1) 0 w).toNat < 2 ^ widthB := by
@@ -5653,7 +5653,7 @@ theorem holSetWidth_shiftLeft {widthA : Nat} {widthB : Nat}
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   by_cases hn : n < widthA
-  · rw [if_pos hn]
+  · rw [ite_eq_left hn]
     simp only [BitVec.getLsbD_setWidth, hi, decide_true, Bool.true_and,
       BitVec.getLsbD_shiftLeft, holWordBits, getLsbD_holFcpWord, Nat.add_zero]
     have hposA : 0 < widthA := Nat.pos_of_ne_zero (NeZero.ne widthA)
@@ -5667,7 +5667,7 @@ theorem holSetWidth_shiftLeft {widthA : Nat} {widthB : Nat}
         simp [hni, hltA, h1, h2, hsubB]
       · have hnot2 : ¬ (i - n ≤ widthA - 1 - n) := by omega
         simp [hni, hltA, hnot2, hsubB]
-  · rw [if_neg hn]
+  · rw [ite_eq_right hn]
     simp only [BitVec.getLsbD_setWidth, hi, decide_true, Bool.true_and,
       BitVec.getLsbD_shiftLeft]
     have hge : widthA ≤ n := Nat.le_of_not_lt hn
@@ -5705,7 +5705,7 @@ theorem holWordBits_shiftLeft {width : Nat} [NeZero width] (h l n : Nat)
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   by_cases hle : n ≤ h
-  · rw [if_pos hle]
+  · rw [ite_eq_left hle]
     have hhle : h ≤ width - 1 := by omega
     have hminL : min h (width - 1) = h := Nat.min_eq_left hhle
     have hminR : min (h - n) (width - 1) = h - n := by
@@ -5727,7 +5727,7 @@ theorem holWordBits_shiftLeft {width : Nat} [NeZero width] (h l n : Nat)
         simp [hni, hleH, hltw, hjw, hcondR, hnlt]
       · have hcondR : ¬ (i - (n - l) + (l - n) ≤ h - n) := by omega
         simp [hni, hleH, hcondR, hnlt]
-  · rw [if_neg hle]
+  · rw [ite_eq_right hle]
     simp only [holWordBits, getLsbD_holFcpWord, BitVec.getLsbD_shiftLeft,
       hi, decide_true, Bool.true_and]
     by_cases hcond : i + l ≤ min h (width - 1)
@@ -5766,8 +5766,8 @@ theorem holWordExtract_shiftLeft {widthA : Nat} {widthB : Nat}
       else 0 := by
   unfold holWordExtractWidth
   by_cases hle : n ≤ h
-  · rw [if_pos hle]
-    rw [holWordBits_shiftLeft h l n w hh, if_pos hle]
+  · rw [ite_eq_left hle]
+    rw [holWordBits_shiftLeft h l n w hh, ite_eq_left hle]
     have hno : (holWordBits (h - n) (l - n) w).toNat * 2 ^ (n - l) <
         2 ^ widthA := by
       have hlt := holWordBits_toNat_lt (width := widthA) (h - n) (l - n) w
@@ -5776,8 +5776,8 @@ theorem holWordExtract_shiftLeft {widthA : Nat} {widthB : Nat}
       rw [← Nat.pow_add] at hmul
       exact Nat.lt_of_lt_of_le hmul (Nat.pow_le_pow_right (by decide) hexp)
     rw [setWidth_shiftLeft_of_toNat_mul_lt _ (n - l) hno]
-  · rw [if_neg hle]
-    rw [holWordBits_shiftLeft h l n w hh, if_neg hle]
+  · rw [ite_eq_right hle]
+    rw [holWordBits_shiftLeft h l n w hh, ite_eq_right hle]
     exact BitVec.setWidth_zero widthB widthA
 
 /-- Original `word_lsr_n2w` (`wordsScript.sml:3653`):
@@ -5807,13 +5807,13 @@ theorem holOfNat_shiftLeft {width : Nat} [NeZero width] (n m : Nat) :
       else (BitVec.ofNat width (m * 2 ^ n) : BitVec width) := by
   apply BitVec.eq_of_toNat_eq
   by_cases hgt : width - 1 < n
-  · rw [if_pos hgt]
+  · rw [ite_eq_left hgt]
     have hwn : width ≤ n := by
       have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
       omega
     rw [BitVec.shiftLeft_eq_zero hwn]
     rfl
-  · rw [if_neg hgt]
+  · rw [ite_eq_right hgt]
     simp only [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, BitVec.toNat_ofNat]
     exact Nat.mod_mul_mod m (2 ^ n) (2 ^ width)
 

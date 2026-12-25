@@ -282,7 +282,6 @@ theorem compileExp_noMat :
     case case11 =>
       intro e h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
       cases e <;> simp_all [compileExp, FlatProps.noMat]
-      all_goals first | exact False.elim (h8 _ _ _ _ rfl rfl rfl rfl) | exact False.elim (h10 _ _ _ _ rfl rfl rfl rfl)
     case case13 =>
       intro p x ps i sg y eq j sgp ps2 eqp ih ihp p' e member
       simp only [compileMatch, eq, eqp, List.mem_cons, Prod.mk.injEq] at member

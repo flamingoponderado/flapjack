@@ -172,7 +172,7 @@ theorem adjustSet_inter {α β : Type} (t1 : Spt α) (t2 : Spt β) :
   rw [lookup_adjustSet, sptLookup_sptInterCases, lookup_adjustSet, lookup_adjustSet]
   by_cases h : n % 2 = 1 ∨ n = 0
   · simp [h]
-  · simp only [h, if_false, sptDomain_sptInter]
+  · simp only [h, ite_false, sptDomain_sptInter]
     by_cases h1 : sptDomain t1 ((n - 2) / 2) <;>
       by_cases h2 : sptDomain t2 ((n - 2) / 2) <;> simp [h1, h2]
 

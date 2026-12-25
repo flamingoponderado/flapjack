@@ -125,7 +125,7 @@ noncomputable def evaluate {C F : Type} (expressions : List ClosLang.Exp)
           else evaluate [body] values (decClock (ticks + 1) next.2)
 termination_by (state.clock, expsWeight expressions, 0)
 decreasing_by
-  all_goals try simp only [Prod.lex_def, expsWeight, expWeight, fixClock, decClock]
+  all_goals simp only [Prod.lex_def, expsWeight, expWeight, fixClock, decClock]
   all_goals try (have := expWeight_pos second)
   all_goals try (have := doInstall_success_clock _ _ _ _ (by assumption))
   all_goals try
@@ -133,9 +133,9 @@ decreasing_by
       dsimp only [next, fixClock]
       exact Nat.min_le_left _ _
   all_goals try dsimp only [next, last] at *
-  all_goals try simp_all [fixClock, expsWeight, expWeight, appUnit]
+  all_goals simp_all [fixClock, expsWeight, expWeight, appUnit]
   all_goals try exact opWeight_gt _ op args
-  all_goals try omega
+  all_goals omega
 
 /-- Apply a closure, consuming its argument list and clock. -/
 @[hol "cakeml/compiler/backend/semantics/closSemScript.sml" "evaluate_def" 708
@@ -160,10 +160,10 @@ noncomputable def evaluateApp {C F : Type} (location : Option Nat) (function : V
 termination_by (state.clock, 0, args.length)
 decreasing_by
   all_goals simp_wf
-  all_goals try (have := destClosure_full_remaining_lt _ _ _ _ _ _ _ (by assumption))
+  all_goals (have := destClosure_full_remaining_lt _ _ _ _ _ _ _ (by assumption))
   all_goals try dsimp only [next, start, cost] at *
-  all_goals try simp_all [Prod.lex_def, fixClock, decClock]
-  all_goals try omega
+  all_goals simp_all [Prod.lex_def, fixClock, decClock]
+  all_goals omega
 end
 
 /-- HOL `evaluate_app_NIL`: applying no arguments returns the function itself. -/

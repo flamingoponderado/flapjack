@@ -626,7 +626,7 @@ noncomputable def staticCheckProg {width : Nat} [NeZero width] (ctxt : ContextHO
   termination_by p => sizeOf p
   decreasing_by
     all_goals simp_wf
-    any_goals omega
+    all_goals omega
 
 /-- Exact port of HOL `static_check_progs_def` (`panStaticScript.sml:1766-1814`):
     check every function body against the contexts built by
@@ -677,7 +677,7 @@ noncomputable def staticCheckProgs {width : Nat} [NeZero width]
   termination_by ds => sizeOf ds
   decreasing_by
     all_goals simp_wf
-    any_goals omega
+    all_goals omega
 
 /-- Exact port of HOL `static_check_def` (`panStaticScript.sml:1983-1994`): build
     the struct context with `static_check_names`, then the function, global and

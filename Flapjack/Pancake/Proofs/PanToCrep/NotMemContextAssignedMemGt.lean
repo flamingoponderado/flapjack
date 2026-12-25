@@ -390,7 +390,7 @@ theorem rewrittenContextUnassignedHOL {width : Nat} [NeZero width] :
     rw [hvarsN, HolFiniteMapExact.lookup_update, FUPDATE] at hv'
     by_cases hveq : v' = v
     · subst hveq
-      rw [if_pos (beq_iff_eq.mpr rfl)] at hv'
+      rw [ite_eq_left (beq_iff_eq.mpr rfl)] at hv'
       simp only [Option.some.injEq, Prod.mk.injEq] at hv'
       have hmem : x ∈ nvars := by
         rw [hv'.2]
@@ -399,7 +399,7 @@ theorem rewrittenContextUnassignedHOL {width : Nat} [NeZero width] :
       exact absurd hx (decide_eq_true_eq.mp (hdistinct x hmem))
     · have hbeq : (v == v') = false :=
         beq_eq_false_iff_ne.mpr (fun h => hveq h.symm)
-      rw [if_neg (by
+      rw [ite_eq_right (by
         rw [hbeq]
         exact Bool.false_ne_true)] at hv'
       obtain ⟨-, hkeys⟩ := hnoctxt

@@ -108,6 +108,7 @@ theorem introExp_raise (maxApp : Nat) (trace : BackendCommon.Tra) (body : Exp) :
     introExp maxApp (.raise trace body) = .raise trace (introExp maxApp body) := by
   apply introExp_eq_of_fuel (expBudget body + 2)
   rw [introMultiFuel]
+  dsimp only
   rw [introExp_fuel (expBudget body + 1) maxApp body (by omega)]
   rfl
 
@@ -116,6 +117,7 @@ theorem introExp_tick (maxApp : Nat) (trace : BackendCommon.Tra) (body : Exp) :
     introExp maxApp (.tick trace body) = .tick trace (introExp maxApp body) := by
   apply introExp_eq_of_fuel (expBudget body + 2)
   rw [introMultiFuel]
+  dsimp only
   rw [introExp_fuel (expBudget body + 1) maxApp body (by omega)]
   rfl
 
@@ -128,7 +130,9 @@ theorem introExp_if (maxApp : Nat) (trace : BackendCommon.Tra) (x y z : Exp) :
   have hy := introExp_fuel fuel maxApp y (by dsimp [fuel]; omega)
   have hz := introExp_fuel fuel maxApp z (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hx, hy, hz]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hx, hy, hz]
   rfl
 
 /-- Handler and protected expression are both transformed. -/
@@ -139,7 +143,9 @@ theorem introExp_handle (maxApp : Nat) (trace : BackendCommon.Tra) (body handler
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   have hh := introExp_fuel fuel maxApp handler (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hb, hh]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hb, hh]
   rfl
 
 /-- Let bindings and their body are transformed by the same total view. -/
@@ -153,7 +159,9 @@ theorem introExp_let (maxApp : Nat) (trace : BackendCommon.Tra) (bindings : List
     have h := member_budget_lt bindings e member
     dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hs, hb]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hs, hb]
   rfl
 
 /-- Direct calls transform all argument expressions. -/
@@ -166,7 +174,9 @@ theorem introExp_call (maxApp : Nat) (trace : BackendCommon.Tra) (ticks location
     have h := member_budget_lt args e member
     dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hs]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hs]
   rfl
 
 /-- Primitive operations transform all argument expressions. -/
@@ -178,7 +188,9 @@ theorem introExp_op (maxApp : Nat) (trace : BackendCommon.Tra) (op : ClosLang.Op
     have h := member_budget_lt args e member
     dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hs]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hs]
   rfl
 
 /-- An indirect application collects nested argument lists before recursively
@@ -214,7 +226,9 @@ theorem introExp_app_some (maxApp : Nat) (trace : BackendCommon.Tra) (location :
     have h := member_budget_lt args e member
     dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hb, hs]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hb, hs]
   rfl
 
 /-- An unannotated function collects nested arguments before transforming its
@@ -243,7 +257,12 @@ theorem introExp_fn_location (maxApp : Nat) (name : Flapjack.Basis.Pure.MlString
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  cases vars <;> rw [introMultiFuel, hb] <;> simp_all
+  cases vars <;>
+    (rw [introMultiFuel]
+     dsimp only
+     rw [hb]
+     simp_all)
+  all_goals simp_all
 
 /-- A function with an explicit free-variable list is transformed without
 collecting nested arguments. -/
@@ -254,7 +273,7 @@ theorem introExp_fn_vars (maxApp : Nat) (name : Flapjack.Basis.Pure.MlString.MlS
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hb] <;> simp_all
+  simp [introMultiFuel, hb]
 
 /-- The collected recursive-function body and its transformed expression. -/
 noncomputable def introFun (maxApp : Nat) (function : Nat × Exp) : Nat × Exp :=
@@ -295,7 +314,9 @@ theorem introExp_letrec_none (maxApp : Nat) (names : List Flapjack.Basis.Pure.Ml
     have h := fun_member_budget_lt funs a b member
     dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hf, hb]
+  rw [introMultiFuel]
+  dsimp only
+  rw [hf, hb]
   rfl
 
 /-- Recursive functions carrying a location retain their function bundle. -/
@@ -306,7 +327,12 @@ theorem introExp_letrec_location (maxApp : Nat) (names : List Flapjack.Basis.Pur
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  cases vars <;> rw [introMultiFuel, hb] <;> simp_all
+  cases vars <;>
+    (rw [introMultiFuel]
+     dsimp only
+     rw [hb]
+     simp_all)
+  all_goals simp_all
 
 /-- Recursive functions carrying explicit free variables retain their bundle. -/
 theorem introExp_letrec_vars (maxApp : Nat) (names : List Flapjack.Basis.Pure.MlString.MlString)
@@ -316,7 +342,7 @@ theorem introExp_letrec_vars (maxApp : Nat) (names : List Flapjack.Basis.Pure.Ml
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  rw [introMultiFuel, hb] <;> simp_all
+  simp [introMultiFuel, hb]
 
 /-- Apply multi-argument introduction when enabled. -/
 @[hol "cakeml/compiler/backend/clos_mtiScript.sml" "compile_def"]

@@ -102,11 +102,11 @@ theorem unhex_lt16 (c : HolChar) : holIsHexDigit c = true → holUnhex c < 16 :=
   rw [holIsHexDigit, holUnhex]
   simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
   rintro ((⟨h1, h2⟩ | ⟨h1, h2⟩) | ⟨h1, h2⟩)
-  · rw [if_pos (by omega)]
+  · rw [ite_eq_left (by omega)]
     omega
-  · rw [if_neg (by omega), if_pos (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
     omega
-  · rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     omega
 
 end Flapjack

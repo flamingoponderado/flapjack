@@ -429,13 +429,13 @@ theorem pegNtThm {α β γ ε : Type} (G : Peg α β γ ε) (n : Sum β Nat) (nf
 theorem maxErr_eq_left {ε : Type} (a b : Locs × ε) (h : locsLe a.1 b.1) :
     maxErr a b = b := by
   unfold maxErr
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 /-- Flapjack helper: `maxErr` keeps the left pair when its start is larger. -/
 theorem maxErr_eq_right {ε : Type} (a b : Locs × ε) (h : ¬ locsLe a.1 b.1) :
     maxErr a b = a := by
   unfold maxErr
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-- Flapjack helper: `maxErr` is associative, because `locsLe` is a total
     preorder (`locsLe_total`, `locsLe_trans`).  HOL derives the same fact inside

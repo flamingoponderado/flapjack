@@ -18,8 +18,8 @@ def setIds (n1 n2 : Nat) : Set Nat := {m | n1 ≤ m ∧ m < n2}
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "set_ids_eq"]
 theorem setIdsEq (n1 n2 : Nat) :
     setIds n1 n2 = {m | m ∈ (List.range (n2 - n1)).map (fun x => x + n1)} := by
-  funext m
-  apply propext
+  apply Set.ext
+  intro m
   change (n1 ≤ m ∧ m < n2) ↔ m ∈ (List.range (n2 - n1)).map (fun x => x + n1)
   simp only [List.mem_map, List.mem_range]
   constructor
@@ -30,8 +30,8 @@ theorem setIdsEq (n1 n2 : Nat) :
 
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "set_ids_same"]
 theorem setIdsSame (x : Nat) : setIds x x = ∅ := by
-  funext m
-  apply propext
+  apply Set.ext
+  intro m
   change (x ≤ m ∧ m < x) ↔ False
   constructor
   · rintro ⟨h1, h2⟩
@@ -42,8 +42,8 @@ theorem setIdsSame (x : Nat) : setIds x x = ∅ := by
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "set_ids_eq_union"]
 theorem setIdsEqUnion (x y z : Nat) (h : x ≤ y ∧ y ≤ z) :
     setIds x z = setIds x y ∪ setIds y z := by
-  funext m
-  apply propext
+  apply Set.ext
+  intro m
   change (x ≤ m ∧ m < z) ↔ ((x ≤ m ∧ m < y) ∨ (y ≤ m ∧ m < z))
   omega
 
@@ -76,8 +76,8 @@ theorem setIdsSubset (id id' : Nat) : setIds id id' ⊆ fun k => k < id' := by
 @[hol "cakeml/compiler/repl/repl_typesScript.sml" "set_ids_UNION"]
 theorem setIdsUnion (id id' sid : Nat) (h : id ≤ id' ∧ sid ≤ id) :
     setIds sid id' = setIds sid id ∪ setIds id id' := by
-  funext m
-  apply propext
+  apply Set.ext
+  intro m
   change (sid ≤ m ∧ m < id') ↔ ((sid ≤ m ∧ m < id) ∨ (id ≤ m ∧ m < id'))
   constructor
   · rintro ⟨h1, h2⟩

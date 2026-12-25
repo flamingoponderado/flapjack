@@ -29,9 +29,8 @@ private theorem doInstall_timeout_clock {C F : Type} (values : List ClosSem.Valu
   classical
   unfold ClosSem.doInstall at run
   repeat' first | split at run | simp_all
-  all_goals
-    obtain ⟨_, rfl⟩ := run
-    rfl
+  obtain ⟨_, rfl⟩ := run
+  rfl
 
 /-- A timed-out ordinary primitive operation leaves the clock at zero. -/
 private theorem evaluate_ordinaryOp_timeout {C F : Type} (trace : BackendCommon.Tra)

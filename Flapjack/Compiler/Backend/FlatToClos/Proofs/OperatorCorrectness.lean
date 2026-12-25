@@ -21,6 +21,7 @@ public import Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateClock
 public import Flapjack.SemanticPrimitivesProps.ResultRelation
 public import Flapjack.EvaluateHOL
 public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Basic
 
 import all Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateExact
 
@@ -1122,24 +1123,24 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨z, zs⟩⟩⟩⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
         FlatSem.doAppData, FlatSem.doAppCopy] at applied
     rcases forall₂_reverse_quint related with
       ⟨w5, w4, w3, w2, w1, rfl, strRel, offRel, lenRel, ptrRel, dstRel⟩
     cases strRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case string value =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases ptrRel
-          all_goals try simp at applied
+          all_goals (repeat' first | simp at applied)
           case loc flag pointer =>
             cases dstRel
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case int dstOffset =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1156,24 +1157,24 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨z, zs⟩⟩⟩⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
         FlatSem.doAppData, FlatSem.doAppCopy] at applied
     rcases forall₂_reverse_quint related with
       ⟨w5, w4, w3, w2, w1, rfl, srcRel, offRel, lenRel, ptrRel, dstRel⟩
     cases srcRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc srcFlag srcPointer =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases ptrRel
-          all_goals try simp at applied
+          all_goals (repeat' first | simp at applied)
           case loc flag pointer =>
             cases dstRel
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case int dstOffset =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1197,17 +1198,17 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
         FlatSem.doAppData, FlatSem.doAppCopy] at applied
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, offRel, lenRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1224,17 +1225,17 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
-      FlatSem.doAppData, FlatSem.doAppCopy] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, strRel, offRel, lenRel⟩
     cases strRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case string value =>
       cases offRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int offset =>
         cases lenRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case int size =>
           have body := copyString_body_related source targetNext trace db value offset size states
           runByteBody body result sourceNext originalApplied
@@ -1257,7 +1258,7 @@ theorem opByteCopy {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
             FlatSem.doAppData, FlatSem.doAppCopy] at applied
           case loc flag pointer =>
             cases relU
-            all_goals try simp at applied
+            all_goals (repeat' first | simp at applied)
             case string value =>
               cases found : storeLookup pointer source.refs with
               | none => simp [found] at applied
@@ -1303,10 +1304,10 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   rcases opCase with rfl | rfl | rfl | rfl | rfl | rfl
   case inl =>
     rcases vs with _ | ⟨v, _ | ⟨z, zs⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_singleton related with ⟨w, rfl, ptrRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases found : storeLookup pointer source.refs with
       | none => simp [found] at applied
@@ -1321,13 +1322,13 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, sizeRel, byteRel⟩
     cases sizeRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case int size =>
       cases byteRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case word8 byte =>
         have body := allocByteArray_body_related source targetNext trace db size byte states
         runByteBody body result sourceNext originalApplied
@@ -1339,13 +1340,13 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, t, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1369,13 +1370,14 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1394,16 +1396,17 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases byteRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case word8 byte =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1431,16 +1434,17 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases byteRel
-        all_goals try simp at applied
+        all_goals (repeat' first | simp at applied)
         case word8 byte =>
           cases found : storeLookup pointer source.refs with
           | none => simp [found] at applied
@@ -1491,10 +1495,10 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
     exact ValueRel.loc true source.refs.length
   case inr.inr.inr.inr.inl =>
     rcases vs with _ | ⟨v, _ | ⟨z, zs⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_singleton related with ⟨w, rfl, ptrRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases found : storeLookup pointer source.refs with
       | none => simp [found] at applied
@@ -1511,13 +1515,14 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1558,13 +1563,13 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, t, rfl, ptrRel, idxRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1588,10 +1593,10 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-      try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+      simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
     rcases forall₂_reverse_pair related with ⟨w, _, rfl, sizeRel, valRel⟩
     cases sizeRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case int size =>
       have body := allocArray_body_related source targetNext trace db size u w states valRel
       simp only [compileOp]
@@ -1625,13 +1630,14 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1674,13 +1680,14 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
-    all_goals try simp at applied
+    all_goals (repeat' first | simp at applied)
     case loc flag pointer =>
       cases idxRel
-      all_goals try simp at applied
+      all_goals (repeat' first | simp at applied)
       case int index =>
         cases found : storeLookup pointer source.refs with
         | none => simp [found] at applied
@@ -1729,9 +1736,9 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   subst op
   obtain ⟨applied, states, evaluated, related, length, _, _⟩ := premises
   rw [FlatSem.doApp_test_source] at applied
-  rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;> try simp at applied
+  rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;> simp at applied
   have wsLen : ws.length = 2 := by simpa using related.length_eq.symm
-  rcases ws with _ | ⟨w, _ | ⟨t, _ | ⟨z, zs⟩⟩⟩ <;> try simp at wsLen
+  rcases ws with _ | ⟨w, _ | ⟨t, _ | ⟨z, zs⟩⟩⟩ <;> simp at wsLen
   simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append] at related
   cases related with
   | cons firstRel tail =>
@@ -1743,7 +1750,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case intT =>
           cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
           case int left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case int right =>
               simp [FlatSem.doEq, litSameType] at applied
               obtain ⟨rfl, rfl⟩ := applied
@@ -1752,7 +1759,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case charT =>
           cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
           case char left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case char right =>
               have leftBound : (left.toNat : Int) < 256 := by have := left.isLt; omega
               have rightBound : (right.toNat : Int) < 256 := by have := right.isLt; omega
@@ -1766,7 +1773,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case strT =>
           cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
           case string left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case string right =>
               have sameBytes : left.explode = right.explode ↔ left = right := by
                 cases left; cases right; simp [Flapjack.Basis.Pure.MlString.MlString.explode]
@@ -1777,7 +1784,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case float64T =>
           cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
           case float64 left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case float64 right =>
               obtain ⟨rfl, rfl⟩ := applied
               runCompiled ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp using evaluated
@@ -1788,7 +1795,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           | w8 =>
               cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
               case word8 left =>
-                cases secondRel <;> try simp at applied
+                cases secondRel <;> simp at applied
                 case word8 right =>
                   have leftBound : (left.toNat : Int) < 256 := by have := left.isLt; omega
                   have rightBound : (right.toNat : Int) < 256 := by have := right.isLt; omega
@@ -1802,7 +1809,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           | w64 =>
               cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
               case word64 left =>
-                cases secondRel <;> try simp at applied
+                cases secondRel <;> simp at applied
                 case word64 right =>
                   simp [FlatSem.doEq, litSameType] at applied
                   obtain ⟨rfl, rfl⟩ := applied
@@ -1811,12 +1818,12 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case boolT =>
           cases firstRel <;> simp [FlatSem.doTest, FlatSem.checkType] at applied
           case con source1 target1 tag1 type1 fields =>
-            cases secondRel <;> try simp_all
+            cases secondRel <;> simp_all
             case con source2 target2 tag2 type2 fields2 =>
               cases fields <;> cases fields2 <;> cases type1 <;> cases type2 <;>
                 simp_all [FlatSem.doEq, FlatSem.doEqList,
                   FlatSem.ctorSameType, BackendCommon.trueTag, BackendCommon.falseTag, FlatLang.boolId]
-              all_goals split_ifs at applied <;> simp_all
+              split_ifs at applied <;> simp_all
               all_goals
                 rcases applied with ⟨rfl, rfl⟩
                 simp only [compileOp]
@@ -1830,11 +1837,11 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
                   simp_all [ClosSem.boolValue]
               all_goals exact (vRel_bool _ _).mpr rfl
       | compare cmp =>
-        cases typ <;> try simp [FlatSem.doTest] at applied
+        cases typ <;> simp [FlatSem.doTest] at applied
         case strT =>
           cases firstRel <;> try simp at applied
           case string left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case string right =>
               obtain ⟨rfl, rfl⟩ := applied
               runCompiled ClosSem.doApp, ClosSem.applyMemory using evaluated
@@ -1842,7 +1849,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case intT =>
           cases firstRel <;> try simp at applied
           case int left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case int right =>
               obtain ⟨rfl, rfl⟩ := applied
               cases cmp <;> simp only [compileOp] <;>
@@ -1853,7 +1860,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case charT =>
           cases firstRel <;> try simp at applied
           case char left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case char right =>
               obtain ⟨rfl, rfl⟩ := applied
               have leftBound : (left.toNat : Int) < 256 := by have := left.isLt; omega
@@ -1868,7 +1875,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           | w8 =>
               cases firstRel <;> try simp at applied
               case word8 left =>
-                cases secondRel <;> try simp at applied
+                cases secondRel <;> simp at applied
                 case word8 right =>
                   obtain ⟨rfl, rfl⟩ := applied
                   have leftBound : (left.toNat : Int) < 256 := by have := left.isLt; omega
@@ -1879,7 +1886,7 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         case float64T =>
           cases firstRel <;> try simp at applied
           case float64 left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case float64 right =>
               obtain ⟨rfl, rfl⟩ := applied
               cases cmp <;> simp only [compileOp] <;>
@@ -1889,11 +1896,11 @@ theorem opTest {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
                   SemanticPrimitivesProps.resultRel] <;>
                 exact ⟨states, (vRel_bool _ _).mpr rfl⟩
       | altCompare cmp =>
-        cases typ <;> try simp [FlatSem.doTest] at applied
+        cases typ <;> simp [FlatSem.doTest] at applied
         case strT =>
           cases firstRel <;> try simp at applied
           case string left =>
-            cases secondRel <;> try simp at applied
+            cases secondRel <;> simp at applied
             case string right =>
               obtain ⟨rfl, rfl⟩ := applied
               runCompiled ClosSem.doApp, ClosSem.applyMemory using evaluated
@@ -1934,11 +1941,11 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
     simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.applyNumericProjection,
       SemanticPrimitivesHOL.doApp_arith_core, SemanticPrimitivesHOL.doAppNumericCore] at applied
   | boolT =>
-    cases action <;> try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.applyNumericProjection,
+    cases action <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.applyNumericProjection,
       SemanticPrimitivesHOL.doApp_arith_core, SemanticPrimitivesHOL.doAppNumericCore] at applied
     case not =>
       rcases vs with _ | ⟨v, _ | ⟨z, zs⟩⟩ <;>
-        try simp at applied
+        simp at applied
       rcases forall₂_reverse_singleton related with ⟨w, rfl, head⟩
       cases head
       all_goals simp [FlatSem.flatToValue] at applied
@@ -1950,7 +1957,7 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           all_goals simp_all [FlatSem.valueToFlat,
             SemanticPrimitivesHOL.boolValue, SemanticPrimitivesHOL.checkType,
             BackendCommon.trueTag, BackendCommon.falseTag, FlatLang.boolId]
-          all_goals split_ifs at applied
+          split_ifs at applied
           all_goals simp_all
           all_goals simp_all [SemanticPrimitivesHOL.boolTypeNum, FlatSem.boolValue,
             Flapjack.Basis.Pure.MlString.ofString, BackendCommon.boolToTag]
@@ -1972,7 +1979,7 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       exact List.mem_map.mpr ⟨v, member, rfl⟩
     cases action <;>
       rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-      try simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith] at applied
+      simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith] at applied
     all_goals
       obtain ⟨left, rfl⟩ := typed v (by simp)
       obtain ⟨right, rfl⟩ := typed u (by simp)
@@ -1980,26 +1987,25 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         SemanticPrimitivesHOL.theLitvInt, FlatSem.valueToFlat] at applied
       rcases forall₂_reverse_pair related with ⟨_, _, rfl, firstRel, secondRel⟩
       cases firstRel
-      all_goals cases secondRel
-      all_goals try
-        obtain ⟨rfl, rfl⟩ := applied
-        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp using evaluated
-        exact ⟨states, ValueRel.int _⟩
-      all_goals
-        by_cases zero : right = 0
-        all_goals simp [zero] at applied
-        all_goals
-          obtain ⟨rfl, rfl⟩ := applied
-          simp only [compileOp, compileArith]
-          rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, evaluated]
-          have flipped : (0 = right) ↔ right = 0 := eq_comm
-          simp [ClosSem.evaluate, ClosSem.headValue, Flapjack.holHd,
-            ClosSem.fixClock, ClosSem.doApp, ClosSem.applyBlock,
-            ClosSem.applyNumeric, ClosSem.doIntApp, ClosSem.doEq, ClosSem.boolValue,
-            ClosSem.asBool, BackendCommon.trueTag, BackendCommon.falseTag, zero, flipped,
-            Flapjack.EvaluateHOL.listResult, SemanticPrimitivesProps.resultRel,
-            SemanticPrimitivesProps.excRel, states]
-          all_goals first | exact ValueRel.con .nil | exact ValueRel.int _
+      cases secondRel
+      repeat' first
+        | (obtain ⟨rfl, rfl⟩ := applied
+           runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp using evaluated
+           exact ⟨states, ValueRel.int _⟩)
+        | (by_cases zero : right = 0
+           all_goals simp [zero] at applied
+           all_goals
+             obtain ⟨rfl, rfl⟩ := applied
+             simp only [compileOp, compileArith]
+             rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, evaluated]
+             have flipped : (0 = right) ↔ right = 0 := eq_comm
+             simp [ClosSem.evaluate, ClosSem.headValue, Flapjack.holHd,
+               ClosSem.fixClock, ClosSem.doApp, ClosSem.applyBlock,
+               ClosSem.applyNumeric, ClosSem.doIntApp, ClosSem.doEq, ClosSem.boolValue,
+               ClosSem.asBool, BackendCommon.trueTag, BackendCommon.falseTag, zero, flipped,
+               Flapjack.EvaluateHOL.listResult, SemanticPrimitivesProps.resultRel,
+               SemanticPrimitivesProps.excRel, states]
+             first | exact ValueRel.con .nil | exact ValueRel.int _)
   | wordT width =>
     cases width with
     | w8 =>
@@ -2011,7 +2017,7 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         exact List.mem_map.mpr ⟨v, member, rfl⟩
       cases action <;>
         rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-        try simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith, SemanticPrimitivesHOL.wordArith] at applied
+        simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith, SemanticPrimitivesHOL.wordArith] at applied
       all_goals
         obtain ⟨left, rfl⟩ := typed v (by simp)
         obtain ⟨right, rfl⟩ := typed u (by simp)
@@ -2019,13 +2025,12 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           SemanticPrimitivesHOL.theLitvWord8, FlatSem.valueToFlat] at applied
         rcases forall₂_reverse_pair related with ⟨w, t, rfl, firstRel, secondRel⟩
         cases firstRel
-        all_goals cases secondRel
-        all_goals
-          obtain ⟨rfl, rfl⟩ := applied
-          runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
-            ClosSem.doWordAppIntegral, ClosSem.applyWordOp,
-            ClosSem.intToByte_toNat using evaluated
-          exact ⟨states, ValueRel.word8 _⟩
+        cases secondRel
+        obtain ⟨rfl, rfl⟩ := applied
+        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
+          ClosSem.doWordAppIntegral, ClosSem.applyWordOp,
+          ClosSem.intToByte_toNat using evaluated
+        exact ⟨states, ValueRel.word8 _⟩
     | w64 =>
       have typed : ∀ v ∈ vs, ∃ i : BitVec 64, v = .litv (.word64 i) := by
         intro v member
@@ -2035,7 +2040,7 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
         exact List.mem_map.mpr ⟨v, member, rfl⟩
       cases action <;>
         rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩ <;>
-        try simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith, SemanticPrimitivesHOL.wordArith] at applied
+        simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith, SemanticPrimitivesHOL.wordArith] at applied
       all_goals
         obtain ⟨left, rfl⟩ := typed v (by simp)
         obtain ⟨right, rfl⟩ := typed u (by simp)
@@ -2043,12 +2048,11 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
           SemanticPrimitivesHOL.theLitvWord64, FlatSem.valueToFlat] at applied
         rcases forall₂_reverse_pair related with ⟨w, t, rfl, firstRel, secondRel⟩
         cases firstRel
-        all_goals cases secondRel
-        all_goals
-          obtain ⟨rfl, rfl⟩ := applied
-          runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
-            ClosSem.doWordAppIntegral, ClosSem.applyWordOp using evaluated
-          exact ⟨states, ValueRel.word64 _⟩
+        cases secondRel
+        obtain ⟨rfl, rfl⟩ := applied
+        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
+          ClosSem.doWordAppIntegral, ClosSem.applyWordOp using evaluated
+        exact ⟨states, ValueRel.word64 _⟩
   | float64T =>
     have typed : ∀ v ∈ vs, ∃ i : BitVec 64, v = .litv (.float64 i) := by
       intro v member
@@ -2058,7 +2062,7 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       exact List.mem_map.mpr ⟨v, member, rfl⟩
     cases action <;>
       rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩ <;>
-      try simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith] at applied
+      simp [FlatSem.doApp_arith_source, SemanticPrimitivesHOL.doArith] at applied
     case add.cons.cons.nil | sub.cons.cons.nil | mul.cons.cons.nil | div.cons.cons.nil =>
       obtain ⟨left, rfl⟩ := typed v (by simp)
       obtain ⟨right, rfl⟩ := typed u (by simp)
@@ -2067,11 +2071,10 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       obtain ⟨rfl, rfl⟩ := applied
       rcases forall₂_reverse_pair related with ⟨w, t, rfl, firstRel, secondRel⟩
       cases firstRel
-      all_goals cases secondRel
-      all_goals
-        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
-          fpSemFpBopComp using evaluated
-        exact ⟨states, ValueRel.float64 _⟩
+      cases secondRel
+      runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
+        fpSemFpBopComp using evaluated
+      exact ⟨states, ValueRel.float64 _⟩
     case abs.cons.nil | neg.cons.nil | sqrt.cons.nil =>
       obtain ⟨value, rfl⟩ := typed v (by simp)
       simp [FlatSem.flatToValue, SemanticPrimitivesHOL.checkType,
@@ -2079,10 +2082,9 @@ theorem opArith {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       obtain ⟨rfl, rfl⟩ := applied
       rcases forall₂_reverse_singleton related with ⟨w, rfl, firstRel⟩
       cases firstRel
-      all_goals
-        runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
-          fpSemFpUopComp using evaluated
-        exact ⟨states, ValueRel.float64 _⟩
+      runCompiledArith ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doWordApp,
+        fpSemFpUopComp using evaluated
+      exact ⟨states, ValueRel.float64 _⟩
     case fma.cons.cons.cons.nil =>
       obtain ⟨a, rfl⟩ := typed v (by simp)
       obtain ⟨b, rfl⟩ := typed u (by simp)
@@ -2122,7 +2124,7 @@ theorem opFromTo {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   obtain ⟨applied, states, evaluated, related, length, _, _⟩ := premises
   have originalApplied := applied
   rcases vs with _ | ⟨v, _ | ⟨z, zs⟩⟩ <;>
-    try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.applyNumericProjection,
+    simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.applyNumericProjection,
       SemanticPrimitivesHOL.doApp] at applied
   have checked : SemanticPrimitivesHOL.checkType fromType (FlatSem.flatToValue v) = true := by
     have run := originalApplied
@@ -2132,7 +2134,7 @@ theorem opFromTo {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
     · exact h
     · simp [h] at run
   have wsLen : ws.length = 1 := by simpa using related.length_eq.symm
-  rcases ws with _ | ⟨w, _ | ⟨z, zs⟩⟩ <;> try simp at wsLen
+  rcases ws with _ | ⟨w, _ | ⟨z, zs⟩⟩ <;> simp at wsLen
   simp only [List.reverse_singleton] at related
   cases related with
   | cons valueRel tail =>
@@ -2292,7 +2294,7 @@ theorem opFromTo {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
       | boolT | intT | charT | strT | float64T =>
         simp [FlatSem.doApp_conversion_source, SemanticPrimitivesHOL.doConversion] at originalApplied
     | boolT | strT =>
-      cases toType <;> try simp [FlatSem.doApp_conversion_source, SemanticPrimitivesHOL.doConversion] at originalApplied
+      cases toType <;> simp [FlatSem.doApp_conversion_source, SemanticPrimitivesHOL.doConversion] at originalApplied
 
 /-- The original value-level operator correctness theorem. -/
 @[hol "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml" "compile_op_correct"

@@ -97,10 +97,10 @@ run_meta do
           throwError "generalization length audit accepted a changed premise"
     let tail ← mkAppM ``Prod.mk #[args[5]!, args[6]!]
     let triple ← mkAppM ``Prod.mk #[args[4]!, tail]
-    let alias ← mkAppM ``producerAlias #[args[0]!, args[1]!, args[2]!, args[3]!]
+    let aliasCall ← mkAppM ``producerAlias #[args[0]!, args[1]!, args[2]!, args[3]!]
     let direct ← mkAppM ``generaliseListMap #[args[0]!, args[1]!, args[2]!, args[3]!]
     let wrapped ← mkAppM ``id #[direct]
-    for producer in #[alias, wrapped] do
+    for producer in #[aliasCall, wrapped] do
       withLocalDeclD `h (← mkEq producer triple) fun h => do
         let changed ← mkForallFVars ((args.extract 0 7).push h) conclusion
         if (← generaliseLengthStatementProblems changed).isEmpty then

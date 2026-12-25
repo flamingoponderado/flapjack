@@ -28,8 +28,8 @@ theorem surjRkc : surj rkc := by
 /-- Mapping the values of a finite map keeps its domain. -/
 private theorem domainMap2 {α β γ : Type} (f : α × β → γ)
     (map : HolFiniteMapExact α β) : (map.map2 f).domain = map.domain := by
-  funext key
-  apply propext
+  apply Set.ext
+  intro key
   show (map.map2 f).lookup key ≠ none ↔ map.lookup key ≠ none
   rw [HolFiniteMapExact.lookup_map2]
   cases found : map.lookup key with
@@ -39,8 +39,8 @@ private theorem domainMap2 {α β γ : Type} (f : α × β → γ)
 /-- The converted map has exactly the sparse tree's domain. -/
 private theorem domainSp2fm {α : Type} (tree : Spt α) :
     (sp2fm tree).domain = {key | sptDomain tree key} := by
-  funext key
-  apply propext
+  apply Set.ext
+  intro key
   show sptLookup key tree ≠ none ↔ sptDomain tree key
   rw [sptDomain_iff_lookup]
   constructor

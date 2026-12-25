@@ -92,7 +92,10 @@ theorem compileExp_aux_labels (maxApp : Nat) (expression : ClosLang.Exp) (aux : 
         intro index member
         omega
 termination_by sizeOf expression
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  all_goals omega
 
 /-- Expression-list compilation emits the same auxiliary labels. -/
 theorem compileExpList_aux_labels (maxApp : Nat) (expressions : List ClosLang.Exp) (aux : List (Nat × Nat × Bvl.Exp)) :

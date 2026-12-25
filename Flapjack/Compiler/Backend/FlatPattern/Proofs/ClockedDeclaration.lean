@@ -67,7 +67,7 @@ theorem evaluateDec_simulation_upTo {C F : Type} (cfg stateCfg : Config) (clock 
           | cons _ _ => simpa [FlatSem.evaluateDec, expressionRun] using run
           | nil =>
             cases first <;> simp_all [FlatSem.evaluateDec, FlatSem.unitValue]
-            all_goals split at run <;> simp_all
+            split at run <;> simp_all
       obtain ⟨rfl, sourceOutcome⟩ := sourceShape
       by_cases isUnit : sourceValues = [FlatSem.unitValue]
       · subst sourceValues

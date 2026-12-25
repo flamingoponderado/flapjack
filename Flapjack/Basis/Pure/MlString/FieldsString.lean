@@ -52,13 +52,13 @@ private theorem splitP_snd_head {α : Type} (P : α → Bool) (ls : List α) (b 
   | nil => simp [splitP] at h
   | cons hd tl ih =>
     by_cases hp : P hd = true
-    · rw [splitP, if_pos hp] at h
+    · rw [splitP, ite_eq_left hp] at h
       simp at h
       obtain ⟨hb, _⟩ := h
       rw [← hb]
       exact hp
     · have hpf : P hd = false := by simpa using hp
-      rw [splitP, if_neg hp] at h
+      rw [splitP, ite_eq_right hp] at h
       exact ih h
 
 /-- A list whose elements all fail `P` is unchanged by the complement filter. -/
@@ -92,7 +92,7 @@ theorem fieldsHOL_flatten (ls : List HolChar) (P : HolChar → Bool) :
     have hp : P h = true := by
       cases hp : P h with
       | false =>
-        rw [splitP, if_neg (by simp [hp])] at hsplit
+        rw [splitP, ite_eq_right (by simp [hp])] at hsplit
         simp at hsplit
       | true => rfl
     have hfilt : (h :: t).filter (fun c => !(P c)) = t.filter (fun c => !(P c)) := by
@@ -134,7 +134,7 @@ theorem fieldsHOL_length (ls : List HolChar) (P : HolChar → Bool) :
     have hp : P h = true := by
       cases hp : P h with
       | false =>
-        rw [splitP, if_neg (by simp [hp])] at hsplit
+        rw [splitP, ite_eq_right (by simp [hp])] at hsplit
         simp at hsplit
       | true => rfl
     have hfilt : (h :: t).filter P = h :: t.filter P := by
@@ -242,7 +242,7 @@ theorem fieldsHOL_next (ls l1 : List HolChar) (l2 : List (List HolChar))
     have hp : P h = true := by
       cases hpc : P h with
       | false =>
-        rw [splitP, if_neg (by simp [hpc])] at hsplit
+        rw [splitP, ite_eq_right (by simp [hpc])] at hsplit
         simp at hsplit
       | true => rfl
     rw [hrt]
@@ -329,9 +329,9 @@ theorem splitlinesHOL_eq_nil (ls : List HolChar) : splitlinesHOL ls = [] ↔ ls 
     have hlast : (fieldsHOL newlineP ls).getLast hne = [] := by
       by_cases hc : (fieldsHOL newlineP ls).getLast hne = []
       · exact hc
-      · rw [if_neg hc] at h
+      · rw [ite_eq_right hc] at h
         exact absurd h hne
-    rw [if_pos hlast] at h
+    rw [ite_eq_left hlast] at h
     have hlen : (fieldsHOL newlineP ls).length = 1 := by
       have h2 := List.length_dropLast (xs := fieldsHOL newlineP ls)
       rw [h] at h2
@@ -401,7 +401,7 @@ theorem splitlinesHOL_cons_fst_splitP (ls ln : List HolChar) (lns : List (List H
     unfold splitlinesHOL at h
     have hne := fieldsHOL_ne_nil newlineP ls
     by_cases hlast : (fieldsHOL newlineP ls).getLast hne = []
-    · rw [if_pos hlast] at h
+    · rw [ite_eq_left hlast] at h
       cases hx : fieldsHOL newlineP ls with
       | nil => exact absurd hx hne
       | cons x xs =>
@@ -415,7 +415,7 @@ theorem splitlinesHOL_cons_fst_splitP (ls ln : List HolChar) (lns : List (List H
           obtain ⟨hln, _⟩ := List.cons.inj h
           rw [hln]
           simp
-    · rw [if_neg hlast] at h
+    · rw [ite_eq_right hlast] at h
       rw [h]
       simp
   cases ls with

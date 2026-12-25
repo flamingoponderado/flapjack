@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Inference.EnvRel
 public import Flapjack.Compiler.Inference.Unify.Walkstar
 public import Flapjack.Compiler.Inference.InferProps.DeBruijn.PreservesCheck

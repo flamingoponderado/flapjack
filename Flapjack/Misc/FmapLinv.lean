@@ -160,15 +160,15 @@ theorem injHasFmapLinv {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β
         have hxk : x ∈ keys := hkeys x hx
         exact List.mem_map.2 ⟨x, hxk, hxy⟩⟩ }
   refine ⟨g, ?_, ?_⟩
-  · funext y
-    apply propext
+  · apply Set.ext
+    intro y
     constructor
     · intro hdom
       change g.lookup y ≠ none at hdom
       by_contra hno
       have hnone : g.lookup y = none := by
         simp only [g]
-        exact dif_neg hno
+        exact dite_eq_right hno
       rw [hnone] at hdom
       exact hdom rfl
     · intro hrange
@@ -177,7 +177,7 @@ theorem injHasFmapLinv {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β
       have hex : ∃ x', x' ∈ f.domain ∧ holFapply f x' = y := ⟨x, hx, hxy⟩
       have hsome : g.lookup y = some (Classical.choose hex) := by
         simp only [g]
-        exact dif_pos hex
+        exact dite_eq_left hex
       rw [hsome]
       exact Option.some_ne_none _
   · intro x hx
@@ -186,7 +186,7 @@ theorem injHasFmapLinv {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β
     have hsame : Classical.choose hex = x := hinj _ _ ⟨hchoice.1, hx⟩ hchoice.2
     have hsome : g.lookup (holFapply f x) = some (Classical.choose hex) := by
       simp only [g]
-      exact dif_pos hex
+      exact dite_eq_left hex
     rw [hsome, hsame]
 
 /-- Canonical codec for `hasFmapLinvInj`'s source map parameter. -/

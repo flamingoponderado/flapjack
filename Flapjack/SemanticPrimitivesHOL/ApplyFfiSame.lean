@@ -26,12 +26,12 @@ theorem doAppNumericCore_some_ffi {σ τ : Type} (refs : Store Value) (ffi : Hol
     (h : doAppNumericCore (refs, ffi) op args = some (some ((refs', ffi), res))) :
     doAppNumericCore (refs, ffi') op args = some (some ((refs', ffi'), res)) := by
   cases op
-  all_goals (try (simp only [doAppNumericCore] at h ⊢))
+  all_goals ((simp only [doAppNumericCore] at h ⊢))
   all_goals (repeat' (first
     | split at h
     | split
-    | dsimp only at h
-    | dsimp only
+
+
     | simp only [Option.some.injEq] at h
     | simp only [Option.some.injEq]
     | simp only [Prod.mk.injEq] at h
@@ -39,10 +39,10 @@ theorem doAppNumericCore_some_ffi {σ τ : Type} (refs : Store Value) (ffi : Hol
     | simp only [Bind.bind] at h
     | rw [Option.bind_eq_some_iff] at h
     | obtain ⟨_, h⟩ := h
-    | simp only [Option.getD_some] at h
-    | subst h
-    | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h))
-  all_goals (try simp_all)
+
+
+    ))
+  all_goals (simp_all)
 
 /-- A successful basic application for a non-FFI operation reproduces its store
 and result under any replacement FFI state. Untagged Flapjack infrastructure. -/
@@ -54,26 +54,26 @@ theorem doAppBasic_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSta
     (doAppBasic (refs, ffi') op args).getD none = some ((refs', ffi'), res) := by
   cases op
   all_goals (try (exact absurd rfl (hne ‹Flapjack.Basis.Pure.MlString.MlString›)))
-  all_goals (try (simp only [doAppBasic] at h ⊢))
+  all_goals ((simp only [doAppBasic] at h ⊢))
   all_goals (repeat' (first
     | split at h
     | split
-    | dsimp only at h
-    | dsimp only
+
+
     | simp only [Option.some.injEq] at h
-    | simp only [Option.some.injEq]
+
     | simp only [Prod.mk.injEq] at h
-    | simp only [Prod.mk.injEq]
+
     | simp only [Bind.bind] at h
     | rw [Option.bind_eq_some_iff] at h
     | rw [Option.map_eq_some_iff] at h
     | obtain ⟨_, h⟩ := h
     | simp only [Option.getD_some] at h
-    | subst h
+
     | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h))
-  all_goals (try (simp [boundsFailure, readIndexed, updateIndexed, thunkOp]))
-  all_goals (try simp_all)
-  all_goals (try omega)
+  all_goals ((simp [boundsFailure, readIndexed, updateIndexed, thunkOp]))
+  all_goals (simp_all)
+  all_goals (omega)
 
 /-- A successful arithmetic application reproduces its store and result under
 any replacement FFI state; the arm only maps `doArith` over the arguments.
@@ -86,7 +86,7 @@ theorem doAppArith_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSta
   simp only [doApp] at h ⊢
   split at h
   · rename_i hc
-    rw [if_pos hc]
+    rw [ite_eq_left hc]
     rw [Option.map_eq_some_iff] at h
     obtain ⟨w, hw, hw'⟩ := h
     rw [hw]
@@ -120,8 +120,8 @@ theorem doAppFromTo_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSt
     | nil =>
       dsimp only at h ⊢
       by_cases hc : checkType source v = true
-      · rw [if_pos hc]
-        rw [if_pos hc] at h
+      · rw [ite_eq_left hc]
+        rw [ite_eq_left hc] at h
         rw [Option.map_eq_some_iff] at h
         obtain ⟨w, hw, hw'⟩ := h
         rw [hw]
@@ -138,8 +138,8 @@ theorem doAppFromTo_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSt
             subst hr
             subst hres
             rfl
-      · rw [if_neg hc]
-        rw [if_neg hc] at h
+      · rw [ite_eq_right hc]
+        rw [ite_eq_right hc] at h
         simp at h
     | cons _ _ => simp at h
 
@@ -196,7 +196,7 @@ theorem doAppFfi_some_same {σ τ : Type} (refs : Store Value) (ffi : HolFfiStat
           | strLit configuration =>
             cases second with
             | loc _ address =>
-              try dsimp only at h ⊢
+              dsimp only at h ⊢
               cases hstore : storeLookup address refs with
               | none =>
                   rw [hstore] at h
@@ -214,7 +214,7 @@ theorem doAppFfi_some_same {σ τ : Type} (refs : Store Value) (ffi : HolFfiStat
                       simp at h
                   | w8array bytes =>
                       rw [hstore] at h
-                      try dsimp only at h ⊢
+                      dsimp only at h ⊢
                       cases hcall : callFFIHOL ffi (.extCall name)
                           configuration.explode bytes with
                       | final event =>
@@ -298,8 +298,8 @@ theorem doApp_replaceFfi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState 
   all_goals (try (exact doAppArith_some_ffi refs ffi ffi' _ _ args refs' res h))
   all_goals (try (exact doAppFromTo_some_ffi refs ffi ffi' _ _ args refs' res h))
   all_goals (try (exact doAppTest_some_ffi refs ffi ffi' _ _ args refs' res h))
-  all_goals (try (simp only [doApp] at h ⊢))
-  all_goals (try (exact doAppFallback_replaceFfi refs ffi ffi' _ args refs' res hop h))
+  all_goals ((simp only [doApp] at h ⊢))
+  all_goals ((exact doAppFallback_replaceFfi refs ffi ffi' _ args refs' res hop h))
 
 /-- HOL's `do_app_SOME_ffi_same` (semanticPrimitivesPropsScript 247-258): a
 successful application that neither reports an FFI error nor changes the FFI

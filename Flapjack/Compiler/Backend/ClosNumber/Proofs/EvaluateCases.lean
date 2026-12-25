@@ -129,24 +129,24 @@ theorem evaluateApp_partial {C F : Type} (function nextFunction first : Value)
         simpa [← clockEq, ← lengthEq] using insufficient
       rw [evaluateApp, found] at run
       dsimp only at run
-      rw [if_pos insufficient] at run
+      rw [ite_eq_left insufficient] at run
       cases run
       refine ⟨.err (.abort .timeoutError), { target with clock := 0 }, ?_, rfl, ?_⟩
       · rw [evaluateApp, targetFound]
         dsimp only
-        rw [if_pos targetInsufficient]
+        rw [ite_eq_left targetInsufficient]
         rfl
       · exact stateRel_withClock 0 stateRel
     · have targetEnough : ¬ target.clock < (nextFirst :: nextRest).length := by
         simpa [← clockEq, ← lengthEq] using insufficient
       rw [evaluateApp, found] at run
       dsimp only at run
-      rw [if_neg insufficient] at run
+      rw [ite_eq_right insufficient] at run
       cases run
       refine ⟨.val [nextPartial], decClock (nextFirst :: nextRest).length target, ?_, ?_, ?_⟩
       · rw [evaluateApp, targetFound]
         dsimp only
-        rw [if_neg targetEnough]
+        rw [ite_eq_right targetEnough]
       · exact .cons partialRel .nil
       · simpa [decClock, ← clockEq, ← lengthEq] using
           stateRel_withClock (source.clock - (first :: rest).length) stateRel
@@ -194,12 +194,12 @@ theorem evaluateApp_full_timeout {C F : Type} (function nextFunction first : Val
       simpa [← clockEq, ← lengthEq, ← remainingEq] using insufficient
     rw [evaluateApp, found] at run
     dsimp only at run
-    rw [if_pos insufficient] at run
+    rw [ite_eq_left insufficient] at run
     cases run
     refine ⟨.err (.abort .timeoutError), { target with clock := 0 }, ?_, rfl, stateRel_withClock 0 stateRel⟩
     rw [evaluateApp, targetFound]
     dsimp only
-    rw [if_pos targetInsufficient]
+    rw [ite_eq_left targetInsufficient]
     rfl
 
 /-- A full application with enough clock composes the numbered body simulation
@@ -249,7 +249,7 @@ theorem evaluateApp_full {C F : Type} (function nextFunction first : Value)
     have bodySafe' : ¬ ClosProps.containsAppSome (decClock cost source).maxApp [body] := bodySafe
     rw [evaluateApp, found] at run
     dsimp only at run
-    rw [if_neg enough, fixClock_evaluate] at run
+    rw [ite_eq_right enough, fixClock_evaluate] at run
     cases bodyRun : evaluate [body] bodyEnv (decClock cost source) with
     | mk bodyResult last =>
       have bodyNoType : bodyResult ≠ .err (.abort .typeError) := by
@@ -271,7 +271,7 @@ theorem evaluateApp_full {C F : Type} (function nextFunction first : Value)
           refine ⟨.err targetError, targetLast, ?_, bodyRel, lastRel⟩
           rw [evaluateApp, targetFound]
           dsimp only
-          rw [if_neg targetEnough, targetCost, fixClock_evaluate]
+          rw [ite_eq_right targetEnough, targetCost, fixClock_evaluate]
           simp only [renumberList] at targetBodyRun
           rw [targetBodyRun]
       | val values =>
@@ -308,7 +308,7 @@ theorem evaluateApp_full {C F : Type} (function nextFunction first : Value)
                 refine ⟨targetResult, targetNext, ?_, ?_, nextRel⟩
                 · rw [evaluateApp, targetFound]
                   dsimp only
-                  rw [if_neg targetEnough, targetCost, fixClock_evaluate]
+                  rw [ite_eq_right targetEnough, targetCost, fixClock_evaluate]
                   simp only [renumberList] at targetBodyRun
                   rw [targetBodyRun]
                   exact targetAppRun

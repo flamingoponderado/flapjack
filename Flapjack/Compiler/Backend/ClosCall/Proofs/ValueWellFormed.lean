@@ -192,10 +192,10 @@ theorem valueWellFormed_submap (g : State) (allowed : Nat → Prop)
               fun _ member => member⟩
 termination_by sizeOf v
 decreasing_by
-  all_goals subst_vars
-  all_goals have h := List.sizeOf_lt_of_mem ‹_ ∈ _›
-  all_goals simp_wf
-  all_goals omega
+  subst_vars
+  have h := List.sizeOf_lt_of_mem ‹_ ∈ _›
+  simp_wf
+  omega
 
 /-- Canonical codec for the source map in list code-extension preservation. -/
 theorem holFmapAsFiniteSupportParamWitness_everyValueWellFormed_submap_code

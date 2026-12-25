@@ -12,6 +12,7 @@ public import Flapjack.Pancake.Semantics.PanSem.FiniteSupportStep
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateFinite
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateClock
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateInd
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -215,18 +216,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     | some values =>
         have hstate := evalListFieldsHOLExact_transfer_of_pointwise state fields values ih2 he
         rw [hstate] at heval; cases heval
-  case case9 =>
-    rename_i name fields info hlookup hnames fieldValues heval hcheck ih2
-    intro v h
-    cases he : evalListFieldsHOLExact (emptyLocalsHOLExact state) fields with
-    | none => simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h; cases h
-    | some fv' =>
-        have hstate := evalListFieldsHOLExact_transfer_of_pointwise state fields fv' ih2 he
-        simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h
-        simp only [evalHOLExact, hlookup, hnames, hstate]
-        exact h
-  case case10 =>
-    rename_i name fields info hlookup hnames fieldValues heval hcheckfalse ih2
+  case case9 | case10 =>
+    rename_i name fields info hlookup hnames fieldValues heval _ ih2
     intro v h
     cases he : evalListFieldsHOLExact (emptyLocalsHOLExact state) fields with
     | none => simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h; cases h
@@ -239,23 +230,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     rename_i name fields info hlookup hnotnames
     intro v h
     simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnotnames] at h; cases h
-  case case12 =>
-    rename_i name value structName values hstruct hisSome ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) value with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        have hs := ih w hw
-        cases w with
-        | val wv =>
-            cases wv with
-            | word _ => rw [evalHOLExact, hw] at h; cases h
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct sn vals =>
-            simp only [evalHOLExact, hw, emptyLocalsHOLExact_structs] at h
-            simp only [evalHOLExact, hs]; exact h
-  case case13 =>
-    rename_i name value structName values hstruct hnotSome ih
+  case case12 | case13 =>
+    rename_i name value structName values hstruct _ ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) value with
     | none => rw [evalHOLExact, hw] at h; cases h
@@ -313,7 +289,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     rename_i shape address hnotwf
     intro v h
     simp only [evalHOLExact, emptyLocalsHOLExact_structs, hnotwf] at h; cases h
-  case case18 =>
+  case case18 | case20 =>
     rename_i address word hword ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
@@ -329,7 +305,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
                 simp only [evalHOLExact, hs]; exact h
         | rStruct vals => rw [evalHOLExact, hw] at h; cases h
         | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case19 =>
+  case case19 | case21 =>
     rename_i address hno ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
@@ -341,36 +317,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
             | word bits => exact (hno bits (ih (.val (.word bits)) hw)).elim
         | rStruct vals => rw [evalHOLExact, hw] at h; cases h
         | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case20 =>
-    rename_i address word hword ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        have hs := ih w hw
-        cases w with
-        | val wv =>
-            cases wv with
-            | word _ =>
-                simp only [evalHOLExact, hw, emptyLocalsHOLExact_memaddrs,
-                  emptyLocalsHOLExact_memory, emptyLocalsHOLExact_be] at h
-                simp only [evalHOLExact, hs]; exact h
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case21 =>
-    rename_i address hno ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        cases w with
-        | val wv =>
-            cases wv with
-            | word bits => exact (hno bits (ih (.val (.word bits)) hw)).elim
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case22 =>
-    rename_i operator arguments values heval hall ih3
+  case case22 | case23 | case25 | case26 =>
+    rename_i operator arguments values heval _ ih3
     intro v h
     cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
     | none => rw [evalHOLExact, he] at h; cases h
@@ -380,18 +328,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
         subst hv
         simp only [evalHOLExact, he] at h
         simp only [evalHOLExact, heval]; exact h
-  case case23 =>
-    rename_i operator arguments values heval hnotall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case24 =>
+  case case24 | case27 =>
     rename_i operator arguments hnone ih3
     intro v h
     cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
@@ -399,37 +336,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     | some values' =>
         have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
         rw [hstate] at hnone; cases hnone
-  case case25 =>
-    rename_i operator arguments values heval hall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case26 =>
-    rename_i operator arguments values heval hnotall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case27 =>
-    rename_i operator arguments hnone ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        rw [hstate] at hnone; cases hnone
-  case case28 =>
+  case case28 | case30 =>
     rename_i operator left right lw rw hright hleft ihL ihR
     intro v h
     cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
@@ -454,57 +361,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
                     | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
             | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
             | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case29 =>
-    rename_i operator left right hno ihL ihR
-    intro v h
-    cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
-    | none => simp only [evalHOLExact, hl] at h; cases h
-    | some lv =>
-        have hsl := ihL lv hl
-        cases hr : evalHOLExact (emptyLocalsHOLExact state) right with
-        | none => simp only [evalHOLExact, hl, hr] at h; cases h
-        | some rv =>
-            have hsr := ihR rv hr
-            cases lv with
-            | val lwv =>
-                cases lwv with
-                | word _ =>
-                    cases rv with
-                    | val rwv =>
-                        cases rwv with
-                        | word _ =>
-                            simp only [evalHOLExact, hl, hr] at h
-                            simp only [evalHOLExact, hsl, hsr]; exact h
-                    | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-                    | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case30 =>
-    rename_i operator left right lw rw hright hleft ihL ihR
-    intro v h
-    cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
-    | none => simp only [evalHOLExact, hl] at h; cases h
-    | some lv =>
-        have hsl := ihL lv hl
-        cases hr : evalHOLExact (emptyLocalsHOLExact state) right with
-        | none => simp only [evalHOLExact, hl, hr] at h; cases h
-        | some rv =>
-            have hsr := ihR rv hr
-            cases lv with
-            | val lwv =>
-                cases lwv with
-                | word _ =>
-                    cases rv with
-                    | val rwv =>
-                        cases rwv with
-                        | word _ =>
-                            simp only [evalHOLExact, hl, hr] at h
-                            simp only [evalHOLExact, hsl, hsr]; exact h
-                    | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-                    | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case31 =>
+  case case29 | case31 =>
     rename_i operator left right hno ihL ihR
     intro v h
     cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
@@ -587,196 +444,37 @@ theorem evalHOLExact_updLocals_not_mem {width : Nat} {σ : Type} [NeZero width]
           evalListHOLExact
             { state with locals := FUPDATE_HOL state.locals (name, word) } expressions =
           evalListHOLExact state expressions)
-  case case1 value => intro _; rfl
+  close_cases leaving case2 case8 case9 case10 =>
+    intros
+    simp_all [evalHOLExact, varExpHOL, evalListHOLExact, evalListFieldsHOLExact]
   case case2 name' =>
     intro h
     have hne : name' ≠ name := by
       intro heq; exact h (by simp [varExpHOL, heq])
     change FLOOKUP (FUPDATE_HOL state.locals (name, word)) name' =
       FLOOKUP state.locals name'
-    rw [FLOOKUP_FUPDATE_HOL, if_neg hne]
-  case case3 name' => intro _; rfl
-  case case4 fields ih =>
-    intro h
-    have hpoint : ∀ e ∈ fields, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL fields name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih hpoint
-    simp only [evalHOLExact, hlist]
-  case case5 index expression values hChild ih =>
-    intro h
-    have hchild : name ∉ varExpHOL expression := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq, hChild]
-  case case6 index expression hNo ih =>
-    intro h
-    have hchild : name ∉ varExpHOL expression := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case7 structName fields hlookup =>
-    intro _; simp only [evalHOLExact, hlookup]
+    rw [FLOOKUP_FUPDATE_HOL, ite_eq_right hne]
   case case8 structName fields info hlookup hnames heval ih2 =>
     intro h
     have hpoint : ∀ pair ∈ fields, name ∉ varExpHOL pair.2 :=
       (not_mem_map_flatten (fun pair : MlS × ExpHOL width => varExpHOL pair.2)
         fields name).mp (by simpa [varExpHOL] using h)
     have hlist := ih2 hpoint
-    simp only [evalHOLExact, hlookup, if_pos hnames, hlist]
+    simp only [evalHOLExact, hlookup, ite_eq_left hnames, hlist]
   case case9 structName fields info hlookup hnames fieldValues heval hcheck ih2 =>
     intro h
     have hpoint : ∀ pair ∈ fields, name ∉ varExpHOL pair.2 :=
       (not_mem_map_flatten (fun pair : MlS × ExpHOL width => varExpHOL pair.2)
         fields name).mp (by simpa [varExpHOL] using h)
     have hlist := ih2 hpoint
-    simp only [evalHOLExact, hlookup, if_pos hnames, hlist, heval, hcheck]
+    simp only [evalHOLExact, hlookup, ite_eq_left hnames, hlist, heval, hcheck]
   case case10 structName fields info hlookup hnames fieldValues heval hcheckfalse ih2 =>
     intro h
     have hpoint : ∀ pair ∈ fields, name ∉ varExpHOL pair.2 :=
       (not_mem_map_flatten (fun pair : MlS × ExpHOL width => varExpHOL pair.2)
         fields name).mp (by simpa [varExpHOL] using h)
     have hlist := ih2 hpoint
-    simp only [evalHOLExact, hlookup, if_pos hnames, hlist, heval, hcheckfalse]
-  case case11 structName fields info hlookup hnotnames =>
-    intro _; simp only [evalHOLExact, hlookup, if_neg hnotnames]
-  case case12 fieldName value structName values hstruct hisSome ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq, hstruct, hisSome]
-  case case13 fieldName value structName values hstruct hnotSome ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case14 fieldName value hNo ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case15 shape address hShape word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hShape, hWord]
-  case case16 shape address hShape hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case17 shape address hNo =>
-    intro _; simp [evalHOLExact, hNo]
-  case case18 address word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hWord]
-  case case19 address hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case20 address word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hWord]
-  case case21 address hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case22 operator arguments values heval hall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case23 operator arguments values heval hnotall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case24 operator arguments hnone ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case25 operator arguments values heval hall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case26 operator arguments values heval hnotall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case27 operator arguments hnone ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case28 operator left right leftWord rightWord hLeft hRight ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR, hLeft, hRight]
-  case case29 operator left right hNo ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR]
-  case case30 operator left right leftWord rightWord hLeft hRight ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR, hLeft, hRight]
-  case case31 operator left right hNo ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR]
-  case case32 => intro _; rfl
-  case case33 => intro _; rfl
-  case case34 => intro _; rfl
-  case case35 => rfl
-  case case36 =>
-    rename_i head tail tailResult headResult tailEval headEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL head := premise head (by simp)
-    have htail : ∀ e ∈ tail, name ∉ varExpHOL e := fun e he => premise e (by simp [he])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListHOLExact, hh, ht]
-  case case37 =>
-    rename_i head tail hNoEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL head := premise head (by simp)
-    have htail : ∀ e ∈ tail, name ∉ varExpHOL e := fun e he => premise e (by simp [he])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListHOLExact, hh, ht]
-  case case38 => rfl
-  case case39 =>
-    rename_i pairName pairExpr tail headResult tailResult tailEval headEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL pairExpr := premise (pairName, pairExpr) (by simp)
-    have htail : ∀ p ∈ tail, name ∉ varExpHOL p.2 := fun p hp => premise p (by simp [hp])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListFieldsHOLExact, hh, ht]
-  case case40 =>
-    rename_i pairName pairExpr tail hNoEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL pairExpr := premise (pairName, pairExpr) (by simp)
-    have htail : ∀ p ∈ tail, name ∉ varExpHOL p.2 := fun p hp => premise p (by simp [hp])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListFieldsHOLExact, hh, ht]
+    simp only [evalHOLExact, hlookup, ite_eq_left hnames, hlist, heval, hcheckfalse]
 
 /-- Broad untagged list analogue for HOL
     `OPT_MMAP_update_locals_not_vars_eval_eq`
@@ -1192,19 +890,19 @@ theorem evalHOLExact_some_var_exp_local_lookup {width : Nat} {σ : Type} [NeZero
     cases hres
   case case8 structName fields info hlookup hnames heval ih2 =>
     intro value nm hres hmem
-    simp only [evalHOLExact, hlookup, if_pos hnames, heval] at hres
+    simp only [evalHOLExact, hlookup, ite_eq_left hnames, heval] at hres
     cases hres
   case case9 structName fields info hlookup hnames fieldValues heval hcheck ih2 =>
     intro value nm hres hmem
     exact ih2 fieldValues nm heval (by simpa only [varExpHOL] using hmem)
   case case10 structName fields info hlookup hnames fieldValues heval hcheckfalse ih2 =>
     intro value nm hres hmem
-    simp only [evalHOLExact, hlookup, if_pos hnames, heval] at hres
+    simp only [evalHOLExact, hlookup, ite_eq_left hnames, heval] at hres
     simp only [hcheckfalse] at hres
     cases hres
   case case11 structName fields info hlookup hnotnames =>
     intro value nm hres hmem
-    simp only [evalHOLExact, hlookup, if_neg hnotnames] at hres
+    simp only [evalHOLExact, hlookup, ite_eq_right hnotnames] at hres
     cases hres
   case case12 fieldName value structName values hstruct hisSome ih =>
     intro res nm hres hmem
@@ -1566,14 +1264,14 @@ private theorem panMemLoad32HOL_monoDomain {width : Nat} [NeZero width]
     panMemLoad32HOL memory domain2 bigEndian address = some value := by
   unfold panMemLoad32HOL at hload ⊢
   by_cases haligned : address.toNat % 4 = 0
-  · simp only [if_pos haligned] at hload ⊢
+  · simp only [ite_eq_left haligned] at hload ⊢
     cases hmemory : memory (panByteAlignHOL (width := width) address) with
     | word word =>
         simp only [hmemory] at hload ⊢
         by_cases hdomain : domain1 (panByteAlignHOL (width := width) address)
-        · simp only [if_pos hdomain] at hload
+        · simp only [ite_eq_left hdomain] at hload
           have hdomain2 := hsubset _ hdomain
-          simp only [if_pos hdomain2]
+          simp only [ite_eq_left hdomain2]
           exact hload
         · simp [hdomain] at hload
   · simp [haligned] at hload
@@ -1664,7 +1362,7 @@ private theorem panMemLoad32HOL_agreeMemory {width : Nat} [NeZero width]
       panMemLoad32HOL memory2 domain bigEndian address := by
   unfold panMemLoad32HOL
   by_cases haligned : address.toNat % 4 = 0
-  · simp only [if_pos haligned]
+  · simp only [ite_eq_left haligned]
     by_cases hdomain : domain (panByteAlignHOL (width := width) address)
     · have hmemory := hagree _ hdomain
       rw [hmemory]
@@ -1794,7 +1492,7 @@ private theorem evaluateDeclsHOLFiniteMemaddrsMono {width : Nat} {σ : Type}
           | none => simp [heval] at hEval
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hEval
+              · simp only [heval, ite_eq_left hshape] at hEval
                 let emptyState := PanSemStateFiniteExact.emptyLocalsHOLFinite state
                 have hsubsetEmpty : ∀ address, emptyState.memaddrs address → memaddrs address := by
                   simpa [emptyState, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hsubset
@@ -1833,7 +1531,7 @@ private theorem evaluateDeclsHOLFiniteMemaddrsMono {width : Nat} {σ : Type}
                     (inferInstance : DecidablePred memaddrs)
                 simp only [PanSemStateFiniteExact.evaluateDeclsHOLFinite]
                 rw [hevalWidenedCanonical]
-                simp only [if_pos hshape]
+                simp only [ite_eq_left hshape]
                 simpa [nextState, widenedNext, PanSemStateFiniteExact.setGlobalHOLFinite] using htail
               · simp [heval, hshape] at hEval
       | function declaration =>
@@ -1989,7 +1687,7 @@ private theorem evaluateDeclsPanSemMemorySwap {width : Nat} {σ : Type}
           | none => simp [heval] at hEval
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hEval
+              · simp only [heval, ite_eq_left hshape] at hEval
                 have hExactEval :
                     evalHOLExact
                       (PanSemStateFiniteExact.emptyLocalsHOLFinite state).toExact
@@ -2083,14 +1781,14 @@ private theorem evaluateDeclsHOLFiniteSwapLocals {width : Nat} {σ : Type}
                 simpa [stateWithLocals,
                   PanSemStateFiniteExact.emptyLocalsHOLFinite] using heval
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hEval
+              · simp only [heval, ite_eq_left hshape] at hEval
                 let nextState := PanSemStateFiniteExact.setGlobalHOLFinite name value state
                 letI : DecidablePred nextState.memaddrs := by
                   simpa [nextState, PanSemStateFiniteExact.setGlobalHOLFinite] using
                     (inferInstance : DecidablePred state.memaddrs)
                 have htail := ih nextState result hEval
                 rw [hevalChanged]
-                simp only [if_pos hshape]
+                simp only [ite_eq_left hshape]
                 simpa [nextState, stateWithLocals,
                   PanSemStateFiniteExact.setGlobalHOLFinite] using htail
               · simp [heval, hshape] at hEval
@@ -2638,7 +2336,7 @@ private theorem evaluateDeclsHOLFinite_eshapes {width : Nat} {σ : Type}
           | none => simp [heval] at hEval
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hEval
+              · simp only [heval, ite_eq_left hshape] at hEval
                 have htail := ih
                   { state with globals := state.globals.update (name, value) } result hEval
                 simpa [exceptionsHOL] using htail
@@ -2649,7 +2347,7 @@ private theorem evaluateDeclsHOLFinite_eshapes {width : Nat} {σ : Type}
               (fun parameter => isWfShapeExactHOL state.structs parameter.2) &&
             isWfShapeExactHOL state.structs declaration.returnShape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) } result hEval
@@ -2664,7 +2362,7 @@ private theorem evaluateDeclsHOLFinite_eshapes {width : Nat} {σ : Type}
           let condition := (state.eshapes.lookup exceptionName).isNone &&
             isWfShapeExactHOL state.structs shape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with eshapes := state.eshapes.update (exceptionName, shape) } result hEval
             rw [htail]
@@ -2743,7 +2441,7 @@ private theorem evaluateDeclsHOLFinite_onlyFunctions {width : Nat} {σ : Type}
               (fun parameter => isWfShapeExactHOL state.structs parameter.2) &&
             isWfShapeExactHOL state.structs declaration.returnShape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) }
@@ -2865,7 +2563,7 @@ private theorem lookup_update_ne {α β : Type} [BEq α] [LawfulBEq α]
     (h : entry.1 ≠ key) :
     (map.update entry).lookup key = map.lookup key := by
   simp only [HolFiniteMapExact.lookup_update, FUPDATE, beq_eq_false_iff_ne.mpr h,
-    Bool.false_eq_true, if_false]
+    Bool.false_eq_true, ite_false]
 
 /-- Tail freshness survives prepending a distinct exception binding. Untagged
     finite-map helper. -/
@@ -2953,7 +2651,7 @@ private theorem evaluateDeclsHOLFinite_onlyExnDecls {width : Nat} {σ : Type}
           let condition := (state.eshapes.lookup exceptionName).isNone &&
             isWfShapeExactHOL state.structs shape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with eshapes := state.eshapes.update (exceptionName, shape) }
               result hall hEval
@@ -3043,7 +2741,7 @@ private theorem evaluateDeclsHOLFinite_exnsWf {width : Nat} {σ : Type}
           let condition := (state.eshapes.lookup exceptionName).isNone &&
             isWfShapeExactHOL state.structs shape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have hcondRaw : ((state.eshapes.lookup exceptionName).isNone &&
                 isWfShapeExactHOL state.structs shape) = true := by
               simpa [condition] using hcondition
@@ -3084,7 +2782,7 @@ private theorem evaluateDeclsHOLFinite_exnsWf {width : Nat} {σ : Type}
           | none => simp [heval] at hEval
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hEval
+              · simp only [heval, ite_eq_left hshape] at hEval
                 have htail := ih
                   { state with globals := state.globals.update (name, value) } result hEval
                 simpa [exceptionsHOL] using htail
@@ -3095,7 +2793,7 @@ private theorem evaluateDeclsHOLFinite_exnsWf {width : Nat} {σ : Type}
               (fun parameter => isWfShapeExactHOL state.structs parameter.2) &&
             isWfShapeExactHOL state.structs declaration.returnShape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) }
@@ -3190,7 +2888,7 @@ private theorem evaluateDeclsHOLFinite_exnsWfEvaluateDecls {width : Nat} {σ : T
               isWfShapeExactHOL state.structs shape) = true := by
             rw [Bool.and_eq_true]
             exact ⟨hfreshHead, hwfHead⟩
-          simp only [PanSemStateFiniteExact.evaluateDeclsHOLFinite, if_pos hcondition]
+          simp only [PanSemStateFiniteExact.evaluateDeclsHOLFinite, ite_eq_left hcondition]
           have htail := ih
             { state with eshapes := state.eshapes.update (exceptionName, shape) }
             _result hall hnodupTail
@@ -3302,7 +3000,7 @@ private theorem evaluateDeclsHOLFinite_onlyFunsAndExnDecls {width : Nat} {σ : T
             isWfShapeExactHOL state.structs declaration.returnShape
           simp only [PanSemStateFiniteExact.evaluateDeclsHOLFinite] at hEval
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) }
@@ -3321,7 +3019,7 @@ private theorem evaluateDeclsHOLFinite_onlyFunsAndExnDecls {width : Nat} {σ : T
             isWfShapeExactHOL state.structs shape
           simp only [PanSemStateFiniteExact.evaluateDeclsHOLFinite] at hEval
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos] at hEval
+          · simp only [condition, hcondition, ite_eq_left] at hEval
             have htail := ih
               { state with eshapes := state.eshapes.update (exceptionName, shape) }
               result hall hEval
@@ -3607,7 +3305,7 @@ private theorem evaluateInvariantsCallTimeoutHOLFinite
           (.call info function arguments : ProgHOL width)).2 = post.toPanSemFinite := by
       simpa [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair] using hpair
     exact Prod.ext hpair'.1 hpair'.2
-  simp only [evaluateHOLFiniteState_call, hargs, hlookup, if_pos hclock] at hcanonical
+  simp only [evaluateHOLFiniteState_call, hargs, hlookup, ite_eq_left hclock] at hcanonical
   have hpost := congrArg Prod.snd hcanonical
   have hsame : post.toPanSemFinite =
       PanSemStateFiniteExact.emptyLocalsHOLFinite state.toPanSemFinite := by
@@ -4014,7 +3712,7 @@ private theorem evaluateInvariantsCallBodyResultBranchesHOLFinite
     subst post
     simpa [PanPropsEvalStateFiniteExact.ofPanSemFinite,
       PanPropsEvalStateFiniteExact.toPanSemFinite] using hfields
-  simp only [evaluateHOLFiniteState_call, hargs, hlookup, if_neg hclock, hbody]
+  simp only [evaluateHOLFiniteState_call, hargs, hlookup, ite_eq_right hclock, hbody]
     at hcanonical
   rcases hbodyKind with hnone | hbreak | hcontinue
       | herror | htimeout | ⟨event, hffi⟩ | ⟨value, hreturn, hshapeFalse⟩
@@ -4031,168 +3729,12 @@ private theorem evaluateInvariantsCallBodyResultBranchesHOLFinite
           declaredShape, hexception, hinfo, heq, hshapeSome, hcondFalse⟩
       | ⟨exceptionId, value, returnInfo, handlerId, handlerVar, handlerProgram,
           declaredShape, hexception, hinfo, heq, hshapeSome, hcondTrue⟩
-  · simp only [hnone] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hbreak] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hcontinue] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [herror] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [htimeout] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hffi] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hreturn, hshapeFalse] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    let restored := { bodyPost with locals := state.toPanSemFinite.locals }
-    have hrestoredFields :
-        restored.memaddrs = state.toPanSemFinite.memaddrs ∧
-        restored.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        restored.be = state.toPanSemFinite.be ∧
-        restored.eshapes = state.toPanSemFinite.eshapes ∧
-        restored.baseAddr = state.toPanSemFinite.baseAddr ∧
-        restored.structs = state.toPanSemFinite.structs ∧
-        restored.code = state.toPanSemFinite.code ∧
-        restored.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [restored] using hbodyFields
-    exact hfinish restored
-      (by simpa [restored] using congrArg Prod.snd hcanonical) hrestoredFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    by_cases hvalid : isValidValueHOLExact
-        state.toPanSemFinite.toExact kind name value = true
-    · simp only [hvalid] at hcanonical
-      let restored := { bodyPost with locals := state.toPanSemFinite.locals }
-      let output := PanSemStateFiniteExact.setKvarHOLFinite kind name value restored
-      have houtputFields :
-          output.memaddrs = state.toPanSemFinite.memaddrs ∧
-          output.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-          output.be = state.toPanSemFinite.be ∧
-          output.eshapes = state.toPanSemFinite.eshapes ∧
-          output.baseAddr = state.toPanSemFinite.baseAddr ∧
-          output.structs = state.toPanSemFinite.structs ∧
-          output.code = state.toPanSemFinite.code ∧
-          output.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-        cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using hbodyFields
-      exact hfinish output
-        (by cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using
-          congrArg Prod.snd hcanonical) houtputFields
-    · have hinvalid : isValidValueHOLExact
-          state.toPanSemFinite.toExact kind name value = false := by
-        cases h : isValidValueHOLExact
-            state.toPanSemFinite.toExact kind name value <;> simp_all
-      simp only [hinvalid] at hcanonical
-      exact hfinish bodyPost
-        (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hexception, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo, if_neg hne] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo, if_pos heq, hshapeNone] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hexception, hinfo, if_pos heq, hshapeSome, hcondFalse] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · have hshapeEq : shapeEqHOL (shapeOfHOLExact value) declaredShape = true :=
+  -- Routine result leaves: the body result only selects the returned state
+  -- (cleared or restored locals); the kvar and matched-handler cases are
+  -- handled explicitly.
+  rotate_right
+  next =>
+    have hshapeEq : shapeEqHOL (shapeOfHOLExact value) declaredShape = true :=
       (Bool.and_eq_true_iff.mp hcondTrue).1
     have hvalid : isValidValueHOLExact state.toPanSemFinite.toExact
         VarKind.local handlerVar value = true := (Bool.and_eq_true_iff.mp hcondTrue).2
@@ -4268,6 +3810,65 @@ private theorem evaluateInvariantsCallBodyResultBranchesHOLFinite
       simpa [handlerRun, handlerState, PanSemStateFiniteExact.setVarHOLFinite] using hcanonical
     exact hfinish handlerRun.2 (by simpa [handlerRun] using congrArg Prod.snd hhandlerEval)
       hhandlerFields
+  rotate_left 9
+  next =>
+    simp only [hreturn, hshapeTrue, hinfo] at hcanonical
+    by_cases hvalid : isValidValueHOLExact
+        state.toPanSemFinite.toExact kind name value = true
+    · simp only [hvalid] at hcanonical
+      let restored := { bodyPost with locals := state.toPanSemFinite.locals }
+      let output := PanSemStateFiniteExact.setKvarHOLFinite kind name value restored
+      have houtputFields :
+          output.memaddrs = state.toPanSemFinite.memaddrs ∧
+          output.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
+          output.be = state.toPanSemFinite.be ∧
+          output.eshapes = state.toPanSemFinite.eshapes ∧
+          output.baseAddr = state.toPanSemFinite.baseAddr ∧
+          output.structs = state.toPanSemFinite.structs ∧
+          output.code = state.toPanSemFinite.code ∧
+          output.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
+        cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
+          PanSemStateFiniteExact.setVarHOLFinite,
+          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using hbodyFields
+      exact hfinish output
+        (by cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
+          PanSemStateFiniteExact.setVarHOLFinite,
+          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using
+          congrArg Prod.snd hcanonical) houtputFields
+    · have hinvalid : isValidValueHOLExact
+          state.toPanSemFinite.toExact kind name value = false := by
+        cases h : isValidValueHOLExact
+            state.toPanSemFinite.toExact kind name value <;> simp_all
+      simp only [hinvalid] at hcanonical
+      exact hfinish bodyPost
+        (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+  close_cases =>
+    first
+    | simp only [hexception, hinfo, ite_eq_left heq, hshapeNone] at hcanonical
+      exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+    | simp only [hexception, hinfo, ite_eq_left heq, hshapeSome, hcondFalse] at hcanonical
+      exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+    | simp only [hreturn, hshapeTrue, hinfo] at hcanonical
+      let restored := { bodyPost with locals := state.toPanSemFinite.locals }
+      have hrestoredFields :
+          restored.memaddrs = state.toPanSemFinite.memaddrs ∧
+          restored.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
+          restored.be = state.toPanSemFinite.be ∧
+          restored.eshapes = state.toPanSemFinite.eshapes ∧
+          restored.baseAddr = state.toPanSemFinite.baseAddr ∧
+          restored.structs = state.toPanSemFinite.structs ∧
+          restored.code = state.toPanSemFinite.code ∧
+          restored.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
+        simpa [restored] using hbodyFields
+      exact hfinish restored
+        (by simpa [restored] using congrArg Prod.snd hcanonical) hrestoredFields
+    | simp only [*, ↓reduceIte, Bool.false_eq_true] at hcanonical
+      first
+      | exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+      | exact hfinish (PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost)
+          (by simpa [PanSemStateFiniteExact.emptyLocalsHOLFinite] using
+            congrArg Prod.snd hcanonical)
+          (by simpa [PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields)
 
 /-! # The `Call` case of HOL `evaluate_invariants`
 
@@ -4558,17 +4159,14 @@ theorem evaluateInvariantsTickCaseHOLFinite {width : Nat} {σ : Type} [NeZero wi
   intro state result post hRun
   simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
     PanSemStateFiniteExact.evaluateHOLFiniteState_tick] at hRun
-  by_cases hclock : state.toPanSemFinite.clock = 0
-  · simp [hclock, PanPropsEvalStateFiniteExact.ofPanSemFinite,
-      PanSemStateFiniteExact.emptyLocalsHOLFinite] at hRun
-    rcases hRun with ⟨_, hpost⟩
-    cases hpost
-    simp [PanPropsEvalStateFiniteExact.toPanSemFinite]
-  · simp [hclock, PanPropsEvalStateFiniteExact.ofPanSemFinite,
-      PanSemStateFiniteExact.decClockHOLFinite] at hRun
-    rcases hRun with ⟨_, hpost⟩
-    cases hpost
-    simp [PanPropsEvalStateFiniteExact.toPanSemFinite]
+  -- A timeout clears locals; otherwise the clock is decremented.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite,
+      PanSemStateFiniteExact.decClockHOLFinite]
 
 end Flapjack
 
@@ -4601,30 +4199,15 @@ theorem evaluateInvariantsReturnCaseHOLFinite {width : Nat} {σ : Type} [NeZero 
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro expression state result post hRun
-  cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      expression with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval] at hRun
-      rcases hRun with ⟨_, hpost⟩
-      cases hpost
-      simp
-  | some value =>
-      by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-          state.toPanSemFinite.structs (shapeOfHOLExact value) ≤ 32
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval, hsize] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-          PanPropsEvalStateFiniteExact.toPanSemFinite,
-          PanSemStateFiniteExact.emptyLocalsHOLFinite]
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval, hsize] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_return] at hRun
+  -- A successful return clears locals; failures preserve the input state.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite]
 
 end Flapjack
 
@@ -4658,33 +4241,18 @@ theorem evaluateInvariantsAssignCaseHOLFinite {width : Nat} {σ : Type} [NeZero 
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro kind name source state result post hRun
-  cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      source with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval] at hRun
-      rcases hRun with ⟨_, rfl⟩
-      simp
-  | some value =>
-      by_cases hvalid : Flapjack.isValidValueHOLExact
-          state.toPanSemFinite.toExact kind name value = true
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval, hvalid] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        cases kind <;> simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-          PanPropsEvalStateFiniteExact.toPanSemFinite,
-          PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite]
-      · have hinvalid : Flapjack.isValidValueHOLExact
-            state.toPanSemFinite.toExact kind name value = false :=
-          Bool.eq_false_iff.mpr hvalid
-        simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval, hinvalid] at hRun
-        rcases hRun with ⟨_, rfl⟩
-        simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_assign] at hRun
+  -- Every branch returns the input state or updates only locals.
+  case_eqs at hRun
+  close_cases =>
+    cases kind
+    all_goals and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.setKvarHOLFinite,
+      PanSemStateFiniteExact.setVarHOLFinite,
+      PanSemStateFiniteExact.setGlobalHOLFinite]
 
 end Flapjack
 
@@ -4718,40 +4286,15 @@ theorem evaluateInvariantsPrimitiveCaseHOLFinite {width : Nat} {σ : Type} [NeZe
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro name operator arguments state result post hRun
-  cases heval : @evalListHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      arguments with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_primitive, heval] at hRun
-      rcases hRun with ⟨_, rfl⟩
-      simp
-  | some values =>
-      cases hprim : panPrimopHOLExact operator values with
-      | none =>
-          simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-            PanSemStateFiniteExact.evaluateHOLFiniteState_primitive, heval, hprim] at hRun
-          rcases hRun with ⟨_, rfl⟩
-          simp
-      | some value =>
-          by_cases hvalid : Flapjack.isValidValueHOLExact
-              state.toPanSemFinite.toExact .local name value = true
-          · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
-              heval, hprim, hvalid] at hRun
-            rcases hRun with ⟨_, hpost⟩
-            cases hpost
-            simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-              PanPropsEvalStateFiniteExact.toPanSemFinite,
-              PanSemStateFiniteExact.setVarHOLFinite]
-          · have hinvalid : Flapjack.isValidValueHOLExact
-                state.toPanSemFinite.toExact .local name value = false :=
-              Bool.eq_false_iff.mpr hvalid
-            simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
-              heval, hprim, hinvalid] at hRun
-            rcases hRun with ⟨_, rfl⟩
-            simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_primitive] at hRun
+  -- Every branch returns the input state or updates only locals.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.setVarHOLFinite]
 
 end Flapjack
 
@@ -4926,51 +4469,15 @@ theorem evaluateInvariantsRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero w
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro exceptionId expression state result post hRun
-  cases hshape : state.toPanSemFinite.eshapes.lookup exceptionId with
-  | none =>
-      cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-          (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-          expression <;>
-        simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_raise, hshape, heval] at hRun <;>
-        rcases hRun with ⟨_, rfl⟩ <;> simp
-  | some shape =>
-      cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-          (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-          expression with
-      | none =>
-          simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-            PanSemStateFiniteExact.evaluateHOLFiniteState_raise, hshape, heval] at hRun
-          rcases hRun with ⟨_, rfl⟩
-          simp
-      | some value =>
-          by_cases heq : shapeOfHOLExact value = shape
-          · by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                state.toPanSemFinite.structs (shapeOfHOLExact value) ≤ 32
-            · have hsizeShape : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                  state.toPanSemFinite.structs shape ≤ 32 := by
-                simpa [heq] using hsize
-              simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-                PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-                hshape, heval, heq, hsizeShape] at hRun
-              rcases hRun with ⟨_, hpost⟩
-              cases hpost
-              simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-                PanPropsEvalStateFiniteExact.toPanSemFinite,
-                PanSemStateFiniteExact.emptyLocalsHOLFinite]
-            · have hnotSize : ¬ Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                  state.toPanSemFinite.structs shape ≤ 32 := by
-                simpa [heq] using hsize
-              simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-                PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-                hshape, heval, heq, hnotSize] at hRun
-              rcases hRun with ⟨_, rfl⟩
-              simp
-          · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-              hshape, heval, heq] at hRun
-            rcases hRun with ⟨_, rfl⟩
-            simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_raise] at hRun
+  -- Every branch returns the input state or clears only locals.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite]
 
 end Flapjack
 
@@ -5002,94 +4509,15 @@ theorem evaluateInvariantsStoreCaseHOLFinite {width : Nat} {σ : Type} [NeZero w
       post.structs = state.structs ∧
       post.code = state.code ∧
       post.ffi.oracle = state.ffi.oracle := by
-  classical
   intro destination source state result post hRun
-  have hcanonical :
-      PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width) =
-        (result, post.toPanSemFinite) := by
-    have hpair := congrArg
-      (fun output => (output.1, PanPropsEvalStateFiniteExact.toPanSemFinite output.2)) hRun
-    have hpair' :
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width)).1 = result ∧
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width)).2 = post.toPanSemFinite := by
-      simpa [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair] using hpair
-    exact Prod.ext hpair'.1 hpair'.2
-  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hcanonical
-  have hpreserved (memory : RiscV.Word width → HolWordLab width)
-      (hpost : post.toPanSemFinite = {state.toPanSemFinite with memory := memory}) :
-      post.memaddrs = state.memaddrs ∧
-      post.shMemaddrs = state.shMemaddrs ∧
-      post.be = state.be ∧
-      post.eshapes = state.eshapes ∧
-      post.baseAddr = state.baseAddr ∧
-      post.structs = state.structs ∧
-      post.code = state.code ∧
-      post.ffi.oracle = state.ffi.oracle := by
-    constructor
-    · change post.toPanSemFinite.memaddrs = state.toPanSemFinite.memaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.shMemaddrs = state.toPanSemFinite.shMemaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.be = state.toPanSemFinite.be
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.eshapes = state.toPanSemFinite.eshapes
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.baseAddr = state.toPanSemFinite.baseAddr
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.structs = state.toPanSemFinite.structs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.code = state.toPanSemFinite.code
-      rw [hpost]
-    · change post.toPanSemFinite.ffi.oracle = state.toPanSemFinite.ffi.oracle
-      rw [hpost]
-  -- The canonical clause has three possible evaluation failures and a
-  -- successful memory update; split those HOL cases without weakening the
-  -- source evaluator premise.
-  cases hdestination : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      destination with
-  | none =>
-      simp [hdestination] at hcanonical
-      rcases hcanonical with ⟨_, hpost⟩
-      exact hpreserved state.memory hpost.symm
-  | some destinationValue =>
-      cases destinationValue with
-      | val destinationPayload =>
-          cases destinationPayload with
-          | word address =>
-              cases hsource : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-                  (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-                  source with
-              | none =>
-                  simp [hdestination, hsource] at hcanonical
-                  rcases hcanonical with ⟨_, hpost⟩
-                  exact hpreserved state.memory hpost.symm
-              | some value =>
-                  cases hstore : @panMemStoresHOL width _ address (flattenHOL value)
-                      state.toPanSemFinite.memaddrs
-                      (fun address => Classical.propDecidable
-                        (state.toPanSemFinite.memaddrs address)) state.toPanSemFinite.memory with
-                  | none =>
-                      simp [hdestination, hsource, hstore] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved state.memory hpost.symm
-                  | some memory =>
-                      simp [hdestination, hsource, hstore] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved memory hpost.symm
-      | rStruct _ | nStruct _ _ =>
-          simp [hdestination] at hcanonical
-          rcases hcanonical with ⟨_, hpost⟩
-          exact hpreserved state.memory hpost.symm
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hRun
+  -- The clause has three evaluation failures and a successful memory update;
+  -- every branch leaves the eight preserved fields definitionally unchanged.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals rfl
 
 end Flapjack
 
@@ -5120,98 +4548,13 @@ theorem evaluateInvariantsStore32CaseHOLFinite {width : Nat} {σ : Type} [NeZero
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro destination source state result post hRun
-  have hcanonical :
-      PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store32 destination source : ProgHOL width) =
-        (result, post.toPanSemFinite) := by
-    have hpair := congrArg
-      (fun output => (output.1, PanPropsEvalStateFiniteExact.toPanSemFinite output.2)) hRun
-    have hpair' :
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store32 destination source : ProgHOL width)).1 = result ∧
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store32 destination source : ProgHOL width)).2 = post.toPanSemFinite := by
-      simpa [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair] using hpair
-    exact Prod.ext hpair'.1 hpair'.2
-  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store32] at hcanonical
-  have hpreserved (memory : RiscV.Word width → HolWordLab width)
-      (hpost : post.toPanSemFinite = {state.toPanSemFinite with memory := memory}) :
-      post.memaddrs = state.memaddrs ∧
-      post.shMemaddrs = state.shMemaddrs ∧
-      post.be = state.be ∧
-      post.eshapes = state.eshapes ∧
-      post.baseAddr = state.baseAddr ∧
-      post.structs = state.structs ∧
-      post.code = state.code ∧
-      post.ffi.oracle = state.ffi.oracle := by
-    constructor
-    · change post.toPanSemFinite.memaddrs = state.toPanSemFinite.memaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.shMemaddrs = state.toPanSemFinite.shMemaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.be = state.toPanSemFinite.be
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.eshapes = state.toPanSemFinite.eshapes
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.baseAddr = state.toPanSemFinite.baseAddr
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.structs = state.toPanSemFinite.structs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.code = state.toPanSemFinite.code
-      rw [hpost]
-    · change post.toPanSemFinite.ffi.oracle = state.toPanSemFinite.ffi.oracle
-      rw [hpost]
-  cases hdestination : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      destination with
-  | none =>
-      simp [hdestination] at hcanonical
-      rcases hcanonical with ⟨_, hpost⟩
-      exact hpreserved state.memory hpost.symm
-  | some destinationValue =>
-      cases destinationValue with
-      | val destinationPayload =>
-          cases destinationPayload with
-          | word address =>
-              cases hsource : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-                  (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-                  source with
-              | none =>
-                  simp [hdestination, hsource] at hcanonical
-                  rcases hcanonical with ⟨_, hpost⟩
-                  exact hpreserved state.memory hpost.symm
-              | some sourceValue =>
-                  cases sourceValue with
-                  | val sourcePayload =>
-                      cases sourcePayload with
-                      | word value =>
-                          cases hstore : @panMemStore32HOL width _ state.toPanSemFinite.memory
-                              state.toPanSemFinite.memaddrs
-                              (fun address => Classical.propDecidable
-                                (state.toPanSemFinite.memaddrs address))
-                              state.toPanSemFinite.be address (BitVec.setWidth 32 value) with
-                          | none =>
-                              simp [hdestination, hsource, hstore] at hcanonical
-                              rcases hcanonical with ⟨_, hpost⟩
-                              exact hpreserved state.memory hpost.symm
-                          | some memory =>
-                              simp [hdestination, hsource, hstore] at hcanonical
-                              rcases hcanonical with ⟨_, hpost⟩
-                              exact hpreserved memory hpost.symm
-                  | rStruct _ | nStruct _ _ =>
-                      simp [hdestination, hsource] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved state.memory hpost.symm
-      | rStruct _ | nStruct _ _ =>
-          simp [hdestination] at hcanonical
-          rcases hcanonical with ⟨_, hpost⟩
-          exact hpreserved state.memory hpost.symm
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_store32] at hRun
+  -- Every branch of the clause returns the input state or updates only memory.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals rfl
 
 end Flapjack
 
@@ -5242,98 +4585,13 @@ theorem evaluateInvariantsStoreByteCaseHOLFinite {width : Nat} {σ : Type} [NeZe
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro destination source state result post hRun
-  have hcanonical :
-      PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.storeByte destination source : ProgHOL width) =
-        (result, post.toPanSemFinite) := by
-    have hpair := congrArg
-      (fun output => (output.1, PanPropsEvalStateFiniteExact.toPanSemFinite output.2)) hRun
-    have hpair' :
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.storeByte destination source : ProgHOL width)).1 = result ∧
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.storeByte destination source : ProgHOL width)).2 = post.toPanSemFinite := by
-      simpa [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair] using hpair
-    exact Prod.ext hpair'.1 hpair'.2
-  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte] at hcanonical
-  have hpreserved (memory : RiscV.Word width → HolWordLab width)
-      (hpost : post.toPanSemFinite = {state.toPanSemFinite with memory := memory}) :
-      post.memaddrs = state.memaddrs ∧
-      post.shMemaddrs = state.shMemaddrs ∧
-      post.be = state.be ∧
-      post.eshapes = state.eshapes ∧
-      post.baseAddr = state.baseAddr ∧
-      post.structs = state.structs ∧
-      post.code = state.code ∧
-      post.ffi.oracle = state.ffi.oracle := by
-    constructor
-    · change post.toPanSemFinite.memaddrs = state.toPanSemFinite.memaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.shMemaddrs = state.toPanSemFinite.shMemaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.be = state.toPanSemFinite.be
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.eshapes = state.toPanSemFinite.eshapes
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.baseAddr = state.toPanSemFinite.baseAddr
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.structs = state.toPanSemFinite.structs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.code = state.toPanSemFinite.code
-      rw [hpost]
-    · change post.toPanSemFinite.ffi.oracle = state.toPanSemFinite.ffi.oracle
-      rw [hpost]
-  cases hdestination : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      destination with
-  | none =>
-      simp [hdestination] at hcanonical
-      rcases hcanonical with ⟨_, hpost⟩
-      exact hpreserved state.memory hpost.symm
-  | some destinationValue =>
-      cases destinationValue with
-      | val destinationPayload =>
-          cases destinationPayload with
-          | word address =>
-              cases hsource : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-                  (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-                  source with
-              | none =>
-                  simp [hdestination, hsource] at hcanonical
-                  rcases hcanonical with ⟨_, hpost⟩
-                  exact hpreserved state.memory hpost.symm
-              | some sourceValue =>
-                  cases sourceValue with
-                  | val sourcePayload =>
-                      cases sourcePayload with
-                      | word value =>
-                          cases hstore : @panMemStoreByteWord8HOL width _
-                              state.toPanSemFinite.memory state.toPanSemFinite.memaddrs
-                              (fun address => Classical.propDecidable
-                                (state.toPanSemFinite.memaddrs address))
-                              state.toPanSemFinite.be address (BitVec.setWidth 8 value) with
-                          | none =>
-                              simp [hdestination, hsource, hstore] at hcanonical
-                              rcases hcanonical with ⟨_, hpost⟩
-                              exact hpreserved state.memory hpost.symm
-                          | some memory =>
-                              simp [hdestination, hsource, hstore] at hcanonical
-                              rcases hcanonical with ⟨_, hpost⟩
-                              exact hpreserved memory hpost.symm
-                  | rStruct _ | nStruct _ _ =>
-                      simp [hdestination, hsource] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved state.memory hpost.symm
-      | rStruct _ | nStruct _ _ =>
-          simp [hdestination] at hcanonical
-          rcases hcanonical with ⟨_, hpost⟩
-          exact hpreserved state.memory hpost.symm
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte] at hRun
+  -- Every branch of the clause returns the input state or updates only memory.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals rfl
 
 end Flapjack
 
@@ -5453,12 +4711,12 @@ theorem evaluateInvariantsIfCaseHOLFinite {width : Nat} {σ : Type} [NeZero widt
                 by_cases hzero : word = 0
                 · have hne : ¬ (word ≠ 0) := by simp [hzero]
                   simp only [heval] at hcanonical
-                  rw [if_pos hzero] at hcanonical
-                  rw [if_neg hne]
+                  rw [ite_eq_left hzero] at hcanonical
+                  rw [ite_eq_right hne]
                   exact hcanonical
                 · simp only [heval] at hcanonical
-                  rw [if_neg hzero] at hcanonical
-                  rw [if_pos hzero]
+                  rw [ite_eq_right hzero] at hcanonical
+                  rw [ite_eq_left hzero]
                   exact hcanonical
               have hbranchPair :
                   PanPropsEvalStateFiniteExact.evaluateHOLFinitePair state
@@ -5589,7 +4847,7 @@ theorem evaluateInvariantsDecCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
               (HolFiniteMapExact.resVarEq bodyOutput.2.locals
                 (name, state.toPanSemFinite.locals.lookup name)) }
         have hpostRaw := congrArg Prod.snd hcanonical
-        simp only [hinit, if_pos hshape] at hpostRaw
+        simp only [hinit, ite_eq_left hshape] at hpostRaw
         have hpost : post.toPanSemFinite = restored := by
           simpa [restored, bodyState, bodyOutput,
             PanSemStateFiniteExact.setVarHOLFinite] using hpostRaw.symm
@@ -5626,7 +4884,7 @@ theorem evaluateInvariantsDecCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
           rw [hpost]
           simpa [restored] using horacle'
       · have hpostRaw := congrArg Prod.snd hcanonical
-        simp only [hinit, if_neg hshape] at hpostRaw
+        simp only [hinit, ite_eq_right hshape] at hpostRaw
         have hstate : post = state := by
           simpa using congrArg PanPropsEvalStateFiniteExact.ofPanSemFinite hpostRaw.symm
         subst post
@@ -6108,7 +5366,7 @@ private theorem evaluateHOLFinitePair_while_breakOutput {width : Nat} {σ : Type
     change state.clock ≠ 0
     exact hClock
   dsimp only
-  rw [if_pos hWord, if_neg hclock]
+  rw [ite_eq_left hWord, ite_eq_right hclock]
   simp [hBodyExact]
 
 /-- Flapjack-specific clock-subtraction identity for `dec_clock`: this is a
@@ -6140,7 +5398,7 @@ private theorem fixClockHOLFinite_sub_clock {width : Nat} {σ : Type} {β : Type
         clock := (PanSemStateFiniteExact.fixClockHOLFinite entry (result, post)).2.clock - ck } := by
   have hhigh : ¬ entry.clock < post.clock := by omega
   have hlow : ¬ entry.clock - ck < post.clock - ck := by omega
-  simp only [PanSemStateFiniteExact.fixClockHOLFinite, if_neg hhigh, if_neg hlow]
+  simp only [PanSemStateFiniteExact.fixClockHOLFinite, ite_eq_right hhigh, ite_eq_right hlow]
 
 /-- Flapjack-specific bound for the exact source `While` clause. When its
     guard is a nonzero word and the body runs at the decremented entry clock,
@@ -6164,7 +5422,7 @@ private theorem evaluateWhileOutputClock_le_bodyPost {width : Nat} {σ : Type}
     (PanSemStateFiniteExact.evaluateHOLFiniteState state (.while condition body)).2.clock ≤
       bodyPost.clock := by
   rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_fixClockRewrite]
-  simp only [hguard, if_pos hword, if_neg hclock, hbody]
+  simp only [hguard, ite_eq_left hword, ite_eq_right hclock, hbody]
   cases bodyResult with
   | none =>
       exact evaluateHOLFiniteState_clock_le bodyPost (.while condition body)
@@ -6640,7 +5898,7 @@ private theorem evaluateHOLFinitePair_while_recOutput {width : Nat} {σ : Type} 
   dsimp only
   rw [hGuard]
   dsimp only
-  rw [if_pos hWord, if_neg hClockFinite]
+  rw [ite_eq_left hWord, ite_eq_right hClockFinite]
   rcases hRec with hrec | hrec
   · rw [hrec] at hFixedEq
     rw [hBodyCanon]
@@ -6706,7 +5964,7 @@ private theorem evaluateHOLFinitePair_while_propOutput {width : Nat} {σ : Type}
   dsimp only
   rw [hGuard]
   dsimp only
-  rw [if_pos hWord, if_neg hClockFinite]
+  rw [ite_eq_left hWord, ite_eq_right hClockFinite]
   rw [hBodyCanon]
   dsimp only
   cases r with
@@ -6934,11 +6192,11 @@ theorem evaluateClockSubWhileCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
                     dsimp only
                     rw [hC]
                     dsimp only
-                    rw [if_pos hzero]
+                    rw [ite_eq_left hzero]
                     have hc : state.toPanSemFinite.clock = 0 := by
                       change state.clock = 0
                       exact hz
-                    rw [if_pos hc]
+                    rw [ite_eq_left hc]
                   have hres := congrArg Prod.fst (hTimeOut.symm.trans hRun)
                   exact hNotTimeout (by simpa using hres.symm)
                 have hGuardExact : @evalHOLExact width σ _ state.toPanSemFinite.toExact
@@ -7334,7 +6592,7 @@ theorem evaluateClockSubDecCaseHOLFinite {width : Nat} {σ : Type} [NeZero width
           rw [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total]
           have hInitLowValue' :
               @evalHOLExact width σ _ lowCanonical.toExact lowMem initializer = some value := hInitLowValue
-          simp only [hInitLowValue', hshape, if_true]
+          simp only [hInitLowValue', hshape, ite_true]
           have hBodyInputEq :
               PanSemStateFiniteExact.setVarHOLFinite name value lowCanonical =
                 { bodyInputHigh with clock := bodyInputHigh.clock - ck } := by
@@ -7413,8 +6671,8 @@ private theorem evaluateHOLFinitePair_ite {width : Nat} {σ : Type} [NeZero widt
           | word word =>
               simp only [h]
               by_cases hzero : word = 0
-              · rw [if_pos hzero, if_pos hzero]
-              · rw [if_neg hzero, if_neg hzero]
+              · rw [ite_eq_left hzero, ite_eq_left hzero]
+              · rw [ite_eq_right hzero, ite_eq_right hzero]
       | rStruct f =>
           simp only [h]
           rw [PanPropsEvalStateFiniteExact.ofPanSemFinite_toPanSemFinite]
@@ -7492,20 +6750,20 @@ theorem evaluateClockSubIfCaseHOLFinite {width : Nat} {σ : Type} [NeZero width]
                       (if word ≠ 0 then thenBranch else elseBranch : ProgHOL width) =
                     (result, { st with clock := st.clock + ck }) := by
                 by_cases hzero : word = 0
-                · rw [if_pos hzero] at hRun
-                  rw [if_neg (by simp [hzero])]
+                · rw [ite_eq_left hzero] at hRun
+                  rw [ite_eq_right (by simp [hzero])]
                   exact hRun
-                · rw [if_neg hzero] at hRun
-                  rw [if_pos hzero]
+                · rw [ite_eq_right hzero] at hRun
+                  rw [ite_eq_left hzero]
                   exact hRun
               have hBranchLow := ihIf (.val (.word word)) (.word word) word
                 ⟨hCond, rfl, rfl⟩ result st ck hBranchPair hne
               by_cases hzero : word = 0
-              · rw [if_neg (by simp [hzero])] at hBranchLow
-                rw [if_pos hzero]
+              · rw [ite_eq_right (by simp [hzero])] at hBranchLow
+                rw [ite_eq_left hzero]
                 exact hBranchLow
-              · rw [if_pos hzero] at hBranchLow
-                rw [if_neg hzero]
+              · rw [ite_eq_left hzero] at hBranchLow
+                rw [ite_eq_right hzero]
                 exact hBranchLow
       | rStruct f =>
           dsimp only at hRun ⊢
@@ -7826,7 +7084,7 @@ theorem evaluateClockSubTickCaseHOLFinite {width : Nat} {σ : Type} [NeZero widt
           (PanSemStateFiniteExact.decClockHOLFinite state.toPanSemFinite) =
           { st with clock := st.clock + ck } := by
       simpa only [PanPropsEvalStateFiniteExact.toPanSemFinite, hclock,
-        if_false, PanSemStateFiniteExact.decClockHOLFinite] using hpost
+        ite_false, PanSemStateFiniteExact.decClockHOLFinite] using hpost
     have hclockEq : state.clock - 1 = st.clock + ck := by
       simpa only [PanPropsEvalStateFiniteExact.toPanSemFinite,
         PanPropsEvalStateFiniteExact.ofPanSemFinite,
@@ -7852,7 +7110,7 @@ theorem evaluateClockSubTickCaseHOLFinite {width : Nat} {σ : Type} [NeZero widt
             ({ state with clock := state.clock - ck }.toPanSemFinite) .tick).2) =
         (none, st)
     rw [PanSemStateFiniteExact.evaluateHOLFiniteState_tick]
-    rw [if_neg hlowCanonical]
+    rw [ite_eq_right hlowCanonical]
     simpa [PanSemStateFiniteExact.decClockHOLFinite,
       PanPropsEvalStateFiniteExact.toPanSemFinite,
       PanPropsEvalStateFiniteExact.ofPanSemFinite] using
@@ -7941,7 +7199,7 @@ theorem evaluateClockSubReturnCaseHOLFinite {width : Nat} {σ : Type} [NeZero wi
             PanSemStateFiniteExact.evaluateHOLFiniteState lowCanonical
                 (.return expression) = (some (.returned value), st.toPanSemFinite) := by
           rw [PanSemStateFiniteExact.evaluateHOLFiniteState_return]
-          simp only [hEvalLowValue, hsizeLow, if_pos]
+          simp only [hEvalLowValue, hsizeLow, ite_eq_left]
           have hRestored :
               PanSemStateFiniteExact.emptyLocalsHOLFinite lowCanonical = st.toPanSemFinite := by
             cases state <;> cases st <;>
@@ -8170,7 +7428,7 @@ theorem evaluateClockSubRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
                 (some (.exception exceptionId value),
                   PanSemStateFiniteExact.emptyLocalsHOLFinite highState)
                 (some .error, highState) = (result, highPost) at hCanonical
-              rw [if_pos hguard] at hCanonical
+              rw [ite_eq_left hguard] at hCanonical
               rcases Prod.mk.inj hCanonical with ⟨hresult, hpost⟩
               subst result
               clear hCanonical hRun
@@ -8201,7 +7459,7 @@ theorem evaluateClockSubRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
                     simp_all [highState, highPost, lowState, lowCanonical,
                       PanPropsEvalStateFiniteExact.toPanSemFinite,
                       PanSemStateFiniteExact.emptyLocalsHOLFinite] <;> omega
-                rw [if_pos ⟨rfl, by simpa [heq] using hsizeLow⟩]
+                rw [ite_eq_left ⟨rfl, by simpa [heq] using hsizeLow⟩]
                 exact Prod.ext rfl hRestored
               apply Prod.ext
               · change (PanSemStateFiniteExact.evaluateHOLFiniteState lowCanonical
@@ -8225,7 +7483,7 @@ theorem evaluateClockSubRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
                 (some (.exception exceptionId value),
                   PanSemStateFiniteExact.emptyLocalsHOLFinite highState)
                 (some .error, highState) = (result, highPost) at hCanonical
-              rw [if_neg hguard] at hCanonical
+              rw [ite_eq_right hguard] at hCanonical
               rcases Prod.mk.inj hCanonical with ⟨hresult, hpost⟩
               subst result
               clear hCanonical hRun
@@ -8257,7 +7515,7 @@ theorem evaluateClockSubRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
                     PanSemStateFiniteExact.emptyLocalsHOLFinite lowCanonical)
                   (some PanSemResultExact.error, lowCanonical) =
                   (some PanSemResultExact.error, lowCanonical)
-                rw [if_neg hguardLow]
+                rw [ite_eq_right hguardLow]
               apply Prod.ext
               · change (PanSemStateFiniteExact.evaluateHOLFiniteState lowCanonical
                   (.raise exceptionId expression)).1 = some .error
@@ -8279,7 +7537,7 @@ theorem evaluateClockSubRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero wid
               (some (.exception exceptionId value),
                 PanSemStateFiniteExact.emptyLocalsHOLFinite highState)
               (some .error, highState) = (result, highPost) at hCanonical
-            rw [if_neg hguard] at hCanonical
+            rw [ite_eq_right hguard] at hCanonical
             rcases Prod.mk.inj hCanonical with ⟨hresult, hpost⟩
             subst result
             clear hCanonical hRun
@@ -8673,10 +7931,10 @@ theorem evaluateInvariantsDecCallCaseHOLFinite {width : Nat} {σ : Type}
   rw [hlk] at hW
   dsimp only at hW
   by_cases hclk : s.toPanSemFinite.clock = 0
-  · rw [if_pos hclk] at hW
+  · rw [ite_eq_left hclk] at hW
     obtain ⟨_, rfl⟩ := Prod.mk.inj hW
     simp [decCallFields, PanSemStateFiniteExact.emptyLocalsHOLFinite]
-  rw [if_neg hclk] at hW
+  rw [ite_eq_right hclk] at hW
   try dsimp only at hW
   have hmap : argexps.mapM (fun expression =>
       PanSemStateFiniteExact.evalHOLFinite s.toPanSemFinite
@@ -8703,7 +7961,7 @@ theorem evaluateInvariantsDecCallCaseHOLFinite {width : Nat} {σ : Type}
       dsimp only at hW
       by_cases hsh : (shapeEqHOL (shapeOfHOLExact retv) shape &&
           shapeEqHOL (shapeOfHOLExact retv) rsh) = true
-      · rw [if_pos hsh] at hW
+      · rw [ite_eq_left hsh] at hW
         simp only [Bool.and_eq_true] at hsh
         have h1 : shapeOfHOLExact retv = shape := (shapeEqHOL_eq_true _ _).mp hsh.1
         have h2 : shapeOfHOLExact retv = rsh := (shapeEqHOL_eq_true _ _).mp hsh.2
@@ -8718,7 +7976,7 @@ theorem evaluateInvariantsDecCallCaseHOLFinite {width : Nat} {σ : Type}
           simp [decCallFields, PanSemStateFiniteExact.setVarHOLFinite]
         have hfin := decCallFields_trans (decCallFields_trans hcont hset) hbody
         simpa [decCallFields] using hfin
-      · rw [if_neg hsh] at hW
+      · rw [ite_eq_right hsh] at hW
         obtain ⟨_, rfl⟩ := Prod.mk.inj hW
         exact hbody
   | error | «break» | «continue» =>

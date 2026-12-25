@@ -45,7 +45,7 @@ theorem refRel_mono {R S : ClosSem.Value → BvlSem.Value → Prop}
   cases source <;> cases target <;> simp only [refRel] at related ⊢
   all_goals try exact related
   all_goals try exact related.imp preserves
-  all_goals exact ⟨related.1, preserves _ _ related.2⟩
+  exact ⟨related.1, preserves _ _ related.2⟩
 
 /-- Extending the target store without changing existing references preserves
 the candidate state relation. This untagged helper is used by allocation of

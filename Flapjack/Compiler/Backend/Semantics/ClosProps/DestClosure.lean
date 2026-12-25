@@ -131,9 +131,9 @@ theorem destClosure_none_append {α : Type} (maxApp : Nat) (_l : α) (f : Value)
       rw [Bool.not_eq_false] at hne
       rw [hne] at run
       by_cases h2 : args2.length + supplied.length < arity
-      · rw [if_pos h2] at run
+      · rw [ite_eq_left h2] at run
         exact absurd run (by simp)
-      · rw [if_neg h2] at run
+      · rw [ite_eq_right h2] at run
         exact absurd run (by simp)
     have hfalse' : (checkLoc maxApp none location arity (args1 ++ args2).length
         supplied.length && decide (supplied.length < arity)) = false := by
@@ -159,9 +159,9 @@ theorem destClosure_none_append {α : Type} (maxApp : Nat) (_l : α) (f : Value)
         rw [Bool.not_eq_false] at hne
         rw [hne] at run
         by_cases h2 : args2.length + supplied.length < arity
-        · rw [if_pos h2] at run
+        · rw [ite_eq_left h2] at run
           exact absurd run (by simp)
-        · rw [if_neg h2] at run
+        · rw [ite_eq_right h2] at run
           exact absurd run (by simp)
       have hfalse' : (checkLoc maxApp none (location.map (fun loc => 2 * index + loc)) arity
           (args1 ++ args2).length supplied.length && decide (supplied.length < arity)) = false := by
@@ -283,7 +283,7 @@ theorem stagePartialApp (c : Value) (maxApp : Nat) (v : Value) (rest used : List
             omega
           have hpartial2 : rest.length + csupplied.length < arity := by omega
           simp only [destClosure, cloAddPartialArgs]
-          rw [if_pos (by simp [hcheck, hsmall]), if_pos hpartial2]
+          rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpartial2]
         | recclosure cloc csupplied cenv cfunctions cindex =>
           simp only [cloAddPartialArgs] at run
           simp at run
@@ -325,7 +325,7 @@ theorem stagePartialApp (c : Value) (maxApp : Nat) (v : Value) (rest used : List
               omega
             have hpartial2 : rest.length + csupplied.length < arity := by omega
             simp only [destClosure, cloAddPartialArgs, hfound]
-            rw [if_pos (by simp [hcheck, hsmall]), if_pos hpartial2]
+            rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpartial2]
           | closure cloc csupplied cenv carity cbody =>
             simp only [cloAddPartialArgs] at run
             simp at run
@@ -414,7 +414,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
             simp only [checkLoc, decide_eq_true_eq]
             omega
           simp [hcheck1, hsmall2]
-        rw [if_pos hcond1] at run1
+        rw [ite_eq_left hcond1] at run1
         split at run1
         · rename_i hpart
           rw [← run1]
@@ -425,7 +425,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
             omega
           have hpart' : args1.length + (args2.length + supplied.length) < arity := by omega
           simp only [destClosure, List.length_append]
-          rw [if_pos (by simp [hcheck', hsmall']), if_pos hpart']
+          rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_left hpart']
           simp only [List.append_assoc]
         · rename_i hfull
           rw [← run1]
@@ -463,7 +463,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
                     args1.reverse).reverse ++ ((args2 ++ supplied) ++ env)
             simp only [List.append_assoc]
           simp only [destClosure, List.length_append]
-          rw [if_pos (by simp [hcheck', hsmall']), if_neg hpart']
+          rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_right hpart']
           rw [← htakeEq, ← hdropEq]
       · simp at run2
     · simp at run2
@@ -493,7 +493,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
               simp only [checkLoc, decide_eq_true_eq]
               omega
             simp [hcheck1, hsmall2]
-          rw [if_pos hcond1] at run1
+          rw [ite_eq_left hcond1] at run1
           split at run1
           · rename_i hpart
             rw [← run1]
@@ -504,7 +504,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
               omega
             have hpart' : args1.length + (args2.length + supplied.length) < arity := by omega
             simp only [destClosure, hfound, List.length_append]
-            rw [if_pos (by simp [hcheck', hsmall']), if_pos hpart']
+            rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_left hpart']
             simp only [List.append_assoc]
           · rename_i hfull
             rw [← run1]
@@ -550,7 +550,7 @@ theorem destClosure_partial_twice (maxApp : Nat) (f : Value) (args1 args2 : List
                         (List.range functions.length) ++ env)
               simp only [List.append_assoc]
             simp only [destClosure, hfound, List.length_append]
-            rw [if_pos (by simp [hcheck', hsmall']), if_neg hpart']
+            rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_right hpart']
             rw [← htakeEq, ← hdropEq]
         · simp at run2
       · simp at run2
@@ -585,7 +585,7 @@ theorem destClosure_partial_split (maxApp : Nat) (v1 : Value) (vs : List Value) 
             simp only [List.length_drop]
             omega
           simp only [destClosure]
-          rw [if_pos (by simp [hcheck, hsmall]), if_pos hpart]
+          rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpart]
         · rw [← run]
           simp only [cloAddPartialArgs]
           rw [← List.append_assoc, List.take_append_drop]
@@ -617,7 +617,7 @@ theorem destClosure_partial_split (maxApp : Nat) (v1 : Value) (vs : List Value) 
               simp only [List.length_drop]
               omega
             simp only [destClosure, hfound]
-            rw [if_pos (by simp [hcheck, hsmall]), if_pos hpart]
+            rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpart]
           · rw [← run]
             simp only [cloAddPartialArgs]
             rw [← List.append_assoc, List.take_append_drop]
@@ -681,7 +681,7 @@ theorem destClosure_none_full_to_partial (maxApp : Nat) (v : Value) (l1 l2 : Lis
             omega
           have hpart : l2.length + supplied.length < arity := by omega
           simp only [destClosure]
-          rw [if_pos (by simp [hcheck, hsmall]), if_pos hpart]
+          rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpart]
         · have hsmall' : l2.length + supplied.length < arity := by omega
           have hcheck' : checkLoc maxApp none loc arity l1.length
               (l2.length + supplied.length) = true := by
@@ -708,7 +708,7 @@ theorem destClosure_none_full_to_partial (maxApp : Nat) (v : Value) (l1 l2 : Lis
             show l1 ++ ((l2 ++ supplied) ++ env0) = (l1 ++ l2) ++ (supplied ++ env0)
             simp only [List.append_assoc]
           simp only [destClosure, List.length_append]
-          rw [if_pos (by simp [hcheck', hsmall']), if_neg hfull']
+          rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_right hfull']
           rw [htake', hdrop', ← henv, htake, hswap]
           simp
     · simp at run
@@ -751,7 +751,7 @@ theorem destClosure_none_full_to_partial (maxApp : Nat) (v : Value) (l1 l2 : Lis
               omega
             have hpart : l2.length + supplied.length < arity := by omega
             simp only [destClosure, hfound]
-            rw [if_pos (by simp [hcheck, hsmall]), if_pos hpart]
+            rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpart]
           · have hsmall' : l2.length + supplied.length < arity := by omega
             have hcheck' : checkLoc maxApp none (loc.map (fun loc => 2 * index + loc)) arity
                 l1.length (l2.length + supplied.length) = true := by
@@ -792,7 +792,7 @@ theorem destClosure_none_full_to_partial (maxApp : Nat) (v : Value) (l1 l2 : Lis
                         (List.range functions.length)) ++ env0)
               simp only [List.append_assoc]
             simp only [destClosure, hfound, List.length_append]
-            rw [if_pos (by simp [hcheck', hsmall']), if_neg hfull']
+            rw [ite_eq_left (by simp [hcheck', hsmall']), ite_eq_right hfull']
             rw [htake', hdrop', ← henv, htake, hswap]
             simp
       · simp at run
@@ -854,7 +854,7 @@ theorem destClosure_full_split_prime (maxApp : Nat) (loc : Option Nat) (v : Valu
               rw [List.length_take, List.length_reverse]
               omega)
           simp only [destClosure, List.length_reverse, List.length_take]
-          rw [if_pos (by simp [hcheck, hsmall]), if_neg hfull', ← henv, htakeUsed, hdropUsed]
+          rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_right hfull', ← henv, htakeUsed, hdropUsed]
           simp
     · simp at run
   case recclosure loc0 supplied env0 functions index =>
@@ -913,7 +913,7 @@ theorem destClosure_full_split_prime (maxApp : Nat) (loc : Option Nat) (v : Valu
                 rw [List.length_take, List.length_reverse]
                 omega)
             simp only [destClosure, hfound, List.length_reverse, List.length_take]
-            rw [if_pos (by simp [hcheck, hsmall]), if_neg hfull', ← henv, htakeUsed, hdropUsed]
+            rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_right hfull', ← henv, htakeUsed, hdropUsed]
             simp
       · simp at run
 

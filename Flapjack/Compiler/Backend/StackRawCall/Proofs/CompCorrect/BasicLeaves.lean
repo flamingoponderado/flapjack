@@ -43,7 +43,7 @@ theorem evaluate_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       StackSemEvaluate.evaluate_get, StackSemEvaluate.evaluate_set,
       StackSemEvaluate.evaluate_opCurrHeap, StackSemEvaluate.evaluate_tick,
       wordExp_codeUpdate, getVar, setVar, setStore, emptyEnv, decClock]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  all_goals repeat' (first  | (split <;> simp_all))
 
 /-- Derived preservation of the actual code tree, including error outcomes. -/
 theorem evaluate_code_eq {width : Nat} [NeZero width] {C F : Type}

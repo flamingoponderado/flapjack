@@ -37,7 +37,7 @@ theorem consExtend_state {C F : Type} (tag : Nat) (args : List Value)
     (run : BvlSem.applyBlock (.consExtend tag) args source = some (value, next)) : next = source := by
   unfold BvlSem.applyBlock at run
   repeat' first | split at run | contradiction
-  all_goals simp_all
+  simp_all
 
 /-- Successful block extension is preserved by relocation. Untagged pending
 BVI dispatcher correspondence review. -/

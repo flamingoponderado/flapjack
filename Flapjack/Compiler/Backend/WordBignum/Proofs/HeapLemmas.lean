@@ -324,14 +324,14 @@ theorem FLOOKUP_list_store_ignore {α : Type} [Nonempty α]
       omega
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [listStore, listStoreLookupUpdateEq, FUPDATE_HOL]
-      rw [if_neg hne31, ih'.1]
+      rw [ite_eq_right hne31, ih'.1]
     · simp only [listStore, listStoreLookupUpdateEq, FUPDATE_HOL]
-      rw [if_neg hne30, ih'.2.1]
+      rw [ite_eq_right hne30, ih'.2.1]
     · simp only [listStore, listStoreLookupUpdateEq, FUPDATE_HOL]
-      rw [if_neg hne29, ih'.2.2.1]
+      rw [ite_eq_right hne29, ih'.2.2.1]
     · intro n hn
       simp only [listStore, listStoreLookupUpdateEq, FUPDATE_HOL]
-      rw [if_neg ?_, ih'.2.2.2 n hn]
+      rw [ite_eq_right ?_, ih'.2.2.2 n hn]
       intro heq
       exact hn (BitVec.ofNat 5 head) heq
 

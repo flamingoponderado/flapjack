@@ -2,7 +2,11 @@ module
 
 public import Flapjack.Compiler.Backend.DataLive
 public import Flapjack.Compiler.Backend.Semantics.DataProps.CodeLabels
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 @[expose] public section
 
@@ -16,6 +20,6 @@ theorem getCodeLabels_compile (program : DataLang.Prog) (live : NumSet) :
     DataSem.getCodeLabels (compile program live).1 ⊆ DataSem.getCodeLabels program := by
   fun_induction compile program live <;>
     simp_all [DataSem.getCodeLabels, Set.subset_def] <;>
-    try aesop (config := { warnOnNonterminal := false })
+    aesop (config := { warnOnNonterminal := false })
 
 end Flapjack.Compiler.Backend.DataLive

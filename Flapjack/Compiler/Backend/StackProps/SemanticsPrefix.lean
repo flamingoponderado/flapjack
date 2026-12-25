@@ -61,11 +61,11 @@ theorem evaluateCallZeroEvents {width : Nat} [NeZero width] {C F : Type}
     · rfl
     · split
       · rfl
-      · rw [if_pos (by simp)]
+      · rw [ite_eq_left (by simp)]
         simp [StackSemStateOps.emptyEnv]
   · split
     · rfl
-    · rw [if_pos (by simp)]
+    · rw [ite_eq_left (by simp)]
       simp [StackSemStateOps.emptyEnv]
 
 /-- Flapjack infrastructure for `semantics_Diverge_IMP_LPREFIX`: the divergent

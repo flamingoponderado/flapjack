@@ -76,7 +76,7 @@ theorem alookupEnumerate {α : Type} [Nonempty α] (ls : List α) (k x : Nat) :
         rw [beq_iff_eq] at hbeq
         exact hbeq
       subst hk
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       rw [Nat.sub_self]
       rfl
     · rename_i hbeq
@@ -88,11 +88,11 @@ theorem alookupEnumerate {α : Type} [Nonempty α] (ls : List α) (k x : Nat) :
       · have h1 : k ≤ x := hcond.1
         have h2 : x < as.length + 1 + k := hcond.2
         have hcond2 : k + 1 ≤ x ∧ x < as.length + (k + 1) := ⟨by omega, by omega⟩
-        rw [if_pos hcond2, if_pos hcond]
+        rw [ite_eq_left hcond2, ite_eq_left hcond]
         rw [show x - k = (x - (k + 1)) + 1 by omega]
         rw [holEl_cons_succ]
       · have hcond2 : ¬ (k + 1 ≤ x ∧ x < as.length + (k + 1)) := by omega
-        rw [if_neg hcond2, if_neg hcond]
+        rw [ite_eq_right hcond2, ite_eq_right hcond]
 
 /-- The shifted form of `MAP_enumerate_MAPi` and `MAPi_enumerate_MAP`: mapping
 over an enumeration started at `k` is `holMapi` with the offset added. -/

@@ -240,7 +240,9 @@ private theorem pairedList (es : List Exp) (s t : State) (same : s.1 = t.1) :
             obtain ⟨rfl, rest⟩ := tail
             simpa [callsSingList, a, b, c, d] using pairedTrans first rest
 termination_by sizeOf es
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 end
 
 /-- Replacing the initial code suffix preserves the transformed program and

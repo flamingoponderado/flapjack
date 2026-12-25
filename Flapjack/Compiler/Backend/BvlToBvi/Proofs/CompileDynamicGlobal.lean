@@ -152,8 +152,7 @@ theorem simulation_global {C F : Type} (name : Nat) (arguments : List Bvl.Exp)
                       exact evaluate_dynamicGlobalBody newRelocate middle targetNext ptr index value
                         (env.map (adjustBv newRelocate)) relatedNext globalPtr negative slot
             | _ =>
-              all_goals
-                simp [BvlSem.doApp, BvlSem.applyGlobal, reversed] at run
-                exact (notTypeError run.1.symm).elim
+              simp [BvlSem.doApp, BvlSem.applyGlobal, reversed] at run
+              exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

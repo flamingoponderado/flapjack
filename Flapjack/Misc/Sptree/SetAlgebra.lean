@@ -60,7 +60,7 @@ theorem sptDomainEq {α β : Type} (t1 : Spt α) (t2 : Spt β) :
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "union_disjoint_sym"]
 theorem sptUnionDisjointSym {α : Type} (t1 t2 : Spt α)
     (valid : sptWf t1 = true ∧ sptWf t2 = true ∧
-      holDisjoint (sptDomain t1) (sptDomain t2)) :
+      holDisjoint {k | sptDomain t1 k} {k | sptDomain t2 k}) :
     sptUnion t1 t2 = sptUnion t2 t1 := by
   obtain ⟨wf1, wf2, disjoint⟩ := valid
   rw [sptEqThm _ _ ⟨sptWfUnion t1 t2 ⟨wf1, wf2⟩, sptWfUnion t2 t1 ⟨wf2, wf1⟩⟩]
@@ -74,7 +74,7 @@ theorem sptUnionDisjointSym {α : Type} (t1 t2 : Spt α)
       have inside : sptDomain t1 k := by simp [sptDomain, h1]
       have outside : ¬ sptDomain t2 k := by
         intro present
-        exact (inDisjoint (sptDomain t1) (sptDomain t2)).mp disjoint
+        exact (inDisjoint {k | sptDomain t1 k} {k | sptDomain t2 k}).mp disjoint
           ⟨k, inside, present⟩
       have h2 : sptLookup k t2 = none := by
         cases h : sptLookup k t2 with

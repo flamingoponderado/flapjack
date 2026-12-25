@@ -99,13 +99,13 @@ theorem doInstall_adjustOracle {C D F R : Type} (compiler : Compiler D) (f : C �
     doInstall (R := R) args (adjustOracle compiler f state) =
         .val (value, adjustOracle compiler f next) ∧ adjustOracleOk compiler f next := by
   unfoldSplit doInstall
-  all_goals repeat' split at run
+  repeat' split at run
   all_goals simp_all
-  all_goals have okZero := ok 0
-  all_goals simp_all [adjustOracleOk, adjustOracle, doInstall, prodMapOracle_eq]
-  all_goals rcases run with ⟨rfl, rfl⟩
-  all_goals simp_all
-  all_goals grind
+  have okZero := ok 0
+  simp_all [adjustOracleOk, adjustOracle, doInstall, prodMapOracle_eq]
+  rcases run with ⟨rfl, rfl⟩
+  simp_all
+  grind
 
 /-- Installation can fail only with the source type error. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "do_install_Rerr_type"
@@ -114,7 +114,7 @@ theorem doInstall_error_is_typeError {C F R : Type} (args : List Value)
     (state : BviState C F) (error : Flapjack.SemanticPrimitivesHOL.ErrorResult R)
     (run : doInstall args state = .err error) : error = .abort .typeError := by
   unfoldSplit doInstall
-  all_goals repeat' split at run
+  repeat' split at run
   all_goals simp_all
 
 /-- Adjust a successful result of the BVI-specific primitive dispatcher. -/
@@ -131,11 +131,11 @@ theorem doAppAux_adjustOracle {C D F : Type} (compiler : Compiler D) (f : C → 
   unfold doAppAux adjustOracleAux adjustOracle
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
-  all_goals try (cases hg : state.global <;> simp_all)
-  all_goals try (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
-  all_goals try (rename_i value; cases value <;> simp_all)
-  all_goals try (split <;> simp_all)
-  all_goals try grind
+  all_goals (cases hg : state.global <;> simp_all)
+  all_goals (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
+  all_goals (rename_i value; cases value <;> simp_all)
+  (split <;> simp_all)
+
 
 /-- A handled BVI primitive leaves the callback and future oracle unchanged. -/
 theorem doAppAux_preserves_compiler_oracle {C F : Type} (op : ClosLang.Op) (args : List Value)

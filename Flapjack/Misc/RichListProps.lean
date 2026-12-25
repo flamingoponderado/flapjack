@@ -33,7 +33,7 @@ theorem splitpTakeDrop {α : Type} [Nonempty α] (P : α → Bool) (i : Nat) (l 
     cases i with
     | zero =>
       have hpa : P a = true := by simpa only [holEl, holHd] using h2
-      rw [splitP, if_pos hpa]
+      rw [splitP, ite_eq_left hpa]
       simp
     | succ k =>
       have hpk : P a = false := by
@@ -44,7 +44,7 @@ theorem splitpTakeDrop {α : Type} [Nonempty α] (P : α → Bool) (i : Nat) (l 
         exact h1.2
       have h2' : P (holEl k as) = true := by
         simpa only [holEl_cons_succ] using h2
-      rw [splitP, if_neg (by simp [hpk]), ih k h1' h2']
+      rw [splitP, ite_eq_right (by simp [hpk]), ih k h1' h2']
       simp only [List.take_succ_cons, List.drop_succ_cons]
 
 /-- Original `FST_SPLITP_DROP`: the consumed prefix of a split continues through
@@ -65,7 +65,7 @@ theorem fstSplitpDrop {α : Type} (P : α → Bool) (n : Nat) (l : List α)
       have h' : (as.take k).all (fun x => !(P x)) = true := by
         simp only [List.take_succ_cons, List.all_cons, Bool.and_eq_true] at h
         exact h.2
-      rw [splitP, if_neg (by simp [hpa])]
+      rw [splitP, ite_eq_right (by simp [hpa])]
       simp only [List.take_succ_cons, List.drop_succ_cons, List.cons_append]
       rw [ih as h']
 

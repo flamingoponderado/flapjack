@@ -213,25 +213,25 @@ private theorem cmpList_trans (l1 l2 l3 : List HolChar)
         simp only [cmpList] at h1 h2 ⊢
         have hba : ¬ b < a := by
           intro hb
-          rw [if_pos hb] at h1
+          rw [ite_eq_left hb] at h1
           simp at h1
         have h1' : a < b ∨ cmpList t1 t2 = .lt := by
-          rw [if_neg hba] at h1
+          rw [ite_eq_right hba] at h1
           by_cases hab : a < b
           · exact Or.inl hab
           · right
-            rw [if_neg hab] at h1
+            rw [ite_eq_right hab] at h1
             exact h1
         have hcb : ¬ c < b := by
           intro hc
-          rw [if_pos hc] at h2
+          rw [ite_eq_left hc] at h2
           simp at h2
         have h2' : b < c ∨ cmpList t2 t3 = .lt := by
-          rw [if_neg hcb] at h2
+          rw [ite_eq_right hcb] at h2
           by_cases hbc : b < c
           · exact Or.inl hbc
           · right
-            rw [if_neg hbc] at h2
+            rw [ite_eq_right hbc] at h2
             exact h2
         have hca : ¬ c < a := by
           rcases h1' with hab | h12
@@ -242,19 +242,19 @@ private theorem cmpList_trans (l1 l2 l3 : List HolChar)
               exact hcb (holChar_lt_trans hc hab)
           · intro hc
             exact hba (holChar_le_lt_trans (holChar_le_of_not_gt hcb) hc)
-        rw [if_neg hca]
+        rw [ite_eq_right hca]
         rcases h1' with hab | h12
         · rcases h2' with hbc | h23
-          · rw [if_pos (holChar_lt_trans hab hbc)]
+          · rw [ite_eq_left (holChar_lt_trans hab hbc)]
           · have hac : a < c := by
               by_cases hac' : a < c
               · exact hac'
               · rcases holChar_lt_or_eq_of_le (holChar_le_of_not_gt hac') with hlt | heq
                 · exact absurd hlt hca
                 · rw [← heq] at hab
-                  rw [if_pos hab] at h2
+                  rw [ite_eq_left hab] at h2
                   simp at h2
-            rw [if_pos hac]
+            rw [ite_eq_left hac]
         · rcases h2' with hbc | h23
           · have hac : a < c := by
               by_cases hac' : a < c
@@ -262,13 +262,13 @@ private theorem cmpList_trans (l1 l2 l3 : List HolChar)
               · rcases holChar_lt_or_eq_of_le (holChar_le_of_not_gt hac') with hlt | heq
                 · exact absurd (holChar_lt_trans hbc hlt) hba
                 · rw [heq] at hbc
-                  rw [if_pos hbc] at h1
+                  rw [ite_eq_left hbc] at h1
                   simp at h1
-            rw [if_pos hac]
+            rw [ite_eq_left hac]
           · have h13 : cmpList t1 t3 = .lt := ih t2 t3 h12 h23
             by_cases hac : a < c
-            · rw [if_pos hac]
-            · rw [if_neg hac, h13]
+            · rw [ite_eq_left hac]
+            · rw [ite_eq_right hac, h13]
 
 /-- A proper prefix is smaller. -/
 private theorem cmpList_self_append (l r : List HolChar) (hr : r ≠ []) :
@@ -318,7 +318,7 @@ private theorem cmpList_take (n : Nat) (l1 l2 : List HolChar)
               intro hc
               apply h
               simp [cmpList, h2, h1, hc]
-            simp only [cmpList, h2, h1, if_false]
+            simp only [cmpList, h2, h1, ite_false]
             exact ih t1 t2 hne
 
 /-! ## `stringTheory` order laws on `char list` -/
@@ -449,7 +449,7 @@ private theorem compareAux_take (s1 s2 : MlString) (ord : Ordering) (start n : N
     simp only [cmpList]
     by_cases hall : (explode s1)[start] :: ((explode s1).drop (start + 1)).take n =
         (explode s2)[start] :: ((explode s2).drop (start + 1)).take n
-    · rw [if_pos hall]
+    · rw [ite_eq_left hall]
       have hc : (explode s1)[start] = (explode s2)[start] :=
         ((List.cons.injEq _ _ _ _).mp hall).1
       have ht : ((explode s1).drop (start + 1)).take n =
@@ -457,21 +457,21 @@ private theorem compareAux_take (s1 s2 : MlString) (ord : Ordering) (start n : N
         ((List.cons.injEq _ _ _ _).mp hall).2
       rw [hc, ht]
       simp
-    · rw [if_neg hall]
+    · rw [ite_eq_right hall]
       by_cases hc : (explode s1)[start] = (explode s2)[start]
       · have ht : ((explode s1).drop (start + 1)).take n ≠
             ((explode s2).drop (start + 1)).take n := by
           intro hteq
           exact hall (by rw [hc, hteq])
         rw [hc]
-        rw [if_neg (holChar_lt_irrefl _), if_neg (holChar_lt_irrefl _), if_neg ht]
+        rw [ite_eq_right (holChar_lt_irrefl _), ite_eq_right (holChar_lt_irrefl _), ite_eq_right ht]
         simp
       · rcases holChar_lt_or_gt_of_ne hc with hlt | hgt
         · have hgt' : ¬ (explode s2)[start] < (explode s1)[start] := holChar_lt_asymm hlt
-          rw [if_neg hgt', if_pos hlt]
+          rw [ite_eq_right hgt', ite_eq_left hlt]
           simp [hgt', hlt]
         · have hlt' : ¬ (explode s1)[start] < (explode s2)[start] := holChar_lt_asymm hgt
-          rw [if_pos hgt, if_neg hlt']
+          rw [ite_eq_left hgt, ite_eq_right hlt']
           simp [hgt]
 
 /-- `compare` is the lexicographic comparison of the underlying character lists. -/
@@ -481,14 +481,14 @@ private theorem compare_eq_cmpList (s1 s2 : MlString) :
   have hlen2 : strlen s2 = (explode s2).length := strlen_eq_explode_length s2
   rw [compare]
   by_cases hlt : strlen s1 < strlen s2
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     have htake1 : (explode s1).take (strlen s1) = explode s1 := by
       rw [hlen1, List.take_length]
     have hspec := compareAux_take s1 s2 .lt 0 (strlen s1) (by omega) (by omega)
     simp only [List.drop_zero] at hspec
     rw [hspec, htake1]
     by_cases heq : explode s1 = (explode s2).take (strlen s1)
-    · rw [if_pos heq]
+    · rw [ite_eq_left heq]
       have hsplit : explode s2 = explode s1 ++ (explode s2).drop (strlen s1) := by
         rw [heq]
         exact (List.take_append_drop (strlen s1) (explode s2)).symm
@@ -500,7 +500,7 @@ private theorem compare_eq_cmpList (s1 s2 : MlString) :
         omega
       rw [hsplit]
       exact (cmpList_self_append (explode s1) _ hrest).symm
-    · rw [if_neg heq]
+    · rw [ite_eq_right heq]
       have hne : cmpList (explode s1) ((explode s2).take (strlen s1)) ≠ .eq := by
         intro hc
         exact heq ((cmpList_eq_iff _ _).mp hc)
@@ -508,15 +508,15 @@ private theorem compare_eq_cmpList (s1 s2 : MlString) :
       rw [htake1] at h
       exact h.symm
   · by_cases hlt2 : strlen s2 < strlen s1
-    · rw [if_neg hlt]
-      rw [if_pos hlt2]
+    · rw [ite_eq_right hlt]
+      rw [ite_eq_left hlt2]
       have htake2 : (explode s2).take (strlen s2) = explode s2 := by
         rw [hlen2, List.take_length]
       have hspec := compareAux_take s1 s2 .gt 0 (strlen s2) (by omega) (by omega)
       simp only [List.drop_zero] at hspec
       rw [hspec, htake2]
       by_cases heq : (explode s1).take (strlen s2) = explode s2
-      · rw [if_pos heq]
+      · rw [ite_eq_left heq]
         have hsplit : explode s1 = explode s2 ++ (explode s1).drop (strlen s2) := by
           rw [← heq]
           exact (List.take_append_drop (strlen s2) (explode s1)).symm
@@ -528,14 +528,14 @@ private theorem compare_eq_cmpList (s1 s2 : MlString) :
           omega
         rw [hsplit]
         exact (cmpList_append_self (explode s2) _ hrest).symm
-      · rw [if_neg heq]
+      · rw [ite_eq_right heq]
         have hne : cmpList ((explode s1).take (strlen s2)) (explode s2) ≠ .eq := by
           intro hc
           exact heq ((cmpList_eq_iff _ _).mp hc)
         have h := cmpList_take (strlen s2) (explode s1) (explode s2) (by rwa [htake2])
         rw [htake2] at h
         exact h.symm
-    · rw [if_neg hlt, if_neg hlt2]
+    · rw [ite_eq_right hlt, ite_eq_right hlt2]
       have hlen_eq : strlen s1 = strlen s2 := by omega
       have htake1 : (explode s1).take (strlen s2) = explode s1 := by
         rw [← hlen_eq, hlen1, List.take_length]
@@ -545,9 +545,9 @@ private theorem compare_eq_cmpList (s1 s2 : MlString) :
       simp only [List.drop_zero] at hspec
       rw [hspec, htake1, htake2]
       by_cases heq : explode s1 = explode s2
-      · rw [if_pos heq, heq]
+      · rw [ite_eq_left heq, heq]
         exact ((cmpList_eq_iff (explode s2) (explode s2)).mpr rfl).symm
-      · rw [if_neg heq]
+      · rw [ite_eq_right heq]
 
 /-- `explode` is injective. -/
 private theorem explode_eq_iff (s1 s2 : MlString) : explode s1 = explode s2 ↔ s1 = s2 := by
@@ -820,30 +820,30 @@ theorem fastLt_trans (s1 s2 s3 : MlString)
   have h2 := h.2
   by_cases h12 : strlen s1 = strlen s2
   · by_cases h23 : strlen s2 = strlen s3
-    · rw [if_pos h12] at h1
-      rw [if_pos h23] at h2
-      rw [if_pos (h12.trans h23)]
+    · rw [ite_eq_left h12] at h1
+      rw [ite_eq_left h23] at h2
+      rw [ite_eq_left (h12.trans h23)]
       exact mlstringLt_trans s1 s2 s3 ⟨h1, h2⟩
-    · rw [if_pos h12] at h1
-      rw [if_neg h23] at h2
+    · rw [ite_eq_left h12] at h1
+      rw [ite_eq_right h23] at h2
       simp only [decide_eq_true_eq] at h2
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       simp only [decide_eq_true_eq]
       omega
   · by_cases h23 : strlen s2 = strlen s3
-    · rw [if_neg h12] at h1
-      rw [if_pos h23] at h2
+    · rw [ite_eq_right h12] at h1
+      rw [ite_eq_left h23] at h2
       simp only [decide_eq_true_eq] at h1
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       simp only [decide_eq_true_eq]
       omega
-    · rw [if_neg h12] at h1
-      rw [if_neg h23] at h2
+    · rw [ite_eq_right h12] at h1
+      rw [ite_eq_right h23] at h2
       simp only [decide_eq_true_eq] at h1 h2
       by_cases h13 : strlen s1 = strlen s3
-      · rw [if_pos h13]
+      · rw [ite_eq_left h13]
         exact absurd h1 (by omega)
-      · rw [if_neg h13]
+      · rw [ite_eq_right h13]
         simp only [decide_eq_true_eq]
         omega
 
@@ -852,9 +852,9 @@ theorem fastLt_trans (s1 s2 s3 : MlString)
 theorem fastLe_thm (s1 s2 : MlString) :
     fastLe s1 s2 = true ↔ s1 = s2 ∨ fastLt s1 s2 = true := by
   by_cases hlen : strlen s1 = strlen s2
-  · simp only [fastLe, fastLt, hlen, if_true]
+  · simp only [fastLe, fastLt, hlen, ite_true]
     exact mlstringLe_thm s1 s2
-  · simp only [fastLe, fastLt, hlen, if_false, decide_eq_true_eq]
+  · simp only [fastLe, fastLt, hlen, ite_false, decide_eq_true_eq]
     constructor
     · intro hle
       by_cases heq : s1 = s2
@@ -873,18 +873,18 @@ theorem fastLe_thm (s1 s2 : MlString) :
 theorem fastGt_thm (s1 s2 : MlString) :
     fastGt s1 s2 = true ↔ fastLt s2 s1 = true := by
   by_cases hlen : strlen s1 = strlen s2
-  · rw [fastGt, if_pos hlen, fastLt, if_pos hlen.symm]
+  · rw [fastGt, ite_eq_left hlen, fastLt, ite_eq_left hlen.symm]
     exact mlstringGt_thm s1 s2
-  · rw [fastGt, if_neg hlen, fastLt, if_neg (Ne.symm hlen)]
+  · rw [fastGt, ite_eq_right hlen, fastLt, ite_eq_right (Ne.symm hlen)]
 
 /-- Original `fast_ge_thm`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "fast_ge_thm"]
 theorem fastGe_thm (s1 s2 : MlString) :
     fastGe s1 s2 = true ↔ fastLe s2 s1 = true := by
   by_cases hlen : strlen s1 = strlen s2
-  · rw [fastGe, if_pos hlen, fastLe, if_pos hlen.symm]
+  · rw [fastGe, ite_eq_left hlen, fastLe, ite_eq_left hlen.symm]
     exact mlstringGe_thm s1 s2
-  · rw [fastGe, if_neg hlen, fastLe, if_neg (Ne.symm hlen)]
+  · rw [fastGe, ite_eq_right hlen, fastLe, ite_eq_right (Ne.symm hlen)]
 
 /-- Original `transitive_fast_le`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "transitive_fast_le"]
@@ -932,9 +932,9 @@ theorem total_fastLe : holTotal (fun x y => fastLe x y = true) := by
   intro x y
   change fastLe x y = true ∨ fastLe y x = true
   by_cases hlen : strlen x = strlen y
-  · rw [fastLe, fastLe, if_pos hlen, if_pos hlen.symm]
+  · rw [fastLe, fastLe, ite_eq_left hlen, ite_eq_left hlen.symm]
     exact total_mlstringLe x y
-  · rw [fastLe, fastLe, if_neg hlen, if_neg (Ne.symm hlen)]
+  · rw [fastLe, fastLe, ite_eq_right hlen, ite_eq_right (Ne.symm hlen)]
     simp only [decide_eq_true_eq]
     by_cases hle : strlen x ≤ strlen y
     · exact Or.inl hle
@@ -960,12 +960,12 @@ theorem trichotomous_fastLt : holTrichotomous (fun x y => fastLt x y = true) := 
   intro a b
   change fastLt a b = true ∨ fastLt b a = true ∨ a = b
   by_cases hlen : strlen a = strlen b
-  · rw [fastLt, fastLt, if_pos hlen, if_pos hlen.symm]
+  · rw [fastLt, fastLt, ite_eq_left hlen, ite_eq_left hlen.symm]
     rcases trichotomous_mlstringLt a b with h | h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
-  · simp only [fastLt, hlen, Ne.symm hlen, if_false, decide_eq_true_eq]
+  · simp only [fastLt, hlen, Ne.symm hlen, ite_false, decide_eq_true_eq]
     by_cases hlt : strlen a < strlen b
     · exact Or.inl hlt
     · exact Or.inr (Or.inl (by omega))
@@ -989,13 +989,13 @@ theorem compareAux_spec (s1 s2 : MlString) (ord : Ordering) (start len : Nat)
   obtain ⟨h1, h2⟩ := h
   rw [compareAux_take s1 s2 ord start len (by omega) (by omega)]
   by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
-  · rw [if_pos heq, if_pos heq]
-  · rw [if_neg heq, if_neg heq]
+  · rw [ite_eq_left heq, ite_eq_left heq]
+  · rw [ite_eq_right heq, ite_eq_right heq]
     by_cases hlt : stringLt (((explode s1).drop start).take len)
         (((explode s2).drop start).take len) = true
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       exact (stringLt_eq_cmpList _ _).mp hlt
-    · rw [if_neg hlt]
+    · rw [ite_eq_right hlt]
       cases hc : cmpList (((explode s1).drop start).take len)
           (((explode s2).drop start).take len) with
       | lt => exact absurd ((stringLt_eq_cmpList _ _).mpr hc) hlt
@@ -1012,14 +1012,14 @@ theorem compareAux_refl (s1 s2 : MlString) (start len : Nat)
   obtain ⟨h1, h2⟩ := h
   rw [compareAux_spec s1 s2 .eq start len ⟨by omega, by omega⟩]
   by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
-  · rw [if_pos heq]
+  · rw [ite_eq_left heq]
     simp [heq]
-  · rw [if_neg heq]
+  · rw [ite_eq_right heq]
     by_cases hlt : stringLt (((explode s1).drop start).take len)
         (((explode s2).drop start).take len) = true
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       simp [heq]
-    · rw [if_neg hlt]
+    · rw [ite_eq_right hlt]
       simp [heq]
 
 end Flapjack.Basis.Pure.MlString.Order

@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Inference.Unify.ComputationalWalk
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
 
@@ -49,14 +50,15 @@ private theorem occursContinuation (s : Spt InferT) (hw : cwfs s) (n : Nat) :
       exact ih xs tc a ⟨found, ha⟩
     rw [listStep xs hs (ts :: rest)]
     congr 1
-    rw [tVarsEqn.2.1]
     apply propext
     change (∃ a ∈ xs, tVars (tWalkstar (sp2fm s) a) n) ↔
-      ∃ p : Nat → Prop, (∃ a, a ∈ xs.map (tWalkstar (sp2fm s)) ∧ tVars a = p) ∧ p n
-    simp only [List.mem_map]
+      n ∈ Set.ofPred (tVars (InferT.app (List.map (tWalkstar (sp2fm s)) xs) tc))
+    rw [tVarsEqn.2.1 (List.map (tWalkstar (sp2fm s)) xs) tc]
+    simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq, List.mem_map]
     constructor
     · rintro ⟨a, ha, hv⟩
-      exact ⟨tVars (tWalkstar (sp2fm s) a), ⟨tWalkstar (sp2fm s) a, ⟨a, ha, rfl⟩, rfl⟩, hv⟩
+      exact ⟨tVars (tWalkstar (sp2fm s) a),
+        ⟨tWalkstar (sp2fm s) a, ⟨a, ha, rfl⟩, rfl⟩, hv⟩
     · rintro ⟨_, ⟨_, ⟨a, ha, rfl⟩, rfl⟩, hv⟩
       exact ⟨a, ha, hv⟩
 

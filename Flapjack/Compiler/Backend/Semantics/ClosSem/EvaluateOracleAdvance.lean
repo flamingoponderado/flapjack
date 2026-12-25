@@ -198,7 +198,7 @@ theorem evaluate_letrec_oracleAdvance {C F : Type} (names : List Flapjack.AstHOL
   dsimp only at run
   repeat' split at run
   all_goals try (simp_all [oracleAdvance_refl]; done)
-  all_goals exact bodyIH _ result next run
+  exact bodyIH _ result next run
 
 /-- Ordinary operations preserve the oracle after evaluating their arguments. -/
 theorem evaluate_ordinaryOp_oracleAdvance {C F : Type} (trace : BackendCommon.Tra)

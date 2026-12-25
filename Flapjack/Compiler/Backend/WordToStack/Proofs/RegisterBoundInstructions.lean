@@ -27,13 +27,15 @@ theorem reg1Bounds (r : Nat) (frame : Nat × Nat × Nat) :
     (∀ x ∈ (wReg1 r frame).1, x.1 < frame.1 + 2) ∧
       (wReg1 r frame).2 < frame.1 + 2 := by
   simp only [wReg1]
-  split <;> simp_all <;> omega
+  split <;> simp_all
+  omega
 
 theorem reg2Bounds (r : Nat) (frame : Nat × Nat × Nat) :
     (∀ x ∈ (wReg2 r frame).1, x.1 < frame.1 + 2) ∧
       (wReg2 r frame).2 < frame.1 + 2 := by
   simp only [wReg2]
-  split <;> simp_all <;> omega
+  split <;> simp_all
+  omega
 
 theorem writeBound {width : Nat} [NeZero width] (g : Nat → HolProg width)
     (r : Nat) (frame : Nat × Nat × Nat)
@@ -64,8 +66,8 @@ private theorem instBound {width : Nat} [NeZero width] (i : HolInst width)
       intro n hn
       exact hn
   | arith a =>
-      cases a <;> try (rename_i op d src ri; cases ri)
-      all_goals try simp only [instArgConventionExact, Bool.and_eq_true, beq_iff_eq] at convention
+      cases a <;> (rename_i op d src ri; cases ri)
+      all_goals simp only [instArgConventionExact, Bool.and_eq_true, beq_iff_eq] at convention
       all_goals simp only [wInstNative, wRegWrite1Native,
         wReg1, wReg2, regBound, regBoundInst]
       all_goals try split_ifs
@@ -78,21 +80,21 @@ private theorem instBound {width : Nat} [NeZero width] (i : HolInst width)
       cases op
       all_goals simp only [wInstNative, wRegWrite1Native,
         wReg1, wReg2, regBound, regBoundInst]
-      all_goals try split_ifs
-      all_goals try simp only [regBound, regBoundInst, List.append_nil,
+      all_goals split_ifs
+      all_goals simp only [regBound, regBoundInst, List.append_nil,
         List.nil_append, List.cons_append, wStackLoadNative]
       all_goals repeat' apply And.intro
-      all_goals first | trivial | omega
+      all_goals first  | omega
   | fp f =>
       cases f
       all_goals by_cases hw : width = 64
-      all_goals simp only [wInstNative, hw, if_true, if_false,
+      all_goals simp only [wInstNative, hw, ite_true, ite_false,
         wRegWrite1Native, wRegWrite2Native, wReg1, wReg2, regBound, regBoundInst]
-      all_goals try split_ifs
-      all_goals try simp only [regBound, regBoundInst, List.append_nil,
+      all_goals split_ifs
+      all_goals simp only [regBound, regBoundInst, List.append_nil,
         List.nil_append, List.cons_append, wStackLoadNative]
       all_goals repeat' apply And.intro
-      all_goals first | trivial | omega
+      all_goals first  | omega
   | skip => trivial
 
 /-- Full original Inst case: all source quantified inputs and all three
@@ -113,7 +115,7 @@ theorem wordToStackRegBoundInst {width : Nat} [NeZero width]
     conventions.2.2
   cases i with
   | arith a =>
-      cases a <;> try (rename_i op d src ri; cases ri)
+      cases a <;> (rename_i op d src ri; cases ri)
       all_goals simp_all only [HolInst.ofWordLangInst, HolArith.ofWordLangArith,
         HolRegImm.ofWordRegImm, instArgConventionExact]
   | mem op d addr => cases addr; trivial
@@ -129,7 +131,7 @@ theorem shareBound {width : Nat} [NeZero width] (op : HolMemop) (v : Nat)
   cases addr
   cases op
   all_goals simp only [wShareInstNative, wRegWrite1Native, wReg1, wReg2]
-  all_goals try split_ifs
+  all_goals split_ifs
   all_goals simp only [regBound, List.append_nil, List.nil_append,
     List.cons_append, wStackLoadNative]
   all_goals repeat' apply And.intro

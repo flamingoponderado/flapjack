@@ -38,6 +38,6 @@ theorem sptSize_sptFromAList {α : Type} (entries : List (Nat × α))
       show ¬ (sptLookup key (sptFromAList rest)).isSome = true
       rw [hnone]
       simp
-    rw [if_neg hnotmem, ih hrest, List.length_cons]
+    rw [ite_eq_right hnotmem, ih hrest, List.length_cons]
 
 end Flapjack

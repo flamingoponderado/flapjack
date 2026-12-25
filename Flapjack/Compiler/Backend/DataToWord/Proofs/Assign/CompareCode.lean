@@ -86,7 +86,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
   subst u2
   by_cases low1 : v1.getLsbD 0 = false
   · have high2 : v2.getLsbD 0 = true := bitImp low1
-    simp only [low1, high2, Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, if_true, if_false] at cmp
+    simp only [low1, high2, Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, ite_true, ite_false] at cmp
     obtain ⟨different, address, header, addr, head, present, result⟩ := cmp
     have regAddr : t.wordExp (realAddr conf 4) = some (.word address) :=
       Bignum.getRealAddr_lemma conf 4 t v2 address ⟨shift, good, r4, by simpa [storeEq] using addr⟩
@@ -99,7 +99,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
         change (v1 &&& (1 : BitVec width) == 0) = true
         exact beq_iff_eq.mpr mask
       have loaded : t.wordExp (.load (realAddr conf 4)) = some (.word header) := by
-        simp only [WordSemStateFiniteExact.wordExp, regAddr, WordSemStateFiniteExact.memLoad, valid, if_true, load]
+        simp only [WordSemStateFiniteExact.wordExp, regAddr, WordSemStateFiniteExact.memLoad, valid, ite_true, load]
       rw [compareCode, WordSemStateFiniteExact.evaluate, r2]
       simp only [WordSemStateFiniteExact.getVarImm, test, wordListSeq]
       rw [seqAssign t 1 _ (.word header) _ loaded]
@@ -111,7 +111,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
       simp only [WordSemStateFiniteExact.getVarImm]
       rw [result]
       by_cases isZero : header &&& (16 : BitVec width) = 0
-      · rw [if_pos isZero]
+      · rw [ite_eq_left isZero]
         have ht : wordSemWordCmp .test (.word header) (.word (16 : BitVec width)) = some true := by
           simp only [wordSemWordCmp, Encoders.Asm.wordCmpHOL, Option.some.injEq]
           change (header &&& (16 : BitVec width) == 0) = true
@@ -121,7 +121,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
           WordSemStateFiniteExact.getVars, WordSemStateFiniteExact.getVar, WordSemStateFiniteExact.setVar,
           WordSemStateFiniteExact.fixClock, WordSemStateFiniteExact.flushState,
           sptLookup_sptInsert_ne, sptLookup_sptInsert_same, r0lookup]
-      · rw [if_neg isZero]
+      · rw [ite_eq_right isZero]
         have ht : wordSemWordCmp .test (.word header) (.word (16 : BitVec width)) = some false := by
           simp only [wordSemWordCmp, Encoders.Asm.wordCmpHOL, Option.some.injEq]
           change (header &&& (16 : BitVec width) == 0) = false
@@ -144,7 +144,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
       have w1eq : w1 = v1 := (WordLocW.word.inj weq1).symm
       subst w2
       subst w1
-      simp only [low2, high1, Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, if_true, if_false] at cmpSwap
+      simp only [low2, high1, Bool.true_eq_false, Bool.false_eq_true, true_and, false_and, ite_true, ite_false] at cmpSwap
       obtain ⟨different, address, header, addr, head, present, result⟩ := cmpSwap
       have inverse : wordCmpRes (width := width) i1 i2 = if header &&& 16 = 0 then 2 else 0 :=
         reverseSmallLarge i1 i2 header good different result
@@ -168,7 +168,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
         change (v2 &&& (1 : BitVec width) == 0) = true
         exact beq_iff_eq.mpr (lowBitZero v2 low2)
       have loaded : t.wordExp (.load (realAddr conf 2)) = some (.word header) := by
-        simp only [WordSemStateFiniteExact.wordExp, regAddr, WordSemStateFiniteExact.memLoad, valid, if_true, load]
+        simp only [WordSemStateFiniteExact.wordExp, regAddr, WordSemStateFiniteExact.memLoad, valid, ite_true, load]
       refine ⟨t.clock, t.stackMax, ?_, ?_⟩
       · rw [compareCode, WordSemStateFiniteExact.evaluate, r2]
         simp only [WordSemStateFiniteExact.getVarImm, test1]
@@ -183,7 +183,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
         simp only [WordSemStateFiniteExact.getVarImm]
         rw [inverse]
         by_cases isZero : header &&& (16 : BitVec width) = 0
-        · rw [if_pos isZero]
+        · rw [ite_eq_left isZero]
           have ht : wordSemWordCmp .test (.word header) (.word (16 : BitVec width)) = some true := by
             simp only [wordSemWordCmp, Encoders.Asm.wordCmpHOL, Option.some.injEq]
             change (header &&& (16 : BitVec width) == 0) = true
@@ -193,7 +193,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
             WordSemStateFiniteExact.getVars, WordSemStateFiniteExact.getVar, WordSemStateFiniteExact.setVar,
             WordSemStateFiniteExact.fixClock, WordSemStateFiniteExact.flushState,
             sptLookup_sptInsert_ne, sptLookup_sptInsert_same, r0lookup]
-        · rw [if_neg isZero]
+        · rw [ite_eq_right isZero]
           have ht : wordSemWordCmp .test (.word header) (.word (16 : BitVec width)) = some false := by
             simp only [wordSemWordCmp, Encoders.Asm.wordCmpHOL, Option.some.injEq]
             change (header &&& (16 : BitVec width) == 0) = false
@@ -205,7 +205,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
             sptLookup_sptInsert_ne, sptLookup_sptInsert_same, r0lookup]
       · exact (optionLe_max_right _ _ _).2 (Or.inl (optionLe_refl _))
     · have high2 : v2.getLsbD 0 = true := by cases bit : v2.getLsbD 0 <;> simp_all
-      simp only [high1, high2, Bool.true_eq_false, false_and, and_self, if_false, if_true] at cmp
+      simp only [high1, high2, Bool.true_eq_false, false_and, and_self, ite_false, ite_true] at cmp
       obtain ⟨a1, x1, a2, x2, addr1, mem1, dm1, addr2, mem2, dm2, cmpBody⟩ := cmp
       have real1 : t.wordExp (realAddr conf 2) = some (.word a1) :=
         Bignum.getRealAddr_lemma conf 2 t v1 a1 ⟨shift, good, r2, by simpa [storeEq] using addr1⟩
@@ -429,7 +429,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
                 WordSemStateFiniteExact.decClock, s4, s2, s8, s6, s3, s13, s1, s11,
                 WordSemStateFiniteExact.setVar]
               simp only [← BitVec.ofNat_eq_ofNat]
-              rw [if_pos sign, if_pos sign]
+              rw [ite_eq_left sign, ite_eq_left sign]
             simp [WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.getVars, r0f, r6f, r2f, r4f,
               wordSemBadDestArgs, wordSemAddRetLoc, wordSemFindCode, codef, sizef, clockf, entryEq, eval,
               wordSemBadFunReturn]
@@ -445,7 +445,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
                 WordSemStateFiniteExact.decClock, s4, s2, s8, s6, s3, s13, s1, s11,
                 WordSemStateFiniteExact.setVar]
               simp only [← BitVec.ofNat_eq_ofNat]
-              rw [if_neg sign, if_neg sign]
+              rw [ite_eq_right sign, ite_eq_right sign]
             simp [WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.getVars, r0f, r6f, r2f, r4f,
               wordSemBadDestArgs, wordSemAddRetLoc, wordSemFindCode, codef, sizef, clockf, entryEq, eval,
               wordSemBadFunReturn]
@@ -470,7 +470,7 @@ theorem compareCode_correct {width : Nat} [NeZero width] {C F : Type}
           · have b : (x &&& BitVec.ofNat width 16 == BitVec.ofNat width 0) = false := beq_eq_false_iff_ne.mpr h
             rw [b]
             exact (decide_eq_false h).symm
-        rw [if_neg headers] at cmpBody
+        rw [ite_eq_right headers] at cmpBody
         have hbeq : (x1 == x2) = false := beq_eq_false_iff_ne.mpr headers
         refine ⟨t.clock, t.stackMax, ?_, ?_⟩
         · rw [setupEval, cmpBody]

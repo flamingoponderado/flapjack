@@ -76,7 +76,7 @@ theorem doIf_map {α β : Type} (f : α → β) (value : FlatSem.Value) (yes no 
     | some stamp =>
       obtain ⟨tag, typeId⟩ := stamp
       cases typeId <;> cases fields <;> simp [FlatSem.doIf]
-      all_goals split <;> simp_all
+      split <;> simp_all
   | litv _ | closure _ _ _ | recclosure _ _ _ | loc _ _ | vectorv _ => rfl
 
 /-- A successful Boolean condition evaluates its selected branch. -/

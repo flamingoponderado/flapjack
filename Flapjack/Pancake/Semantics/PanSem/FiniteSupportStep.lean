@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Semantics.PanSem.TotalEvalExact
 public import Flapjack.Pancake.Semantics.PanSem.StateExactFinite
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -417,13 +418,13 @@ theorem lookupCodeHOLExact_calleeLocals_finiteSupport {ε β δ P : Type} [Decid
         parameters.length = arguments.length ∧
         ((parameters.zip arguments).all
           (fun pair => shapeEqHOL pair.1.2 (shapeOfHOLExact pair.2))) = true
-    · rw [if_pos hcond] at h
+    · rw [ite_eq_left hcond] at h
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨_, hlocals, _⟩ := h
       subst hlocals
       exact foldl_set_finiteSupport _ _
         ⟨[], by intro key hk; exact absurd rfl hk⟩
-    · rw [if_neg hcond] at h
+    · rw [ite_eq_right hcond] at h
       exact absurd h (by simp)
 
 /-! ### Per-constructor recursive cases of finite-support preservation
@@ -459,7 +460,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_dec_finiteSupport
   | some value =>
       simp only [hval] at hres
       by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value) = true
-      · rw [if_pos hshape] at hres
+      · rw [ite_eq_left hshape] at hres
         cases hrec : evalPanSemRecursiveCallContextHOLExact body
             (context.withState (setVarHOLExact name value context.state) rfl rfl) with
         | none => simp only [hrec] at hres; cases hres
@@ -477,7 +478,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_dec_finiteSupport
             exact PanSemStateExact.finiteSupport_setLocals postContext.state
               (resVarHOLExact postContext.state.locals (name, context.state.locals name))
               hl' hpost
-      · rw [if_neg hshape] at hres
+      · rw [ite_eq_right hshape] at hres
         simp only [Option.some.injEq] at hres
         rw [← hres]
         exact h
@@ -561,9 +562,9 @@ theorem evalPanSemRecursiveCallContextHOLExact_ite_finiteSupport
           | word value =>
               simp only at hres
               by_cases hz : (value != 0) = true
-              · rw [if_pos hz] at hres
+              · rw [ite_eq_left hz] at hres
                 exact ihThen result hres
-              · rw [if_neg hz] at hres
+              · rw [ite_eq_right hz] at hres
                 exact ihElse result hres
       | rStruct fields =>
           simp only [Option.some.injEq] at hres
@@ -598,14 +599,14 @@ theorem evalPanSemRecursiveCallContextHOLExact_whileWord_finiteSupport
   intro result hres
   rw [evalPanSemRecursiveCallContextHOLExact.eq_def] at hres
   simp only [hcond] at hres
-  rw [if_pos hw] at hres
+  rw [ite_eq_left hw] at hres
   by_cases hclock : context.state.clock = 0
-  · rw [if_pos hclock] at hres
+  · rw [ite_eq_left hclock] at hres
     simp only [Option.some.injEq] at hres
     rw [← hres]
     change (emptyLocalsHOLExact context.state).FiniteSupport
     exact PanSemStateExact.finiteSupport_emptyLocals h
-  · rw [if_neg hclock] at hres
+  · rw [ite_eq_right hclock] at hres
     cases hbody : evalPanSemRecursiveCallContextHOLExact body
         (context.withState (decClockHOLExact context.state) rfl rfl) with
     | none => simp only [hbody] at hres; cases hres
@@ -679,7 +680,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_while_finiteSupport
                   condition body word context h hcond hw ihBody ihSelf result hres
               · rw [evalPanSemRecursiveCallContextHOLExact.eq_def] at hres
                 simp only [hcond] at hres
-                rw [if_neg hw] at hres
+                rw [ite_eq_right hw] at hres
                 simp only [Option.some.injEq] at hres
                 obtain ⟨_, rfl⟩ := hres
                 exact h
@@ -734,11 +735,11 @@ theorem evalPanSemRecursiveCallContextHOLExact_call_finiteSupport
           obtain ⟨body, calleeLocals, returnShape⟩ := triple
           simp only [hlookup] at hres
           by_cases hclock : context.state.clock = 0
-          · rw [if_pos hclock] at hres
+          · rw [ite_eq_left hclock] at hres
             simp only [Option.some.injEq] at hres
             rw [← hres]
             exact PanSemStateExact.finiteSupport_emptyLocals h
-          · rw [if_neg hclock] at hres
+          · rw [ite_eq_right hclock] at hres
             have hentry : (callEntryStateHOLExact context.state calleeLocals).FiniteSupport :=
               PanSemStateExact.finiteSupport_setLocals_clock context.state calleeLocals
                 (context.state.clock - 1)
@@ -789,7 +790,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_call_finiteSupport
                     | «returned» value =>
                         try (simp only at hres)
                         by_cases hshape : shapeEqHOL (shapeOfHOLExact value) returnShape = true
-                        · rw [if_pos hshape] at hres
+                        · rw [ite_eq_left hshape] at hres
                           cases hinfo : info with
                           | none =>
                               simp only [hinfo, Option.some.injEq] at hres
@@ -809,16 +810,16 @@ theorem evalPanSemRecursiveCallContextHOLExact_call_finiteSupport
                                   rcases kn with ⟨kind, name⟩
                                   try (simp only at hres)
                                   by_cases hvalid : isValidValueHOLExact context.state kind name value = true
-                                  · rw [if_pos hvalid] at hres
+                                  · rw [ite_eq_left hvalid] at hres
                                     simp only [Option.some.injEq] at hres
                                     rw [← hres]
                                     change (setKvarHOLExact kind name value ({ fixedCtx.state with locals := context.state.locals } : PanSemStateExact width σ)).FiniteSupport
                                     exact PanSemStateExact.finiteSupport_setKvar (PanSemStateExact.finiteSupport_setLocals fixedCtx.state context.state.locals h.1 hfixedCtx) kind name value
-                                  · rw [if_neg hvalid] at hres
+                                  · rw [ite_eq_right hvalid] at hres
                                     simp only [Option.some.injEq] at hres
                                     rw [← hres]
                                     exact hfixedCtx
-                        · rw [if_neg hshape] at hres
+                        · rw [ite_eq_right hshape] at hres
                           simp only [Option.some.injEq] at hres
                           rw [← hres]
                           exact hfixedCtx
@@ -842,7 +843,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_call_finiteSupport
                                 rcases htriple with ⟨handlerId, handlerVar, handlerProgram⟩
                                 try (simp only at hres)
                                 by_cases heq : exceptionId = handlerId
-                                · rw [if_pos heq] at hres
+                                · rw [ite_eq_left heq] at hres
                                   cases heshapes : context.state.eshapes exceptionId with
                                   | none =>
                                       simp only [heshapes, Option.some.injEq] at hres
@@ -851,16 +852,16 @@ theorem evalPanSemRecursiveCallContextHOLExact_call_finiteSupport
                                   | some shape =>
                                       simp only [heshapes] at hres
                                       by_cases hcond : (shapeEqHOL (shapeOfHOLExact value) shape && isValidValueHOLExact context.state .local handlerVar value) = true
-                                      · rw [if_pos hcond] at hres
+                                      · rw [ite_eq_left hcond] at hres
                                         have hhandler : (fixedCtx.withState (handlerStateHOLExact context fixedCtx handlerVar value) rfl rfl).state.FiniteSupport := by
                                           change (setVarHOLExact handlerVar value ({ fixedCtx.state with locals := context.state.locals } : PanSemStateExact width σ)).FiniteSupport
                                           exact PanSemStateExact.finiteSupport_setVar (PanSemStateExact.finiteSupport_setLocals fixedCtx.state context.state.locals h.1 hfixedCtx) handlerVar value
                                         exact ihHandler handlerProgram (fixedCtx.withState (handlerStateHOLExact context fixedCtx handlerVar value) rfl rfl) hhandler result hres
-                                      · rw [if_neg hcond] at hres
+                                      · rw [ite_eq_right hcond] at hres
                                         simp only [Option.some.injEq] at hres
                                         rw [← hres]
                                         exact hfixedCtx
-                                · rw [if_neg heq] at hres
+                                · rw [ite_eq_right heq] at hres
                                   simp only [Option.some.injEq] at hres
                                   rw [← hres]
                                   exact PanSemStateExact.finiteSupport_emptyLocals hfixedCtx
@@ -908,11 +909,11 @@ theorem evalPanSemRecursiveCallContextHOLExact_decCall_finiteSupport
           obtain ⟨body, calleeLocals, returnShape⟩ := triple
           simp only [hlookup] at hres
           by_cases hclock : context.state.clock = 0
-          · rw [if_pos hclock] at hres
+          · rw [ite_eq_left hclock] at hres
             simp only [Option.some.injEq] at hres
             rw [← hres]
             exact PanSemStateExact.finiteSupport_emptyLocals h
-          · rw [if_neg hclock] at hres
+          · rw [ite_eq_right hclock] at hres
             have hentry : (callEntryStateHOLExact context.state calleeLocals).FiniteSupport :=
               PanSemStateExact.finiteSupport_setLocals_clock context.state calleeLocals
                 (context.state.clock - 1)
@@ -963,7 +964,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_decCall_finiteSupport
                     | «returned» value =>
                         try (simp only at hres)
                         by_cases hcond : (shapeEqHOL (shapeOfHOLExact value) shape && shapeEqHOL (shapeOfHOLExact value) returnShape) = true
-                        · rw [if_pos hcond] at hres
+                        · rw [ite_eq_left hcond] at hres
                           cases hcont : evalPanSemRecursiveCallContextHOLExact continuation
                               (callContinuationContextHOLExact context (callFixedContextHOLExact (callEntryStateHOLExact context.state calleeLocals) (some (PanSemResultExact.returned value)) bodyContext) resultName value) with
                           | none => try (simp only [hcont] at hres); cases hres
@@ -979,7 +980,7 @@ theorem evalPanSemRecursiveCallContextHOLExact_decCall_finiteSupport
                               rw [← hres]
                               change ({ continuationPost.state with locals := resVarHOLExact continuationPost.state.locals (resultName, context.state.locals resultName) } : PanSemStateExact width σ).FiniteSupport
                               exact ⟨resVarHOLExact_finiteSupport continuationPost.state.locals (resultName, context.state.locals resultName) hcontF.1, hcontF.2.1, hcontF.2.2.1, hcontF.2.2.2⟩
-                        · rw [if_neg hcond] at hres
+                        · rw [ite_eq_right hcond] at hres
                           simp only [Option.some.injEq] at hres
                           rw [← hres]
                           exact hfixedCtx
@@ -1006,6 +1007,14 @@ theorem callEntryHOLExact_finiteSupport {width : Nat} {σ : Type} [NeZero width]
   PanSemStateExact.finiteSupport_setLocals_clock state calleeLocals (state.clock - 1)
     (lookupCodeHOLExact_calleeLocals_finiteSupport state.code function values body calleeLocals
       returnShape hlookup) h
+
+/-- Finite support of a call result after clamping the clock. -/
+private theorem callFixedContext_finiteSupport {width : Nat} {σ : Type} [NeZero width]
+    (entry : PanSemStateExact width σ) (bodyResult : Option (PanSemResultExact width))
+    (postContext : PanSemExactEvalContext width σ)
+    (h : postContext.state.FiniteSupport) :
+    (callFixedContextHOLExact entry bodyResult postContext).state.FiniteSupport :=
+  PanSemStateExact.finiteSupport_fixClock entry (bodyResult, postContext.state) h
 
 macro "closeCase" : tactic => `(tactic|
   (intro result hres) <;> (try (simp only [Option.some.injEq] at hres)) <;> (try (cases hres)) <;>
@@ -1045,6 +1054,35 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
     ∀ result, evalPanSemRecursiveCallContextHOLExact program context = some result →
       result.2.state.FiniteSupport := by
   fun_induction evalPanSemRecursiveCallContextHOLExact program context
+  -- Routine call result leaves share the entry-context finite-support argument;
+  -- the remaining flat and call-specific cases are handled by `closeCase` or below.
+  close_cases leaving case3 case6 case7 case13 case14 case15 case16 case26 case27 case28
+      case29 case30 case31 case32 case33 case34 case35 case36 case37 case46 case47 case48 =>
+    first
+    | rename_i inst context state info function arguments values hargs body calleeLocals
+          returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
+      intro result hres
+      simp only [Option.some.injEq] at hres
+      cases hres
+      have hentry : entryContext.state.FiniteSupport := by
+        change ({ state with clock := state.clock - 1, locals := calleeLocals } :
+          PanSemStateExact width σ).FiniteSupport
+        exact callEntryHOLExact_finiteSupport state calleeLocals function values body
+          returnShape hlookup h
+      exact callFixedContext_finiteSupport entry _ postContext (ih1 hentry _ hbody)
+    | rename_i inst context state resultName shape function arguments continuation values hargs body
+          calleeLocals returnShape hlookup hclock entry entryContext postContext hbody
+          fixedContext ih1
+      intro result hres
+      simp only [Option.some.injEq] at hres
+      cases hres
+      have hentry : entryContext.state.FiniteSupport := by
+        change ({ state with clock := state.clock - 1, locals := calleeLocals } :
+          PanSemStateExact width σ).FiniteSupport
+        exact callEntryHOLExact_finiteSupport state calleeLocals function values body
+          returnShape hlookup h
+      exact callFixedContext_finiteSupport entry _ postContext (ih1 hentry _ hbody)
+    | closeCase
   case case3 =>
       rename_i inst context state name shape initializer body value hval hshape bodyState bodyContext
         result postContext hrec restored ih1
@@ -1125,39 +1163,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
         exact PanSemStateExact.finiteSupport_decClock h
       exact PanSemStateExact.finiteSupport_fixClock entry (result, postContext.state)
         (ih1 hentry (result, postContext) hbody)
-  case case23 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-        (ih1 hentry (none, postContext) hbody)
-  case case24 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.break, postContext.state)
-        (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-  case case25 =>
-      rename_i inst context state info function arguments values hargs body calleeLocals returnShape
-        hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.continue, postContext.state)
-        (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
   case case26 =>
       rename_i inst context state function arguments values hargs body calleeLocals returnShape
         hlookup hclock entry entryContext postContext value hshape hbody fixedContext ih1
@@ -1326,39 +1331,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_finiteSupport {width : Nat} {σ :
         (ih1 hentry (some other, postContext) hbody)
       change (emptyLocalsHOLExact fixedContext.state).FiniteSupport
       exact PanSemStateExact.finiteSupport_emptyLocals hfixed
-  case case42 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (none, postContext.state)
-        (ih1 hentry (none, postContext) hbody)
-  case case43 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.break, postContext.state)
-        (ih1 hentry (some PanSemResultExact.break, postContext) hbody)
-  case case44 =>
-      rename_i inst context state resultName shape function arguments continuation values hargs body
-        calleeLocals returnShape hlookup hclock entry entryContext postContext hbody fixedContext ih1
-      intro result hres
-      simp only [Option.some.injEq] at hres
-      cases hres
-      have hentry : entryContext.state.FiniteSupport := by
-        change ({ state with clock := state.clock - 1, locals := calleeLocals } : PanSemStateExact width σ).FiniteSupport
-        exact callEntryHOLExact_finiteSupport state calleeLocals function values body returnShape hlookup h
-      exact PanSemStateExact.finiteSupport_fixClock entry (some PanSemResultExact.continue, postContext.state)
-        (ih1 hentry (some PanSemResultExact.continue, postContext) hbody)
   case case46 =>
       rename_i inst context state resultName shape function arguments continuation values hargs body
         calleeLocals returnShape hlookup hclock entry entryContext postContext1 value hcond result postContext
@@ -1890,107 +1862,22 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
       evalPanSemRecursiveCallContextHOLExact program context = some result →
       context.state.ffi.ioEvents <+: result.2.state.ffi.ioEvents := by
   fun_induction evalPanSemRecursiveCallContextHOLExact program context
-  case case3 =>
+  -- Routine cases: the result is the input context, one recursive call, or two
+  -- recursive calls in sequence.
+  close_cases leaving case28 case49 case50 case51 case52 case53 case67 case68 case69 =>
     intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case6 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case7 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case8 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case9 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case13 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case14 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case15 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case16 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case23 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case24 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case25 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case26 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case27 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
+    try simp only [Option.some.injEq] at hres
+    try cases hres
+    first
+    | done
+    | exact List.prefix_refl _
+    | rename_i ih
+      have hstep := ih _ (by assumption)
+      exact hstep
+    | rename_i ih2 ih1
+      have h2 := ih2 _ (by assumption)
+      have h1 := ih1 _ (by assumption)
+      exact h2.trans h1
   case case28 =>
     intro result hres
     (try simp only [Option.some.injEq] at hres)
@@ -1998,113 +1885,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
     rename_i ih
     have hstep := ih _ (by assumption)
     simp only [PanSemExactEvalContext.withState_state, setKvarHOLExact_ffi]
-    exact hstep
-  case case29 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case30 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case31 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case32 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case33 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case34 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case35 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case36 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case37 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case42 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case43 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case44 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case46 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case47 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case48 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
     exact hstep
   case case49 =>
     intro result hres
@@ -2159,11 +1939,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
     cases hres
     dsimp only
     exact shMemStoreClauseHOLExact_ioEvents_prefix _ _ _ _ _
-  all_goals
-    intro result hres
-    (try simp only [Option.some.injEq] at hres) <;>
-    (try cases hres) <;>
-    exact List.prefix_refl _
 
 /-- General composition step for two successful recursive evaluations. The
     second evaluation may start in a context changed by the first pass, but the

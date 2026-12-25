@@ -191,7 +191,7 @@ theorem stateRel_doAppAux_consExtend {C F : Type} (source target : State C F) (l
             case number lower =>
               cases third <;> try simp
               case number length =>
-                cases fourth <;> try simp
+                cases fourth <;> simp
                 case number total =>
                   by_cases bad : lower < 0 ∨ length < 0 ∨ (previous.length : Int) < lower + length ∨
                       total = 0 ∨ ¬total = (rest.length : Int) + length

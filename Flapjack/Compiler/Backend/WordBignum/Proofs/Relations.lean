@@ -383,12 +383,12 @@ theorem Corr_If {width : Nat} [NeZero width]
   cases hcmp : wordCmpHOL c (evalExp s (.var r)) (evalRi s ri) with
   | true =>
     have hq' : q1 = true := by simpa [hcmp] using hq
-    exact Eval.ite none s c r ri p1 p2 f1 hreg hri ((if_pos hcmp).symm ▸ (h1 hq'))
+    exact Eval.ite none s c r ri p1 p2 f1 hreg hri ((ite_eq_left hcmp).symm ▸ (h1 hq'))
   | false =>
     have hq' : q2 = true := by simpa [hcmp] using hq
     have hne : ¬ (wordCmpHOL c (evalExp s (.var r)) (evalRi s ri) = true) := by
       rw [hcmp]
       simp
-    exact Eval.ite none s c r ri p1 p2 f2 hreg hri ((if_neg hne).symm ▸ (h2 hq'))
+    exact Eval.ite none s c r ri p1 p2 f2 hreg hri ((ite_eq_right hne).symm ▸ (h2 hq'))
 
 end Flapjack.Compiler.Backend.WordBignum

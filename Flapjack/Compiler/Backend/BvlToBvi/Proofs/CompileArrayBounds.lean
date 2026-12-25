@@ -68,16 +68,13 @@ theorem simulation_arrayBounds {C F : Type} (arguments : List Bvl.Exp)
                     rw [doArrayBounds_target flag ptr fields index newRelocate middle targetNext relatedNext lookup]
                     simp
                   | _ =>
-                    all_goals
-                      simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                      exact (notTypeError run.1.symm).elim
+                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                    exact (notTypeError run.1.symm).elim
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+                exact (notTypeError run.1.symm).elim
             | _ =>
-              all_goals
-                cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                  exact (notTypeError run.1.symm).elim
+              cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

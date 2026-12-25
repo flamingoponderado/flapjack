@@ -6,6 +6,7 @@ public import Flapjack.Pancake.PanLang.Shape
 public import Flapjack.Pancake.PanLang.Exp
 public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.PanLang.Decl
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -412,11 +413,11 @@ theorem convArgList_byteRanged {width : Nat} (ofInt : Int → BitVec width) (fue
   | succ g =>
       simp only [hfuel, convArgList.eq_2] at h
       by_cases hnt : tree.tokcheck .notT = true
-      · rw [if_pos hnt] at h
+      · rw [ite_eq_left hnt] at h
         simp at h
         subst h
         simp at he
-      · rw [if_neg hnt] at h
+      · rw [ite_eq_right hnt] at h
         cases hargs : tree.argsNT .argList with
         | none => simp [hargs] at h
         | some children =>
@@ -589,10 +590,10 @@ theorem convBinaryExps_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
             cases acc with
             | op bop args =>
               by_cases hc : ¬bop = op' ∨ isSubOp (.op bop args) = true
-              · simp only [if_pos hc] at h
+              · simp only [ite_eq_left hc] at h
                 exact ih rest.length hlt rest rfl hr (Exp.op op' [Exp.op bop args, operand'])
                   (expByteRanged_op_pair hacc hopnd) e h
-              · simp only [if_neg hc] at h
+              · simp only [ite_eq_right hc] at h
                 have hargs : ListExpByteRanged args := by simpa [ExpByteRanged] using hacc
                 exact ih rest.length hlt rest rfl hr (Exp.op bop (args ++ [operand']))
                   (by
@@ -666,19 +667,19 @@ theorem convExp_byteRanged {width : Nat} (ofInt : Int → BitVec width) :
           · simp at h
           · simp_all
           · by_cases hb : (ParseTree.lf token locs).tokcheck (Token.keywordT Keyword.baseK) = true
-            · simp only [hb, if_true] at h; injection h with h; subst h; simp [ExpByteRanged]
+            · simp only [hb, ite_true] at h; injection h with h; subst h; simp [ExpByteRanged]
             · simp only [hb] at h
               by_cases hto : (ParseTree.lf token locs).tokcheck (Token.keywordT Keyword.topK) = true
-              · simp only [hto, if_true] at h; injection h with h; subst h; simp [ExpByteRanged]
+              · simp only [hto, ite_true] at h; injection h with h; subst h; simp [ExpByteRanged]
               · simp only [hto] at h
                 by_cases hbi : (ParseTree.lf token locs).tokcheck (Token.keywordT Keyword.biwK) = true
-                · simp only [hbi, if_true] at h; injection h with h; subst h; simp [ExpByteRanged]
+                · simp only [hbi, ite_true] at h; injection h with h; subst h; simp [ExpByteRanged]
                 · simp only [hbi] at h
                   by_cases htr : (ParseTree.lf token locs).tokcheck (Token.keywordT Keyword.trueK) = true
-                  · simp only [htr, if_true] at h; injection h with h; subst h; simp [ExpByteRanged]
+                  · simp only [htr, ite_true] at h; injection h with h; subst h; simp [ExpByteRanged]
                   · simp only [htr] at h
                     by_cases hfa : (ParseTree.lf token locs).tokcheck (Token.keywordT Keyword.falseK) = true
-                    · simp only [hfa, if_true] at h; injection h with h; subst h; simp [ExpByteRanged]
+                    · simp only [hfa, ite_true] at h; injection h with h; subst h; simp [ExpByteRanged]
                     · simp only [hfa] at h
                       cases hc : convConst ofInt (ParseTree.lf token locs) with
                       | none =>
@@ -693,284 +694,155 @@ theorem convExp_byteRanged {width : Nat} (ofInt : Int → BitVec width) :
             simpa [ParseTreeByteRanged] using ht
           cases nt
           case ind.succ.nd.rawStruct =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons args rest =>
-              cases rest with
-              | cons _ _ => rw [convExp.eq_def] at h; simp at h
-              | nil =>
-                rw [convExp.eq_def] at h
-                cases hc : convArgList ofInt m args with
-                | none => simp [hc] at h
-                | some values =>
-                  simp [hc] at h
-                  subst h
-                  exact (listExpByteRanged_iff values).mpr
-                    (convArgList_byteRanged ofInt m hH args (ht' args (by simp)) values hc)
+            rcases children with _ | ⟨args, _ | ⟨_, _⟩⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact (listExpByteRanged_iff _).mpr
+              (convArgList_byteRanged ofInt m hH args (ht' args (by simp)) _ (by assumption))
           case ind.succ.nd.nmdStruct =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons nameTree rest =>
-              cases rest with
-              | nil => rw [convExp.eq_def] at h; simp at h
-              | cons fieldsTree rest2 =>
-                cases rest2 with
-                | cons _ _ => rw [convExp.eq_def] at h; simp at h
-                | nil =>
-                  rw [convExp.eq_def] at h
-                  cases hn : convIdent nameTree with
-                  | none => simp [hn] at h
-                  | some name =>
-                    cases hf : convFieldList ofInt m fieldsTree with
-                    | none => simp [hn, hf] at h
-                    | some fields =>
-                      simp [hn, hf] at h
-                      subst h
-                      refine ⟨convIdent_byteRanged (ht' nameTree (by simp)) hn, ?_⟩
-                      exact (listFieldByteRanged_iff fields).mpr
-                        (convFieldList_byteRanged ofInt m hH fieldsTree (ht' fieldsTree (by simp)) fields hf)
+            rcases children with _ | ⟨nameTree, _ | ⟨fieldsTree, _ | ⟨_, _⟩⟩⟩
+            all_goals simp [convExp, bind, Option.bind] at h
+            case_eqs at h
+            refine ⟨convIdent_byteRanged (ht' nameTree (by simp)) (by assumption), ?_⟩
+            exact (listFieldByteRanged_iff _).mpr
+              (convFieldList_byteRanged ofInt m hH fieldsTree
+                (ht' fieldsTree (by simp)) _ (by assumption))
           case ind.succ.nd.eField =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons base accessors =>
-              rw [convExp.eq_def] at h
-              cases hb : convExp ofInt m base with
-              | none => simp [hb] at h
-              | some value =>
-                simp only [hb] at h
-                exact convAccessors_byteRanged ofInt m accessors
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) base (ht' base (by simp)) value hb) e h
+            rcases children with _ | ⟨base, accessors⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convAccessors_byteRanged ofInt m accessors
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) base (ht' base (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eNot =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons operand rest =>
-              cases rest with
-              | cons head rest2 =>
-                cases rest2 with
-                | cons _ _ => rw [convExp.eq_def] at h; simp at h
-                | nil =>
-                  rw [convExp.eq_def] at h
-                  cases hv : convExp ofInt m head with
-                  | none => simp [hv] at h
-                  | some value =>
-                    simp [hv] at h
-                    subst h
-                    have hval := ih m (by omega) head (ht' head (by simp)) value hv
-                    simpa [ExpByteRanged] using hval
-              | nil =>
-                rw [convExp.eq_def] at h
-                exact ih m (by omega) operand (ht' operand (by simp)) e h
+            rcases children with _ | ⟨a, _ | ⟨operand, _ | ⟨_, _⟩⟩⟩
+            · simp [convExp] at h
+            · simp [convExp] at h
+              exact ih m (by omega) a (ht' a (by simp)) e h
+            · simp [convExp, Option.map] at h
+              case_eqs at h
+              simpa [ExpByteRanged] using
+                ih m (by omega) operand (ht' operand (by simp)) _ (by assumption)
+            · simp [convExp] at h
           case ind.succ.nd.eLoadByte =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons address rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                cases hv : convExp ofInt m address with
-                | none => simp [hv] at h
-                | some value =>
-                  simp [hv] at h
-                  subst h
-                  simpa [ExpByteRanged] using ih m (by omega) address (ht' address (by simp)) value hv
-              | cons _ _ => rw [convExp.eq_def] at h; simp at h
+            rcases children with _ | ⟨address, _ | ⟨_, _⟩⟩
+            all_goals simp [convExp, Option.map] at h
+            case_eqs at h
+            simpa [ExpByteRanged] using
+              ih m (by omega) address (ht' address (by simp)) _ (by assumption)
           case ind.succ.nd.eLoad32 =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons address rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                cases hv : convExp ofInt m address with
-                | none => simp [hv] at h
-                | some value =>
-                  simp only [hv, Option.map_some, Option.some.injEq] at h
-                  subst h
-                  simpa [ExpByteRanged] using ih m (by omega) address (ht' address (by simp)) value hv
-              | cons _ _ => rw [convExp.eq_def] at h; simp at h
+            rcases children with _ | ⟨address, _ | ⟨_, _⟩⟩
+            all_goals simp [convExp, Option.map] at h
+            case_eqs at h
+            simpa [ExpByteRanged] using
+              ih m (by omega) address (ht' address (by simp)) _ (by assumption)
           case ind.succ.nd.eLoad =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons shapeTree rest =>
-              cases rest with
-              | nil => rw [convExp.eq_def] at h; simp at h
-              | cons address rest2 =>
-                cases rest2 with
-                | cons _ _ => rw [convExp.eq_def] at h; simp at h
-                | nil =>
-                  rw [convExp.eq_def] at h
-                  cases hs : convShape m shapeTree with
-                  | none => simp [hs] at h
-                  | some shape =>
-                    cases hv : convExp ofInt m address with
-                    | none => simp [hs, hv] at h
-                    | some value =>
-                      simp [hs, hv] at h
-                      subst h
-                      exact ⟨convShape_byteRanged m shapeTree (ht' shapeTree (by simp)) shape hs,
-                        ih m (by omega) address (ht' address (by simp)) value hv⟩
+            rcases children with _ | ⟨shapeTree, _ | ⟨address, _ | ⟨_, _⟩⟩⟩
+            all_goals simp [convExp, bind, Option.bind] at h
+            case_eqs at h
+            exact ⟨convShape_byteRanged m shapeTree (ht' shapeTree (by simp)) _ (by assumption),
+              ih m (by omega) address (ht' address (by simp)) _ (by assumption)⟩
           case ind.succ.nd.eCmp =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons operand rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                exact ih m (by omega) operand (ht' operand (by simp)) e h
-              | cons opTree rest2 =>
-                cases rest2 with
-                | cons right rest3 =>
-                  cases rest3 with
-                  | cons _ _ => rw [convExp.eq_def] at h; simp at h
-                  | nil =>
-                    rw [convExp.eq_def] at h
-                    exact convComparison_byteRanged ofInt m hH operand opTree right
-                      (ht' operand (by simp)) (ht' opTree (by simp)) (ht' right (by simp)) e h
-                | nil => rw [convExp.eq_def] at h; simp at h
+            rcases children with _ | ⟨operand, _ | ⟨opTree, _ | ⟨right, _ | ⟨_, _⟩⟩⟩⟩
+            · simp [convExp] at h
+            · simp [convExp] at h
+              exact ih m (by omega) operand (ht' operand (by simp)) e h
+            · simp [convExp] at h
+            · simp [convExp] at h
+              exact convComparison_byteRanged ofInt m hH operand opTree right
+                (ht' operand (by simp)) (ht' opTree (by simp))
+                (ht' right (by simp)) e h
+            · simp [convExp] at h
           case ind.succ.nd.eEq =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons operand rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                exact ih m (by omega) operand (ht' operand (by simp)) e h
-              | cons opTree rest2 =>
-                cases rest2 with
-                | cons right rest3 =>
-                  cases rest3 with
-                  | cons _ _ => rw [convExp.eq_def] at h; simp at h
-                  | nil =>
-                    rw [convExp.eq_def] at h
-                    exact convComparison_byteRanged ofInt m hH operand opTree right
-                      (ht' operand (by simp)) (ht' opTree (by simp)) (ht' right (by simp)) e h
-                | nil => rw [convExp.eq_def] at h; simp at h
+            rcases children with _ | ⟨operand, _ | ⟨opTree, _ | ⟨right, _ | ⟨_, _⟩⟩⟩⟩
+            · simp [convExp] at h
+            · simp [convExp] at h
+              exact ih m (by omega) operand (ht' operand (by simp)) e h
+            · simp [convExp] at h
+            · simp [convExp] at h
+              exact convComparison_byteRanged ofInt m hH operand opTree right
+                (ht' operand (by simp)) (ht' opTree (by simp))
+                (ht' right (by simp)) e h
+            · simp [convExp] at h
           case ind.succ.nd.exp =>
-            cases children with
-            | nil =>
-              rw [convExp.eq_def] at h
-              simp [convExpList.eq_1] at h
+            rcases children with _ | ⟨operand, _ | ⟨operand2, rest2⟩⟩
+            · simp [convExp, convExpList, bind, Option.bind] at h
               subst h
               simp [ExpByteRanged, ListExpByteRanged]
-            | cons operand rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                exact ih m (by omega) operand (ht' operand (by simp)) e h
-              | cons operand2 rest2 =>
-                rw [convExp.eq_def] at h
-                cases hv : convExpList ofInt m (operand :: operand2 :: rest2) with
-                | none => simp [hv] at h
-                | some values =>
-                  simp [hv] at h
-                  subst h
-                  have hts : ∀ t ∈ (operand :: operand2 :: rest2), ParseTreeByteRanged t :=
-                    fun t hmem => ht' t (by simp [hmem])
-                  simpa [ExpByteRanged] using
-                    (listExpByteRanged_iff values).mpr
-                      (convExpList_byteRanged ofInt m hH (operand :: operand2 :: rest2) hts values hv)
+            · simp [convExp] at h
+              exact ih m (by omega) operand (ht' operand (by simp)) e h
+            · simp [convExp, bind, Option.bind] at h
+              case_eqs at h
+              have hts : ∀ t ∈ (operand :: operand2 :: rest2), ParseTreeByteRanged t :=
+                fun t hmem => ht' t (by simp [hmem])
+              simpa [ExpByteRanged] using
+                (listExpByteRanged_iff _).mpr
+                  (convExpList_byteRanged ofInt m hH (operand :: operand2 :: rest2) hts _
+                    (by assumption))
           case ind.succ.nd.eBoolAnd =>
-            cases children with
-            | nil =>
-              rw [convExp.eq_def] at h
-              simp [convExpList.eq_1] at h
+            rcases children with _ | ⟨operand, _ | ⟨operand2, rest2⟩⟩
+            · simp [convExp, convExpList, bind, Option.bind] at h
               subst h
               simp [ExpByteRanged, ListExpByteRanged]
-            | cons operand rest =>
-              cases rest with
-              | nil =>
-                rw [convExp.eq_def] at h
-                exact ih m (by omega) operand (ht' operand (by simp)) e h
-              | cons operand2 rest2 =>
-                rw [convExp.eq_def] at h
-                cases hv : convExpList ofInt m (operand :: operand2 :: rest2) with
-                | none => simp [hv] at h
-                | some values =>
-                  simp [hv] at h
-                  subst h
-                  have hts : ∀ t ∈ (operand :: operand2 :: rest2), ParseTreeByteRanged t :=
-                    fun t hmem => ht' t (by simp [hmem])
-                  have hvals := convExpList_byteRanged ofInt m hH (operand :: operand2 :: rest2) hts values hv
-                  simp only [ExpByteRanged]
-                  exact (listExpByteRanged_iff _).mpr (by
-                    intro x hx
-                    simp only [List.mem_map] at hx
-                    obtain ⟨v, hvmem, rfl⟩ := hx
-                    exact ⟨trivial, hvals v hvmem⟩)
+            · simp [convExp] at h
+              exact ih m (by omega) operand (ht' operand (by simp)) e h
+            · simp [convExp, bind, Option.bind] at h
+              case_eqs at h
+              have hts : ∀ t ∈ (operand :: operand2 :: rest2), ParseTreeByteRanged t :=
+                fun t hmem => ht' t (by simp [hmem])
+              have hvals := convExpList_byteRanged ofInt m hH
+                (operand :: operand2 :: rest2) hts _ (by assumption)
+              simp only [ExpByteRanged]
+              exact (listExpByteRanged_iff _).mpr (by
+                intro x hx
+                simp only [List.mem_map] at hx
+                obtain ⟨v, hvmem, rfl⟩ := hx
+                exact ⟨trivial, hvals v hvmem⟩)
           case ind.succ.nd.eShift =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convShifts_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convShifts_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eOr =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convBinaryExps_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convBinaryExps_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eXor =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convBinaryExps_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convBinaryExps_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eAnd =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convBinaryExps_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convBinaryExps_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eAdd =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convBinaryExps_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convBinaryExps_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
           case ind.succ.nd.eMul =>
-            cases children with
-            | nil => rw [convExp.eq_def] at h; simp at h
-            | cons first rest =>
-              rw [convExp.eq_def] at h
-              cases hv : convExp ofInt m first with
-              | none => simp [hv] at h
-              | some value =>
-                simp only [hv] at h
-                exact convPanops_byteRanged ofInt m hH rest
-                  (fun t hmem => ht' t (by simp [hmem])) value
-                  (ih m (by omega) first (ht' first (by simp)) value hv) e h
-          all_goals (rw [convExp.eq_def] at h; try (simp at h))
+            rcases children with _ | ⟨first, rest⟩
+            all_goals simp [convExp] at h
+            case_eqs at h
+            exact convPanops_byteRanged ofInt m hH rest
+              (fun t hmem => ht' t (by simp [hmem])) _
+              (ih m (by omega) first (ht' first (by simp)) _ (by assumption)) e h
+          all_goals
+            rw [convExp.eq_def] at h
+            simp at h
   exact H
 
 
@@ -1100,15 +972,15 @@ theorem convRet_byteRanged : ∀ (tree : ParseTree), ParseTreeByteRanged tree �
   intro tree ht r h vk name hr
   unfold convRet at h
   by_cases h1 : tree.tokcheck (.keywordT .retK) = true
-  · rw [if_pos h1] at h
+  · rw [ite_eq_left h1] at h
     injection h with h; subst h
     simp at hr
-  · rw [if_neg h1] at h
+  · rw [ite_eq_right h1] at h
     by_cases h2 : tree.tokcheck .notT = true
-    · rw [if_pos h2] at h
+    · rw [ite_eq_left h2] at h
       injection h with h; subst h
       simp at hr
-    · rw [if_neg h2] at h
+    · rw [ite_eq_right h2] at h
       cases hargs : tree.argsNT .ret with
       | none => simp [hargs] at h
       | some children =>
@@ -1137,17 +1009,17 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
   | lf token locs =>
     simp only [convNonRecStmt] at h
     by_cases h1 : (ParseTree.lf token locs).tokcheck (.keywordT .skipK) = true
-    · rw [if_pos h1] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
-    · rw [if_neg h1] at h
+    · rw [ite_eq_left h1] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
+    · rw [ite_eq_right h1] at h
       by_cases h2 : (ParseTree.lf token locs).tokcheck (.keywordT .brK) = true
-      · rw [if_pos h2] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
-      · rw [if_neg h2] at h
+      · rw [ite_eq_left h2] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
+      · rw [ite_eq_right h2] at h
         by_cases h3 : (ParseTree.lf token locs).tokcheck (.keywordT .contK) = true
-        · rw [if_pos h3] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
-        · rw [if_neg h3] at h
+        · rw [ite_eq_left h3] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
+        · rw [ite_eq_right h3] at h
           by_cases h4 : (ParseTree.lf token locs).tokcheck (.keywordT .ticK) = true
-          · rw [if_pos h4] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
-          · rw [if_neg h4] at h
+          · rw [ite_eq_left h4] at h; simp only [Option.some.injEq] at h; subst h; exact trivial
+          · rw [ite_eq_right h4] at h
             cases token with
             | annotCommentT text =>
               simp [destAnnotTok, ParseTree.destTok] at h
@@ -1159,181 +1031,79 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
     have ht' : ∀ c ∈ children, ParseTreeByteRanged c := by simpa [ParseTreeByteRanged] using ht
     cases nonterminal
     case nd.assign =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.store =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.storeByte =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.store32 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoadByte =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad16 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad32 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedStore =>
       cases children with
       | nil => simp [convNonRecStmt] at h
@@ -1423,88 +1193,40 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
                        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
           | cons n2 rest => simp [convNonRecStmt] at h
     case nd.throwNT =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.returnNT =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons valueTree rest =>
-        cases rest with
-        | nil =>
-          simp only [convNonRecStmt] at h
-          cases hv : convExp ofInt fuel valueTree with
-          | none => simp [hv] at h
-          | some value =>
-            simp [hv] at h
-            subst h
-            exact convExp_byteRanged ofInt fuel valueTree (ht' valueTree (by simp)) _ hv
-        | cons extra rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨valueTree, _ | ⟨_, _⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      case_eqs at h
+      simpa only [ProgByteRanged] using
+        convExp_byteRanged ofInt fuel valueTree (ht' valueTree (by simp)) _ (by assumption)
     case nd.extCall =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons nameTree rest0 =>
-        cases rest0 with
-        | nil => simp [convNonRecStmt] at h
-        | cons configurationTree rest1 =>
-          cases rest1 with
-          | nil => simp [convNonRecStmt] at h
-          | cons configurationLengthTree rest2 =>
-            cases rest2 with
-            | nil => simp [convNonRecStmt] at h
-            | cons arrayTree rest3 =>
-              cases rest3 with
-              | nil => simp [convNonRecStmt] at h
-              | cons arrayLengthTree rest4 =>
-                cases rest4 with
-                | nil =>
-                  simp only [convNonRecStmt] at h
-                  cases hf : convFfiIdent nameTree with
-                  | none => simp [hf] at h
-                  | some function =>
-                    simp [hf] at h
-                    cases hc : convExp ofInt fuel configurationTree with
-                    | none => simp [hc] at h
-                    | some configuration =>
-                      simp [hc] at h
-                      cases hl : convExp ofInt fuel configurationLengthTree with
-                      | none => simp [hl] at h
-                      | some configurationLength =>
-                        simp [hl] at h
-                        cases ha : convExp ofInt fuel arrayTree with
-                        | none => simp [ha] at h
-                        | some array =>
-                          simp [ha] at h
-                          cases hal : convExp ofInt fuel arrayLengthTree with
-                          | none => simp [hal] at h
-                          | some arrayLength =>
-                            simp [hal] at h
-                            subst h
-                            simp only [ProgByteRanged]
-                            exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convFfiIdent_byteRanged (ht' nameTree (by simp)) hf,
-                              convExp_byteRanged ofInt fuel configurationTree (ht' configurationTree (by simp)) _ hc,
-                              convExp_byteRanged ofInt fuel configurationLengthTree (ht' configurationLengthTree (by simp)) _ hl,
-                              convExp_byteRanged ofInt fuel arrayTree (ht' arrayTree (by simp)) _ ha,
-                              convExp_byteRanged ofInt fuel arrayLengthTree (ht' arrayLengthTree (by simp)) _ hal⟩
-                | cons extra rest => simp [convNonRecStmt] at h
+      rcases children with
+        _ | ⟨nameTree, _ | ⟨configurationTree, _ | ⟨configurationLengthTree, _ |
+          ⟨arrayTree, _ | ⟨arrayLengthTree, _ | ⟨_, _⟩⟩⟩⟩⟩⟩
+      all_goals simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convFfiIdent_byteRanged (ht' nameTree (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel configurationTree
+          (ht' configurationTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel configurationLengthTree
+          (ht' configurationLengthTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel arrayTree
+          (ht' arrayTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel arrayLengthTree
+          (ht' arrayLengthTree (by simp)) _ (by assumption)⟩
     all_goals (simp [convNonRecStmt] at h)
 
 
@@ -1565,7 +1287,7 @@ theorem addLocsAnnot_byteRanged {width : Nat} (locations : Bool) (tree : ParseTr
     ProgByteRanged (addLocsAnnot locations tree program) := by
   unfold addLocsAnnot
   by_cases h : locations = true
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     show ProgByteRanged (Flapjack.Prog.seq (Flapjack.Prog.annot locationTag (locsComment tree.locs)) program)
     exact ⟨⟨locationTag_byteRanged, locsComment_byteRanged tree.locs⟩, hp⟩
   · simp only [h]
@@ -1654,92 +1376,49 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
                 (convNonRecStmt_byteRanged ofInt m tree ht q hc)
           cases nt
           case nd.dec =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | cons c rest3 => simp only [convProg] at h; exact hnonrec _ ht p h
-                | nil =>
-                  simp only [convProg] at h
-                  cases hd : convDecForm ofInt m .dec a with
-                  | none => simp_all
-                  | some r =>
-                    obtain ⟨shape, name, value⟩ := r
-                    cases hb : convProg ofInt locations m b with
-                    | none => simp_all
-                    | some body =>
-                      simp [hd, hb] at h
-                      subst h
-                      obtain ⟨hshape, hname, hvalue⟩ := convDecForm_byteRanged ofInt m .dec a (ht' a (by simp)) _ hd
-                      apply addLocsAnnot_byteRanged
-                      exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using hname,
-                        hshape, hvalue, ihP b (ht' b (by simp)) body hb⟩
+            rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp [convProg, bind, Option.bind] at h
+            case_eqs at h
+            obtain ⟨hshape, hname, hvalue⟩ :=
+              convDecForm_byteRanged ofInt m .dec a (ht' a (by simp)) _ (by assumption)
+            apply addLocsAnnot_byteRanged
+            exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using hname,
+              hshape, hvalue, ihP b (ht' b (by simp)) _ (by assumption)⟩
           case nd.ifNT =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-                | cons c rest3 =>
-                  cases rest3 with
-                  | cons d rest4 => simp only [convProg] at h; exact hnonrec _ ht p h
-                  | nil =>
-                    simp only [convProg] at h
-                    cases hc : convExp ofInt m a with
-                    | none => simp_all
-                    | some condition =>
-                      cases hb : convProg ofInt locations m b with
-                      | none => simp_all
-                      | some thenBranch =>
-                        cases hb2 : convProg ofInt locations m c with
-                        | none => simp_all
-                        | some elseBranch =>
-                          simp [hc, hb, hb2] at h
-                          subst h
-                          apply addLocsAnnot_byteRanged
-                          exact ⟨convExp_byteRanged ofInt m a (ht' a (by simp)) _ hc,
-                            ihP b (ht' b (by simp)) thenBranch hb,
-                            ihP c (ht' c (by simp)) elseBranch hb2⟩
+            rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨_, _⟩⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp [convProg, bind, Option.bind] at h
+            case_eqs at h
+            apply addLocsAnnot_byteRanged
+            exact ⟨convExp_byteRanged ofInt m a (ht' a (by simp)) _ (by assumption),
+              ihP b (ht' b (by simp)) _ (by assumption),
+              ihP c (ht' c (by simp)) _ (by assumption)⟩
           case nd.whileNT =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | cons c rest3 => simp only [convProg] at h; exact hnonrec _ ht p h
-                | nil =>
-                  simp only [convProg] at h
-                  cases hc : convExp ofInt m a with
-                  | none => simp_all
-                  | some condition =>
-                    cases hb : convProg ofInt locations m b with
-                    | none => simp_all
-                    | some body =>
-                      simp [hc, hb] at h
-                      subst h
-                      apply addLocsAnnot_byteRanged
-                      exact ⟨convExp_byteRanged ofInt m a (ht' a (by simp)) _ hc,
-                        ihP b (ht' b (by simp)) body hb⟩
+            rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp [convProg, bind, Option.bind] at h
+            case_eqs at h
+            apply addLocsAnnot_byteRanged
+            exact ⟨convExp_byteRanged ofInt m a (ht' a (by simp)) _ (by assumption),
+              ihP b (ht' b (by simp)) _ (by assumption)⟩
           case nd.decCall =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | cons c rest3 => simp only [convProg] at h; exact hnonrec _ ht p h
-                | nil =>
-                  simp only [convProg] at h
-                  cases hd : convDecCall ofInt m a with
+            rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨_, _⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp only [convProg] at h
+            cases hd : convDecCall ofInt m a with
                   | none => simp_all
                   | some r =>
                     obtain ⟨shape, name, function, args⟩ := r
@@ -1765,28 +1444,14 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
                           hshape, by simpa [NameRanged, StringByteRanged, CharsByteRanged] using hfn,
                           hargs, ihP b (ht' b (by simp)) body hb⟩
           case nd.handle =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-                | cons c rest3 =>
-                  cases rest3 with
-                  | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-                  | cons d rest4 =>
-                    cases rest4 with
-                    | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-                    | cons e rest5 =>
-                      cases rest5 with
-                      | cons f rest6 =>
-                        cases rest6 with
-                        | cons g rest7 => simp only [convProg] at h; exact hnonrec _ ht p h
-                        | nil =>
-                          simp only [convProg] at h
-                          cases hr : convRet a with
+            rcases children with
+              _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp only [convProg] at h
+            cases hr : convRet a with
                           | none => simp_all
                           | some ret =>
                             cases ret with
@@ -1825,21 +1490,14 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
                                             by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' d (by simp)) hx,
                                             by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' e (by simp)) hbn,
                                             ihP f (ht' f (by simp)) handler hbody⟩
-                      | nil => simp only [convProg] at h; exact hnonrec _ ht p h
           case nd.call =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons a rest =>
-              cases rest with
-              | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-              | cons b rest2 =>
-                cases rest2 with
-                | cons c rest3 =>
-                  cases rest3 with
-                  | cons d rest4 => simp only [convProg] at h; exact hnonrec _ ht p h
-                  | nil =>
-                    simp only [convProg] at h
-                    cases hr : convRet a with
+            rcases children with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨_, _⟩⟩⟩⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp only [convProg] at h
+            cases hr : convRet a with
                     | none => simp_all
                     | some ret =>
                       cases hf : convIdent b with
@@ -1879,13 +1537,14 @@ theorem convProg_convProgSeq_byteRanged {width : Nat} (ofInt : Int → BitVec wi
                                 simp only [Option.map_some]
                                 exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using
                                   convRet_byteRanged a (ht' a (by simp)) (some (some (vk, name))) hr vk name rfl, trivial⟩
-                | nil => simp only [convProg] at h; exact hnonrec _ ht p h
           case nd.prog =>
-            cases children with
-            | nil => simp only [convProg] at h; exact hnonrec _ ht p h
-            | cons first rest =>
-              simp only [convProg] at h
-              exact ihS (first :: rest) (fun t hmem => ht' t hmem) p h
+            rcases children with _ | ⟨first, rest⟩
+            all_goals
+              try
+                simp only [convProg] at h
+                exact hnonrec _ ht p h
+            simp only [convProg] at h
+            exact ihS (first :: rest) (fun t hmem => ht' t hmem) p h
           all_goals (simp only [convProg] at h; exact hnonrec _ ht p h)
       refine ⟨hP, ?_⟩
       intro trees

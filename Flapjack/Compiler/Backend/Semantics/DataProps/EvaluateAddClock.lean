@@ -226,11 +226,11 @@ private theorem addClock_assign {C F : Type} (dest : Nat) (op : ClosLang.Op) (na
   intro ck res next run _
   simp only [evaluate] at run ⊢
   by_cases invalid : (DataLang.opRequiresNames op == live.isNone) = true
-  · rw [if_pos invalid] at run ⊢
+  · rw [ite_eq_left invalid] at run ⊢
     simp only [typeError] at run ⊢
     obtain ⟨rfl, rfl⟩ := run
     rfl
-  · rw [if_neg invalid] at run ⊢
+  · rw [ite_eq_right invalid] at run ⊢
     cases read : getVars names state.locals with
     | none =>
       simp only [read, typeError] at run ⊢
@@ -273,7 +273,7 @@ private theorem addClock_tick {C F : Type} (state : State C F) : AddClockAt .tic
     exact absurd rfl notTimeout
   · simp only [zero] at run ⊢
     have positive : state.clock + ck ≠ 0 := by omega
-    rw [if_neg positive]
+    rw [ite_eq_right positive]
     rw [decClock_addClockState state ck zero]
     obtain ⟨rfl, rfl⟩ := run
     rfl
@@ -382,13 +382,13 @@ private theorem addClock_if {C F : Type} (name : Nat) (yes no : DataLang.Prog)
   | some value =>
     simp only [read] at run ⊢
     by_cases trueBranch : isBool true value = true
-    · rw [if_pos trueBranch] at run ⊢
+    · rw [ite_eq_left trueBranch] at run ⊢
       exact yesIH ck res next run notTimeout
-    · rw [if_neg trueBranch] at run ⊢
+    · rw [ite_eq_right trueBranch] at run ⊢
       by_cases falseBranch : isBool false value = true
-      · rw [if_pos falseBranch] at run ⊢
+      · rw [ite_eq_left falseBranch] at run ⊢
         exact noIH ck res next run notTimeout
-      · rw [if_neg falseBranch] at run ⊢
+      · rw [ite_eq_right falseBranch] at run ⊢
         simp only [typeError] at run ⊢
         obtain ⟨rfl, rfl⟩ := run
         rfl
@@ -464,13 +464,13 @@ private theorem addClock_force {C F : Type} (ret : Option (Nat × NumSet)) (labe
           | none =>
             simp only [] at run ⊢
             by_cases zero : state.clock = 0
-            · rw [if_pos zero] at run
+            · rw [ite_eq_left zero] at run
               simp only [timeoutError] at run
               obtain ⟨rfl, _⟩ := run
               exact absurd rfl notTimeout
-            · rw [if_neg zero] at run
+            · rw [ite_eq_right zero] at run
               have positive : ¬ state.clock + ck = 0 := by omega
-              rw [if_neg positive]
+              rw [ite_eq_right positive]
               rw [decClock_addClockState state ck zero, callEnv_addClockState]
               cases bodyRun : evaluate body (callEnv args size (decClock state)) with
               | mk bodyRes last =>
@@ -508,13 +508,13 @@ private theorem addClock_force {C F : Type} (ret : Option (Nat × NumSet)) (labe
             | some env =>
               simp only [cut] at run ⊢
               by_cases zero : state.clock = 0
-              · rw [if_pos zero] at run
+              · rw [ite_eq_left zero] at run
                 simp only [timeoutError] at run
                 obtain ⟨rfl, _⟩ := run
                 exact absurd rfl notTimeout
-              · rw [if_neg zero] at run
+              · rw [ite_eq_right zero] at run
                 have positive : ¬ state.clock + ck = 0 := by omega
-                rw [if_neg positive]
+                rw [ite_eq_right positive]
                 rw [decClock_addClockState state ck zero, pushEnv_addClockState,
                   callEnv_addClockState]
                 cases bodyRun : evaluate body
@@ -606,19 +606,19 @@ private theorem addClock_call {C F : Type} (ret : Option (List Nat × NumSet)) (
       | none =>
         simp only [] at run ⊢
         by_cases someHandler : handler.isSome = true
-        · rw [if_pos someHandler] at run ⊢
+        · rw [ite_eq_left someHandler] at run ⊢
           simp only [typeError] at run ⊢
           obtain ⟨rfl, rfl⟩ := run
           rfl
-        · rw [if_neg someHandler] at run ⊢
+        · rw [ite_eq_right someHandler] at run ⊢
           by_cases zero : state.clock = 0
-          · rw [if_pos zero] at run
+          · rw [ite_eq_left zero] at run
             simp only [timeoutError] at run
             obtain ⟨rfl, _⟩ := run
             exact absurd rfl notTimeout
-          · rw [if_neg zero] at run
+          · rw [ite_eq_right zero] at run
             have positive : ¬ state.clock + ck = 0 := by omega
-            rw [if_neg positive]
+            rw [ite_eq_right positive]
             rw [decClock_addClockState state ck zero, callEnv_addClockState]
             cases bodyRun : evaluate body (callEnv args size (decClock state)) with
             | mk bodyRes last =>
@@ -649,11 +649,11 @@ private theorem addClock_call {C F : Type} (ret : Option (List Nat × NumSet)) (
         obtain ⟨returns, live⟩ := retPair
         simp only [] at run ⊢
         by_cases nodup : (!returns.Nodup) = true
-        · rw [if_pos nodup] at run ⊢
+        · rw [ite_eq_left nodup] at run ⊢
           simp only [typeError] at run ⊢
           obtain ⟨rfl, rfl⟩ := run
           rfl
-        · rw [if_neg nodup] at run ⊢
+        · rw [ite_eq_right nodup] at run ⊢
           cases cut : cutEnv live state.locals with
           | none =>
             simp only [cut, typeError] at run ⊢
@@ -662,13 +662,13 @@ private theorem addClock_call {C F : Type} (ret : Option (List Nat × NumSet)) (
           | some env =>
             simp only [cut] at run ⊢
             by_cases zero : state.clock = 0
-            · rw [if_pos zero] at run
+            · rw [ite_eq_left zero] at run
               simp only [timeoutError] at run
               obtain ⟨rfl, _⟩ := run
               exact absurd rfl notTimeout
-            · rw [if_neg zero] at run
+            · rw [ite_eq_right zero] at run
               have positive : ¬ state.clock + ck = 0 := by omega
-              rw [if_neg positive]
+              rw [ite_eq_right positive]
               rw [decClock_addClockState state ck zero, pushEnv_addClockState,
                 callEnv_addClockState]
               cases bodyRun : evaluate body
@@ -729,7 +729,7 @@ private theorem addClock_call {C F : Type} (ret : Option (List Nat × NumSet)) (
                   | val values =>
                     simp only [] at run ⊢
                     by_cases sameLength : values.length = returns.length
-                    · rw [if_pos sameLength] at run ⊢
+                    · rw [ite_eq_left sameLength] at run ⊢
                       rw [popEnv_addClockState]
                       cases pop : popEnv
                           { last with clock := min (callEnv args size
@@ -743,7 +743,7 @@ private theorem addClock_call {C F : Type} (ret : Option (List Nat × NumSet)) (
                         simp only [pop, Option.map_some] at run ⊢
                         obtain ⟨rfl, rfl⟩ := run
                         rw [setVars_addClockState]
-                    · rw [if_neg sameLength] at run ⊢
+                    · rw [ite_eq_right sameLength] at run ⊢
                       simp only [typeError] at run ⊢
                       obtain ⟨rfl, rfl⟩ := run
                       rfl

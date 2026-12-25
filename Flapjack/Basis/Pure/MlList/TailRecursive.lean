@@ -59,9 +59,9 @@ private theorem filterRev'_eq {α : Type} (p : α → Bool) (xs : List α) (acc 
   | cons h t ih =>
     simp only [filterRev']
     by_cases keep : p h
-    · rw [if_pos keep, List.filter_cons, if_pos keep, ih]
+    · rw [ite_eq_left keep, List.filter_cons, ite_eq_left keep, ih]
       simp
-    · rw [if_neg keep, List.filter_cons, if_neg keep, ih]
+    · rw [ite_eq_right keep, List.filter_cons, ite_eq_right keep, ih]
 
 /-- Original `filter_rev_def`: filtering with an empty accumulator. -/
 @[hol "cakeml/basis/pure/mllistScript.sml" "filter_rev_def"]

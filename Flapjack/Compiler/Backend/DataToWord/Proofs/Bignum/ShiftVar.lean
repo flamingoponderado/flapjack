@@ -68,8 +68,7 @@ theorem wordExpShiftVar {width : Nat} [NeZero width] {C F : Type}
         | exact asrSaturate w n (by assumption)
         | exact (rotateZero w).symm
         | rw [← BitVec.rotateRight_mod_eq_rotateRight]; simp_all [rotateZero]
-      all_goals
-        have hnmod : n % width < width := Nat.mod_lt _ hpos
-        simp [powBound _ hnmod, BitVec.rotateRight_mod_eq_rotateRight, hnmod]
+      have hnmod : n % width < width := Nat.mod_lt _ hpos
+      simp [powBound _ hnmod, BitVec.rotateRight_mod_eq_rotateRight, hnmod]
 
 end Flapjack.Compiler.Backend.DataToWord.Proofs.Bignum

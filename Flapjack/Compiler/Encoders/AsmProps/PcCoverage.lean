@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Misc.BytesInMemory
 public import Mathlib.Data.Set.Basic
 public import Lean.Elab.Tactic.Omega
@@ -30,13 +31,13 @@ theorem allPcs_eq {width : Nat} [NeZero width] (n : Nat)
       {x | ∃ i : Nat, i * 2 ^ alignment < n ∧
         x = address + BitVec.ofNat width (i * 2 ^ alignment)} := by
   induction n using Nat.strong_induction_on generalizing address with
-  | h n ih =>
+| ind n ih =>
     have hp : 0 < 2 ^ alignment := Nat.pow_pos (by decide)
     by_cases hz : n = 0
     · subst n
       simp [allPcs]
     · have hl : n - 2 ^ alignment < n := by omega
-      rw [allPcs, if_neg hz, ih _ hl]
+      rw [allPcs, ite_eq_right hz, ih _ hl]
       ext x
       change (x = address ∨ ∃ i, i * 2 ^ alignment < n - 2 ^ alignment ∧
         x = address + BitVec.ofNat width (2 ^ alignment) + BitVec.ofNat width (i * 2 ^ alignment)) ↔ _

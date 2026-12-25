@@ -66,7 +66,7 @@ theorem valueToWord8List_related (genv : GlobalEnv)
       simpa [valueToWord8List, sourceList] using decoded
     have shape := maybeAllList_shape valueToWord8 (fun b => Value.litv (.word8 b)) (by
       intro value byte decoded
-      cases value <;> try (simp [valueToWord8] at decoded)
+      cases value <;> (simp [valueToWord8] at decoded)
       case litv lit => cases lit <;> simp_all) values bytes decodedList
     obtain ⟨flatValues, flatDecoded, listRel⟩ := valueToList_related genv ok source flat values ⟨related, sourceList⟩
     rw [shape] at listRel
@@ -91,7 +91,7 @@ theorem valueToWord64List_related (genv : GlobalEnv)
       simpa [valueToWord64List, sourceList] using decoded
     have shape := maybeAllList_shape valueToWord64 (fun w => Value.litv (.word64 w)) (by
       intro value word decoded
-      cases value <;> try (simp [valueToWord64] at decoded)
+      cases value <;> (simp [valueToWord64] at decoded)
       case litv lit => cases lit <;> simp_all) values words decodedList
     obtain ⟨flatValues, flatDecoded, listRel⟩ := valueToList_related genv ok source flat values ⟨related, sourceList⟩
     rw [shape] at listRel

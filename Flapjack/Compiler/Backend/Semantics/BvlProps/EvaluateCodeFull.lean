@@ -201,6 +201,7 @@ private theorem evaluate_cons_code_step {C F : Type} (first second : Bvl.Exp) (t
       have clock := evaluate_clock_le [first] env state
       simpa [headRun] using clock
     rw [evaluate, fixClock_evaluate, headRun] at run
+    dsimp only at run
     cases headResult with
     | err error => simp at run; rcases run with ⟨rfl, rfl⟩; exact headPrefix
     | val values =>

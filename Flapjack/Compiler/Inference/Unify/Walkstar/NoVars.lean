@@ -26,12 +26,14 @@ theorem tWalkstarVarsNotin (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
   cases heq : tWalk s t with
   | varDb n =>
     simp only [heq] at hv
-    rw [tVarsEqn.1 n] at hv
-    exact hv.elim
+    have hm : x ∈ Set.ofPred (tVars (.varDb n)) := hv
+    rw [tVarsEqn.1 n] at hm
+    exact hm.elim
   | uvar u =>
     simp only [heq] at hv
-    rw [tVarsEqn.2.2 u] at hv
-    have xu : x = u := hv
+    have hm : x ∈ Set.ofPred (tVars (.uvar u)) := hv
+    rw [tVarsEqn.2.2 u] at hm
+    have xu : x = u := Set.mem_singleton_iff.mp hm
     subst x
     cases t with
     | varDb n =>
@@ -45,10 +47,10 @@ theorem tWalkstarVarsNotin (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
       exact tVwalkToVar s hw v u heq
   | app ts tc =>
     simp only [heq] at hv
-    rw [tVarsEqn.2.1 (ts.map (tWalkstar s)) tc] at hv
-    change ∃ p : Nat → Prop,
-      (∃ z, z ∈ ts.map (tWalkstar s) ∧ tVars z = p) ∧ p x at hv
-    obtain ⟨_, ⟨z, hz, rfl⟩, hx⟩ := hv
+    have hm : x ∈ Set.ofPred (tVars (.app (ts.map (tWalkstar s)) tc)) := hv
+    rw [tVarsEqn.2.1 (ts.map (tWalkstar s)) tc] at hm
+    simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq] at hm
+    obtain ⟨_, ⟨z, hz, rfl⟩, hx⟩ := hm
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hz
     exact ih ts tc a ⟨heq, ha⟩ x hx
 

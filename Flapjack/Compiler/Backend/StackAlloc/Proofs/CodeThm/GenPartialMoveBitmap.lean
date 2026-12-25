@@ -111,7 +111,7 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
     · subst k8; simp [h8]
     simp [k0, k1, k2, k3, k4, k5, k6, k7, k8]
   stackAllocBitmapLowBounds
-  simp only [hw0, hw1, if_false] at hm
+  simp only [hw0, hw1, ite_false] at hm
   cases stack with
   | nil => simp at hm
   | cons x xs =>
@@ -124,7 +124,7 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
     simp [List.length_append, BitVec.ofNat_add, BitVec.mul_add]
   have hnlt' : (!decide (w < (2 : BitVec width))) = true := by simpa using hnlt
   by_cases hb : w &&& 1 = 0
-  · simp only [hb, if_true] at hm
+  · simp only [hb, ite_true] at hm
     generalize hrec : wordGenGcPartialMoveBitmap conf (w >>> (1 : Nat), xs, i, pa, curr, s.memory,
       s.mdomain, gs, rs) = R at hm
     rcases R with _ | ⟨new', st', i', pa', m', c'⟩
@@ -148,7 +148,7 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
       wordCmpHOL, hnlt']
     rw [bitmapBody_skip _ { s with clock := s.clock + (ck + 1) } w _ hw2 h7 h8 hb]
     have hck : s.clock + (ck + 1) ≠ 0 := by omega
-    simp only [fixClock, setVar, contLoop, Nat.min_self, if_true, hck, if_false, decClock,
+    simp only [fixClock, setVar, contLoop, Nat.min_self, ite_true, hck, ite_false, decClock,
       ← wordGenGcPartialMoveBitmapCode_eq]
     refine (congrArg (fun st => evaluate (wordGenGcPartialMoveBitmapCode conf, st)) ?_).trans
       (hr.trans ?_)
@@ -180,7 +180,7 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
         · subst k8; simp
         simp [k0, k1, k2, k3, k4, k5, k6, k7, k8]
       · simp
-  · simp only [hb, if_false] at hm
+  · simp only [hb, ite_false] at hm
     generalize hmv : wordGenGcPartialMove conf (x, i, pa, curr, s.memory, s.mdomain, gs, rs) =
       R1 at hm
     obtain ⟨x1, i', pa', m', c1⟩ := R1
@@ -243,17 +243,16 @@ theorem wordGenGcPartialMoveBitmapCode_run {width : Nat} [NeZero width] {C F : T
       evaluate_seq_none _ _ _ _ (stackStoreAny_eval _ 5 8 old.length x1 ?_ ?_ ?_ hg hlen_le ?_)
         le_rfl,
       addBytesInWordInst_eval _ 8 (wordSemBytesInWord * BitVec.ofNat width old.length) ?_]
-    all_goals first
+    all_goals try first
       | exact hus
       | (simpa [s4, setVar] using hj)
       | (simp [s4, setVar, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL,
           h8]; done)
-      | skip
     have hs4c : s4.clock = s.clock := rfl
     have hmin : min (s.clock + (ck + ck' + 1)) (s4.clock + (ck' + 1)) = s4.clock + (ck' + 1) := by
       omega
     have hck : s4.clock + (ck' + 1) ≠ 0 := by omega
-    simp only [fixClock, setVar, contLoop, hmin, if_true, hck, if_false, decClock,
+    simp only [fixClock, setVar, contLoop, hmin, ite_true, hck, ite_false, decClock,
       ← wordGenGcPartialMoveBitmapCode_eq]
     refine (congrArg (fun st => evaluate (wordGenGcPartialMoveBitmapCode conf, st)) ?_).trans
       (hr.trans ?_)

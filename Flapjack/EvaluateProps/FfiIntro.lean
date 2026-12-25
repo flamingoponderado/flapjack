@@ -960,7 +960,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
             simp only []
             rw [opClass, app]
             simp only []
-            rw [if_pos hclock]
+            rw [ite_eq_left hclock]
             simp only [timeoutError]
           · have hclock : ¬((stateWithFfi middle nffi).clock = 0) := zeroClock
             simp only [zeroClock, ↓reduceIte] at hrun
@@ -975,7 +975,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
             simp only []
             rw [opClass, app]
             simp only []
-            rw [if_neg hclock]
+            rw [ite_eq_right hclock]
             exact targetCall
       | force =>
         rw [opClass] at hrun
@@ -1071,7 +1071,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                 simp only []
                 rw [app]
                 simp only []
-                rw [if_pos hclock]
+                rw [ite_eq_left hclock]
                 simp only [timeoutError]
                 rw [← hstate, ← hres]
               · have hclock : ¬((stateWithFfi middle nffi).clock = 0) := zeroClock
@@ -1108,7 +1108,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                     simp only []
                     rw [app]
                     simp only []
-                    rw [if_neg hclock]
+                    rw [ite_eq_right hclock]
                     rw [decClockStateWithFfi, targetCall]
                     rw [← hstate, ← hres]
                   | val newValues =>
@@ -1143,7 +1143,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                       simp only []
                       rw [app]
                       simp only []
-                      rw [if_neg hclock]
+                      rw [ite_eq_right hclock]
                       rw [decClockStateWithFfi, targetCall]
                       simp only []
                       have updatedFfi : updateThunk values.reverse (stateWithFfi after nffi).refs
@@ -1185,7 +1185,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                       simp only []
                       have updatedFfi : updateThunk values.reverse (stateWithFfi after nffi).refs
                           newValues = some refs := updated
-                      rw [if_neg hclock]
+                      rw [ite_eq_right hclock]
                       rw [decClockStateWithFfi, targetCall]
                       simp only []
                       rw [updatedFfi]
@@ -1241,7 +1241,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
               simp only []
               rw [evalFfi]
               simp only []
-              rw [if_pos hclock]
+              rw [ite_eq_left hclock]
               simp only [timeoutError]
               rw [← hstate, ← hres]
             · have hclock : ¬((stateWithFfi decoded nffi).clock = 0) := zeroClock
@@ -1286,7 +1286,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                     simp only []
                     rw [evalFfi]
                     simp only []
-                    rw [if_neg hclock]
+                    rw [ite_eq_right hclock]
                     rw [decClockStateWithFfi, targetDecs]
                     rw [fixClockStateWithFfi (decClock decoded) nffi next
                       (.val newEnv : Result (SemEnv Value) Value) hclockLe]
@@ -1326,7 +1326,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                     simp only []
                     rw [evalFfi]
                     simp only []
-                    rw [if_neg hclock]
+                    rw [ite_eq_right hclock]
                     rw [decClockStateWithFfi, targetDecs]
                     rw [fixClockStateWithFfi (decClock decoded) nffi next
                       (.val newEnv : Result (SemEnv Value) Value) hclockLe]
@@ -1362,7 +1362,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                     simp only []
                     rw [evalFfi]
                     simp only []
-                    rw [if_neg hclock]
+                    rw [ite_eq_right hclock]
                     rw [decClockStateWithFfi, targetDecs]
                     rw [fixClockStateWithFfi (decClock decoded) nffi next
                       (.err (.abort err) : Result (SemEnv Value) Value) hclockLe]
@@ -1397,7 +1397,7 @@ theorem ffiIntroApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op)
                     simp only []
                     rw [evalFfi]
                     simp only []
-                    rw [if_neg hclock]
+                    rw [ite_eq_right hclock]
                     rw [decClockStateWithFfi, targetDecs]
                     rw [fixClockStateWithFfi (decClock decoded) nffi next
                       (.err (.raise value) : Result (SemEnv Value) Value) hclockLe]

@@ -1189,11 +1189,11 @@ theorem holMrecWhile {width : Nat} [NeZero width]
           rcases wordValue with ⟨bits⟩
           simp only []
           by_cases hz : bits = 0
-          · rw [if_pos hz]
-            rw [if_neg (by simp [hz])]
+          · rw [ite_eq_left hz]
+            rw [ite_eq_right (by simp [hz])]
             simp only [holBind_ret, holMrec_simps_ret]
-          · rw [if_neg hz]
-            rw [if_pos (by exact hz)]
+          · rw [ite_eq_right hz]
+            rw [ite_eq_left (by exact hz)]
             simp only [holBind_vis, holMrec_simps_vis_inl, holMrec_bind]
             congr 1
             congr 1
@@ -1609,7 +1609,7 @@ theorem holMrecShMemLoad {width : Nat} [NeZero width]
                   | val _ =>
                       by_cases hb : nbOpHOL operation = 0
                       · by_cases hm : state.shMemaddrs wordAddress
-                        · simp only [if_pos hb, if_pos hm, holMrec_simps_vis_inr]
+                        · simp only [ite_eq_left hb, ite_eq_left hm, holMrec_simps_vis_inr]
                           have h0 : BitVec.ofNat 8 0 = (0 : BitVec 8) := by decide
                           simp only [hb, h0]
                           unfold hProgStep
@@ -1622,9 +1622,9 @@ theorem holMrecShMemLoad {width : Nat} [NeZero width]
                               | inr nb =>
                                   simp only [holIteClassical]
                           | inr v => rfl
-                        · simp only [if_pos hb, if_neg hm, holMrec_simps_ret]
+                        · simp only [ite_eq_left hb, ite_eq_right hm, holMrec_simps_ret]
                       · by_cases hm : state.shMemaddrs (panByteAlignHOL wordAddress)
-                        · simp only [if_neg hb, if_pos hm, holMrec_simps_vis_inr]
+                        · simp only [ite_eq_right hb, ite_eq_left hm, holMrec_simps_vis_inr]
                           unfold hProgStep
                           congr 1
                           funext x
@@ -1634,7 +1634,7 @@ theorem holMrecShMemLoad {width : Nat} [NeZero width]
                               | inl o => rfl
                               | inr nb => rfl
                           | inr v => rfl
-                        · simp only [if_neg hb, if_neg hm, holMrec_simps_ret]
+                        · simp only [ite_eq_right hb, ite_eq_right hm, holMrec_simps_ret]
                   | rStruct _ => simp only [holMrec_simps_ret]
                   | nStruct _ _ => simp only [holMrec_simps_ret]
       | rStruct _ => simp only [holMrec_simps_ret]
@@ -1735,7 +1735,7 @@ theorem holMrecShMemStore {width : Nat} [NeZero width]
                       | word wordValue =>
                           by_cases hb : nbOpHOL operation = 0
                           · by_cases hm : state.shMemaddrs wordAddress
-                            · simp only [if_pos hb, if_pos hm, holMrec_simps_vis_inr]
+                            · simp only [ite_eq_left hb, ite_eq_left hm, holMrec_simps_vis_inr]
                               have h0 : BitVec.ofNat 8 0 = (0 : BitVec 8) := by decide
                               simp only [hb, h0]
                               unfold hProgStep
@@ -1748,9 +1748,9 @@ theorem holMrecShMemStore {width : Nat} [NeZero width]
                                   | inr nb =>
                                       simp only [holIteClassical]
                               | inr v => rfl
-                            · simp only [if_pos hb, if_neg hm, holMrec_simps_ret]
+                            · simp only [ite_eq_left hb, ite_eq_right hm, holMrec_simps_ret]
                           · by_cases hm : state.shMemaddrs (panByteAlignHOL wordAddress)
-                            · simp only [if_neg hb, if_pos hm, holMrec_simps_vis_inr]
+                            · simp only [ite_eq_right hb, ite_eq_left hm, holMrec_simps_vis_inr]
                               unfold hProgStep
                               congr 1
                               funext x
@@ -1760,7 +1760,7 @@ theorem holMrecShMemStore {width : Nat} [NeZero width]
                                   | inl o => rfl
                                   | inr nb => rfl
                               | inr v => rfl
-                            · simp only [if_neg hb, if_neg hm, holMrec_simps_ret]
+                            · simp only [ite_eq_right hb, ite_eq_right hm, holMrec_simps_ret]
                   | rStruct _ => simp only [holMrec_simps_ret]
                   | nStruct _ _ => simp only [holMrec_simps_ret]
       | rStruct _ => simp only [holMrec_simps_ret]
@@ -1887,7 +1887,7 @@ theorem holMrecExtCall {width : Nat} [NeZero width]
                                                       | some arrayBytes =>
                                                           by_cases hn :
                                                               functionName.explode ≠ []
-                                                          · simp only [if_pos hn,
+                                                          · simp only [ite_eq_left hn,
                                                               holMrec_simps_vis_inr]
                                                             unfold hProgStep
                                                             congr 1
@@ -1899,7 +1899,7 @@ theorem holMrecExtCall {width : Nat} [NeZero width]
                                                                 | inr nb =>
                                                                     rfl
                                                             | inr v => rfl
-                                                          · simp only [if_neg hn,
+                                                          · simp only [ite_eq_right hn,
                                                               holMrec_simps_ret]
                                           | rStruct _ => simp only [holMrec_simps_ret]
                                           | nStruct _ _ => simp only [holMrec_simps_ret]
@@ -2384,7 +2384,7 @@ theorem holMrecSkipLoopSpinTau {width : Nat} [NeZero width]
   conv_lhs =>
     rw [holMrecWhile]
     simp only [heval]
-    rw [if_neg hone]
+    rw [ite_eq_right hone]
     rw [hskip]
     rw [holBind_ret]
     simp only []
@@ -2761,9 +2761,9 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                     | word bits =>
                         dsimp only at h
                         by_cases hz : bits = 0
-                        · simp only [if_pos hz] at h
+                        · simp only [ite_eq_left hz] at h
                           exact absurd h (retNeTauIter _ _ _)
-                        · simp only [if_neg hz] at h
+                        · simp only [ite_eq_right hz] at h
                           have h2 := tauInj h
                           obtain ⟨r, n', m2, hA, hk, hsum⟩ := holBindFunpowRet _ _ m x h2
                           obtain ⟨y, hr⟩ := ih n' (by omega) body state r hA
@@ -2847,15 +2847,15 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                           | returned returnValue =>
                               rw [hr] at hk
                               simp only [hHandleCallRet] at hk
-                              all_goals try split_ifs at hk
+                              split_ifs at hk
                               all_goals
-                                try dsimp only at hk
-                                try simp only [holMrec_simps_ret] at hk
+
+                                simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | exception exceptionId exceptionValue =>
                               rw [hr] at hk
                               simp only [hHandleCallRet] at hk
-                              all_goals try split_ifs at hk
+                              try split_ifs at hk
                               all_goals try (split at hk)
                               all_goals try split_ifs at hk
                               all_goals
@@ -2867,12 +2867,12 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                                      obtain ⟨y2, hr2⟩ := ih n2 (by omega) _ _ r2 hB
                                      rw [hr2] at hk2
                                      obtain ⟨res2, st2⟩ := y2
-                                     try dsimp only at hk2
+                                     dsimp only at hk2
                                      simp only [holMrec_simps_ret] at hk2
                                      exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩)
                               all_goals
-                                try dsimp only at hk
-                                try simp only [holMrec_simps_ret] at hk
+
+                                simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | _ =>
                               rw [hr] at hk
@@ -2919,11 +2919,11 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                               obtain ⟨y2, hr2⟩ := ih n2 (by omega) _ _ r2 hB
                               rw [hr2] at hk2
                               obtain ⟨res2, st2⟩ := y2
-                              try dsimp only at hk2
+                              dsimp only at hk2
                               simp only [holMrec_simps_ret] at hk2
                               exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩
                             case neg =>
-                              try dsimp only at hk
+
                               simp only [holMrec_simps_ret] at hk
                               exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                         | exception exceptionId exceptionValue =>

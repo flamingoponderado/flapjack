@@ -2,7 +2,11 @@ module
 
 public import Flapjack.Compiler.Backend.ClosLang.Syntax
 public import Mathlib.Data.Set.Basic
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 public import Lean.Elab.Tactic.Omega
 
 @[expose] public section
@@ -47,8 +51,8 @@ decreasing_by
   all_goals simp_wf
   all_goals try omega
   all_goals try (cases y <;> simp_wf <;> omega)
-  all_goals have bound := sizeOf_map_snd_le functions
-  all_goals omega
+  have bound := sizeOf_map_snd_le functions
+  omega
 
 /-- Destination collection distributes over list append. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "app_call_dests_append"]
@@ -145,7 +149,7 @@ theorem anyDests_callDests_appDests (xs : List Exp) :
     unfold appCallDests
     rw [ih1, ih2]
     simp only [Option.some.injEq, reduceIte, Bool.false_eq_true]
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     simp only [Set.empty_union, Set.union_assoc, Set.union_left_comm, Set.union_comm]
   · intro functions body ih1 ih2
     have hmap : (functions.attach.map (fun x => x.val.2)) = functions.map Prod.snd := by

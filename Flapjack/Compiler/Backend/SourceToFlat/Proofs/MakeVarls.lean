@@ -53,7 +53,7 @@ theorem evaluate_makeVarls {C F : Type} (env : FlatSem.Environment FlatSem.Value
         simp [List.append_assoc]
       have next := ih (pre ++ [some value]) _ (n + 1) .none nextSlots
       simpa [List.append_assoc] using next
-      all_goals simp
+      simp
 
 /-- The indexed lookup condition from the original initializer theorem gives
 the pointwise relation needed by the evaluation proof. -/

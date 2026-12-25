@@ -63,7 +63,7 @@ theorem extractOne_safe (n loc tag : Nat) (e : Bvi.Exp) (bs : List Bvi.Exp) (kin
     | _ => simp only [extractOneSource] at run; split at run <;> simp_all; rcases run with ⟨rfl, _⟩; simpa using safe
   | _ => simp only [extractOneSource] at run; split at run <;> simp_all; rcases run with ⟨rfl, _⟩; simpa using safe
 termination_by expBudget e
-decreasing_by all_goals simp_all [expBudget]
+decreasing_by simp_all [expBudget]
 
 /-- Flapjack infrastructure: extraction from a safe argument list produces
 only safe bindings. -/
@@ -210,7 +210,7 @@ theorem extractOne_weight (n loc tag : Nat) (e : Bvi.Exp) (bs : List Bvi.Exp)
     | _ => simp only [extractOneSource] at run; split at run <;> simp_all; rcases run with ⟨rfl, _⟩; simp [BviSem.expsWeight]; omega
   | _ => simp only [extractOneSource] at run; split at run <;> simp_all; rcases run with ⟨rfl, _⟩; simp [BviSem.expsWeight]; omega
 termination_by expBudget e
-decreasing_by all_goals simp_all [expBudget]
+decreasing_by simp_all [expBudget]
 
 /-- Flapjack infrastructure: extracted list bindings do not exceed the
 source argument list's structural weight. -/

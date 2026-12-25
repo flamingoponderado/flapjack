@@ -150,6 +150,7 @@ theorem letOpSimulation_cons {C F : Type} (splitSeq : Bool) (limit : Nat)
       simp only [letOp, letOpList]
       rw [evaluate, fixClock_evaluate, targetHead]
     | val values =>
+      dsimp only at run
       cases tailRun : evaluate (second :: rest) env middle with
       | mk tailResult tailFinal =>
         rw [tailRun] at run
@@ -165,7 +166,9 @@ theorem letOpSimulation_cons {C F : Type} (splitSeq : Bool) (limit : Nat)
         simp only [letOp, letOpList] at targetTail
         refine ⟨targetFinal, ?_, ?_⟩
         · simp only [letOp, letOpList]
-          rw [evaluate, fixClock_evaluate, targetHead, targetTail]
+          rw [evaluate, fixClock_evaluate, targetHead]
+          dsimp only
+          rw [targetTail]
           cases tailResult <;> simp_all
         · cases tailResult <;> simp_all
 
@@ -177,11 +180,11 @@ theorem letOp_let_evaluate {C F : Type} (bindings : List Bvl.Exp) (body : Bvl.Ex
       evaluate [.let (letOp bindings) (letOpOne body)] env state := by
   simp only [letOp, letOpList, letOpOne]
   cases transformed : letOpOne body with
-  | op op variables =>
+  | op op variableExps =>
     simp only [destOp]
-    by_cases valid : varListHOL 0 variables (letOpList bindings) = true
+    by_cases valid : varListHOL 0 variableExps (letOpList bindings) = true
     · simp only [valid, ↓reduceIte]
-      exact (evaluateLetOpReduction (letOpList bindings) variables op env state valid).symm
+      exact (evaluateLetOpReduction (letOpList bindings) variableExps op env state valid).symm
     · simp [valid]
   | _ => simp [destOp]
 

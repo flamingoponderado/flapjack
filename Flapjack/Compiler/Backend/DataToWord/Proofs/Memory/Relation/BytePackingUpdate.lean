@@ -43,7 +43,7 @@ theorem writeBytes_setByte {width : Nat} [NeZero width] (bytes : List (BitVec 8)
         apply List.getElem_set_ne
         omega
       simp only [writeBytes, List.modify_succ_cons]
-      rw [same, List.drop_set, if_neg (by omega)]
+      rw [same, List.drop_set, ite_eq_right (by omega)]
       have tailBound : j * (width / 8) + r < (bytes.drop (width / 8)).length := by simp; omega
       have sub : j * (width / 8) + width / 8 + r - width / 8 = j * (width / 8) + r := by omega
       rw [sub, ih _ j tailBound]

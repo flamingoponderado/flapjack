@@ -426,9 +426,9 @@ theorem decStackStackSizeSomeNotNone {width : Nat} [NeZero width] :
         · rw [hf, hr] at h2
           simp [wordSemOptionAdd] at h2
         · by_cases hlt : xs.length < l.length
-          · simp only [hlt, if_true] at h1
+          · simp only [hlt, ite_true] at h1
             simp at h1
-          · simp only [hlt, if_false] at h1
+          · simp only [hlt, ite_false] at h1
             cases hstep : wordSemDecStack (xs.drop l.length) rest with
             | none =>
               rw [hstep] at h1
@@ -488,9 +488,9 @@ theorem decStackStackSizeNotNoneNotNone {width : Nat} [NeZero width] :
           rw [hf, hr0] at h2
           simp [wordSemOptionAdd] at h2
         by_cases hlt : xs.length < l.length
-        · simp only [hlt, if_true] at h1
+        · simp only [hlt, ite_true] at h1
           simp at h1
-        · simp only [hlt, if_false] at h1
+        · simp only [hlt, ite_false] at h1
           cases hstep : wordSemDecStack (xs.drop l.length) rest with
           | none =>
             rw [hstep] at h1
@@ -553,9 +553,9 @@ theorem decStackStackSizeSomeLeq {width : Nat} [NeZero width] :
         · rw [hf, hr] at h2
           simp only [wordSemOptionAdd, Option.some.injEq] at h2
           by_cases hlt : xs.length < l.length
-          · simp only [hlt, if_true] at h1
+          · simp only [hlt, ite_true] at h1
             simp at h1
-          · simp only [hlt, if_false] at h1
+          · simp only [hlt, ite_false] at h1
             cases hstep : wordSemDecStack (xs.drop l.length) rest with
             | none =>
               rw [hstep] at h1
@@ -592,7 +592,7 @@ theorem optionLe_trans {a b c : Option Nat} (first : optionLe a b) (second : opt
   all_goals rcases b with _ | y
   all_goals rcases c with _ | z
   all_goals simp only [optionLe] at first second ⊢
-  all_goals omega
+  omega
 
 /-- A sum of option sizes is bounded below by its left operand. -/
 theorem optionLe_optionAdd_left {a c b : Option Nat}
@@ -601,7 +601,7 @@ theorem optionLe_optionAdd_left {a c b : Option Nat}
   all_goals rcases c with _ | y
   all_goals rcases b with _ | z
   all_goals simp only [wordSemOptionAdd, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- A computed stack size is at least one, in the `option_le` order. -/
 theorem optionLe_stackSize {width : Nat} [NeZero width]
@@ -710,7 +710,7 @@ theorem optionLe_optionAdd_mono_right {a b c : Option Nat} (h : optionLe a b) :
   all_goals rcases b with _ | y
   all_goals rcases c with _ | z
   all_goals simp only [wordSemOptionAdd, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- Exact HOL `pop_env_option_le_stack_max_preserved` (`wordPropsScript.sml:3930`):
     popping a frame keeps the frame-size bound below `stack_max`. -/

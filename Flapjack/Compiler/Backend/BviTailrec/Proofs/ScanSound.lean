@@ -199,7 +199,7 @@ theorem doApp_arith_success {C F : Type} (op : ClosLang.IntOp) (x y result : Val
     (state next : BviSem.BviState C F) (allowed : isArith (.intOp op) = true)
     (run : BviSem.doApp (.intOp op) [x, y] state = .val (result, next)) :
     (∃ a, x = .number a) ∧ (∃ b, y = .number b) ∧ (∃ c, result = .number c) := by
-  cases op <;> try simp [isArith] at allowed <;>
+  cases op <;> simp [isArith] at allowed <;>
     cases x <;> cases y <;>
     simp_all [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp,
       BvlSem.applyNumeric, BvlSem.doIntApp, BviSem.fromBvl_toBvl]
@@ -224,7 +224,7 @@ theorem doApp_integer_length {C F : Type} (op : ClosLang.IntOp) (args : List Val
     (state next : BviSem.BviState C F) (integerArgs : argType (.intOp op) = .int)
     (notConst : ∀ k, op ≠ .const k)
     (run : BviSem.doApp (.intOp op) args state = .val (result, next)) : args.length = 2 := by
-  cases op <;> try simp [argType] at integerArgs
+  cases op <;> simp [argType] at integerArgs
   case const k => exact (notConst k rfl).elim
   all_goals
     cases args with
@@ -352,7 +352,7 @@ theorem scanSing_arith_shape (ctx : List ValueType) (loc : Nat) (op : ClosLang.I
       (scanSing ctx loc (.op (.intOp op) [x, y])).1 = updateContext .int ctx x y) ∧
     ((scanSing ctx loc (.op (.intOp op) [x, y])).2.1 = .int ∨
       (scanSing ctx loc (.op (.intOp op) [x, y])).2.1 = .any) := by
-  cases op <;> try simp [isArith] at allowed
+  cases op <;> simp [isArith] at allowed
   all_goals
     rw [scanSing.eq_def]
     dsimp only

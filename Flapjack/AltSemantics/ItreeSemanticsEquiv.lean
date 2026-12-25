@@ -249,7 +249,7 @@ private theorem holEstep_exp_ne_effi (env : SemEnv Value) (s : Store Value)
   | con n es =>
       simp only [holEstep] at h
       by_cases hc : doConCheck env.c n es.length = true
-      · simp only [hc, if_true] at h
+      · simp only [hc, ite_true] at h
         cases hre : es.reverse with
         | nil =>
             rw [hre] at h
@@ -332,7 +332,7 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                     rw [hop, henv, hst, hcs, holApplicationThm] at h
                     have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
                     have hyes : ∃ n : MlString, Op.ffi s = .ffi n := ⟨s, rfl⟩
-                    rw [if_neg hnotfun, if_pos hyes] at h
+                    rw [ite_eq_right hnotfun, ite_eq_left hyes] at h
                     simp only at h
                     cases hlook : storeLookup lnum st with
                     | none => simp [hlook] at h
@@ -341,9 +341,9 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                         | w8array ws' =>
                             simp only [hlook] at h
                             by_cases hne : s = MlString.implode []
-                            · rw [if_pos hne] at h
+                            · rw [ite_eq_left hne] at h
                               cases h
-                            · rw [if_neg hne] at h
+                            · rw [ite_eq_right hne] at h
                               injection h with hname hconfEq hws hlnum henvEq hstEq hcsEq
                               rw [hws] at hlook ⊢
                               have heaEq :
@@ -404,9 +404,9 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                 simp only [holEstep, holContinue] at h
                 by_cases hc : canPmatchAll envf.c st0
                     (pes.map Prod.fst) v = true
-                · rw [if_pos hc] at h
+                · rw [ite_eq_left hc] at h
                   cases h
-                · rw [if_neg hc] at h
+                · rw [ite_eq_right hc] at h
                   cases h
             | cmat pes errV =>
                 cases pes with
@@ -416,7 +416,7 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                     rcases p with ⟨pat, e⟩
                     simp only [holEstep, holContinue] at h
                     by_cases hc : (patBindings pat).Nodup
-                    · rw [if_pos hc] at h
+                    · rw [ite_eq_left hc] at h
                       cases hp : pmatch envf.c st0 pat v [] with
                       | typeError =>
                           simp only [hp] at h
@@ -427,7 +427,7 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                       | «match» _ =>
                           simp only [hp] at h
                           cases h
-                    · rw [if_neg hc] at h
+                    · rw [ite_eq_right hc] at h
                       cases h
             | clet n e =>
                 simp [holEstep, holContinue] at h
@@ -436,22 +436,22 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
                 | nil =>
                     simp only [holEstep, holContinue] at h
                     by_cases hc : doConCheck envf.c n (vs.length + 1) = true
-                    · rw [if_pos hc] at h
+                    · rw [ite_eq_left hc] at h
                       cases hb : buildConv envf.c n (v :: vs) with
                       | none =>
                           simp only [hb] at h
                           cases h
                       | some _ =>
                           simp [hb, holReturn] at h
-                    · rw [if_neg hc] at h
+                    · rw [ite_eq_right hc] at h
                       cases h
                 | cons e es' =>
                     simp only [holEstep, holContinue] at h
                     by_cases hc : doConCheck envf.c n
                         (vs.length + 1 + 1 + es'.length) = true
-                    · rw [if_pos hc] at h
+                    · rw [ite_eq_left hc] at h
                       simp [holPush] at h
-                    · rw [if_neg hc] at h
+                    · rw [ite_eq_right hc] at h
                       cases h
             | ctannot ty =>
                 simp [holEstep, holContinue, holReturn] at h
@@ -474,7 +474,7 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
     rw [holApplicationThm]
     have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
     have hyes : ∃ n : MlString, Op.ffi s = .ffi n := ⟨s, rfl⟩
-    rw [if_neg hnotfun, if_pos hyes]
+    rw [ite_eq_right hnotfun, ite_eq_left hyes]
     simp [hlook, hne]
 
 private theorem holDstep_decl_ne_dffi (env : SemEnv Value) (dst : Dstate)
@@ -493,7 +493,7 @@ private theorem holDstep_decl_ne_dffi (env : SemEnv Value) (dst : Dstate)
   | dletrec locs funs =>
       simp only [holDstep] at h
       split_ifs at h
-      all_goals simp [holDreturn] at h
+      simp [holDreturn] at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [holDstep, hc, holDreturn] at h
@@ -621,7 +621,7 @@ theorem holDstepToDffi (env : SemEnv Value) (dst : Dstate) (dev : Deval)
           rw [holApplicationThm]
           have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
           have hyes : ∃ n : MlString, Op.ffi s = .ffi n := ⟨s, rfl⟩
-          rw [if_neg hnotfun, if_pos hyes]
+          rw [ite_eq_right hnotfun, ite_eq_left hyes]
           simp [hlook, hne]
         simp only [holDstep, hstep]
 
@@ -688,9 +688,9 @@ private theorem callFFIHOL_final_name {σ : Type} (state : HolFfiState σ)
     ev.name = name := by
   unfold callFFIHOL at h
   by_cases hempty : name = .extCall (MlString.implode [])
-  · rw [if_pos hempty] at h
+  · rw [ite_eq_left hempty] at h
     cases h
-  · rw [if_neg hempty] at h
+  · rw [ite_eq_right hempty] at h
     cases hor : state.oracle name state.ffiState conf bytes with
     | final outcome =>
         simp only [hor] at h
@@ -699,9 +699,9 @@ private theorem callFFIHOL_final_name {σ : Type} (state : HolFfiState σ)
     | ret next retBytes =>
         simp only [hor] at h
         by_cases hlen : retBytes.length = bytes.length
-        · rw [if_pos hlen] at h
+        · rw [ite_eq_left hlen] at h
           cases h
-        · rw [if_neg hlen] at h
+        · rw [ite_eq_right hlen] at h
           cases h
           rfl
 
@@ -770,7 +770,7 @@ theorem holApplicationNotSharedMem {σ : Type} (op : Op) (env : SemEnv Value)
   unfold smallApplication at h
   repeat' first
     | split at h
-    | simp only [Option.some.injEq] at h
+
     | simp at h
   case h_2 =>
     simp [smallReturn] at h
@@ -1135,7 +1135,7 @@ private theorem holApplication_ffi_eq (s : MlString)
   rw [holApplicationThm]
   have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
   have hyes : ∃ n, Op.ffi s = .ffi n := ⟨s, rfl⟩
-  rw [if_neg hnotfun, if_pos hyes]
+  rw [ite_eq_right hnotfun, ite_eq_left hyes]
   rfl
 
 /-- Flapjack-only equation helper for the smallStep FFI application dispatch;
@@ -1282,7 +1282,7 @@ theorem holApplicationRelFfiStep {α : Type} (s : MlString)
                                         have hffiNe : ffi' ≠ ffi := by
                                           intro heqffi
                                           unfold callFFIHOL at hcall
-                                          rw [if_neg hnameNe] at hcall
+                                          rw [ite_eq_right hnameNe] at hcall
                                           cases hor : ffi.oracle (.extCall s)
                                               ffi.ffiState conf.explode ws with
                                           | final outcome =>
@@ -1291,7 +1291,7 @@ theorem holApplicationRelFfiStep {α : Type} (s : MlString)
                                               simp only [hor] at hcall
                                               by_cases hlen :
                                                   ws'.length = ws.length
-                                              · rw [if_pos hlen] at hcall
+                                              · rw [ite_eq_left hlen] at hcall
                                                 injection hcall with hstate _
                                                 have hio := congrArg
                                                   HolFfiState.ioEvents
@@ -1301,7 +1301,7 @@ theorem holApplicationRelFfiStep {α : Type} (s : MlString)
                                                 simp only [List.length_append,
                                                   List.length_singleton] at hlenio
                                                 omega
-                                              · rw [if_neg hlen] at hcall
+                                              · rw [ite_eq_right hlen] at hcall
                                                 cases hcall
                                         simp [hstore, hcall, hassign, hffiNe, hs]
                                     | final event =>
@@ -1324,8 +1324,7 @@ private theorem doAppBasic_abort_ffi {σ : Type}
     | simp [Option.bind_eq_some_iff] at h
     | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h
   case h_2 =>
-    rename_i state0 store0 ffi0 op0 name0 values0 configuration0 b0
-      address0 opt0 items0 hlook0 result0 event0 hcall0
+    rename_i op0 name0 values0 configuration0 b0 address0 x10 items0 hlook0 result0 event0 hcall0
     refine ⟨name0, event0, rfl, h.2.symm⟩
 
 private theorem doApp_abort_ffi {σ : Type}
@@ -1545,7 +1544,7 @@ private theorem smallContinue_ffiError {σ : Type} (s : Store Value × HolFfiSta
           | cons pe restPes =>
               rcases pe with ⟨pat, e⟩
               by_cases hb : (patBindings pat).Nodup
-              · simp only [hb, if_true] at h
+              · simp only [hb, ite_true] at h
                 cases hp : pmatch frameEnv.c st pat v [] with
                 | typeError => simp [hp] at h
                 | noMatch => simp [hp] at h
@@ -1557,7 +1556,7 @@ private theorem smallContinue_ffiError {σ : Type} (s : Store Value × HolFfiSta
           | nil =>
               simp only [smallContinue] at h
               by_cases hc : doConCheck frameEnv.c n (vs.length + 1) = true
-              · simp only [if_pos hc] at h
+              · simp only [ite_eq_left hc] at h
                 cases hb : buildConv frameEnv.c n (v :: vs) with
                 | none => simp [hb] at h
                 | some v' => simp [hb, smallReturn] at h
@@ -1608,7 +1607,7 @@ private theorem smallEStep_exp_ne_ffiError {σ : Type} (env : SemEnv Value)
   | con n es =>
       simp only at h
       by_cases hc : doConCheck env.c n es.length = true
-      · simp only [if_pos hc] at h
+      · simp only [ite_eq_left hc] at h
         cases hrev : es.reverse with
         | nil =>
             rw [hrev] at h
@@ -1650,9 +1649,9 @@ private theorem callFFIHOL_final_conf_bytes {σ : Type} (state : HolFfiState σ)
     ev.configuration = conf ∧ ev.bytes = bytes := by
   unfold callFFIHOL at h
   by_cases hempty : name = .extCall (MlString.implode [])
-  · rw [if_pos hempty] at h
+  · rw [ite_eq_left hempty] at h
     cases h
-  · rw [if_neg hempty] at h
+  · rw [ite_eq_right hempty] at h
     cases hor : state.oracle name state.ffiState conf bytes with
     | final outcome =>
         simp only [hor] at h
@@ -1661,9 +1660,9 @@ private theorem callFFIHOL_final_conf_bytes {σ : Type} (state : HolFfiState σ)
     | ret next retBytes =>
         simp only [hor] at h
         by_cases hlen : retBytes.length = bytes.length
-        · rw [if_pos hlen] at h
+        · rw [ite_eq_left hlen] at h
           cases h
-        · rw [if_neg hlen] at h
+        · rw [ite_eq_right hlen] at h
           cases h
           exact ⟨rfl, rfl⟩
 
@@ -1789,7 +1788,7 @@ private theorem smallDeclStep_decl_ne_ffiError {σ : Type}
   | dletrec locs funs =>
       simp only [smallDeclStep] at h
       split_ifs at h
-      all_goals simp at h
+      simp at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [smallDeclStep, hc] at h
@@ -1870,12 +1869,12 @@ private theorem smallDeclStep_expVal_val_nil_ne_ffiError {σ : Type}
       .dabort (.ffiError event)) : False := by
   simp only [smallDeclStep] at h
   by_cases hb : (patBindings pat).Nodup
-  · rw [if_pos hb] at h
+  · rw [ite_eq_left hb] at h
     cases hp : pmatch (collapseEnv benv dcs).c st.refs pat v [] with
     | typeError => simp [hp] at h
     | noMatch => simp [hp] at h
     | «match» newVals => simp [hp] at h
-  · rw [if_neg hb] at h
+  · rw [ite_eq_right hb] at h
     simp at h
 
 private theorem smallDeclStep_expVal_exn_nil_ne_ffiError {σ : Type}
@@ -2920,7 +2919,7 @@ private theorem doAppStore_rel_basic {σ : Type} (st : Store Value)
           have hbasic : doAppBasic (st, ffi) .envId vs = some none := by
             rw [doAppBasic.eq_74]
             all_goals try exact hne1
-            all_goals try exact hne2
+            exact hne2
           simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
 
 /-- HOL `do_app_rel` (`itree_semanticsEquivScript.sml:53-71`).
@@ -3041,7 +3040,7 @@ theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
   cases hc : getOpClass op with
   | funApp =>
       simp only [holApplicationThm, holCmlApplicationThm, hc]
-      simp only [if_true]
+      simp only [ite_true]
       cases hdo : doOpApp vs with
       | none =>
           simp only
@@ -3052,8 +3051,8 @@ theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
           exact StepResultRel.estep hctxt
   | force =>
       simp only [holApplicationThm, holCmlApplicationThm, hc]
-      simp only [if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        if_neg hnotffi]
+      simp only [ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        ite_eq_right hnotffi]
       cases vs with
       | nil =>
           simp only
@@ -3110,8 +3109,8 @@ theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
                           exact StepResultRel.estep hctxt'
   | evalOp =>
       simp only [holApplicationThm, holCmlApplicationThm, hc]
-      simp only [if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        if_neg hnotffi]
+      simp only [ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        ite_eq_right hnotffi]
       rcases optionRel_PairRel_cases _ _ hdoapp with
         ⟨hleft, hright⟩ | ⟨s, v, hleft, hright⟩ |
           ⟨s, v, hleft, hright⟩
@@ -3132,8 +3131,8 @@ theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
         exact StepResultRel.estep hctxt
   | simple =>
       simp only [holApplicationThm, holCmlApplicationThm, hc]
-      simp only [if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-        if_neg hnotffi]
+      simp only [ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+        ite_eq_right hnotffi]
       rcases optionRel_PairRel_cases _ _ hdoapp with
         ⟨hleft, hright⟩ | ⟨s, v, hleft, hright⟩ |
           ⟨s, v, hleft, hright⟩
@@ -3517,21 +3516,21 @@ private theorem stepResultRel_single_val {α : Type}
                   · refine ⟨?_, ?_⟩
                     · simp only [holEstep, smallEStep, holContinue,
                         smallContinue]
-                      simp only [if_pos hc]
+                      simp only [ite_eq_left hc]
                       exact StepResultRel.estep
                         (ctxtRel_cons (.cmat pes errV) (.cmat () pes errV)
                           e2 rest1 rest2 (CtxtFrameRel.cmat pes errV) htail)
                     · intro ffi' hget
                       simpa [holEstep, smallEStep, holContinue,
-                        smallContinue, if_pos hc, getFfi] using hget
+                        smallContinue, ite_eq_left hc, getFfi] using hget
                   · refine ⟨?_, ?_⟩
                     · simp only [holEstep, smallEStep, holContinue,
                         smallContinue]
-                      simp only [if_neg hc]
+                      simp only [ite_eq_right hc]
                       exact StepResultRel.etype_error
                     · intro ffi' hget
                       have hfalse : False := by
-                        simp [smallEStep, smallContinue, if_neg hc,
+                        simp [smallEStep, smallContinue, ite_eq_right hc,
                           getFfi] at hget
                       exact hfalse.elim
               | cmat pes errV =>
@@ -3549,7 +3548,7 @@ private theorem stepResultRel_single_val {α : Type}
                       by_cases hb : (patBindings p).Nodup
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue]
-                        simp only [if_pos hb]
+                        simp only [ite_eq_left hb]
                         cases hp : pmatch e2.c st p v [] with
                         | typeError =>
                             refine ⟨?_, ?_⟩
@@ -3566,18 +3565,18 @@ private theorem stepResultRel_single_val {α : Type}
                                   (CtxtFrameRel.cmat pes errV) htail)
                             · intro ffi' hget
                               simpa [holEstep, smallEStep, holContinue,
-                                smallContinue, if_pos hb, hp, getFfi]
+                                smallContinue, ite_eq_left hb, hp, getFfi]
                                 using hget
                         | «match» env' =>
                             refine ⟨?_, ?_⟩
                             · exact StepResultRel.estep htail
                             · intro ffi' hget
                               simpa [holEstep, smallEStep, holContinue,
-                                smallContinue, if_pos hb, hp, getFfi]
+                                smallContinue, ite_eq_left hb, hp, getFfi]
                                 using hget
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue]
-                        simp only [if_neg hb]
+                        simp only [ite_eq_right hb]
                         refine ⟨?_, ?_⟩
                         · exact StepResultRel.etype_error
                         · intro ffi' hget
@@ -3598,7 +3597,7 @@ private theorem stepResultRel_single_val {α : Type}
                       by_cases hc : doConCheck e2.c n (vs.length + 1) = true
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue]
-                        simp only [if_pos hc]
+                        simp only [ite_eq_left hc]
                         cases hb : buildConv e2.c n (v :: vs) with
                         | none =>
                             refine ⟨?_, ?_⟩
@@ -3613,11 +3612,11 @@ private theorem stepResultRel_single_val {α : Type}
                               exact StepResultRel.estep htail
                             · intro ffi' hget
                               simpa [holEstep, smallEStep, holContinue,
-                                smallContinue, if_pos hc, hb, holReturn,
+                                smallContinue, ite_eq_left hc, hb, holReturn,
                                 smallReturn, getFfi] using hget
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue]
-                        simp only [if_neg hc]
+                        simp only [ite_eq_right hc]
                         refine ⟨?_, ?_⟩
                         · exact StepResultRel.etype_error
                         · intro ffi' hget
@@ -3629,7 +3628,7 @@ private theorem stepResultRel_single_val {α : Type}
                           (vs.length + 1 + 1 + es'.length) = true
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue, holPush, smallPush]
-                        simp only [if_pos hc]
+                        simp only [ite_eq_left hc]
                         refine ⟨?_, ?_⟩
                         · exact StepResultRel.estep
                             (ctxtRel_cons (.ccon n (v :: vs) es')
@@ -3637,11 +3636,11 @@ private theorem stepResultRel_single_val {α : Type}
                               (CtxtFrameRel.ccon n (v :: vs) es') htail)
                         · intro ffi' hget
                           simpa [holEstep, smallEStep, holContinue,
-                            smallContinue, if_pos hc, holPush, smallPush,
+                            smallContinue, ite_eq_left hc, holPush, smallPush,
                             getFfi] using hget
                       · simp only [holEstep, smallEStep, holContinue,
                           smallContinue]
-                        simp only [if_neg hc]
+                        simp only [ite_eq_right hc]
                         refine ⟨?_, ?_⟩
                         · exact StepResultRel.etype_error
                         · intro ffi' hget
@@ -3702,7 +3701,7 @@ private theorem stepResultRel_single_exp {α : Type}
   | con n es =>
       simp only [holEstep, smallEStep]
       by_cases hc : doConCheck env.c n es.length = true
-      · simp only [if_pos hc]
+      · simp only [ite_eq_left hc]
         cases hrev : es.reverse with
         | nil =>
             cases hb : buildConv env.c n [] with
@@ -3727,7 +3726,7 @@ private theorem stepResultRel_single_exp {α : Type}
                   env cs1 cs2 (CtxtFrameRel.ccon n [] es') hctxt)
             · intro ffi' hget
               simpa [holPush, smallPush, getFfi] using hget
-      · simp only [if_neg hc]
+      · simp only [ite_eq_right hc]
         refine ⟨?_, ?_⟩
         · exact StepResultRel.etype_error
         · intro ffi' hget
@@ -3822,12 +3821,12 @@ private theorem stepResultRel_single_exp {α : Type}
       by_cases hc : (funs.map Prod.fst).Nodup
       · have hn : ¬ ¬ (funs.map Prod.fst).Nodup := by
           simp [hc]
-        simp only [if_neg hn]
+        simp only [ite_eq_right hn]
         refine ⟨?_, ?_⟩
         · exact StepResultRel.estep hctxt
         · intro ffi' hget
           simpa [getFfi] using hget
-      · simp only [if_pos hc]
+      · simp only [ite_eq_left hc]
         refine ⟨?_, ?_⟩
         · exact StepResultRel.etype_error
         · intro ffi' hget
@@ -3985,13 +3984,13 @@ private theorem dstepResultRel_decl {α : Type}
   | dlet locs p e =>
       by_cases hc : (patBindings p).Nodup ∧
           everyExp (oneConCheck (collapseEnv env dcs).c) e
-      · simp only [holDstep, smallDeclStep, if_pos hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_left hc]
         refine ⟨?_, ?_⟩
         · refine DstepResultRel.dstep hdrel0 ?_
           exact DevalRel.expVal (by simp [ctxtRel])
         · intro ffi' hget
           simpa [dgetFfi] using hget
-      · simp only [holDstep, smallDeclStep, if_neg hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_right hc]
         refine ⟨?_, ?_⟩
         · exact DstepResultRel.dtypeError
         · intro ffi' hget
@@ -4002,12 +4001,12 @@ private theorem dstepResultRel_decl {α : Type}
       by_cases hc : (funs.map Prod.fst).Nodup ∧
           funs.all (fun (_, _, z) =>
             everyExp (oneConCheck (collapseEnv env dcs).c) z)
-      · simp only [holDstep, smallDeclStep, if_pos hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_left hc]
         refine ⟨?_, ?_⟩
         · exact DstepResultRel.dstep hdrel0 (DevalRel.env _)
         · intro ffi' hget
           simpa [dgetFfi] using hget
-      · simp only [holDstep, smallDeclStep, if_neg hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_right hc]
         refine ⟨?_, ?_⟩
         · exact DstepResultRel.dtypeError
         · intro ffi' hget
@@ -4016,14 +4015,14 @@ private theorem dstepResultRel_decl {α : Type}
           exact hfalse.elim
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
-      · simp only [holDstep, smallDeclStep, if_pos hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_left hc]
         rw [hts]
         refine ⟨?_, ?_⟩
         · refine DstepResultRel.dstep
             ⟨hrefs, rfl, hes, hev⟩ (DevalRel.env _)
         · intro ffi' hget
           simpa [dgetFfi] using hget
-      · simp only [holDstep, smallDeclStep, if_neg hc]
+      · simp only [holDstep, smallDeclStep, ite_eq_right hc]
         refine ⟨?_, ?_⟩
         · exact DstepResultRel.dtypeError
         · intro ffi' hget
@@ -4192,7 +4191,7 @@ private theorem dstepResultRel_expVal_val {α : Type}
       rw [hscs]
       simp only [holDstep, smallDeclStep, hrefs]
       by_cases hb : (patBindings pat).Nodup
-      · simp only [if_pos hb]
+      · simp only [ite_eq_left hb]
         cases hp : pmatch (collapseEnv env dcs).c st.refs pat v [] with
         | typeError =>
             refine ⟨?_, ?_⟩
@@ -4214,7 +4213,7 @@ private theorem dstepResultRel_expVal_val {α : Type}
               exact DevalRel.env _
             · intro ffi' hget
               simpa [dgetFfi] using hget
-      · simp only [if_neg hb]
+      · simp only [ite_eq_right hb]
         refine ⟨?_, ?_⟩
         · exact DstepResultRel.dtypeError
         · intro ffi' hget
@@ -5278,7 +5277,7 @@ private theorem tracePrefixDecError_forward {α : Type} :
                           dsimp only
                           have hlen' : ¬ ws'.length ≠ ws.length := by
                             omega
-                          rw [if_neg hlen']
+                          rw [ite_eq_right hlen']
                         have hrtc12 : Relation.ReflTransGen
                             (smallDeclStepReln env) (st0, devb, dcs)
                             (st2, deva2, dcsK) :=
@@ -5334,7 +5333,7 @@ private theorem tracePrefixDecError_forward {α : Type} :
                 · subst hk0
                   simp [hor, hne] at hn
                 · simp [hor, hne] at hn
-                  rw [if_neg hk0] at hn
+                  rw [ite_eq_right hk0] at hn
                   simp at hn
 
 private theorem holInterp_ret_error_iff (env : SemEnv Value)
@@ -5941,7 +5940,7 @@ private theorem tracePrefixDecTermination_forward {α : Type} :
                           dsimp only
                           have hlen' : ¬ ws'.length ≠ ws.length := by
                             omega
-                          rw [if_neg hlen']
+                          rw [ite_eq_right hlen']
                         have hrtc12 : Relation.ReflTransGen
                             (smallDeclStepReln env) (st0, devb, dcs)
                             (st2, deva2, dcsK) :=
@@ -5997,7 +5996,7 @@ private theorem tracePrefixDecTermination_forward {α : Type} :
                 · subst hk0
                   simp [hor, hne] at hn
                 · simp [hor, hne] at hn
-                  rw [if_neg hk0] at hn
+                  rw [ite_eq_right hk0] at hn
                   simp at hn
 
 private theorem tracePrefixDec_act_abort_forward {α : Type}
@@ -6080,7 +6079,7 @@ private theorem tracePrefixDec_act_abort_forward {α : Type}
         obtain ⟨hne, hout⟩ := hOracle
         have hne' : ws'.length ≠ ws0.length := fun h => hne h.symm
         dsimp only
-        rw [if_pos hne']
+        rw [ite_eq_left hne']
         rw [hout]
   have hioeq : stL.ffi.ioEvents = st.ffi.ioEvents := by
     rw [hffiStL]
@@ -6242,7 +6241,7 @@ private theorem tracePrefixDecFinalFFI_forward {α : Type} :
                           dsimp only
                           have hlen' : ¬ ws'.length ≠ ws0.length := by
                             omega
-                          rw [if_neg hlen']
+                          rw [ite_eq_right hlen']
                         have hrtc12 : Relation.ReflTransGen
                             (smallDeclStepReln env) (st0, devb, dcs)
                             (st2, deva2, dcsK) :=
@@ -6300,7 +6299,7 @@ private theorem tracePrefixDecFinalFFI_forward {α : Type} :
                     · subst hk0
                       simp [hor, hne] at hn
                     · simp [hor, hne] at hn
-                      rw [if_neg hk0] at hn
+                      rw [ite_eq_right hk0] at hn
                       simp at hn
                       have hio : io = [] := hn.1
                       obtain ⟨⟨hsEq, hconfEq, hwsEq⟩, hout⟩ := hn.2
@@ -7019,12 +7018,12 @@ private theorem tracePrefixDecFinalFFI_reverse {α : Type} :
                   exact h hlen.symm
                 rw [hor] at hsm
                 dsimp only at hsm
-                rw [if_neg hne'] at hsm
+                rw [ite_eq_right hne'] at hsm
                 cases hsm
               · have hne' : ws'.length ≠ ws.length := fun h => hlen h.symm
                 rw [hor] at hsm
                 dsimp only at hsm
-                rw [if_pos hne'] at hsm
+                rw [ite_eq_left hne'] at hsm
                 cases hsm
                 have htrace := (holTracePrefixInterp oracle ffiSt env
                   (.dstep dsta deva dcs) 1).2
@@ -7463,7 +7462,7 @@ private theorem declStepTracePrefixIoEvents_forward {α : Type} :
                 have hne2 : ¬ (ws.length ≠ wsRet.length) := by
                   intro hh
                   exact hh hlen
-                rw [if_neg hne1, if_neg hne2] at htrace
+                rw [ite_eq_right hne1, ite_eq_right hne2] at htrace
                 rw [hm'] at htrace
                 exact ⟨m + 1, by simpa [itreeFfi, evt] using htrace⟩
 
@@ -7554,7 +7553,7 @@ private theorem tracePrefixDeclStepIoEvents_reverse {α : Type}
                   exact hh hlen
                 rw [hor] at htr
                 dsimp only at htr
-                rw [if_neg hne1, if_neg hne2] at htr
+                rw [ite_eq_right hne1, ite_eq_right hne2] at htr
                 cases htail : tracePrefix n (oracle, ffiStRet)
                     (holInterp env (.dstep { dstA with
                       refs := dstA.refs.set lnum (.w8array wsRet) }
@@ -7638,7 +7637,7 @@ private theorem tracePrefixDeclStepIoEvents_reverse {α : Type}
                           have hneLen : ¬ wsRet.length ≠ ws.length := by
                             intro hh
                             exact hh hlen.symm
-                          rw [if_neg hneLen]
+                          rw [ite_eq_right hneLen]
                         let st2 : State α :=
                           { stL with
                             refs := stL.refs.set lnum (.w8array wsRet),
@@ -8575,11 +8574,11 @@ private theorem stepNCml_env_nil_eq_dstep {α : Type} (env : SemEnv Value)
   rw [stepNCml_env_nil_eq] at h
   cases k with
   | zero =>
-      simp only [if_true] at h
+      simp only [ite_true] at h
       cases h
       exact ⟨rfl, rfl, rfl⟩
   | succ k' =>
-      simp only [if_neg (Nat.succ_ne_zero k')] at h
+      simp only [ite_eq_right (Nat.succ_ne_zero k')] at h
       cases h
 
 private theorem smallEvalDec_cdlocalG_val_to_smallEvalDecs {α : Type} :
@@ -8792,11 +8791,11 @@ private theorem smallEvalDec_cdlocalG_err_to_smallEvalDecs {α : Type} :
                 rw [stepNCml_env_nil_eq] at hrem'
                 cases k' with
                 | zero =>
-                    simp only [if_true] at hrem'
+                    simp only [ite_true] at hrem'
                     cases hrem'
                     simp [smallDeclStep, smallDeclContinue] at hstep
                 | succ k'' =>
-                    simp only [if_neg (Nat.succ_ne_zero k'')] at hrem'
+                    simp only [ite_eq_right (Nat.succ_ne_zero k'')] at hrem'
                     cases hrem'
       | abort a =>
           rcases h with ⟨dev', dcs', hrtc, hstep⟩
@@ -8850,11 +8849,11 @@ private theorem smallEvalDec_cdlocalG_err_to_smallEvalDecs {α : Type} :
                 rw [stepNCml_env_nil_eq] at hrem'
                 cases k' with
                 | zero =>
-                    simp only [if_true] at hrem'
+                    simp only [ite_true] at hrem'
                     cases hrem'
                     simp [smallDeclStep, smallDeclContinue] at hstep
                 | succ k'' =>
-                    simp only [if_neg (Nat.succ_ne_zero k'')] at hrem'
+                    simp only [ite_eq_right (Nat.succ_ne_zero k'')] at hrem'
                     cases hrem'
   | cons d1 ds' ih =>
       intro benv genv st st' d err h

@@ -134,10 +134,10 @@ private theorem n2lA_n2l_aux {α : Type} (f : Nat → α) (b : Nat) (n : Nat) :
     rw [n2lA]
     split
     · rename_i h
-      rw [holN2l, if_pos h]
+      rw [holN2l, ite_eq_left h]
       simp
     · rename_i h
-      rw [holN2l, if_neg h]
+      rw [holN2l, ite_eq_right h]
       have hdiv : n / b < n := Nat.div_lt_self (by omega) (by omega)
       rw [ih (n / b) hdiv (f (n % b) :: A)]
       simp [List.reverse_cons, List.map_append, List.append_assoc]
@@ -278,9 +278,9 @@ theorem l2n_dropWhile_0 (b : Nat) (ls : List Nat) (hb : 0 < b) :
     rw [List.dropWhile_cons]
     by_cases hx : x = 0
     · subst hx
-      rw [if_pos (by decide)]
+      rw [ite_eq_left (by decide)]
       rw [ih, l2n_SNOC_0 b xs hb]
-    · rw [if_neg (by simp [hx])]
+    · rw [ite_eq_right (by simp [hx])]
       simp
 
 /-- Original `n2l_BOUND`: every digit produced by `n2l` is below the base. -/
@@ -328,9 +328,9 @@ theorem LENGTH_n2l (b n : Nat) (hb : 1 < b) :
       have hq : n / b ≠ 0 := by
         have hpos2 : 0 < n / b := Nat.div_pos hb2 (by omega)
         omega
-      rw [if_neg hq]
+      rw [ite_eq_right hq]
       have hn0 : n ≠ 0 := by omega
-      rw [if_neg hn0, Nat.log_div_base]
+      rw [ite_eq_right hn0, Nat.log_div_base]
       have hlog : 0 < Nat.log b n := Nat.log_pos hb hb2
       omega
 
@@ -425,14 +425,14 @@ private theorem EL_n2l_aux (b : Nat) (hb : 1 < b) (n : Nat) :
     rw [holN2l] at hx ⊢
     split
     · rename_i h
-      rw [if_pos h] at hx
+      rw [ite_eq_left h] at hx
       have hn : n < b := by omega
       simp only [List.length_singleton] at hx
       have hx0 : x = 0 := by omega
       subst hx0
       simp only [Nat.pow_zero, Nat.div_one, List.getElem?_cons_zero]
     · rename_i h
-      rw [if_neg h] at hx
+      rw [ite_eq_right h] at hx
       have hdiv : n / b < n := Nat.div_lt_self (by omega) (by omega)
       cases x with
       | zero =>
@@ -501,8 +501,8 @@ theorem n2lA_10 {α : Type} (A : List α) (f : Nat → α) (n : Nat) :
   conv_lhs => rw [n2lA]
   simp only [Nat.reduceLT, or_false]
   by_cases h : n < 10
-  · rw [if_pos h, if_pos h, Nat.mod_eq_of_lt h]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h, Nat.mod_eq_of_lt h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-- HOL's local `MOD_EQ_0_0`: a number below the base whose remainder is zero
     is zero. -/
@@ -596,7 +596,7 @@ private theorem holLast_append_singleton {α : Type} [Nonempty α] (xs : List α
   | nil => simp [holLast]
   | cons y ys ih =>
     rw [List.cons_append, holLast_cons]
-    rw [if_neg (by simp), ih]
+    rw [ite_eq_right (by simp), ih]
 
 /-- Original `LOG_l2n`: a digit list ending in a nonzero digit has `LOG` equal
     to its length minus one. -/
@@ -675,12 +675,12 @@ theorem n2l_l2n (b : Nat) (l : List Nat)
       if holL2n b l = 0 then [0] else l.take (Nat.log b (holL2n b l) + 1) := by
   obtain ⟨hb, hbnd⟩ := h
   by_cases hne : holL2n b l = 0
-  · rw [if_pos hne, hne]
+  · rw [ite_eq_left hne, hne]
     rw [holN2l]
-    rw [if_pos (Or.inl (by omega)), Nat.zero_mod]
-  · rw [if_neg hne]
+    rw [ite_eq_left (Or.inl (by omega)), Nat.zero_mod]
+  · rw [ite_eq_right hne]
     have hk : (holN2l b (holL2n b l)).length = Nat.log b (holL2n b l) + 1 := by
-      rw [LENGTH_n2l b _ hb, if_neg hne]
+      rw [LENGTH_n2l b _ hb, ite_eq_right hne]
     have hk2 : (l.take (Nat.log b (holL2n b l) + 1)).length =
         Nat.log b (holL2n b l) + 1 := by
       rw [List.length_take]
@@ -813,7 +813,7 @@ theorem LOG_l2n_dropWhile (b : Nat) (l : List Nat)
     rw [List.reverse_append, List.reverse_singleton, List.singleton_append,
       List.dropWhile_cons]
     by_cases hx0 : x = 0
-    · rw [if_pos (by simp [hx0])]
+    · rw [ite_eq_left (by simp [hx0])]
       have hxval : holL2n b [x] = 0 := by
         rw [hx0]
         simp [holL2n]
@@ -825,7 +825,7 @@ theorem LOG_l2n_dropWhile (b : Nat) (l : List Nat)
         · exact ⟨y, hy, hy0⟩
         · exact absurd (hy.trans hx0) hy0
       exact ih hex' (fun y hy => hbnd y (by simp [hy]))
-    · rw [if_neg (by simp [hx0])]
+    · rw [ite_eq_right (by simp [hx0])]
       have hx : x < b := hbnd x (by simp)
       have hxpos : 0 < x := Nat.pos_of_ne_zero hx0
       have hxval : holL2n b [x] = x := by
@@ -883,9 +883,9 @@ theorem n2l_pow2_compute (p n : Nat) (hp : 0 < p) :
   rw [holN2l]
   simp only [hbfalse, or_false]
   by_cases h : n < 2 ^ p
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     simp [holDivmod2exp, hdiv.mpr h]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hq : n / 2 ^ p ≠ 0 := fun hq => h (hdiv.mp hq)
     simp [holDivmod2exp, hq]
 
@@ -987,7 +987,7 @@ private theorem holN2l_mul_pow_add (b : Nat) (hb : 1 < b) :
     · subst hk0
       simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] at hr ⊢
       have hlow : holN2l b r = [r] := by
-        rw [holN2l, if_pos (Or.inl hr), Nat.mod_eq_of_lt hr]
+        rw [holN2l, ite_eq_left (Or.inl hr), Nat.mod_eq_of_lt hr]
       have hmod : (q * b + r) % b = r := by
         rw [Nat.add_comm (q * b) r, Nat.mul_comm q b, Nat.add_mul_mod_self_left,
           Nat.mod_eq_of_lt hr]
@@ -1002,7 +1002,7 @@ private theorem holN2l_mul_pow_add (b : Nat) (hb : 1 < b) :
         omega
       have hunfold : holN2l b (q * b + r)
           = (q * b + r) % b :: holN2l b ((q * b + r) / b) := by
-        rw [holN2l, if_neg (by omega)]
+        rw [holN2l, ite_eq_right (by omega)]
       rw [hunfold, hmod, hdiv, hlow]
       simp
     · have hpow : b ^ k.succ = b ^ k * b := Nat.pow_succ b k
@@ -1039,15 +1039,15 @@ private theorem holN2l_mul_pow_add (b : Nat) (hb : 1 < b) :
         omega
       have hunfold : holN2l b (q * b ^ k.succ + r)
           = (q * b ^ k.succ + r) % b :: holN2l b ((q * b ^ k.succ + r) / b) := by
-        rw [holN2l, if_neg (by omega)]
+        rw [holN2l, ite_eq_right (by omega)]
       have hih := ih q (r / b) hkpos hq hr1
       rw [hunfold, hmod, hdiv, hih]
       by_cases hrlt : r < b
       · have hzero : r / b = 0 := Nat.div_eq_of_lt hrlt
         have hlow : holN2l b r = [r] := by
-          rw [holN2l, if_pos (Or.inl hrlt), Nat.mod_eq_of_lt hrlt]
+          rw [holN2l, ite_eq_left (Or.inl hrlt), Nat.mod_eq_of_lt hrlt]
         have hn0 : holN2l b 0 = [0] := by
-          rw [holN2l, if_pos (Or.inl hbpos), Nat.zero_mod]
+          rw [holN2l, ite_eq_left (Or.inl hbpos), Nat.zero_mod]
         have hrep : [0] ++ List.replicate (k - 1) 0 = List.replicate k 0 := by
           have hk1 : k = (k - 1) + 1 := by omega
           rw [hk1, List.replicate_succ]
@@ -1055,7 +1055,7 @@ private theorem holN2l_mul_pow_add (b : Nat) (hb : 1 < b) :
         rw [hlow, hzero, hn0, Nat.mod_eq_of_lt hrlt]
         simp [hrep]
       · have hunfold2 : holN2l b r = r % b :: holN2l b (r / b) := by
-          rw [holN2l, if_neg (by omega)]
+          rw [holN2l, ite_eq_right (by omega)]
         have hsub : k + 1 - ((holN2l b (r / b)).length + 1)
             = k - (holN2l b (r / b)).length := by
           omega

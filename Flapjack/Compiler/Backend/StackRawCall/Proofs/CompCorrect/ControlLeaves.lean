@@ -38,7 +38,7 @@ theorem evaluate_codeUpdate {width : Nat} [NeZero width] {C F : Type}
   cases leaf <;>
     simp only [StackSemEvaluate.evaluate_ret, StackSemEvaluate.evaluate_raise,
       StackSemEvaluate.evaluate_break, StackSemEvaluate.evaluate_continue, getVar]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  all_goals repeat' (first  | (split <;> simp_all))
 
 /-- Derived preservation of the actual code tree, including error outcomes. -/
 theorem evaluate_code_eq {width : Nat} [NeZero width] {C F : Type}

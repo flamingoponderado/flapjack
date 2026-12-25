@@ -51,7 +51,7 @@ theorem doIf_asBool (value : FlatSem.Value) (yes no : FlatLang.Exp) :
     | some pair =>
       obtain ⟨tag, typeId⟩ := pair
       cases typeId <;> cases fields <;> simp
-      all_goals split_ifs <;> rfl
+      split_ifs <;> rfl
 
 /-- Evaluation of a flat expression list and its translation preserves the
 proof-side state and result relations. -/

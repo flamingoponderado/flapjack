@@ -521,7 +521,7 @@ private theorem smallContinue_eq_estuck {σ : Type}
                     cases pe with
                     | mk p e =>
                         by_cases hb : (patBindings p).Nodup
-                        · simp only [smallContinue, hb, if_true] at h
+                        · simp only [smallContinue, hb, ite_true] at h
                           cases hp : pmatch env'.c s.1 p v [] with
                           | typeError => simp [hp] at h
                           | noMatch => simp [hp] at h
@@ -533,7 +533,7 @@ private theorem smallContinue_eq_estuck {σ : Type}
                 cases es with
                 | nil =>
                     by_cases hc : doConCheck env'.c n (vs.length + 1) = true
-                    · simp only [smallContinue, hc, if_true] at h
+                    · simp only [smallContinue, hc, ite_true] at h
                       cases hb : buildConv env'.c n (v :: vs) with
                       | none => simp [hb] at h
                       | some v' => simp [hb, smallReturn] at h
@@ -1066,7 +1066,7 @@ theorem holTracePrefixPrefix {α β : Type} [Nonempty β] :
                         by_cases hlen : ws.length = ws'.length
                         · have hne : ¬ (ws.length ≠ ws'.length) := by
                             simp [hlen]
-                          rw [if_neg hne] at h1 h2
+                          rw [ite_eq_right hne] at h1 h2
                           have h1f :
                               (({ name := s, configuration := conf,
                                   bytes := ws.zip ws' } : HolIoEvent) :: ion) =
@@ -1079,7 +1079,7 @@ theorem holTracePrefixPrefix {α β : Type} [Nonempty β] :
                             injection h2 with hf _
                           rw [← h1f, ← h2f]
                           exact List.cons_prefix_cons.mpr ⟨rfl, hpref⟩
-                        · rw [if_pos hlen] at h1 h2
+                        · rw [ite_eq_left hlen] at h1 h2
                           have h1f : ion = io := by
                             injection h1 with hf _
                           have h2f : iom = io' := by
@@ -1142,7 +1142,7 @@ theorem holTracePrefixSomeMono {α β : Type} [Nonempty β] :
                     by_cases hlen : ws.length = ws'.length
                     · have hne : ¬ (ws.length ≠ ws'.length) := by
                         simp [hlen]
-                      rw [if_neg hne] at hval
+                      rw [ite_eq_right hne] at hval
                       have hpair := Prod.mk.injEq _ _ _ _ |>.mp hval
                       obtain ⟨hioeq, hreseq⟩ := hpair
                       have hnval :
@@ -1157,11 +1157,11 @@ theorem holTracePrefixSomeMono {α β : Type} [Nonempty β] :
                           ⟨hnval, hle'⟩
                       rw [tracePrefix_succ_vis m oracle ffiSt s conf ws g]
                       simp only [hor]
-                      rw [if_neg hne]
+                      rw [ite_eq_right hne]
                       rw [htail]
                       exact Prod.ext hioeq rfl
                     · have hne : ws.length ≠ ws'.length := hlen
-                      rw [if_pos hne] at hval
+                      rw [ite_eq_left hne] at hval
                       have hpair := Prod.mk.injEq _ _ _ _ |>.mp hval
                       obtain ⟨hioeq, hreseq⟩ := hpair
                       have hnval :
@@ -1176,7 +1176,7 @@ theorem holTracePrefixSomeMono {α β : Type} [Nonempty β] :
                           ⟨hnval, hle'⟩
                       rw [tracePrefix_succ_vis m oracle ffiSt s conf ws g]
                       simp only [hor]
-                      rw [if_pos hne]
+                      rw [ite_eq_left hne]
                       rw [htail]
                       exact Prod.ext hioeq rfl
 
@@ -1240,7 +1240,7 @@ theorem holTracePrefixNoneMono {α β : Type} [Nonempty β] :
                     by_cases hlen : ws.length = ws'.length
                     · have hne : ¬ (ws.length ≠ ws'.length) := by
                         simp [hlen]
-                      rw [if_neg hne] at hval
+                      rw [ite_eq_right hne] at hval
                       have hpair := Prod.mk.injEq _ _ _ _ |>.mp hval
                       obtain ⟨hioeq, hresm⟩ := hpair
                       have hpmnone :
@@ -1255,10 +1255,10 @@ theorem holTracePrefixNoneMono {α β : Type} [Nonempty β] :
                         exact List.cons_prefix_cons.mpr ⟨rfl, hpref⟩
                       · rw [tracePrefix_succ_vis n oracle ffiSt s conf ws g]
                         simp only [hor]
-                        rw [if_neg hne]
+                        rw [ite_eq_right hne]
                         rw [hk]
                     · have hne : ws.length ≠ ws'.length := hlen
-                      rw [if_pos hne] at hval
+                      rw [ite_eq_left hne] at hval
                       have hpair := Prod.mk.injEq _ _ _ _ |>.mp hval
                       obtain ⟨hioeq, hresm⟩ := hpair
                       have hpmnone :
@@ -1272,7 +1272,7 @@ theorem holTracePrefixNoneMono {α β : Type} [Nonempty β] :
                         exact hpref
                       · rw [tracePrefix_succ_vis n oracle ffiSt s conf ws g]
                         simp only [hor]
-                        rw [if_pos hne]
+                        rw [ite_eq_left hne]
                         rw [hk]
 
 
@@ -1907,15 +1907,15 @@ private theorem doAppStore_rraise_state (s : Store Value) (op : Op)
   unfold doAppStore at h
   simp only [appBoundsFailure, appReadIndexed, appUpdateIndexed, thunkOpStore,
     storeLookup_source, storeAssign_source] at h
-  all_goals try split at h
+  split at h
   all_goals try split_ifs at h
   all_goals try simp_all
-  all_goals try split at h
+  all_goals split at h
   all_goals try split_ifs at h
   all_goals try simp_all
-  all_goals try split at h
+  all_goals split at h
   all_goals try split_ifs at h
-  all_goals try simp_all
+  all_goals simp_all
 
 private def matchOpFfi {α : Type} (op : Op) (f : MlString → α)
     (g : α) : α :=
@@ -1995,16 +1995,16 @@ theorem holApplicationThm (op : Op) (env : SemEnv Value) (s : Store Value)
         rintro ⟨n, rfl⟩
         simp [getOpClass] at hc
       simp only [holApplication, hc,
-        if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        if_neg hnotffi]
+        ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        ite_eq_right hnotffi]
       rfl
   | evalOp =>
       have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
         rintro ⟨n, rfl⟩
         simp [getOpClass] at hc
       simp only [holApplication, hc,
-        if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        if_neg hnotffi]
+        ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        ite_eq_right hnotffi]
       let f : MlString → EstepResult := fun n =>
         match vs with
         | [.litv (.strLit conf), .loc _ lnum] =>
@@ -2045,8 +2045,8 @@ theorem holApplicationThm (op : Op) (env : SemEnv Value) (s : Store Value)
         simp [holApplication, getOpClass]
         rfl
       · simp only [holApplication, hc,
-          if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-          if_neg hffi]
+          ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+          ite_eq_right hffi]
         let f : MlString → EstepResult := fun n =>
           match vs with
           | [.litv (.strLit conf), .loc _ lnum] =>
@@ -2115,8 +2115,8 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
       have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
         rintro ⟨n, rfl⟩
         simp [getOpClass] at hc
-      simp only [hc, if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        if_neg hnotffi] at h
+      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        ite_eq_right hnotffi] at h
       cases hv : vs with
       | nil => simp [hv] at h
       | cons v rest =>
@@ -2142,8 +2142,8 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
       have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
         rintro ⟨n, rfl⟩
         simp [getOpClass] at hc
-      simp only [hc, if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        if_neg hnotffi] at h
+      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        ite_eq_right hnotffi] at h
       cases hdo : doAppStore st op vs with
       | none => simp [hdo] at h
       | some p =>
@@ -2155,17 +2155,17 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
       by_cases hffi : ∃ n : MlString, op = .ffi n
       · obtain ⟨n, rfl⟩ := hffi
         simp only [getOpClass, storeLookup_source] at h
-        all_goals try split at h
+        split at h
         all_goals try split_ifs at h
-        all_goals try simp_all
-        all_goals try split at h
+        all_goals simp_all
+        all_goals split at h
         all_goals try split_ifs at h
         all_goals try simp_all
         all_goals
           exact option_store_match_ne_edone _ _ (fun _ hh => by cases hh) h
       · rw [hc] at h
-        simp only [if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-          if_neg hffi] at h
+        simp only [ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+          ite_eq_right hffi] at h
         cases hdo : doAppStore st op vs with
         | none => simp [hdo] at h
         | some p =>
@@ -2187,14 +2187,14 @@ theorem holApplicationFfiResults (s : MlString) (env : SemEnv Value)
       holApplication (.ffi s) env st vs cs =
         .effi (.extCall s) conf ws lnum env st cs := by
   simp only [holApplicationThm, getOpClass, storeLookup_source]
-  all_goals try split
+  split
+  all_goals try split_ifs
+  all_goals simp_all
+  all_goals split
   all_goals try split_ifs
   all_goals try simp_all
-  all_goals try split
-  all_goals try split_ifs
-  all_goals try simp_all
-  all_goals try split
-  all_goals try simp_all
+  all_goals split
+  all_goals simp_all
 
 private theorem holContinue_eq_edone (s : Store Value) (v : Value)
     (cs : List Ctxt) : holContinue s v cs = .edone ↔ cs = [] := by
@@ -2383,7 +2383,7 @@ private theorem holDstep_decl_ne_ddone (env : SemEnv Value) (dst : Dstate)
       intro h
       simp only [holDstep] at h
       split_ifs at h
-      all_goals simp [holDreturn] at h
+      simp [holDreturn] at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [holDstep, hc, holDreturn]
@@ -2541,8 +2541,8 @@ private theorem holApplication_ne_effi_of_not_ffi (op : Op)
           rcases p with ⟨env0, e0⟩
           simp [hc, hdo] at h
   | force =>
-      simp only [hc, if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        if_neg hffi] at h
+      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        ite_eq_right hffi] at h
       cases hv : vs with
       | nil => simp [hv] at h
       | cons v rest =>
@@ -2565,8 +2565,8 @@ private theorem holApplication_ne_effi_of_not_ffi (op : Op)
               | vectorv vals => simp [hv] at h
               | env st0 id => simp [hv] at h
   | evalOp =>
-      simp only [hc, if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        if_neg hffi] at h
+      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        ite_eq_right hffi] at h
       cases hdo : doAppStore st op vs with
       | none => simp [hdo] at h
       | some p =>
@@ -2575,8 +2575,8 @@ private theorem holApplication_ne_effi_of_not_ffi (op : Op)
           | rval v => simp [hdo, holReturn] at h
           | rraise v => simp [hdo] at h
   | simple =>
-      simp only [hc, if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-        if_neg hffi] at h
+      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+        ite_eq_right hffi] at h
       cases hdo : doAppStore st op vs with
       | none => simp [hdo] at h
       | some p =>
@@ -2606,15 +2606,15 @@ theorem holApplicationEqEffiFields (op : Op) (env : SemEnv Value)
       simp [getOpClass]
     have hffi' : ∃ m : MlString, Op.ffi n = Op.ffi m := ⟨n, rfl⟩
     rw [holApplicationThm] at h
-    rw [if_neg hnotfun] at h
-    rw [if_pos hffi'] at h
+    rw [ite_eq_right hnotfun] at h
+    rw [ite_eq_left hffi'] at h
     dsimp only at h
     simp only [storeLookup_source] at h
-    all_goals try split at h
+    split at h
     all_goals try split_ifs at h
-    all_goals try simp_all
-    all_goals try split at h
-    all_goals try simp_all
+    all_goals simp_all
+    all_goals split at h
+    all_goals simp_all
   · exact False.elim (holApplication_ne_effi_of_not_ffi op env st vs cs
       s conf ws lnum env' st' cs' hffi h)
 
@@ -2681,10 +2681,10 @@ theorem holTracePrefixInterp {α : Type} (oracle : HolOracle α) (ffiSt : α)
                   have hz : ¬ (ws.length ≠ ws'.length ∧ (k + 1) = 0) := by
                     intro h
                     omega
-                  rw [if_neg hz]
-                  conv_lhs => rw [if_pos hne]
-                  conv_rhs => rw [if_pos hne]
-                  conv_lhs => rw [if_neg hlen]
+                  rw [ite_eq_right hz]
+                  conv_lhs => rw [ite_eq_left hne]
+                  conv_rhs => rw [ite_eq_left hne]
+                  conv_lhs => rw [ite_eq_right hlen]
                   rw [tracePrefix_succ_ret k oracle ffiSt'
                     (ItreeResult.finalFFI (s, conf, ws) HolFfiOutcome.failed)]
 

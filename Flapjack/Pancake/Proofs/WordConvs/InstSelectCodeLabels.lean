@@ -39,8 +39,8 @@ theorem instSelect_codeLabels {width : Nat} [NeZero width]
              omega)])
         | simp_all +zetaDelta [getCodeLabelsHOL]
         | split
-        | constructor
-        | rfl
+
+
     case h.case7 p1 =>
       apply ih
       simp_wf

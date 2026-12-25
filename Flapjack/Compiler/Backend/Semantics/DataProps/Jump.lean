@@ -43,7 +43,7 @@ theorem jumpExcImp {C F : Type} (s t : State C F) (run : jumpExc s = some t) :
       t = { s with handler := n, locals := e, stack := xs, localsSize := ls } := by
   unfold jumpExc at run
   by_cases h : s.handler < s.stack.length
-  · simp only [h, if_true] at run
+  · simp only [h, ite_true] at run
     cases d : s.stack.drop (s.stack.length - (s.handler + 1)) with
     | nil =>
       simp only [d] at run
@@ -58,7 +58,7 @@ theorem jumpExcImp {C F : Type} (s t : State C F) (run : jumpExc s = some t) :
         refine ⟨h, n, e, ls, rest, ?_, ?_⟩
         · rw [wordSemLastN_eq_drop, d]
         · rw [run]
-  · simp only [h, if_false] at run
+  · simp only [h, ite_false] at run
     cases run
 
 /-- Exact HOL `jump_exc_NONE` (`dataPropsScript.sml:1819`): the handler search
@@ -77,7 +77,7 @@ theorem jumpExc_none_frame {C F : Type} (state : State C F) (locals : Spt DataSe
     unfold jumpExc
     rw [handler, stack]
     by_cases h : b.handler < b.stack.length
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       split <;> simp
     · simp [h]
   exact ⟨frame rfl rfl, frame rfl rfl, frame rfl rfl, frame rfl rfl, frame rfl rfl⟩

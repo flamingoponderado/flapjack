@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Misc.List
+public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 
 @[expose] public section

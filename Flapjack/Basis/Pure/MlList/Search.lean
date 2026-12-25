@@ -40,7 +40,7 @@ theorem holIndexFind_snd_independent {α : Type} (p : α → Bool) (l : List α)
   | cons h t ih =>
     intro x y
     by_cases hp : p h
-    · simp only [holIndexFind, hp, if_pos]
+    · simp only [holIndexFind, hp, ite_eq_left]
       rfl
     · simp only [holIndexFind, hp]
       exact ih (x + 1) (y + 1)
@@ -53,7 +53,7 @@ theorem holFind_cons {α : Type} (p : α → Bool) :
   refine ⟨rfl, ?_⟩
   intro h t
   by_cases hp : p h
-  · simp only [holFind, holIndexFind, hp, if_pos]
+  · simp only [holFind, holIndexFind, hp, ite_eq_left]
     rfl
   · simp only [holFind, holIndexFind, hp]
     exact holIndexFind_snd_independent p t 1 0

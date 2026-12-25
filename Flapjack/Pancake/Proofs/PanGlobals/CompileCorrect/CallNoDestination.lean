@@ -77,13 +77,13 @@ theorem compileCorrect_CallNoDestination {width : Nat} {σ : Type} [NeZero width
     | some entry =>
       panGlobalsCallLookupStep
       · have htz : target.clock = 0 := hc ▸ hz
-        simp only [if_pos hz] at hev
+        simp only [ite_eq_left hz] at hev
         obtain ⟨rfl,rfl⟩ := Prod.mk.inj hev
-        exact ⟨emptyLocalsHOLFinite target,by simp only [if_pos htz],
+        exact ⟨emptyLocalsHOLFinite target,by simp only [ite_eq_left htz],
           (PanGlobalsStateRelationLocals.stateRelEmptyLocalsHOL context source target false).1 hrel⟩
       · have htz : target.clock ≠ 0 := hc ▸ hz
-        simp only [if_neg hz] at hev
-        simp only [if_neg htz]
+        simp only [ite_eq_right hz] at hev
+        simp only [ite_eq_right htz]
         have he := PanGlobalsStateRelationLocals.callEntryStateRelHOL context source
           target callee hrel
         rcases hb : evaluateHOLFiniteState (callEntryStateHOLFinite source callee) body with ⟨br,bs⟩
@@ -105,7 +105,7 @@ theorem compileCorrect_CallNoDestination {width : Nat} {σ : Type} [NeZero width
               refine ⟨{bt with locals := target.locals}, ?_, ?_⟩
               · simp only [hbt, hs, ↓reduceIte]
               · simpa only [hlocals, goodResHOL] using hrestored
-            · exact errorPairImpossible (by simpa only [if_neg hs] using hev) hne
+            · exact errorPairImpossible (by simpa only [ite_eq_right hs] using hev) hne
           | exception eid value | timeOut | finalFfi outcome =>
             obtain ⟨rfl,rfl⟩ := Prod.mk.inj hev
             obtain ⟨bt,hbt,hr⟩ := hbody _ context (callEntryStateHOLFinite target callee) bs ⟨he,hb,by simp⟩

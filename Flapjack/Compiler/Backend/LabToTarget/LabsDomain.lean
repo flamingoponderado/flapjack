@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.LabToTarget.LabelLookup
 public import Mathlib.Data.Set.Basic
 

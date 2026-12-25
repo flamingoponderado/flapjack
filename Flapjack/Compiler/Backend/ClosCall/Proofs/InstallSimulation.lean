@@ -203,7 +203,7 @@ theorem codeRel_stateRel_install {C F : Type} (g1 : State) (l1 : Set Nat)
                 | none => exact oldMem found
                 | some value =>
                   exact freshLabels _ ⟨⟨loc, mem, eq⟩, oldLabel key value found⟩
-              have allowedFresh : ∀ x, x ∈ codeLocations exps → ¬ l1 x := by
+              have allowedFresh : ∀ x, x ∈ codeLocations exps → ¬ x ∈ l1 := by
                 intro x member allowedMember
                 have order := mono.2 0 x x (Or.inr allowedMember) (by simpa [sourceOracle] using member)
                 exact Nat.lt_irrefl _ order

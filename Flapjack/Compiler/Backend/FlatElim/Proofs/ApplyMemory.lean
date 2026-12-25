@@ -274,7 +274,7 @@ theorem doApp_some_flatStateRel_byteArray {C F G : Type} (reachable : NumSet)
           case intLit size =>
             cases second <;> try simp at run
             case litv lit =>
-              cases lit <;> try simp at run
+              cases lit <;> simp at run
               case word8 byte =>
                 by_cases negative : size < 0
                 · simp [negative, FlatSem.boundsFailure] at run
@@ -452,7 +452,7 @@ theorem doApp_some_flatStateRel_arraySub {C F G : Type} (reachable : NumSet)
         case loc flag address =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run
@@ -501,7 +501,7 @@ theorem doApp_some_flatStateRel_arraySubUnsafe {C F G : Type} (reachable : NumSe
         case loc flag address =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run
@@ -589,7 +589,7 @@ theorem doApp_some_flatStateRel_byteArraySub {C F G : Type} (reachable : NumSet)
         case loc flag address =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run
@@ -633,7 +633,7 @@ theorem doApp_some_flatStateRel_byteArraySubUnsafe {C F G : Type} (reachable : N
         case loc flag address =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case intLit index =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run
@@ -747,7 +747,7 @@ theorem doApp_some_flatStateRel_arrayUpdate {C F G : Type} (reachable : NumSet)
           case loc flag address =>
             cases second <;> try simp at run
             case litv lit =>
-              cases lit <;> try simp at run
+              cases lit <;> simp at run
               case intLit index =>
                 cases lookup : storeLookup address source.refs with
                 | none => simp [lookup] at run
@@ -806,7 +806,7 @@ theorem doApp_some_flatStateRel_arrayUpdateUnsafe {C F G : Type} (reachable : Nu
           case loc flag address =>
             cases second <;> try simp at run
             case litv lit =>
-              cases lit <;> try simp at run
+              cases lit <;> simp at run
               case intLit index =>
                 cases lookup : storeLookup address source.refs with
                 | none => simp [lookup] at run
@@ -866,7 +866,7 @@ theorem doApp_some_flatStateRel_byteArrayUpdate {C F G : Type} (reachable : NumS
               case intLit index =>
                 cases third <;> try simp at run
                 case litv lit =>
-                  cases lit <;> try simp at run
+                  cases lit <;> simp at run
                   case word8 byte =>
                     cases lookup : storeLookup address source.refs with
                     | none => simp [lookup] at run
@@ -920,7 +920,7 @@ theorem doApp_some_flatStateRel_byteArrayUpdateUnsafe {C F G : Type} (reachable 
               case intLit index =>
                 cases third <;> try simp at run
                 case litv lit =>
-                  cases lit <;> try simp at run
+                  cases lit <;> simp at run
                   case word8 byte =>
                     cases lookup : storeLookup address source.refs with
                     | none => simp [lookup] at run

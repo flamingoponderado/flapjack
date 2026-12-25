@@ -27,7 +27,7 @@ theorem readBitmapWordList {width : Nat} [NeZero width] (bits : List Bool)
         simp only [List.length_append, List.length_cons, List.length_nil]
         constructor <;> omega
       simp only [List.length_append, List.length_cons, List.length_nil]
-      rw [if_pos (Or.inl hshort)]
+      rw [ite_eq_left (Or.inl hshort)]
       simp only [List.cons_append, List.nil_append, Flapjack.StackSem.readBitmap, hm,
         Bool.false_eq_true, ↓reduceIte]
       rw [bitLengthBitsToWord bits hlen]
@@ -43,9 +43,10 @@ theorem readBitmapWordList {width : Nat} [NeZero width] (bits : List Bool)
       have hm : (bitsToWordW (bits.take (width - 1) ++ [true]) : BitVec width).msb = true := by
         rw [BitVec.msb_eq_getLsbD_last,
           BitmapBitStructureSupport.bitmapBitLookup _ _ (by omega), ← htake]
+        rw [htake, List.getElem?_append_right (by omega), htake, Nat.sub_self]
         simp
       simp only [List.length_append, List.length_cons, List.length_nil]
-      rw [if_neg (by omega), hta, hda]
+      rw [ite_eq_right (by omega), hta, hda]
       simp only [List.cons_append, Flapjack.StackSem.readBitmap, hm, ↓reduceIte]
       have hdrop : (bits.drop (width - 1)).length < n := by
         simp only [List.length_drop]

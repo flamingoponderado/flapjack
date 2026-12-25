@@ -163,7 +163,9 @@ theorem exprSim_if_error {C F : Type} (genv : GlobalEnv) (compMap : Environment)
       rw [EvaluateHOL.evaluate, (EvaluateHOL.fixClockEvaluate sourceState sourceEnv [cond] []).1, sourceCondition]
       rw [compileExp, FlatSem.evaluate, (FlatSem.fixClock_evaluations flatEnv flatState
         [compileExp trace compMap cond] (FlatLang.Exp.lit .none (.intLit 0)) []).1, flatCondition]
-      exact ⟨by constructor <;> assumption, nextRel⟩
+      exact ⟨by
+        constructor
+        repeat' assumption, nextRel⟩
 
 /-- A logical expression propagates a related left-operand error. -/
 theorem exprSim_log_error {C F : Type} (genv : GlobalEnv) (compMap : Environment) (trace : List VarN)
@@ -186,7 +188,9 @@ theorem exprSim_log_error {C F : Type} (genv : GlobalEnv) (compMap : Environment
       rw [EvaluateHOL.evaluate, (EvaluateHOL.fixClockEvaluate sourceState sourceEnv [left] []).1, sourceLeft]
       cases op <;> rw [compileExp, FlatSem.evaluate, (FlatSem.fixClock_evaluations flatEnv flatState
         [compileExp trace compMap left] (FlatLang.Exp.lit .none (.intLit 0)) []).1, flatLeft]
-      all_goals exact ⟨by constructor <;> assumption, nextRel⟩
+      all_goals exact ⟨by
+        constructor
+        repeat' assumption, nextRel⟩
 
 /-- Raise simulation from the operand induction hypothesis. -/
 theorem exprSim_raise {C F : Type} (genv : GlobalEnv) (compMap : Environment) (trace : List VarN)

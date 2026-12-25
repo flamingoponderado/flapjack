@@ -81,13 +81,31 @@ example : ¬ (0 : BitVec 1) ∈ allPcs 5 (1 : BitVec 1) 1 ∧
 example : (4294967288 : BitVec 32) ∈ allPcs 17 (4294967288 : BitVec 32) 4 ∧
     (8 : BitVec 32) ∈ allPcs 17 (4294967288 : BitVec 32) 4 ∧
     ¬ (24 : BitVec 32) ∈ allPcs 17 (4294967288 : BitVec 32) 4 := by
-  simp +decide [allPcs]
+  rw [allPcs_eq]
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · refine ⟨0, by omega, by decide⟩
+  constructor
+  · refine ⟨1, by omega, by decide⟩
+  · rintro ⟨i, hi, h⟩
+    have hi' : i = 0 ∨ i = 1 := by omega
+    rcases hi' with rfl | rfl
+    all_goals exact absurd h (by decide)
 
 -- Original row pcs_width64_wrap.
 example : (18446744073709551608 : BitVec 64) ∈ allPcs 17 (18446744073709551608 : BitVec 64) 4 ∧
     (8 : BitVec 64) ∈ allPcs 17 (18446744073709551608 : BitVec 64) 4 ∧
     ¬ (24 : BitVec 64) ∈ allPcs 17 (18446744073709551608 : BitVec 64) 4 := by
-  simp +decide [allPcs]
+  rw [allPcs_eq]
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · refine ⟨0, by omega, by decide⟩
+  constructor
+  · refine ⟨1, by omega, by decide⟩
+  · rintro ⟨i, hi, h⟩
+    have hi' : i = 0 ∨ i = 1 := by omega
+    rcases hi' with rfl | rfl
+    all_goals exact absurd h (by decide)
 
 def runChecks : IO Bool := do
   IO.println "PASS original native stride PC coverage (13 kernel replays)"

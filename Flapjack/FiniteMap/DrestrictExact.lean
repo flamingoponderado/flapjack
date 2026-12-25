@@ -40,10 +40,10 @@ noncomputable def drestrict (map : HolFiniteMapExact α β) (r : Set α) :
     by_cases h : map.lookup key ≠ none ∧ key ∈ r
     · have hne : map.lookup key ≠ none := by
         unfold drestrictRaw at hlookup
-        rwa [if_pos h] at hlookup
+        rwa [ite_eq_left h] at hlookup
       exact hkeys key hne
     · unfold drestrictRaw at hlookup
-      rw [if_neg h] at hlookup
+      rw [ite_eq_right h] at hlookup
       exact absurd hlookup (by simp)
 
 /-- The canonical `DRESTRICT` agrees with the independent raw restriction. -/
@@ -75,9 +75,9 @@ theorem drestrict_spec {α β : Type} [Nonempty β] (map : HolFiniteMapExact α 
     rw [hmem]
     simp only [drestrict, drestrictRaw]
     by_cases h : map.lookup x ≠ none ∧ x ∈ r
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact ⟨fun _ => h, fun _ => h.1⟩
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       constructor
       · intro hne
         exact absurd rfl hne
@@ -85,15 +85,15 @@ theorem drestrict_spec {α β : Type} [Nonempty β] (map : HolFiniteMapExact α 
         exact absurd hh h
   · intro x
     by_cases h : x ∈ map.domain ∩ r
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have hpair : map.lookup x ≠ none ∧ x ∈ r := h
       have hlookup : (drestrict map r).lookup x = map.lookup x := by
-        simp only [drestrict, drestrictRaw, if_pos hpair]
+        simp only [drestrict, drestrictRaw, ite_eq_left hpair]
       simp [holFapply, hlookup]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have hpair : ¬ (map.lookup x ≠ none ∧ x ∈ r) := h
       have hlookup : (drestrict map r).lookup x = none := by
-        simp only [drestrict, drestrictRaw, if_neg hpair]
+        simp only [drestrict, drestrictRaw, ite_eq_right hpair]
       simp [holFapply, hlookup]
 
 /-- Canonical-map witness for the `FLOOKUP_DRESTRICT` map parameter. -/
@@ -110,10 +110,10 @@ open Classical in
 theorem flookupDrestrict {α β : Type} (fm : HolFiniteMapExact α β) (s : Set α) (k : α) :
     (drestrict fm s).lookup k = if k ∈ s then fm.lookup k else none := by
   by_cases h : k ∈ s
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     by_cases hk : k ∈ fm.domain
     · have hpair : fm.lookup k ≠ none ∧ k ∈ s := ⟨hk, h⟩
-      simp only [drestrict, drestrictRaw, if_pos hpair]
+      simp only [drestrict, drestrictRaw, ite_eq_left hpair]
     · have hpair : ¬ (fm.lookup k ≠ none ∧ k ∈ s) := fun hp => hk hp.1
       have hnone : fm.lookup k = none := by
         cases hl : fm.lookup k
@@ -123,11 +123,11 @@ theorem flookupDrestrict {α β : Type} (fm : HolFiniteMapExact α β) (s : Set 
             rw [hl]
             simp
           exact absurd hmem hk
-      simp only [drestrict, drestrictRaw, if_neg hpair]
+      simp only [drestrict, drestrictRaw, ite_eq_right hpair]
       exact hnone.symm
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hpair : ¬ (fm.lookup k ≠ none ∧ k ∈ s) := fun hp => h hp.2
-    simp only [drestrict, drestrictRaw, if_neg hpair]
+    simp only [drestrict, drestrictRaw, ite_eq_right hpair]
 
 /-- Canonical-map witness for the `FEVERY_DEF` map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_fevery_f {α β : Type}
@@ -196,7 +196,7 @@ theorem feveryToDrestrict {α β : Type} [Nonempty β] (P : α × β → Prop)
     rw [← (drestrict_spec m s).1]
     exact hx
   have happly : holFapply (drestrict m s) x = holFapply m x := by
-    rw [(drestrict_spec m s).2 x, if_pos hxpair]
+    rw [(drestrict_spec m s).2 x, ite_eq_left hxpair]
   rw [happly]
   exact h x hxpair.1
 

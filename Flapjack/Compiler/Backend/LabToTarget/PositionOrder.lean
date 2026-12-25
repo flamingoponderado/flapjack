@@ -64,7 +64,8 @@ theorem posVal_numPcs {width : Nat} [NeZero width]
 theorem posVal_geNumPcs {width : Nat} [NeZero width]
     (pc p : Nat) (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
     numPcs code ≤ pc → posVal (numPcs code) p code = posVal pc p code := by
-  fun_induction posVal pc p code <;> simp_all [posVal, numPcs, isLabelHOL, lineLength] <;> omega
+  fun_induction posVal pc p code <;> simp_all [posVal, numPcs, isLabelHOL, lineLength]
+  omega
 
 /-- Flapjack constructor infrastructure extracts nonempty emitted bytes from
 actual line_ok and enc_ok. There is no independently named HOL original. -/

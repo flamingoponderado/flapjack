@@ -42,7 +42,7 @@ theorem liveBound {width : Nat} [NeZero width] (live : WordLangCutsetsHOL)
     regBound (wLiveNative live bs frame).1 (frame.1 + 2) := by
   simp only [wLiveNative]
   split <;> simp only [regBound, regBoundInst]
-  all_goals constructor <;> omega
+  constructor <;> omega
 
 /-- Full original Skip case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -91,11 +91,11 @@ theorem wordToStackRegBoundGet {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.get v name) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wRegWrite1Native]
-  all_goals try split_ifs
-  all_goals try simp only [regBound]
+  simp only [compNative, wRegWrite1Native]
+  split_ifs
+  all_goals simp only [regBound]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original Set case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -109,11 +109,11 @@ theorem wordToStackRegBoundSet {width : Nat} [NeZero width]
   subst perf
   cases name <;> cases exp
   all_goals simp only [compNative, wReg1, regBound]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound, storeNameOfWord]
-  all_goals try simp only [ne_eq, reduceCtorEq, not_false_eq_true, and_true]
+  all_goals split_ifs
+  all_goals simp only [wStackLoadNative, regBound, storeNameOfWord]
+  all_goals simp only [ne_eq, reduceCtorEq, not_false_eq_true, and_true]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original Store case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -151,7 +151,7 @@ theorem wordToStackRegBoundStoreConsts {width : Nat} [NeZero width]
     regBound (compNative conf perf (.storeConsts r1 r2 r3 r4 ws) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, regBound, regBoundInst]
-  all_goals first | trivial | (constructor <;> omega)
+  first | (constructor <;> omega)
 
 /-- Full original Raise case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -164,7 +164,7 @@ theorem wordToStackRegBoundRaise {width : Nat} [NeZero width]
     regBound (compNative conf perf (.raise v) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, regBound]
-  all_goals first | trivial
+  first | trivial
 
 /-- Full original Return case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -176,9 +176,9 @@ theorem wordToStackRegBoundReturn {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.return v vs) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wReg1, seqStackFreeNative]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound]
+  simp only [compNative, wReg1, seqStackFreeNative]
+  split_ifs
+  all_goals simp only [wStackLoadNative, regBound]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 
@@ -228,11 +228,11 @@ theorem wordToStackRegBoundOpCurrHeap {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.opCurrHeap op v src) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wRegWrite1Native, wReg1]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound]
+  simp only [compNative, wRegWrite1Native, wReg1]
+  split_ifs
+  all_goals simp only [wStackLoadNative, regBound]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original LocValue case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -244,11 +244,11 @@ theorem wordToStackRegBoundLocValue {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.locValue v label) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wRegWrite1Native]
-  all_goals try split_ifs
-  all_goals try simp only [regBound]
+  simp only [compNative, wRegWrite1Native]
+  split_ifs
+  all_goals simp only [regBound]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original Install case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -264,11 +264,12 @@ theorem wordToStackRegBoundInstall {width : Nat} [NeZero width]
   simp only [postAllocConventionsHOL, Bool.and_eq_true] at convention
   have calls := convention.2.2
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original CodeBufferWrite case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -280,11 +281,12 @@ theorem wordToStackRegBoundCodeBufferWrite {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.codeBufferWrite r1 r2) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original DataBufferWrite case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -296,11 +298,12 @@ theorem wordToStackRegBoundDataBufferWrite {width : Nat} [NeZero width]
     (_room : 4 ≤ frame.1) (plain : perf = false) :
     regBound (compNative conf perf (.dataBufferWrite r1 r2) bs frame).1 (frame.1 + 2) := by
   subst perf
-  all_goals simp only [compNative, wReg1, wReg2]
-  all_goals try split_ifs
-  all_goals try simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  simp only [compNative, wReg1, wReg2]
+  split_ifs
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  all_goals first  | omega
 
 /-- Full original Ffi case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -316,8 +319,8 @@ theorem wordToStackRegBoundFfi {width : Nat} [NeZero width]
   simp only [postAllocConventionsHOL, Bool.and_eq_true] at convention
   have calls := convention.2.2
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
-  all_goals simp only [compNative, regBound]
-  all_goals repeat' apply And.intro
-  all_goals first | trivial | omega
+  simp only [compNative, regBound]
+  repeat' apply And.intro
+  all_goals first  | omega
 
 end Flapjack.WordToStackProofs.RegisterBoundFlat

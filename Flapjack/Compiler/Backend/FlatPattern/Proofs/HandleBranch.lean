@@ -202,8 +202,8 @@ theorem compile_handle_passthrough {C F : Type} (cfg stateCfg : Config) (trace :
   · exact targetProtected
   · cases sourceResult <;> cases targetResult <;>
       simp_all [SemanticPrimitivesProps.resultRel, SemanticPrimitivesProps.excRel]
-    all_goals rename_i left right
-    all_goals cases left <;> cases right <;> simp_all
+    rename_i left right
+    cases left <;> cases right <;> simp_all
 
 /-- A handler whose row match type-fails returns a type error. -/
 theorem evaluate_handle_rowTypeError {C F : Type} (trace : BackendCommon.Tra)

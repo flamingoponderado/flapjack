@@ -102,7 +102,7 @@ theorem doApp_ok_consExtend {C F : Type} (tag : Nat)
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOk, bvOkList]
+      simp_all [bvOk, bvOkList]
       rcases h with ⟨rfl, _⟩
       simp only [bvOk]
       apply (bvOkList_iff _ _).2
@@ -130,7 +130,7 @@ theorem doApp_ok_listAppend {C F : Type}
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOkList]
+      simp_all [bvOkList]
       simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨xs, hxs, ys, hys, rfl, rfl⟩ := h
       have xok := valueToList_ok s.refs _ xs ⟨hxs, argsOk.1⟩
@@ -160,7 +160,7 @@ theorem doApp_ok_fromList {C F : Type} (tag : Nat)
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOkList]
+      simp_all [bvOkList]
       simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨values, decode, rfl, rfl⟩ := h
       exact ⟨ok, by simpa [bvOk] using
@@ -216,12 +216,14 @@ theorem doApp_ok_block {C F : Type} (op : ClosLang.BlockOp)
     unfold BvlSem.applyBlock at hval
     repeat' first | split at hval | contradiction
     all_goals simp_all [bvOk, bvOkList, BvlSem.boolValue]
-    all_goals try (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
-    all_goals simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
-    all_goals first
-      | (obtain ⟨_, _, _, _, rfl, rfl⟩ := hval
-         exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
-      | (obtain ⟨_, _, rfl, rfl⟩ := hval
-         exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
+    all_goals
+      first
+      | (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
+      | (simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
+         first
+         | (obtain ⟨_, _, _, _, rfl, rfl⟩ := hval
+            exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
+         | (obtain ⟨_, _, rfl, rfl⟩ := hval
+            exact ⟨ok, by simp [bvOk, bvOkList], id⟩))
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

@@ -192,7 +192,7 @@ theorem compileProgSemantics {C F : Type} (ffi : HolFfiState F)
           (fun cfg code => compiler cfg (compileProg code)) clock)).2.ffi.ioEvents) := by
     funext trace
     simp only [traces]
-  simp only [DataSem.semantics, BviSem.semantics, if_neg noSource, obs, traceSets]
+  simp only [DataSem.semantics, BviSem.semantics, ite_eq_right noSource, obs, traceSets]
   split
   · rename_i bad
     exact False.elim (noTarget bad)

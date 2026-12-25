@@ -39,7 +39,7 @@ private theorem gcMove_ok_false {α β : Type} (conf : Config β) (state : GcSta
     simp only [gcMove, stateOk, Bool.false_and]
     by_cases outside : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
     · simp [outside]
-    · simp only [outside, if_false]
+    · simp only [outside, ite_false]
       cases found : heapLookup ptr state.heap with
       | none => simp
       | some element =>

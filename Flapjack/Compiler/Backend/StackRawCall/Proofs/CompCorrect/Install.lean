@@ -71,10 +71,10 @@ theorem evaluateInstall_stateRel {width : Nat} [NeZero width] {C F : Type}
   have originalRelation : stateRel info source {source with code := code} :=
     ⟨code, domain, rfl, frames, entries⟩
   simp only [StackSemEvaluate.evaluate_install, getVar] at execution ⊢
+  split at execution <;> simp_all
   split at execution <;> try simp_all
-  split at execution <;> try simp_all
-  split at execution <;> try simp_all
-  split at execution <;> try simp_all
+  split at execution <;> simp_all
+  split at execution <;> simp_all
   obtain ⟨rfl, rfl⟩ := execution
   exact stateRel_union info source _ _ _ originalRelation rfl
 

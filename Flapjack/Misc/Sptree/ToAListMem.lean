@@ -381,7 +381,7 @@ theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
   | case1 i xs accCent i' xs' accCent' hrep ih =>
     have hm := sptsToAListAux_mem i xs accCent false i' xs' accCent' true hrep k v
     rw [hrep]
-    simp only [if_true]
+    simp only [ite_true]
     rw [ih]
     exact hm
   | case2 i xs accCent i' xs' accCent' repeatFlag' hrep hne =>
@@ -402,7 +402,7 @@ theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
       simp only [List.reverse_nil, List.nil_append, List.append_nil]
       exact inclistStable_children_nil xs hempty
     rw [hrep]
-    simp only [hne, Bool.false_eq_true, if_false]
+    simp only [hne, Bool.false_eq_true, ite_false]
     rw [List.mem_reverse]
     have hYSfalse : ¬ (∃ (j1 : Nat) (j2 : Nat) (spt : Spt α),
         (j1, spt) ∈ inclistStable xs' ∧ k = i' + j1 + j2 * (xs'.map Prod.fst).sum ∧
@@ -436,7 +436,7 @@ theorem mem_sptToSortedAList {α : Type} (spt : Spt α) (x : α) (i : Nat) :
     rw [hspt] at *
     simp
   | false =>
-    simp only [Bool.false_eq_true, if_false, List.not_mem_nil, false_or,
+    simp only [Bool.false_eq_true, ite_false, List.not_mem_nil, false_or,
       List.mem_singleton, Prod.mk.injEq]
     constructor
     · rintro ⟨j1, j2, spt', ⟨h1, h2⟩, hk, hl⟩
@@ -519,9 +519,9 @@ of `toAList` are exactly the tree's domain. HOL's `set` is rendered as the set
 of keys and `domain t` as the reviewed `sptDomain` predicate. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "set_MAP_FST_toAList_domain"]
 theorem setMapFstToAListDomain {α : Type} (t : Spt α) :
-    {x : Nat | x ∈ (sptToAList t).map Prod.fst} = sptDomain t := by
-  funext x
-  apply propext
+    {x : Nat | x ∈ (sptToAList t).map Prod.fst} = Set.ofPred (sptDomain t) := by
+  apply Set.ext
+  intro x
   change (x ∈ (sptToAList t).map Prod.fst) ↔ sptDomain t x
   rw [sptDomain_iff_lookup]
   rw [List.mem_map]

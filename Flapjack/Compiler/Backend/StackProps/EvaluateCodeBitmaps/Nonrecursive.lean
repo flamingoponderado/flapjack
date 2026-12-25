@@ -33,9 +33,8 @@ theorem evaluateCodeBitmapsSkip {width : Nat} [NeZero width] {C F : Type} (s : S
   classical
   rw [StackSemEvaluate.evaluate_skip] at execution
   repeat' (first |
-    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
-  all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
+    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post))
+  exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native halt induction case: the sole premise is actual source
 execution; all three original existential conclusions are retained. -/
@@ -54,7 +53,7 @@ theorem evaluateCodeBitmapsHalt {width : Nat} [NeZero width] {C F : Type} (v : N
   rw [StackSemEvaluate.evaluate_halt] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native ret induction case: the sole premise is actual source
@@ -74,7 +73,7 @@ theorem evaluateCodeBitmapsRet {width : Nat} [NeZero width] {C F : Type} (n : Na
   rw [StackSemEvaluate.evaluate_ret] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native raise induction case: the sole premise is actual source
@@ -94,7 +93,7 @@ theorem evaluateCodeBitmapsRaise {width : Nat} [NeZero width] {C F : Type} (n : 
   rw [StackSemEvaluate.evaluate_raise] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native break induction case: the sole premise is actual source
@@ -113,9 +112,8 @@ theorem evaluateCodeBitmapsBreak {width : Nat} [NeZero width] {C F : Type} (n : 
   classical
   rw [StackSemEvaluate.evaluate_break] at execution
   repeat' (first |
-    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
-  all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
+    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post))
+  exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native continue induction case: the sole premise is actual source
 execution; all three original existential conclusions are retained. -/
@@ -133,9 +131,8 @@ theorem evaluateCodeBitmapsContinue {width : Nat} [NeZero width] {C F : Type} (n
   classical
   rw [StackSemEvaluate.evaluate_continue] at execution
   repeat' (first |
-    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
-  all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
+    (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post))
+  exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native get induction case: the sole premise is actual source
 execution; all three original existential conclusions are retained. -/
@@ -154,7 +151,7 @@ theorem evaluateCodeBitmapsGet {width : Nat} [NeZero width] {C F : Type} (v : Na
   rw [StackSemEvaluate.evaluate_get] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native set induction case: the sole premise is actual source
@@ -174,7 +171,7 @@ theorem evaluateCodeBitmapsSet {width : Nat} [NeZero width] {C F : Type} (name :
   rw [StackSemEvaluate.evaluate_set] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native opCurrHeap induction case: the sole premise is actual source
@@ -194,7 +191,7 @@ theorem evaluateCodeBitmapsOpCurrHeap {width : Nat} [NeZero width] {C F : Type} 
   rw [StackSemEvaluate.evaluate_opCurrHeap] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native tick induction case: the sole premise is actual source
@@ -214,7 +211,7 @@ theorem evaluateCodeBitmapsTick {width : Nat} [NeZero width] {C F : Type} (s : S
   rw [StackSemEvaluate.evaluate_tick] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native locValue induction case: the sole premise is actual source
@@ -234,7 +231,7 @@ theorem evaluateCodeBitmapsLocValue {width : Nat} [NeZero width] {C F : Type} (r
   rw [StackSemEvaluate.evaluate_locValue] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackAlloc induction case: the sole premise is actual source
@@ -254,7 +251,7 @@ theorem evaluateCodeBitmapsStackAlloc {width : Nat} [NeZero width] {C F : Type} 
   rw [StackSemEvaluate.evaluate_stackAlloc] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackFree induction case: the sole premise is actual source
@@ -274,7 +271,7 @@ theorem evaluateCodeBitmapsStackFree {width : Nat} [NeZero width] {C F : Type} (
   rw [StackSemEvaluate.evaluate_stackFree] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackLoad induction case: the sole premise is actual source
@@ -294,7 +291,7 @@ theorem evaluateCodeBitmapsStackLoad {width : Nat} [NeZero width] {C F : Type} (
   rw [StackSemEvaluate.evaluate_stackLoad] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackLoadAny induction case: the sole premise is actual source
@@ -334,7 +331,7 @@ theorem evaluateCodeBitmapsStackStore {width : Nat} [NeZero width] {C F : Type} 
   rw [StackSemEvaluate.evaluate_stackStore] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackStoreAny induction case: the sole premise is actual source
@@ -374,7 +371,7 @@ theorem evaluateCodeBitmapsStackGetSize {width : Nat} [NeZero width] {C F : Type
   rw [StackSemEvaluate.evaluate_stackGetSize] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native stackSetSize induction case: the sole premise is actual source
@@ -394,7 +391,7 @@ theorem evaluateCodeBitmapsStackSetSize {width : Nat} [NeZero width] {C F : Type
   rw [StackSemEvaluate.evaluate_stackSetSize] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native bitmapLoad induction case: the sole premise is actual source
@@ -414,7 +411,7 @@ theorem evaluateCodeBitmapsBitmapLoad {width : Nat} [NeZero width] {C F : Type} 
   rw [StackSemEvaluate.evaluate_bitmapLoad] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native codeBufferWrite induction case: the sole premise is actual source
@@ -434,7 +431,7 @@ theorem evaluateCodeBitmapsCodeBufferWrite {width : Nat} [NeZero width] {C F : T
   rw [StackSemEvaluate.evaluate_codeBufferWrite] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full native dataBufferWrite induction case: the sole premise is actual source
@@ -454,7 +451,7 @@ theorem evaluateCodeBitmapsDataBufferWrite {width : Nat} [NeZero width] {C F : T
   rw [StackSemEvaluate.evaluate_dataBufferWrite] at execution
   repeat' (first |
     (simp only [Prod.mk.injEq] at execution; obtain ⟨-, equality⟩ := execution; subst post) |
-    split at execution | dsimp only at execution)
+    split at execution )
   all_goals exact ⟨0, rfl, rfl, (List.append_nil s.bitmaps).symm⟩
 
 /-- Full shared-memory induction case, including helper failures, timeouts,

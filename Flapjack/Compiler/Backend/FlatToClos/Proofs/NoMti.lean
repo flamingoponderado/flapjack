@@ -20,8 +20,10 @@ private theorem destConstant_noMti (e : ClosLang.Exp) (c : ClosLang.Const)
     | cons a rest => cases op <;> simp at decoded
     | nil =>
       cases op <;> try simp at decoded
-      case intOp op => cases op <;> try simp at decoded <;> simp [noMti, noMtiList]
-      case blockOp op => cases op <;> try simp at decoded <;> simp [noMti, noMtiList]
+      case intOp op =>
+        cases op <;> simp at decoded
+        simp [noMti, noMtiList]
+      case blockOp op => cases op <;> simp at decoded <;> simp [noMti, noMtiList]
 
 private theorem destConstants_noMti (xs : List ClosLang.Exp) (cs : List ClosLang.Const)
     (decoded : destConstants xs = some cs) : noMtiList xs := by
@@ -78,7 +80,7 @@ theorem compileOp_noMti (t : Tra) (op : FlatLang.Op) (xs : List ClosLang.Exp)
       cases a <;> cases b
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
-      all_goals try simp [noMti, safe]
+      all_goals simp [noMti, safe]
       all_goals cases xs with
         | nil => simp [arg1, noMti, noMtiList]
         | cons x xs => cases xs <;> simp [arg1, noMti, noMtiList] at safe ⊢ <;> tauto

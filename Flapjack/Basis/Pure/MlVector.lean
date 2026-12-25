@@ -220,13 +220,13 @@ theorem update_thm {α : Type} [Nonempty α] (vec : HolVector α) (i : Nat) (x :
     have hlen : length (HolVector.Vector vs) = vs.length := rfl
     simp only [update, sub, toList, toListAux_thm, List.drop_zero, hlen]
     by_cases hi : i < vs.length
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       have hidx : i < (vs.set i x).length := by
         rw [List.length_set]
         exact hi
       rw [holEl_eq_getElem i (vs.set i x) hidx]
       exact List.getElem_set_self _
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       rw [set_eq_self_of_length_le vs i x (by omega)]
 
 /-- Original `concat_def` (`mlvectorScript.sml:97`): concatenate the elements of
@@ -540,8 +540,8 @@ theorem findAux_thm {α : Type} [Nonempty α] (f : α → Bool) (vec : HolVector
       rw [List.drop_eq_getElem_cons (l := vs) (i := n) hlt]
       rw [(MlList.holFind_cons f).2 vs[n] (vs.drop (n + 1))]
       by_cases hp : f vs[n]
-      · rw [if_pos hp, if_pos hp]
-      · rw [if_neg hp, if_neg hp]
+      · rw [ite_eq_left hp, ite_eq_left hp]
+      · rw [ite_eq_right hp, ite_eq_right hp]
         exact ih (n + 1) (by omega)
 
 /-- Original `find_thm` (`mlvectorScript.sml:272`): the search is HOL's `FIND`
@@ -722,9 +722,9 @@ theorem collateAux_less_thm {α β : Type} [Nonempty α] [Nonempty β]
         rw [List.drop_eq_getElem_cons (l := vs2) (i := n) hlt2]
         rw [MlList.collate]
         by_cases hp : f vs1[n] vs2[n] = Ordering.eq
-        · rw [if_pos hp, if_pos hp]
+        · rw [ite_eq_left hp, ite_eq_left hp]
           exact ih (n + 1) ⟨by omega, by omega⟩
-        · rw [if_neg hp, if_neg hp]
+        · rw [ite_eq_right hp, ite_eq_right hp]
 
 /-- Original `collate_aux_equal_thm` (`mlvectorScript.sml:364`, `[local]`): with
     equal lengths, the helper is `mllist$collate` on the remaining elements.
@@ -758,9 +758,9 @@ theorem collateAux_equal_thm {α β : Type} [Nonempty α] [Nonempty β]
         rw [List.drop_eq_getElem_cons (l := vs2) (i := n) hlt2]
         rw [MlList.collate]
         by_cases hp : f vs1[n] vs2[n] = Ordering.eq
-        · rw [if_pos hp, if_pos hp]
+        · rw [ite_eq_left hp, ite_eq_left hp]
           exact ih (n + 1) ⟨by omega, by omega⟩
-        · rw [if_neg hp, if_neg hp]
+        · rw [ite_eq_right hp, ite_eq_right hp]
 
 /-- Original `collate_aux_greater_thm` (`mlvectorScript.sml:377`, `[local]`):
     with the second vector shorter, the helper is `mllist$collate` on the
@@ -795,9 +795,9 @@ theorem collateAux_greater_thm {α β : Type} [Nonempty α] [Nonempty β]
         rw [List.drop_eq_getElem_cons (l := vs2) (i := n) hlt2]
         rw [MlList.collate]
         by_cases hp : f vs1[n] vs2[n] = Ordering.eq
-        · rw [if_pos hp, if_pos hp]
+        · rw [ite_eq_left hp, ite_eq_left hp]
           exact ih (n + 1) ⟨by omega, by omega⟩
-        · rw [if_neg hp, if_neg hp]
+        · rw [ite_eq_right hp, ite_eq_right hp]
 
 /-- Original `collate_thm` (`mlvectorScript.sml:388`): `collate` is
     `mllist$collate` on the element lists. Both instances inherit from
@@ -809,15 +809,15 @@ theorem collate_thm {α β : Type} [Nonempty α] [Nonempty β]
     collate f vec1 vec2 = MlList.collate f (toList vec1) (toList vec2) := by
   simp only [collate]
   by_cases hlt : length vec1 < length vec2
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     rw [collateAux_less_thm f vec1 vec2 0 (length vec1) ⟨by omega, hlt⟩]
     rw [List.drop_zero, List.drop_zero]
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     by_cases hgt : length vec2 < length vec1
-    · rw [if_pos hgt]
+    · rw [ite_eq_left hgt]
       rw [collateAux_greater_thm f vec1 vec2 0 (length vec2) ⟨by omega, hgt⟩]
       rw [List.drop_zero, List.drop_zero]
-    · rw [if_neg hgt]
+    · rw [ite_eq_right hgt]
       rw [collateAux_equal_thm f vec1 vec2 0 (length vec2) ⟨by omega, by omega⟩]
       rw [List.drop_zero, List.drop_zero]
 

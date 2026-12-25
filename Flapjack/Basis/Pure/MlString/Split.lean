@@ -103,17 +103,17 @@ private theorem tokensAux_spec (P : HolChar → Bool) (s : MlString) :
     by_cases hf : P (explode s)[n]
     · cases ss with
       | nil =>
-        simp only [hf, if_true, tokensAuxSpec]
+        simp only [hf, ite_true, tokensAuxSpec]
         exact ih [] (n + 1) hnext
       | cons h t =>
-        simp only [hf, if_true, tokensAuxSpec, List.map_cons, explode_implode]
+        simp only [hf, ite_true, tokensAuxSpec, List.map_cons, explode_implode]
         rw [ih [] (n + 1) hnext]
     · cases ss with
       | nil =>
-        simp only [hf, Bool.false_eq_true, if_false, tokensAuxSpec]
+        simp only [hf, Bool.false_eq_true, ite_false, tokensAuxSpec]
         exact ih [(explode s)[n]] (n + 1) hnext
       | cons h t =>
-        simp only [hf, Bool.false_eq_true, if_false, tokensAuxSpec]
+        simp only [hf, Bool.false_eq_true, ite_false, tokensAuxSpec]
         exact ih ((explode s)[n] :: h :: t) (n + 1) hnext
 
 /-- Concatenating the tokens drops the separator characters. -/
@@ -147,20 +147,20 @@ private theorem tokensAux_concat (f : HolChar → Bool) (s : MlString) :
     by_cases hf : f (explode s)[n]
     · cases ss with
       | nil =>
-        simp only [hf, if_true, List.filter_cons]
+        simp only [hf, ite_true, List.filter_cons]
         rw [ih [] (n + 1) hnext]
         simp
       | cons h t =>
-        simp only [hf, if_true, List.filter_cons, concat_cons]
+        simp only [hf, ite_true, List.filter_cons, concat_cons]
         rw [strcat_eq_implode_append, explode_implode, ih [] (n + 1) hnext]
         simp
     · cases ss with
       | nil =>
-        simp only [hf, Bool.false_eq_true, if_false, List.filter_cons,
+        simp only [hf, Bool.false_eq_true, ite_false, List.filter_cons,
           ih [(explode s)[n]] (n + 1) hnext]
         simp
       | cons h t =>
-        simp only [hf, Bool.false_eq_true, if_false, List.filter_cons,
+        simp only [hf, Bool.false_eq_true, ite_false, List.filter_cons,
           ih ((explode s)[n] :: h :: t) (n + 1) hnext]
         simp
 
@@ -222,7 +222,7 @@ private theorem acc_nil_iff (s : MlString) (i j : Nat) (hij : i ≤ j) (hjn : j 
     (explode (substring s i (j - i))).reverse = [] ↔ i = j := by
   have hbound : i + (j - i) ≤ strlen s := by omega
   have hlen : strlen (substring s i (j - i)) = j - i := by
-    rw [strlen_substring, if_pos hbound]
+    rw [strlen_substring, ite_eq_left hbound]
   constructor
   · intro h
     have h0 : (explode (substring s i (j - i))).length = 0 := by
@@ -266,8 +266,8 @@ theorem tokensAlt_tokensAux (f : HolChar → Bool) (s : MlString) :
           have hieq : i = strlen s :=
             (acc_nil_iff s i (strlen s) hij (by omega)).mp hacc.symm
           subst i
-          rw [tokensAux, tokensAltAux.eq_def, if_neg (by omega : ¬ strlen s < strlen s)]
-          rw [if_pos rfl]
+          rw [tokensAux, tokensAltAux.eq_def, ite_eq_right (by omega : ¬ strlen s < strlen s)]
+          rw [ite_eq_left rfl]
       | cons h t =>
           have hhead : .implode (h :: t).reverse = substring s i (strlen s - i) := by
             rw [hacc, List.reverse_reverse, implode_explode]
@@ -277,8 +277,8 @@ theorem tokensAlt_tokensAux (f : HolChar → Bool) (s : MlString) :
               (acc_nil_iff s i (strlen s) hij (by omega)).mpr heq
             rw [hnil] at hacc
             exact List.cons_ne_nil h t hacc
-          rw [tokensAux, tokensAltAux.eq_def, if_neg (by omega : ¬ strlen s < strlen s)]
-          rw [if_neg hne, hhead]
+          rw [tokensAux, tokensAltAux.eq_def, ite_eq_right (by omega : ¬ strlen s < strlen s)]
+          rw [ite_eq_right hne, hhead]
   | succ l ih =>
       intro acc j i h
       obtain ⟨hij, hjn, hlen, hacc⟩ := h
@@ -288,13 +288,13 @@ theorem tokensAlt_tokensAux (f : HolChar → Bool) (s : MlString) :
       | nil =>
           have hieq : i = j := (acc_nil_iff s i j hij hjn).mp hacc.symm
           subst i
-          rw [tokensAux, tokensAltAux.eq_def, if_pos hjn']
+          rw [tokensAux, tokensAltAux.eq_def, ite_eq_left hjn']
           by_cases hf : f (strsub s j)
-          · rw [if_pos hf, if_pos hf, if_pos rfl]
+          · rw [ite_eq_left hf, ite_eq_left hf, ite_eq_left rfl]
             refine ih [] (j + 1) (j + 1) ⟨by omega, by omega, hnext, ?_⟩
             rw [Nat.sub_self]
             simp only [substring_zero_len, explode_implode_eq, List.reverse_nil]
-          · rw [if_neg hf, if_neg hf]
+          · rw [ite_eq_right hf, ite_eq_right hf]
             refine ih [strsub s j] (j + 1) j ⟨by omega, by omega, hnext, ?_⟩
             exact singleton_eq_reverse_substring s j hjn'
       | cons h t =>
@@ -304,9 +304,9 @@ theorem tokensAlt_tokensAux (f : HolChar → Bool) (s : MlString) :
               (acc_nil_iff s i j hij hjn).mpr heq
             rw [hnil] at hacc
             exact List.cons_ne_nil h t hacc
-          rw [tokensAux, tokensAltAux.eq_def, if_pos hjn']
+          rw [tokensAux, tokensAltAux.eq_def, ite_eq_left hjn']
           by_cases hf : f (strsub s j)
-          · rw [if_pos hf, if_pos hf, if_neg hne]
+          · rw [ite_eq_left hf, ite_eq_left hf, ite_eq_right hne]
             have hhead : .implode (h :: t).reverse = substring s i (j - i) := by
               rw [hacc, List.reverse_reverse, implode_explode]
             have htail :
@@ -315,7 +315,7 @@ theorem tokensAlt_tokensAux (f : HolChar → Bool) (s : MlString) :
               rw [Nat.sub_self]
               simp only [substring_zero_len, explode_implode_eq, List.reverse_nil]
             rw [hhead, htail]
-          · rw [if_neg hf, if_neg hf]
+          · rw [ite_eq_right hf, ite_eq_right hf]
             have hacc' :
                 strsub s j :: h :: t = (explode (substring s i (j + 1 - i))).reverse := by
               rw [hacc, explode_substring_succ s i j hij hjn', List.reverse_append]
@@ -335,10 +335,10 @@ private theorem substring_zero_off (s : MlString) (len : Nat) :
     substring s 0 len = .implode ((explode s).take len) := by
   rw [substring, List.drop_zero]
   by_cases h : len ≤ strlen s
-  · rw [if_pos (by simpa using h)]
-  · rw [if_neg (by simpa using h)]
+  · rw [ite_eq_left (by simpa using h)]
+  · rw [ite_eq_right (by simpa using h)]
     have hle : strlen s ≤ len := by omega
-    rw [if_pos (Nat.zero_le _)]
+    rw [ite_eq_left (Nat.zero_le _)]
     rw [List.take_of_length_le (by simpa [strlen_eq_explode_length] using hle)]
 
 /-- A substring from `i` to the end is a suffix of the character list. -/
@@ -346,12 +346,12 @@ private theorem substring_suffix (s : MlString) (i : Nat) :
     substring s i (strlen s - i) = .implode ((explode s).drop i) := by
   rw [substring]
   by_cases hi : i ≤ strlen s
-  · rw [if_pos (by omega)]
+  · rw [ite_eq_left (by omega)]
     have hlen : ((explode s).drop i).length = strlen s - i := by
       rw [List.length_drop, strlen_eq_explode_length]
     rw [List.take_of_length_le (by omega)]
   · have hge : strlen s ≤ i := by omega
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     rw [List.drop_eq_nil_of_le (by simpa [strlen_eq_explode_length] using hge)]
 
 /-- Taking the minimum of the list length and a bound is the same as taking the
@@ -368,20 +368,20 @@ private theorem extract_zero_some (s : MlString) (i : Nat) :
     extract s 0 (some i) = .implode ((explode s).take i) := by
   rw [extract]
   by_cases h : strlen s ≤ 0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have h0 : (explode s).length = 0 := by
       simpa [strlen_eq_explode_length] using h
     rw [List.eq_nil_of_length_eq_zero h0]
     simp
-  · rw [if_neg h, Nat.sub_zero, substring_zero_off, strlen_eq_explode_length, take_min]
+  · rw [ite_eq_right h, Nat.sub_zero, substring_zero_off, strlen_eq_explode_length, take_min]
 
 /-- The suffix extraction is the character-list suffix. -/
 private theorem extract_none (s : MlString) (i : Nat) :
     extract s i none = .implode ((explode s).drop i) := by
   rw [extract]
   by_cases h : strlen s ≤ i
-  · rw [if_pos h, List.drop_eq_nil_of_le (by simpa [strlen_eq_explode_length] using h)]
-  · rw [if_neg h, substring_suffix]
+  · rw [ite_eq_left h, List.drop_eq_nil_of_le (by simpa [strlen_eq_explode_length] using h)]
+  · rw [ite_eq_right h, substring_suffix]
 
 /-- Original `splitl_aux_SPLITP`: the scan-based splitter is the `SPLITP` split
 of the suffix, prefixed by the skipped characters. -/
@@ -403,7 +403,7 @@ theorem splitlAux_splitP (P : HolChar → Bool) (s : MlString) (i : Nat) :
       have htake : (explode s).take (i + 1) = (explode s).take i ++ [strsub s i] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hi, hsub]
         rfl
-      rw [ih1, hdrop, splitP, if_neg (by simp [hp]), htake]
+      rw [ih1, hdrop, splitP, ite_eq_right (by simp [hp]), htake]
       simp only [List.append_assoc]
       rfl
   | case2 i hn =>
@@ -418,7 +418,7 @@ theorem splitlAux_splitP (P : HolChar → Bool) (s : MlString) (i : Nat) :
         have hsub : strsub s i = (explode s)[i] := holEl_eq_getElem i (explode s) hi
         have hdrop : (explode s).drop i = strsub s i :: (explode s).drop (i + 1) := by
           rw [List.drop_eq_getElem_cons hi, hsub]
-        rw [extract_zero_some, extract_none, hdrop, splitP, if_pos (by simp [hp])]
+        rw [extract_zero_some, extract_none, hdrop, splitP, ite_eq_left (by simp [hp])]
         simp
       · have hge : strlen s ≤ i := by omega
         rw [extract_zero_some, extract_none,
@@ -498,7 +498,7 @@ private theorem splitP_any_false {P : HolChar → Bool} {t : List HolChar}
     rw [List.any_cons, Bool.or_eq_false_iff] at ht
     obtain ⟨hh, ht'⟩ := ht
     have hpf : P h = false := by simpa using hh
-    rw [splitP, if_neg (by simp [hpf])]
+    rw [splitP, ite_eq_right (by simp [hpf])]
     rw [ih ht']
 
 /-- Splitting `t ++ x :: l2` when `x` satisfies the predicate: the first
@@ -510,8 +510,8 @@ private theorem splitP_append_sep (P : HolChar → Bool) (x : HolChar) (hx : P x
       if t.any P then ((splitP P t).1, (splitP P t).2 ++ x :: l2) else (t, x :: l2) := by
   rw [splitP_append]
   by_cases ht : t.any P
-  · rw [if_pos ht, if_pos ht]
-  · rw [if_neg ht, if_neg ht]
+  · rw [ite_eq_left ht, ite_eq_left ht]
+  · rw [ite_eq_right ht, ite_eq_right ht]
     simp [splitP, hx]
 
 /-- Original `TOKENS_APPEND`: a separator `x` splits the tokens, so appending
@@ -552,13 +552,13 @@ theorem tokensHOL_append_sep (P : HolChar → Bool) (l1 : List HolChar) (x : Hol
             (by simp [splitP, hp])]
           rw [splitP_append_sep P x hx t l2]
           by_cases ht : t.any P
-          · rw [if_pos ht]
+          · rw [ite_eq_left ht]
             have hlen : (splitP P t).2.length < n := by
               have hle := splitP_snd_length_le P t
               omega
             rw [ih (splitP P t).2.length hlen (splitP P t).2 rfl l2]
             rw [List.cons_append]
-          · rw [if_neg ht]
+          · rw [ite_eq_right ht]
             have htf : t.any P = false := by simpa using ht
             rw [splitP_any_false htf]
             rw [tokensHOL_split_nil P x l2 (x :: l2) (by simp [splitP, hx])]

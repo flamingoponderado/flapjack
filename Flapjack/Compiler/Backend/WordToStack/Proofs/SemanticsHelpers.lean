@@ -73,7 +73,7 @@ theorem wordCallNoneNotBreakContinue {width : Nat} [NeZero width] {C F : Type}
     (execution : WordSemStateFiniteExact.evaluate (.call none dest args handler) source = (result, post)) :
     (∀ n, result ≠ some (.break n)) ∧ (∀ n, result ≠ some (.continue n)) := by
   rw [WordSemStateFiniteExact.evaluate] at execution
-  repeat' (first | split at execution | dsimp only at execution)
+  repeat' (first | split at execution )
   all_goals
     obtain ⟨equal, -⟩ := Prod.mk.inj execution
     subst result
@@ -91,7 +91,7 @@ theorem stackCallNoneNotBreakContinue {width : Nat} [NeZero width] {C F : Type}
     (∀ n, result ≠ some (.break n)) ∧ (∀ n, result ≠ some (.continue n)) := by
   rw [StackSemEvaluate.evaluate_call] at execution
   dsimp only at execution
-  repeat' (first | split at execution | dsimp only at execution)
+  repeat' (first | split at execution )
   all_goals
     obtain ⟨equal, -⟩ := Prod.mk.inj execution
     subst result

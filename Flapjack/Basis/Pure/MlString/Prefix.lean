@@ -108,10 +108,10 @@ theorem isStringThere_SEG (i1 i2 : Nat) (s1 s2 : List HolChar) (n : Nat)
     rw [isStringThereAux]
     simp only [hsub1, hsub2]
     by_cases heq : s1[i1] = s2[i2]
-    · rw [if_pos heq, List.cons.injEq]
+    · rw [ite_eq_left heq, List.cons.injEq]
       simp only [heq, true_and]
       exact hrec
-    · rw [if_neg heq]
+    · rw [ite_eq_right heq]
       simp only [Bool.false_eq_true, false_iff, List.cons.injEq]
       intro h
       exact heq h.1
@@ -148,9 +148,9 @@ theorem isSubstringAux_iff (i len : Nat) (s1 s2 : MlString) (lens1 : Nat)
     have hrec := ih (i + 1) (by omega)
     simp only [isSubstringAux]
     by_cases hthere : isStringThereAux s1 s2 0 i lens1 = true
-    · rw [if_pos hthere]
+    · rw [ite_eq_left hthere]
       exact ⟨fun _ => ⟨0, by omega, by simpa using hthere⟩, fun _ => rfl⟩
-    · rw [if_neg hthere, hrec]
+    · rw [ite_eq_right hthere, hrec]
       constructor
       · rintro ⟨n, hn, hc⟩
         exact ⟨n + 1, by omega,
@@ -215,7 +215,7 @@ theorem isPrefix_eq (s1 s2 : MlString) :
     (isPrefix s1 s2 = true ↔ (explode s1) <+: (explode s2)) := by
   unfold isPrefix
   by_cases hlen : strlen s1 ≤ strlen s2
-  · rw [if_pos hlen]
+  · rw [ite_eq_left hlen]
     have hseg := isStringThere_SEG 0 0 (explode s1) (explode s2) (strlen s1)
       ⟨by
         rw [length_explode]
@@ -226,7 +226,7 @@ theorem isPrefix_eq (s1 s2 : MlString) :
     rw [implode_explode s1, implode_explode s2] at hseg
     rw [hseg, ← length_explode s1, List.prefix_iff_eq_take]
     simp only [List.drop_zero, List.take_length]
-  · rw [if_neg hlen]
+  · rw [ite_eq_right hlen]
     simp only [Bool.false_eq_true, false_iff]
     intro hpre
     have hlen2 : strlen s1 ≤ strlen s2 := by
@@ -269,9 +269,9 @@ theorem oleastLeStep (i : Nat) (P : Nat → Bool) :
       if P i then some i else holOLeast (fun j => i + 1 ≤ j ∧ P j = true) := by
   classical
   by_cases hi : P i
-  · rw [if_pos hi, holOLeast_eq_some]
+  · rw [ite_eq_left hi, holOLeast_eq_some]
     exact ⟨⟨Nat.le_refl i, hi⟩, fun m hm hle => by omega⟩
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     refine holOLeast_congr fun j => ?_
     constructor
     · rintro ⟨hle, hp⟩
@@ -305,7 +305,7 @@ theorem strFindi_OLEAST (P : HolChar → Bool) (i : Nat) (s : MlString) :
           holOLeast (fun j => i ≤ j ∧ j < strlen s ∧ P (strsub s j) = true) =
             holOLeast (fun j => i + 1 ≤ j ∧ j < strlen s ∧ P (strsub s j) = true) := by
         rw [oleast_restrict s P i,
-          oleastLeStep i (fun j => decide (j < strlen s) && P (strsub s j)), if_neg hQ,
+          oleastLeStep i (fun j => decide (j < strlen s) && P (strsub s j)), ite_eq_right hQ,
           ← oleast_restrict s P (i + 1)]
       exact ih.trans hstep.symm
   | case3 i hn =>

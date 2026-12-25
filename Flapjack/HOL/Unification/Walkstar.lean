@@ -138,7 +138,7 @@ theorem walkstarEq {α : Type} (subst : HolFiniteMapExact Nat (Term α))
       | x => x := by
   intro t
   classical
-  simp only [walkstar, dif_pos h]
+  simp only [walkstar, dite_eq_left h]
   exact normalizeEq subst h t
 
 /-- Shared structural step for the occurrence and dependency proofs: a
@@ -148,7 +148,7 @@ theorem walkstarVarLift {α : Type} (s : HolFiniteMapExact Nat (Term α)) (hw : 
     (t : Term α) (u v : Nat) (hu : vars t u) (hv : vars (walkstar s (.var u)) v) :
     vars (walkstar s t) v := by
   classical
-  simp only [walkstar, dif_pos hw] at hv ⊢
+  simp only [walkstar, dite_eq_left hw] at hv ⊢
   induction t with
   | var x =>
     change u = x at hu

@@ -30,10 +30,9 @@ theorem fdomsEqFlookupSomeNoneExact {α β γ : Type} (fm : HolFiniteMapExact α
     fm.domain = fm'.domain ∧ fm.lookup n = some v → ∃ v' : γ, fm'.lookup n = some v' := by
   rintro ⟨hdom, hlookup⟩
   have hmem : fm'.lookup n ≠ none := by
-    have hpoint : fm.domain n = fm'.domain n := congrFun hdom n
-    change (fm.lookup n ≠ none) = (fm'.lookup n ≠ none) at hpoint
-    rw [← hpoint]
-    simp [hlookup]
+    have hpoint : n ∈ fm.domain ↔ n ∈ fm'.domain := Set.ext_iff.mp hdom n
+    change (fm.lookup n ≠ none) ↔ (fm'.lookup n ≠ none) at hpoint
+    exact hpoint.mp (by simp [hlookup])
   exact Option.isSome_iff_exists.mp ((Option.ne_none_iff_isSome (o := fm'.lookup n)).mp hmem)
 
 end Flapjack

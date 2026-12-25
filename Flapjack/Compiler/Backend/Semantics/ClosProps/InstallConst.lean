@@ -51,11 +51,11 @@ theorem doInstall_addToClock {C F : Type} (vs : List ClosSem.Value) (s : State C
   obtain ⟨positive, clockEq⟩ := doInstall_success_clock vs s s' e run
   unfold doInstall at run ⊢
   repeat' first | split at run | simp_all
-  all_goals repeat' split
+  repeat' split
   all_goals simp_all
-  all_goals try rw [← run.2]
-  all_goals try simp_all
-  all_goals try omega
+  rw [← run.2]
+  simp_all
+  omega
 
 /-- A type-error installation commutes with adding clock to both states. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "do_install_type_error_add_to_clock"
@@ -70,9 +70,9 @@ theorem doInstall_typeError_addToClock {C F : Type} (vs : List ClosSem.Value) (s
   subst stateEq
   unfold doInstall at run ⊢
   repeat' first | split at run | simp_all
-  all_goals repeat' split
+  repeat' split
   all_goals simp_all
-  all_goals try assumption
+  all_goals assumption
 
 /-- Installation never returns a raised value. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "do_install_not_Rraise"
@@ -108,7 +108,7 @@ private theorem applyBlock_maxApp {C F : Type} (op : ClosLang.BlockOp) (args : L
     (state next : State C F) (value : ClosSem.Value)
     (run : applyBlock op args state = some (value, next)) : next.maxApp = state.maxApp := by
   unfoldSplit applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric primitives preserve the arity bound. -/
@@ -125,7 +125,9 @@ private theorem applyMemory_maxApp {C F : Type} (op : ClosLang.MemOp) (args : Li
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (
+    rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff]
+    aesop)
   all_goals aesop
 
 /-- The primitive dispatcher preserves the arity bound on success. This is
@@ -336,7 +338,7 @@ theorem evaluate_letrec_const_step {C F : Type} (names : List Flapjack.AstHOL.Va
   dsimp only
   repeat' split
   all_goals try rfl
-  all_goals exact bodyIH _
+  exact bodyIH _
 
 /-- A handler preserves the arity bound through both evaluation stages. -/
 theorem evaluate_handle_const_step {C F : Type} (trace : BackendCommon.Tra)
@@ -534,6 +536,7 @@ theorem evaluate_const {C F : Type} :
                 cases headResult with
                 | err error => exact headConst
                 | val values =>
+                  dsimp only
                   have tailConst := exprIH (second :: tail) env next (by omega) (by simp only [expsWeight] at measure ⊢; omega)
                   cases tailRun : evaluate (second :: tail) env next with
                   | mk tailResult last =>
@@ -583,7 +586,7 @@ theorem evaluate_const {C F : Type} :
                 · apply exprIH [condition] env state (by omega)
                   simp only [expsWeight, expWeight] at measure ⊢; omega
                 · intro choice start bound
-                  cases choice <;> simp only [Bool.false_eq_true, if_false, if_true] <;> apply exprIH _ env start (by omega) <;>
+                  cases choice <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> apply exprIH _ env start (by omega) <;>
                     simp only [expsWeight, expWeight] at measure ⊢ <;> omega
               | app trace location function args =>
                 apply evaluate_app_const_step

@@ -96,22 +96,22 @@ theorem mergeAlt (x y : ValApprox) : mergeHOL x y = mergeTup (x, y) := by
   · intro x h
     simp only [mergeHOL, mergeTup]
   · intro tag xs tag₂ ys h ih
-    simp only [mergeHOL, mergeTup, if_pos h]
+    simp only [mergeHOL, mergeTup, ite_eq_left h]
     rw [ih]
   · intro tag xs tag₂ ys h
-    simp only [mergeHOL, mergeTup, if_neg h]
+    simp only [mergeHOL, mergeTup, ite_eq_right h]
   · intro loc arity loc₂ arity₂ h
-    simp only [mergeHOL, mergeTup, if_pos h]
+    simp only [mergeHOL, mergeTup, ite_eq_left h]
   · intro loc arity loc₂ arity₂ h
-    simp only [mergeHOL, mergeTup, if_neg h]
+    simp only [mergeHOL, mergeTup, ite_eq_right h]
   · intro loc arity body size loc₂ arity₂ body₂ size₂ h
-    simp only [mergeHOL, mergeTup, if_pos h]
+    simp only [mergeHOL, mergeTup, ite_eq_left h]
   · intro loc arity body size loc₂ arity₂ body₂ size₂ h
-    simp only [mergeHOL, mergeTup, if_neg h]
+    simp only [mergeHOL, mergeTup, ite_eq_right h]
   · intro x y h
-    simp only [mergeHOL, mergeTup, if_pos h]
+    simp only [mergeHOL, mergeTup, ite_eq_left h]
   · intro x y h
-    simp only [mergeHOL, mergeTup, if_neg h]
+    simp only [mergeHOL, mergeTup, ite_eq_right h]
   · intro x x_1 h1 h2 h3 h4 h5 h6
     cases x
     all_goals cases x_1

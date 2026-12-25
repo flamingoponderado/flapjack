@@ -30,7 +30,7 @@ private theorem submap_updateEq (s : HolFiniteMapExact Nat Nat) (k v : Nat)
   · rw [hk'] at hk
     rw [h] at hk
     exact absurd hk (by simp)
-  · simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_neg hk']
+  · simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_right hk']
     exact hk
 
 /-- The domain of a single update is the old domain plus the updated key. -/
@@ -176,20 +176,24 @@ private theorem generaliseSubstType (t : InferT) :
             simp only [Set.mem_ofPred_eq]
             constructor
             · rintro ⟨hv, hm⟩
-              rw [tVarsEqn.2.1] at hv
-              obtain ⟨s0, hs, hvs⟩ := hv
-              obtain ⟨t, ht, hfl⟩ := hs
-              exact ⟨⟨t, ht, hfl ▸ hvs⟩, hm⟩
+              have hmv : v ∈ Set.ofPred (tVars (.app ts name)) := hv
+              rw [tVarsEqn.2.1] at hmv
+              simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq] at hmv
+              obtain ⟨_, ⟨t, ht, rfl⟩, htv⟩ := hmv
+              exact ⟨⟨t, ht, htv⟩, hm⟩
             · rintro ⟨⟨t, ht, htv⟩, hm⟩
               refine ⟨?_, hm⟩
+              change v ∈ Set.ofPred (tVars (.app ts name))
               rw [tVarsEqn.2.1]
-              exact ⟨tVars t, ⟨t, ht, rfl⟩, htv⟩
+              exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars t),
+                Set.mem_image_of_mem (fun t => Set.ofPred (tVars t)) (by simpa using ht), htv⟩
           rw [hdom, hset]
         · intro v hv
-          rw [tVarsEqn.2.1] at hv
-          obtain ⟨s0, hs, hvs⟩ := hv
-          obtain ⟨t, ht, hfl⟩ := hs
-          exact hbound v ⟨t, ht, hfl ▸ hvs⟩
+          have hmv : v ∈ Set.ofPred (tVars (.app types name)) := hv
+          rw [tVarsEqn.2.1 types name] at hmv
+          simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq] at hmv
+          obtain ⟨_, ⟨t, ht, rfl⟩, htv⟩ := hmv
+          exact hbound v ⟨t, ht, htv⟩
         · simp only [inferSubst]
           rw [hsubst]
 termination_by sizeOf t

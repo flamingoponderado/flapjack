@@ -29,7 +29,7 @@ L3 ARMv8 semantics; the closed model and its limits are described below and in
   configuration: 32 registers, avoid registers 18/26/31, link register 30,
   `temp = 26`, and CakeML's address/byte/jump/conditional-jump/loc ranges.
 - `Flapjack/Compiler/Backend/Arm8Config/` contains `arm8_names` and
-  `pancakeArm8BackendConfig`, mirroring the MIPS32 configuration modules.
+  `pancakeArm8BackendConfig`.
 
 ## Command-line use
 

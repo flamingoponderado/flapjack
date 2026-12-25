@@ -22,11 +22,11 @@ theorem copyByte_shape {C F : Type} (args : List Value) (source next : BvlSem.St
   unfold BvlSem.applyMemory at run
   repeat' first | split at run | contradiction
   all_goals simp_all [Option.bind_eq_some_iff]
-  all_goals obtain ⟨srcCell, srcLookup, remainder⟩ := run
-  all_goals cases srcCell <;> simp_all [Option.bind_eq_some_iff]
-  all_goals obtain ⟨destCell, destLookup, result⟩ := remainder
-  all_goals cases destCell <;> simp_all [Option.bind_eq_some_iff]
-  all_goals aesop (add safe cases Bool)
+  obtain ⟨srcCell, srcLookup, remainder⟩ := run
+  cases srcCell <;> simp_all [Option.bind_eq_some_iff]
+  obtain ⟨destCell, destLookup, result⟩ := remainder
+  cases destCell <;> simp_all [Option.bind_eq_some_iff]
+  aesop (add safe cases Bool)
 
 /-- An in-place byte copy updates the corresponding target cell. Untagged
 pending BVI dispatcher correspondence review. -/

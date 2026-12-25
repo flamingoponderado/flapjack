@@ -252,7 +252,7 @@ theorem vbEqSize_refTrue (refs : Spt (BvlSem.Ref DataSem.Value)) (i1 i2 n : Nat)
       sptLookup i2 refs = some (.byteArray true bytes) := by
   simp only [vbEqSize, Bool.true_and] at sized
   split at sized <;> simp_all
-  all_goals split at sized <;> simp_all
+  split at sized <;> simp_all
 
 /-- Every successful comparison of two comparison references uses one unit
     of source work. -/
@@ -260,7 +260,7 @@ theorem vbEqSize_refCount (refs : Spt (BvlSem.Ref DataSem.Value)) (i1 i2 n : Nat
     (sized : vbEqSize refs (.refPtr true i1) (.refPtr true i2) = some (n, b)) : n = 1 := by
   simp only [vbEqSize, Bool.true_and] at sized
   split at sized <;> simp_all
-  all_goals split at sized <;> simp_all
+  split at sized <;> simp_all
 
 /-- Without two content-comparing byte arrays, successful reference equality
     compares their source indices. -/
@@ -270,7 +270,7 @@ theorem vbEqSize_refNotBothContent (refs : Spt (BvlSem.Ref DataSem.Value)) (i1 i
     (sized : vbEqSize refs (.refPtr true i1) (.refPtr true i2) = some (n, b)) : b = decide (i1 = i2) := by
   simp only [vbEqSize, Bool.true_and] at sized
   split at sized <;> simp_all
-  all_goals split at sized <;> simp_all
+  split at sized <;> simp_all
 
 end
 end Flapjack.Compiler.Backend.DataToWord.Proofs.Memory

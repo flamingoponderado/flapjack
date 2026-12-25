@@ -32,7 +32,7 @@ theorem tlookup_bij_suff (names : Spt Nat)
     (h : (fun v => v ∈ sptToList names) = sptDomain names) :
     holBij (tlookup names) (fun _ => True) (fun _ => True) := by
   classical
-  set s : Set Nat := sptDomain names with hs
+  set s : Set Nat := Set.ofPred (sptDomain names) with hs
   have hpoint : ∀ v, (v ∈ sptToList names) ↔ v ∈ s := by
     intro v
     exact Iff.of_eq (congrFun h v)

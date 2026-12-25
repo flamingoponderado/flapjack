@@ -11,7 +11,8 @@ namespace Flapjack
 /-- A sparse subtree has no domain key absent from the containing tree. -/
 @[hol "cakeml/misc/miscScript.sml" "subspt_domain_SUBSET"]
 theorem sptSubspt_domainSubset {α : Type} (first second : Spt α)
-    (relation : sptSubspt first second) : Set.Subset (sptDomain first) (sptDomain second) := by
+    (relation : sptSubspt first second) :
+    Set.Subset {k | sptDomain first k} {k | sptDomain second k} := by
   intro key member
   exact (relation key member).1
 
@@ -20,7 +21,7 @@ theorem sptSubspt_domainSubset {α : Type} (first second : Spt α)
     keys force equal `()` lookups. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "subspt_domain"]
 theorem sptSubsptDomainEq (t1 t2 : NumSet) :
-    sptSubspt t1 t2 ↔ Set.Subset (sptDomain t1) (sptDomain t2) := by
+    sptSubspt t1 t2 ↔ Set.Subset {k | sptDomain t1 k} {k | sptDomain t2 k} := by
   constructor
   · intro relation
     exact sptSubspt_domainSubset t1 t2 relation

@@ -47,7 +47,7 @@ theorem simpleValRelDoAppRevGlobal {C D F : Type} (index : Nat) (vr : Value → 
     have lookup := globalLookup vr globals index
     cases l : getGlobal index s.globals <;> cases r : getGlobal index t.globals <;>
       simp_all [optionRel, doApp, applyGlobal, excRel]
-    all_goals rename_i a b; cases a <;> cases b <;> simp_all
+    rename_i a b; cases a <;> cases b <;> simp_all
   | @cons x y _ _ head tail =>
     cases tail with
     | cons next rest => simp [doApp, applyGlobal, excRel]
@@ -60,8 +60,8 @@ theorem simpleValRelDoAppRevGlobal {C D F : Type} (index : Nat) (vr : Value → 
         · have lookup := globalLookup vr globals n.toNat
           cases l : getGlobal n.toNat s.globals <;> cases r : getGlobal n.toNat t.globals <;>
             simp_all [optionRel, doApp, applyGlobal, excRel]
-          all_goals rename_i a b; cases a <;> cases b <;> simp_all
-          all_goals simp [show ¬ n < 0 by omega, lookup, states]
+          rename_i a b; cases a <;> cases b <;> simp_all
+          simp [show ¬ n < 0 by omega, lookup, states]
       | word64 | byteVector | refPtr | block | closureClosure | closureRec | recClosure | recRec =>
         simp [doApp, applyGlobal, excRel]
 
@@ -89,7 +89,7 @@ theorem simpleValRelDoAppRevSetGlobal {C D F : Type} (index : Nat) (vr : Value �
       have unit := unitRelated vr simple
       cases l : getGlobal index s.globals <;> cases r : getGlobal index t.globals <;>
         simp_all [optionRel, doApp, applyGlobal, excRel]
-      all_goals rename_i a b; cases a <;> cases b <;> simp_all
+      rename_i a b; cases a <;> cases b <;> simp_all
 
 /-- Global-allocation case of the reverse primitive simulation. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_do_app_rev"

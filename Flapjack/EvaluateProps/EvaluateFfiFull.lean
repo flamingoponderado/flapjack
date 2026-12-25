@@ -79,15 +79,15 @@ private theorem evaluateFfiFull {σ : Type} (st : State σ) (env : SemEnv Value)
           exact evaluateDecsFfiFull (decClock decoded) evalEnv decs
 termination_by (st.clock, sizeOf es)
 decreasing_by
-  all_goals try subst_vars
+  all_goals subst_vars
   all_goals simp_wf
   all_goals try simp only [listSize_reverse]
-  all_goals try simp only [Prod.lex_def, decClock]
+  all_goals simp only [Prod.lex_def, decClock]
   all_goals try (have := expSize_pos second)
   all_goals try (have := listSize_pos tail)
-  all_goals try dsimp only [decClock] at *
+  all_goals dsimp only [decClock] at *
   all_goals try simp only [Nat.lt_irrefl, false_or, true_and]
-  all_goals try omega
+  all_goals omega
 
 /-- Flapjack induction infrastructure for pattern-match FFI preservation. -/
 private theorem evaluateMatchFfiFull {σ : Type} (st : State σ) (env : SemEnv Value)
@@ -104,13 +104,13 @@ private theorem evaluateMatchFfiFull {σ : Type} (st : State σ) (env : SemEnv V
         exact evaluateFfiFull st { env with v := nsAppend (alistToNs bindings) env.v } [expr]
 termination_by (st.clock, sizeOf clauses)
 decreasing_by
-  all_goals try subst_vars
+  all_goals subst_vars
   all_goals simp_wf
-  all_goals try simp only [Prod.lex_def]
-  all_goals try (have := patSize_pos pat)
-  all_goals try (have := listSize_pos rest)
-  all_goals try simp only [Nat.lt_irrefl, false_or, true_and]
-  all_goals try omega
+  all_goals simp only [Prod.lex_def]
+  all_goals (have := patSize_pos pat)
+  all_goals (have := listSize_pos rest)
+  all_goals simp only [Nat.lt_irrefl, false_or, true_and]
+  all_goals omega
 
 /-- Flapjack induction infrastructure for declaration FFI preservation. -/
 private theorem evaluateDecsFfiFull {σ : Type} (st : State σ) (env : SemEnv Value) (ds : List Dec) :
@@ -140,14 +140,14 @@ private theorem evaluateDecsFfiFull {σ : Type} (st : State σ) (env : SemEnv Va
         exact evaluateDecsFfiFull middle (extendDecEnv inner env) decs
 termination_by (st.clock, sizeOf ds)
 decreasing_by
-  all_goals try subst_vars
+  all_goals subst_vars
   all_goals simp_wf
-  all_goals try simp only [Prod.lex_def]
+  all_goals simp only [Prod.lex_def]
   all_goals try (have := decSize_pos second)
   all_goals try (have := listSize_pos tail)
   all_goals try (have := patSize_pos pat)
   all_goals try simp only [Nat.lt_irrefl, false_or, true_and]
-  all_goals try omega
+  all_goals omega
 end
 
 /-- The original three-part source evaluator FFI transition theorem. -/

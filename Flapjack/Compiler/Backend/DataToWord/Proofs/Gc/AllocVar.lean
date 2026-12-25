@@ -167,7 +167,7 @@ theorem allocVar_gen {width : Nat} [NeZero width] {C F : Type}
       rcases good with h | h <;> subst width <;> norm_num at * <;> omega
     have allocWord : ((w >>> (2 : Nat)) + 1) <<< wordShiftAmount width =
         (gcAllocSize (w.toNat / 4 + 1) : BitVec width) := by
-      rw [gcAllocSize, if_pos requestedBound]
+      rw [gcAllocSize, ite_eq_left requestedBound]
       rcases good with h | h <;> subst width <;>
         apply BitVec.eq_of_toNat_eq <;>
         simp [wordShiftAmount, BitVec.toNat_shiftLeft,
@@ -218,7 +218,7 @@ theorem allocVar_gen {width : Nat} [NeZero width] {C F : Type}
       simp only [ite_true] at run
       cases ffiFlag : conf.callEmptyFfi with
       | false =>
-        simp only [silentFfi, ffiFlag, Bool.false_eq_true, if_false] at run
+        simp only [silentFfi, ffiFlag, Bool.false_eq_true, ite_false] at run
         rw [evalSeqLocal] at run
         simp only [show WordSemStateFiniteExact.evaluate .skip t3 = (none, t3) from by simp [WordSemStateFiniteExact.evaluate]] at run
         rw [evalSeqLocal] at run
@@ -336,7 +336,7 @@ theorem allocVar_gen {width : Nat} [NeZero width] {C F : Type}
   · have compare : wordSemWordCmp .lower (.word (w >>> 2)) (.word (BitVec.ofNat width limit)) = some false := by
       simpa [fits] using cmpEq
     rw [evalIfLocal t1 .lower 1 (.imm (BitVec.ofNat width limit)) _ _ _ _ false t1read (by rfl) compare] at run
-    simp only [Bool.false_eq_true, if_false] at run
+    simp only [Bool.false_eq_true, ite_false] at run
     let t2 := t1.setVar 1 (.word (-1))
     have assignRun : WordSemStateFiniteExact.evaluate (.assign 1 (.const (-1))) t1 = (none, t2) := by
       simp [WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp, t2, WordSemStateFiniteExact.setVar]
@@ -377,7 +377,7 @@ theorem allocVar_gen {width : Nat} [NeZero width] {C F : Type}
     simp only [ite_true] at run
     cases ffiFlag : conf.callEmptyFfi with
     | false =>
-      simp only [silentFfi, ffiFlag, Bool.false_eq_true, if_false] at run
+      simp only [silentFfi, ffiFlag, Bool.false_eq_true, ite_false] at run
       rw [evalSeqLocal] at run
       simp only [show WordSemStateFiniteExact.evaluate .skip t3 = (none, t3) from by simp [WordSemStateFiniteExact.evaluate]] at run
       rw [evalSeqLocal] at run

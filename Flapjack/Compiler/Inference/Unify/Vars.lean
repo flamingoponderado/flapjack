@@ -1,7 +1,11 @@
 module
 
 public import Flapjack.Compiler.Inference.Unify.Substitution
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 @[expose] public section
 
@@ -17,10 +21,11 @@ private theorem encodedListVars (ts : List InferT) (v : Nat) :
 
 @[hol "cakeml/compiler/inference/unifyScript.sml" "t_vars_eqn"]
 theorem tVarsEqn :
-    (∀ x, tVars (.varDb x) = (∅ : Set Nat)) ∧
+    (∀ x, Set.ofPred (tVars (.varDb x)) = (∅ : Set Nat)) ∧
     (∀ (ts : List InferT) tc,
-      tVars (.app ts tc) = Set.sUnion (Set.image tVars (fun t => t ∈ ts))) ∧
-    (∀ u, tVars (.uvar u) = ({u} : Set Nat)) := by
+      Set.ofPred (tVars (.app ts tc)) =
+        Set.sUnion (Set.image (fun t => Set.ofPred (tVars t)) {t | t ∈ ts})) ∧
+    (∀ u, Set.ofPred (tVars (.uvar u)) = ({u} : Set Nat)) := by
   constructor
   · intro x
     apply Set.ext
@@ -32,12 +37,12 @@ theorem tVarsEqn :
   · intro ts tc
     apply Set.ext
     intro v
-    change vars (encodeInferT (.app ts tc)) v ↔ ∃ p : Nat → Prop,
-      (∃ t, t ∈ ts ∧ tVars t = p) ∧ p v
-    simp only [encodeInferT, vars, false_or, encodedListVars]
+    simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq, tVars,
+      encodeInferT, vars, false_or]
+    rw [encodedListVars ts v]
     constructor
     · rintro ⟨t, ht, hv⟩
-      exact ⟨tVars t, ⟨t, ht, rfl⟩, hv⟩
+      exact ⟨Set.ofPred (tVars t), ⟨t, ht, rfl⟩, hv⟩
     · rintro ⟨_, ⟨t, ht, rfl⟩, hv⟩
       exact ⟨t, ht, hv⟩
   · intro u

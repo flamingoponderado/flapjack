@@ -60,7 +60,9 @@ theorem evaluate_zero_constants {C F : Type} (count : Nat) (env : List BvlSem.Va
     | zero => simpa using head
     | succ rest =>
       simp only [List.replicate_succ] at ih ⊢
-      rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, head, ih]
+      rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, head]
+      dsimp only
+      rw [ih]
       rfl
 
 /-- The recursive builder's initial allocation contains one zero placeholder

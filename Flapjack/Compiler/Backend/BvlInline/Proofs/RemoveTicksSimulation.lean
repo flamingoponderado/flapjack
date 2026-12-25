@@ -208,7 +208,9 @@ theorem evaluateRemoveTicks_cons {C F : Type} (clock : Nat) (first second : Bvl.
         change evaluate (second :: tail) env
           { sourceHeadFinal with clock := sourceHeadFinal.clock + tailExtra } = _ at sourceTailRun
         refine ⟨headExtra + tailExtra, sourceTailFinal, ?_, ?_⟩
-        · rw [evaluateTuple, evaluate, fixClock_evaluate, headShift', sourceTailRun]
+        · rw [evaluateTuple, evaluate, fixClock_evaluate, headShift']
+          dsimp only
+          rw [sourceTailRun]
           cases tailResult <;> simp_all
         · cases tailResult <;> simp_all
 

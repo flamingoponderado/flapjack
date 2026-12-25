@@ -35,36 +35,36 @@ private theorem pmatch_nsAppend_same (envC : Namespace ModN ConN (Nat × Stamp))
   · intro env actual
     simp [pmatch]
   · intro env lit actual hne hsame
-    simp [pmatch, if_neg hne, if_pos hsame]
+    simp [pmatch, ite_eq_right hne, ite_eq_left hsame]
   · intro env lit actual hne hnotsame
-    simp [pmatch, if_neg hne, if_neg hnotsame]
+    simp [pmatch, ite_eq_right hne, ite_eq_right hnotsame]
   · intro env name patterns actual values hnone
     simp [pmatch, hnone]
   · intro env name patterns actual values arity expected hlook fits same lengthOk ih
     have appendLookup : nsLookup (nsAppend envC ns') name = some (arity, expected) :=
       (nsLookup_nsAppend_some envC name ns' (arity, expected)).mpr (Or.inl hlook)
-    simp only [pmatch, hlook, appendLookup, if_pos fits, if_pos same, if_pos lengthOk]
+    simp only [pmatch, hlook, appendLookup, ite_eq_left fits, ite_eq_left same, ite_eq_left lengthOk]
     exact ih
   · intro env name patterns actual values arity expected hlook fits same hnotLength
     have appendLookup : nsLookup (nsAppend envC ns') name = some (arity, expected) :=
       (nsLookup_nsAppend_some envC name ns' (arity, expected)).mpr (Or.inl hlook)
-    simp only [pmatch, hlook, appendLookup, if_pos fits, if_pos same, if_neg hnotLength]
+    simp only [pmatch, hlook, appendLookup, ite_eq_left fits, ite_eq_left same, ite_eq_right hnotLength]
     exact Or.inl trivial
   · intro env name patterns actual values arity expected hlook fits hnotSame
     have appendLookup : nsLookup (nsAppend envC ns') name = some (arity, expected) :=
       (nsLookup_nsAppend_some envC name ns' (arity, expected)).mpr (Or.inl hlook)
-    simp only [pmatch, hlook, appendLookup, if_pos fits, if_neg hnotSame]
+    simp only [pmatch, hlook, appendLookup, ite_eq_left fits, ite_eq_right hnotSame]
     exact Or.inl trivial
   · intro env name patterns actual values arity expected hlook hnotFits
     have appendLookup : nsLookup (nsAppend envC ns') name = some (arity, expected) :=
       (nsLookup_nsAppend_some envC name ns' (arity, expected)).mpr (Or.inl hlook)
-    simp only [pmatch, hlook, appendLookup, if_neg hnotFits]
+    simp only [pmatch, hlook, appendLookup, ite_eq_right hnotFits]
     exact Or.inl trivial
   · intro env patterns values lengthOk ih
-    simp only [pmatch, if_pos lengthOk]
+    simp only [pmatch, ite_eq_left lengthOk]
     exact ih
   · intro env patterns values hnotLength
-    simp only [pmatch, if_neg hnotLength]
+    simp only [pmatch, ite_eq_right hnotLength]
     exact Or.inl trivial
   · intro env pattern a index value hstore ih
     simp only [pmatch, hstore]

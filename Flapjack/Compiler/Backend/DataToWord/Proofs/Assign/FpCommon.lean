@@ -23,7 +23,7 @@ theorem word64HalvesAppend (v : BitVec 64) :
   rw [BitVec.getLsbD_append (x := (v >>> (32 : Nat)).setWidth 32) (y := v.setWidth 32)]
   simp [BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight]
   split <;> simp_all
-  all_goals omega
+  omega
 
 /-- Reassemble the state relation from the Word64 evaluator outcome; this supports the FP assignment proofs. -/
 theorem stateRelNextFreeResult {width : Nat} [NeZero width] {C F : Type}

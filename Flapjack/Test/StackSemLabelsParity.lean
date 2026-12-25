@@ -44,23 +44,23 @@ example : ¬ getLabelsExact handlerWithoutReturn (14,15) := by simp [getLabelsEx
 example : ¬ getLabelsExact (.call none (.inl 0) none : TestProg) (1,2) := by simp [getLabelsExact]
 example : ¬ getLabelsExact (.halt 0 : TestProg) (1,2) := by simp [getLabelsExact]
 
-private abbrev code : Flapjack.Spt TestProg :=
+private abbrev probeCode : Flapjack.Spt TestProg :=
   Flapjack.sptInsert 3 ret Flapjack.Spt.ln
 
 -- loccheck_zero_present
-example : locCheckExact code (3,0) := by
-  exact Or.inl ⟨rfl, by simp [code, Flapjack.sptMem, Flapjack.sptDomain,
+example : locCheckExact probeCode (3,0) := by
+  exact Or.inl ⟨rfl, by simp [probeCode, Flapjack.sptMem, Flapjack.sptDomain,
     Flapjack.sptLookup_sptInsert_same]⟩
 -- loccheck_zero_absent
 example : ¬ locCheckExact (Flapjack.Spt.ln : Flapjack.Spt TestProg) (3,0) := by
   simp [locCheckExact, Flapjack.sptMem, Flapjack.sptDomain, Flapjack.sptLookup]
 -- loccheck_label_present: the nonzero-offset existential code lookup.
-example : locCheckExact code (4,5) := by
+example : locCheckExact probeCode (4,5) := by
   exact Or.inr ⟨3, ret,
-    by simpa [code] using (Flapjack.sptLookup_sptInsert_same 3 ret Flapjack.Spt.ln),
+    by simpa [probeCode] using (Flapjack.sptLookup_sptInsert_same 3 ret Flapjack.Spt.ln),
     by simp [getLabelsExact, ret, leaf]⟩
 -- loccheck_label_absent
-example : ¬ locCheckExact code (8,5) := by
+example : ¬ locCheckExact probeCode (8,5) := by
   simp only [locCheckExact]
   intro h
   rcases h with ⟨hzero, _⟩ | ⟨key, program, hlookup, hlabel⟩

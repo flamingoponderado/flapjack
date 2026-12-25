@@ -457,7 +457,7 @@ theorem doApp_ffi_changed {σ : Type} (st : Store Value) (ffi : HolFfiState σ) 
                                 injection hc with hs
                                 exact hempty hs
                               unfold callFFIHOL at hcall
-                              rw [if_neg hname] at hcall
+                              rw [ite_eq_right hname] at hcall
                               cases hor : ffi.oracle (.extCall s) ffi.ffiState conf.explode ws with
                               | final outcome =>
                                   rw [hor] at hcall
@@ -467,7 +467,7 @@ theorem doApp_ffi_changed {σ : Type} (st : Store Value) (ffi : HolFfiState σ) 
                                   rw [hor] at hcall
                                   dsimp only at hcall
                                   by_cases hl : ws'.length = ws.length
-                                  · rw [if_pos hl] at hcall
+                                  · rw [ite_eq_left hl] at hcall
                                     simp only [HolFfiResult.ret.injEq] at hcall
                                     obtain ⟨hffiNew, hwsNew⟩ := hcall
                                     refine ⟨s, conf, lnum, ws, ffi_st, ws', b, rfl, rfl, hstore,
@@ -476,7 +476,7 @@ theorem doApp_ffi_changed {σ : Type} (st : Store Value) (ffi : HolFfiState σ) 
                                     · rw [← hffiNew]
                                     · rw [← hffiNew]
                                     · rw [← hffiNew]
-                                  · rw [if_neg hl] at hcall
+                                  · rw [ite_eq_right hl] at hcall
                                     simp at hcall
               | conv _ _ => simp at hdo
               | closure _ _ _ => simp at hdo

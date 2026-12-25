@@ -59,12 +59,10 @@ theorem simulation_blockBounds {C F : Type} (arguments : List Bvl.Exp)
                 rw [doBlockBounds_target tag fields index newRelocate targetNext]
                 simp
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, BvlSem.applyBlock, reversed] at run
-                  exact (notTypeError run.1.symm).elim
-            | _ =>
-              all_goals
                 simp [BvlSem.doApp, BvlSem.applyBlock, reversed] at run
                 exact (notTypeError run.1.symm).elim
+            | _ =>
+              simp [BvlSem.doApp, BvlSem.applyBlock, reversed] at run
+              exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

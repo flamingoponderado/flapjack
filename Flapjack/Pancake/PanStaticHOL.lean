@@ -201,7 +201,7 @@ theorem length_lt_of_dropWhile_eq_cons {α : Type} (p : α → Bool) :
   | y :: ys, x, rest, h => by
       cases hpy : p y with
       | true =>
-          simp only [List.dropWhile_cons, hpy, if_true] at h
+          simp only [List.dropWhile_cons, hpy, ite_true] at h
           have ih := length_lt_of_dropWhile_eq_cons p ys x rest h
           simp only [List.length_cons]
           omega
@@ -1020,10 +1020,9 @@ mutual
   decreasing_by
     all_goals simp_wf
     any_goals omega
-    any_goals
-      have h : sizeOf (List.map Prod.snd eflds) ≤ sizeOf eflds :=
-        sizeOf_map_snd_le eflds
-      omega
+    have h : sizeOf (List.map Prod.snd eflds) ≤ sizeOf eflds :=
+      sizeOf_map_snd_le eflds
+    omega
 
   /-- HOL's `static_check_exps` half of the mutual `static_check_exp_def`
       (`panStaticScript.sml:1032-1042`): check every expression in order and

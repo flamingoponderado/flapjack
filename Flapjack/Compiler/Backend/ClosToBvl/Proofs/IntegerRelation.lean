@@ -40,11 +40,16 @@ theorem doIntApp_numbers_rel {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
   | cons a args =>
     cases args with
     | nil =>
-      simp only [List.map, ClosSem.doIntApp, BvlSem.doIntApp] <;>
-        (try split_ifs) <;> first | exact True.intro | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
+      simp only [List.map, ClosSem.doIntApp, BvlSem.doIntApp]
+      repeat' ((split_ifs) <;> first
+        | exact True.intro
+        | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl)
     | cons b args =>
-      cases args <;> simp only [List.map, ClosSem.doIntApp, BvlSem.doIntApp] <;>
-        (try split_ifs) <;> first | exact True.intro | exact vRel.number _ | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
+      cases args <;> simp only [List.map, ClosSem.doIntApp, BvlSem.doIntApp]
+      repeat' ((try split_ifs) <;> first
+        | exact True.intro
+        | exact vRel.number _
+        | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl)
 
 /-- Related numeric arguments yield related results whenever the source
 integer primitive succeeds. -/
@@ -73,7 +78,7 @@ theorem doIntApp_success_args (op : ClosLang.IntOp) (args : List ClosSem.Value)
     cases args with
     | nil =>
       cases a <;> cases op <;> simp_all [ClosSem.doIntApp]
-      all_goals exact ⟨[_], rfl⟩
+      exact ⟨[_], rfl⟩
     | cons b args =>
       cases args with
       | nil =>

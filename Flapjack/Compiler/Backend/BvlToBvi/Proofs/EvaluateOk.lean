@@ -50,7 +50,7 @@ theorem evaluateOk_tick {C F : Type} (clock : Nat) (body : Bvl.Exp) (ih : @evalO
   · simp [evaluate, zero] at run
     rcases run with ⟨rfl, rfl⟩
     exact ⟨ok, trivial, envOk⟩
-  · simp only [evaluate, zero, if_false] at run
+  · simp only [evaluate, zero, ite_false] at run
     exact ih env (BvlSem.decClock 1 s) t result (by simp only [BvlSem.decClock]; omega) run
       ((evaluateOk_lemma 1 s).1.2 ok) envOk
 
@@ -228,6 +228,7 @@ theorem evaluateOk_cons {C F : Type} (clock : Nat) (first second : Bvl.Exp) (res
         have subset := BvlProps.evaluate_refs_mono (second :: rest) env mid
         rw [tailRun] at subset
         have valueLast := bvOk_domain_mono mid.refs value last.refs valueOk subset
+        dsimp only at run
         rw [tailRun] at run
         cases tailResult with
         | err error =>
@@ -291,9 +292,9 @@ theorem destThunk_ok {C F : Type} (s : State C F) (thunk value : Value)
   | refPtr flag ptr =>
     simp only [BvlSem.destThunk] at found
     split at found <;> try contradiction
-    all_goals split at found <;> try contradiction
-    all_goals simp_all [stateOk]
-    all_goals grind
+    split at found <;> try contradiction
+    simp_all [stateOk]
+    grind
   | _ => simp [BvlSem.destThunk] at found
 
 /-- Force case of the BVL evaluator invariant, with the source clock-bounded
@@ -305,7 +306,7 @@ theorem evaluateOk_force {C F : Type} (location index : Nat)
     (ok : stateOk s) (envOk : bvOkList s.refs env) :
     stateOk t ∧ evalResultOk t.refs result ∧ bvOkList t.refs env := by
   rw [evaluate] at run
-  repeat' first | split at run | contradiction
+  repeat' split at run
   all_goals simp_all [evalResultOk]
   all_goals try (rcases run with ⟨rfl, rfl⟩; simp_all [bvOkList])
   case h_3 =>

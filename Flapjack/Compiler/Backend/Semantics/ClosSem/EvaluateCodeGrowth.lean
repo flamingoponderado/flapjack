@@ -163,7 +163,7 @@ theorem evaluate_letrec_codeGrowth {C F : Type} (names : List Flapjack.AstHOL.Va
   dsimp only at run
   repeat' split at run
   all_goals try (simp_all [HolFiniteMapExact.submap_refl]; done)
-  all_goals exact bodyIH _ result next run
+  exact bodyIH _ result next run
 
 /-- Ordinary operations preserve code after their arguments have evaluated. -/
 theorem evaluate_ordinaryOp_codeGrowth {C F : Type} (trace : BackendCommon.Tra)

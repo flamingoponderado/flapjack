@@ -19,7 +19,7 @@ private theorem instRemove {width : Nat} [NeZero width]
     stackAsmRemove conf (wInstNative i frame) := by
   cases i with
   | arith a =>
-      cases a <;> try (rename_i op d src ri; cases ri)
+      cases a <;> (rename_i op d src ri; cases ri)
       all_goals simp only [wInstNative, wRegWrite1Native, wReg1, wReg2]
       all_goals try split_ifs
       all_goals simp only [stackAsmRemove, wStackLoadNative, List.append_nil,
@@ -38,7 +38,7 @@ private theorem instRemove {width : Nat} [NeZero width]
   | fp f =>
       cases f
       all_goals by_cases hw : width = 64
-      all_goals simp only [wInstNative, hw, if_true, if_false,
+      all_goals simp only [wInstNative, hw, ite_true, ite_false,
         wRegWrite1Native, wRegWrite2Native, wReg1, wReg2]
       all_goals try split_ifs
       all_goals simp only [stackAsmRemove, wStackLoadNative, List.append_nil,
@@ -47,7 +47,8 @@ private theorem instRemove {width : Nat} [NeZero width]
       all_goals first | trivial | omega
   | const n w =>
       simp only [wInstNative, wRegWrite1Native]
-      split_ifs <;> simp_all [stackAsmRemove, regName] <;> omega
+      split_ifs <;> simp_all [stackAsmRemove, regName]
+      omega
   | skip => trivial
 
 /-- Entire original compiler removal theorem, with exactly its reduced-count
@@ -89,7 +90,8 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
       cases name <;> cases exp
       all_goals simp only [compNative, wReg1]
       all_goals try split_ifs
-      all_goals simp_all [stackAsmRemove, wStackLoadNative, regName, storeNameOfWord] <;> omega
+      all_goals simp_all [stackAsmRemove, wStackLoadNative, regName, storeNameOfWord]
+      all_goals omega
   | shareInst op v exp =>
       simp only [compNative]
       cases addressEq : expToAddrHOL exp with
@@ -131,7 +133,7 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
                 wordToStackStackAsmRemove conf false retCode next frame room rfl
               cases handler with
               | none =>
-                  simp only [compNative, Bool.false_eq_true, if_false, stackAsmRemove]
+                  simp only [compNative, Bool.false_eq_true, ite_false, stackAsmRemove]
                   simp only [copyRetStackAsmRemove conf false frame values _ named]
                   repeat' apply And.intro
                   all_goals first | exact hd.1 | exact liveSafe | apply argumentSafe | apply retSafe | trivial
@@ -142,15 +144,21 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
                         wordToStackStackAsmRemove conf false handleCode next frame room rfl
                       have pushSafe : stackAsmRemove conf (pushHandlerNative false h1 h2 frame : HolProg width) := by
                         simp [pushHandlerNative, stackAsmRemove, named]
-                      simp only [compNative, Bool.false_eq_true, if_false, stackAsmRemove]
+                      simp only [compNative, Bool.false_eq_true, ite_false, stackAsmRemove]
                       simp only [copyRetStackAsmRemove conf true frame values _ named,
                         popHandlerNative, stackAsmRemove, named, true_and,
                         stackHandlerArgsNative]
                       repeat' apply And.intro
-                      all_goals first | exact hd.1 | exact liveSafe | exact pushSafe | apply argumentSafe | apply retSafe | apply handleSafe | trivial
+                      all_goals first
+                        | exact hd.1
+                        | exact liveSafe
+                        | apply argumentSafe
+                        | apply retSafe
+                        | apply handleSafe
+                        | trivial
   | _ =>
       simp only [compNative, wRegWrite1Native, wReg1, wReg2, seqStackFreeNative]
-      all_goals try split_ifs
+      try split_ifs
       all_goals simp only [stackAsmRemove, wStackLoadNative, List.append_nil,
         List.nil_append, List.cons_append, regName]
       all_goals repeat' apply And.intro

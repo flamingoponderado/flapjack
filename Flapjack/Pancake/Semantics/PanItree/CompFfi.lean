@@ -105,8 +105,8 @@ theorem epsilon_if {α : Type} [Nonempty α] (h : Prop) [Decidable h]
     Classical.epsilon (fun x => if h then p x else q x) =
       if h then Classical.epsilon p else Classical.epsilon q := by
   by_cases hh : h
-  · simp only [if_pos hh]
-  · simp only [if_neg hh]
+  · simp only [ite_eq_left hh]
+  · simp only [ite_eq_right hh]
 
 /-- HOL `comp_ffi_def` (`pan_itreeSemScript.sml:1574-1596`): run the loop and
     return the pair it halts on.  HOL writes this as `WHILE`, whose value is the
@@ -190,7 +190,7 @@ theorem compFfiRel_vis_char {σ : Type} {width : Nat} [NeZero width]
       subst hws1
       subst hg
       simp only [horacle]
-      exact if_pos hlen ▸ hrec
+      exact ite_eq_left hlen ▸ hrec
   | visFail horacle hlen hrec =>
       obtain ⟨hsc, hg⟩ := holVisInjEq.mp ht
       injection hsc with hs1 hrest
@@ -200,7 +200,7 @@ theorem compFfiRel_vis_char {σ : Type} {width : Nat} [NeZero width]
       subst hws1
       subst hg
       simp only [horacle]
-      exact if_neg hlen ▸ hrec
+      exact ite_eq_right hlen ▸ hrec
   | visFinal horacle hrec =>
       obtain ⟨hsc, hg⟩ := holVisInjEq.mp ht
       injection hsc with hs1 hrest
@@ -234,9 +234,9 @@ theorem compFfiRel_vis_iff {σ : Type} {width : Nat} [NeZero width]
             else CompFfiRel fs (g (.inl (.inl .failed))) out) := by
           simpa only [horacle] using h
         by_cases hlen : ws.length = ws'.length
-        · rw [if_pos hlen] at hh
+        · rw [ite_eq_left hlen] at hh
           exact CompFfiRel.visRet horacle hlen hh
-        · rw [if_neg hlen] at hh
+        · rw [ite_eq_right hlen] at hh
           exact CompFfiRel.visFail horacle hlen hh
     | final outcome =>
         have hh : CompFfiRel fs (g (.inl (.inl outcome))) out := by

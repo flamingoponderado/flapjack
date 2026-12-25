@@ -102,20 +102,16 @@ theorem simulation_ffi {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlStrin
                               simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp,
                                 BviSem.toBvl, adjustBv, targetConfig, targetBytes, ← ffiEq, ffiRun]
                         | _ =>
-                          all_goals
-                            simp [BvlSem.doApp, reversed, configLookup, bytesLookup] at run
-                            exact (notTypeError run.1.symm).elim
+                          simp [BvlSem.doApp, reversed, configLookup, bytesLookup] at run
+                          exact (notTypeError run.1.symm).elim
                   | _ =>
-                    all_goals
-                      simp [BvlSem.doApp, reversed, configLookup] at run
-                      exact (notTypeError run.1.symm).elim
+                    simp [BvlSem.doApp, reversed, configLookup] at run
+                    exact (notTypeError run.1.symm).elim
               | _ =>
-                all_goals
-                  simp [BvlSem.doApp, reversed] at run
-                  exact (notTypeError run.1.symm).elim
+                simp [BvlSem.doApp, reversed] at run
+                exact (notTypeError run.1.symm).elim
             | _ =>
-              all_goals
-                cases second <;> simp [BvlSem.doApp, reversed] at run <;>
-                  exact (notTypeError run.1.symm).elim
+              cases second <;> simp [BvlSem.doApp, reversed] at run <;>
+                exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

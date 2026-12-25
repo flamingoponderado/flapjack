@@ -285,7 +285,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals try have bound := sizeOf_map_snd_le fns
+  all_goals have bound := sizeOf_map_snd_le fns
   all_goals omega
 
 private theorem callsSingList_locationSome (es : List Exp) (s : State) :
@@ -294,7 +294,10 @@ private theorem callsSingList_locationSome (es : List Exp) (s : State) :
       everyFnLocationSome ((callsSingList es s).2.2.map (fun p => p.2.2)) := by
   preserveAnnotMany es s callsSing_locationSome callsSingList_locationSome everyFnLocationSome
 termination_by sizeOf es
-decreasing_by all_goals subst_vars; all_goals simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 end
 
 /-- Direct-call conversion preserves function locations in the output and
@@ -320,7 +323,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals try have bound := sizeOf_map_snd_le fns
+  all_goals have bound := sizeOf_map_snd_le fns
   all_goals omega
 
 private theorem callsSingList_varsNone (es : List Exp) (s : State) :
@@ -329,7 +332,10 @@ private theorem callsSingList_varsNone (es : List Exp) (s : State) :
       everyFnVarsNone ((callsSingList es s).2.2.map (fun p => p.2.2)) := by
   preserveAnnotMany es s callsSing_varsNone callsSingList_varsNone everyFnVarsNone
 termination_by sizeOf es
-decreasing_by all_goals subst_vars; all_goals simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 end
 
 /-- Direct-call conversion preserves absent function-variable annotations in the output and
@@ -555,7 +561,9 @@ private theorem countList (es : List Exp) (s : State) (k : Nat) :
           List.count_append] at *
         omega
 termination_by sizeOf es
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 end
 
 /-- Direct-call conversion preserves the multiplicity bound for code locations.

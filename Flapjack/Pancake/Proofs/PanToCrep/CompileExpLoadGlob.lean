@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.PanToCrep.CompileExact
 public import Flapjack.Pancake.Proofs.PanToCrep.CodeRelExact
 public import Flapjack.Pancake.Proofs.PanToCrep.StateRelFiniteSupport
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -135,9 +136,9 @@ theorem compFieldHOL_noLoadGlob {width : Nat} [NeZero width]
   | nil => exact noLoadGlobListHOL_const 0
   | cons shape shapes ih =>
       by_cases hindex : index = 0
-      · simp only [compFieldHOL, hindex, if_true]
+      · simp only [compFieldHOL, hindex, ite_true]
         exact noLoadGlobListHOL_take expressions h (sizeOfShapeHOL shape)
-      · simp only [compFieldHOL, hindex, if_false]
+      · simp only [compFieldHOL, hindex, ite_false]
         exact ih (index - 1) _
           (noLoadGlobListHOL_drop expressions h (sizeOfShapeHOL shape))
 
@@ -150,12 +151,12 @@ theorem loadShapeBytesHOLW_noLoadGlob {width : Nat} [NeZero width]
   | succ count ih =>
       simp only [loadShapeBytesHOLW]
       by_cases hzero : address == 0
-      · rw [if_pos hzero]
+      · rw [ite_eq_left hzero]
         refine noLoadGlobListHOL_append
           ([CrepExpHOL.load value] : List (CrepExpHOL width)) _
           (noLoadGlobListHOL_singleton _ (noLoadGlobHOL_load value h))
           (ih (address + BitVec.ofNat width (width / 8)))
-      · rw [if_neg hzero]
+      · rw [ite_eq_right hzero]
         refine noLoadGlobListHOL_append
           ([CrepExpHOL.load (CrepExpHOL.op BinOp.add [value, CrepExpHOL.const address])] :
             List (CrepExpHOL width)) _
@@ -256,22 +257,21 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
   apply compileExpExactHOLW.induct (context := ct)
     (motive1 := fun e => NoLoadGlobListHOL (compileExpExactHOLW ct e).1)
     (motive2 := fun es => NoLoadGlobListHOL ((compileExpExactHOLWList ct es).flatMap Prod.fst))
-  case case1 =>
-    intro value
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_const value
+  -- Routine cases: constants, address leaves, and the rejected non-cons shape
+  -- cases whose own hypothesis closes the goal.
+  close_cases leaving case2 case5 case6 case7 case10 case12 case14 case16 case18 case20
+      case22 case27 case28 =>
+    intros
+    simp only [compileExpExactHOLW, *]
+    first
+    | exact noLoadGlobListHOL_const _
+    | exact noLoadGlobListHOL_baseAddr
+    | exact noLoadGlobListHOL_topAddr
+    | assumption
   case case2 =>
     intro name shape names hlookup
     simp only [compileExpExactHOLW, hlookup]
     exact noLoadGlobListHOL_varList names
-  case case3 =>
-    intro name hlookup
-    simp only [compileExpExactHOLW, hlookup]
-    exact noLoadGlobListHOL_const 0
-  case case4 =>
-    intro name
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_const 0
   case case5 =>
     intro expressions ih
     simp only [compileExpExactHOLW]
@@ -297,14 +297,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
         | named name =>
             simp only [compileExpExactHOLW, h]
             exact noLoadGlobListHOL_const 0
-  case case8 =>
-    intro name fields
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_const 0
-  case case9 =>
-    intro name value
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_const 0
   case case10 =>
     intro shape expression address tail snd hcompiled ih
     simp only [compileExpExactHOLW, hcompiled]
@@ -312,10 +304,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
       (noLoadGlobHOL_of_mem _ address ih (by
         rw [hcompiled]
         exact List.mem_cons_self))
-  case case11 =>
-    intro shape expression snd hcompiled ih
-    simp only [compileExpExactHOLW, hcompiled]
-    exact noLoadGlobListHOL_const 0
   case case12 =>
     intro expression address tail hcompiled ih
     simp only [compileExpExactHOLW, hcompiled]
@@ -323,23 +311,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
       (noLoadGlobHOL_of_mem _ address ih (by
         rw [hcompiled]
         exact List.mem_cons_self)))
-  case case13 =>
-    intro expression hnotcons ih
-    cases h : compileExpExactHOLW ct expression with
-    | mk compiledExpressions compiledShape =>
-        cases compiledExpressions with
-        | nil =>
-            simp only [compileExpExactHOLW, h]
-            exact noLoadGlobListHOL_const 0
-        | cons address tail =>
-            cases compiledShape with
-            | one => exact absurd h (hnotcons address tail)
-            | comb shapes =>
-                simp only [compileExpExactHOLW, h]
-                exact noLoadGlobListHOL_const 0
-            | named name =>
-                simp only [compileExpExactHOLW, h]
-                exact noLoadGlobListHOL_const 0
   case case14 =>
     intro expression address tail hcompiled ih
     simp only [compileExpExactHOLW, hcompiled]
@@ -347,23 +318,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
       (noLoadGlobHOL_of_mem _ address ih (by
         rw [hcompiled]
         exact List.mem_cons_self)))
-  case case15 =>
-    intro expression hnotcons ih
-    cases h : compileExpExactHOLW ct expression with
-    | mk compiledExpressions compiledShape =>
-        cases compiledExpressions with
-        | nil =>
-            simp only [compileExpExactHOLW, h]
-            exact noLoadGlobListHOL_const 0
-        | cons address tail =>
-            cases compiledShape with
-            | one => exact absurd h (hnotcons address tail)
-            | comb shapes =>
-                simp only [compileExpExactHOLW, h]
-                exact noLoadGlobListHOL_const 0
-            | named name =>
-                simp only [compileExpExactHOLW, h]
-                exact noLoadGlobListHOL_const 0
   case case16 =>
     intro operator expressions heads hheads ih
     simp only [compileExpExactHOLW, hheads]
@@ -372,10 +326,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
         heads (by
           rw [flatten_map_eq_flatMap]
           exact ih) hheads))
-  case case17 =>
-    intro operator expressions hheads ih
-    simp only [compileExpExactHOLW, hheads]
-    exact noLoadGlobListHOL_const 0
   case case18 =>
     intro operator expressions heads hheads ih
     simp only [compileExpExactHOLW, hheads]
@@ -384,10 +334,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
         heads (by
           rw [flatten_map_eq_flatMap]
           exact ih) hheads))
-  case case19 =>
-    intro operator expressions hheads ih
-    simp only [compileExpExactHOLW, hheads]
-    exact noLoadGlobListHOL_const 0
   case case20 =>
     intro operator left right leftHead leftTail leftShape rightHead rightTail rightShape
       hright hleft ihLeft ihRight
@@ -399,24 +345,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
       (noLoadGlobHOL_of_mem _ rightHead ihRight (by
         rw [hright]
         exact List.mem_cons_self)))
-  case case21 =>
-    intro operator left right hnotcons ihLeft ihRight
-    cases hLeft : compileExpExactHOLW ct left with
-    | mk leftExpressions leftShape =>
-        cases hRight : compileExpExactHOLW ct right with
-        | mk rightExpressions rightShape =>
-            cases leftExpressions with
-            | nil =>
-                simp only [compileExpExactHOLW, hLeft]
-                exact noLoadGlobListHOL_const 0
-            | cons leftHead leftTail =>
-                cases rightExpressions with
-                | nil =>
-                    simp only [compileExpExactHOLW, hLeft, hRight]
-                    exact noLoadGlobListHOL_const 0
-                | cons rightHead rightTail =>
-                    exact absurd hRight (hnotcons leftHead leftTail leftShape
-                      rightHead rightTail rightShape hLeft)
   case case22 =>
     intro operator left right leftHead leftTail leftShape rightHead rightTail rightShape
       hright hleft ihLeft ihRight
@@ -428,33 +356,6 @@ theorem compileExpExactHOLW_noLoadGlob {width ctxtWidth : Nat} [NeZero width]
       (noLoadGlobHOL_of_mem _ rightHead ihRight (by
         rw [hright]
         exact List.mem_cons_self)))
-  case case23 =>
-    intro operator left right hnotcons ihLeft ihRight
-    cases hLeft : compileExpExactHOLW ct left with
-    | mk leftExpressions leftShape =>
-        cases hRight : compileExpExactHOLW ct right with
-        | mk rightExpressions rightShape =>
-            cases leftExpressions with
-            | nil =>
-                simp only [compileExpExactHOLW, hLeft]
-                exact noLoadGlobListHOL_const 0
-            | cons leftHead leftTail =>
-                cases rightExpressions with
-                | nil =>
-                    simp only [compileExpExactHOLW, hLeft, hRight]
-                    exact noLoadGlobListHOL_const 0
-                | cons rightHead rightTail =>
-                    exact absurd hRight (hnotcons leftHead leftTail leftShape
-                      rightHead rightTail rightShape hLeft)
-  case case24 =>
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_baseAddr
-  case case25 =>
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_topAddr
-  case case26 =>
-    simp only [compileExpExactHOLW]
-    exact noLoadGlobListHOL_const _
   case case27 =>
     simp only [compileExpExactHOLWList, List.flatMap_nil]
     exact noLoadGlobListHOL_nil

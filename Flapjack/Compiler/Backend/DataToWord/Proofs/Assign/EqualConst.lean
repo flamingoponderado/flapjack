@@ -260,7 +260,7 @@ theorem assignEqualConst_correct {width : Nat} [NeZero width] {C F : Type}
               simp [eq, sourceNe]
           have eval : WordSemStateFiniteExact.evaluate (assignEqualConst (.int i) conf n l dest none arg).1 target =
               (none, target.setVar (adjustVar dest) (.word (if word = smallnum i then 18 else 2))) := by
-            simp only [assignEqualConst, Build.partWords, small, if_true]
+            simp only [assignEqualConst, Build.partWords, small, ite_true]
             change WordSemStateFiniteExact.evaluate (setBool (adjustVar dest) .equal (adjustVar arg) (.imm (smallnum i))) target = _
             simp only [setBool]
             rw [WordSemStateFiniteExact.evaluate, wordRead]
@@ -284,7 +284,7 @@ theorem assignEqualConst_correct {width : Nat} [NeZero width] {C F : Type}
             have sourceEq : decide (i = j) = false := by simp [Ne.symm neq]
             have buildNone : Build.partWords (width := width) conf .ln (.int i) 0 = none := by
               simp only [bignumWords, Misc.Multiword.i2mw] at bin
-              simp only [Build.partWords, small, if_false, Misc.Multiword.i2mw]
+              simp only [Build.partWords, small, ite_false, Misc.Multiword.i2mw]
               cases enc : encodeHeader (width := width) conf (if i < 0 then 7 else 3)
                   (Misc.Multiword.n2mw (width := width) i.natAbs).length <;> simp_all
             have eval : WordSemStateFiniteExact.evaluate (assignEqualConst (.int i) conf n l dest none arg).1 target =
@@ -488,7 +488,7 @@ theorem assignEqualConst_correct {width : Nat} [NeZero width] {C F : Type}
             have low : holWordExtract 31 0 constant 32 = BitVec.ofNat 32 (constant.toNat % 2 ^ 32) := by
               apply BitVec.eq_of_toNat_eq
               simp [holWordExtract]
-            simp only [show (32 : Nat) < 64 by decide, if_true, high, low] at wordsEq
+            simp only [show (32 : Nat) < 64 by decide, ite_true, high, low] at wordsEq
             subst words
             have enc : encodeHeader (width := 32) conf 3 2 = some header := by simpa using encoded
             refine ⟨Build.makePtr conf 0 (0 : BitVec 32) 2, ?_⟩
@@ -497,7 +497,7 @@ theorem assignEqualConst_correct {width : Nat} [NeZero width] {C F : Type}
             have full : holWordExtract 63 0 constant 64 = BitVec.ofNat 64 constant.toNat := by
               apply BitVec.eq_of_toNat_eq
               simp [holWordExtract, Nat.mod_eq_of_lt constant.isLt]
-            simp only [show ¬ (64 : Nat) < 64 by decide, if_false, full] at wordsEq
+            simp only [show ¬ (64 : Nat) < 64 by decide, ite_false, full] at wordsEq
             subst words
             have enc : encodeHeader (width := 64) conf 3 1 = some header := by simpa using encoded
             refine ⟨Build.makePtr conf 0 (0 : BitVec 64) 1, ?_⟩

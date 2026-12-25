@@ -57,54 +57,54 @@ theorem sptSize_sptInsert {α : Type} :
     cases tree with
     | ln =>
       by_cases hzero : key = 0
-      · rw [sptInsert_ln, if_pos hzero]
+      · rw [sptInsert_ln, ite_eq_left hzero]
         simp [sptLookup, sptDomain]
       · have hsub := ih ((key - 1) / 2) (by omega) value (.ln : Spt α)
         by_cases hparity : key % 2 = 0
-        · rw [sptInsert_ln, if_neg hzero, if_pos hparity]
+        · rw [sptInsert_ln, ite_eq_right hzero, ite_eq_left hparity]
           simp [sptLookup, sptDomain, hsub]
-        · rw [sptInsert_ln, if_neg hzero, if_neg hparity]
+        · rw [sptInsert_ln, ite_eq_right hzero, ite_eq_right hparity]
           simp [sptLookup, sptDomain, hsub]
     | ls existing =>
       by_cases hzero : key = 0
-      · rw [sptInsert_ls, if_pos hzero]
+      · rw [sptInsert_ls, ite_eq_left hzero]
         simp [sptLookup, sptDomain, hzero]
       · have hsub := ih ((key - 1) / 2) (by omega) value (.ln : Spt α)
         by_cases hparity : key % 2 = 0
-        · rw [sptInsert_ls, if_neg hzero, if_pos hparity]
+        · rw [sptInsert_ls, ite_eq_right hzero, ite_eq_left hparity]
           simp [sptLookup, sptDomain, hzero, hsub]
-        · rw [sptInsert_ls, if_neg hzero, if_neg hparity]
+        · rw [sptInsert_ls, ite_eq_right hzero, ite_eq_right hparity]
           simp [sptLookup, sptDomain, hzero, hsub]
     | bn left right =>
       by_cases hzero : key = 0
-      · rw [sptInsert_bn, if_pos hzero]
+      · rw [sptInsert_bn, ite_eq_left hzero]
         simp [sptLookup, sptDomain, hzero]
       · by_cases hparity : key % 2 = 0
         · have hsub := ih ((key - 1) / 2) (by omega) value left
-          rw [sptInsert_bn, if_neg hzero, if_pos hparity]
+          rw [sptInsert_bn, ite_eq_right hzero, ite_eq_left hparity]
           by_cases hdom : (sptLookup ((key - 1) / 2) left).isSome
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
             omega
         · have hsub := ih ((key - 1) / 2) (by omega) value right
-          rw [sptInsert_bn, if_neg hzero, if_neg hparity]
+          rw [sptInsert_bn, ite_eq_right hzero, ite_eq_right hparity]
           by_cases hdom : (sptLookup ((key - 1) / 2) right).isSome
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
             omega
     | bs left existing right =>
       by_cases hzero : key = 0
-      · rw [sptInsert_bs, if_pos hzero]
+      · rw [sptInsert_bs, ite_eq_left hzero]
         simp [sptLookup, sptDomain, hzero]
       · by_cases hparity : key % 2 = 0
         · have hsub := ih ((key - 1) / 2) (by omega) value left
-          rw [sptInsert_bs, if_neg hzero, if_pos hparity]
+          rw [sptInsert_bs, ite_eq_right hzero, ite_eq_left hparity]
           by_cases hdom : (sptLookup ((key - 1) / 2) left).isSome
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
             omega
         · have hsub := ih ((key - 1) / 2) (by omega) value right
-          rw [sptInsert_bs, if_neg hzero, if_neg hparity]
+          rw [sptInsert_bs, ite_eq_right hzero, ite_eq_right hparity]
           by_cases hdom : (sptLookup ((key - 1) / 2) right).isSome
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]
           · simp [sptLookup, sptDomain, hzero, hparity, hsub, hdom]

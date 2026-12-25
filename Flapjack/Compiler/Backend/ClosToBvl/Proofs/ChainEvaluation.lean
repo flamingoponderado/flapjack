@@ -309,6 +309,7 @@ theorem evaluate_extractName_compiled {C F : Type} (maxApp start : Nat)
       rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, markerRun] at run
       cases realRun : BvlSem.evaluate (first :: rest) [] s with
       | mk realResult realFinal =>
+        dsimp only at run
         rw [realRun] at run
         cases realResult with
         | err error =>

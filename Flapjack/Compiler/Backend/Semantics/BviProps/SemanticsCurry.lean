@@ -203,8 +203,8 @@ theorem semantics_CURRY_I {C D F : Type} (ffi : HolFfiState F)
         initialState ffi code (BackendProps.stateCo (Function.curry id) oracle) compiler
           clock)).1 = .err error ∧
         error ≠ .abort .timeoutError ∧ ∀ event, error ≠ .abort (.ffiError event))
-  · simp only [if_pos hfail]
-  · simp only [if_neg hfail]
+  · simp only [ite_eq_left hfail]
+  · simp only [ite_eq_right hfail]
     split
     · rename_i sourceSome
       split

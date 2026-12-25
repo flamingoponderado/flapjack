@@ -87,17 +87,17 @@ theorem arm8Ast_nonempty (w : HolAsm 64) : arm8Ast w ≠ [] := by
       | skip => simp [arm8Ast]
       | const r v =>
           simp only [arm8Ast]
-          try (repeat' split)
+          (repeat' split)
           all_goals simp
       | arith op =>
           cases op with
           | binop b d s ri =>
-              cases ri <;> (simp only [arm8Ast]; try (repeat' split); all_goals simp)
+              cases ri <;> (simp only [arm8Ast]; (repeat' split); all_goals simp)
           | shift sh d s ri =>
               cases ri with
               | reg r => simp [arm8Ast]
               | imm v =>
-                  cases sh <;> (simp only [arm8Ast]; try (repeat' split); all_goals simp)
+                  cases sh <;> (simp only [arm8Ast]; (repeat' split); all_goals simp)
           | div d a b => simp [arm8Ast]
           | longMul a b c d => simp [arm8Ast]
           | longDiv a b c d e => simp [arm8Ast]
@@ -109,7 +109,7 @@ theorem arm8Ast_nonempty (w : HolAsm 64) : arm8Ast w ≠ [] := by
           | addr base off =>
               cases op <;>
                 (simp [arm8Ast, arm8LoadStoreAst, arm8LoadStoreAst32, arm8LoadStoreAst16];
-                 try (repeat' split); all_goals simp)
+                 (repeat' split); all_goals simp)
       | fp f => simp [arm8Ast]
   | jump t => simp [arm8Ast]
   | jumpCmp op s ri t =>
@@ -120,7 +120,7 @@ theorem arm8Ast_nonempty (w : HolAsm 64) : arm8Ast w ≠ [] := by
   | jumpReg r => simp [arm8Ast]
   | loc r off =>
       simp only [arm8Ast]
-      try (repeat' split)
+      (repeat' split)
       all_goals simp
 
 /-- `arm8_enc` is four bytes per lowered instruction. -/

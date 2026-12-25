@@ -555,7 +555,9 @@ theorem validSexp_expsexp (e : Flapjack.AstHOL.Exp) : validSexp (expsexp e) = tr
     intro x hx
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl
-    all_goals first | decide | exact iha | exact ihb | exact ihc
+    · exact iha
+    · exact ihb
+    · exact ihc
   · intro e ps ih ihps
     simp only [expsexp]
     refine validSexp_node "Mat" _ (by decide) ?_

@@ -39,7 +39,7 @@ private theorem returnStateRel {width : Nat} [NeZero width] {C F : Type}
       (Option.map₂ (fun x y => x + y) (wordSemStackSize t.stack) (some 0)) t.stackMax := by
     cases hsize : wordSemStackSize t.stack <;> cases hlocal : t.localsSize <;> cases hmax' : t.stackMax
     all_goals simp [hsize, hlocal, hmax', BackendProps.optionLe] at hacc ⊢
-    all_goals omega
+    omega
   simp only [stateRel, DataSem.flushState, Bool.false_eq_true, ↓reduceIte,
     WordSemStateFiniteExact.flushState]
   refine ⟨hffi, hclock, hhandler, hgc, hcode, horacle, hgood, hshift, htstamp,

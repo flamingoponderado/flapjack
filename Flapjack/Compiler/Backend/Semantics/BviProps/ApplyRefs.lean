@@ -29,7 +29,7 @@ theorem doInstall_refs_mono {C F R : Type} (args : List Value)
     (run : doInstall (R := R) args s = .val (value, t))
     (key : Nat) (present : s.refs.lookup key ≠ none) : t.refs.lookup key ≠ none := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- Flapjack infrastructure: successful BVI primitive application preserves
 every previously allocated key, including through the BVL fallback. -/
@@ -44,6 +44,7 @@ theorem doApp_refs_mono {C F : Type} (op : ClosLang.Op) (args : List Value)
     repeat' split at run
     all_goals simp_all
     all_goals try (exact doAppAux_refs_mono _ _ s t value (by assumption) key present)
-    all_goals try (rcases run with ⟨_, rfl⟩; exact BvlProps.doApp_refs_mono _ _ (toBvl s) _ _ (by assumption) key present)
+    (rcases run with ⟨_, rfl⟩
+     exact BvlProps.doApp_refs_mono _ _ (toBvl s) _ _ (by assumption) key present)
 
 end Flapjack.Compiler.Backend.BviProps

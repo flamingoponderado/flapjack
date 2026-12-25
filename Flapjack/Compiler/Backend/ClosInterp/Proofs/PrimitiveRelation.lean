@@ -75,7 +75,8 @@ theorem applyMemory_replaceCompiler {C F : Type} (op : ClosLang.MemOp) (args : L
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals try (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;> simp
+    [Option.map_bind, Function.comp_def]))
 
 /-- Replace compiler fields in a successful primitive result. -/
 def replaceCompilerResult {C F : Type} (compiler : ClosSem.Compiler C) (oracle : ClosSem.CompileOracle C)
@@ -151,7 +152,7 @@ theorem applyBlock_compilerFields {C F : Type} (op : ClosLang.BlockOp) (args : L
   unfold CompilerFieldsPreserved
   repeat' split at run
   all_goals simp_all
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric primitives preserve compiler configuration fields. -/
@@ -173,7 +174,9 @@ theorem applyMemory_compilerFields {C F : Type} (op : ClosLang.MemOp) (args : Li
   all_goals simp_all
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (
+    rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff]
+    aesop)
   all_goals aesop
 
 /-- Successful ordinary primitives preserve compiler configuration fields. -/
@@ -234,23 +237,22 @@ theorem applyGlobal_firstGlobal {C F : Type} (op : ClosLang.GlobOp) (args : List
   repeat' split at run
   all_goals simp_all [ClosSem.getGlobal]
   all_goals try (solve | aesop)
-  all_goals
-    rename_i index value x heq
-    cases globalsEq : state.globals with
-    | nil => simp [globalsEq] at present
-    | cons first rest =>
-      cases index with
-      | zero => simp_all
-      | succ index =>
-        rcases run with ⟨_, rfl⟩
-        simpa [globalsEq] using present
+  rename_i index value x heq
+  cases globalsEq : state.globals with
+  | nil => simp [globalsEq] at present
+  | cons first rest =>
+    cases index with
+    | zero => simp_all
+    | succ index =>
+      rcases run with ⟨_, rfl⟩
+      simpa [globalsEq] using present
 
 /-- Block primitives do not change globals. -/
 theorem applyBlock_globals {C F : Type} (op : ClosLang.BlockOp) (args : List ClosSem.Value)
     (state next : ClosSem.State C F) (value : ClosSem.Value)
     (run : ClosSem.applyBlock op args state = some (value, next)) : next.globals = state.globals := by
   unfoldSplit ClosSem.applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Numeric primitives do not change globals. -/
@@ -266,7 +268,9 @@ theorem applyMemory_globals {C F : Type} (op : ClosLang.MemOp) (args : List Clos
   unfoldSplit ClosSem.applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (
+    rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff]
+    aesop)
   all_goals aesop
 
 /-- An ordinary successful primitive preserves an initialized first global. -/

@@ -45,13 +45,15 @@ private theorem toDigitsCore_toNat_lt_256 (fuel x : Nat) (acc : List Char)
   | zero => simpa [Nat.toDigitsCore.eq_1] using hacc
   | succ f ih =>
     rw [Nat.toDigitsCore.eq_2]
-    split
-    · intro c hc
+    intro c hc
+    dsimp only at hc
+    by_cases hzero : x / 10 = 0
+    · rw [ite_eq_left hzero] at hc
       rcases List.mem_cons.mp hc with h | h
       · rw [h]
         exact digitChar_toNat_lt_256 _ (Nat.mod_lt _ (by decide))
       · exact hacc c h
-    · intro c hc
+    · rw [ite_eq_right hzero] at hc
       refine ih (x / 10) ((x % 10).digitChar :: acc) ?_ c hc
       intro d hd
       rcases List.mem_cons.mp hd with h | h

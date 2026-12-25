@@ -125,16 +125,16 @@ theorem alookupMapFstInjSome {α β γ δ : Type} (ls : List (α × β)) (x : α
         have hsome : (holALookup ((entryKey, value) :: rest) entryKey).isSome := by
           simp [holALookup]
         exact hx (h.2 entryKey ⟨hsome, hf.symm⟩)
-      simp only [holALookup, if_neg hx] at h
+      simp only [holALookup, ite_eq_right hx] at h
       have hinj : ∀ x', (holALookup rest x').isSome ∧ f x' = f x → x = x' := by
         intro x' hx'
         refine h.2 x' ⟨?_, hx'.2⟩
         by_cases he : x' = entryKey
-        · simp [if_pos he]
-        · simp [if_neg he, hx'.1]
+        · simp [ite_eq_left he]
+        · simp [ite_eq_right he, hx'.1]
       have hres := ih ⟨h.1, hinj⟩
       simp only [List.map_cons, holALookup, Prod.map]
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       exact hres
 
 /-- Flapjack infrastructure: an association list and its reverse have the same
@@ -216,7 +216,7 @@ theorem holALookup_zip_map_snd {α β γ δ : Type} (l1 : List α) (l2 : List β
       simp only [List.zip_cons_cons, List.map_cons, holALookup]
       by_cases hk : k = a
       · simp [hk]
-      · simp only [hk, if_false]
+      · simp only [hk, ite_false]
         exact ih l2 (by simpa using hlen)
 
 /-- HOL `ALOOKUP_FAILS`: a lookup fails exactly when no entry carries the key. -/
@@ -229,13 +229,13 @@ theorem holALookup_fails {K V : Type} (entries : List (K × V)) (key : K) :
     obtain ⟨k, v⟩ := entry
     by_cases hk : key = k
     · subst hk
-      simp only [holALookup, if_pos]
+      simp only [holALookup, ite_eq_left]
       constructor
       · intro h
         exact absurd h (by simp)
       · intro h
         exact absurd rfl (h key v (by simp))
-    · simp only [holALookup, if_neg hk]
+    · simp only [holALookup, ite_eq_right hk]
       constructor
       · intro h k' v' hmem
         simp only [List.mem_cons, Prod.mk.injEq] at hmem

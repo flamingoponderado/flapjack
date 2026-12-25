@@ -309,7 +309,7 @@ theorem pegExecCorrect0 {α β γ ε : Type} (G : Peg α β γ ε) :
       · intro j v eo eo0 k fk stk errs hr
         cases hr
         rw [hPgTokCons]
-        rw [if_pos hp]
+        rw [ite_eq_left hp]
         rw [hOptNone]
       · intro k fk stk eo errs l err hr
         cases hr
@@ -670,7 +670,7 @@ theorem pegparseEqSome {α β γ ε : Type} [Nonempty γ] [Nonempty ε] (G : Peg
     have hd : destResult (pegExec G G.start s [] none [] .done .failed) = r := by
       rw [hexec]
       rfl
-    rw [pegparse, if_pos hwf, hd]
+    rw [pegparse, ite_eq_left hwf, hd]
     cases r with
     | success j v' eo' =>
       constructor
@@ -690,7 +690,7 @@ theorem pegparseEqSome {α β γ ε : Type} [Nonempty γ] [Nonempty ε] (G : Peg
         exact absurd ((hdet (.success s' v eo)).1 hpe) (by simp)
   · constructor
     · intro h
-      rw [pegparse, if_neg hwf] at h
+      rw [pegparse, ite_eq_right hwf] at h
       exact absurd h (by simp)
     · rintro ⟨h, _⟩
       exact absurd h hwf
@@ -710,7 +710,7 @@ theorem pegparseEqNone {α β γ ε : Type} [Nonempty γ] [Nonempty ε] (G : Peg
     have hd : destResult (pegExec G G.start s [] none [] .done .failed) = r := by
       rw [hexec]
       rfl
-    rw [pegparse, if_pos hwf, hd]
+    rw [pegparse, ite_eq_left hwf, hd]
     cases r with
     | success j v' eo' =>
       constructor
@@ -729,7 +729,7 @@ theorem pegparseEqNone {α β γ ε : Type} [Nonempty γ] [Nonempty ε] (G : Peg
     · intro _
       exact Or.inl hwf
     · intro _
-      rw [pegparse, if_neg hwf]
+      rw [pegparse, ite_eq_right hwf]
 
 /-- Original `peg_exec_total` (`pegexecScript.sml:414`): the machine terminates
     on the start expression of a well-formed grammar. -/

@@ -21,7 +21,7 @@ theorem stateRel_doAppAux_simpleBlock {C F : Type} (source target : State C F) (
       | cons second tail => simp [doAppAux, applyNonFfi, appRel]
       | nil =>
         cases first <;> simp [doAppAux, applyNonFfi, appRel]
-        all_goals exact related
+        exact related
 
 /-- Boolean block inspections return equal results on related states. -/
 theorem stateRel_doAppAux_boolBlock {C F : Type} (source target : State C F) (live : NumSet)

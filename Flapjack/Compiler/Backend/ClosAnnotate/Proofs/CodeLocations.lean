@@ -62,7 +62,9 @@ theorem shiftFuns_codeLocations (functions : List (Nat × Exp)) (count k : Nat) 
     | mk arity body =>
       simp [shiftFuns, codeLocationsFuns, shiftSing_codeLocations body, shiftFuns_codeLocations rest]
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals (subst_vars; simp_wf)
+  omega
 
 end
 
@@ -168,7 +170,9 @@ theorem altFreeFuns_codeLocations (functions : List (Nat × Exp)) (count : Nat) 
       | inl h => exact Or.inl (altFreeSing_codeLocations body h)
       | inr h => exact Or.inr (altFreeFuns_codeLocations rest count h)
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals (subst_vars; simp_wf)
+  omega
 
 end
 
@@ -231,7 +235,9 @@ theorem altFreeFuns_codeLocations_sublist (functions : List (Nat × Exp)) (count
       simpa only [altFreeFuns, List.map_cons, codeLocationsFuns] using
         (altFreeSing_codeLocations_sublist body).append (altFreeFuns_codeLocations_sublist rest count)
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals (subst_vars; simp_wf)
+  omega
 
 end
 

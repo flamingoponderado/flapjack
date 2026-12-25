@@ -154,9 +154,8 @@ theorem simulation_all {C F : Type} (xs : List Bvl.Exp) (env : List Value)
               simp only [expsWeight, expWeight] at ⊢
               omega
           | _ =>
-            all_goals
-              apply simulation_invalidHandler
-              simp [BvlHandle.Proofs.handleOk, BvlHandle.Proofs.letOk]
+            apply simulation_invalidHandler
+            simp [BvlHandle.Proofs.handleOk, BvlHandle.Proofs.letOk]
       | handle body handler =>
         cases body with
         | «let» bindings inner =>
@@ -173,9 +172,8 @@ theorem simulation_all {C F : Type} (xs : List Bvl.Exp) (env : List Value)
             simp only [expsWeight, expWeight] at ⊢
             omega
         | _ =>
-          all_goals
-            apply simulation_invalidHandler
-            simp [BvlHandle.Proofs.handleOk]
+          apply simulation_invalidHandler
+          simp [BvlHandle.Proofs.handleOk]
 
 /-- BVL-to-BVI expression compilation simulates source evaluation while
 preserving the state relation and the existing relocation map. -/

@@ -176,7 +176,9 @@ private theorem listTailSafe {C F : Type} (x y : ClosLang.Exp) (xs : List ClosLa
     tailResult ≠ .err (.abort .typeError) := by
   intro bad
   subst tailResult
-  rw [ClosSem.evaluate, ClosSem.fixClock_evaluate_source, headRun, tailRun] at wholeRun
+  rw [ClosSem.evaluate, ClosSem.fixClock_evaluate_source, headRun] at wholeRun
+  dsimp only at wholeRun
+  rw [tailRun] at wholeRun
   exact safe (congrArg Prod.fst wholeRun).symm
 private theorem composeListRuns {C F : Type} (x y : ClosLang.Exp) (xs : List ClosLang.Exp)
     (env : List ClosSem.Value) (s0 middle last : ClosSem.State C F)
@@ -1178,10 +1180,10 @@ private theorem envRel_takeTarget {A B : Type} (R : A → B → Prop) (n : Nat)
   unfold envRel at whole ⊢
   have targetLen : (target.take n).length = n := by simp [enough]
   by_cases targetSame : source.length = (target.take n).length
-  · rw [if_pos targetSame]
+  · rw [ite_eq_left targetSame]
     have sourceShort : source.length ≤ n := by omega
     simpa [List.take_of_length_le sourceShort] using prefixRel
-  · rw [if_neg targetSame]
+  · rw [ite_eq_right targetSame]
     intro i used
     obtain ⟨fn, mem, free⟩ := used
     simp only [List.mem_singleton] at mem
@@ -1191,12 +1193,12 @@ private theorem envRel_takeTarget {A B : Type} (R : A → B → Prop) (n : Nat)
     have targetBound : i < target.length := by omega
     have takeBound : i < (target.take n).length := by omega
     by_cases same : source.length = target.length
-    · rw [if_pos same] at whole
+    · rw [ite_eq_left same] at whole
       have sourceBound : i < source.length := by omega
       have value := whole.get sourceBound targetBound
       refine ⟨sourceBound, takeBound, ?_⟩
       simpa using value
-    · rw [if_neg same] at whole
+    · rw [ite_eq_right same] at whole
       obtain ⟨sourceBound, _, value⟩ := whole i ⟨(0, body), by simp, by simpa using free⟩
       refine ⟨sourceBound, takeBound, ?_⟩
       simpa using value
@@ -1978,12 +1980,12 @@ private theorem tickCase {C F : Type} (trace : BackendCommon.Tra) (body : ClosLa
     have clockEq := stateRel_clock g1 l1 s0 t0 states
     by_cases zero : s0.clock = 0
     · have targetZero : t0.clock = 0 := by omega
-      simp only [ClosSem.evaluate, zero, if_true] at sourceRun
+      simp only [ClosSem.evaluate, zero, ite_true] at sourceRun
       obtain ⟨rfl, rfl⟩ := sourceRun
       refine ⟨0, .err (.abort .timeoutError), t0, g1, l1, invariant, wellState,
         stateExtends_refl g1 well.2, well, Set.Subset.rfl, disjoint, ?_, ?_, states, ?_⟩
       · simp [everyResult, everyErrorResult]
-      · simp only [Nat.add_zero, ClosSem.evaluate, targetZero, if_true, ClosSem.timeoutError]
+      · simp only [Nat.add_zero, ClosSem.evaluate, targetZero, ite_true, ClosSem.timeoutError]
         congr 1
         cases t0
         simp_all
@@ -2013,7 +2015,7 @@ private theorem tickCase {C F : Type} (trace : BackendCommon.Tra) (body : ClosLa
         resultWell, ?_, states2, related2⟩
       have targetNonzero : t0.clock ≠ 0 := by omega
       simp only [ClosSem.evaluate]
-      simp only [show t0.clock + ck ≠ 0 by omega, if_false]
+      simp only [show t0.clock + ck ≠ 0 by omega, ite_false]
       have shift := decClock_add t0 1 ck (by omega)
       simpa only [shift] using targetRun
 private theorem handleBodyEnvRel {A B : Type} (R : A → B → Prop) (env1 : List A) (env2 : List B)
@@ -2821,7 +2823,6 @@ private theorem finishFnCreation {C F : Type} (name : Flapjack.Basis.Pure.MlStri
   have maxEq := stateRel_maxApp g1 l1 s0 t0 states
   have targetArity : arity ≤ t0.maxApp ∧ arity ≠ 0 := by simpa [← maxEq] using validArity
   have valWell : valueWellFormed g1 l1 t0.code (.closure (some loc) [] env1 arity body) := by
-    change valueWellFormed g1 (fun x => x ∈ l1) t0.code (.closure (some loc) [] env1 arity body)
     rw [valueWellFormed.eq_3]
     exact ⟨by simp, envWell, ⟨[(arity, out)], group⟩⟩
   have valRelated : valueRel g1 l1 t0.code (.closure (some loc) [] env1 arity body)
@@ -2866,7 +2867,7 @@ private theorem fnCase {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlStrin
             exact Prod.ext eq.1 eq.2
           by_cases isClosed : closed (.fn name (some loc) none arity fastOut) = true
           · simp only [calls, callsSingList, callsSing, Option.getD_some, fastSing, isClosed,
-              if_true, Prod.mk.injEq] at compileRun
+              ite_true, Prod.mk.injEq] at compileRun
             obtain ⟨rfl, rfl⟩ := compileRun
             have bound : Set.Subset (Set.diff {n | n ∈ codeLocations [.fn name (some loc) none arity body]}
                 (sptDomain fastState.1)) l1 := by
@@ -3176,7 +3177,7 @@ private theorem destThunkNotThunkRelated {C F : Type} (g : State) (allowed : Set
         simp only [src, tgt, optionRel] at refsRelated
         cases sourceCell <;> cases targetCell <;>
           simp_all [ClosProps.refRel]
-        all_goals cases flag <;> simp_all
+        cases flag <;> simp_all
 private theorem stateRel_updateThunk {C F : Type} (g : State) (allowed : Set Nat)
     (source : ClosSem.State (NumSet × C) F) (target : ClosSem.State C F) (ptr : Nat)
     (value targetValue : ClosSem.Value) (states : stateRel g allowed source target)
@@ -3469,7 +3470,9 @@ private theorem installRelated {C F : Type} (g1 : State) (l1 : Set Nat)
     (sourceWell : stateValuesWellFormed g1 l1 target.code source)
     (valuesRel : List.Forall₂ (valueRel g1 l1 target.code) values targetValues)
     (run : ClosSem.doInstall values source = (result, last)) (safe : result ≠ .err (.abort .typeError)) :
-    ∃ exps converted aux g2 l2 targetLast,
+    ∃ (exps : List ClosLang.Exp) (converted : List ClosLang.Exp)
+      (aux : List (Nat × Nat × ClosLang.Exp)) (g2 : State) (l2 : Set Nat)
+      (targetLast : ClosSem.State C F),
       result = (if source.clock = 0 then .err (.abort .timeoutError) else .val exps) ∧
       ClosSem.doInstall targetValues target =
         (if source.clock = 0 then .err (.abort .timeoutError) else .val converted, targetLast) ∧
@@ -3663,7 +3666,7 @@ private theorem installCase {C F : Type} (trace : BackendCommon.Tra)
               installRelated g2 l2 middle t values.reverse targetValues.reverse installResult installed
                 inv2 states2 disjoint2 stateWell2 (List.rel_reverse argsRelated) installRun installSafe
             by_cases zero : middle.clock = 0
-            · simp only [zero, if_true] at resultEq targetInstallRun
+            · simp only [zero, ite_true] at resultEq targetInstallRun
               subst installResult
               rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, argsRun] at sourceRun
               simp only at sourceRun
@@ -3676,7 +3679,7 @@ private theorem installCase {C F : Type} (trace : BackendCommon.Tra)
               rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, targetRun]
               simp only
               rw [targetInstallRun]
-            · simp only [zero, if_false] at resultEq targetInstallRun
+            · simp only [zero, ite_false] at resultEq targetInstallRun
               subst installResult
               have clockFacts := ClosSem.doInstall_success_clock values.reverse middle installed exps installRun
               have middleClock := ClosSem.evaluate_clock_source.1 args env1 s0 (.val values) middle argsRun
@@ -3850,7 +3853,6 @@ private theorem recursiveClosuresWellFormed (g : State) (allowed : Set Nat)
       valueWellFormed g allowed code value := by
   intro value member
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
-  change valueWellFormed g (fun x => x ∈ allowed) code (.recclosure (some loc) [] env1 fns1 i)
   rw [valueWellFormed.eq_4]
   exact ⟨by simp, envWell, ⟨fns2, group⟩⟩
 
@@ -4302,7 +4304,7 @@ private theorem letrecCase {C F : Type} (names : List Flapjack.Basis.Pure.MlStri
                 exact Prod.ext eq.1 eq.2
               dsimp only [groupState] at bodySing
               simp only [calls, callsSingList, callsSing, Option.getD_some, fastSing] at compileRun
-              simp only [← len, beq_self_eq_true, guard, Bool.and_self, if_true, bodySing, Prod.mk.injEq] at compileRun
+              simp only [← len, beq_self_eq_true, guard, Bool.and_self, ite_true, bodySing, Prod.mk.injEq] at compileRun
               obtain ⟨rfl, rfl⟩ := compileRun
               have initial := letrecInitialFacts names loc fns body g0 annotations varsNone distinct fresh initialWell
               have groupWell : wellFormed groupState := by
@@ -4959,7 +4961,7 @@ private theorem directClosureFacts {C F : Type} (loc : Nat) (function targetFunc
           (targetArgs ++ captured) []) ∧
       target.code.lookup (loc + 1) = some (targetArgs.length, compiled) := by
   have known' : sptDomain g.1 loc := sptSubspt_domainSubset g0.1 g.1 growth.1 known
-  have notAllowed : ¬ allowed loc := by
+  have notAllowed : ¬ loc ∈ allowed := by
     intro h
     exact Set.disjoint_left.mp disjoint h known'
   cases dest : ClosSem.destClosure source.maxApp (some loc) function args with

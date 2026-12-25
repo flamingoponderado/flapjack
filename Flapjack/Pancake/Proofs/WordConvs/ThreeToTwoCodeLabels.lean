@@ -25,7 +25,7 @@ theorem getCodeLabels_threeToTwoRegProg {width : Nat} [NeZero width]
   cases b with
   | false => simp [threeToTwoRegProg]
   | true =>
-    simp only [threeToTwoRegProg, if_true]
+    simp only [threeToTwoRegProg, ite_true]
     induction ps using
         (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
     | h ps ih =>

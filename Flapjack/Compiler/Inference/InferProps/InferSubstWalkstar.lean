@@ -33,8 +33,10 @@ private theorem checkTListMem (n : Nat) (uvars : Nat → Prop) (t : InferT) (ts 
 /-- A variable of an application's argument is a variable of the application. -/
 private theorem memTVarsApp {x : Nat} {a : InferT} {ts : List InferT} (tc : Nat)
     (ha : a ∈ ts) (hx : tVars a x) : tVars (.app ts tc) x := by
+  change x ∈ Set.ofPred (tVars (.app ts tc))
   rw [tVarsEqn.2.1]
-  exact Set.mem_sUnion.mpr ⟨tVars a, Set.mem_image_of_mem tVars ha, hx⟩
+  exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars a),
+    Set.mem_image_of_mem (fun t => Set.ofPred (tVars t)) (by simpa using ha), hx⟩
 
 /-- The canonical map parameter `b` survives the broad-map codec. -/
 theorem holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstInferSubstWalkstar_b
@@ -108,7 +110,7 @@ theorem inferDeBruijnSubstInferSubstWalkstar
         fun x hx => hdom x (memTVarsApp tc ha hx)⟩
     · intro v hprem
       obtain ⟨hvar, hcheck, hdom⟩ := hprem
-      have hvars : tVars (.uvar v) v := by
+      have hvars : v ∈ Set.ofPred (tVars (.uvar v)) := by
         rw [tVarsEqn.2.2]
         exact Set.mem_singleton v
       cases hlook : b.lookup v with
@@ -122,7 +124,7 @@ theorem inferDeBruijnSubstInferSubstWalkstar
           simpa [hlook] using hvar v hvars
         simp only [inferSubst, hlook]
         rw [(inferDeBruijnSubstAlt subst w [] 0).1]
-        rw [dif_pos hw]
+        rw [dite_eq_left hw]
         rw [← holEl_eq_getElem w subst hw]
         exact hprem
     · intro a ha

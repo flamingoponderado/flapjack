@@ -45,8 +45,8 @@ def toChar (digit : Nat) : HolChar :=
 theorem toChar_HEX (d : Nat) (h : d < 16) : toChar d = holHex d := by
   unfold toChar holHex
   by_cases hd : d < 10
-  · rw [if_pos hd, if_pos hd]
-  · rw [if_neg hd, if_neg hd, if_pos h]
+  · rw [ite_eq_left hd, ite_eq_left hd]
+  · rw [ite_eq_right hd, ite_eq_right hd, ite_eq_left h]
     congr 1
     omega
 
@@ -76,7 +76,7 @@ theorem add_lt_divisible_iff (y n x : Nat) (h : y % n = 0) :
 @[hol "cakeml/basis/pure/mlintScript.sml" "ORD_HEX_BOUND1"]
 theorem ORD_HEX_BOUND1 (i : Nat) (h : i < 10) : 48 ≤ (holHex i).toNat := by
   unfold holHex
-  rw [if_pos h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [ite_eq_left h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
   omega
 
 /-- Original `ORD_HEX_BOUND2` (source-local): a decimal digit's code is at
@@ -84,7 +84,7 @@ theorem ORD_HEX_BOUND1 (i : Nat) (h : i < 10) : 48 ≤ (holHex i).toNat := by
 @[hol "cakeml/basis/pure/mlintScript.sml" "ORD_HEX_BOUND2"]
 theorem ORD_HEX_BOUND2 (i : Nat) (h : i < 10) : (holHex i).toNat ≤ 57 := by
   unfold holHex
-  rw [if_pos h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [ite_eq_left h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
   omega
 
 /-- Original `exp_for_dec_enc_def`: the decimal chunk exponent. -/
@@ -199,7 +199,7 @@ theorem fromChar_unsafe_thm (h : HolChar) (hdigit : holIsDigit h = true) :
   obtain ⟨lo, hi⟩ := hd
   have hunhex : holUnhex h = h.toNat - 48 := by
     unfold holUnhex
-    rw [if_pos ⟨lo, hi⟩]
+    rw [ite_eq_left ⟨lo, hi⟩]
   unfold fromCharUnsafe holNumFromDecString holS2n
   simp only [List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil, List.nil_append,
     holL2n]
@@ -304,7 +304,7 @@ theorem fromChars_eq_unsafe (n : Nat) (str : List HolChar)
     fromChars n (.implode str) = some (fromCharsUnsafe n (.implode str)) := by
   obtain ⟨hall, hlen, hpos⟩ := h
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+| ind n ih =>
     match n with
     | 0 => omega
     | k + 1 =>
@@ -312,7 +312,7 @@ theorem fromChars_eq_unsafe (n : Nat) (str : List HolChar)
         unfold padLenDEC
         decide
       by_cases hle : k + 1 ≤ padLenDEC
-      · rw [fromChars, fromCharsUnsafe, if_pos hle, if_pos hle]
+      · rw [fromChars, fromCharsUnsafe, ite_eq_left hle, ite_eq_left hle]
         rw [fromChars_range_eq_unsafe]
         exact ⟨hall, by simpa using hlen⟩
       · have hpadle : padLenDEC ≤ k + 1 := Nat.le_of_lt (Nat.lt_of_not_le hle)
@@ -321,7 +321,7 @@ theorem fromChars_eq_unsafe (n : Nat) (str : List HolChar)
         have hn'lt : (k + 1) - padLenDEC < k + 1 := Nat.sub_lt (by omega) hpadpos
         have hn'pos : 1 ≤ (k + 1) - padLenDEC :=
           Nat.succ_le_of_lt (Nat.sub_pos_of_lt (Nat.lt_of_not_le hle))
-        rw [fromChars, fromCharsUnsafe, if_neg hle, if_neg hle]
+        rw [fromChars, fromCharsUnsafe, ite_eq_right hle, ite_eq_right hle]
         dsimp only
         rw [ih _ hn'lt hn'len hn'pos]
         rw [fromChars_range_eq_unsafe _ _ _
@@ -378,7 +378,7 @@ theorem num_gcd_eq_gcd : numGcd = Nat.gcd := by
   induction a, b using numGcd.induct with
   | case1 b => simp [numGcd, Nat.gcd_zero_left]
   | case2 a b ha ih =>
-    rw [numGcd, if_neg ha, Nat.gcd_rec]
+    rw [numGcd, ite_eq_right ha, Nat.gcd_rec]
     exact ih
 
 /-- Original `int_gcd_def`: gcd on the absolute values of two integers. -/
@@ -397,12 +397,12 @@ private theorem dec_append (m d : Nat) (hm : m ≠ 0) (hd : d < 10) :
     rw [Nat.add_comm (10 * m) d, Nat.add_mul_div_left _ _ (by decide : 0 < 10),
       Nat.div_eq_of_lt hd, Nat.zero_add]
   conv_lhs => rw [holN2l]
-  rw [if_neg hnot, hmod, hdiv, List.map_cons, List.reverse_cons, ← toChar_HEX d (by omega)]
+  rw [ite_eq_right hnot, hmod, hdiv, List.map_cons, List.reverse_cons, ← toChar_HEX d (by omega)]
 
 private theorem dec_digit (k : Nat) (hk : k < 10) :
     holNumToDecString k = [toChar k] := by
   unfold holNumToDecString holN2s holN2l
-  rw [if_pos (Or.inl hk), Nat.mod_eq_of_lt hk]
+  rw [ite_eq_left (Or.inl hk), Nat.mod_eq_of_lt hk]
   simp [toChar_HEX k (by omega)]
 
 @[hol "cakeml/basis/pure/mlintScript.sml" "num_to_chars_thm"]
@@ -418,7 +418,7 @@ theorem num_to_chars_thm (i j k : Nat) (acc : List HolChar) :
     rw [hval, Nat.pow_zero, Nat.mul_one]
   | case2 i j k acc hcond =>
     obtain ⟨hk, hi⟩ := hcond
-    rw [numToChars, if_pos ⟨hk, hi⟩]
+    rw [numToChars, ite_eq_left ⟨hk, hi⟩]
     have hk' : k + i * 10 ^ (j + 1) = k := by
       rw [hi, Nat.zero_mul, Nat.add_zero]
     rw [hk', dec_digit k hk]
@@ -428,7 +428,7 @@ theorem num_to_chars_thm (i j k : Nat) (acc : List HolChar) :
     have hpow : i * 10 ^ (j + 1) = 10 * t := by
       rw [Nat.pow_succ, ht_def]
       rw [← Nat.mul_assoc, Nat.mul_comm (i * 10 ^ j) 10]
-    rw [numToChars, if_neg hnot, ih, hpow]
+    rw [numToChars, ite_eq_right hnot, ih, hpow]
     have hstep : k + 10 * t = 10 * (k / 10 + t) + k % 10 := by
       have h := Nat.div_add_mod k 10
       rw [Nat.mul_add]
@@ -458,11 +458,11 @@ theorem int_to_string_thm (negChar : HolChar) (i : Int) :
       MlString.implode ((if i < 0 then [negChar] else []) ++ holNumToDecString i.natAbs) := by
   unfold intToString
   by_cases h : 0 ≤ i
-  · rw [if_pos h, if_neg (by omega : ¬ i < 0)]
+  · rw [ite_eq_left h, ite_eq_right (by omega : ¬ i < 0)]
     have h1 : i.toNat = i.natAbs := by omega
     rw [h1, num_to_chars_thm]
     simp
-  · rw [if_neg h, if_pos (by omega : i < 0)]
+  · rw [ite_eq_right h, ite_eq_left (by omega : i < 0)]
     rw [num_to_chars_thm]
     simp
 
@@ -502,7 +502,7 @@ theorem num_to_str_not_nil (i : Nat) (s : List HolChar)
 
 private theorem holN2l_lt (b n d : Nat) (hb : 2 ≤ b) (hd : d ∈ holN2l b n) : d < b := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+| ind n ih =>
     rw [holN2l] at hd
     split at hd
     · simp at hd
@@ -517,7 +517,7 @@ private theorem holIsDigit_holHex (d : Nat) (hd : d < 10) :
     holIsDigit (holHex d) = true := by
   have h1 : holHex d = BitVec.ofNat 8 (48 + d) := by
     unfold holHex
-    rw [if_pos hd]
+    rw [ite_eq_left hd]
   rw [h1, holIsDigit, Bool.and_eq_true]
   constructor
   · simp [BitVec.toNat_ofNat]
@@ -572,7 +572,7 @@ private theorem holUnhex_holHex_digit (d : Nat) (h : d < 10) : holUnhex (holHex 
     simp [holHex, h]
   have hn : (BitVec.ofNat 8 (48 + d)).toNat = 48 + d := hto _ (by omega)
   simp only [hc, holUnhex, hn]
-  rw [if_pos (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
+  rw [ite_eq_left (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
   omega
 
 private theorem map_holUnhex_holHex_digit (l : List Nat) (h : ∀ d ∈ l, d < 10) :
@@ -685,7 +685,7 @@ private theorem fromCharUnsafe_eq_holUnhex (c : HolChar) (hc : holIsDigit c = tr
   obtain ⟨lo, hi⟩ := hd
   have hunhex : holUnhex c = c.toNat - 48 := by
     unfold holUnhex
-    rw [if_pos ⟨lo, hi⟩]
+    rw [ite_eq_left ⟨lo, hi⟩]
   rw [fromChar_unsafe_thm c hc, hunhex]
   unfold holNumFromDecString holS2n holL2n
   simp only [List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil, List.nil_append,
@@ -700,7 +700,7 @@ private theorem holNumFromDecString_append_singleton (l : List HolChar) (x : Hol
   obtain ⟨lo, hi⟩ := hd
   have hunhex_lt : holUnhex x < 10 := by
     unfold holUnhex
-    rw [if_pos ⟨lo, hi⟩]
+    rw [ite_eq_left ⟨lo, hi⟩]
     omega
   unfold holNumFromDecString holS2n
   simp only [List.reverse_append, List.reverse_singleton, List.map_cons,
@@ -778,10 +778,10 @@ theorem fromChars_range_unsafe_eq (n : Nat) (s : MlString) (h : n ≤ strlen s) 
     rw [fromCharsUnsafe, fromCharsRangeUnsafe]
   | case2 n str hle =>
     intro _
-    rw [fromCharsUnsafe, if_pos hle, fromCharsRangeUnsafe]
+    rw [fromCharsUnsafe, ite_eq_left hle, fromCharsRangeUnsafe]
   | case3 n str hgt n' ih =>
     intro hn
-    rw [fromCharsUnsafe, if_neg hgt]
+    rw [fromCharsUnsafe, ite_eq_right hgt]
     dsimp only
     have hn' : n' ≤ strlen str := Nat.le_trans (Nat.sub_le _ _) hn
     rw [ih hn']
@@ -805,7 +805,7 @@ theorem fromString_unsafe_thm (str : List HolChar)
   cases str with
   | nil =>
     rw [fromStringUnsafe, strlen_eq_explode_length, MlString.explode_implode]
-    simp only [List.length_nil, if_pos]
+    simp only [List.length_nil, ite_eq_left]
     split
     · simp [holNumFromDecString, holS2n, holL2n]
     · simp [holNumFromDecString, holS2n, holL2n]
@@ -818,7 +818,7 @@ theorem fromString_unsafe_thm (str : List HolChar)
       exact (holEl_eq_getElem 0 (x :: xs) (by simp)).trans
         (List.getElem_cons_zero x xs (by simp))
     rw [fromStringUnsafe, hstrlen', holHd]
-    rw [if_neg (by omega : ¬ (xs.length + 1 = 0))]
+    rw [ite_eq_right (by omega : ¬ (xs.length + 1 = 0))]
     rw [hsub0]
     by_cases hhead : x = BitVec.ofNat 8 126
     · have hsub : substring (.implode (x :: xs)) 1 xs.length = .implode xs := by
@@ -980,7 +980,7 @@ theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString)
     omega
   | case2 n str hsmall =>
     intro hn hpos
-    rw [fromChars, if_pos hsmall,
+    rw [fromChars, ite_eq_left hsmall,
       fromChars_range_IS_SOME_IFF str 0 (n + 1) (by omega)]
     simp
   | case3 n str hbig n' front back a b hback hfront ih =>
@@ -1010,7 +1010,7 @@ theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString)
       cases hh : (str.explode.take (n + 1)).all holIsDigit with
       | false => rfl
       | true => exact absurd hh h
-    rw [fromChars, if_neg hbig]
+    rw [fromChars, ite_eq_right hbig]
     cases hf : fromChars (n + 1 - padLenDEC) str with
     | none =>
       have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
@@ -1071,7 +1071,7 @@ theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString)
       cases hh : (str.explode.take (n + 1)).all holIsDigit with
       | false => rfl
       | true => exact absurd hh h
-    rw [fromChars, if_neg hbig]
+    rw [fromChars, ite_eq_right hbig]
     cases hf : fromChars (n + 1 - padLenDEC) str with
     | none =>
       have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
@@ -1128,8 +1128,8 @@ theorem fromString_EQ_NONE (c : HolChar) (x : List HolChar)
   have hsub : strsub (MlString.implode (c :: x)) 0 = c := by
     rw [strsub]
     simp [holEl, holHd, MlString.explode_implode]
-  rw [fromString, if_neg hne0, hsub]
-  simp only [htilde, hminus, hplus, false_or, if_false, Option.map_eq_none_iff]
+  rw [fromString, ite_eq_right hne0, hsub]
+  simp only [htilde, hminus, hplus, false_or, ite_false, Option.map_eq_none_iff]
   have hall : ((MlString.implode (c :: x)).explode.take
       (strlen (MlString.implode (c :: x)))).all holIsDigit = false := by
     rw [hstrlen, MlString.explode_implode, List.take_of_length_le (by simp)]
@@ -1229,8 +1229,8 @@ theorem fromString_toString_Num (n : Int) (h : 0 ≤ n) :
     rw [hc]
     rw [strsub]
     simp [holEl, holHd, MlString.explode_implode]
-  rw [fromString, if_neg hne0, hsub]
-  simp only [hsign.1, hsign.2.1, hsign.2.2, false_or, if_false]
+  rw [fromString, ite_eq_right hne0, hsub]
+  simp only [hsign.1, hsign.2.1, hsign.2.2, false_or, ite_false]
   rw [hstrlen, fromChars_holNumToDecString]
   simp only [Option.map_some]
   exact congrArg some (Int.toNat_of_nonneg h)
@@ -1245,11 +1245,11 @@ theorem fromString_toString_Num (n : Int) (h : 0 ≤ n) :
 theorem fromString_toString (i : Int) : fromString (holToString i) = some i := by
   rw [toString_thm]
   by_cases h : 0 ≤ i
-  · rw [if_neg (by omega : ¬ i < 0), List.nil_append]
+  · rw [ite_eq_right (by omega : ¬ i < 0), List.nil_append]
     have hnat : i.natAbs = i.toNat := by omega
     rw [hnat]
     exact fromString_toString_Num i h
-  · rw [if_pos (by omega : i < 0)]
+  · rw [ite_eq_left (by omega : i < 0)]
     have hne : holNumToDecString i.natAbs ≠ [] := holNumToDecString_ne_nil i.natAbs
     have hlen : strlen (MlString.implode ([BitVec.ofNat 8 126] ++
         holNumToDecString i.natAbs)) = (holNumToDecString i.natAbs).length + 1 := by
@@ -1275,13 +1275,13 @@ theorem fromString_toString (i : Int) : fromString (holToString i) = some i := b
           ([BitVec.ofNat 8 126] ++ holNumToDecString i.natAbs).length := by
         rw [List.length_append]
         simp
-      rw [if_pos hbound]
+      rw [ite_eq_left hbound]
       rw [MlString.explode_implode, List.drop_one]
       rw [show ([BitVec.ofNat 8 126] ++ holNumToDecString i.natAbs).tail =
           holNumToDecString i.natAbs by rfl]
       rw [List.take_length]
-    rw [fromString, if_neg hne0, hsub, hsubstr]
-    rw [if_pos (Or.inl rfl)]
+    rw [fromString, ite_eq_right hne0, hsub, hsubstr]
+    rw [ite_eq_left (Or.inl rfl)]
     rw [hlen]
     rw [show (holNumToDecString i.natAbs).length + 1 - 1 =
         (holNumToDecString i.natAbs).length by omega]
@@ -1324,7 +1324,7 @@ private theorem substring_implode_cons_tail (c : HolChar) (cs : List HolChar) :
   rw [substring]
   rw [strlen_implode_cons]
   rw [show cs.length + 1 - 1 = cs.length by omega]
-  rw [if_pos (by omega : 1 + cs.length ≤ cs.length + 1)]
+  rw [ite_eq_left (by omega : 1 + cs.length ≤ cs.length + 1)]
   rw [MlString.explode_implode]
   simp
 
@@ -1369,7 +1369,7 @@ theorem fromString_thm (str : List HolChar)
   have hne0 : strlen (MlString.implode (c :: cs)) ≠ 0 := by
     rw [hstrlen]
     simp
-  rw [fromString, if_neg hne0, strsub_implode_cons]
+  rw [fromString, ite_eq_right hne0, strsub_implode_cons]
   by_cases hneg : c = BitVec.ofNat 8 126 ∨ c = BitVec.ofNat 8 45
   · have hante : holHd (c :: cs) = BitVec.ofNat 8 126 ∨
         holHd (c :: cs) = BitVec.ofNat 8 45 ∨
@@ -1384,7 +1384,7 @@ theorem fromString_thm (str : List HolChar)
       rw [h] at hlen2
       simp at hlen2
     have hval := fromChars_implode_digits cs hcs hall
-    rw [if_pos hneg, hhd, if_pos hneg, substring_implode_cons_tail, hstrlen]
+    rw [ite_eq_left hneg, hhd, ite_eq_left hneg, substring_implode_cons_tail, hstrlen]
     rw [show cs.length + 1 - 1 = cs.length by omega, hval]
     simp only [Option.map_some]
     rfl
@@ -1400,7 +1400,7 @@ theorem fromString_thm (str : List HolChar)
         rw [h] at hlen2
         simp at hlen2
       have hval := fromChars_implode_digits cs hcs hall
-      rw [if_neg hneg, hhd, if_neg hneg, if_pos hplus, if_pos hplus]
+      rw [ite_eq_right hneg, hhd, ite_eq_right hneg, ite_eq_left hplus, ite_eq_left hplus]
       rw [substring_implode_cons_tail, hstrlen]
       rw [show cs.length + 1 - 1 = cs.length by omega, hval]
       simp only [Option.map_some]
@@ -1418,7 +1418,7 @@ theorem fromString_thm (str : List HolChar)
       have hval := fromChars_implode_digits (c :: cs) (by simp) hd
       have hval' : fromChars (cs.length + 1) (MlString.implode (c :: cs)) =
           some (holNumFromDecString (c :: cs)) := hval
-      rw [if_neg hneg, hhd, if_neg hneg, if_neg hplus, if_neg hplus, hstrlen, hval']
+      rw [ite_eq_right hneg, hhd, ite_eq_right hneg, ite_eq_right hplus, ite_eq_right hplus, hstrlen, hval']
       simp only [Option.map_some]
 
 /-- Original `fromString_eq_unsafe`: the source derives it from `fromString_thm`
@@ -1470,7 +1470,7 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
     fromString (intToString negChar i) = some i := by
   rw [int_to_string_thm]
   by_cases hneg : i < 0
-  · rw [if_pos hneg]
+  · rw [ite_eq_left hneg]
     have hd := holNumToDecString_all_digit i.natAbs
     have hhead : holHd (negChar :: holNumToDecString i.natAbs) = negChar := rfl
     have hdigit : (holHd (negChar :: holNumToDecString i.natAbs) ≠
@@ -1506,7 +1506,7 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
         holHd (negChar :: holNumToDecString i.natAbs) = BitVec.ofNat 8 45 := by
       rw [hhead]
       exact h
-    rw [hval, if_pos hcond]
+    rw [hval, ite_eq_left hcond]
     have hnegEq : -(Int.ofNat i.natAbs) = i := by
       rcases Int.natAbs_eq i with hh | hh
       · omega
@@ -1514,7 +1514,7 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
     rw [show (negChar :: holNumToDecString i.natAbs).drop 1 =
         holNumToDecString i.natAbs from rfl,
       holNumFromDecString_numToDecString, hnegEq]
-  · rw [if_neg hneg, List.nil_append]
+  · rw [ite_eq_right hneg, List.nil_append]
     have hge : 0 ≤ i := by omega
     have hd := holNumToDecString_all_digit i.natAbs
     have hsigns := holHd_decString_ne_sign i.natAbs
@@ -1541,8 +1541,8 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
       rcases hc with hh | hh
       · exact hsigns.1 hh
       · exact hsigns.2.1 hh
-    rw [hval, if_neg hcond]
-    rw [if_neg hsigns.2.2, holNumFromDecString_numToDecString]
+    rw [hval, ite_eq_right hcond]
+    rw [ite_eq_right hsigns.2.2, holNumFromDecString_numToDecString]
     have hnat : i.natAbs = i.toNat := by omega
     rw [hnat]
     exact congrArg some (Int.toNat_of_nonneg hge)

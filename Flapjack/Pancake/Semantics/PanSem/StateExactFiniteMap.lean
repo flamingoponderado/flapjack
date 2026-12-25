@@ -1816,7 +1816,7 @@ theorem evaluateDeclsHOLFinite_functions {width : Nat} {σ : Type} [NeZero width
           | none => simp [heval] at hresult
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [heval, if_pos hshape] at hresult
+              · simp only [heval, ite_eq_left hshape] at hresult
                 have htail := ih
                   { state with globals := state.globals.update (name, value) }
                   result hresult
@@ -1828,7 +1828,7 @@ theorem evaluateDeclsHOLFinite_functions {width : Nat} {σ : Type} [NeZero width
             isWfShapeExactHOL state.structs declaration.returnShape
           simp only [evaluateDeclsHOLFinite, functionsHOL] at hresult ⊢
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_true] at hresult
+          · simp only [condition, hcondition, ite_true] at hresult
             have htail := ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) }
@@ -1848,7 +1848,7 @@ theorem evaluateDeclsHOLFinite_functions {width : Nat} {σ : Type} [NeZero width
             isWfShapeExactHOL state.structs shape
           simp only [evaluateDeclsHOLFinite, functionsHOL] at hresult ⊢
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_true] at hresult
+          · simp only [condition, hcondition, ite_true] at hresult
             have htail := ih
               { state with eshapes := state.eshapes.update (exceptionName, shape) }
               result hresult
@@ -1894,7 +1894,7 @@ theorem evaluateDeclsHOLFinite_declCommute {width : Nat} {σ : Type} [NeZero wid
   simp only [setGlobalHOLFinite]
   by_cases hwf : (fi.params.all (fun parameter => isWfShapeExactHOL state.structs parameter.2) &&
       isWfShapeExactHOL state.structs fi.returnShape) = true
-  · rw [if_pos hwf]
+  · rw [ite_eq_left hwf]
     letI : DecidablePred state.emptyLocalsHOLFinite.memaddrs := h
     cases hev : evalHOLFinite (emptyLocalsHOLFinite state) e with
     | none => rfl
@@ -1902,7 +1902,7 @@ theorem evaluateDeclsHOLFinite_declCommute {width : Nat} {σ : Type} [NeZero wid
         by_cases hshape : shapeEqHOL sh (shapeOfHOLExact value) = true
         · simp [hshape, hwf]
         · simp [hshape]
-  · rw [if_neg hwf]
+  · rw [ite_eq_right hwf]
     letI : DecidablePred state.emptyLocalsHOLFinite.memaddrs := h
     cases hev : evalHOLFinite (emptyLocalsHOLFinite state) e with
     | none => rfl
@@ -3253,7 +3253,7 @@ theorem evaluateHOLFiniteState_dec_total {width : Nat} {σ : Type} [NeZero width
           | some pair => (pair.1, pair.2.state)
           | none => (none, state)) = _
         rw [evalPanSemRecursiveCallFiniteContext.eq_def]
-        simp only [evalHOLFinite, hinit, hshape, if_true, context, bodyState, hbodyExpr]
+        simp only [evalHOLFinite, hinit, hshape, ite_true, context, bodyState, hbodyExpr]
         rw [hbodyOutput]
         rfl
       · simp [evaluateHOLFiniteState, evaluateHOLFiniteStateWithDeciders,
@@ -3333,20 +3333,31 @@ theorem evaluateHOLFiniteState_decCall_total {width : Nat} {σ : Type}
     | none => (none, state)) = _
   rw [evalPanSemRecursiveCallFiniteContext.eq_6]
   cases hargs : evalListHOLFinite state arguments with
-  | none => simp [context]
+  | none =>
+      have hargsExact : @evalListHOLExact width σ _ state.toExact hmem arguments = none := by
+        simpa [context] using hargs
+      simp [context, hargsExact]
   | some values =>
+      have hargsExact : @evalListHOLExact width σ _ state.toExact hmem arguments = some values := by
+        simpa [context] using hargs
       have hargsContext : evalListHOLFinite context.state
           (h := context.memaddrsDecidable) arguments = some values := by
         simpa [context] using hargs
       cases hlookup : lookupCodeHOLFinite state.code.lookup function values with
-      | none => simp [context, hlookup]
+      | none =>
+          have hlookupCanonical : lookupCodeCanonicalHOL state.code function values = none := by
+            simpa [lookupCodeCanonicalHOL] using hlookup
+          simp [context, hargsExact, hlookupCanonical]
       | some entryData =>
           have hlookupContext : lookupCodeHOLFinite context.state.code.lookup
               function values = some entryData := by
             simpa [context] using hlookup
+          have hlookupCanonical : lookupCodeCanonicalHOL state.code function values =
+              some entryData := by
+            simpa [lookupCodeCanonicalHOL] using hlookup
           obtain ⟨body, callee, returnShape⟩ := entryData
           by_cases hclock : state.clock = 0
-          · simp [context, hlookup, hclock]
+          · simp [context, hargsExact, hlookupCanonical, hclock]
           · let entry := callEntryStateHOLFinite state callee
             have hclockContext : context.state.clock ≠ 0 := by
               simpa [context] using hclock
@@ -3374,8 +3385,9 @@ theorem evaluateHOLFiniteState_decCall_total {width : Nat} {σ : Type}
                 (bodyPair.1, bodyPair.2.state) := by
               simp [evaluateHOLFiniteState, evaluateHOLFiniteStateWithDeciders,
                 entryClassical, hbodyClassical]
-            simp only [hlookupContext, if_neg hclockContext,
-              hbodyGenerated, entryContext, hbody, hlookup, if_neg hclock]
+            simp only [hargsContext, hlookupContext, hlookup, lookupCodeCanonicalHOL,
+              ite_eq_right hclockContext, hbodyGenerated, entryContext, hbody,
+              ite_eq_right hclock]
             cases hresult : bodyPair.1 with
             | none => simp [hbodyState, hresult, context, entry,
                 fixClockHOLFinite, callFixedContextHOLFinite]
@@ -3619,6 +3631,7 @@ theorem evaluateHOLFiniteState_while_total {width : Nat} {σ : Type} [NeZero wid
     | some pair => (pair.1, pair.2.state)
     | none => (none, state)) = _
   rw [evalPanSemRecursiveCallFiniteContext.eq_4]
+  dsimp only
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   generalize hcond : @evalHOLExact width σ _ context.state.toExact
       context.memaddrsDecidable condition = conditionResult
@@ -3633,14 +3646,14 @@ theorem evaluateHOLFiniteState_while_total {width : Nat} {σ : Type} [NeZero wid
           | word word =>
               simp only []
               by_cases hword : word ≠ 0
-              · rw [if_pos hword, if_pos hword]
+              · rw [ite_eq_left hword, ite_eq_left hword]
                 by_cases hclock : context.state.clock = 0
                 · have hclock' : state.clock = 0 := hclock
-                  rw [if_pos hclock, if_pos hclock']
+                  rw [ite_eq_left hclock, ite_eq_left hclock']
                   simp [context]
                   rfl
                 · have hclock' : ¬ state.clock = 0 := hclock
-                  rw [if_neg hclock, if_neg hclock']
+                  rw [ite_eq_right hclock, ite_eq_right hclock']
                   let entry := decClockHOLFinite context.state
                   let entryContext := context.withState entry rfl rfl
                   obtain ⟨bodyPair, hbody⟩ :=
@@ -3713,7 +3726,7 @@ theorem evaluateHOLFiniteState_while_total {width : Nat} {σ : Type} [NeZero wid
                       cases result <;>
                         simp [fixedContext, fixed, fixClockHOLFinite,
                           FiniteEvalContext.withState_state]
-              · rw [if_neg hword, if_neg hword]
+              · rw [ite_eq_right hword, ite_eq_right hword]
 
 /-! ### Global-shape invariant core (flapjack-4ac.4.62.1)
 
@@ -3753,9 +3766,9 @@ theorem globalsShapes_setGlobalHOLFinite_value {width : Nat} {σ : Type} [NeZero
       FUPDATE (globalsShapes state) (name, shapeOfHOLExact value) := by
   funext key
   by_cases h : name == key
-  · simp only [globalsShapes, setGlobalHOLFinite, HolFiniteMapExact.lookup_update, FUPDATE, h, if_true, Option.map_some]
+  · simp only [globalsShapes, setGlobalHOLFinite, HolFiniteMapExact.lookup_update, FUPDATE, h, ite_true, Option.map_some]
   · simp only [globalsShapes, setGlobalHOLFinite, HolFiniteMapExact.lookup_update, FUPDATE, h,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
 
 /-- A `set_global` write whose value has the shape already stored at `name`
     (the `is_valid_value Global` condition) preserves the global shape map. -/
@@ -3768,9 +3781,9 @@ theorem globalsShapes_setGlobalHOLFinite_of_shape {width : Nat} {σ : Type} [NeZ
   by_cases hk : name == key
   · have hnk : name = key := by simpa only [beq_iff_eq] using hk
     subst hnk
-    simp only [FUPDATE, hk, if_true]
+    simp only [FUPDATE, hk, ite_true]
     simpa only [globalsShapes] using h.symm
-  · simp only [FUPDATE, hk, Bool.false_eq_true, if_false]
+  · simp only [FUPDATE, hk, Bool.false_eq_true, ite_false]
 
 theorem globalsShapes_setKvarHOLFinite_of_shape {width : Nat} {σ : Type} [NeZero width]
     (kind : VarKind) (name : MlS) (value : ValueHOL width) (state : PanSemStateFiniteExact width σ)
@@ -3879,7 +3892,7 @@ theorem globalsShapes_dec_arm {width : Nat} {σ : Type} [NeZero width]
   dsimp only at heval
   rw [hinit] at heval
   dsimp only at heval
-  rw [if_pos hshape] at heval
+  rw [ite_eq_left hshape] at heval
   cases hb : evalPanSemRecursiveCallFiniteContext body
       (context.withState (setVarHOLFinite name value context.state) rfl rfl) with
   | none => rw [hb] at heval; dsimp only at heval; simp at heval
@@ -3974,7 +3987,7 @@ theorem globalsShapes_ite_then_arm {width : Nat} {σ : Type} [NeZero width]
   dsimp only at heval
   rw [hcond] at heval
   dsimp only at heval
-  rw [if_pos hne] at heval
+  rw [ite_eq_left hne] at heval
   exact hsubInv result output heval
 
 theorem globalsShapes_ite_else_arm {width : Nat} {σ : Type} [NeZero width]
@@ -3995,7 +4008,7 @@ theorem globalsShapes_ite_else_arm {width : Nat} {σ : Type} [NeZero width]
   dsimp only at heval
   rw [hcond] at heval
   dsimp only at heval
-  rw [if_neg (by rw [hz]; decide)] at heval
+  rw [ite_eq_right (by rw [hz]; decide)] at heval
   exact hsubInv result output heval
 
 /-- While-arm helper for the recursive `globalsShapes` invariant (HOL
@@ -4049,13 +4062,13 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
           | word word =>
               rw [hcond] at heval; try simp only [] at heval
               by_cases hw : word ≠ 0
-              · rw [if_pos hw] at heval; try simp only [] at heval
+              · rw [ite_eq_left hw] at heval; try simp only [] at heval
                 by_cases hclock : context.state.clock = 0
-                · rw [if_pos hclock] at heval; try simp only [] at heval
+                · rw [ite_eq_left hclock] at heval; try simp only [] at heval
                   simp only [Option.some.injEq, Prod.mk.injEq] at heval
                   rcases heval with ⟨_, rfl⟩
                   exact globalsShapes_emptyLocalsHOLFinite context.state
-                · rw [if_neg hclock] at heval; try simp only [] at heval
+                · rw [ite_eq_right hclock] at heval; try simp only [] at heval
                   cases hbody : evalPanSemRecursiveCallFiniteContext body
                       (context.withState (decClockHOLFinite context.state) rfl rfl) with
                   | none => rw [hbody] at heval; simp at heval
@@ -4105,7 +4118,7 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
                               simp only [Option.some.injEq, Prod.mk.injEq] at heval
                               rcases heval with ⟨_, rfl⟩
                               exact hfixedGlob (some (.finalFfi event))
-              · rw [if_neg hw] at heval; try simp only [] at heval
+              · rw [ite_eq_right hw] at heval; try simp only [] at heval
                 simp only [Option.some.injEq, Prod.mk.injEq] at heval
                 rcases heval with ⟨_, rfl⟩
                 rfl
@@ -4156,13 +4169,13 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
       rw [lookupCodeCanonicalHOL, hcode] at heval
       try simp only [] at heval
       by_cases hclock : context.state.clock = 0
-      · rw [if_pos hclock] at heval
+      · rw [ite_eq_left hclock] at heval
         try simp only [] at heval
         simp only [Option.some.injEq, Prod.mk.injEq] at heval
         rcases heval with ⟨_, rfl⟩
         show globalsShapes (emptyLocalsHOLFinite context.state) = globalsShapes context.state
         exact globalsShapes_emptyLocalsHOLFinite context.state
-      · rw [if_neg hclock] at heval
+      · rw [ite_eq_right hclock] at heval
         try simp only [] at heval
         cases hbody : evalPanSemRecursiveCallFiniteContext body
             (callEntryContextHOLFinite context callee) with
@@ -4227,7 +4240,7 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
                 | returned value =>
                     try simp only [] at heval
                     by_cases hshape : shapeEqHOL (shapeOfHOLExact value) returnShape = true
-                    · rw [if_pos hshape] at heval
+                    · rw [ite_eq_left hshape] at heval
                       try simp only [] at heval
                       cases info with
                       | none =>
@@ -4247,19 +4260,19 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨kind, name⟩ := kv
                               try simp only [] at heval
                               by_cases hvalid : isValidValueHOLExact context.state.toExact kind name value = true
-                              · rw [if_pos hvalid] at heval
+                              · rw [ite_eq_left hvalid] at heval
                                 try simp only [] at heval
                                 simp only [Option.some.injEq, Prod.mk.injEq] at heval
                                 rcases heval with ⟨_, rfl⟩
                                 have hm := hLocals (some (.returned value))
                                 exact (globalsShapes_setKvarHOLFinite_of_globalsShapes
                                   (source := context.state) kind name value _ hm hvalid).trans hm
-                              · rw [if_neg hvalid] at heval
+                              · rw [ite_eq_right hvalid] at heval
                                 try simp only [] at heval
                                 simp only [Option.some.injEq, Prod.mk.injEq] at heval
                                 rcases heval with ⟨_, rfl⟩
                                 exact hfixedGlob (some (.returned value))
-                    · rw [if_neg hshape] at heval
+                    · rw [ite_eq_right hshape] at heval
                       try simp only [] at heval
                       simp only [Option.some.injEq, Prod.mk.injEq] at heval
                       rcases heval with ⟨_, rfl⟩
@@ -4284,7 +4297,7 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
                             obtain ⟨handlerId, handlerVar, handlerProgram⟩ := triple
                             try simp only [] at heval
                             by_cases heq : exceptionId = handlerId
-                            · rw [if_pos heq] at heval
+                            · rw [ite_eq_left heq] at heval
                               try simp only [] at heval
                               cases hlookup : context.state.eshapes.lookup exceptionId with
                               | none =>
@@ -4299,7 +4312,7 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
                                   by_cases hguard :
                                       (shapeEqHOL (shapeOfHOLExact value) shape &&
                                         isValidValueHOLExact context.state.toExact .local handlerVar value) = true
-                                  · rw [if_pos hguard] at heval
+                                  · rw [ite_eq_left hguard] at heval
                                     try simp only [] at heval
                                     exact hhandlerInv handlerVar value handlerProgram
                                       (bodyContext.withState
@@ -4308,12 +4321,12 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
                                             Option (PanSemResultExact width)), bodyContext.state)).2
                                         rfl rfl)
                                       result output heval
-                                  · rw [if_neg hguard] at heval
+                                  · rw [ite_eq_right hguard] at heval
                                     try simp only [] at heval
                                     simp only [Option.some.injEq, Prod.mk.injEq] at heval
                                     rcases heval with ⟨_, rfl⟩
                                     exact hfixedGlob (some (.exception exceptionId value))
-                            · rw [if_neg heq] at heval
+                            · rw [ite_eq_right heq] at heval
                               try simp only [] at heval
                               simp only [Option.some.injEq, Prod.mk.injEq] at heval
                               rcases heval with ⟨_, rfl⟩
@@ -4370,14 +4383,14 @@ theorem globalsShapes_decCall_arm {width : Nat} {σ : Type} [NeZero width]
       rw [lookupCodeCanonicalHOL, hcode] at heval
       try simp only [] at heval
       by_cases hclock : context.state.clock = 0
-      · rw [if_pos hclock] at heval
+      · rw [ite_eq_left hclock] at heval
         try simp only [] at heval
         simp only [Option.some.injEq, Prod.mk.injEq] at heval
         rcases heval with ⟨_, rfl⟩
         show globalsShapes (emptyLocalsHOLFinite context.state) =
           globalsShapes context.state
         exact globalsShapes_emptyLocalsHOLFinite context.state
-      · rw [if_neg hclock] at heval
+      · rw [ite_eq_right hclock] at heval
         try simp only [] at heval
         cases hbody : evalPanSemRecursiveCallFiniteContext body
             (context.withState (callEntryStateHOLFinite context.state callee) rfl rfl) with
@@ -4429,7 +4442,7 @@ theorem globalsShapes_decCall_arm {width : Nat} {σ : Type} [NeZero width]
                     try simp only [] at heval
                     by_cases hg : (shapeEqHOL (shapeOfHOLExact value) shape &&
                         shapeEqHOL (shapeOfHOLExact value) returnShape) = true
-                    · rw [if_pos hg] at heval
+                    · rw [ite_eq_left hg] at heval
                       try simp only [] at heval
                       cases hcont : evalPanSemRecursiveCallFiniteContext continuation
                           (callContinuationContextHOLFinite context
@@ -4452,7 +4465,7 @@ theorem globalsShapes_decCall_arm {width : Nat} {σ : Type} [NeZero width]
                           rcases heval with ⟨_, rfl⟩
                           rw [globalsShapes_setLocals]
                           exact hcontGlob
-                    · rw [if_neg hg] at heval
+                    · rw [ite_eq_right hg] at heval
                       try simp only [] at heval
                       simp only [Option.some.injEq, Prod.mk.injEq] at heval
                       rcases heval with ⟨_, rfl⟩
@@ -4540,10 +4553,10 @@ theorem evalPanSemRecursiveCallFiniteContext_globalsShapesInvariant {width : Nat
       funext key
       by_cases hk : key = name
       · have hshapeVal := isValidValueHOLExact_global_shape state.toExact name value hvalid
-        simp only [globalsShapesExact, setKvarHOLExact, if_true, hk, Option.map_some]
+        simp only [globalsShapesExact, setKvarHOLExact, ite_true, hk, Option.map_some]
         exact hshapeVal.symm
       · have hkey := congrFun ih1 key
-        simp only [globalsShapesExact, setKvarHOLExact, if_neg hk]
+        simp only [globalsShapesExact, setKvarHOLExact, ite_eq_right hk]
         exact hkey
 
 /-- Per-name globals shape preservation for the top-level finite PanSem evaluator.
@@ -4729,7 +4742,7 @@ theorem evaluateDeclsHOLFinite_append {width : Nat} {σ : Type} [NeZero width] :
           | none => simp
           | some value =>
               by_cases hshape : shapeEqHOL shape (shapeOfHOLExact value)
-              · simp only [if_pos hshape]
+              · simp only [ite_eq_left hshape]
                 exact ih (setGlobalHOLFinite name value state) (_hdec := _hdec) ds2
               · simp [hshape]
       | function declaration =>
@@ -4738,7 +4751,7 @@ theorem evaluateDeclsHOLFinite_append {width : Nat} {σ : Type} [NeZero width] :
               (fun parameter => isWfShapeExactHOL state.structs parameter.2) &&
             isWfShapeExactHOL state.structs declaration.returnShape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos]
+          · simp only [condition, hcondition, ite_eq_left]
             exact ih
               { state with code := state.code.update (declaration.name,
                 (declaration.params, declaration.body, declaration.returnShape)) }
@@ -4753,7 +4766,7 @@ theorem evaluateDeclsHOLFinite_append {width : Nat} {σ : Type} [NeZero width] :
           let condition := (state.eshapes.lookup exceptionName).isNone &&
             isWfShapeExactHOL state.structs shape
           by_cases hcondition : condition = true
-          · simp only [condition, hcondition, if_pos]
+          · simp only [condition, hcondition, ite_eq_left]
             exact ih
               { state with eshapes := state.eshapes.update (exceptionName, shape) }
               (_hdec := _hdec) ds2

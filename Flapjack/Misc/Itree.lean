@@ -4,6 +4,7 @@ public import Flapjack.HolRef
 public import Flapjack.Misc.DivItree
 public import Flapjack.Misc.Option
 public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Set.BooleanAlgebra
 public import Mathlib.Order.FixedPoints
 
 @[expose] public section

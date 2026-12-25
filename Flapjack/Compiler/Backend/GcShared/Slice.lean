@@ -44,7 +44,7 @@ theorem heapSplit_appendIf {α β : Type} (h1 : List (HeapElement α β)) (n : N
             all_goals simp [elLength]
           omega
         simp only [heapSplit]
-        rw [if_pos hpos]
+        rw [ite_eq_left hpos]
         rfl
       · by_cases hinside : n < elLength head
         · have hlt : n < heapLength (head :: tail) := by
@@ -58,7 +58,7 @@ theorem heapSplit_appendIf {α β : Type} (h1 : List (HeapElement α β)) (n : N
           simp only [heapSplit, hzero, hinside, ↓reduceIte]
           rw [ih (n - elLength head)]
           by_cases htail : n - elLength head < heapLength tail
-          · rw [if_pos htail, if_pos (hlt.mpr htail)]
+          · rw [ite_eq_left htail, ite_eq_left (hlt.mpr htail)]
             cases heapSplit (n - elLength head) tail with
             | none => rfl
             | some pair =>
@@ -71,7 +71,7 @@ theorem heapSplit_appendIf {α β : Type} (h1 : List (HeapElement α β)) (n : N
             have hnlt : ¬ n < heapLength (head :: tail) := by
               intro h
               exact htail (hlt.mp h)
-            rw [if_neg htail, if_neg hnlt, hsub]
+            rw [ite_eq_right htail, ite_eq_right hnlt, hsub]
             cases heapSplit (n - elLength head - heapLength tail) h2 with
             | none => rfl
             | some pair =>
@@ -100,7 +100,7 @@ theorem heapSplit_appendAt {α β : Type} (first second : List (HeapElement α �
   | cons head tail ih =>
       rw [heapSplit_appendIf (head :: tail) (heapLength (head :: tail)) second]
       have hnot : ¬ heapLength (head :: tail) < heapLength (head :: tail) := by omega
-      rw [if_neg hnot]
+      rw [ite_eq_right hnot]
       have hsub : heapLength (head :: tail) - heapLength (head :: tail) = 0 := by omega
       rw [hsub, heapSplit_zero]
       simp

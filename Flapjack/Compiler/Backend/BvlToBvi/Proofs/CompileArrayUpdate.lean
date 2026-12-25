@@ -89,16 +89,13 @@ theorem simulation_arrayUpdate {C F : Type} (arguments : List Bvl.Exp)
                           rw [doArrayUpdate_target flag ptr fields index value newRelocate middle targetNext relatedNext lookup valid]
                         · simpa [adjustRef] using relatedWrite
                     | _ =>
-                      all_goals
-                        simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                        exact (notTypeError run.1.symm).elim
+                      simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                      exact (notTypeError run.1.symm).elim
                 | _ =>
-                  all_goals
-                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                    exact (notTypeError run.1.symm).elim
+                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+                  exact (notTypeError run.1.symm).elim
               | _ =>
-                all_goals
-                  cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                    exact (notTypeError run.1.symm).elim
+                cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                  exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

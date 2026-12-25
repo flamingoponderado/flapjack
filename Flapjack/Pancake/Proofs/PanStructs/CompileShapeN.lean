@@ -141,7 +141,6 @@ theorem compileShapeNEq {α : Type} :
         injection hdrop with hhead hsuffix
         subst hsuffix
         rw [ih]
-        dsimp only
         rw [hhead]
       · rename_i hdrop; rw [hd] at hdrop; cases hdrop
   | case5 n => simp [compileShapesNHOL, compileShapesExact]
@@ -264,7 +263,6 @@ theorem sizeOfCompileShapeN (ctxt : StructContextExact) :
     · rename_i j' h''
       rw [h] at h''
       cases h''
-      dsimp only
       rw [hel]
       simp only [sizeOfShapeWithContextHOL, hlookup]
       rw [hel] at ih

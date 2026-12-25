@@ -313,7 +313,7 @@ private theorem smallContinue_ioEventsMono {σ : Type}
                   exact estep_ioEventsMono h
           | cmatCheck _ pes errV =>
               by_cases hp : canPmatchAll env.c st0 (pes.map Prod.fst) v = true
-              · simp only [smallContinue, hp, if_true] at h
+              · simp only [smallContinue, hp, ite_true] at h
                 exact estep_ioEventsMono h
               · simp [smallContinue, hp] at h
           | cmat _ pes errV =>
@@ -325,7 +325,7 @@ private theorem smallContinue_ioEventsMono {σ : Type}
                   cases pe with
                   | mk p e =>
                       by_cases hb : (patBindings p).Nodup
-                      · simp only [smallContinue, hb, if_true] at h
+                      · simp only [smallContinue, hb, ite_true] at h
                         cases hp : pmatch env.c st0 p v [] with
                         | typeError => simp [hp] at h
                         | noMatch =>
@@ -342,7 +342,7 @@ private theorem smallContinue_ioEventsMono {σ : Type}
               cases es with
               | nil =>
                   by_cases hc : doConCheck env.c n (vs.length + 1) = true
-                  · simp only [smallContinue, hc, if_true] at h
+                  · simp only [smallContinue, hc, ite_true] at h
                     cases hb : buildConv env.c n (v :: vs) with
                     | none => simp [hb] at h
                     | some v' =>
@@ -352,7 +352,7 @@ private theorem smallContinue_ioEventsMono {σ : Type}
               | cons e es' =>
                   by_cases hc : doConCheck env.c n
                       (vs.length + 1 + 1 + es'.length) = true
-                  · simp only [smallContinue, hc, if_true, smallPush] at h
+                  · simp only [smallContinue, hc, ite_true, smallPush] at h
                     exact estep_ioEventsMono h
                   · simp [smallContinue, hc] at h
           | ctannot _ _ =>
@@ -548,26 +548,26 @@ private theorem smallDeclStep_ioEventsMono {σ : Type} (env : SemEnv Value)
           simp only [smallDeclStep] at h
           by_cases hc : (patBindings p).Nodup ∧
               everyExp (oneConCheck (collapseEnv env c).c) e
-          · rw [if_pos hc] at h
+          · rw [ite_eq_left hc] at h
             exact dstep_ioEventsMono_same h
-          · rw [if_neg hc] at h
+          · rw [ite_eq_right hc] at h
             simp at h
       | dletrec locs funs =>
           simp only [smallDeclStep] at h
           by_cases hc : (funs.map Prod.fst).Nodup ∧
               funs.all (fun (_, _, z) =>
                 everyExp (oneConCheck (collapseEnv env c).c) z)
-          · rw [if_pos hc] at h
+          · rw [ite_eq_left hc] at h
             exact dstep_ioEventsMono_same h
-          · rw [if_neg hc] at h
+          · rw [ite_eq_right hc] at h
             simp at h
       | dtype locs tds =>
           simp only [smallDeclStep] at h
           by_cases hc : tds.all checkDupCtors = true
-          · rw [if_pos hc] at h
+          · rw [ite_eq_left hc] at h
             have hmono := dstep_ioEventsMono_same h
             exact hmono
-          · rw [if_neg hc] at h
+          · rw [ite_eq_right hc] at h
             simp at h
       | dtabbrev locs tvs n t =>
           simp only [smallDeclStep] at h
@@ -601,7 +601,7 @@ private theorem smallDeclStep_ioEventsMono {σ : Type} (env : SemEnv Value)
           | nil =>
               simp only [smallDeclStep] at h
               by_cases hc : (patBindings p).Nodup
-              · simp only [hc, if_true] at h
+              · simp only [hc, ite_true] at h
                 cases hp : pmatch (collapseEnv env c).c st.refs p v [] with
                 | typeError => simp [hp] at h
                 | noMatch => simp [hp] at h
@@ -782,7 +782,7 @@ private theorem smallContinue_eq_estuck_step {σ : Type}
                     cases pe with
                     | mk p e =>
                         by_cases hb : (patBindings p).Nodup
-                        · simp only [smallContinue, hb, if_true] at h
+                        · simp only [smallContinue, hb, ite_true] at h
                           cases hp : pmatch env'.c s.1 p v [] with
                           | typeError => simp [hp] at h
                           | noMatch => simp [hp] at h
@@ -794,7 +794,7 @@ private theorem smallContinue_eq_estuck_step {σ : Type}
                 cases es with
                 | nil =>
                     by_cases hc : doConCheck env'.c n (vs.length + 1) = true
-                    · simp only [smallContinue, hc, if_true] at h
+                    · simp only [smallContinue, hc, ite_true] at h
                       cases hb : buildConv env'.c n (v :: vs) with
                       | none => simp [hb] at h
                       | some v' => simp [hb, smallReturn] at h
@@ -963,7 +963,7 @@ theorem holDeclStepToDdone {σ : Type} (env : SemEnv Value) (st : State σ)
           cases ev with
           | val v =>
               by_cases hb : (patBindings p).Nodup
-              · simp only [smallDeclStep, hb, if_true]
+              · simp only [smallDeclStep, hb, ite_true]
                 cases hp : pmatch (collapseEnv env ds).c st.refs p v [] with
                 | typeError => simp
                 | noMatch => simp
@@ -1031,10 +1031,10 @@ private theorem doApp_ffi_changed_result {σ : Type} (st : Store Value)
           [{ name := .extCall s, configuration := conf.explode,
              bytes := ws.zip ws' }] } ws' := by
     unfold callFFIHOL
-    rw [if_neg hname]
+    rw [ite_eq_right hname]
     rw [hor]
     simp only
-    rw [if_pos hlen.symm]
+    rw [ite_eq_left hlen.symm]
   have hassign : storeAssign lnum (.w8array ws') st =
       some (st.set lnum (.w8array ws')) := by
     rw [storeAssign_source]
@@ -1045,9 +1045,9 @@ private theorem doApp_ffi_changed_result {σ : Type} (st : Store Value)
       · simp [h] at hstore
     have hidx : st[lnum] = .w8array ws := by
       rw [storeLookup_source] at hstore
-      simp only [dif_pos hlen_lt, Option.some.injEq] at hstore
+      simp only [dite_eq_left hlen_lt, Option.some.injEq] at hstore
       exact hstore
-    rw [dif_pos hlen_lt]
+    rw [dite_eq_left hlen_lt]
     rw [hidx]
     rfl
   unfold doApp doAppNumericCore doAppBasic at hdo
@@ -1318,7 +1318,7 @@ private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
                   exact absurd (estep_ffi_eq h) hne
           | cmatCheck _ pes errV =>
               by_cases hp : canPmatchAll env.c st0 (pes.map Prod.fst) v = true
-              · simp only [smallContinue, hp, if_true] at h
+              · simp only [smallContinue, hp, ite_true] at h
                 exact absurd (estep_ffi_eq h) hne
               · simp [smallContinue, hp] at h
           | cmat _ pes errV =>
@@ -1330,7 +1330,7 @@ private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
                   cases pe with
                   | mk p e =>
                       by_cases hb : (patBindings p).Nodup
-                      · simp only [smallContinue, hb, if_true] at h
+                      · simp only [smallContinue, hb, ite_true] at h
                         cases hp : pmatch env.c st0 p v [] with
                         | typeError => simp [hp] at h
                         | noMatch =>
@@ -1347,7 +1347,7 @@ private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
               cases es with
               | nil =>
                   by_cases hc : doConCheck env.c n (vs.length + 1) = true
-                  · simp only [smallContinue, hc, if_true] at h
+                  · simp only [smallContinue, hc, ite_true] at h
                     cases hb : buildConv env.c n (v :: vs) with
                     | none => simp [hb] at h
                     | some v' =>
@@ -1357,7 +1357,7 @@ private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
               | cons e es' =>
                   by_cases hc : doConCheck env.c n
                       (vs.length + 1 + 1 + es'.length) = true
-                  · simp only [smallContinue, hc, if_true, smallPush] at h
+                  · simp only [smallContinue, hc, ite_true, smallPush] at h
                     exact absurd (estep_ffi_eq h) hne
                   · simp [smallContinue, hc] at h
           | ctannot _ _ =>
@@ -1687,7 +1687,7 @@ theorem holDeclStepFfiChanged {σ : Type} :
           cases ec with
           | nil =>
               by_cases hb : (patBindings pat).Nodup
-              · simp only [smallDeclStep, hb, if_true] at hstep
+              · simp only [smallDeclStep, hb, ite_true] at hstep
                 cases hp : pmatch (collapseEnv benv dcs).c st.refs pat v [] with
                 | typeError => simp [hp] at hstep
                 | noMatch => simp [hp] at hstep

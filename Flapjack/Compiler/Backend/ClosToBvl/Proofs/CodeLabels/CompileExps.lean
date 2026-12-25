@@ -485,7 +485,7 @@ private theorem exprLabels (app : Nat) (e : Exp) (aux : Aux) (positive : 0 < app
       simp only [compileExpHOL, run, ClosProps.getCodeLabels, original, Set.union_empty]
       split <;> simp_all [BvlProps.getCodeLabels, BvlProps.getCodeLabelsList,
         assignGetCodeLabel, limitLabels, Set.subset_def]
-      all_goals aesop
+      aesop
 
 termination_by sizeOf e
 

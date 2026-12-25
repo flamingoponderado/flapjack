@@ -222,7 +222,7 @@ Entries that mention the stepped evaluator, its fuel monotonicity, the
 clocked-to-stepped projection or `PanCost` refer to code that moved to
 stepped-flapjack in #1251.
 
-- [x] Initialize Lake with a pinned Lean 4.33.1 toolchain.
+- [x] Initialize Lake with a pinned Lean 4.37.1 toolchain.
 - [x] Port the core `panLang` syntax, shape sizing, and nested sequencing.
 - [x] Port nested-recursion local/global expression variable-use helpers.
 - [x] Port static-checker data types, structural shape validation, and

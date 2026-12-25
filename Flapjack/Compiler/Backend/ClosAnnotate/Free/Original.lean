@@ -80,7 +80,7 @@ decreasing_by
   all_goals simp_wf
   all_goals try omega
   all_goals try (cases y <;> simp_wf <;> omega)
-  all_goals (cases entry; simp only [Prod.mk.sizeOf_spec] at *; omega)
+  (cases entry; simp only [Prod.mk.sizeOf_spec] at *; omega)
 
 /-- The source recursive-group clause with an ordinary map; this supporting
 equation has no separate HOL declaration. -/

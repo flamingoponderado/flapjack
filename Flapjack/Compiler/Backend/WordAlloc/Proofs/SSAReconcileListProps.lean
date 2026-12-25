@@ -83,7 +83,7 @@ private theorem filterPairFstMap {α β : Type} [DecidableEq α] (L : List β) (
         simp only [List.map_cons, List.filter_cons, hp]
         exact ih
       · have hp : decide ((f a, g a).1 ≠ (f a, g a).2) = true := by simp [h]
-        simp only [List.map_cons, List.filter_cons, hp, if_true, List.map]
+        simp only [List.map_cons, List.filter_cons, hp, ite_true, List.map]
         rw [ih]
 
 /-- Flapjack infrastructure for `ssa_reconcile_distinct_lemma`: mapping a

@@ -56,7 +56,7 @@ theorem configGC_shape {C F : Type} (args : List Value) (source next : BvlSem.St
     ∃ left right, args = [.number left, .number right] ∧ value = BvlSem.unitValue ∧ next = source := by
   unfold BvlSem.applyMemory at run
   repeat' first | split at run | contradiction
-  all_goals simp_all
+  simp_all
 
 /-- GC configuration satisfies pass simulation given operand simulation.
 Untagged pending BVI evaluator and dispatcher correspondence review. -/

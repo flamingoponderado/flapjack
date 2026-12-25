@@ -30,8 +30,8 @@ theorem findIndex_map_inj {α β : Type} [DecidableEq α] [DecidableEq β]
         rw [same]
     simp only [List.map_cons, findIndex, key]
     by_cases same : head = x
-    · rw [if_pos same, if_pos same]
-    · rw [if_neg same, if_neg same]
+    · rw [ite_eq_left same, ite_eq_left same]
+    · rw [ite_eq_right same, ite_eq_right same]
       exact ih (n + 1) (fun y hy => h y (by simp [hy]))
 
 end Flapjack.Misc

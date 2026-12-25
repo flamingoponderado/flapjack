@@ -50,7 +50,8 @@ theorem applyMemory_addClock {C F : Type} (op : ClosLang.MemOp) (args : List Val
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals try (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;>
+    simp [Option.map_bind, Function.comp_def]))
 
 
 /-- Add clock to the state in a successful primitive result. -/
@@ -115,10 +116,10 @@ theorem doInstall_success_addClock {C F : Type} (values : List Value) (state nex
   classical
   unfold doInstall at run
   repeat' first | split at run | simp_all
-  all_goals simp_all [doInstall]
-  all_goals try split
+  simp_all [doInstall]
+  split
   all_goals simp_all
-  all_goals try (rcases run with ⟨_, rfl⟩; simp; omega)
+  (rcases run with ⟨_, rfl⟩; simp; omega)
 
 
 /-- A non-timeout installation error is preserved by clock extension. -/
@@ -176,11 +177,11 @@ theorem doInstall_error_addClock {C F : Type} (values : List Value) (state next 
                         (Flapjack.holShiftSeq 1 state.compileOracle 0).1 = nextConfig ∧ expressions ≠ []
                     · by_cases zero : state.clock = 0
                       · simp [doInstall, bytesRun, wordsRun, oracleRun, codeValid.2, compileRun, outputValid, zero] at run
-                        rw [if_pos codeValid.1] at run
+                        rw [ite_eq_left codeValid.1] at run
                         cases run
                         exact (notTimeout rfl).elim
                       · simp [doInstall, bytesRun, wordsRun, oracleRun, codeValid.2, compileRun, outputValid, zero] at run
-                        rw [if_pos codeValid.1] at run
+                        rw [ite_eq_left codeValid.1] at run
                         cases run
                     · simp [doInstall, bytesRun, wordsRun, oracleRun, codeValid.2, compileRun, outputValid] at run
                       rcases run with ⟨rfl, rfl⟩

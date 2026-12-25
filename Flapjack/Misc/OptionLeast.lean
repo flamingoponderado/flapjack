@@ -41,8 +41,8 @@ theorem holOLeast_eq_some (p : Nat → Prop) (n : Nat) :
   classical
   unfold holOLeast
   by_cases h : ∃ k, p k
-  · rw [dif_pos h, Option.some.injEq, Nat.find_eq_iff h]
-  · rw [dif_neg h]
+  · rw [dite_eq_left h, Option.some.injEq, Nat.find_eq_iff h]
+  · rw [dite_eq_right h]
     constructor
     · intro hx
       exact absurd hx (by simp)
@@ -57,13 +57,13 @@ theorem holOLeast_eq_none (p : Nat → Prop) :
   classical
   unfold holOLeast
   by_cases h : ∃ k, p k
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     constructor
     · intro hx
       exact absurd hx (by simp)
     · intro hn
       exact absurd (Nat.find_spec h) (hn (Nat.find h))
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     constructor
     · intro _ n hp
       exact h ⟨n, hp⟩
@@ -79,9 +79,9 @@ theorem holOLeast_congr {p q : Nat → Prop} (h : ∀ n, p n ↔ q n) :
   unfold holOLeast
   by_cases hp : ∃ n, p n
   · have hq : ∃ n, q n := hp.imp fun n => (h n).mp
-    rw [dif_pos hp, dif_pos hq, Option.some.injEq, Nat.find_congr' (hpq := fun {n} => h n)]
+    rw [dite_eq_left hp, dite_eq_left hq, Option.some.injEq, Nat.find_congr' (hpq := fun {n} => h n)]
   · have hq : ¬ ∃ n, q n := fun hq => hp (hq.imp fun n => (h n).mpr)
-    rw [dif_neg hp, dif_neg hq]
+    rw [dite_eq_right hp, dite_eq_right hq]
 
 /-- Original `OLEAST_SOME_IMP`: a least witness satisfies the predicate and no
 smaller number does. -/

@@ -64,7 +64,7 @@ theorem dfnBEQ (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 
@@ -82,7 +82,7 @@ theorem dfnBNE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate_not]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 
@@ -100,7 +100,7 @@ theorem dfnBLT (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 
@@ -118,7 +118,7 @@ theorem dfnBLTU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 
@@ -136,7 +136,7 @@ theorem dfnBGE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 
@@ -154,7 +154,7 @@ theorem dfnBGEU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
     beq_iff_eq, holWordExtract, ite_holUpdate]
-  all_goals by_cases hr1 : rs1 = 0
+  by_cases hr1 : rs1 = 0
   all_goals by_cases hr2 : rs2 = 0
   all_goals simp_all
 

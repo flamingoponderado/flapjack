@@ -671,13 +671,11 @@ theorem inGetCodeLabelsCompTopLemma {width : Nat} [NeZero width] :
       ⟨key, fun h => key (by simpa [StackRawCall.compTop] using h)⟩
     intro h
     simp only [StackRawCall.comp, getCodeLabels, Set.mem_union] at h
-    repeat' (rcases (h : _ ∨ _) with h | h)
-    all_goals first
-      | exact CompTopWitness.refl (by simp only [getCodeLabels, Set.mem_union]; tauto)
-      | exact CompTopWitness.mono (fun x hx => by simp only [getCodeLabels, Set.mem_union]; tauto)
-          ((ihA p_1 p_2).1 h)
-      | exact CompTopWitness.mono (fun x hx => by simp only [getCodeLabels, Set.mem_union]; tauto)
-          ((ihB p_1 p_2).1 h)
+    rcases h with h | h
+    · exact CompTopWitness.mono (fun x hx => by simp only [getCodeLabels, Set.mem_union]; tauto)
+        ((ihA p_1 p_2).1 h)
+    · exact CompTopWitness.mono (fun x hx => by simp only [getCodeLabels, Set.mem_union]; tauto)
+        ((ihB p_1 p_2).1 h)
   | case3 body ihA =>
     intro p_1 p_2
     suffices key : (p_1, p_2) ∈ getCodeLabels (StackRawCall.comp info (.loop body)) →

@@ -61,31 +61,34 @@ theorem compileOp_evaluates_args {C F : Type} (xs : List ClosLang.Exp) (db : Lis
     | exact evaluate_op_error xs db t t1 err tra _ run
     | exact evaluate_let_error xs db t t1 err _ _ run
     | split)
-  all_goals try simp_all
+  all_goals repeat' first | simp_all
   all_goals cases xs with
     | nil => simp [ClosSem.evaluate] at run
     | cons x rest =>
       cases rest with
       | nil =>
         simp only [arg1, arg2]
-        first | exact run | exact evaluate_let_error [x] db t t1 err _ _ run | skip
-        all_goals apply evaluate_op_error
-        all_goals simp [ClosSem.evaluate, ClosSem.fixClock, ClosSem.doApp,
-          ClosSem.applyNumeric, ClosSem.doIntApp, run]
+        first
+          | exact run
+          | exact evaluate_let_error [x] db t t1 err _ _ run
+          | (apply evaluate_op_error
+             simp [ClosSem.evaluate, ClosSem.fixClock, ClosSem.doApp,
+               ClosSem.applyNumeric, ClosSem.doIntApp, run])
       | cons y rest =>
         cases rest with
         | nil =>
           simp only [arg1, arg2]
-          first | exact evaluate_let_error [x,y] db t t1 err _ _ run | skip
-          all_goals apply evaluate_op_error
-          all_goals rw [ClosSem.evaluate] at run ⊢
-          all_goals rw [ClosSem.fixClock_evaluate] at run ⊢
-          all_goals cases h : ClosSem.evaluate [x] db t with
-          | mk r next =>
-            cases r <;> simp_all [ClosSem.evaluate, ClosSem.fixClock,
-              ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp]
-            all_goals cases h2 : ClosSem.evaluate [y] db next with
-            | mk r2 last => cases r2 <;> simp_all
+          first
+            | exact evaluate_let_error [x,y] db t t1 err _ _ run
+            | (apply evaluate_op_error
+               rw [ClosSem.evaluate] at run ⊢
+               rw [ClosSem.fixClock_evaluate] at run ⊢
+               cases h : ClosSem.evaluate [x] db t with
+               | mk r next =>
+                 cases r <;> simp_all [ClosSem.evaluate, ClosSem.fixClock,
+                   ClosSem.doApp, ClosSem.applyNumeric, ClosSem.doIntApp]
+                 cases h2 : ClosSem.evaluate [y] db next with
+                 | mk r2 last => cases r2 <;> simp_all)
         | cons z zs =>
           simp only [arg1, arg2]
           exact evaluate_let_error (x :: y :: z :: zs) db t t1 err _ _ run

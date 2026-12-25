@@ -123,9 +123,9 @@ private theorem evaluateWhileStep {width : Nat} {σ : Type} [NeZero width]
   classical
   rw [evaluateHOLFiniteState_while_fixClockRewrite]
   have hg' := evalGuardAtClock s (k1 + 1) guard (.val (.word bits)) hg
-  simp only [hg', if_pos hz]
+  simp only [hg', ite_eq_left hz]
   have hclock : (k1 + 1 : Nat) ≠ 0 := by omega
-  simp only [if_neg hclock]
+  simp only [ite_eq_right hclock]
   have hck : k1 + 1 - 1 = k1 := by omega
   have hdecClock : decClockHOLFinite
       ({ s with clock := k1 + 1 } : PanSemStateFiniteExact width σ) =
@@ -192,7 +192,7 @@ private theorem evalCallStep {width : Nat} {σ : Type} [NeZero width]
   dsimp only
   rw [hLook]
   dsimp only
-  rw [if_neg hClock]
+  rw [ite_eq_right hClock]
   conv_lhs => rw [hEval]
   cases resCal with
   | none => rfl
@@ -240,7 +240,7 @@ private theorem evalDecCallStep {width : Nat} {σ : Type} [NeZero width]
   dsimp only
   rw [hLook]
   dsimp only
-  rw [if_neg hClock]
+  rw [ite_eq_right hClock]
   conv_lhs => rw [hEval]
   cases resCal with
   | none => rfl
@@ -504,7 +504,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
             | some value =>
                 simp only [hi] at h
                 by_cases hs : shapeEqHOL (shapeOfHOLExact value) shape = true
-                · rw [if_pos hs] at h
+                · rw [ite_eq_left hs] at h
                   obtain ⟨n', r', n'', hT, hK, hsum⟩ :=
                     ltreeTauBindSplit (fs := fs)
                       (T := hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
@@ -584,7 +584,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                     have hshape : shapeEqHOL shape (shapeOfHOLExact value) = true := by
                       rw [shapeEqHOL_comm']
                       exact hs
-                    simp only [hinit, hshape, if_true]
+                    simp only [hinit, hshape, ite_true]
                     have hbstateq : setVarHOLFinite name value
                         ({ s with clock := k1 } : PanSemStateFiniteExact width σ) =
                         { sb with clock := k1 } := rfl
@@ -596,7 +596,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                       rfl
                     rw [hloc]
                     exact ht1
-                · rw [if_neg hs] at h
+                · rw [ite_eq_right hs] at h
                   exact False.elim (ltreeRetNeSucc fs _ _ m h)
         | seq first second =>
             rw [holMrecSeq first second (bstHOL s)] at h
@@ -785,14 +785,14 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                           by_cases hz : bits = 0
                           · have hp' : p' = elseBranch := by
                               dsimp only [p']
-                              rw [if_neg (by simp [hz])]
-                            rw [if_pos hz]
+                              rw [ite_eq_right (by simp [hz])]
+                            rw [ite_eq_left hz]
                             rw [hp'] at hEval1
                             exact hEval1
                           · have hp' : p' = thenBranch := by
                               dsimp only [p']
-                              rw [if_pos hz]
-                            rw [if_neg hz]
+                              rw [ite_eq_left hz]
+                            rw [ite_eq_right hz]
                             rw [hp'] at hEval1
                             exact hEval1
                         · rw [hbst1, ht]
@@ -818,9 +818,9 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                     | word bits =>
                         dsimp only at h
                         by_cases hz : bits = 0
-                        · rw [if_pos hz] at h
+                        · rw [ite_eq_left hz] at h
                           exact False.elim (ltreeRetNeSucc fs _ _ m h)
-                        · rw [if_neg hz] at h
+                        · rw [ite_eq_right hz] at h
                           let Kwhile : PanItreePayload width → HolPtree width :=
                             fun a => match a with
                               | .inl _ => ret (.inr (some .error, bstHOL s))
@@ -1201,7 +1201,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                               PanSemStateFiniteExact width σ) = P from rfl]
                           rw [evaluateHOLFiniteState_eq_evaluate_def]
                           dsimp only
-                          simp only [hArgsP, hLookP, if_neg hclockNon, hEntryEq, hEval1]
+                          simp only [hArgsP, hLookP, ite_eq_right hclockNon, hEntryEq, hEval1]
                         · rw [hbst1, ht]
                         · simp
                     | some r =>
@@ -1279,7 +1279,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                             by_cases hs : shapeEqHOL (shapeOfHOLExact value) returnShape = true
                             · have hnot : ¬ (shapeEqHOL (shapeOfHOLExact value) returnShape =
                                   false) := by simp [hs]
-                              rw [if_neg hnot] at hK1
+                              rw [ite_eq_right hnot] at hK1
                               cases callType with
                               | none =>
                                   dsimp only at hK1
@@ -1301,7 +1301,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                     ?_, by rw [bstHOL_emptyLocals, hbst1, ht], by simp⟩
                                   rw [show ({ s with clock := k1 + 1 } :
                                         PanSemStateFiniteExact width σ) = P0 from rfl, hcall]
-                                  simp only [hs, if_true]
+                                  simp only [hs, ite_true]
                               | some inner =>
                                   rcases inner with ⟨kindOpt, handlerOpt⟩
                                   cases kindOpt with
@@ -1327,7 +1327,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                       · rw [show ({ s with clock := k1 + 1 } :
                                             PanSemStateFiniteExact width σ) = P0 from rfl,
                                           hcall]
-                                        simp only [hs, if_true]
+                                        simp only [hs, ite_true]
                                       · rw [bstHOL_setLocals, hbst1]
                                         have hloc : P0.locals = (bstHOL s).locals := rfl
                                         rw [hloc, ht]
@@ -1336,7 +1336,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                       dsimp only at hK1
                                       by_cases hv : isValidValueBState (bstHOL s) kind name
                                           value = true
-                                      · rw [if_pos hv] at hK1
+                                      · rw [ite_eq_left hv] at hK1
                                         have hp : (none,
                                             setKvarBState kind name value
                                               { tbCal with locals := (bstHOL s).locals }) =
@@ -1365,7 +1365,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                         · rw [show ({ s with clock := k1 + 1 } :
                                               PanSemStateFiniteExact width σ) = P0 from rfl,
                                             hcall]
-                                          simp only [hs, if_true, hvP, if_true]
+                                          simp only [hs, ite_true, hvP, ite_true]
                                         · rw [bstHOL_setKvar, bstHOL_setLocals, hbst1]
                                           have hloc : P0.locals = (bstHOL s).locals := rfl
                                           rw [hloc, ht]
@@ -1376,7 +1376,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                           all_goals simp_all
                                         have hnot : ¬ isValidValueBState (bstHOL s) kind name
                                             value = true := by simp [hvf]
-                                        rw [if_neg hnot] at hK1
+                                        rw [ite_eq_right hnot] at hK1
                                         have hp : (some .error, tbCal) = (res, t) := by
                                           have hinj := ltreeRetEqPayload
                                             (u1.ffi.oracle, u1.ffi.ffiState) hK1
@@ -1400,13 +1400,13 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                         rw [show ({ s with clock := k1 + 1 } :
                                               PanSemStateFiniteExact width σ) = P0 from rfl,
                                             hcall]
-                                        simp only [hs, if_true, hvP, Bool.false_eq_true,
-                                          if_false]
+                                        simp only [hs, ite_true, hvP, Bool.false_eq_true,
+                                          ite_false]
                             · have hfalse : shapeEqHOL (shapeOfHOLExact value) returnShape =
                                   false := by
                                 cases h : shapeEqHOL (shapeOfHOLExact value) returnShape
                                 all_goals simp_all
-                              rw [if_pos hfalse] at hK1
+                              rw [ite_eq_left hfalse] at hK1
                               have hp : (some .error, tbCal) = (res, t) := by
                                 have hinj := ltreeRetEqPayload
                                   (u1.ffi.oracle, u1.ffi.ffiState) hK1
@@ -1422,7 +1422,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                 ?_, by rw [hbst1, ht], by simp⟩
                               rw [show ({ s with clock := k1 + 1 } :
                                     PanSemStateFiniteExact width σ) = P0 from rfl, hcall]
-                              simp only [hfalse, Bool.false_eq_true, if_false]
+                              simp only [hfalse, Bool.false_eq_true, ite_false]
                         | exception eid exn =>
                             dsimp only at hK1
                             cases callType with
@@ -1474,7 +1474,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                       ⟨handlerId, handlerVar, handlerProgram⟩
                                     dsimp only [hHandleCallRet] at hK1
                                     by_cases he : eid = handlerId
-                                    · rw [if_pos he] at hK1
+                                    · rw [ite_eq_left he] at hK1
                                       cases hsl : (bstHOL s).eshapes.lookup eid with
                                       | none =>
                                           rw [hsl] at hK1
@@ -1501,7 +1501,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 PanSemStateFiniteExact width σ) = P0 from rfl,
                                               hcall]
                                           dsimp only
-                                          rw [if_pos he, hslP]
+                                          rw [ite_eq_left he, hslP]
                                       | some sh =>
                                           rw [hsl] at hK1
                                           dsimp only at hK1
@@ -1509,7 +1509,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                               shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
                                                 isValidValueBState (bstHOL s) .local handlerVar
                                                   exn = true
-                                          · rw [if_pos hcond] at hK1
+                                          · rw [ite_eq_left hcond] at hK1
                                             cases n'' with
                                             | zero =>
                                                 rw [Function.iterate_zero_apply,
@@ -1659,15 +1659,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                       PanSemStateFiniteExact width σ) = P from rfl,
                                                     hcall]
                                                   dsimp only
-                                                  rw [if_pos he, hslP]
+                                                  rw [ite_eq_left he, hslP]
                                                   dsimp only
-                                                  rw [if_pos hcondP, hstateC_eq]
+                                                  rw [ite_eq_left hcondP, hstateC_eq]
                                                   exact hHandShift
                                                 · rw [bstHOL_setClock, hbstH, htH]
                                           · have hnot : ¬ (shapeEqHOL (shapeOfHOLExact exn) sh =
                                                 true ∧ isValidValueBState (bstHOL s) .local
                                                   handlerVar exn = true) := by simp [hcond]
-                                            rw [if_neg hnot] at hK1
+                                            rw [ite_eq_right hnot] at hK1
                                             have hp : (some .error, tbCal) = (res, t) := by
                                               have hinj := ltreeRetEqPayload
                                                 (u1.ffi.oracle, u1.ffi.ffiState) hK1
@@ -1708,11 +1708,11 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   PanSemStateFiniteExact width σ) = P0 from rfl,
                                                 hcall]
                                             dsimp only
-                                            rw [if_pos he, hslP]
+                                            rw [ite_eq_left he, hslP]
                                             dsimp only
-                                            rw [if_neg (by simp [hcondF])]
+                                            rw [ite_eq_right (by simp [hcondF])]
                                     · have hefalse : ¬ (eid = handlerId) := he
-                                      rw [if_neg hefalse] at hK1
+                                      rw [ite_eq_right hefalse] at hK1
                                       have hp : (some (.exception eid exn),
                                           emptyLocalsBState tbCal) = (res, t) := by
                                         have hinj := ltreeRetEqPayload
@@ -1735,7 +1735,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                             PanSemStateFiniteExact width σ) = P0 from rfl,
                                           hcall]
                                       dsimp only
-                                      rw [if_neg hefalse]
+                                      rw [ite_eq_right hefalse]
         | decCall resultVariable shape functionName arguments continuation =>
             rw [holMrecDecCall resultVariable shape functionName arguments continuation
               (bstHOL s)] at h
@@ -1944,7 +1944,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                             by_cases hcond :
                                 shapeEqHOL (shapeOfHOLExact value) shape = true ∧
                                   shapeEqHOL (shapeOfHOLExact value) returnShape = true
-                            · rw [if_pos hcond] at hK1
+                            · rw [ite_eq_left hcond] at hK1
                               cases n'' with
                               | zero =>
                                   rw [Function.iterate_zero_apply,
@@ -2084,7 +2084,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                         PanSemStateFiniteExact width σ) = P from rfl,
                                       hcall]
                                     dsimp only
-                                    rw [if_pos hcondP, hstateCEq]
+                                    rw [ite_eq_left hcondP, hstateCEq]
                                     simp only [hContShift]
                                   · change bstHOL ({ uC with
                                         locals := HolFiniteMapExact.resVarEq uC.locals
@@ -2101,7 +2101,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                   true ∧ shapeEqHOL (shapeOfHOLExact value) returnShape =
                                   true) := by
                                 exact hcond
-                              rw [if_neg hnot] at hK1
+                              rw [ite_eq_right hnot] at hK1
                               have hp : (some .error, tbCal) = (res, t) := by
                                 have hinj := ltreeRetEqPayload
                                   (u1.ffi.oracle, u1.ffi.ffiState) hK1
@@ -2124,7 +2124,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                               refine ⟨k1 + 1, u1, ?_, ?_, ?_⟩
                               · rw [show ({ s with clock := k1 + 1 } :
                                     PanSemStateFiniteExact width σ) = P0 from rfl, hcall]
-                                simp only [hcondF, Bool.false_eq_true, if_false]
+                                simp only [hcondF, Bool.false_eq_true, ite_false]
                               · rw [hbst1, ht]
                               · simp
         | extCall functionName configuration configurationLength array arrayLength =>
@@ -2197,7 +2197,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                               | some arrayBytes =>
                                                   simp only [hr1, hr2] at h
                                                   by_cases hfn : functionName.explode ≠ []
-                                                  · rw [if_pos hfn] at h
+                                                  · rw [ite_eq_left hfn] at h
                                                     let st0 :
                                                         PanSemStateFiniteExact width σ :=
                                                       { s with clock := 0 }
@@ -2298,12 +2298,12 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                                 simpa only [st0] using hor
                                                         by_cases hlen : (arrayBytes.length =
   ws'.length)
-                                                        · rw [if_pos hlen] at h
+                                                        · rw [ite_eq_left hlen] at h
                                                           have hcont := tau_inj_eq h
                                                           simp only [holMrec_simps_ret] at hcont
                                                           have hlen2' : (ws'.length =
                                                             arrayBytes.length) := hlen.symm
-                                                          rw [if_pos hlen2'] at hcont
+                                                          rw [ite_eq_left hlen2'] at hcont
                                                           have hpL := payloadOfVisCont
                                                             (s.ffi.oracle, fs')
                                                             (.inr (none,
@@ -2331,8 +2331,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                               simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                                hlen.symm, if_true,
-  hor0, if_neg hne]
+                                                                hlen.symm, ite_true,
+  hor0, ite_eq_right hne]
                                                             · rfl
                                                           ·
                                                             rw [
@@ -2340,14 +2340,14 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                             simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                              hlen.symm, if_true,
-  hor0, if_neg hne]
+                                                              hlen.symm, ite_true,
+  hor0, ite_eq_right hne]
                                                             rw [ofExact_update_memory_ffi_any,
                                                               bstHOL_setMemoryFfi, hb0]
                                                             exact ht
                                                           · rw [← hres]
                                                             simp
-                                                        · rw [if_neg hlen] at h
+                                                        · rw [ite_eq_right hlen] at h
                                                           have hlen' : (¬ ws'.length =
                                                             arrayBytes.length) := by
                                                             intro hh
@@ -2380,7 +2380,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                               simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                                if_neg hlen', hor0, if_neg hne]
+                                                                ite_eq_right hlen', hor0, ite_eq_right hne]
                                                             · rfl
                                                           ·
                                                             rw [
@@ -2388,7 +2388,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                             simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                              if_neg hlen', hor0, if_neg hne]
+                                                              ite_eq_right hlen', hor0, ite_eq_right hne]
                                                             rw [bstHOL_emptyLocals, hb0]
                                                             exact ht
                                                           · rw [← hres]
@@ -2429,7 +2429,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                             simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                              hor0, if_neg hne]
+                                                              hor0, ite_eq_right hne]
                                                           · rfl
                                                         ·
                                                           rw [
@@ -2437,12 +2437,12 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                           simp only [haddr, hlen1,
   harr, hlen2, hread1, hread2,
   callFFIHOL,
-                                                            hor0, if_neg hne]
+                                                            hor0, ite_eq_right hne]
                                                           rw [bstHOL_emptyLocals, hb0]
                                                           exact ht
                                                         · rw [← hres]
                                                           simp
-                                                  · rw [if_neg hfn] at h
+                                                  · rw [ite_eq_right hfn] at h
                                                     exact False.elim (ltreeRetNeSucc fs _ _ m h)
                                         | rStruct _ =>
                                             simp only at h
@@ -2515,9 +2515,9 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                         []) := by
                                       decide
                                     by_cases hb : nbOpHOL operation = 0
-                                    · rw [if_pos hb] at h
+                                    · rw [ite_eq_left hb] at h
                                       by_cases hm : (bstHOL s).shMemaddrs wordAddress
-                                      · rw [if_pos hm] at h
+                                      · rw [ite_eq_left hm] at h
                                         have hm0 : st0.shMemaddrs wordAddress := hm
                                         have hn0 : BitVec.ofNat 8 (nbOpHOL operation) =
                                             (0 : BitVec 8) := by
@@ -2543,13 +2543,13 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                                 simpa only [st0] using hor
                                             by_cases hlen : ((HolByte.wordToBytes
   wordAddress false).length = ws'.length)
-                                            · rw [if_pos hlen] at h
+                                            · rw [ite_eq_left hlen] at h
                                               have hcont := tau_inj_eq h
                                               simp only [holMrec_simps_ret] at hcont
                                               have hlen2 : (ws'.length =
                                                             (HolByte.wordToBytes wordAddress
                                                               false).length) := hlen.symm
-                                              rw [if_pos hlen2] at hcont
+                                              rw [ite_eq_left hlen2] at hcont
                                               have hpL := payloadOfVisCont
                                                 (s.ffi.oracle, fs')
                                                 (.inr (none,
@@ -2570,21 +2570,21 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   rw [evaluateHOLFiniteState_shMemLoad_source]
                                                   simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                    if_pos hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                    ite_eq_left hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_pos hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_left hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 rw [bstHOL_setKvarFfi,
   panWordOfBytesHOL_eq_holByte, hb0]
                                                 exact ht
                                               · rw [← hres]
                                                 simp
-                                            · rw [if_neg hlen] at h
+                                            · rw [ite_eq_right hlen] at h
                                               have hlen' : (¬ ws'.length =
                                                             (HolByte.wordToBytes wordAddress
                                                               false).length) := by
@@ -2616,15 +2616,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   rw [evaluateHOLFiniteState_shMemLoad_source]
                                                   simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                    if_pos hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                    ite_eq_left hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_pos hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_left hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 rw [bstHOL_emptyLocals, hb0]
                                                 exact ht
                                               · rw [← hres]
@@ -2665,25 +2665,25 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_pos hb, if_pos hm0,
-  hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_left hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                               · rfl
                                             ·
                                               rw [evaluateHOLFiniteState_shMemLoad_source]
                                               simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                if_pos hb, if_pos hm0,
-  hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                ite_eq_left hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                               rw [bstHOL_emptyLocals, hb0]
                                               exact ht
                                             · rw [← hres]
                                               simp
-                                      · rw [if_neg hm] at h
+                                      · rw [ite_eq_right hm] at h
                                         exact False.elim (ltreeRetNeSucc fs _ _ m h)
-                                    · rw [if_neg hb] at h
+                                    · rw [ite_eq_right hb] at h
                                       by_cases hm : (bstHOL s).shMemaddrs
                                           (panByteAlignHOL wordAddress)
-                                      · rw [if_pos hm] at h
+                                      · rw [ite_eq_left hm] at h
                                         have hm0 : st0.shMemaddrs
                                             (panByteAlignHOL wordAddress) := hm
                                         rw [holLtreeVis] at h
@@ -2703,13 +2703,13 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                                 simpa only [st0] using hor
                                             by_cases hlen : ((HolByte.wordToBytes
   wordAddress false).length = ws'.length)
-                                            · rw [if_pos hlen] at h
+                                            · rw [ite_eq_left hlen] at h
                                               have hcont := tau_inj_eq h
                                               simp only [holMrec_simps_ret] at hcont
                                               have hlen2 : (ws'.length =
                                                             (HolByte.wordToBytes wordAddress
                                                               false).length) := hlen.symm
-                                              rw [if_pos hlen2] at hcont
+                                              rw [ite_eq_left hlen2] at hcont
                                               have hpL := payloadOfVisCont
                                                 (s.ffi.oracle, fs')
                                                 (.inr (none,
@@ -2730,21 +2730,21 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   rw [evaluateHOLFiniteState_shMemLoad_source]
                                                   simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                    if_neg hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                    ite_eq_right hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_neg hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_right hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 rw [bstHOL_setKvarFfi,
   panWordOfBytesHOL_eq_holByte, hb0]
                                                 exact ht
                                               · rw [← hres]
                                                 simp
-                                            · rw [if_neg hlen] at h
+                                            · rw [ite_eq_right hlen] at h
                                               have hlen' : (¬ ws'.length =
                                                             (HolByte.wordToBytes wordAddress
                                                               false).length) := by
@@ -2776,15 +2776,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   rw [evaluateHOLFiniteState_shMemLoad_source]
                                                   simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                    if_neg hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                    ite_eq_right hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_neg hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_right hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                                 rw [bstHOL_emptyLocals, hb0]
                                                 exact ht
                                               · rw [← hres]
@@ -2825,20 +2825,20 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 rw [evaluateHOLFiniteState_shMemLoad_source]
                                                 simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                  if_neg hb, if_pos hm0,
-  hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                  ite_eq_right hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                               · rfl
                                             ·
                                               rw [evaluateHOLFiniteState_shMemLoad_source]
                                               simp only [haddr, hkv0,
   shMemLoadHOLFiniteExact, callFFIHOL,
-                                                if_neg hb, if_pos hm0,
-  hor0, if_neg hne, panWordToBytesHOL_eq_holByte]
+                                                ite_eq_right hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne, panWordToBytesHOL_eq_holByte]
                                               rw [bstHOL_emptyLocals, hb0]
                                               exact ht
                                             · rw [← hres]
                                               simp
-                                      · rw [if_neg hm] at h
+                                      · rw [ite_eq_right hm] at h
                                         exact False.elim (ltreeRetNeSucc fs _ _ m h)
                             | rStruct _ =>
                                 simp only at h
@@ -2899,9 +2899,9 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                         []) := by
                                       decide
                                     by_cases hb : nbOpHOL operation = 0
-                                    · rw [if_pos hb] at h
+                                    · rw [ite_eq_left hb] at h
                                       by_cases hm : (bstHOL s).shMemaddrs wordAddress
-                                      · rw [if_pos hm] at h
+                                      · rw [ite_eq_left hm] at h
                                         have hm0 : st0.shMemaddrs wordAddress := hm
                                         have hn0 : BitVec.ofNat 8 (nbOpHOL operation) =
                                             (0 : BitVec 8) := by
@@ -2930,7 +2930,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                             by_cases hlen : ((HolByte.wordToBytes
   wordValue false ++ HolByte.wordToBytes wordAddress false).length =
   ws'.length)
-                                            · rw [if_pos hlen] at h
+                                            · rw [ite_eq_left hlen] at h
                                               have hcont := tau_inj_eq h
                                               simp only [holMrec_simps_ret] at hcont
                                               have hlen2 : (ws'.length =
@@ -2938,7 +2938,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                               false ++ HolByte.wordToBytes
                                                               wordAddress false).length) :=
                                                             hlen.symm
-                                              rw [if_pos hlen2] at hcont
+                                              rw [ite_eq_left hlen2] at hcont
                                               have hpL := payloadOfVisCont
                                                 (s.ffi.oracle, fs')
                                                 (.inr (none, bstHOL s))
@@ -2956,8 +2956,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                     shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                    callFFIHOL, if_pos hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne,
+                                                    callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne,
                                                     panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
@@ -2965,15 +2965,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_pos hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                                 change bstHOL st0 = t
                                                 rw [hb0]
                                                 exact ht
                                               · rw [← hres]
                                                 simp
-                                            · rw [if_neg hlen] at h
+                                            · rw [ite_eq_right hlen] at h
                                               have hlen' : (¬ ws'.length =
                                                             (HolByte.wordToBytes wordValue
                                                               false ++ HolByte.wordToBytes
@@ -3007,8 +3007,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                     shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                    callFFIHOL, if_pos hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne,
+                                                    callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne,
                                                     panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
@@ -3016,8 +3016,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_pos hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                                 change bstHOL st0 = t
                                                 rw [hb0]
@@ -3062,8 +3062,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_pos hb, if_pos hm0,
-  hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                               · rfl
                                             ·
@@ -3071,20 +3071,20 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                               simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                 shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                callFFIHOL, if_pos hb, if_pos hm0,
-  hor0, if_neg hne,
+                                                callFFIHOL, ite_eq_left hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne,
                                                 panWordToBytesHOL_eq_holByte]
                                               change bstHOL st0 = t
                                               rw [hb0]
                                               exact ht
                                             · rw [← hres]
                                               simp
-                                      · rw [if_neg hm] at h
+                                      · rw [ite_eq_right hm] at h
                                         exact False.elim (ltreeRetNeSucc fs _ _ m h)
-                                    · rw [if_neg hb] at h
+                                    · rw [ite_eq_right hb] at h
                                       by_cases hm : (bstHOL s).shMemaddrs
                                           (panByteAlignHOL wordAddress)
-                                      · rw [if_pos hm] at h
+                                      · rw [ite_eq_left hm] at h
                                         have hm0 : st0.shMemaddrs
                                             (panByteAlignHOL wordAddress) := hm
                                         rw [holLtreeVis] at h
@@ -3110,7 +3110,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                             by_cases hlen : (((HolByte.wordToBytes
   wordValue false).take (nbOpHOL operation) ++
   HolByte.wordToBytes wordAddress false).length = ws'.length)
-                                            · rw [if_pos hlen] at h
+                                            · rw [ite_eq_left hlen] at h
                                               have hcont := tau_inj_eq h
                                               simp only [holMrec_simps_ret] at hcont
                                               have hlen2 : (ws'.length =
@@ -3120,7 +3120,7 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                               HolByte.wordToBytes
                                                               wordAddress false).length) :=
                                                             hlen.symm
-                                              rw [if_pos hlen2] at hcont
+                                              rw [ite_eq_left hlen2] at hcont
                                               have hpL := payloadOfVisCont
                                                 (s.ffi.oracle, fs')
                                                 (.inr (none, bstHOL s))
@@ -3138,8 +3138,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                     shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                    callFFIHOL, if_neg hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne,
+                                                    callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne,
                                                     panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
@@ -3147,15 +3147,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_neg hb, if_pos hm0,
-  hlen.symm, if_true, hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  hlen.symm, ite_true, hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                                 change bstHOL st0 = t
                                                 rw [hb0]
                                                 exact ht
                                               · rw [← hres]
                                                 simp
-                                            · rw [if_neg hlen] at h
+                                            · rw [ite_eq_right hlen] at h
                                               have hlen' : (¬ ws'.length =
                                                             ((HolByte.wordToBytes
                                                               wordValue false).take
@@ -3194,8 +3194,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                   simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                     shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                    callFFIHOL, if_neg hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne,
+                                                    callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne,
                                                     panWordToBytesHOL_eq_holByte]
                                                 · rfl
                                               ·
@@ -3203,8 +3203,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_neg hb, if_pos hm0,
-  if_neg hlen', hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  ite_eq_right hlen', hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                                 change bstHOL st0 = t
                                                 rw [hb0]
@@ -3254,8 +3254,8 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                                 simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                   shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                  callFFIHOL, if_neg hb, if_pos hm0,
-  hor0, if_neg hne,
+                                                  callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne,
                                                   panWordToBytesHOL_eq_holByte]
                                               · rfl
                                             ·
@@ -3263,15 +3263,15 @@ theorem holNondivImpEvaluate {width : Nat} {σ : Type} [NeZero width]
                                               simp only [haddr, hvalue,
   shMemStoreClauseHOLFiniteExact,
                                                 shMemStoreClauseHOLExact, shMemStoreHOLExact,
-                                                callFFIHOL, if_neg hb, if_pos hm0,
-  hor0, if_neg hne,
+                                                callFFIHOL, ite_eq_right hb, ite_eq_left hm0,
+  hor0, ite_eq_right hne,
                                                 panWordToBytesHOL_eq_holByte]
                                               change bstHOL st0 = t
                                               rw [hb0]
                                               exact ht
                                             · rw [← hres]
                                               simp
-                                      · rw [if_neg hm] at h
+                                      · rw [ite_eq_right hm] at h
                                         exact False.elim (ltreeRetNeSucc fs _ _ m h)
                             | rStruct _ =>
                                 simp only at h

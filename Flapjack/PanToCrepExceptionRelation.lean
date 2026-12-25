@@ -48,7 +48,7 @@ termination_by entries => sizeOf entries
 /-! A list-backed analogue of Cake's `excp_rel`: the two tables have the same
 domain, and the expected table is injective.  The actual table's values are
 intentionally unconstrained, just as in the HOL theorem. -/
-def panValuePcExceptionCodeRel [BEq String]
+def panValuePcExceptionCodeRel
     (expected actual : InfoMap α) : Prop :=
   (∀ exception,
     lookupInfo exception expected = none ↔
@@ -58,7 +58,7 @@ def panValuePcExceptionCodeRel [BEq String]
     lookupInfo exception' expected = some code' →
     code = code' → exception = exception')
 
-theorem panExceptionCodeEntries_lookup_code_index [BEq String]
+theorem panExceptionCodeEntries_lookup_code_index
     (fromNat : Nat → α) (index : Nat)
     (entries : List (ExceptionId × Shape))
     (exception : ExceptionId) (code : α)
@@ -85,7 +85,6 @@ theorem panExceptionCodeEntries_lookup_code_index [BEq String]
 the exact finite-word premise used by Cake, rather than an unnecessarily
 global injectivity assumption on `fromNat`. -/
 theorem panExceptionCodeEntries_lookup_injective_bounded
-    [BEq String] [LawfulBEq String]
     (fromNat : Nat → α) (limit : Nat)
     (hfrom : ∀ i j, i < limit → j < limit →
       fromNat i = fromNat j → i = j)

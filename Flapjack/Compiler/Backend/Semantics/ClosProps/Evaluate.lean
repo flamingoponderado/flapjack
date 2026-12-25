@@ -31,6 +31,7 @@ theorem evaluate_cons_value {C F : Type} (first : ClosLang.Exp) (rest : List Clo
   | nil => simpa [ClosSem.evaluate] using run
   | cons second rest =>
     rw [ClosSem.evaluate, ClosSem.fixClock_evaluate, run]
+    dsimp only
     cases tailRun : ClosSem.evaluate (second :: rest) env next with
     | mk result last => cases result <;> rfl
 

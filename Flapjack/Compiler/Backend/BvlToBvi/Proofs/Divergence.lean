@@ -119,7 +119,7 @@ theorem compileProgSource_semantics {C F : Type} (start n targetStart targetNext
       simp [not_exists.mpr targetNoObservation]
     have traceEqual := compileProgFuel_traceLub_eq 0 0 start n ffi programs oracle compiler
       targetStart targetNext targetProgram compiled distinct handlers oracleHandlers counterBound noTypeError
-    simp only [BviSem.semantics, BviSem.evaluateTuple, noFatal, if_false, targetNone]
+    simp only [BviSem.semantics, BviSem.evaluateTuple, noFatal, ite_false, targetNone]
     exact (congrArg HolBehaviour.diverge traceEqual.symm).trans
       (congrArg HolBehaviour.diverge sourceTrace).symm
 

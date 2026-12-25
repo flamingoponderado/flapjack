@@ -196,13 +196,13 @@ theorem tickZeroFullState (state : CrepSemHOLState 64 Unit)
     (hclock : state.clock = 0) :
     evalCrepSemHOLProgExact state (.tick : CrepProgHOL 64) =
       (some .timeOut, CrepSemHOLState.emptyLocals state) := by
-  rw [evalCrepSemHOLProgExact_tick, if_pos hclock]
+  rw [evalCrepSemHOLProgExact_tick, ite_eq_left hclock]
 
 theorem tickPositiveFullState (state : CrepSemHOLState 64 Unit)
     (hclock : state.clock ≠ 0) :
     evalCrepSemHOLProgExact state (.tick : CrepProgHOL 64) =
       (none, decClockCrepSemHOL state) := by
-  rw [evalCrepSemHOLProgExact_tick, if_neg hclock]
+  rw [evalCrepSemHOLProgExact_tick, ite_eq_right hclock]
 
 def holOracleRowsMatch : Bool :=
   let state := sampleState 5

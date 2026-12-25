@@ -158,12 +158,12 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
               simp_all
           | true =>
               simp only [hs, ite_true] at hEval
-              try dsimp only at hEval
+
               obtain ⟨resB, tB, hbody⟩ : ∃ resB tB,
                   evaluateHOLFiniteState (setVarHOLFinite v value s) prog = (resB, tB) :=
                 ⟨_, _, Prod.mk.eta.symm⟩
               rw [hbody] at hEval
-              try dsimp only at hEval
+              dsimp only at hEval
               have hresB : resB = some .timeOut := (Prod.mk.inj hEval).1
               have htEq : ({ tB with
                   locals := HolFiniteMapExact.resVarEq tB.locals
@@ -415,7 +415,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       | val p2 =>
                           cases p2 with
                           | word _ =>
-                              try dsimp only at hEval
+                              dsimp only at hEval
                               have hres : (@shMemLoadHOLFiniteExact width σ _ width _
                                   vk v addr (nbOpHOL op) s
                                   (fun current =>
@@ -423,9 +423,9 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   some .timeOut := (Prod.mk.inj hEval).1
                               unfold shMemLoadHOLFiniteExact at hres
                               by_cases hnb : nbOpHOL op = 0
-                              · rw [if_pos hnb] at hres
+                              · rw [ite_eq_left hnb] at hres
                                 by_cases haddr : s.shMemaddrs addr
-                                · rw [if_pos haddr] at hres
+                                · rw [ite_eq_left haddr] at hres
                                   cases hc : callFFIHOL s.ffi (.sharedMem .mappedRead)
                                       [BitVec.ofNat 8 (nbOpHOL op)]
                                       (panWordToBytesHOL addr false) with
@@ -435,11 +435,11 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   | ret newFfi newBytes =>
                                       simp only [hc] at hres
                                       simp at hres
-                                · rw [if_neg haddr] at hres
+                                · rw [ite_eq_right haddr] at hres
                                   simp at hres
-                              · rw [if_neg hnb] at hres
+                              · rw [ite_eq_right hnb] at hres
                                 by_cases haddr : s.shMemaddrs (panByteAlignHOL addr)
-                                · rw [if_pos haddr] at hres
+                                · rw [ite_eq_left haddr] at hres
                                   cases hc : callFFIHOL s.ffi (.sharedMem .mappedRead)
                                       [BitVec.ofNat 8 (nbOpHOL op)]
                                       (panWordToBytesHOL addr false) with
@@ -449,7 +449,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   | ret newFfi newBytes =>
                                       simp only [hc] at hres
                                       simp at hres
-                                · rw [if_neg haddr] at hres
+                                · rw [ite_eq_right haddr] at hres
                                   simp at hres
     case shMemStore =>
       intro op ad e s t hEval
@@ -486,16 +486,16 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       | val p2 =>
                           cases p2 with
                           | word bytes =>
-                              try dsimp only at hEval
+                              dsimp only at hEval
                               have hres : (@shMemStoreHOLExact width σ _
                                   s.toExact _
                                   bytes addr (nbOpHOL op)).1 =
                                   some .timeOut := (Prod.mk.inj hEval).1
                               unfold shMemStoreHOLExact at hres
                               by_cases hnb : nbOpHOL op = 0
-                              · rw [if_pos hnb] at hres
+                              · rw [ite_eq_left hnb] at hres
                                 by_cases haddr : s.shMemaddrs addr
-                                · rw [if_pos haddr] at hres
+                                · rw [ite_eq_left haddr] at hres
                                   cases hc : callFFIHOL s.ffi (.sharedMem .mappedWrite)
                                       [BitVec.ofNat 8 (nbOpHOL op)]
                                       (panWordToBytesHOL bytes false ++
@@ -506,11 +506,11 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   | ret newFfi newBytes =>
                                       simp only [hc] at hres
                                       simp at hres
-                                · rw [if_neg haddr] at hres
+                                · rw [ite_eq_right haddr] at hres
                                   simp at hres
-                              · rw [if_neg hnb] at hres
+                              · rw [ite_eq_right hnb] at hres
                                 by_cases haddr : s.shMemaddrs (panByteAlignHOL addr)
-                                · rw [if_pos haddr] at hres
+                                · rw [ite_eq_left haddr] at hres
                                   cases hc : callFFIHOL s.ffi (.sharedMem .mappedWrite)
                                       [BitVec.ofNat 8 (nbOpHOL op)]
                                       ((panWordToBytesHOL bytes false).take (nbOpHOL op) ++
@@ -521,7 +521,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   | ret newFfi newBytes =>
                                       simp only [hc] at hres
                                       simp at hres
-                                · rw [if_neg haddr] at hres
+                                · rw [ite_eq_right haddr] at hres
                                   simp at hres
     case seq =>
       intro first second s ih t hEval
@@ -610,11 +610,11 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       | .inl _ => (some .error, bstHOL s)
                       | .inr answer => answer))
                   by_cases hw : w = 0
-                  · rw [if_pos hw] at hEval
+                  · rw [ite_eq_left hw] at hEval
                     have hIHb : TimeoutLPrefixP (width := width) (σ := σ)
                         (elseBranch, s) := by
                       have hif : (if w ≠ 0 then thenBranch else elseBranch) = elseBranch := by
-                        rw [if_neg]
+                        rw [ite_eq_right]
                         intro hne
                         exact hne hw
                       rw [hif] at hBranch
@@ -628,7 +628,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       have hnot : ¬ (w ≠ 0) := by
                         intro hne
                         exact hne hw
-                      rw [if_neg hnot]
+                      rw [ite_eq_right hnot]
                       rfl
                     have hTraceParent : holTracePrefix (timeoutFs s)
                         (timeoutTree (.ite guard thenBranch elseBranch) (bstHOL s)) =
@@ -641,12 +641,12 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                           exact ⟨_, rfl⟩)
                     rw [hTraceParent]
                     exact hIHb t hEval
-                  · rw [if_neg hw] at hEval
+                  · rw [ite_eq_right hw] at hEval
                     have hne : w ≠ 0 := hw
                     have hIHb : TimeoutLPrefixP (width := width) (σ := σ)
                         (thenBranch, s) := by
                       have hif : (if w ≠ 0 then thenBranch else elseBranch) = thenBranch := by
-                        rw [if_pos hne]
+                        rw [ite_eq_left hne]
                       rw [hif] at hBranch
                       exact hBranch
                     have hTreeEq : timeoutTree (.ite guard thenBranch elseBranch) (bstHOL s) =
@@ -655,7 +655,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                         @holMrecIf width ‹NeZero width› guard thenBranch elseBranch (bstHOL s)
                           (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                       simp only [hg]
-                      rw [if_pos hne]
+                      rw [ite_eq_left hne]
                       rfl
                     have hTraceParent : holTracePrefix (timeoutFs s)
                         (timeoutTree (.ite guard thenBranch elseBranch) (bstHOL s)) =
@@ -705,13 +705,13 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                   dsimp only at hEval
                   by_cases hwnz : w ≠ 0
                   · by_cases hclock : s.clock = 0
-                    · rw [if_pos hwnz, if_pos hclock] at hEval
+                    · rw [ite_eq_left hwnz, ite_eq_left hclock] at hEval
                       have ht : t = emptyLocalsHOLFinite s := (Prod.mk.inj hEval).2.symm
                       rw [ht]
                       have hffi : (emptyLocalsHOLFinite s).ffi = s.ffi := rfl
                       rw [hffi]
                       exact (lprefix_append_iff _ _).mpr ⟨_, rfl⟩
-                    · rw [if_pos hwnz, if_neg hclock] at hEval
+                    · rw [ite_eq_left hwnz, ite_eq_right hclock] at hEval
                       let s0 : PanSemStateFiniteExact width σ := decClockHOLFinite s
                       have hGuardEx : @evalHOLExact width σ ‹NeZero width› s.toExact
                           (fun a => Classical.propDecidable (s.memaddrs a)) guard =
@@ -734,7 +734,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                           @holMrecWhile width ‹NeZero width› guard body (bstHOL s)
                             (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                         simp only [hg]
-                        rw [if_neg hwnz]
+                        rw [ite_eq_right hwnz]
                         rfl
                       have finishLoop : ∀ (resB : Option (PanSemResultExact width))
                           (tB : PanSemStateFiniteExact width σ),
@@ -858,7 +858,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   simp at hEval
                               | finalFfi _ =>
                                   simp at hEval
-                  · rw [if_neg hwnz] at hEval
+                  · rw [ite_eq_right hwnz] at hEval
                     simp at hEval
     case ret =>
       intro e s t hEval
@@ -872,9 +872,9 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
           simp only [hv] at hEval
           by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
               s.structs (shapeOfHOLExact value) ≤ 32
-          · rw [if_pos hsize] at hEval
+          · rw [ite_eq_left hsize] at hEval
             simp at hEval
-          · rw [if_neg hsize] at hEval
+          · rw [ite_eq_right hsize] at hEval
             simp at hEval
     case rai =>
       intro eid e s t hEval
@@ -901,15 +901,15 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                 Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL s.structs
                   (shapeOfHOLExact value) ≤ 32
               by_cases hcond : condition
-              · rw [if_pos hcond] at hEval
+              · rw [ite_eq_left hcond] at hEval
                 simp at hEval
-              · rw [if_neg hcond] at hEval
+              · rw [ite_eq_right hcond] at hEval
                 simp at hEval
     case tick =>
       intro s t hEval
       rw [evaluateHOLFiniteState_tick] at hEval
       by_cases hc : s.clock = 0
-      · simp only [if_pos hc] at hEval
+      · simp only [ite_eq_left hc] at hEval
         have ht : t = emptyLocalsHOLFinite s := (Prod.mk.inj hEval).2.symm
         have hTree : timeoutTree .tick (bstHOL s) =
             ret (.inr (none, bstHOL s)) := by
@@ -923,7 +923,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
         have hffi : (emptyLocalsHOLFinite s).ffi = s.ffi := rfl
         rw [hffi]
         exact lprefix_refl _
-      · simp only [if_neg hc] at hEval
+      · simp only [ite_eq_right hc] at hEval
         simp_all
     case annot =>
       intro v0 v1 s t hEval
@@ -951,13 +951,13 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
               obtain ⟨body, newlocals, returnShape⟩ := entry
               simp only [hlook] at hEval
               by_cases hk : s.clock = 0
-              · rw [if_pos hk] at hEval
+              · rw [ite_eq_left hk] at hEval
                 have ht : t = emptyLocalsHOLFinite s := (Prod.mk.inj hEval).2.symm
                 rw [ht]
                 have hffi : (emptyLocalsHOLFinite s).ffi = s.ffi := rfl
                 rw [hffi]
                 exact (lprefix_append_iff _ _).mpr ⟨_, rfl⟩
-              · rw [if_neg hk] at hEval
+              · rw [ite_eq_right hk] at hEval
                 let sEntry : PanSemStateFiniteExact width σ :=
                   callEntryStateHOLFinite s newlocals
                 cases hbody : evaluateHOLFiniteState sEntry body with
@@ -1071,7 +1071,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                       ⟨handlerId, handlerVar, handlerProgram⟩
                                     simp only [hc] at hEval
                                     by_cases heq : eid = handlerId
-                                    · rw [if_pos heq] at hEval
+                                    · rw [ite_eq_left heq] at hEval
                                       cases hsl : s.eshapes.lookup eid with
                                       | none =>
                                           simp only [hsl] at hEval
@@ -1082,7 +1082,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                               (shapeEqHOL (shapeOfHOLExact exn) shape &&
                                                 isValidValueHOLExact s.toExact .local
                                                   handlerVar exn) = true
-                                          · rw [if_pos hguard] at hEval
+                                          · rw [ite_eq_left hguard] at hEval
                                             have hguardProp := Bool.and_eq_true .. |>.mp hguard
                                             have hShapeEq : shapeOfHOLExact exn = shape :=
                                               (shapeEqHOL_eq_true _ _).mp hguardProp.1
@@ -1235,9 +1235,9 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                             rw [← lappendHOL_assoc, ← hTraceB', ← hHandlerFfi]
                                             rw [← lappendHOL_assoc]
                                             exact lprefix_lappend_right Z hHandlerPrefix
-                                          · rw [if_neg hguard] at hEval
+                                          · rw [ite_eq_right hguard] at hEval
                                             simp at hEval
-                                    · rw [if_neg heq] at hEval
+                                    · rw [ite_eq_right heq] at hEval
                                       simp at hEval
     case decCall =>
       intro resultVariable shape functionName arguments continuation s ih t hEval
@@ -1261,19 +1261,19 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
               obtain ⟨body, newlocals, returnShape⟩ := entry
               simp only [hlook] at hEval
               by_cases hk : s.clock = 0
-              · rw [if_pos hk] at hEval
+              · rw [ite_eq_left hk] at hEval
                 have ht : t = emptyLocalsHOLFinite s := (Prod.mk.inj hEval).2.symm
                 rw [ht]
                 have hffi : (emptyLocalsHOLFinite s).ffi = s.ffi := rfl
                 rw [hffi]
                 exact (lprefix_append_iff _ _).mpr ⟨_, rfl⟩
-              · rw [if_neg hk] at hEval
+              · rw [ite_eq_right hk] at hEval
                 let sEntry : PanSemStateFiniteExact width σ :=
                   callEntryStateHOLFinite s newlocals
                 cases hbody : evaluateHOLFiniteState sEntry body with
                 | mk resBody postState =>
                     rw [hbody] at hEval
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hargsS : s.evalListHOLFinite
                         (h := fun a => Classical.propDecidable (s.memaddrs a))
                         arguments = some values := by
@@ -1347,8 +1347,8 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                 (shapeEqHOL (shapeOfHOLExact retValue) shape &&
                                   shapeEqHOL (shapeOfHOLExact retValue)
                                     returnShape) = true
-                            · rw [if_pos hshape] at hEval
-                              try dsimp only at hEval
+                            · rw [ite_eq_left hshape] at hEval
+
                               have hshapeProp := Bool.and_eq_true .. |>.mp hshape
                               have hShapeEq1 : shapeOfHOLExact retValue = shape :=
                                 (shapeEqHOL_eq_true _ _).mp hshapeProp.1
@@ -1360,7 +1360,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                               cases hcont : evaluateHOLFiniteState contState continuation with
                               | mk resCont postCont =>
                                   rw [hcont] at hEval
-                                  try dsimp only at hEval
+                                  dsimp only at hEval
                                   have hresCont : resCont = some .timeOut :=
                                     (Prod.mk.inj hEval).1
                                   have htEq : ({ postCont with
@@ -1498,7 +1498,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                                   rw [← lappendHOL_assoc, ← hTraceB', ← hContFfi]
                                   rw [← lappendHOL_assoc]
                                   exact lprefix_lappend_right Z hContPrefix'
-                            · rw [if_neg hshape] at hEval
+                            · rw [ite_eq_right hshape] at hEval
                               simp at hEval
     case ext =>
       intro ffi_index ptr1 len1 ptr2 len2 s t hEval

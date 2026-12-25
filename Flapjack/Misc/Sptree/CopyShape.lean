@@ -85,9 +85,9 @@ theorem sptLookup_copyShape_ln {α β : Type} (t : Spt β) (n : Nat) :
       by_cases h0 : n = 0
       · simp [sptLookup, h0]
       · by_cases h2 : n % 2 = 0
-        · simp only [sptLookup, if_neg h0, if_pos h2]
+        · simp only [sptLookup, ite_eq_right h0, ite_eq_left h2]
           exact ihl _
-        · simp only [sptLookup, if_neg h0, if_neg h2]
+        · simp only [sptLookup, ite_eq_right h0, ite_eq_right h2]
           exact ihr _
   | bs l v r _ _ => rfl
 
@@ -98,7 +98,7 @@ private theorem sptLookup_left_none {α : Type} (u1 u2 : Spt α)
   have hk := sptDomain_empty_lookup (.bn u1 u2) h (2 * m + 2)
   have h0 : 2 * m + 2 ≠ 0 := by omega
   have h2 : (2 * m + 2) % 2 = 0 := by omega
-  simp only [sptLookup, if_neg h0, if_pos h2] at hk
+  simp only [sptLookup, ite_eq_right h0, ite_eq_left h2] at hk
   have he : (2 * m + 2 - 1) / 2 = m := by omega
   rwa [he] at hk
 
@@ -109,7 +109,7 @@ private theorem sptLookup_right_none {α : Type} (u1 u2 : Spt α)
   have hk := sptDomain_empty_lookup (.bn u1 u2) h (2 * m + 1)
   have h0 : 2 * m + 1 ≠ 0 := by omega
   have h2 : (2 * m + 1) % 2 ≠ 0 := by omega
-  simp only [sptLookup, if_neg h0, if_neg h2] at hk
+  simp only [sptLookup, ite_eq_right h0, ite_eq_right h2] at hk
   have he : (2 * m + 1 - 1) / 2 = m := by omega
   rwa [he] at hk
 
@@ -130,27 +130,27 @@ theorem sptLookup_copyShape {α β : Type} (t1 : Spt α) (t2 : Spt β) (n : Nat)
           by_cases h0 : n = 0
           · simp [sptLookup, h0]
           · by_cases h2 : n % 2 = 0
-            · simp only [sptLookup, if_neg h0, if_pos h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_left h2]
               exact sptLookup_copyShape_ln a _
-            · simp only [sptLookup, if_neg h0, if_neg h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_right h2]
               exact sptLookup_copyShape_ln b _
   | bn u1 u2 ihu1 ihu2 =>
       cases t2 with
       | ln =>
           simp only [sptCopyShape]
           by_cases hd : sptDomain (.bn u1 u2) = (fun _ => False)
-          · rw [if_pos hd]
+          · rw [ite_eq_left hd]
             exact (sptDomain_empty_lookup _ hd n).symm
-          · rw [if_neg hd]
+          · rw [ite_eq_right hd]
       | ls y => rfl
       | bn a b =>
           simp only [sptCopyShape]
           by_cases h0 : n = 0
           · simp [sptLookup, h0]
           · by_cases h2 : n % 2 = 0
-            · simp only [sptLookup, if_neg h0, if_pos h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_left h2]
               exact ihu1 a _
-            · simp only [sptLookup, if_neg h0, if_neg h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_right h2]
               exact ihu2 b _
       | bs a y b => rfl
   | bs u1 x u2 ihu1 ihu2 =>
@@ -159,24 +159,24 @@ theorem sptLookup_copyShape {α β : Type} (t1 : Spt α) (t2 : Spt β) (n : Nat)
       | ls y =>
           simp only [sptCopyShape]
           by_cases hd : sptDomain (.bn u1 u2) = (fun _ => False)
-          · rw [if_pos hd]
+          · rw [ite_eq_left hd]
             by_cases h0 : n = 0
             · simp [sptLookup, h0]
             · by_cases h2 : n % 2 = 0
-              · simp only [sptLookup, if_neg h0, if_pos h2]
+              · simp only [sptLookup, ite_eq_right h0, ite_eq_left h2]
                 exact (sptLookup_left_none u1 u2 hd _).symm
-              · simp only [sptLookup, if_neg h0, if_neg h2]
+              · simp only [sptLookup, ite_eq_right h0, ite_eq_right h2]
                 exact (sptLookup_right_none u1 u2 hd _).symm
-          · rw [if_neg hd]
+          · rw [ite_eq_right hd]
       | bn a b => rfl
       | bs a y b =>
           simp only [sptCopyShape]
           by_cases h0 : n = 0
           · simp [sptLookup, h0]
           · by_cases h2 : n % 2 = 0
-            · simp only [sptLookup, if_neg h0, if_pos h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_left h2]
               exact ihu1 a _
-            · simp only [sptLookup, if_neg h0, if_neg h2]
+            · simp only [sptLookup, ite_eq_right h0, ite_eq_right h2]
               exact ihu2 b _
 
 /-- Original `eq_shape_IMP_domain`: two trees of the same shape have the same

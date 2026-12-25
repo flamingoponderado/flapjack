@@ -272,11 +272,11 @@ theorem fullInstOkLess_copyPropInst (c : AsmConfigExact width) (i : WordLangInst
   · simpa [copyPropInst, fullInstOkLessWith] using hp
   · cases a with
     | binop bop r1 r2 ri =>
-      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (try split_ifs) <;>
+      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (split_ifs) <;>
         simp_all [fullInstOkLessWith, HolInst.ofWordLangInst, HolArith.ofWordLangArith,
           HolRegImm.ofWordRegImm, instOkLessExact]
     | shift sh r1 r2 ri =>
-      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (try split_ifs) <;>
+      cases ri <;> simp only [copyPropInst, lookupEqImm] <;> (split_ifs) <;>
         simp_all [fullInstOkLessWith, HolInst.ofWordLangInst, HolArith.ofWordLangArith,
           HolRegImm.ofWordRegImm, instOkLessExact]
     | addCarry r1 r2 r3 r4 =>
@@ -361,7 +361,7 @@ theorem notAllocInv_setEq {cs : CopyState} (x y : Nat) (h : NotAllocInv cs) :
   · rename_i hxy
     have hx : v ≠ x := fun e => hv (e ▸ hxy.1)
     have hy : v ≠ y := fun e => hv (e ▸ hxy.2)
-    split <;> simp only [sptLookupInsert, if_neg hx, if_neg hy] <;> exact h v hv
+    split <;> simp only [sptLookupInsert, ite_eq_right hx, ite_eq_right hy] <;> exact h v hv
   · exact h v hv
 
 theorem notAllocInv_setStoreEq {cs : CopyState} (name : WordStoreHOL) (y : Nat) (h : NotAllocInv cs) :
@@ -372,7 +372,7 @@ theorem notAllocInv_setStoreEq {cs : CopyState} (name : WordStoreHOL) (y : Nat) 
   · rename_i hy
     have hy' : v ≠ y := fun e => hv (e ▸ hy)
     split
-    · simp only [sptLookupInsert, if_neg hy']; exact h v hv
+    · simp only [sptLookupInsert, ite_eq_right hy']; exact h v hv
     · exact h v hv
   · exact notAllocInv_emptyEq v hv
 

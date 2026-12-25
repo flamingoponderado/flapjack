@@ -6,6 +6,42 @@ public import Mathlib.Data.List.Forall2
 @[expose] public section
 open Flapjack Flapjack.WordToStackProofs
 
+def forall₂All {α β : Type} (r : α → β → Bool) : List α → List β → Bool
+  | [], [] => true
+  | a :: as, b :: bs => if r a b = true then forall₂All r as bs else false
+  | _, _ => false
+
+theorem forall₂All_eq_true {α β : Type} (R : α → β → Prop) [∀ a b, Decidable (R a b)] :
+    ∀ (xs : List α) (ys : List β),
+      forall₂All (fun a b => decide (R a b)) xs ys = true ↔ List.Forall₂ R xs ys
+  | [], [] => by simp [forall₂All]
+  | [], _ :: _ => by simp [forall₂All]
+  | _ :: _, [] => by simp [forall₂All]
+  | a :: as, b :: bs => by
+      simp only [forall₂All]
+      by_cases h : decide (R a b) = true
+      · rw [ite_eq_left h, forall₂All_eq_true R as bs]
+        constructor
+        · intro htail
+          exact .cons (of_decide_eq_true h) htail
+        · intro hc
+          cases hc with
+          | cons hr htail => exact htail
+      · rw [ite_eq_right h]
+        constructor
+        · intro hc
+          exact absurd hc (by simp)
+        · intro hc
+          cases hc with
+          | cons hr htail => exact absurd (decide_eq_true hr) h
+
+local instance (priority := high) forall₂AbsFrameDecidable {α β γ δ : Type}
+    [DecidableEq α] [DecidableEq β]
+    (xs : List (Option α × β × List γ)) (ys : List (Option α × β × List δ)) :
+    Decidable (List.Forall₂ absFrameEq xs ys) :=
+  decidable_of_iff (forall₂All (fun x y => decide (absFrameEq x y)) xs ys)
+    (forall₂All_eq_true absFrameEq xs ys)
+
 -- fo_suffix_1_1_0
 example : (absStack ([] : List (BitVec 1)) ([] : List (WordSemStackFrame 1)) ([.word 0] : List (WordLocW 1)) []).map (fun xs => [0,1,2,99].map (fun n => handlerVal (wordSemLastN n xs))) = some [1, 1, 1, 1] := by
   simp +decide [absStack]

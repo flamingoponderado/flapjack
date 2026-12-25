@@ -35,9 +35,9 @@ theorem wordSemConstWrites_eq_Loc {width : Nat} [NeZero width]
       have hk := ih (a + wordSemBytesInWord)
         (fun addr => if addr = a then .word (if b then x + c else x) else m addr) h
       by_cases hka : k = a
-      · rw [if_pos hka] at hk
+      · rw [ite_eq_left hka] at hk
         simp at hk
-      · rw [if_neg hka] at hk
+      · rw [ite_eq_right hka] at hk
         exact hk
 
 end Flapjack.Compiler.Backend.WordElim

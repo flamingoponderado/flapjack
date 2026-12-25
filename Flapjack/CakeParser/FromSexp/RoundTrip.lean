@@ -3,6 +3,7 @@ module
 public import Flapjack.CakeParser.FromSexp.Control.Canonical
 public import Flapjack.CakeParser.FromSexp.Operators
 public import Flapjack.CakeParser.FromSexp.Ast
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -1076,13 +1077,12 @@ theorem decodePrimType_canonical (s : Sexp) (z : PrimType) (h : decodePrimType s
     | boolT | intT | charT | strT | float64T =>
       simp [decodePrimType, symbolName] at h
       split at h <;> simp_all
-      all_goals
-        rename_i _ heq
-        have eq := congrArg (fun text => (ofString text).explode) heq
-        simp only [ofString_toStringOfBytes, MlString.explode_implode] at eq
-        simp only [primTypesexp, Sexp.sym.injEq]
-        convert eq.symm using 1
-        rfl
+      rename_i _ heq
+      have eq := congrArg (fun text => (ofString text).explode) heq
+      simp only [ofString_toStringOfBytes, MlString.explode_implode] at eq
+      simp only [primTypesexp, Sexp.sym.injEq]
+      convert eq.symm using 1
+      rfl
   | num _ | str _ | cons _ _ => simp [decodePrimType, symbolName] at h
 
 /-- Successful comparison-test decoding yields the canonical symbol. -/
@@ -1447,40 +1447,31 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
     simp [decodeExp, ht] at h
   | case2 name a term ht hn ih =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn, h0] at h
-    | some ea =>
-      simp [decodeExp, ht, hn, h0] at h
-      subst e
-      have e0 := ih ea h0
-      simp only [beq_iff_eq] at hn
-      simp only [bne_iff_ne, not_not] at ht
-      simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
-      constructor <;> rfl
+    simp [decodeExp, ht, hn, Option.map] at h
+    case_eqs at h
+    have e0 := ih _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
+    constructor <;> rfl
   | case3 name a term ht hn0 hn =>
     intro e h
-    cases h0 : decodeLiteral a with
-    | none => simp [decodeExp, ht, hn0, hn, h0] at h
-    | some lit =>
-      simp [decodeExp, ht, hn0, hn, h0] at h
-      subst e
-      have e0 := decodeLiteral_canonical a lit h0
-      simp only [beq_iff_eq] at hn
-      simp only [bne_iff_ne, not_not] at ht
-      simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
-      constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn, Option.map] at h
+    case_eqs at h
+    have e0 := decodeLiteral_canonical a _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
+    constructor <;> rfl
   | case4 name a term ht hn0 hn1 hn =>
     intro e h
-    cases h0 : decodeId destString a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn, h0] at h
-    | some id =>
-      simp [decodeExp, ht, hn0, hn1, hn, h0] at h
-      subst e
-      have e0 := ((decodeId_some id a).mp h0).symm
-      simp only [beq_iff_eq] at hn
-      simp only [bne_iff_ne, not_not] at ht
-      simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
-      constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn, Option.map] at h
+    case_eqs at h
+    have e0 := ((decodeId_some _ a).mp (by assumption)).symm
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, hn, ht]
+    constructor <;> rfl
   | case5 name a term ht hn0 hn1 hn2 =>
     intro e h
     simp [decodeExp, ht, hn0, hn1, hn2] at h
@@ -1489,137 +1480,89 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
     simp [decodeExp, ht] at h
   | case7 name a b term ht hn iha ihb =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeClauses b with
-      | none => simp [decodeExp, ht, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn, h0, h1] at h
-        subst e
-        have e0 := iha ea h0
-        have e1 := ihb eb h1
-        simp only [listsexp] at e1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [listsexp] at e1
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case8 name a b term ht hn0 hn ihb =>
     intro e h
-    cases h0 : decodeOption (decodeId destString) a with
-    | none => simp [decodeExp, ht, hn0, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExpList b with
-      | none => simp [decodeExp, ht, hn0, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn, h0, h1] at h
-        subst e
-        have e0 := decodeIdOption_canonical a ea h0
-        have e1 := ihb eb h1
-        simp only [listsexp] at e1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := decodeIdOption_canonical a _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [listsexp] at e1
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case9 name a b term ht hn0 hn1 hn ihb =>
     intro e h
-    cases h0 : destString a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExp b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn, h0, h1] at h
-        subst e
-        have e0 := expsexpString_canonical a ea h0
-        have e1 := ihb eb h1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := expsexpString_canonical a _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case10 name a b term ht hn0 hn1 hn2 hn ihb =>
     intro e h
-    cases h0 : decodeOp a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn2, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExpList b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn2, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn2, hn, h0, h1] at h
-        subst e
-        have e0 := decodeOp_canonical a ea h0
-        have e1 := ihb eb h1
-        simp only [listsexp] at e1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn2, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := decodeOp_canonical a _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [listsexp] at e1
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case11 name a b term ht hn0 hn1 hn2 hn3 hn iha ihb =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeClauses b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn, h0, h1] at h
-        subst e
-        have e0 := iha ea h0
-        have e1 := ihb eb h1
-        simp only [listsexp] at e1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [listsexp] at e1
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case12 name a b term ht hn0 hn1 hn2 hn3 hn4 hn iha ihb =>
     intro e h
-    cases h0 : decodeFunctions a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExp b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn, h0, h1] at h
-        subst e
-        have e0 := iha ea h0
-        simp only [listsexp] at e0
-        have e1 := ihb eb h1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    simp only [listsexp] at e0
+    have e1 := ihb _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case13 name a b term ht hn0 hn1 hn2 hn3 hn4 hn5 hn iha =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeType b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn, h0, h1] at h
-        subst e
-        have e0 := iha ea h0
-        have e1 := (decodeType_some b eb).1.mp h1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := (decodeType_some b _).1.mp (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case14 name a b term ht hn0 hn1 hn2 hn3 hn4 hn5 hn6 hn iha =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn6, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeLoc b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn6, hn, h0, h1] at h
-      | some eb =>
-        simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn6, hn, h0, h1] at h
-        subst e
-        have e0 := iha ea h0
-        have e1 := (decodeLoc_some b eb).1.mp h1
-        simp only [beq_iff_eq] at hn
-        simp only [bne_iff_ne, not_not] at ht
-        simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
-        constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn6, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := (decodeLoc_some b _).1.mp (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, hn, ht]
+    constructor <;> rfl
   | case15 name a b term ht hn0 hn1 hn2 hn3 hn4 hn5 hn6 hn7 =>
     intro e h
     simp [decodeExp, ht, hn0, hn1, hn2, hn3, hn4, hn5, hn6, hn7] at h
@@ -1628,64 +1571,37 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
     simp [decodeExp, ht] at h
   | case17 name a b c term ht hn ihb ihc =>
     intro e h
-    cases h0 : decodeLog a with
-    | none => simp [decodeExp, ht, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExp b with
-      | none => simp [decodeExp, ht, hn, h0, h1] at h
-      | some eb =>
-        cases h2 : decodeExp c with
-        | none => simp [decodeExp, ht, hn, h0, h1, h2] at h
-        | some ec =>
-          simp [decodeExp, ht, hn, h0, h1, h2] at h
-          subst e
-          have e0 := (decodeLog_some a ea).1.mp h0
-          have e1 := ihb eb h1
-          have e2 := ihc ec h2
-          simp only [beq_iff_eq] at hn
-          simp only [bne_iff_ne, not_not] at ht
-          simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
-          constructor <;> rfl
+    simp [decodeExp, ht, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLog_some a _).1.mp (by assumption)
+    have e1 := ihb _ (by assumption)
+    have e2 := ihc _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
+    constructor <;> rfl
   | case18 name a b c term ht hn0 hn iha ihb ihc =>
     intro e h
-    cases h0 : decodeExp a with
-    | none => simp [decodeExp, ht, hn0, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExp b with
-      | none => simp [decodeExp, ht, hn0, hn, h0, h1] at h
-      | some eb =>
-        cases h2 : decodeExp c with
-        | none => simp [decodeExp, ht, hn0, hn, h0, h1, h2] at h
-        | some ec =>
-          simp [decodeExp, ht, hn0, hn, h0, h1, h2] at h
-          subst e
-          have e0 := iha ea h0
-          have e1 := ihb eb h1
-          have e2 := ihc ec h2
-          simp only [beq_iff_eq] at hn
-          simp only [bne_iff_ne, not_not] at ht
-          simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
-          constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    have e2 := ihc _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
+    constructor <;> rfl
   | case19 name a b c term ht hn0 hn1 hn ihb ihc =>
     intro e h
-    cases h0 : decodeOption destString a with
-    | none => simp [decodeExp, ht, hn0, hn1, hn, h0] at h
-    | some ea =>
-      cases h1 : decodeExp b with
-      | none => simp [decodeExp, ht, hn0, hn1, hn, h0, h1] at h
-      | some eb =>
-        cases h2 : decodeExp c with
-        | none => simp [decodeExp, ht, hn0, hn1, hn, h0, h1, h2] at h
-        | some ec =>
-          simp [decodeExp, ht, hn0, hn1, hn, h0, h1, h2] at h
-          subst e
-          have e0 := decodeStringOption_canonical a ea h0
-          have e1 := ihb eb h1
-          have e2 := ihc ec h2
-          simp only [beq_iff_eq] at hn
-          simp only [bne_iff_ne, not_not] at ht
-          simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
-          constructor <;> rfl
+    simp [decodeExp, ht, hn0, hn1, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := decodeStringOption_canonical a _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    have e2 := ihc _ (by assumption)
+    simp only [beq_iff_eq] at hn
+    simp only [bne_iff_ne, not_not] at ht
+    simp [expsexp, expsexpNode, listsexp, e0, e1, e2, hn, ht]
+    constructor <;> rfl
   | case20 name a b c term ht hn0 hn1 hn2 =>
     intro e h
     simp [decodeExp, ht, hn0, hn1, hn2] at h
@@ -1694,26 +1610,14 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
     rw [decodeExp.eq_def] at h
     split at h <;> simp_all
   | case22 name arg body tail ihBody ihTail fs h =>
-    cases hn : destString name with
-    | none => simp [decodeFunctions, hn] at h
-    | some n =>
-      cases ha : destString arg with
-      | none => simp [decodeFunctions, hn, ha] at h
-      | some a =>
-        cases hb : decodeExp body with
-        | none => simp [decodeFunctions, hn, ha, hb] at h
-        | some b =>
-          cases ht : decodeFunctions tail with
-          | none => simp [decodeFunctions, hn, ha, hb, ht] at h
-          | some rest =>
-            simp [decodeFunctions, hn, ha, hb, ht] at h
-            subst fs
-            have en := expsexpString_canonical name n hn
-            have ea := expsexpString_canonical arg a ha
-            have eb := ihBody b hb
-            have et := ihTail rest ht
-            simp only [listsexp] at et
-            simp [expsexpFuns, listsexp, en, ea, eb, et]
+    simp [decodeFunctions, bind, Option.bind] at h
+    case_eqs at h
+    have en := expsexpString_canonical name _ (by assumption)
+    have ea := expsexpString_canonical arg _ (by assumption)
+    have eb := ihBody _ (by assumption)
+    have et := ihTail _ (by assumption)
+    simp only [listsexp] at et
+    simp [expsexpFuns, listsexp, en, ea, eb, et]
   | case23 name hn fs h =>
     simp [decodeFunctions, hn] at h
     subst fs
@@ -1724,21 +1628,13 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
   | case25 x h1 h2 fs h =>
     rw [decodeFunctions.eq_def] at h
     split at h <;> simp_all
-    exfalso
-    apply h1 <;> rfl
   | case26 head tail ihHead ihTail es h =>
-    cases hh : decodeExp head with
-    | none => simp [decodeExpList, hh] at h
-    | some e =>
-      cases ht : decodeExpList tail with
-      | none => simp [decodeExpList, hh, ht] at h
-      | some rest =>
-        simp [decodeExpList, hh, ht] at h
-        subst es
-        have eh := ihHead e hh
-        have et := ihTail rest ht
-        simp only [listsexp] at et
-        simp [expsexpList, listsexp, eh, et]
+    simp [decodeExpList, bind, Option.bind] at h
+    case_eqs at h
+    have eh := ihHead _ (by assumption)
+    have et := ihTail _ (by assumption)
+    simp only [listsexp] at et
+    simp [expsexpList, listsexp, eh, et]
   | case27 name hn es h =>
     simp [decodeExpList, hn] at h
     subst es
@@ -1750,22 +1646,13 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
     rw [decodeExpList.eq_def] at h
     split at h <;> simp_all
   | case30 pat body tail ihBody ihTail ps h =>
-    cases hp : decodePattern pat with
-    | none => simp [decodeClauses, hp] at h
-    | some p =>
-      cases hb : decodeExp body with
-      | none => simp [decodeClauses, hp, hb] at h
-      | some b =>
-        cases ht : decodeClauses tail with
-        | none => simp [decodeClauses, hp, hb, ht] at h
-        | some rest =>
-          simp [decodeClauses, hp, hb, ht] at h
-          subst ps
-          have ep := decodePattern_canonical pat p hp
-          have eb := ihBody b hb
-          have et := ihTail rest ht
-          simp only [listsexp] at et
-          simp [expsexpClauses, listsexp, ep, eb, et]
+    simp [decodeClauses, bind, Option.bind] at h
+    case_eqs at h
+    have ep := decodePattern_canonical pat _ (by assumption)
+    have eb := ihBody _ (by assumption)
+    have et := ihTail _ (by assumption)
+    simp only [listsexp] at et
+    simp [expsexpClauses, listsexp, ep, eb, et]
   | case31 name hn ps h =>
     simp [decodeClauses, hn] at h
     subst ps
@@ -1980,16 +1867,12 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
       (motive2 := fun x => ∀ ds, decodeDecList x = some ds → listsexp (decsexpList ds) = x) with
   | case1 name a term hn =>
     intro d h
-    cases h0 : destString a with
-    | none => simp [decodeDec, hn, h0] at h
-    | some v0 =>
-      simp [decodeDec, hn, h0] at h
-      subst d
-      have e0 := expsexpString_canonical a v0 h0
-      simp only [Bool.and_eq_true, beq_iff_eq] at hn
-      try simp only [listsexp] at e0
-      simp [decsexp, expsexpNode, listsexp, e0, hn]
-      constructor <;> rfl
+    simp [decodeDec, hn, Option.map] at h
+    case_eqs at h
+    have e0 := expsexpString_canonical a _ (by assumption)
+    simp only [Bool.and_eq_true, beq_iff_eq] at hn
+    simp [decsexp, expsexpNode, listsexp, e0, hn]
+    constructor <;> rfl
   | case2 name a term hn =>
     intro d h
     simp [decodeDec, hn] at h
@@ -1998,72 +1881,47 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
     simp [decodeDec, ht] at h
   | case4 name a b term ht hn =>
     intro d h
-    cases h0 : decodeLoc a with
-    | none => simp [decodeDec, ht, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodeFunctions b with
-      | none => simp [decodeDec, ht, hn, h0, h1] at h
-      | some v1 =>
-        simp [decodeDec, ht, hn, h0, h1] at h
-        subst d
-        have e0 := (decodeLoc_some a v0).1.mp h0
-        have e1 := decodeFunctions_canonical b v1 h1
-        simp only [bne_iff_ne, not_not] at ht
-        simp only [beq_iff_eq] at hn
-        try simp only [listsexp] at e0 e1
-        simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
-        constructor <;> rfl
+    simp [decodeDec, ht, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLoc_some a _).1.mp (by assumption)
+    have e1 := decodeFunctions_canonical b _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp only [listsexp] at e0 e1
+    simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
+    constructor <;> rfl
   | case5 name a b term ht hn0 hn =>
     intro d h
-    cases h0 : decodeLoc a with
-    | none => simp [decodeDec, ht, hn0, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodeTypeDef b with
-      | none => simp [decodeDec, ht, hn0, hn, h0, h1] at h
-      | some v1 =>
-        simp [decodeDec, ht, hn0, hn, h0, h1] at h
-        subst d
-        have e0 := (decodeLoc_some a v0).1.mp h0
-        have e1 := decodeTypeDef_canonical b v1 h1
-        simp only [bne_iff_ne, not_not] at ht
-        simp only [beq_iff_eq] at hn
-        try simp only [listsexp] at e0 e1
-        simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
-        constructor <;> rfl
+    simp [decodeDec, ht, hn0, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLoc_some a _).1.mp (by assumption)
+    have e1 := decodeTypeDef_canonical b _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
+    constructor <;> rfl
   | case6 name a b term ht hn0 hn1 hn ihb =>
     intro d h
-    cases h0 : destString a with
-    | none => simp [decodeDec, ht, hn0, hn1, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodeDecList b with
-      | none => simp [decodeDec, ht, hn0, hn1, hn, h0, h1] at h
-      | some v1 =>
-        simp [decodeDec, ht, hn0, hn1, hn, h0, h1] at h
-        subst d
-        have e0 := expsexpString_canonical a v0 h0
-        have e1 := ihb v1 h1
-        simp only [bne_iff_ne, not_not] at ht
-        simp only [beq_iff_eq] at hn
-        try simp only [listsexp] at e0 e1
-        simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
-        constructor <;> rfl
+    simp [decodeDec, ht, hn0, hn1, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := expsexpString_canonical a _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp only [listsexp] at e0 e1
+    simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
+    constructor <;> rfl
   | case7 name a b term ht hn0 hn1 hn2 hn iha ihb =>
     intro d h
-    cases h0 : decodeDecList a with
-    | none => simp [decodeDec, ht, hn0, hn1, hn2, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodeDecList b with
-      | none => simp [decodeDec, ht, hn0, hn1, hn2, hn, h0, h1] at h
-      | some v1 =>
-        simp [decodeDec, ht, hn0, hn1, hn2, hn, h0, h1] at h
-        subst d
-        have e0 := iha v0 h0
-        have e1 := ihb v1 h1
-        simp only [bne_iff_ne, not_not] at ht
-        simp only [beq_iff_eq] at hn
-        try simp only [listsexp] at e0 e1
-        simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
-        constructor <;> rfl
+    simp [decodeDec, ht, hn0, hn1, hn2, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := iha _ (by assumption)
+    have e1 := ihb _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp only [listsexp] at e0 e1
+    simp [decsexp, expsexpNode, listsexp, e0, e1, ht, hn]
+    constructor <;> rfl
   | case8 name a b term ht hn0 hn1 hn2 hn3 =>
     intro d h
     simp [decodeDec, ht, hn0, hn1, hn2, hn3] at h
@@ -2072,46 +1930,27 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
     simp [decodeDec, ht] at h
   | case10 name a b c term ht hn =>
     intro d h
-    cases h0 : decodeLoc a with
-    | none => simp [decodeDec, ht, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodePattern b with
-      | none => simp [decodeDec, ht, hn, h0, h1] at h
-      | some v1 =>
-        cases h2 : decodeExp c with
-        | none => simp [decodeDec, ht, hn, h0, h1, h2] at h
-        | some v2 =>
-          simp [decodeDec, ht, hn, h0, h1, h2] at h
-          subst d
-          have e0 := (decodeLoc_some a v0).1.mp h0
-          have e1 := decodePattern_canonical b v1 h1
-          have e2 := decodeExp_canonical c v2 h2
-          simp only [bne_iff_ne, not_not] at ht
-          simp only [beq_iff_eq] at hn
-          try simp only [listsexp] at e0 e1 e2
-          simp [decsexp, expsexpNode, listsexp, e0, e1, e2, ht, hn]
-          constructor <;> rfl
+    simp [decodeDec, ht, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLoc_some a _).1.mp (by assumption)
+    have e1 := decodePattern_canonical b _ (by assumption)
+    have e2 := decodeExp_canonical c _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp [decsexp, expsexpNode, listsexp, e0, e1, e2, ht, hn]
+    constructor <;> rfl
   | case11 name a b c term ht hn0 hn =>
     intro d h
-    cases h0 : decodeLoc a with
-    | none => simp [decodeDec, ht, hn0, hn, h0] at h
-    | some v0 =>
-      cases h1 : destString b with
-      | none => simp [decodeDec, ht, hn0, hn, h0, h1] at h
-      | some v1 =>
-        cases h2 : decodeTypeList c with
-        | none => simp [decodeDec, ht, hn0, hn, h0, h1, h2] at h
-        | some v2 =>
-          simp [decodeDec, ht, hn0, hn, h0, h1, h2] at h
-          subst d
-          have e0 := (decodeLoc_some a v0).1.mp h0
-          have e1 := expsexpString_canonical b v1 h1
-          have e2 := decodeTypeList_canonical c v2 h2
-          simp only [bne_iff_ne, not_not] at ht
-          simp only [beq_iff_eq] at hn
-          try simp only [listsexp] at e0 e1 e2
-          simp [decsexp, expsexpNode, listsexp, e0, e1, e2, ht, hn]
-          constructor <;> rfl
+    simp [decodeDec, ht, hn0, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLoc_some a _).1.mp (by assumption)
+    have e1 := expsexpString_canonical b _ (by assumption)
+    have e2 := decodeTypeList_canonical c _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp only [listsexp] at e0 e1 e2
+    simp [decsexp, expsexpNode, listsexp, e0, e1, e2, ht, hn]
+    constructor <;> rfl
   | case12 name a b c term ht hn0 hn1 =>
     intro d h
     simp [decodeDec, ht, hn0, hn1] at h
@@ -2120,29 +1959,18 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
     simp [decodeDec, ht] at h
   | case14 name a b c d0 term ht hn =>
     intro d h
-    cases h0 : decodeLoc a with
-    | none => simp [decodeDec, ht, hn, h0] at h
-    | some v0 =>
-      cases h1 : decodeList destString b with
-      | none => simp [decodeDec, ht, hn, h0, h1] at h
-      | some v1 =>
-        cases h2 : destString c with
-        | none => simp [decodeDec, ht, hn, h0, h1, h2] at h
-        | some v2 =>
-          cases h3 : decodeType d0 with
-          | none => simp [decodeDec, ht, hn, h0, h1, h2, h3] at h
-          | some v3 =>
-            simp [decodeDec, ht, hn, h0, h1, h2, h3] at h
-            subst d
-            have e0 := (decodeLoc_some a v0).1.mp h0
-            have e1 := decodeList_canonical destString expsexpString expsexpString_canonical b v1 h1
-            have e2 := expsexpString_canonical c v2 h2
-            have e3 := decodeType_canonical d0 v3 h3
-            simp only [bne_iff_ne, not_not] at ht
-            simp only [beq_iff_eq] at hn
-            try simp only [listsexp] at e0 e1 e2 e3
-            simp [decsexp, expsexpNode, listsexp, e0, e1, e2, e3, ht, hn]
-            constructor <;> rfl
+    simp [decodeDec, ht, hn, bind, Option.bind] at h
+    case_eqs at h
+    have e0 := (decodeLoc_some a _).1.mp (by assumption)
+    have e1 := decodeList_canonical destString expsexpString expsexpString_canonical b _
+      (by assumption)
+    have e2 := expsexpString_canonical c _ (by assumption)
+    have e3 := decodeType_canonical d0 _ (by assumption)
+    simp only [bne_iff_ne, not_not] at ht
+    simp only [beq_iff_eq] at hn
+    simp only [listsexp] at e0 e1 e2 e3
+    simp [decsexp, expsexpNode, listsexp, e0, e1, e2, e3, ht, hn]
+    constructor <;> rfl
   | case15 name a b c d0 term ht hn =>
     intro d h
     simp [decodeDec, ht, hn] at h
@@ -2151,18 +1979,12 @@ theorem decodeDec_canonical (s : Sexp) : ∀ d, decodeDec s = some d → decsexp
     rw [decodeDec.eq_def] at h
     split at h <;> simp_all
   | case17 head tail ihHead ihTail ds h =>
-    cases hh : decodeDec head with
-    | none => simp [decodeDecList, hh] at h
-    | some d =>
-      cases ht : decodeDecList tail with
-      | none => simp [decodeDecList, hh, ht] at h
-      | some rest =>
-        simp [decodeDecList, hh, ht] at h
-        subst ds
-        have eh := ihHead d hh
-        have et := ihTail rest ht
-        simp only [listsexp] at et
-        simp [decsexpList, listsexp, eh, et]
+    simp [decodeDecList, bind, Option.bind] at h
+    case_eqs at h
+    have eh := ihHead _ (by assumption)
+    have et := ihTail _ (by assumption)
+    simp only [listsexp] at et
+    simp [decsexpList, listsexp, eh, et]
   | case18 name hn ds h =>
     simp [decodeDecList, hn] at h
     subst ds
