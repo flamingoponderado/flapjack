@@ -2980,30 +2980,30 @@ theorem smallEvalListAppTypeError {α β : Type} :
       (es : List AstHOL.Exp)
       (res : (Store Value × HolFfiState α) × Result (List Value) Value),
       SmallEvalList env s es res →
-      ∀ (s' : Store Value × HolFfiState α) (_err : β) (op : Op)
-        (env0 : SemEnv Value) (v1 : Value) (v0 : List Value) (a : Abort),
+      ∀ (s' : Store Value × HolFfiState α) (_err : β) (a : Abort),
         res = (s', .err (.abort a)) →
-        ∃ (env' : SemEnv Value) (e' : ExpValExn) (c' : List SmallCtxt),
-          Relation.ReflTransGen smallEStepReln
-            (env0, s, .val v1, [(.capp op v0 () es, env)])
-            (env', s', e', c') ∧
-          smallEStep (env', s', e', c') = .eabort a := by
+        ∀ (op : Op) (env0 : SemEnv Value) (v1 : Value) (v0 : List Value),
+          ∃ (env' : SemEnv Value) (e' : ExpValExn) (c' : List SmallCtxt),
+            Relation.ReflTransGen smallEStepReln
+              (env0, s, .val v1, [(.capp op v0 () es, env)])
+              (env', s', e', c') ∧
+            smallEStep (env', s', e', c') = .eabort a := by
   intro env s es res h
   induction h with
   | nil envc sc =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
   | @consVal s1c envc ec esc vc vsc s2c s3c env'c hhead hlist ih =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
   | @consRaiseExn s1c envc ec esc env'c s3c err_vc hstepHead =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
   | @consRaiseTail s1c envc ec esc env'c s2c s3c vc err_vc hstepHead hlist ih =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
   | @consAbortStep ac s1c envc ec esc e' c' env'c s3c hstepHead habortHead =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
       let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
       have hstep0 : smallEStepReln
@@ -3020,7 +3020,7 @@ theorem smallEvalListAppTypeError {α β : Type} :
         ac habortHead
       exact ⟨env'c, e', c' ++ [newframe], hleft, hstepFin⟩
   | @consAbortTail ac s1c envc ec esc env'c s2c vc s3c hstepHead hlist ih =>
-      intro s' _err op env0 v1 v0 a hres
+      intro s' _err a hres op env0 v1 v0
       cases hres
       let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
       have hstep0 : smallEStepReln
@@ -3032,7 +3032,7 @@ theorem smallEvalListAppTypeError {α β : Type} :
       have hheadCtx := eStepAddCtxt s1c envc (.exp ec) [] s2c env'c
         (.val vc) [] [frame2] hstepHead
       have hleft := Relation.ReflTransGen.head hstep0 hheadCtx
-      have htail := ih s3c _err op env'c vc (v1 :: v0) ac rfl
+      have htail := ih s3c _err ac rfl op env'c vc (v1 :: v0)
       rcases htail with ⟨env'', e'', c'', hrtcTail, habortTail⟩
       exact ⟨env'', e'', c'', Relation.ReflTransGen.trans hleft hrtcTail,
         habortTail⟩
@@ -3047,23 +3047,23 @@ theorem smallEvalListAppError {α : Type} :
       (es : List AstHOL.Exp)
       (res : (Store Value × HolFfiState α) × Result (List Value) Value),
       SmallEvalList env s es res →
-      ∀ (s' : Store Value × HolFfiState α) (v : Value) (op : Op)
-        (env0 : SemEnv Value) (v1 : Value) (v0 : List Value),
+      ∀ (s' : Store Value × HolFfiState α) (v : Value),
         res = (s', .err (.raise v)) →
-        ∃ env' : SemEnv Value,
-          Relation.ReflTransGen smallEStepReln
-            (env0, s, .val v1, [(.capp op v0 () es, env)])
-            (env', s', .exn v, []) := by
+        ∀ (op : Op) (env0 : SemEnv Value) (v1 : Value) (v0 : List Value),
+          ∃ env' : SemEnv Value,
+            Relation.ReflTransGen smallEStepReln
+              (env0, s, .val v1, [(.capp op v0 () es, env)])
+              (env', s', .exn v, []) := by
   intro env s es res h
   induction h with
   | nil envc sc =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
   | @consVal s1c envc ec esc vc vsc s2c s3c env'c hhead hlist ih =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
   | @consRaiseExn s1c envc ec esc env'c s3c err_vc hstepHead =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
       let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
       have hstep0 : smallEStepReln
@@ -3089,7 +3089,7 @@ theorem smallEvalListAppError {α : Type} :
         ⟨hnot, by simp⟩
       exact ⟨env'c, Relation.ReflTransGen.trans hleft hraise⟩
   | @consRaiseTail s1c envc ec esc env'c s2c s3c vc err_vc hstepHead hlist ih =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
       let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
       have hstep0 : smallEStepReln
@@ -3101,15 +3101,325 @@ theorem smallEvalListAppError {α : Type} :
       have hheadCtx := eStepAddCtxt s1c envc (.exp ec) [] s2c env'c
         (.val vc) [] [frame2] hstepHead
       have hleft := Relation.ReflTransGen.head hstep0 hheadCtx
-      have htail := ih s3c err_vc op env'c vc (v1 :: v0) rfl
+      have htail := ih s3c err_vc rfl op env'c vc (v1 :: v0)
       rcases htail with ⟨env'', hrtcTail⟩
       exact ⟨env'', Relation.ReflTransGen.trans hleft hrtcTail⟩
   | @consAbortStep a s1c envc ec esc e' c' env'c s3c hstepHead habortHead =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
   | @consAbortTail a s1c envc ec esc env'c s2c vc s3c hstepHead hlist ih =>
-      intro s' v op env0 v1 v0 hres
+      intro s' v hres op env0 v1 v0
       cases hres
+
+private theorem doArith_eq_none_of_length_gt_three (action : Arith)
+    (typ : PrimType) (values : List Value) (hlen : values.length > 3) :
+    doArith action typ values = none := by
+  cases values with
+  | nil => simp at hlen
+  | cons a t1 =>
+    cases t1 with
+    | nil => simp at hlen
+    | cons b t2 =>
+      cases t2 with
+      | nil => simp at hlen
+      | cons c t3 =>
+        cases t3 with
+        | nil => simp at hlen
+        | cons d rest =>
+          cases typ with
+          | float64T =>
+              cases action
+              all_goals simp [doArith]
+          | intT =>
+              cases action
+              all_goals simp [doArith]
+          | charT => simp [doArith]
+          | strT => simp [doArith]
+          | boolT =>
+              cases action
+              all_goals simp [doArith]
+          | wordT ws =>
+              cases ws with
+              | w8 => simp [doArith]
+              | w64 => simp [doArith]
+
+private theorem doApp_none_of_length_gt_three {σ : Type}
+    (state : Store Value × HolFfiState σ) (op : Op) (values : List Value)
+    (hlen : values.length > 3)
+    (hop : op ≠ .opapp ∧ op ≠ .aallocFixed ∧ op ≠ .copyStrStr ∧
+      op ≠ .copyStrAw8 ∧ op ≠ .copyAw8Str ∧ op ≠ .copyAw8Aw8 ∧
+      op ≠ .arith .fma .float64T) :
+    doApp state op values = none := by
+  cases values with
+  | nil => simp at hlen
+  | cons a t1 =>
+    cases t1 with
+    | nil => simp at hlen
+    | cons b t2 =>
+      cases t2 with
+      | nil => simp at hlen
+      | cons c t3 =>
+        cases t3 with
+        | nil => simp at hlen
+        | cons d rest =>
+          cases op with
+          | arith action typ =>
+              have hda := doArith_eq_none_of_length_gt_three action typ
+                (a :: b :: c :: d :: rest) (by simp only [List.length_cons]; omega)
+              simp [doApp, hda]
+          | shift ws sh n =>
+              cases ws with
+              | w8 => simp [doApp, doAppBasic, doAppNumericCore]
+              | w64 => simp [doApp, doAppBasic, doAppNumericCore]
+          | thunkOp t =>
+              cases t with
+              | allocThunk m =>
+                  simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+              | updateThunk m =>
+                  simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+              | forceThunk =>
+                  simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+          | _ =>
+              simp_all [doApp, doAppBasic, doAppNumericCore]
+
+private theorem doApp_none_of_length_gt_five {σ : Type}
+    (state : Store Value × HolFfiState σ) (op : Op) (values : List Value)
+    (hlen : values.length > 5)
+    (hop : op ≠ .opapp ∧ op ≠ .aallocFixed) :
+    doApp state op values = none := by
+  cases values with
+  | nil => simp at hlen
+  | cons a t1 =>
+    cases t1 with
+    | nil => simp at hlen
+    | cons b t2 =>
+      cases t2 with
+      | nil => simp at hlen
+      | cons c t3 =>
+        cases t3 with
+        | nil => simp at hlen
+        | cons d t4 =>
+          cases t4 with
+          | nil => simp at hlen
+          | cons e t5 =>
+            cases t5 with
+            | nil => simp at hlen
+            | cons f rest =>
+              cases op with
+              | arith action typ =>
+                  have hda := doArith_eq_none_of_length_gt_three action typ
+                    (a :: b :: c :: d :: e :: f :: rest)
+                    (by simp only [List.length_cons]; omega)
+                  simp [doApp, hda]
+              | shift ws sh n =>
+                  cases ws with
+                  | w8 => simp [doApp, doAppBasic, doAppNumericCore]
+                  | w64 => simp [doApp, doAppBasic, doAppNumericCore]
+              | thunkOp t =>
+                  cases t with
+                  | allocThunk m =>
+                      simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+                  | updateThunk m =>
+                      simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+                  | forceThunk =>
+                      simp [doApp, doAppBasic, doAppNumericCore, thunkOp]
+              | _ =>
+                  simp_all [doApp, doAppBasic, doAppNumericCore]
+
+private theorem smallApplication_eq_typeError_of_length_gt_three {σ : Type}
+    (op : Op) (env : SemEnv Value) (s : Store Value × HolFfiState σ)
+    (values : List Value) (c : List SmallCtxt)
+    (hlen : values.length > 3)
+    (hop : op ≠ .opapp ∧ op ≠ .aallocFixed ∧ op ≠ .copyStrStr ∧
+      op ≠ .copyStrAw8 ∧ op ≠ .copyAw8Str ∧ op ≠ .copyAw8Aw8 ∧
+      op ≠ .arith .fma .float64T) :
+    smallApplication op env s values c = .eabort .typeError := by
+  have hlen2 : values.length ≠ 2 := by omega
+  have hdoOp : doOpApp values = none := doOpApp_eq_none_of_length_ne_two hlen2
+  have hdoApp : doApp s op values = none :=
+    doApp_none_of_length_gt_three s op values hlen hop
+  unfold smallApplication
+  cases hclass : getOpClass op with
+  | funApp => rw [hdoOp]
+  | force =>
+      cases values with
+      | nil => simp at hlen
+      | cons a t1 =>
+          cases t1 with
+          | nil => simp at hlen
+          | cons b t2 =>
+              cases t2 with
+              | nil => simp at hlen
+              | cons c t3 =>
+                  cases t3 with
+                  | nil => simp at hlen
+                  | cons d rest => simp
+  | evalOp => rw [hdoApp]
+  | simple => rw [hdoApp]
+
+private theorem smallApplication_eq_typeError_of_length_gt_five {σ : Type}
+    (op : Op) (env : SemEnv Value) (s : Store Value × HolFfiState σ)
+    (values : List Value) (c : List SmallCtxt)
+    (hlen : values.length > 5)
+    (hop : op ≠ .opapp ∧ op ≠ .aallocFixed) :
+    smallApplication op env s values c = .eabort .typeError := by
+  have hlen2 : values.length ≠ 2 := by omega
+  have hdoOp : doOpApp values = none := doOpApp_eq_none_of_length_ne_two hlen2
+  have hdoApp : doApp s op values = none :=
+    doApp_none_of_length_gt_five s op values hlen hop
+  unfold smallApplication
+  cases hclass : getOpClass op with
+  | funApp => rw [hdoOp]
+  | force =>
+      cases values with
+      | nil => simp at hlen
+      | cons a t1 =>
+          cases t1 with
+          | nil => simp at hlen
+          | cons b t2 =>
+              cases t2 with
+              | nil => simp at hlen
+              | cons c t3 =>
+                  cases t3 with
+                  | nil => simp at hlen
+                  | cons d rest => simp
+  | evalOp => rw [hdoApp]
+  | simple => rw [hdoApp]
+
+/-- HOL `small_eval_app_err` (`smallStepPropsScript.sml:693`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_app_err" 693]
+theorem smallEvalAppErr {α : Type} :
+    ∀ (env : SemEnv Value) (s : Store Value × HolFfiState α)
+      (es : List AstHOL.Exp)
+      (res : (Store Value × HolFfiState α) × Result (List Value) Value),
+      SmallEvalList env s es res →
+      ∀ (s' : Store Value × HolFfiState α) (vs : List Value),
+        res = (s', .val vs) →
+        ∀ (op : Op) (env0 : SemEnv Value) (v1 : Value) (v0 : List Value),
+          es.length + v0.length > 2 ∧
+            op ≠ .opapp ∧ op ≠ .aallocFixed ∧ op ≠ .copyStrStr ∧
+            op ≠ .copyStrAw8 ∧ op ≠ .copyAw8Str ∧ op ≠ .copyAw8Aw8 ∧
+            op ≠ .arith .fma .float64T →
+          ∃ (env' : SemEnv Value) (e' : ExpValExn) (c' : List SmallCtxt),
+            Relation.ReflTransGen smallEStepReln
+              (env0, s, .val v1, [(.capp op v0 () es, env)])
+              (env', s', e', c') ∧
+            smallEStep (env', s', e', c') = .eabort .typeError := by
+  intro env s es res h
+  induction h with
+  | nil envc sc =>
+      intro s' vs hr op env0 v1 v0 hprem
+      obtain ⟨hlen, hop⟩ := hprem
+      cases hr
+      simp only [List.length_nil, Nat.zero_add] at hlen
+      have hlenArgs : (v1 :: v0).length > 3 := by
+        simp only [List.length_cons]
+        omega
+      have happ := smallApplication_eq_typeError_of_length_gt_three op envc sc
+        (v1 :: v0) [] hlenArgs hop
+      let frame : SmallCtxt := (.capp op v0 () [], envc)
+      refine ⟨env0, .val v1, [frame], Relation.ReflTransGen.refl, ?_⟩
+      simp [smallEStep, smallContinue, happ, frame]
+  | @consVal s1c envc ec esc vc vsc s2c s3c env'c hhead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      obtain ⟨hlen, hop⟩ := hprem
+      cases hr
+      have hlenTail : esc.length + (v1 :: v0).length > 2 := by
+        simp only [List.length_cons] at hlen ⊢
+        omega
+      let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
+      have hstep0 : smallEStepReln
+          (env0, s1c, .val v1, [frame])
+          (envc, s1c, .exp ec,
+            [(.capp op (v1 :: v0) () esc, envc)]) := by
+        simp [smallEStepReln, smallEStep, smallContinue, smallPush, frame]
+      let frame2 : SmallCtxt := (.capp op (v1 :: v0) () esc, envc)
+      have hheadCtx := eStepAddCtxt s1c envc (.exp ec) [] s2c env'c
+        (.val vc) [] [frame2] hhead
+      have hleft := Relation.ReflTransGen.head hstep0 hheadCtx
+      have htail := ih s3c vsc rfl op env'c vc (v1 :: v0) ⟨hlenTail, hop⟩
+      rcases htail with ⟨env'', e'', c'', hrtcTail, habortTail⟩
+      exact ⟨env'', e'', c'', Relation.ReflTransGen.trans hleft hrtcTail,
+        habortTail⟩
+  | @consRaiseExn s1c envc ec esc env'c s3c err_vc hstepHead =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consRaiseTail s1c envc ec esc env'c s2c s3c vc err_vc hstepHead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consAbortStep a s1c envc ec esc e' c' env'c s3c hstepHead habortHead =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consAbortTail a s1c envc ec esc env'c s2c vc s3c hstepHead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+
+/-- HOL `small_eval_app_err_more` (`smallStepPropsScript.sml:737`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_app_err_more" 737]
+theorem smallEvalAppErrMore {α : Type} :
+    ∀ (env : SemEnv Value) (s : Store Value × HolFfiState α)
+      (es : List AstHOL.Exp)
+      (res : (Store Value × HolFfiState α) × Result (List Value) Value),
+      SmallEvalList env s es res →
+      ∀ (s' : Store Value × HolFfiState α) (vs : List Value),
+        res = (s', .val vs) →
+        ∀ (op : Op) (env0 : SemEnv Value) (v1 : Value) (v0 : List Value),
+          es.length + v0.length > 4 ∧ op ≠ .opapp ∧ op ≠ .aallocFixed →
+          ∃ (env' : SemEnv Value) (e' : ExpValExn) (c' : List SmallCtxt),
+            Relation.ReflTransGen smallEStepReln
+              (env0, s, .val v1, [(.capp op v0 () es, env)])
+              (env', s', e', c') ∧
+            smallEStep (env', s', e', c') = .eabort .typeError := by
+  intro env s es res h
+  induction h with
+  | nil envc sc =>
+      intro s' vs hr op env0 v1 v0 hprem
+      obtain ⟨hlen, hop⟩ := hprem
+      cases hr
+      simp only [List.length_nil, Nat.zero_add] at hlen
+      have hlenArgs : (v1 :: v0).length > 5 := by
+        simp only [List.length_cons]
+        omega
+      have happ := smallApplication_eq_typeError_of_length_gt_five op envc sc
+        (v1 :: v0) [] hlenArgs hop
+      let frame : SmallCtxt := (.capp op v0 () [], envc)
+      refine ⟨env0, .val v1, [frame], Relation.ReflTransGen.refl, ?_⟩
+      simp [smallEStep, smallContinue, happ, frame]
+  | @consVal s1c envc ec esc vc vsc s2c s3c env'c hhead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      obtain ⟨hlen, hop⟩ := hprem
+      cases hr
+      have hlenTail : esc.length + (v1 :: v0).length > 4 := by
+        simp only [List.length_cons] at hlen ⊢
+        omega
+      let frame : SmallCtxt := (.capp op v0 () (ec :: esc), envc)
+      have hstep0 : smallEStepReln
+          (env0, s1c, .val v1, [frame])
+          (envc, s1c, .exp ec,
+            [(.capp op (v1 :: v0) () esc, envc)]) := by
+        simp [smallEStepReln, smallEStep, smallContinue, smallPush, frame]
+      let frame2 : SmallCtxt := (.capp op (v1 :: v0) () esc, envc)
+      have hheadCtx := eStepAddCtxt s1c envc (.exp ec) [] s2c env'c
+        (.val vc) [] [frame2] hhead
+      have hleft := Relation.ReflTransGen.head hstep0 hheadCtx
+      have htail := ih s3c vsc rfl op env'c vc (v1 :: v0) ⟨hlenTail, hop⟩
+      rcases htail with ⟨env'', e'', c'', hrtcTail, habortTail⟩
+      exact ⟨env'', e'', c'', Relation.ReflTransGen.trans hleft hrtcTail,
+        habortTail⟩
+  | @consRaiseExn s1c envc ec esc env'c s3c err_vc hstepHead =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consRaiseTail s1c envc ec esc env'c s2c s3c vc err_vc hstepHead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consAbortStep a s1c envc ec esc e' c' env'c s3c hstepHead habortHead =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
+  | @consAbortTail a s1c envc ec esc env'c s2c vc s3c hstepHead hlist ih =>
+      intro s' vs hr op env0 v1 v0 hprem
+      cases hr
 
 end Flapjack.AltSemantics
 
