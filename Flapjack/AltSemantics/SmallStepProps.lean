@@ -1688,7 +1688,8 @@ private theorem smallEStep_append_eabort {σ : Type} (env : SemEnv Value)
               cases h
 
 /-- HOL `application_thm` (`smallStepPropsScript.sml:31`), the alias of
-    `smallStepScript.application_def`. -/
+    `smallStepScript.application_def`. HOL defines it by `fetch` with no proof
+    of its own, so no proof-length ratio applies. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "application_thm" 31]
 theorem applicationThm {σ : Type} :
@@ -1896,7 +1897,8 @@ private theorem smallEStepReln_exn_cons {σ : Type} (env : SemEnv Value)
   | clannot u l => simp [smallEStepReln, smallEStep]
 
 /-- HOL `e_step_raise_lemma` (`smallStepPropsScript.sml:207`).
-    Proof-length note: HOL's proof is 10 lines, and this port is about 2.5x that,
+    Proof-length note: HOL's proof is 10 lines; this port is about 4.1x that
+    with the private `smallEStepReln_exn_cons` helper counted (25 own lines),
     because Lean inducts on the continuation list and splits each frame
     constructor explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
@@ -3882,9 +3884,12 @@ theorem eStepOverAppOpapp {α : Type} :
 
 /-- HOL `untyped_safety_exp_step`
     (`smallStepPropsScript.sml:1025-1033`).
-    Proof-length note: HOL's proof is 4 lines, and this port is about 3x that,
-    because Lean cases the expression prefix/step shapes explicitly instead
-    of relying on `every_case_tac`. -/
+    Proof-length note: HOL's proof is 4 lines; this port is about 37x that
+    with the private `smallEStep_estuck_iff_step` helper and its
+    `smallApplication_ne_estuck_step`, `smallContinue_eq_estuck_step`,
+    `smallEStep_exp_ne_estuck_step` and `smallEStep_exn_eq_estuck_step`
+    helpers counted (12 own lines), because Lean cases the expression
+    prefix/step shapes explicitly instead of relying on `every_case_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "untyped_safety_exp_step" 1025]
 theorem untypedSafetyExpStep {α : Type} :
@@ -4127,7 +4132,11 @@ private theorem extendDecEnv_empty_left_hol (env : SemEnv Value) :
               simp [extendDecEnv, emptyDecEnv, nsAppend, nsEmpty]
 
 /-- HOL `extend_dec_env_empty_dec_env`
-    (`smallStepPropsScript.sml:1152-1157`). -/
+    (`smallStepPropsScript.sml:1152-1157`).
+    Proof-length note: HOL's proof is 1 line; this port is about 15x that with
+    the private `extendDecEnv_empty_right_hol` and
+    `extendDecEnv_empty_left_hol` helpers counted (1 own line), because Lean
+    cases on the sem_env and namespace payloads explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "extend_dec_env_empty_dec_env" 1152]
 theorem extendDecEnvEmptyDecEnv :
@@ -4622,9 +4631,13 @@ theorem declStepCtxtWeakenErr {σ α β γ : Type} :
 
 /-- HOL `RTC_decl_step_reln_ctxt_weaken`
     (`smallStepPropsScript.sml:1280-1290`).
-    Proof-length note: HOL's proof is 5 lines, and this port is about 2.4x that,
-    because Lean inducts over the closure with mapped endpoint tuples and
-    applies the declaration-context weakening step explicitly. -/
+    Proof-length note: HOL's proof is 5 lines; this port is about 34.4x that
+    with the private `smallDeclStep_ctxtWeaken` (shared with the
+    declaration-context weakening theorems), `smallDeclContinue_append`,
+    `smallDeclContinue_cons_ne_ddone` and `smallDeclStepReln_ctxtWeaken`
+    helpers counted (12 own lines), because Lean inducts over the closure with
+    mapped endpoint tuples and applies the declaration-context weakening step
+    explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_ctxt_weaken" 1280]
 theorem rtcDeclStepRelnCtxtWeaken {σ : Type} :
@@ -4977,9 +4990,11 @@ theorem smallEvalDecsRvalDmodLemma {σ : Type} :
 
 /-- HOL `small_eval_decs_Rval_Dmod`
     (`smallStepPropsScript.sml:1346-1355`).
-    Proof-length note: HOL's proof is 3 lines, and this port is about 5x that,
-    because Lean routes through the private Aux induction with explicit
-    result-pair cases and `extendDecEnv` association rewrites. -/
+    Proof-length note: HOL's proof is 3 lines; this port is about 10x that
+    with the shared private `extendDecEnv_empty_right_hol` and
+    `extendDecEnv_empty_left_hol` helpers counted (16 own lines), because
+    Lean routes through the private Aux induction with explicit result-pair
+    cases and `extendDecEnv` association rewrites. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dmod" 1346]
 theorem smallEvalDecsRvalDmod {α β : Type} :
@@ -5386,9 +5401,11 @@ theorem smallEvalDecsRvalDlocalLemma2 {σ : Type} :
 
 /-- HOL `small_eval_decs_Rval_Dlocal`
     (`smallStepPropsScript.sml:1442-1457`).
-    Proof-length note: HOL's proof is 9 lines, and this port is about 3x that,
-    because Lean applies the two local lemmas through explicit empty-env
-    rewrites and composes the closure steps. -/
+    Proof-length note: HOL's proof is 9 lines; this port is about 19x that
+    with the private `smallEvalDecsRvalDlocalLemma2Aux` helper, the shared
+    `smallEvalDec_ctxtWeaken`, `extendDecEnv_assoc_hol` and empty-environment
+    helpers counted (29 own lines), because Lean applies the two local lemmas
+    through explicit empty-env rewrites and composes the closure steps. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dlocal" 1442]
 theorem smallEvalDecsRvalDlocal {σ : Type} :
@@ -5705,9 +5722,12 @@ private theorem smallEvalDec_err_of_step {σ : Type} (env : SemEnv Value)
 
 /-- HOL `small_eval_decs_Rerr_Dlocal`
     (`smallStepPropsScript.sml:1513-1528`).
-    Proof-length note: HOL's proof is 7 lines, and this port is about 5x that,
-    because Lean splits the disjunction, rewrites the empty environments,
-    and assembles the error step through a private helper. -/
+    Proof-length note: HOL's proof is 7 lines; this port is about 29.1x that
+    with the private `smallEvalDecsRerrDlocalLemma2Aux` and
+    `smallEvalDec_err_of_step` helpers, the shared `smallEvalDec_ctxtWeaken`,
+    `extendDecEnv_assoc_hol` and empty-environment helpers counted
+    (34 own lines), because Lean splits the disjunction, rewrites the empty
+    environments, and assembles the error step through a private helper. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dlocal" 1513]
 theorem smallEvalDecsRerrDlocal {σ : Type} :
@@ -6450,9 +6470,9 @@ private theorem rtcDeclStepReln_ignoreClock_aux {σ : Type}
 
 /-- HOL `RTC_decl_step_reln_ignore_clock`
     (`smallStepPropsScript.sml:1681-1692`).
-    Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that with
-    the clock-ignoring step helper counted, because closure induction and
-    endpoint reconstruction are explicit. -/
+    Proof-length note: HOL's proof is 4 lines; this port is about 3.8x that
+    with the private `rtcDeclStepReln_ignoreClock_aux` helper counted (5 own
+    lines), because closure induction and endpoint reconstruction are explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_ignore_clock" 1681]
 theorem rtcDeclStepRelnIgnoreClock {σ : Type} :

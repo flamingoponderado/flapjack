@@ -168,7 +168,13 @@ private theorem bigStepEvaluateMatchNoNewTypesExns {σ : Type} :
   close_cases => first | assumption | grind
 
 /-- HOL `evaluate_no_new_types_exns`
-    (`bigStepPropsScript.sml:13-28`). -/
+    (`bigStepPropsScript.sml:13-28`).
+    Proof-length note: HOL's proof is 2 lines; this port is about 23.5x that
+    with the private `bigStepEvaluateNoNewTypesExns`,
+    `bigStepEvaluateListNoNewTypesExns` and
+    `bigStepEvaluateMatchNoNewTypesExns` mutual recursor helpers counted
+    (2 own lines), because each relation's constructor cases are discharged
+    by separate recursor applications. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "evaluate_no_new_types_exns" 13]
 theorem evaluateNoNewTypesExns {σ : Type} :
@@ -315,10 +321,14 @@ private theorem bigStepEvaluateMatchIgnoresTypesExnsEval {σ : Type} :
 
 /-- HOL `evaluate_ignores_types_exns_eval`
     (`bigStepPropsScript.sml:42-62`).
-    Proof-length note: HOL's proof is 3 lines, and this port is about 8x that,
-    because the simultaneous three-part inductive statement needs explicit
-    constructor cases for each relation where HOL uses `bigStepIgnoreCases`
-    and `gvs` automation. -/
+    Proof-length note: HOL's proof is 3 lines; this port is about 36.7x that
+    with the three private mutual recursor helpers
+    `bigStepEvaluateIgnoresTypesExnsEval`,
+    `bigStepEvaluateListIgnoresTypesExnsEval` and
+    `bigStepEvaluateMatchIgnoresTypesExnsEval` counted (26 own lines), because
+    the simultaneous three-part inductive statement needs explicit constructor
+    cases for each relation; `bigStepIgnoreCases` is this file's Lean macro,
+    not HOL's, and HOL uses `rw` and `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "evaluate_ignores_types_exns_eval" 42]
 theorem evaluateIgnoresTypesExnsEval {σ : Type} :
@@ -417,7 +427,13 @@ private theorem bigStepEvaluateDecsEvalState {σ : Type} :
     | grind [declareEnv_some_ne_none, bigStepEvaluateEvalStatePair]
 
 /-- HOL `evaluate_dec_eval_state`
-    (`bigStepPropsScript.sml:69-73`). -/
+    (`bigStepPropsScript.sml:69-73`).
+    Proof-length note: HOL's proof is 3 lines; this port is about 13.7x that
+    with the private `bigStepEvaluateDecEvalState`,
+    `bigStepEvaluateDecsEvalState`, `bigStepEvaluateEvalStatePair` and
+    `declareEnv_some_ne_none` helpers counted (1 own line), because the two
+    declaration recursors are discharged separately and share the evaluation
+    and declare-environment facts. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "evaluate_dec_eval_state" 69]
 theorem evaluateDecEvalState {σ : Type} :
@@ -483,7 +499,12 @@ private theorem bigStepEvaluateMatchIoEventsMono {σ : Type} :
         Flapjack.EvaluateProps.doApp_ioEventsMono]
 
 /-- HOL `big_evaluate_io_events_mono`
-    (`bigStepPropsScript.sml:80-89`). -/
+    (`bigStepPropsScript.sml:80-89`).
+    Proof-length note: HOL's proof is 11 lines; this port is about 2.6x that
+    with the private `bigStepEvaluateIoEventsMono`,
+    `bigStepEvaluateListIoEventsMono` and
+    `bigStepEvaluateMatchIoEventsMono` helpers counted (2 own lines), because
+    each relation's constructor cases are discharged by a separate recursor. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "big_evaluate_io_events_mono" 80]
 theorem bigEvaluateIoEventsMono {σ : Type} :
@@ -531,7 +552,13 @@ private theorem bigStepEvaluateDecsIoEventsMono {σ : Type} :
         bigStepEvaluateIoEventsMonoPair]
 
 /-- HOL `evaluate_dec_io_events_mono`
-    (`bigStepPropsScript.sml:104-110`). -/
+    (`bigStepPropsScript.sml:104-110`).
+    Proof-length note: HOL's proof is 3 lines; this port is about 10.7x that
+    with the private `bigStepEvaluateDecIoEventsMono`,
+    `bigStepEvaluateDecsIoEventsMono`, `bigStepEvaluateIoEventsMono` and
+    `bigStepEvaluateIoEventsMonoPair` helpers counted (1 own line), because the
+    two declaration recursors are discharged separately and reuse the
+    expression monotonicity helper. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "evaluate_dec_io_events_mono" 104]
 theorem evaluateDecIoEventsMono {σ : Type} :

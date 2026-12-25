@@ -109,7 +109,12 @@ private theorem bigStepEvaluateMatchDet {σ : Type} :
         cases h2
         close_cases => grind [bigStepOpClass_unique])
 
-/-- HOL `big_exp_determ` (`determScript.sml:15-43`). -/
+/-- HOL `big_exp_determ` (`determScript.sml:15-43`).
+    Proof-length note: HOL's proof is 14 lines; this port is about 4.1x that
+    with the private `bigStepEvaluateDet`, `bigStepEvaluateListDet`,
+    `bigStepEvaluateMatchDet` and `bigStepOpClass_unique` helpers counted
+    (1 own line), because the three mutual determinism proofs share the
+    operation-class uniqueness helper. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml" "big_exp_determ" 15]
 theorem bigExpDeterm {σ : Type} :
     (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
@@ -178,7 +183,13 @@ private theorem bigStepEvaluateDecsDet {σ : Type} :
           grind [bigStepOpClass_unique, bigStepEvaluateDet,
             bigStepEvaluateListDet, bigStepEvaluateMatchDet])
 
-/-- HOL `decs_determ` (`determScript.sml:45-67`). -/
+/-- HOL `decs_determ` (`determScript.sml:45-67`).
+    Proof-length note: HOL's proof is 8 lines; this port is about 11.5x that
+    with the private `bigStepEvaluateDecDet`, `bigStepEvaluateDecsDet`,
+    `bigStepEvaluateDet`, `bigStepEvaluateListDet`,
+    `bigStepEvaluateMatchDet` and `bigStepOpClass_unique` helpers counted
+    (1 own line), because the declaration determinism proofs reuse the
+    expression determinism and operation-class helpers. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml" "decs_determ" 45]
 theorem decsDeterm {σ : Type} :
     (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (d : Dec)
@@ -486,9 +497,13 @@ theorem smallEvalDecCases {α β : Type} :
           exact ⟨(dev'', dcs''), hrtc, hstep⟩
 
 /-- HOL `small_eval_dec_determ` (`determScript.sml:184-218`).
-    Proof-length note: HOL's proof is 30 lines, and this port is about 2.4x that,
-    because Lean states the no-step lemmas and explicit raise/abort result
-    cases that HOL discharges with `gvs` and `metis_tac`. -/
+    Proof-length note: HOL's proof is 30 lines; this port is about 3.6x that
+    with the private `rerrToDeclStepResult_ne_dstep`,
+    `rerrToDeclStepResult_ne_ddone`, `rerrToDeclStepResult_inj`,
+    `smallDeclStep_env_nil`, `smallDeclStepReln_env_nil_none` and
+    `smallDeclStepReln_err_none` helpers counted (71 own lines), because Lean
+    states the no-step lemmas and explicit raise/abort result cases that HOL
+    discharges with `gvs` and `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "small_eval_dec_determ" 184]
 theorem smallEvalDecDeterm {α : Type} (env : SemEnv Value)

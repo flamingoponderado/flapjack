@@ -322,7 +322,10 @@ theorem holALookup_map3 {α β δ γ : Type}
     HOL `ALOOKUP`, with `OPTION_MAP (I ## f ## I) ∘ ALOOKUP al` rendered as a
     pointwise `Option.map` over `β × ε × δ`. The typed capture
     `ALOOKUP_MAP4_typed` in `pancake_pan_globals_proof_typed_probe.out` gives
-    the same free-variable order f, al and independent types α, β, ε, δ, γ. -/
+    the same free-variable order f, al and independent types α, β, ε, δ, γ.
+    Proof-length note: HOL's proof is 5 lines; this port is about 2.2x that
+    (11 own lines), because Lean proves the pointwise equality by funext and
+    induction over al. -/
 @[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "ALOOKUP_MAP4"]
 theorem holALookup_map4 {α β ε δ γ : Type}
     (f : ε → γ) (al : List (α × β × ε × δ)) :
