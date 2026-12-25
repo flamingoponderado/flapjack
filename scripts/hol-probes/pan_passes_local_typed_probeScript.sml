@@ -60,8 +60,12 @@ fun statement_of name =
     val (stop, body) = scan source_lines
     fun take [] = []
       | take (l :: rest) =
-          if String.isPrefix stop (strip_leading l) then []
-          else l :: take rest
+          let val l' = strip_leading l in
+            if String.isPrefix stop l' orelse
+               (stop = "End" andalso String.isPrefix "Termination" l')
+            then []
+            else l :: take rest
+          end
     val stmt = String.concatWith "\n" (take body)
   in
     if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
@@ -72,6 +76,44 @@ fun capture label name =
   let val tm = Parse.Term [QUOTE (statement_of name)]
   in (print (label ^ "="); print_term tm; print "\n") end;
 
+fun emit_theory label name =
+  case DB.lookup {Thy = "pan_passes", Name = name} of
+    NONE => raise Fail ("missing exported declaration " ^ name)
+  | SOME (th, _) =>
+      (print (label ^ "=");
+       app (fn h => (print_term h; print " ==> ")) (hyp th);
+       print_term (concl th);
+       print "\n");
+
 val _ = capture "MAP2_MAP_typed" "MAP2_MAP";
 val _ = capture "MAP_MAP2_typed" "MAP_MAP2";
 val _ = capture "make_funcs_MAP_typed" "make_funcs_MAP";
+val _ = emit_theory "pan_to_target_all_def_typed" "pan_to_target_all_def";
+val _ = emit_theory "compile_prog_eq_pan_to_target_all_typed"
+    "compile_prog_eq_pan_to_target_all";
+val _ = emit_theory "opsize_to_display_def_typed" "opsize_to_display_def";
+val _ = emit_theory "insert_es_def_typed" "insert_es_def";
+val _ = emit_theory "varkind_to_str_def_typed" "varkind_to_str_def";
+val _ = emit_theory "primop_to_display_def_typed" "primop_to_display_def";
+val _ = emit_theory "pan_exp_to_display_def_typed" "pan_exp_to_display_def";
+val _ = emit_theory "dest_annot_def_typed" "dest_annot_def";
+val _ = emit_theory "pan_seqs_def_typed" "pan_seqs_def";
+val _ = capture "MEM_append_pan_seqs_typed" "MEM_append_pan_seqs";
+val _ = emit_theory "pan_prog_to_display_def_typed" "pan_prog_to_display_def";
+val _ = emit_theory "pan_fun_to_display_def_typed" "pan_fun_to_display_def";
+val _ = emit_theory "pan_to_strs_def_typed" "pan_to_strs_def";
+val _ = emit_theory "crep_exp_to_display_def_typed" "crep_exp_to_display_def";
+val _ = emit_theory "crep_seqs_def_typed" "crep_seqs_def";
+val _ = capture "MEM_append_crep_seqs_typed" "MEM_append_crep_seqs";
+val _ = emit_theory "crep_prog_to_display_def_typed" "crep_prog_to_display_def";
+val _ = emit_theory "crep_fun_to_display_def_typed" "crep_fun_to_display_def";
+val _ = emit_theory "crep_to_strs_def_typed" "crep_to_strs_def";
+val _ = emit_theory "loop_exp_to_display_def_typed" "loop_exp_to_display_def";
+val _ = emit_theory "loop_seqs_def_typed" "loop_seqs_def";
+val _ = capture "MEM_append_loop_seqs_typed" "MEM_append_loop_seqs";
+val _ = emit_theory "loop_prog_to_display_def_typed" "loop_prog_to_display_def";
+val _ = emit_theory "loop_fun_to_display_def_typed" "loop_fun_to_display_def";
+val _ = emit_theory "loop_to_strs_def_typed" "loop_to_strs_def";
+val _ = emit_theory "any_pan_prog_pp_def_typed" "any_pan_prog_pp_def";
+val _ = emit_theory "pan_compile_tap_def_typed" "pan_compile_tap_def";
+val _ = emit_theory "compile_alt_typed" "compile_alt";

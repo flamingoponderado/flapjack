@@ -11671,6 +11671,16 @@ run_probe pan_props_local_typed_probeScript.sml pan_props_local_typed_probe.out 
 
 run_probe pan_passes_local_typed_probeScript.sml pan_passes_local_typed_probe.out \
   MAP2_MAP_typed MAP_MAP2_typed make_funcs_MAP_typed \
+  pan_to_target_all_def_typed compile_prog_eq_pan_to_target_all_typed \
+  opsize_to_display_def_typed insert_es_def_typed varkind_to_str_def_typed \
+  primop_to_display_def_typed pan_exp_to_display_def_typed dest_annot_def_typed \
+  pan_seqs_def_typed MEM_append_pan_seqs_typed pan_prog_to_display_def_typed \
+  pan_fun_to_display_def_typed pan_to_strs_def_typed crep_exp_to_display_def_typed \
+  crep_seqs_def_typed MEM_append_crep_seqs_typed crep_prog_to_display_def_typed \
+  crep_fun_to_display_def_typed crep_to_strs_def_typed loop_exp_to_display_def_typed \
+  loop_seqs_def_typed MEM_append_loop_seqs_typed loop_prog_to_display_def_typed \
+  loop_fun_to_display_def_typed loop_to_strs_def_typed any_pan_prog_pp_def_typed \
+  pan_compile_tap_def_typed compile_alt_typed \
   "$cake_dir/pancake/pan_passesScript.sml" "$cake_dir/pancake"
 
 run_probe flat_elim_local_typed_probeScript.sml flat_elim_local_typed_probe.out \

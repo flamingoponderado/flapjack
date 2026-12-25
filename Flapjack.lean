@@ -5216,6 +5216,7 @@ import Flapjack.Compiler.Backend.JsonLang
 import Flapjack.Compiler.Backend.LabToTarget.ByteWords
 import Flapjack.Misc.SetToList
 import Flapjack.Pancake.PanPasses
+import Flapjack.Pancake.PanPasses.Display
 /-!
 # Flapjack in Lean
 

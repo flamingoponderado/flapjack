@@ -175696,5 +175696,205 @@
   "lean_name": "cunifyPreservesCwfs",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with cunify_preserves_cwfs_typed in unify_encoding_probe.out: cwfs s0 ∧ cunify s0 t1 t2 = SOME s ⇒ cwfs s. Lean keeps binder order s0, t1, t2, s and the single conjunctive premise over the reviewed sparse-tree unifier model; the conclusion is the same cwfs predicate, proved from the tagged cunifyUnifierModel result with no additional premise."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "opsize_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "opSizeToDisplayHOL",
+  "statement_status": "reviewed_names_as_string",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "reviewer": "Source comparison with opsize_to_display_def_typed in pan_passes_local_typed_probe.out: HOL opsize_to_display Op8 = empty_item «byte», Op16 = empty_item «word16», OpW = empty_item «word», Op32 = empty_item «word32». Lean opSizeToDisplayHOL keeps the same four equations and labels; only anonymous mlstring payloads render as String, so the empty names_as_string form applies (no named binder carries the payload) and holMlStringWitness_opSizeToDisplayHOL proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "insert_es_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "insertEsHOL",
+  "statement_status": "reviewed_names_as_string",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "reviewer": "Source comparison with insert_es_def_typed in pan_passes_local_typed_probe.out: insert_es (String n) xs = Item NONE n xs and insert_es x _ = x for the non-string constructors. Lean insertEsHOL has the same two clauses over DisplayExpr, with the reviewed empty names_as_string rendering (no named binder carries the payload); holMlStringWitness_insertEsHOL proves DisplayExprRanged from DisplayExprRanged value and children premises."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "varkind_to_str_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "varKindToStrHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with varkind_to_str_def_typed in pan_passes_local_typed_probe.out: varkind_to_str vk = case vk of Global => «global» | Local => «local». Lean varKindToStrHOL returns the faithful MlString carrier with the same Global/Local clauses and no string representation difference."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "primop_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "primOpToDisplayHOL",
+  "statement_status": "reviewed_names_as_string",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "reviewer": "Source comparison with primop_to_display_def_typed in pan_passes_local_typed_probe.out: primop_to_display AddCarry = String «AddCarry». Lean primOpToDisplayHOL keeps the single AddCarry clause and literal label with the empty names_as_string rendering (no named binder carries the payload); holMlStringWitness_primOpToDisplayHOL proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "dest_annot_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "destAnnotHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with dest_annot_def_typed in pan_passes_local_typed_probe.out: dest_annot (Annot k str) = SOME (k, str) and dest_annot _ = NONE. Lean destAnnotHOL keeps the exact MlS pair result and exact ProgHOL carrier; words_as_type_indexed_bitvec records only the positive-width word-indexed ProgHOL translation used by the declaration."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_seqs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "panSeqsHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with pan_seqs_def_typed in pan_passes_local_typed_probe.out: pan_seqs z = case z of Seq x y => (case dest_annot x of NONE => Append (pan_seqs x) (pan_seqs y) | SOME _ => List [z]) | _ => List [z]. Lean panSeqsHOL preserves the exact AppList spine and annotated-seq special case over ProgHOL; words_as_type_indexed_bitvec records only the positive-width word-indexed carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_exp_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "panExpToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with pan_exp_to_display_def_typed in pan_passes_local_typed_probe.out: all panLang exp-to-display clauses, including Var, Load, RStruct, NStruct, raw/named fields, Cmp, Op, Panop, Shift and base/top/bytes forms. Lean panExpToDisplay keeps every clause and child order over ExpHOL, renders the anonymous mlstring payloads as byteString-backed String with the empty names_as_string form (no named binder carries the payload), uses wordToDisplay/itemWithWord for Const, and records the positive-width BitVec translation with words_as_type_indexed_bitvec; holMlStringWitness_panExpToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "crep_exp_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "crepExpToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with crep_exp_to_display_def_typed in pan_passes_local_typed_probe.out: all crepLang exp display clauses including Const, LoadGlob, Var, BaseAddr, TopAddr, the three loads, Cmp, Op, Crepop Mul and Shift. Lean crepExpToDisplay keeps the same clauses over CrepExpHOL with byteString-backed anonymous mlstring payloads (no named binder carries the payload), number rendering, wordToDisplay, and the positive-width BitVec carrier; holMlStringWitness_crepExpToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "loop_exp_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "loopExpToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with loop_exp_to_display_def_typed in pan_passes_local_typed_probe.out: all loopLang exp display clauses Const, Var, BaseAddr, TopAddr, Lookup, Load, Op and Shift. Lean loopExpToDisplay keeps the clause order and payload structure over HolLoopExp, renders word payloads through wordToDisplay, and uses the positive-width BitVec carrier; holMlStringWitness_loopExpToDisplay proves DisplayExprRanged for the empty names_as_string rendering (no named binder carries the payload)."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "crep_seqs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "crepSeqsHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with crep_seqs_def_typed in pan_passes_local_typed_probe.out: crep_seqs z = case z of Seq x y => Append (crep_seqs x) (crep_seqs y) | _ => List [z]. Lean crepSeqsHOL preserves the AppList spine over the exact CrepProgHOL carrier; words_as_type_indexed_bitvec records only the positive-width word-indexed carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "crep_prog_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "crepProgToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with crep_prog_to_display_def_typed in pan_passes_local_typed_probe.out: the complete Crepe program and handler display equation bundle, including ShMem prefixes, ExtCall, StoreGlob, If, While, Dec, Assign, Primitive, stores, Tick, Break, Continue, Return, Raise, Seq flattening, Call and handler reports. Lean crepProgToDisplay keeps every clause and child order over CrepProgHOL, renders anonymous mlstrings through byteString (no named binder carries the payload), words through wordToDisplay, and records the positive-width BitVec translation; holMlStringWitness_crepProgToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "crep_fun_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "crepFunToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with crep_fun_to_display_def_typed in pan_passes_local_typed_probe.out: crep_fun_to_display (nm,args,body) = Tuple [String «func»; String nm; list_to_display num_to_display args; crep_prog_to_display body]. Lean crepFunToDisplay keeps the four tuple children and exact tuple order over the MlS/CrepProgHOL carrier (no named binder carries the payload); holMlStringWitness_crepFunToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "crep_to_strs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "crepToStrs",
+  "statement_status": "reviewed_str_tree_as_strings",
+  "str_tree_as_strings": true,
+  "reviewer": "Source comparison with crep_to_strs_def_typed in pan_passes_local_typed_probe.out: crep_to_strs xs = map_to_append (str_tree_to_strs «\\n\\n» o display_to_str_tree o crep_fun_to_display) xs. Lean crepToStrs renders the same chain through mapAppendDisplayStrings, displayStrTreeToStrings and displayToStrTree over the tagged crepFunToDisplay, and the str_tree_as_strings qualifier records the mlstring/string-tree rendering; holStrTreeWitness_crepToStrs proves every fragment DisplayStrTreeRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "loop_seqs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "loopSeqsHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with loop_seqs_def_typed in pan_passes_local_typed_probe.out: loop_seqs z = case z of Seq x y => Append (loop_seqs x) (loop_seqs y) | _ => List [z]. Lean loopSeqsHOL preserves the AppList spine over the exact HolLoopProg carrier; words_as_type_indexed_bitvec records only the positive-width word-indexed carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "loop_prog_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "loopProgToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with loop_prog_to_display_def_typed in pan_passes_local_typed_probe.out: the complete LoopLang program and handler display equation bundle, including Arith, Assign, Primitive, SetGlobal, Seq flattening, FFI, Raise, Return, Tick, Break, Continue, Fail, loads/stores, LocValue, ShMem, If, Loop, Mark, Store and Call. Lean loopProgToDisplay keeps every clause, the Call target attachment through attach_name, live sets through num_set_to_display, and the positive-width BitVec carrier (no named binder carries the payload); holMlStringWitness_loopProgToDisplay proves DisplayExprRanged for the empty names_as_string rendering."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "loop_fun_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "loopFunToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with loop_fun_to_display_def_typed in pan_passes_local_typed_probe.out: loop_fun_to_display names (n,args,body) = Tuple [String «func»; String (attach_name names (SOME n)); list_to_display num_to_display args; loop_prog_to_display names body]. Lean loopFunToDisplay keeps the four tuple children, resolved name and exact name map carrier (no named binder carries the payload); holMlStringWitness_loopFunToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "loop_to_strs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "loopToStrs",
+  "statement_status": "reviewed_str_tree_as_strings",
+  "str_tree_as_strings": true,
+  "reviewer": "Source comparison with loop_to_strs_def_typed in pan_passes_local_typed_probe.out: loop_to_strs names xs = map_to_append (str_tree_to_strs «\\n\\n» o display_to_str_tree o loop_fun_to_display names) xs. Lean loopToStrs renders the same chain through mapAppendDisplayStrings, displayStrTreeToStrings and displayToStrTree over the tagged loopFunToDisplay, and the str_tree_as_strings qualifier records the mlstring/string-tree rendering; holStrTreeWitness_loopToStrs proves every fragment DisplayStrTreeRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_prog_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "panProgToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with pan_prog_to_display_def_typed in pan_passes_local_typed_probe.out: the complete Pancake program and handler display equation bundle, including Skip, shared-memory loads/stores, ExtCall, If, While, Dec, Assign, Primitive, stores, Annot escaping, Tick/Break/Continue, Return, Raise, Seq flattening, Call, DecCall and handlers. Lean panProgToDisplay keeps every clause and child order over ProgHOL, renders anonymous mlstrings through byteString and shape_to_str through byteString of the tagged shapeToStrHOL, and records the positive-width BitVec translation (no named binder carries the payload); holMlStringWitness_panProgToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_fun_to_display_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "panFunToDisplay",
+  "statement_status": "reviewed_names_as_string_words_as_type_indexed_bitvec",
+  "names_as_string": [],
+  "names_as_string_boundary": [],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with pan_fun_to_display_def_typed in pan_passes_local_typed_probe.out: the Function, Decl, Name and ExnDecl display clauses with tuple structure, parameter/field shape rendering and pan_prog_to_display body. Lean panFunToDisplay preserves all four declaration clauses over DeclHOL, including shape_to_str and byteString payload rendering (no named binder carries the payload), and holMlStringWitness_panFunToDisplay proves DisplayExprRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_to_strs_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/Display.lean",
+  "lean_name": "panToStrs",
+  "statement_status": "reviewed_str_tree_as_strings",
+  "str_tree_as_strings": true,
+  "reviewer": "Source comparison with pan_to_strs_def_typed in pan_passes_local_typed_probe.out: pan_to_strs xs = map_to_append (str_tree_to_strs «\\n\\n» o display_to_str_tree o pan_fun_to_display) xs. Lean panToStrs renders the same chain through mapAppendDisplayStrings, displayStrTreeToStrings and displayToStrTree over the tagged panFunToDisplay, and the str_tree_as_strings qualifier records the mlstring/string-tree rendering; holStrTreeWitness_panToStrs proves every fragment DisplayStrTreeRanged."
 }
 ]
