@@ -176957,5 +176957,94 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture small_eval_decs_Rerr_Dlocal_typed: HOL states forall env st lds gds st' err, (small_eval_decs env st lds (st', Rerr err) or exists st'' new_env, small_eval_decs env st lds (st'', Rval new_env) and small_eval_decs (new_env +++ env) st'' gds (st', Rerr err)) implies small_eval_dec env (st, Decl (Dlocal lds gds), []) (st', Rerr err), over shared state type α. Lean smallEvalDecsRerrDlocal keeps that binder order and disjunction premise, rendering new_env +++ env as extendDecEnv new_env env. The proof cases on the disjunction: the left branch applies the tagged smallEvalDecsRerrDlocalLemma1 with empty envc/envb and enva := env; the right branch applies smallEvalDecsRvalDlocalLemma1 to the local declarations and the private smallEvalDecsRerrDlocalLemma2Aux to the global declarations with envc := emptyDecEnv, lenv := new_env, genv := emptyDecEnv, enva := env; both prepend the Dlocal initial step, and the final smallEvalDec error existential is assembled after cases err into raise/abort using rerrToDeclStepResult. Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_decl_diverges_prefix",
+  "hol_line": 1530,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallDeclDivergesPrefix",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_decl_diverges_prefix_typed: HOL states forall env a b : state # decl_eval # decl_ctxt, (decl_step_reln env)^* a b and small_decl_diverges env b imply small_decl_diverges env a, over shared state type α. Lean smallDeclDivergesPrefix keeps the binder order env, a, b and the conjunction premise as one hypothesis, rendering the closure as ReflTransGen (smallDeclStepReln env). The proof unfolds smallDeclDiverges and uses the tagged rtcDeclStepConfl on the two reachable endpoints: in the forward branch it applies the diverging hypothesis directly to the RTC suffix; in the backward branch it cases the suffix closure at its head, using the diverging hypothesis at b when b' = b or the head step itself. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_decl_diverges_suffix",
+  "hol_line": 1541,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallDeclDivergesSuffix",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_decl_diverges_suffix_typed: HOL states forall env a b, (decl_step_reln env)^* b a and small_decl_diverges env b imply small_decl_diverges env a, over shared state type α. Lean smallDeclDivergesSuffix keeps the binder order env, a, b and the conjunction premise as one hypothesis. The proof unfolds smallDeclDiverges and composes the given closure b to a with any closure from a to a later state using ReflTransGen.trans before applying the diverging hypothesis at b. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_decl_diverges_ExpVal_lemma",
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallDeclDivergesExpValLemma",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_decl_diverges_ExpVal_lemma_typed, a typed replay because HOL does not export the source-local theorem: HOL states forall benv st env ev cs locs p dcs b, (decl_step_reln benv)^* (st,ExpVal env ev cs locs p,dcs) b and (forall res, (e_step_reln)^* (env,(st.refs,st.ffi),ev,cs) res implies exists res', e_step_reln res res') imply exists c, decl_step_reln benv b c, over state type 'ffi. Lean smallDeclDivergesExpValLemma keeps the exact binder order and conjunction premise, renders the closures as ReflTransGen smallEStepReln and ReflTransGen (smallDeclStepReln benv), and keeps the existential res' over a small step state. The proof uses the private smallDeclStepReln_expVal_invariant helper: induction over the declaration closure tracks that every reachable state remains an ExpVal state with the same dcs/locs/p and carries a matching expression-step closure, using the private smallDeclStepReln_expVal_of_step (which unfolds smallDeclStep on the expVal branch and uses the supplied expression next step) to advance; the final expression next step is mapped to a declaration step by the tagged private smallEStepReln_declStepReln. The helpers are untagged infrastructure. The sweep's A flag is a parser artefact from the existential binder colon in the conclusion. Inherits reals_as_rational_cuts through smallDeclStepReln/smallEStepReln/smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_decl_diverges_ExpVal",
+  "hol_line": 1585,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallDeclDivergesExpVal",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_decl_diverges_ExpVal_typed: HOL explicitly binds env : α, st : 'ffi state, e : β, benv : v sem_env, env : v sem_env, e : exp, locs, pat, dcs, with the first env and e unused independent-type binders, and states e_diverges env (st.refs,st.ffi) e implies small_decl_diverges benv (st,ExpVal env (Exp e) [] locs pat,dcs). Lean smallDeclDivergesExpVal keeps the independent types σ α β and binder order _env, st, _e, benv, env, e, locs, pat, dcs, retaining the unused first env and e as _env and _e, renders small_eval as smallEval and Exp e as .exp e, and keeps the same implication. The proof unfolds smallDeclDiverges and derives the expression-continuation premise from the smallEDiverges hypothesis (expanding its four-component witness into a single SmallStepState witness) and applies the tagged smallDeclDivergesExpValLemma. Inherits reals_as_rational_cuts through smallEDiverges/smallDeclDiverges/smallEStepReln/smallDeclStepReln (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_to_Dmod",
+  "hol_line": 1596,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepToDmod",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_to_Dmod_typed: HOL states forall left mid right env s sm envm envc envb enva mn, small_eval_decs env s left (sm, Rval envm) and env = envc +++ envb +++ enva imply (decl_step_reln enva)^* (s,Env envc,[Cdmod mn envb (left ++ [mid] ++ right)]) (sm,Decl mid,[Cdmod mn (envm +++ envc +++ envb) right]), over state type 'ffi. Lean declStepToDmod keeps the exact binder order and conjunction premise, renders the env decomposition as extendDecEnv (extendDecEnv envc envb) enva and the target frame environment as extendDecEnv (extendDecEnv envm envc) envb, and keeps left ++ [mid] ++ right in order. The proof uses private declStepToDmodAux by SmallEvalDecs.rec: nil takes the single Cdmod continuation step with envm := emptyDecEnv; consVal cases the tail result, weakens the head smallEvalDec closure into the Cdmod continuation extra frame [Cdmod mn (extendDecEnv envc envb) (ds ++ [mid] ++ right)] with rtcDeclStepRelnCtxtWeaken, applies the induction hypothesis to the tail with envc := head result env and envb := extendDecEnv envc envb, and reconciles extendDecEnv associations with extendDecEnv_assoc_hol. Inherits reals_as_rational_cuts through SmallEvalDecs/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_to_Dlocal_global",
+  "hol_line": 1622,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepToDlocalGlobal",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_to_Dlocal_global_typed: HOL states forall left mid right env s sm envm envd envc envb enva, small_eval_decs env s left (sm, Rval envm) and env = envd +++ envc +++ envb +++ enva imply (decl_step_reln enva)^* (s,Env envd,[CdlocalG envb envc (left ++ [mid] ++ right)]) (sm,Decl mid,[CdlocalG envb (envm +++ envd +++ envc) right]), over state type 'ffi. Lean declStepToDlocalGlobal keeps the binder order, conjunction premise, left-associated env decomposition as extendDecEnv (extendDecEnv (extendDecEnv envd envc) envb) enva, and target frame genv as extendDecEnv (extendDecEnv envm envd) envc with lenv envb unchanged. The proof uses private declStepToDlocalGlobalAux by SmallEvalDecs.rec: nil takes the single CdlocalG continuation step with envm := emptyDecEnv; consVal weakens the head closure into [CdlocalG envb (extendDecEnv envd envc) (ds ++ [mid] ++ right)] with rtcDeclStepRelnCtxtWeaken, applies the induction hypothesis to the tail with envd := head result env, envc := extendDecEnv envd envc and envb unchanged, proving the base-env association by two extendDecEnv_assoc_hol rewrites and reconciling the target genv association with the same helper. Inherits reals_as_rational_cuts through SmallEvalDecs/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_to_Dlocal_local",
+  "hol_line": 1648,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepToDlocalLocal",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_to_Dlocal_local_typed: HOL states forall left mid right env s sm envm envc envb enva ds, small_eval_decs env s left (sm, Rval envm) and env = envc +++ envb +++ enva imply (decl_step_reln enva)^* (s,Env envc,[CdlocalL envb (left ++ [mid] ++ right) ds]) (sm,Decl mid,[CdlocalL (envm +++ envc +++ envb) right ds]), over state type 'ffi. Lean declStepToDlocalLocal keeps the exact binder order and conjunction premise, renders the target frame length environment as extendDecEnv (extendDecEnv envm envc) envb and keeps the trailing ds context list unchanged. The proof uses private declStepToDlocalLocalAux by SmallEvalDecs.rec: nil takes the single CdlocalL continuation step with envm := emptyDecEnv; consVal weakens the head closure into [CdlocalL (extendDecEnv envc envb) (ds ++ [mid] ++ right) ds] with rtcDeclStepRelnCtxtWeaken, applies the induction hypothesis to the tail with envc := head result env and envb := extendDecEnv envc envb, and reconciles associations with extendDecEnv_assoc_hol. Inherits reals_as_rational_cuts through SmallEvalDecs/smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ignore_clock",
+  "hol_line": 1674,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "declStepIgnoreClock",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ignore_clock_typed: HOL has free variables env, st, dev, dcs, st', dev', dcs', clk in first-occurrence order and states decl_step env (st,dev,dcs) = Dstep (st',dev',dcs') implies decl_step env (st with clock := clk,dev,dcs) = Dstep (st' with clock := clk,dev',dcs'), over state type α. Lean declStepIgnoreClock binds env, st, dev, dcs, st', dev', dcs', clk in that order, renders decl_step as smallDeclStep and the record updates with the same fields, and keeps the implication. The proof uses the private smallDeclStep_clock helper, which proves for all dev/dcs that smallDeclStep at the clock-updated state equals the clock-updated image of smallDeclStep at the original state by case analysis over DeclEval, declarations, context frames and ExpValExn (with the pmatch/smallEStep cases and the if-guards split by cases); the theorem then rewrites the helper and the step equation. The helper is untagged Flapjack infrastructure. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "RTC_decl_step_reln_ignore_clock",
+  "hol_line": 1681,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "rtcDeclStepRelnIgnoreClock",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture RTC_decl_step_reln_ignore_clock_typed: HOL states forall env clk st dev dcs st' dev' dcs', (decl_step_reln env)^* (st,dev,dcs) (st',dev',dcs') implies (decl_step_reln env)^* (st with clock := clk,dev,dcs) (st' with clock := clk,dev',dcs'), over state type α. Lean rtcDeclStepRelnIgnoreClock keeps the exact binder order env, clk, st, dev, dcs, st', dev', dcs' and the closure endpoints with record updates, rendering the closure as ReflTransGen (smallDeclStepReln env). The proof transports the closure with the private rtcDeclStepReln_ignoreClock_aux helper: induction over ReflTransGen, using the tagged declStepIgnoreClock on each tail step and ReflTransGen.refl for the reflexive case. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep/smallEStep (SOUNDNESS item 8)."
 }
 ]
