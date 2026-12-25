@@ -2496,6 +2496,12 @@ run_probe big_small_invariants_typed_probeScript.sml \
   evaluate_dec_state_rules_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe big_small_equiv_typed_probeScript.sml \
+  big_small_equiv_typed_probe.out \
+  result_cases_typed to_small_st_def_typed to_small_st_with_clock_typed \
+  to_small_res_def_typed do_opapp_too_many_typed opClass_op_Force_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigSmallEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe determ_typed_probeScript.sml determ_typed_probe.out \
   big_exp_determ_typed decs_determ_typed \
   TC_functional_confluence_typed TC_functional_deterministic_typed \
