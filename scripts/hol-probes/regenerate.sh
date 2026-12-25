@@ -2478,6 +2478,13 @@ run_probe big_step_typed_probeScript.sml big_step_typed_probe.out \
   dec_diverges_rules_typed evaluate_dec_cases_typed \
   "$cake_dir/semantics/alt_semantics/bigStepScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe big_step_props_typed_probeScript.sml \
+  big_step_props_typed_probe.out \
+  evaluate_no_new_types_exns_typed opClass_11_typed \
+  evaluate_ignores_types_exns_eval_typed evaluate_dec_eval_state_typed \
+  big_evaluate_io_events_mono_typed evaluate_dec_io_events_mono_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigStepPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
 run_probe determ_typed_probeScript.sml determ_typed_probe.out \
   big_exp_determ_typed decs_determ_typed \
   TC_functional_confluence_typed TC_functional_deterministic_typed \

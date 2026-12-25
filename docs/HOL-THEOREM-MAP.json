@@ -177086,5 +177086,59 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture lprefix_chain_RTC_decl_step_reln_typed: HOL states lprefix_chain (fromList (FST st').ffi.io_events | RTC (decl_step_reln env) st st'), with env and st free theorem variables and set abstraction via HOL GSPEC: the abbreviation {E | P} binds the variables free in both E and P, here only st', and membership in the set is exists st', l = E ∧ P. Lean lprefixChainRTCDeclStepReln binds env and st in first-occurrence order, uses HolLList.lprefixChain with the predicate fun l => exists st', l = HolLList.fromList st'.1.ffi.ioEvents and RTC (smallDeclStepReln env) st st', matching the HOL GSPEC membership equality-first shape and same st' binder. The proof cases the two memberships and applies the tagged rtcDeclStepConfl to split on the two reachable endpoints; in each branch the tagged rtcDeclStepRelnIoEventsMono gives the ioEventsMonoHOL prefix, which is converted to HolLList.lprefix of the fromList traces with the tagged HolLList.lprefix_fromList. The sweep's D flag is a parser artefact: its token regex truncates the bound variable st' to st, making the bound variable appear before the free env fixed by HOL's set abstraction binder rules. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "evaluate_no_new_types_exns",
+  "hol_line": 13,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "evaluateNoNewTypesExns",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_no_new_types_exns_typed: HOL states the conjunction for evaluate, evaluate_list and evaluate_match over ck, env, a state st : 'ffi state, e/es/v/pes/err_v and result r : 'ffi state # result, with the implication concluding next_type_stamp, next_exn_stamp and eval_state equalities to FST r. Lean evaluateNoNewTypesExns keeps one shared state type σ, the exact binder order and the same three conjuncts, rendering state # result as State σ × Result ... Value, FST r as r.1, and the relations as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof applies the generated mutual recursors with three preservation motives and closes the constructor cases with close_cases and grind; no quantifier, premise or carrier change. The relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "opClass_11",
+  "hol_line": 34,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "opClass11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture opClass_11_typed: HOL states the conjunction of the three implications (opClass op Simple implies not Force and not FunApp), (opClass op Force implies not Simple and not FunApp) and (opClass op FunApp implies not Simple and not Force), with op : op. Lean opClass11 keeps the same binder op, the same three conjuncts and conjunction premise shapes, and renders the classes as BigStepOpClass op .simple/.force/.funApp. The proof cases on op and closes all cases with grind [BigStepOpClass]. No quantifier, premise or carrier change; the elaborated constant closure gives false for reals_as_rational_cuts inheritance, and the statement mentions BigStepOpClass under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "evaluate_ignores_types_exns_eval",
+  "hol_line": 42,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "evaluateIgnoresTypesExnsEval",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ignores_types_exns_eval_typed: HOL states the conjunction for evaluate, evaluate_list and evaluate_match over ck, env, a state st : 'ffi state, e/es/v/pes/err_v and result r; evaluation from st implies forall x y z evaluation from st updated in next_type_stamp/next_exn_stamp/eval_state with the result state updated the same way and SND r preserved. Lean evaluateIgnoresTypesExnsEval keeps one shared state type σ, the exact binder order with the quantifier after the implication, literal record updates `{ st with nextTypeStamp := x, nextExnStamp := y, evalState := z }` and `{ r.1 with ... }, r.2`, same identifiers, and BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof uses private mutual recursor helpers and the local macro bigStepIgnoreCases with explicit appSimple and appForceUpdateSome branches built from the induction hypotheses; no quantifier, premise or carrier change. The sweep's A flag is a parser artefact: lean_signature truncates the type at the first `:=` inside the record update `{ st with nextTypeStamp := x, ... }` before counting the top-level conjunction premises. The relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "evaluate_dec_eval_state",
+  "hol_line": 69,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "evaluateDecEvalState",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_eval_state_typed: HOL states the conjunction for evaluate_dec and evaluate_decs over ck, env, a state st : 'ffi state, d/ds and result r : 'ffi state # (v sem_env, v) result, with the implication concluding (st.eval_state = NONE iff (FST r).eval_state = NONE). Lean evaluateDecEvalState keeps one shared state type σ, the exact binder order and both conjuncts, rendering evaluate_dec/evaluate_decs as BigStepEvaluateDec/BigStepEvaluateDecs, the result carrier as State σ × Result (SemEnv Value) Value, and NONE as none. The proof applies the mutual declaration recursors and closes the cases with close_cases and grind, using private helpers declareEnv_some_ne_none for the denvSome branch and bigStepEvaluateEvalStatePair (extracted from the tagged evaluate_no_new_types_exns) for the dlet branches; no quantifier, premise or carrier change. The relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "big_evaluate_io_events_mono",
+  "hol_line": 80,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "bigEvaluateIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture big_evaluate_io_events_mono_typed: HOL states the conjunction for evaluate, evaluate_list and evaluate_match over ck, env, a state st : 'ffi state and e/es/v/pes/err_v/result r, with each implication concluding io_events_mono st.ffi (FST r).ffi. Lean bigEvaluateIoEventsMono keeps one shared state type σ, the exact binder order and three conjuncts, renders the relations as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch and io_events_mono as ioEventsMonoHOL st.ffi r.1.ffi. The proof applies the three mutual recursors with IO-monotonicity motives and closes cases with close_cases and grind using ioEventsMonoHOL_refl, ioEventsMonoHOL_trans and the tagged doApp_ioEventsMono; no quantifier, premise or carrier change. The relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml",
+  "hol_name": "evaluate_dec_io_events_mono",
+  "hol_line": 104,
+  "lean_path": "Flapjack/AltSemantics/BigStepProps.lean",
+  "lean_name": "evaluateDecIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_io_events_mono_typed: HOL states the conjunction for evaluate_dec and evaluate_decs over ck, env, a state st : 'ffi state and d/ds/result r, with each implication concluding io_events_mono st.ffi (FST r).ffi. Lean evaluateDecIoEventsMono keeps one shared state type σ, the exact binder order and both conjuncts, rendering the declaration relations as BigStepEvaluateDec/BigStepEvaluateDecs and io_events_mono as ioEventsMonoHOL st.ffi r.1.ffi. The proof applies the two mutual declaration recursors with IO-monotonicity motives and closes cases with close_cases and grind using ioEventsMonoHOL_refl, ioEventsMonoHOL_trans and the private bigStepEvaluateIoEventsMonoPair wrapper of the tagged expression monotonicity result; no quantifier, premise or carrier change. The relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and doApp under SOUNDNESS item 8."
 }
 ]
