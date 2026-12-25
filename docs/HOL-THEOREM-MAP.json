@@ -176645,5 +176645,55 @@
   "lean_name": "smallEvalListRvalAppend",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture small_eval_list_Rval_APPEND_typed: HOL has free variables env, s, left, right, s', vs (first occurrence order) and states small_eval_list env s (left ++ right) (s', Rval vs) iff exists lvs rvs sl, vs = lvs ++ rvs and small_eval_list env s left (sl, Rval lvs) and small_eval_list env sl right (s', Rval rvs), over state type α. Lean smallEvalListRvalAppend binds the free variables in first-occurrence order env, s, left, right, s', vs, renders small_eval_list as SmallEvalList, Rval as .val and the append operations as List.append. The proof splits in the two directions using the private untagged helpers smallEvalList_append_split and smallEvalList_append_of_split: the forward direction inducts on left and peels consVal constructors of the combined list evaluation; the reverse direction inducts on left and combines the head RTC of the left evaluation with the tail combined evaluation. The elaborated constant closure gives false for reals_as_rational_cuts inheritance because the statement mentions only SmallEvalList; the relation's constructor propositions mention the smallStep evaluator under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_over_App_Opapp",
+  "hol_line": 982,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepOverAppOpapp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_over_App_Opapp_typed: HOL has explicit binders env, s, e, es, s', vals, vs then free env', ea, and states small_eval_list env s (e::es) (s', Rval vals) and do_opapp (REVERSE vals ++ vs) = SOME (env', ea) imply e_step_reln^* (env,s,Exp e,[(Capp Opapp vs () es,env)]) (env',s',Exp ea,[]), over state type α. Lean eStepOverAppOpapp keeps that binder order with env' and ea explicit after vs, renders small_eval_list as SmallEvalList, REVERSE as List.reverse, Capp Opapp as .capp .opapp, and do_opapp as doOpApp. The proof splits the list evaluation into its head step and tail with the private smallEvalList_consVal_split helper, splits es into nil or a snoc via the tagged listEndCase, applies the tagged smallEvalListRvalAppend and eStepToAppMid plus eStepAddCtxt, and finishes with the FunApp application step from doOpApp. The private helpers smallEvalList_consVal_split and smallEvalList_nil_inv are untagged infrastructure. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "untyped_safety_exp_step",
+  "hol_line": 1025,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "untypedSafetyExpStep",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture untyped_safety_exp_step_typed: HOL states forall env s e c, e_step (env,s,e,c) = Estuck iff (exists v, e = Val v or e = Exn v) and c = [], over state type α. Lean untypedSafetyExpStep keeps the exact binder order env, s, e, c, renders e_step as smallEStep, Estuck as .estuck, Val/Exn as ExpValExn.val/ExpValExn.exn, and keeps the exists-disjunction and conjunction shape. The proof uses the private smallEStep_estuck_iff_step helper (which cases on the expression/value/exception shape and the context) and transports the disjunction-and-empty-context form. Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_exp_safety1",
+  "hol_line": 1035,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallExpSafety1",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_exp_safety1_typed: HOL states forall s env e r with independent unused r : β, not (e_diverges env s e and exists r, small_eval env s e [] r), over state type α. Lean smallExpSafety1 keeps independent α and β, binder order s, env, e, _r (the unused hole of type β), and the negated conjunction of smallEDiverges and the existential over smallEval. The proof pairs the diverging witness with each smallEval result: value and raise results reach a state whose smallEStep is .estuck, contradicting the next-step existential; abort results reach a state whose smallEStep is .eabort a while diverging requires .estep. Inherits reals_as_rational_cuts through smallEDiverges/smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_exp_safety2",
+  "hol_line": 1050,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallExpSafety2",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_exp_safety2_typed: HOL states forall menv : α, cenv : β, s : state γ, env, e, e_diverges env s e or exists r, small_eval env s e [] r, with independent unused menv and cenv and state type γ. Lean smallExpSafety2 keeps the same four type parameters and binder order _menv, _cenv, s, env, e, and the same disjunction. The proof branches on whether a smallEval result exists; otherwise it proves smallEDiverges by considering the first reachable state with no next step, using untypedSafetyExpStep to turn a stuck state into a value or exception result and contradicting the no-result assumption. Inherits reals_as_rational_cuts through smallEDiverges/smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "untyped_safety_exp",
+  "hol_line": 1071,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "untypedSafetyExp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture untyped_safety_exp_typed: HOL states forall s env e, (exists r, small_eval env s e [] r) iff not e_diverges env s e, over state type α. Lean untypedSafetyExp keeps the exact binder order s, env, e and states the iff with smallEval and smallEDiverges. The proof combines the tagged smallExpSafety1 and smallExpSafety2 with a case split on the disjunction. Inherits reals_as_rational_cuts through smallEval/smallEDiverges/smallEStep (SOUNDNESS item 8)."
 }
 ]

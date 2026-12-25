@@ -3698,6 +3698,207 @@ theorem smallEvalListRvalAppend {α : Type} :
     exact smallEvalList_append_of_split env left s lvs sl hleft
       right rvs s' hright
 
+private theorem smallEvalList_consVal_split {σ : Type}
+    (env : SemEnv Value) (s : Store Value × HolFfiState σ)
+    (e : AstHOL.Exp) (es : List AstHOL.Exp)
+    (s' : Store Value × HolFfiState σ) (vals : List Value)
+    (h : SmallEvalList env s (e :: es) (s', .val vals)) :
+    ∃ (v : Value) (vs : List Value) (s2 : Store Value × HolFfiState σ)
+      (env1 : SemEnv Value),
+      vals = v :: vs ∧
+      Relation.ReflTransGen smallEStepReln (env, s, .exp e, [])
+        (env1, s2, .val v, []) ∧
+      SmallEvalList env s2 es (s', .val vs) := by
+  cases h with
+  | consVal hstep hlist =>
+      exact ⟨_, _, _, _, rfl, hstep, hlist⟩
+
+private theorem smallEvalList_nil_inv {σ : Type} {env : SemEnv Value}
+    {s s' : Store Value × HolFfiState σ} {vs : List Value}
+    (h : SmallEvalList env s [] (s', .val vs)) : s' = s ∧ vs = [] := by
+  cases h
+  exact ⟨rfl, rfl⟩
+
+/-- HOL `e_step_over_App_Opapp`
+    (`smallStepPropsScript.sml:982-1023`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "e_step_over_App_Opapp" 982]
+theorem eStepOverAppOpapp {α : Type} :
+    ∀ (env : SemEnv Value) (s : Store Value × HolFfiState α)
+      (e : AstHOL.Exp) (es : List AstHOL.Exp)
+      (s' : Store Value × HolFfiState α) (vals : List Value)
+      (vs : List Value) (env' : SemEnv Value) (ea : AstHOL.Exp),
+      SmallEvalList env s (e :: es) (s', .val vals) ∧
+        doOpApp (vals.reverse ++ vs) = some (env', ea) →
+      Relation.ReflTransGen smallEStepReln
+        (env, s, .exp e, [(.capp .opapp vs () es, env)])
+        (env', s', .exp ea, []) := by
+  intro env s e es s' vals vs env' ea h
+  obtain ⟨hlist, hop⟩ := h
+  obtain ⟨v, vs0, s2, env1, hvals, hstepE, htail⟩ :=
+    smallEvalList_consVal_split env s e es s' vals hlist
+  rcases listEndCase es with hnil | ⟨x, l', hes⟩
+  · subst hnil
+    obtain ⟨rfl, rfl⟩ := smallEvalList_nil_inv htail
+    have hop' : doOpApp (v :: vs) = some (env', ea) := by
+      rw [hvals] at hop
+      simpa using hop
+    let frame : SmallCtxt := (.capp .opapp vs () [], env)
+    have hctx := eStepAddCtxt s env (.exp e) [] s' env1 (.val v) []
+      [frame] hstepE
+    have hfinal : smallEStepReln (env1, s', .val v, [frame])
+        (env', s', .exp ea, []) := by
+      simp [smallEStepReln, smallEStep, smallContinue, smallApplication,
+        getOpClass, hop', frame]
+    exact hctx.trans (Relation.ReflTransGen.single hfinal)
+  · subst hes
+    have hlist' : SmallEvalList env s ((e :: l') ++ [x]) (s', .val vals) :=
+      hlist
+    obtain ⟨lvs, rvs, sl, hvals, hleft, hright⟩ :=
+      (smallEvalListRvalAppend env s (e :: l') [x] s' vals).mp hlist'
+    obtain ⟨vx, rvs0, s2x, envx, hrvs, hstepX, hnilX⟩ :=
+      smallEvalList_consVal_split env sl x [] s' rvs hright
+    obtain ⟨rfl, rfl⟩ := smallEvalList_nil_inv hnilX
+    have hop' : doOpApp (vx :: (lvs.reverse ++ vs)) = some (env', ea) := by
+      have hrev : vals.reverse ++ vs = vx :: (lvs.reverse ++ vs) := by
+        rw [hvals, hrvs]
+        simp
+      rwa [hrev] at hop
+    have hmid := eStepToAppMid l' x [] env s e sl lvs .opapp vs hleft
+    have hmid' : Relation.ReflTransGen smallEStepReln
+        (env, s, .exp e, [(.capp .opapp vs () (l' ++ [x]), env)])
+        (env, sl, .exp x,
+          [(.capp .opapp (lvs.reverse ++ vs) () [], env)]) := by
+      simpa only [List.append_nil] using hmid
+    let frame : SmallCtxt := (.capp .opapp (lvs.reverse ++ vs) () [], env)
+    have hctx := eStepAddCtxt sl env (.exp x) [] s' envx (.val vx) []
+      [frame] hstepX
+    have hfinal : smallEStepReln (envx, s', .val vx, [frame])
+        (env', s', .exp ea, []) := by
+      simp [smallEStepReln, smallEStep, smallContinue, smallApplication,
+        getOpClass, hop', frame]
+    exact hmid'.trans (hctx.trans (Relation.ReflTransGen.single hfinal))
+
+/-- HOL `untyped_safety_exp_step`
+    (`smallStepPropsScript.sml:1025-1033`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "untyped_safety_exp_step" 1025]
+theorem untypedSafetyExpStep {α : Type} :
+    ∀ (env : SemEnv Value) (s : Store Value × HolFfiState α)
+      (e : ExpValExn) (c : List SmallCtxt),
+      smallEStep (env, s, e, c) = .estuck ↔
+        (∃ v : Value, e = .val v ∨ e = .exn v) ∧ c = [] := by
+  intro env s e c
+  constructor
+  · intro h
+    have h' := (smallEStep_estuck_iff_step env s e c).mp h
+    rcases h' with ⟨v, hv, hc⟩ | ⟨v, hv, hc⟩
+    · exact ⟨⟨v, Or.inl hv⟩, hc⟩
+    · exact ⟨⟨v, Or.inr hv⟩, hc⟩
+  · rintro ⟨⟨v, hv | hv⟩, hc⟩
+    · exact (smallEStep_estuck_iff_step env s e c).mpr
+        (Or.inl ⟨v, hv, hc⟩)
+    · exact (smallEStep_estuck_iff_step env s e c).mpr
+        (Or.inr ⟨v, hv, hc⟩)
+
+/-- HOL `small_exp_safety1` (`smallStepPropsScript.sml:1035-1048`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_exp_safety1" 1035]
+theorem smallExpSafety1 {α β : Type} :
+    ∀ (s : Store Value × HolFfiState α) (env : SemEnv Value)
+      (e : AstHOL.Exp) (_r : β),
+      ¬ (smallEDiverges env s e ∧
+        ∃ (r : (Store Value × HolFfiState α) × Result Value Value),
+          smallEval env s e [] r) := by
+  intro s env e _r h
+  obtain ⟨hdiv, r, heval⟩ := h
+  rcases r with ⟨s', res⟩
+  cases res with
+  | val v =>
+      simp only [smallEval] at heval
+      rcases heval with ⟨env', hrtc⟩
+      rcases hdiv env' s' (.val v) [] hrtc with ⟨_e, _s, _x, _c, hstep⟩
+      simp only [smallEStepReln, smallEStep, smallContinue] at hstep
+      cases hstep
+  | err err =>
+      cases err with
+      | raise v =>
+          simp only [smallEval] at heval
+          rcases heval with ⟨env', hrtc⟩
+          rcases hdiv env' s' (.exn v) [] hrtc with ⟨_e, _s, _x, _c, hstep⟩
+          simp only [smallEStepReln, smallEStep] at hstep
+          cases hstep
+      | abort a =>
+          simp only [smallEval] at heval
+          rcases heval with ⟨env', e', c', hrtc, habort⟩
+          rcases hdiv env' s' e' c' hrtc with ⟨_e, _s, _x, _c, hstep⟩
+          simp only [smallEStepReln] at hstep
+          rw [hstep] at habort
+          cases habort
+
+/-- HOL `small_exp_safety2` (`smallStepPropsScript.sml:1050-1069`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_exp_safety2" 1050]
+theorem smallExpSafety2 {α β γ : Type} :
+    ∀ (_menv : α) (_cenv : β) (s : Store Value × HolFfiState γ)
+      (env : SemEnv Value) (e : AstHOL.Exp),
+      smallEDiverges env s e ∨
+        ∃ r : (Store Value × HolFfiState γ) × Result Value Value,
+          smallEval env s e [] r := by
+  intro _menv _cenv s env e
+  by_cases hno : ∃ r : (Store Value × HolFfiState γ) × Result Value Value,
+      smallEval env s e [] r
+  · exact Or.inr hno
+  · left
+    intro env' s' e' c' hrtc
+    by_cases hnext : ∃ (env'' : SemEnv Value)
+        (s'' : Store Value × HolFfiState γ) (e'' : ExpValExn)
+        (c'' : List SmallCtxt),
+        smallEStepReln (env', s', e', c') (env'', s'', e'', c'')
+    · exact hnext
+    · exfalso
+      cases hstep : smallEStep (env', s', e', c') with
+      | estep q =>
+          rcases q with ⟨env'', s'', e'', c''⟩
+          exact absurd ⟨env'', s'', e'', c'', hstep⟩ hnext
+      | eabort a =>
+          apply hno
+          refine ⟨(s', .err (.abort a)), ?_⟩
+          simp only [smallEval]
+          exact ⟨env', e', c', hrtc, hstep⟩
+      | estuck =>
+          have hs := (untypedSafetyExpStep env' s' e' c').mp hstep
+          rcases hs with ⟨⟨v, hv | hv⟩, hc⟩
+          · rcases hv with rfl
+            rcases hc with rfl
+            apply hno
+            refine ⟨(s', .val v), ?_⟩
+            simp only [smallEval]
+            exact ⟨env', hrtc⟩
+          · cases hv
+            cases hc
+            apply hno
+            refine ⟨(s', .err (.raise v)), ?_⟩
+            simp only [smallEval]
+            exact ⟨env', hrtc⟩
+
+/-- HOL `untyped_safety_exp` (`smallStepPropsScript.sml:1071-1076`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "untyped_safety_exp" 1071]
+theorem untypedSafetyExp {α : Type} :
+    ∀ (s : Store Value × HolFfiState α) (env : SemEnv Value)
+      (e : AstHOL.Exp),
+      (∃ r : (Store Value × HolFfiState α) × Result Value Value,
+        smallEval env s e [] r) ↔ ¬ smallEDiverges env s e := by
+  intro s env e
+  constructor
+  · intro heval hdiv
+    exact smallExpSafety1 s env e () ⟨hdiv, heval⟩
+  · intro hndiv
+    rcases smallExpSafety2 () () s env e with hdiv | heval
+    · exact absurd hdiv hndiv
+    · exact heval
+
 end Flapjack.AltSemantics
 
 
