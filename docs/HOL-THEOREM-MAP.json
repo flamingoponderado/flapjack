@@ -176331,5 +176331,115 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture small_eval_err_add_ctxt_typed: HOL states forall s env e c err c' s', EVERY (fun x => forall pes env', x <> (Chandle () pes, env')) c' and small_eval env s e c (s', Rerr err) imply small_eval env s e (c ++ c') (s', Rerr err), over shared state type α. Lean smallEvalErrAddCtxt keeps the exact binder order s, env, e, c, err, c', s', renders EVERY as the bounded universal ∀ x ∈ c', ∀ pes env', x ≠ (.chandle () pes, env'), keeps the conjunction premise as one hypothesis, and renders small_eval as smallEval. The proof cases on err: for Rraise it appends the closure via eStepAddCtxt, steps a nonempty trailing context to empty via eStepRaiseLemma, and composes with transitivity; for Rabort it appends both the closure via eStepAddCtxt and the aborting step via eSingleErrorAddCtxtOptimise. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_raise",
+  "hol_line": 308,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalRaise",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_raise_typed: HOL states forall s env cn e1 pes c r with state type α and independent unused cn : β and pes : γ, small_eval env s (Raise e1) c r iff small_eval env s e1 ((Craise (),env)::c) r. Lean smallEvalRaise keeps binder order s, env, _cn, e1, _pes, c, r with independent α, β, γ (unused cn and pes retained as _cn and _pes), renders small_eval as smallEval and Craise as .craise (), and uses smallEval_exp_step with the first step smallPush. The private helper smallEval_exp_step proves the one-step expression equivalence from determinism of smallEStep and ReflTransGen.cases_head. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_handle",
+  "hol_line": 316,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalHandle",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_handle_typed: HOL states forall env s cn e1 pes c r with state type α and independent unused cn : β, small_eval env s (Handle e1 pes) c r iff small_eval env s e1 ((Chandle () pes,env)::c) r. Lean smallEvalHandle keeps binder order env, s, _cn, e1, pes, c, r with independent α and β (unused cn retained as _cn), renders the frame as .chandle () pes and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_con",
+  "hol_line": 324,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalCon",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_con_typed: HOL states forall env s cn e1 es ns c r with state type α and independent unused ns : β, do_con_check env.c cn (LENGTH (es ++ [e1])) implies small_eval env s (Con cn (es ++ [e1])) c r iff small_eval env s e1 ((Ccon cn [] () (REVERSE es),env)::c) r. Lean smallEvalCon keeps binder order env, s, cn, e1, es, _ns, c, r with cn : Option (Ident ModN ConN) and independent α, β (unused ns retained as _ns), renders the premise as doConCheck env.c cn (es ++ [e1]).length = true and the frame as .ccon cn [] () es.reverse. The proof rewrites the check length to es.length + 1 and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_app",
+  "hol_line": 337,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalApp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_app_typed: HOL states forall env s op es c r over state type α, small_eval env s (App op es) c r iff (es = [] ∧ small_eval env s (App op []) c r) ∨ ∃ e es', es = es' ++ [e] ∧ small_eval env s e ((Capp op [] () (REVERSE es'),env)::c) r. Lean smallEvalApp keeps the exact binder order env, s, op, es, c, r and the same disjunction with the same order of conjuncts and witnesses e, es'. The proof splits es with the tagged listEndCase: the nil case discharges the impossible snoc disjunct, and the snoc case applies smallEval_exp_step to the first push step and identifies witnesses using List.append_singleton_inj. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_log",
+  "hol_line": 359,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalLog",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_log_typed: HOL states forall env s op e1 e2 c r over state type α, small_eval env s (Log op e1 e2) c r iff small_eval env s e1 ((Clog op () e2,env)::c) r. Lean smallEvalLog keeps the exact binder order env, s, op, e1, e2, c, r, renders the frame as .clog op () e2 and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_if",
+  "hol_line": 367,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalIf",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_if_typed: HOL states forall env s e1 e2 e3 c r over state type α, small_eval env s (If e1 e2 e3) c r iff small_eval env s e1 ((Cif () e2 e3,env)::c) r. Lean smallEvalIf keeps the exact binder order env, s, e1, e2, e3, c, r, renders the frame as .cif () e2 e3 and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_match",
+  "hol_line": 375,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalMatch",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_match_typed: HOL states forall env s e1 pes c r err_v with state type α and independent unused err_v : β, small_eval env s (Mat e1 pes) c r iff small_eval env s e1 ((Cmat_check () pes (Conv (SOME bind_stamp) []),env)::c) r. Lean smallEvalMatch keeps binder order env, s, e1, pes, c, r, _err_v with independent α and β (unused err_v retained as _err_v), renders the value as bindExnV (the tagged bind_exn_v_def, Conv (SOME bind_stamp) []) and the frame as .cmatCheck () pes bindExnV, and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_let",
+  "hol_line": 383,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalLet",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_let_typed: HOL states forall env s n e1 e2 c r over state type α with n : mlstring option, small_eval env s (Let n e1 e2) c r iff small_eval env s e1 ((Clet n () e2,env)::c) r. Lean smallEvalLet keeps the exact binder order env, s, n, e1, e2, c, r with n : Option VarN (VarN is the MlString alias), renders the frame as .clet n () e2 and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_letrec",
+  "hol_line": 391,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalLetrec",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_letrec_typed: HOL states forall menv : α, cenv : β, env, s : state γ, funs, e1, c, r, ALL_DISTINCT (MAP (fun (x,y,z) => x) funs) implies small_eval env s (Letrec funs e1) c r iff small_eval (env with v := build_rec_env funs env env.v) s e1 c r. Lean smallEvalLetrec keeps the exact binder order _menv, _cenv, env, s, funs, e1, c, r with three independent type parameters α, β, γ (unused menv and cenv retained as _menv and _cenv), renders the distinctness as (funs.map Prod.fst).Nodup and the environment update as { env with v := buildRecEnv funs env env.v }. The proof applies smallEval_exp_step with the letrec step simplified using the Nodup premise. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_tannot",
+  "hol_line": 400,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalTannot",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_tannot_typed: HOL states forall env s e1 t c r over state type α, small_eval env s (Tannot e1 t) c r iff small_eval env s e1 ((Ctannot () t,env)::c) r. Lean smallEvalTannot keeps the exact binder order env, s, e1, t, c, r with t : AstT, renders the frame as .ctannot () t and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_lannot",
+  "hol_line": 408,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalLannot",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_lannot_typed: HOL states forall env s e1 l c r over state type α, small_eval env s (Lannot e1 l) c r iff small_eval env s e1 ((Clannot () l,env)::c) r. Lean smallEvalLannot keeps the exact binder order env, s, e1, l, c, r with l : Locs, renders the frame as .clannot () l and applies smallEval_exp_step to the smallPush step. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
 }
 ]
