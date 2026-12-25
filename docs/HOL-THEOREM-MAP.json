@@ -176597,5 +176597,53 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture small_eval_app_err_more_typed: HOL states forall env s es res, small_eval_list env s es res implies forall s' vs, res = (s', Rval vs) implies forall op env0 v1 v0, LENGTH es + LENGTH v0 > 4 and op <> Opapp and op <> AallocFixed imply exists env' e' c', e_step_reln^* (env0,s,Val v1,[(Capp op v0 () es,env)]) (env',s',e',c') and e_step (env',s',e',c') = Eabort Rtype_error, over state type α. Lean smallEvalAppErrMore keeps the exact binder order env, s, es, res, s', vs, op, env0, v1, v0, keeps the conjunction premise as one hypothesis (length > 4 and the two op disequalities), renders the frame and abort as .capp op v0 () es and .eabort .typeError. The proof is the same induction as smallEvalAppErr: nil uses reflexive closure and the private smallApplication_eq_typeError_of_length_gt_five helper (with doApp_none_of_length_gt_five and doOpApp_eq_none_of_length_ne_two); consVal takes one push step, appends the frame with eStepAddCtxt, and applies the induction hypothesis to the tail; raise/abort constructors are impossible. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_to_match",
+  "hol_line": 873,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "EStepToMatch",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed captures e_step_to_match_type_typed, e_step_to_match_rules_typed and e_step_to_match_cases_typed; the sweep's no-capture flag is expected for this row because the typed captures are named ..._type_typed, ..._rules_typed and ..._cases_typed rather than e_step_to_match_typed. HOL's inductive has two rules: the first requires ALL_DISTINCT pat_bindings p, pmatch env.c (FST s) p v [] = Match env' and a RTC e_step_reln from the env-extended state (ENV',s,Exp e,[]) to (env'',s',ev,cs), concluding e_step_to_match env s v ((p,e)::pes) s'; the second requires ALL_DISTINCT pat_bindings p, pmatch = No_match and recursive e_step_to_match env s v pes s', concluding e_step_to_match env s v ((p,e)::pes) s'. Lean EStepToMatch has the same indices SemEnv, Store x HolFfiState, Value, List (Pat x Exp), Store x HolFfiState and exactly the two constructors stepMatch and stepNoMatch with the same premises and conclusions in order. The conjunction premises are separate constructor arguments per Lean inductive convention; env' has type List (VarN x Value) matching HOL (mlstring # v) list, env'', ev, cs are constructor witnesses with the same types, ALL_DISTINCT is rendered as patBindings p Nodup, and the Match/No_match cases use the reviewed MatchResult constructors. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the constructor propositions mention smallEStepReln and pmatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_to_match_Cmat",
+  "hol_line": 886,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepToMatchCmat",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_to_match_Cmat_typed: HOL states forall env s v pes s', e_step_to_match env s v pes s' implies forall env'', exists ev env' cs, e_step_reln^* (env'',s,Val v,[(Cmat () pes v,env)]) (env',s',ev,cs), over shared state type α. Lean eStepToMatchCmat keeps the exact binder order env, s, v, pes, s' then env'' and the existential order ev, env', cs, renders e_step_to_match as EStepToMatch, Val v as .val v, the singleton context as [(.cmat () pes v, env)], and the closure as ReflTransGen smallEStepReln. The proof inducts on EStepToMatch: stepMatch takes one smallContinue step on the Cmat frame (using the patBindings Nodup and pmatch Match facts) and composes it with the rule's RTC; stepNoMatch takes the Cmat frame's No_match step to the shortened pes context and composes with the induction hypothesis. Inherits reals_as_rational_cuts through smallEStepReln and the smallContinue/smallEStep closure (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_to_Con",
+  "hol_line": 898,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepToCon",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_to_Con_typed: HOL states forall left mid right env s e sm vals cn vs, small_eval_list env s (e::left) (sm,Rval vals) and do_con_check env.c cn (LENGTH left + LENGTH right + LENGTH vs + 2) imply e_step_reln^* (env,s,Exp e,[(Ccon cn vs () (left ++ [mid] ++ right),env)]) (env,sm,Exp mid,[(Ccon cn (REVERSE vals ++ vs) () right,env)]), over state type α. Lean eStepToCon keeps the exact binder order left, mid, right, env, s, e, sm, vals, cn, vs, keeps the conjunction premise as one hypothesis, renders the context frames with .ccon, REVERSE as List.reverse and the closure as ReflTransGen smallEStepReln. The proof uses the private Flapjack helper smallEvalList_ccon_mid (induction on left): each evaluated expression starts with eStepAddCtxt to append the Ccon frame to the head closure, takes the frame's continuations push step (smallEStep_val_ccon_cons) with the doConCheck arithmetic invariant, and recurses on the tail of the list evaluation; the nil base finishes with the Ccon frame's final continue step. The helper is untagged infrastructure, not a separate HOL declaration. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep/smallContinue (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_to_App_mid",
+  "hol_line": 929,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepToAppMid",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_to_App_mid_typed: HOL states forall left mid right env s e sm vals op vs, small_eval_list env s (e::left) (sm,Rval vals) implies e_step_reln^* (env,s,Exp e,[(Capp op vs () (left ++ [mid] ++ right),env)]) (env,sm,Exp mid,[(Capp op (REVERSE vals ++ vs) () right,env)]), over state type α. Lean eStepToAppMid keeps the exact binder order left, mid, right, env, s, e, sm, vals, op, vs, renders the frames with .capp, REVERSE as List.reverse, and the closure as ReflTransGen smallEStepReln. The proof uses the private Flapjack helper smallEvalList_capp_mid (induction on left): each evaluated expression appends the Capp frame to the head closure with eStepAddCtxt, takes the Capp frame's unconditional push step (smallContinue capp cons), and recurses on the tail evaluation; the nil base finishes with the Capp frame's application step. The helper is untagged infrastructure, not a separate HOL declaration. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep/smallContinue (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_list_Rval_APPEND",
+  "hol_line": 958,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalListRvalAppend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture small_eval_list_Rval_APPEND_typed: HOL has free variables env, s, left, right, s', vs (first occurrence order) and states small_eval_list env s (left ++ right) (s', Rval vs) iff exists lvs rvs sl, vs = lvs ++ rvs and small_eval_list env s left (sl, Rval lvs) and small_eval_list env sl right (s', Rval rvs), over state type α. Lean smallEvalListRvalAppend binds the free variables in first-occurrence order env, s, left, right, s', vs, renders small_eval_list as SmallEvalList, Rval as .val and the append operations as List.append. The proof splits in the two directions using the private untagged helpers smallEvalList_append_split and smallEvalList_append_of_split: the forward direction inducts on left and peels consVal constructors of the combined list evaluation; the reverse direction inducts on left and combines the head RTC of the left evaluation with the tail combined evaluation. The elaborated constant closure gives false for reals_as_rational_cuts inheritance because the statement mentions only SmallEvalList; the relation's constructor propositions mention the smallStep evaluator under SOUNDNESS item 8."
 }
 ]
