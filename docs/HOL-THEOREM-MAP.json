@@ -176234,5 +176234,102 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with small_eval_dec_determ_typed in determ_typed_probe.out: HOL has free variables env, dev, r1, r2 and states small_eval_dec env dev r1 ∧ small_eval_dec env dev r2 ⇒ r1 = r2. Lean smallEvalDecDeterm binds env, dev, r1, r2 in first-occurrence order with one conjunction hypothesis h and the shared state type α, and keeps the same equality conclusion. The proof derives terminal dev1/dev2 from smallEvalDecCases, applies rtcDeclStepDeterm to get dev1 = dev2, and uses injectivity of rerrToDeclStepResult and of Result constructors to identify r1 and r2. The statement mentions smallEvalDec and inherits reals_as_rational_cuts through smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "application_thm",
+  "hol_line": 31,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "applicationThm",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_thm_typed: HOL aliases smallStep's application_def and states application op env s vs c equals the getOpClass dispatch with FunApp do_opapp, Force dest_thunk over the singleton Loc list (notEvaluated building the capp Opapp Conv None [] and cforce n frames), and the do_app Rval/Rraise/Rabort branches for the EvalOp and Simple classes. Lean applicationThm states the same equality for smallApplication with binder order op, env, s, vs, c, the same FunApp/Force branches and a shared _ default branch for EvalOp and Simple whose bodies are identical in the capture; proved by rfl. The state pair s is st # ffi as in HOL. Inherits reals_as_rational_cuts through smallApplication and doApp (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "list_end_case",
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "listEndCase",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture list_end_case_typed, a typed replay because HOL does not export the source-local theorem: HOL states ∀ l : α list, l = [] ∨ ∃ x l', l = l' ++ [x]. Lean listEndCase keeps the same statement and binder l with the independent type α; the proof is by induction, using [] and a :: [] in the nil case and a :: l' in the cons case. No carrier or hypothesis difference, and no reals dependency."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_prefix",
+  "hol_line": 44,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalPrefix",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_prefix_typed: HOL states forall s env e c cenv' s' env' e' c' r, e_step_reln^* (env,s,Exp e,c) (env',s',Exp e',c') and small_eval env' s' e' c' r imply small_eval env s e c r, with shared state type α and independent cenv' : β. Lean smallEvalPrefix keeps binder order s, env, e, c, _cenv', s', env', e', c', r with independent α and β (the unused explicit cenv' retained as _cenv'), renders e_step_reln^* as Relation.ReflTransGen smallEStepReln and keeps the conjunction premise as one hypothesis. The proof cases on the result and error constructors and composes the closures with Relation.ReflTransGen.trans. Inherits reals_as_rational_cuts through smallEval/smallEStepReln (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_single_step_add_ctxt",
+  "hol_line": 63,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eSingleStepAddCtxt",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_single_step_add_ctxt_typed: HOL states forall s env e c s' env' e' c' c'', e_step (env,s,e,c) = Estep (env',s',e',c') implies e_step (env,s,e,c++c'') = Estep (env',s',e',c'++c''), over shared state type α. Lean eSingleStepAddCtxt keeps the exact binder order s, env, e, c, s', env', e', c', c'' and the same implication with smallEStep; the proof applies the private smallEStep_append_estep helper, which cases on the expression/value/exn shape and appends the context in every estep branch (application and continue have dedicated helpers). Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_single_error_add_ctxt",
+  "hol_line": 100,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eSingleErrorAddCtxt",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_single_error_add_ctxt_typed: HOL has explicit binders env, s, fp (indep type β), e, c, c' and free abort variable a, and states e_step (env,s,e,c) = Eabort a implies e_step (env,s,e,c++c') = Eabort a over state type α. Lean eSingleErrorAddCtxt keeps independent state and fp type parameters α, β, explicit binder order env, s, _fp, e, c, c' followed by the free abort variable a (named _fp for the unused fp binder), and the same implication with smallEStep. The proof applies the private smallEStep_append_eabort helper. Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_single_error_add_ctxt_optimise",
+  "hol_line": 139,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eSingleErrorAddCtxtOptimise",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_single_error_add_ctxt_optimise_typed: HOL has explicit binders env, s, e, c, c' and free abort variable a, and states e_step (env,s,e,c) = Eabort a implies e_step (env,s,e,c++c') = Eabort a over state type α. Lean eSingleErrorAddCtxtOptimise keeps the same binder order env, s, e, c, c' followed by the free abort variable a, with no fp binder, and the same implication with smallEStep. The proof applies the private smallEStep_append_eabort helper. Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_add_ctxt_help",
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepAddCtxtHelp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_add_ctxt_help_typed, a typed replay because HOL does not export the source-local theorem: HOL states forall st1 st2, e_step_reln^* st1 st2 implies forall s1 env1 e1 c1 s2 env2 e2 c2 c', st1 = (env1,s1,e1,c1) and st2 = (env2,s2,e2,c2) imply e_step_reln^* (env1,s1,e1,c1++c') (env2,s2,e2,c2++c'), over shared state type. Lean eStepAddCtxtHelp keeps binder order st1, st2, then s1, env1, e1, c1, s2, env2, e2, c2, c', the conjunction premise as one hypothesis, and renders e_step_reln^* as Relation.ReflTransGen smallEStepReln. The proof inducts on the closure with trans_induction_on, using eSingleStepAddCtxt on the single step and transitivity with the intermediate state components. Inherits reals_as_rational_cuts through smallEStepReln (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_add_ctxt",
+  "hol_line": 198,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepAddCtxt",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_add_ctxt_typed: HOL states forall s1 env1 e1 c1 s2 env2 e2 c2 c', e_step_reln^* (env1,s1,e1,c1) (env2,s2,e2,c2) implies e_step_reln^* (env1,s1,e1,c1++c') (env2,s2,e2,c2++c'), over state type α. Lean eStepAddCtxt keeps the exact binder order s1, env1, e1, c1, s2, env2, e2, c2, c', renders e_step_reln^* as Relation.ReflTransGen smallEStepReln and applies the tagged eStepAddCtxtHelp with reflexive tuple equalities. Inherits reals_as_rational_cuts through smallEStepReln (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_raise_lemma",
+  "hol_line": 207,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "eStepRaiseLemma",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_raise_lemma_typed: HOL states forall s env fp c v with independent state type α and fp : β, EVERY (fun x => not exists pes env', x = (Chandle () pes, env')) c and c <> [] imply e_step_reln^* (env,s,Exn v,c) (env,s,Exn v,[]). Lean eStepRaiseLemma keeps binder order s, env, _fp, c, v with independent α and β (unused fp retained as _fp), renders EVERY as the bounded universal ∀ x ∈ c, ¬ ∃ pes env', x = (.chandle () pes, env'), keeps the conjunction premise as one hypothesis, and uses Relation.ReflTransGen smallEStepReln. The proof inducts on c; a nonempty head frame is stepped by smallEStepReln_exn_cons (private helper casing on the frame constructors and ruling out chandle from the EVERY premise), then composes with the induction hypothesis. Inherits reals_as_rational_cuts through smallEStepReln (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_err_add_ctxt",
+  "hol_line": 226,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "smallEvalErrAddCtxt",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_err_add_ctxt_typed: HOL states forall s env e c err c' s', EVERY (fun x => forall pes env', x <> (Chandle () pes, env')) c' and small_eval env s e c (s', Rerr err) imply small_eval env s e (c ++ c') (s', Rerr err), over shared state type α. Lean smallEvalErrAddCtxt keeps the exact binder order s, env, e, c, err, c', s', renders EVERY as the bounded universal ∀ x ∈ c', ∀ pes env', x ≠ (.chandle () pes, env'), keeps the conjunction premise as one hypothesis, and renders small_eval as smallEval. The proof cases on err: for Rraise it appends the closure via eStepAddCtxt, steps a nonempty trailing context to empty via eStepRaiseLemma, and composes with transitivity; for Rabort it appends both the closure via eStepAddCtxt and the aborting step via eSingleErrorAddCtxtOptimise. Inherits reals_as_rational_cuts through smallEval/smallEStep (SOUNDNESS item 8)."
 }
 ]

@@ -2488,6 +2488,59 @@ run_probe determ_typed_probeScript.sml determ_typed_probe.out \
   small_eval_dec_determ_typed \
   "$cake_dir/semantics/alt_semantics/proofs/determScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe small_step_props_typed_probeScript.sml \
+  small_step_props_typed_probe.out \
+  application_thm_typed list_end_case_typed small_eval_prefix_typed \
+  e_single_step_add_ctxt_typed e_single_error_add_ctxt_typed \
+  e_single_error_add_ctxt_optimise_typed e_step_add_ctxt_help_typed \
+  e_step_add_ctxt_typed e_step_raise_lemma_typed \
+  small_eval_err_add_ctxt_typed small_eval_raise_typed \
+  small_eval_handle_typed small_eval_con_typed small_eval_app_typed \
+  small_eval_log_typed small_eval_if_typed small_eval_match_typed \
+  small_eval_let_typed small_eval_letrec_typed small_eval_tannot_typed \
+  small_eval_lannot_typed small_eval_list_type_typed \
+  small_eval_list_rules_typed small_eval_list_cases_typed \
+  small_eval_list_length_typed small_eval_list_step_typed \
+  small_eval_list_err_typed small_eval_list_terr_typed \
+  small_eval_match_ind_type_typed small_eval_match_rules_typed \
+  small_eval_match_cases_typed alt_small_eval_def_typed \
+  small_eval_match_thm_typed small_eval_opapp_err_typed \
+  small_eval_app_err_typed small_eval_app_err_more_typed \
+  step_e_not_timeout_typed small_eval_list_not_timeout_typed \
+  small_eval_list_app_type_error_typed small_eval_list_app_error_typed \
+  e_step_to_match_type_typed e_step_to_match_rules_typed \
+  e_step_to_match_cases_typed e_step_to_match_Cmat_typed \
+  e_step_to_Con_typed e_step_to_App_mid_typed \
+  small_eval_list_Rval_APPEND_typed e_step_over_App_Opapp_typed \
+  untyped_safety_exp_step_typed small_exp_safety1_typed \
+  small_exp_safety2_typed untyped_safety_exp_typed \
+  small_eval_decs_determ_typed small_decl_total_typed \
+  extend_dec_env_empty_dec_env_typed collapse_env_def_typed \
+  collapse_env_APPEND_typed extend_collapse_env_typed \
+  collapse_env_unchanged_typed collapse_env_split_typed \
+  collapse_env_APPEND_alt_typed small_eval_dec_prefix_typed \
+  decl_step_ctxt_weaken_Dstep_typed decl_step_ctxt_weaken_Dabort_typed \
+  decl_step_ctxt_weaken_Draise_typed decl_step_ctxt_weaken_err_typed \
+  RTC_decl_step_reln_ctxt_weaken_typed decl_step_to_Draise_typed \
+  e_step_reln_decl_step_reln_typed \
+  small_eval_decs_Rval_Dmod_lemma_typed small_eval_decs_Rval_Dmod_typed \
+  small_eval_decs_Rerr_Dmod_lemma_typed small_eval_decs_Rerr_Dmod_typed \
+  small_eval_decs_Rval_Dlocal_lemma_1_typed \
+  small_eval_decs_Rval_Dlocal_lemma_2_typed \
+  small_eval_decs_Rval_Dlocal_typed \
+  small_eval_decs_Rerr_Dlocal_lemma_1_typed \
+  small_eval_decs_Rerr_Dlocal_lemma_2_typed \
+  small_eval_decs_Rerr_Dlocal_typed small_decl_diverges_prefix_typed \
+  small_decl_diverges_suffix_typed \
+  small_decl_diverges_ExpVal_lemma_typed \
+  small_decl_diverges_ExpVal_typed decl_step_to_Dmod_typed \
+  decl_step_to_Dlocal_global_typed decl_step_to_Dlocal_local_typed \
+  decl_step_ignore_clock_typed RTC_decl_step_reln_ignore_clock_typed \
+  io_events_mono_e_step_typed RTC_e_step_reln_io_events_mono_typed \
+  RTC_decl_step_reln_io_events_mono_typed \
+  lprefix_chain_RTC_decl_step_reln_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/smallStepPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
 run_probe evaluate_decs_nil_typed_probeScript.sml \
   evaluate_decs_nil_typed_probe.out evaluate_decs_NIL_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
