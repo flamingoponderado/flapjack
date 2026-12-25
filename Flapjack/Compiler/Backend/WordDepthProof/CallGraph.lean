@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordDepthProof.CallGraphLemma
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -290,9 +291,9 @@ theorem call_some_rec_bound (m l sz ss d t : Option Nat) (h1 : optionLe ss d)
     `call_env`/`push_env` frame; the `clock = 0` branch is pure option
     arithmetic.
 
-    Q27 disclosure: HOL's proof is 48 lines; this port is about 4x that.  The
-    excess is the explicit 8-way case analysis of `evaluate`'s `result option`
-    (HOL's `CaseEq"wordSem$result"`), the explicit `if`/`match` case splits
+    Q27 disclosure: HOL's proof is 38 lines; this port is about 2.8x that.  The
+    excess is the case analysis of `evaluate`'s `result option`
+    (HOL's `CaseEq"wordSem$result"`), the `if`/`match` case splits
     that HOL discharges inside one `simp [...]`, and the two untagged option
     arithmetic lemmas above, which replace `Cases_on` + `fs [OPTION_MAP2_DEF]`.
     -/
@@ -410,59 +411,12 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
       · simp only [optionMap₂, optionLe]
         omega
     exact call_some_rec_bound _ _ _ _ _ _ hD hb
-  cases r2 with
-  | none =>
+  case_eqs at hev
+  · rw [hdef.1] at hev
     simp only [Prod.mk.injEq] at hev
-    exact absurd hev.1.symm herr
-  | some r =>
-    cases r with
-    | error =>
-      simp only [Prod.mk.injEq] at hev
-      exact absurd hev.1.symm herr
-    | «break» lbl =>
-      simp only [Prod.mk.injEq] at hev
-      exact absurd hev.1.symm herr
-    | «continue» lbl =>
-      simp only [Prod.mk.injEq] at hev
-      exact absurd hev.1.symm herr
-    | exception x y =>
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨-, rfl⟩ := hev
-      exact key _ s2 hev2 (by simp)
-    | timeOut =>
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨-, rfl⟩ := hev
-      exact key _ s2 hev2 (by simp)
-    | notEnoughSpace =>
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨-, rfl⟩ := hev
-      exact key _ s2 hev2 (by simp)
-    | finalFfi ev =>
-      simp only [Prod.mk.injEq] at hev
-      obtain ⟨-, rfl⟩ := hev
-      exact key _ s2 hev2 (by simp)
-    | result x ys =>
-      simp only [] at hev
-      by_cases hloc2 : x ≠ WordLocW.loc n3 n4 ∨ ys.length ≠ n1.length
-      · rw [ite_eq_left hloc2] at hev
-        simp only [Prod.mk.injEq] at hev
-        exact absurd hev.1.symm herr
-      rw [ite_eq_right hloc2] at hev
-      rcases hp : popEnv s2 with _ | s1'
-      · rw [hp] at hev
-        simp only [Prod.mk.injEq] at hev
-        exact absurd hev.1.symm herr
-      rw [hp] at hev
-      simp only [] at hev
-      by_cases hdu : sptDomainEqUnion s1'.locals envs.1 envs.2
-      · rw [ite_eq_left hdu] at hev
-        rw [(evaluate_def_rebound (width := width) (C := C) (F := F)).1 (setVars n1 ys s1')] at hev
-        simp only [Prod.mk.injEq] at hev
-        obtain ⟨-, rfl⟩ := hev
-        rw [setVars_stackMax_eq, popEnv_stackMax_eq hp]
-        exact key _ s2 hev2 (by simp)
-      · rw [ite_eq_right hdu] at hev
-        simp only [Prod.mk.injEq] at hev
-        exact absurd hev.1.symm herr
+    obtain ⟨-, rfl⟩ := hev
+    rw [setVars_stackMax_eq, popEnv_stackMax_eq ‹s2.popEnv = some _›]
+    exact key _ s2 hev2 (by simp)
+  all_goals exact key _ s2 hev2 herr
 
 end Flapjack.Compiler.Backend.WordDepthProof

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.FindCode
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.CompCorrect.Control
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 namespace Flapjack.Compiler.Backend.StackRemove.CompCorrect.JumpLower
@@ -58,86 +59,59 @@ theorem compCorrectJumpLower {width : Nat} [NeZero width] {C F : Type}
   change source.regs.lookup second = target.regs.lookup second at readSecond
   have clocks : target.clock = source.clock := relation.2.2.2.2.2.2.2.2.1
   rw [evaluate_jumpLower] at sourceRun
-  cases hFirst : getVar first source with
-  | none =>
-    simp only [hFirst] at sourceRun
-    exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-  | some left =>
-    cases left with
-    | loc name offset =>
-      simp only [hFirst] at sourceRun
-      exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-    | word left =>
-      cases hSecond : getVar second source with
-      | none =>
-        simp only [hFirst, hSecond] at sourceRun
-        exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-      | some right =>
-        cases right with
-        | loc name offset =>
-          simp only [hFirst, hSecond] at sourceRun
-          exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-        | word right =>
-          simp only [hFirst, hSecond] at sourceRun
-          have targetFirst : target.regs.lookup first = some (.word left) := readFirst.symm.trans hFirst
-          have targetSecond : target.regs.lookup second = some (.word right) := readSecond.symm.trans hSecond
-          by_cases lower : wordCmpHOL .lower left right = true
-          · simp only [lower, ite_true, StackSemControl.findCode] at sourceRun
-            cases lookup : sptLookup label source.code with
-            | none =>
-              simp only [lookup] at sourceRun
-              exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-            | some program =>
-              simp only [lookup] at sourceRun
-              obtain ⟨targetLookup, bodyBound⟩ := FindCode.codeLookup jump bounds pointer label source target program relation lookup
-              by_cases zero : source.clock = 0
-              · simp only [zero, ite_true] at sourceRun
-                rcases Prod.mk.inj sourceRun with ⟨resultEq, postEq⟩
-                subst result
-                subst postSource
-                refine ⟨0, emptyEnv target, ?_, ?_⟩
-                · simpa only [comp, Nat.zero_add] using
-                    (evaluate_jumpLower first second label target).trans (by
-                      simp only [getVar, targetFirst, targetSecond, lower, ite_true,
-                        StackSemControl.findCode, targetLookup, clocks, zero])
-                · exact (RelationLaws.stateRelConst jump bounds pointer source target relation).2.2.2.2.1
-              · simp only [zero, ite_false] at sourceRun
-                rcases bodyRun : evaluate (program, decClock source) with ⟨bodyResult, middle⟩
-                rw [bodyRun] at sourceRun
-                by_cases bad : StackSemControl.badFunReturn bodyResult = true
-                · simp only [bad, ite_true] at sourceRun
-                  exact False.elim (notError (Prod.mk.inj sourceRun).1.symm)
-                · simp [bad] at sourceRun
-                  rcases sourceRun with ⟨resultEq, postEq⟩
-                  subst result
-                  subst postSource
-                  obtain ⟨clock, postTarget, targetRun, postRelation⟩ :=
-                    calleeIH left right program hFirst hSecond lower lookup zero bodyResult middle
-                      (decClock target) pointer bounds jump
-                      ⟨bodyRun, notError, RelationLaws.stateRelDecClock jump bounds pointer source target relation, bodyBound⟩
-                  refine ⟨clock, postTarget, ?_, ?_⟩
-                  swap
-                  · cases bodyResult with
-                    | none => exact postRelation
-                    | some r => cases r <;> exact postRelation
-                  have nonzero : clock + target.clock ≠ 0 := by omega
-                  have clockEq : decClock {target with clock := clock + target.clock} =
-                      {decClock target with clock := clock + (decClock target).clock} := by
-                    simp only [decClock]
-                    congr 1
-                    omega
-                  simp only [comp]
-                  rw [evaluate_jumpLower]
-                  simp only [getVar, targetFirst, targetSecond, StackSemControl.findCode,
-                    targetLookup, lower, ite_true, nonzero, ite_false]
-                  rw [clockEq, targetRun]
-                  simp [bad]
-          · simp [lower] at sourceRun
-            rcases sourceRun with ⟨resultEq, postEq⟩
-            subst result
-            subst postSource
-            refine ⟨0, target, ?_, relation⟩
-            simpa only [comp, Nat.zero_add] using
-              (evaluate_jumpLower first second label target).trans (by
-                simp [getVar, targetFirst, targetSecond, lower])
+  case_eqs at sourceRun
+  all_goals
+    have hfirst := ‹getVar first source = some (.word _)›
+    have hsecond := ‹getVar second source = some (.word _)›
+    have targetFirst := readFirst.symm.trans hfirst
+    have targetSecond := readSecond.symm.trans hsecond
+  · have hlower := ‹wordCmpHOL .lower _ _ = true›
+    have hzero := ‹source.clock = 0›
+    have hlookup : sptLookup label source.code = some _ :=
+      ‹StackSemControl.findCode (.inl label) _ _ = some _›
+    obtain ⟨targetLookup, _⟩ :=
+      FindCode.codeLookup jump bounds pointer label source target _ relation hlookup
+    refine ⟨0, emptyEnv target, ?_, ?_⟩
+    · simpa only [comp, Nat.zero_add] using
+        (evaluate_jumpLower first second label target).trans (by
+          simp only [getVar, targetFirst, targetSecond, hlower, ite_true,
+            StackSemControl.findCode, targetLookup, clocks, hzero])
+    · exact (RelationLaws.stateRelConst jump bounds pointer source target relation).2.2.2.2.1
+  · have hlower := ‹wordCmpHOL .lower _ _ = true›
+    have hnonzero := ‹¬source.clock = 0›
+    have hbad := ‹¬StackSemControl.badFunReturn _ = true›
+    have hlookup : sptLookup label source.code = some _ :=
+      ‹StackSemControl.findCode (.inl label) _ _ = some _›
+    obtain ⟨targetLookup, bodyBound⟩ :=
+      FindCode.codeLookup jump bounds pointer label source target _ relation hlookup
+    obtain ⟨clock, postTarget, targetRun, postRelation⟩ :=
+      calleeIH _ _ _ hfirst hsecond hlower hlookup hnonzero _ _
+        (decClock target) pointer bounds jump
+        ⟨‹evaluate (_, decClock source) = _›, notError,
+          RelationLaws.stateRelDecClock jump bounds pointer source target relation, bodyBound⟩
+    refine ⟨clock, postTarget, ?_, ?_⟩
+    swap
+    · rename Option (StackSemResult width) => res
+      cases res with
+      | none => exact postRelation
+      | some r =>
+        cases r
+        all_goals exact postRelation
+    have nonzero : clock + target.clock ≠ 0 := by omega
+    have clockEq : decClock { target with clock := clock + target.clock } =
+        { decClock target with clock := clock + (decClock target).clock } := by
+      simp only [decClock]
+      congr 1
+      omega
+    simp only [comp]
+    rw [evaluate_jumpLower]
+    simp only [getVar, targetFirst, targetSecond, StackSemControl.findCode,
+      targetLookup, hlower, ite_true, nonzero, ite_false]
+    rw [clockEq, targetRun]
+    simp [hbad]
+  · have hlower := ‹¬wordCmpHOL .lower _ _ = true›
+    refine ⟨0, target, ?_, relation⟩
+    simpa only [comp, Nat.zero_add] using
+      (evaluate_jumpLower first second label target).trans (by
+        simp [getVar, targetFirst, targetSecond, hlower])
 end Flapjack.Compiler.Backend.StackRemove.CompCorrect.JumpLower

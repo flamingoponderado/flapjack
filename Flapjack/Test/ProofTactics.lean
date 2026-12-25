@@ -326,6 +326,27 @@ example (f : Nat → Option Nat) (x a b : Nat) (_hq : f x = some a) (hr : f x = 
   case_eqs at h
   exact hr
 
+-- What is left of a combined pair is kept and can clash again: `h₁` and `h₂`
+-- (named, so it stays) give `g y = some 1`, which contradicts `h₃`.
+example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
+    (_h₁ : f x = some (g y)) (_h₂ : f x = some (some 1)) (_h₃ : g y = none)
+    (h : True ∧ True) : False := by
+  case_eqs at h
+
+-- The same with the first two equations swapped: what is left is
+-- `some 1 = g y`, which is turned around before it is kept.
+example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
+    (_h₂ : f x = some (some 1)) (_h₁ : f x = some (g y)) (_h₃ : g y = none)
+    (h : True ∧ True) : False := by
+  case_eqs at h
+
+-- Without a clash the turned equation stays as an anonymous hypothesis.
+example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
+    (_h₂ : f x = some (some 1)) (_h₁ : f x = some (g y)) (h : True ∧ True) :
+    g y = some 1 := by
+  case_eqs at h
+  assumption
+
 /-- error: case_eqs: name a hypothesis or `⊢` after `at` -/
 #guard_msgs in
 example : True := by

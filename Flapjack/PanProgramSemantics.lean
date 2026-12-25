@@ -3,6 +3,7 @@ module
 public import Flapjack.PanExpressionEvaluatorBase
 public import Flapjack.PanMemory
 public import Flapjack.PanBst
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -623,39 +624,26 @@ theorem evalPanValueDeclarationsWithStructs_functions_wf
           simp at hmem
           exact ih state state' heval hmem
       | decl shape name expression =>
-          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none] at heval
-          cases hval : evalPanValueExp structs (fun _ => none) state.globals
-              state.memory state.baseAddress state.topAddress state.bytesInWord
-              expression (memoryAccess := memoryAccess) with
-          | none => simp [hval] at heval
-          | some value =>
-              by_cases hmatch :
-                  panShapeMatches (panValueShape structs value) shape = true
-              · simp [hval, hmatch] at heval
-                simp at hmem
-                exact ih _ _ heval hmem
-              · simp [hval, hmatch] at heval
+          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none, bind,
+            Option.bind] at heval
+          case_eqs at heval
+          simp at hmem
+          exact ih _ _ heval hmem
       | function function =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hwf : (function.params.all
-              (fun parameter => isWfShape structs parameter.2) &&
-              isWfShape structs function.returnShape) = true
-          · simp [hwf] at heval
-            simp only [List.mem_cons] at hmem
-            rcases hmem with hhead | htail
-            · cases hhead
-              simpa only [Bool.and_eq_true] using hwf
-            · exact ih _ _ heval htail
-          · simp [hwf] at heval
+          case_eqs at heval
+          simp only [List.mem_cons] at hmem
+          rcases hmem with hhead | htail
+          · cases hhead
+            simpa only [Bool.and_eq_true] using
+              ‹(declaration.params.all (fun parameter => isWfShape structs parameter.2) &&
+                isWfShape structs declaration.returnShape) = true›
+          · exact ih _ _ heval htail
       | exnDecl exception shape =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hexists : (lookupInfo exception state.exceptions).isSome = true
-          · simp [hexists] at heval
-          · by_cases hwf : isWfShape structs shape = true
-            · simp [hexists, hwf] at heval
-              simp at hmem
-              exact ih _ _ heval hmem
-            · simp [hexists, hwf] at heval
+          case_eqs at heval
+          simp at hmem
+          exact ih _ _ heval hmem
 
 /-- Cake's `evaluate_decls_functions_wf` stated for the struct-collecting entry
     point `evalPanValueDeclarations`: a function declaration in a successfully
@@ -707,39 +695,24 @@ theorem evalPanValueDeclarationsWithStructs_exceptions_wf
           simp at hmem
           exact ih state state' heval hmem
       | decl declShape name expression =>
-          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none] at heval
-          cases hval : evalPanValueExp structs (fun _ => none) state.globals
-              state.memory state.baseAddress state.topAddress state.bytesInWord
-              expression (memoryAccess := memoryAccess) with
-          | none => simp [hval] at heval
-          | some value =>
-              by_cases hmatch :
-                  panShapeMatches (panValueShape structs value) declShape = true
-              · simp [hval, hmatch] at heval
-                simp at hmem
-                exact ih _ _ heval hmem
-              · simp [hval, hmatch] at heval
+          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none, bind,
+            Option.bind] at heval
+          case_eqs at heval
+          simp at hmem
+          exact ih _ _ heval hmem
       | function function =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hwf : (function.params.all
-              (fun parameter => isWfShape structs parameter.2) &&
-              isWfShape structs function.returnShape) = true
-          · simp [hwf] at heval
-            simp at hmem
-            exact ih _ _ heval hmem
-          · simp [hwf] at heval
+          case_eqs at heval
+          simp at hmem
+          exact ih _ _ heval hmem
       | exnDecl headException headShape =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hexists : (lookupInfo headException state.exceptions).isSome = true
-          · simp [hexists] at heval
-          · by_cases hwf : isWfShape structs headShape = true
-            · simp [hexists, hwf] at heval
-              simp only [List.mem_cons] at hmem
-              rcases hmem with hhead | htail
-              · cases hhead
-                exact hwf
-              · exact ih _ _ heval htail
-            · simp [hexists, hwf] at heval
+          case_eqs at heval
+          simp only [List.mem_cons] at hmem
+          rcases hmem with hhead | htail
+          · cases hhead
+            exact ‹isWfShape structs shape = true›
+          · exact ih _ _ heval htail
 
 /-! The same exception-shape invariant at the struct-collecting entry point,
     where the successful declaration list determines the context used for

@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.BvlProps.ApplyCode
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -68,54 +69,36 @@ theorem doAppRvalSwap {C D F G : Type} (op : ClosLang.Op) (args : List BvlSem.Va
   rcases h with ⟨run, notInstall, domain⟩
   cases op with
   | globOp operation =>
-    cases found : applyGlobal operation args source with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyGlobal_frame, found, frameOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyGlobal_frame, frameOption,
+      ‹applyGlobal operation args source = some _›]
   | blockOp operation =>
-    cases found : applyBlock operation args source with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyBlock_frame, found, frameOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyBlock_frame, frameOption,
+      ‹applyBlock operation args source = some _›]
   | memOp operation =>
-    cases found : applyMemory operation args source with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyMemory_frame, found, frameOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyMemory_frame, frameOption,
+      ‹applyMemory operation args source = some _›]
   | intOp operation =>
-    cases found : applyNumeric (.intOp operation) args source with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyNumeric_frame, found, frameOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyNumeric_frame, frameOption,
+      ‹applyNumeric (.intOp operation) args source = some _›]
   | wordOp operation =>
-    cases found : applyNumeric (.wordOp operation) args source with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyNumeric_frame, found, frameOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyNumeric_frame, frameOption,
+      ‹applyNumeric (.wordOp operation) args source = some _›]
   | label index =>
-    cases args with
-    | cons a rest => simp [doApp] at run
-    | nil =>
-      cases found : sptLookup index source.code with
-      | none => simp [doApp, found] at run
-      | some entry =>
-        have present : sptDomain target.code index := domain index (by simp [sptDomain, found])
-        cases newFound : sptLookup index target.code with
-        | none => simp [sptDomain, newFound] at present
-        | some replacement =>
-          simp [doApp, found] at run
-          rcases run with ⟨rfl, rfl⟩
-          simp [doApp, runtimeFrame, newFound]
+    simp only [doApp] at run
+    case_eqs at run
+    have hpresent := domain index (by simp [sptDomain, ‹sptLookup index source.code = some _›])
+    obtain ⟨entry, hnew⟩ := Option.isSome_iff_exists.mp (by simpa [sptDomain] using hpresent)
+    simp [doApp, runtimeFrame, hnew]
   | install => exact (notInstall rfl).elim
   | ffi | thunkOp =>
     simp only [doApp] at run ⊢
