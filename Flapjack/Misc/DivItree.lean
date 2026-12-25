@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.HolArb
+public import Mathlib.Data.Set.BooleanAlgebra
 public import Mathlib.Order.FixedPoints
 
 @[expose] public section
@@ -71,7 +72,7 @@ private theorem holDivItreeAbs_rep_of_ok {α ε ρ : Type} [Nonempty ρ]
     (f : List α → HolDivItreeEl ε ρ) (h : HolDivItreeRepOk f) :
     (holDivItreeAbs f).rep = f := by
   unfold holDivItreeAbs
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 /-- HOL `type_inhabited` (`itreeScript.sml:60`, `[local]`), the witness used
     by HOL's `new_type_definition` for `itree`. -/
@@ -944,7 +945,7 @@ theorem holDivItree_rep_abs_itree_unfold_path {α ε ρ seed : Type}
     ((holDivItreeAbs (holDivUnfoldPath f s) : HolDivItree α ε ρ)).rep =
       holDivUnfoldPath f s := by
   unfold holDivItreeAbs
-  rw [dif_pos (holDivUnfoldPath_ok f s)]
+  rw [dite_eq_left (holDivUnfoldPath_ok f s)]
 
 /-- HOL `itree_unfold` (`itreeScript.sml:356-358`): the non-error
     corecursion. -/
@@ -2234,7 +2235,7 @@ theorem holDivItree_rep_abs_itree_unfold_err_path {α ε ρ seed : Type}
       holDivUnfoldErrPath f err s := by
   rcases err with ⟨rel, errF, err0⟩
   unfold holDivItreeAbs
-  rw [dif_pos (holDivUnfoldErrPath_ok f rel errF err0 s)]
+  rw [dite_eq_left (holDivUnfoldErrPath_ok f rel errF err0 s)]
 
 /-- HOL `itree_unfold_err` (`itreeScript.sml:417-420`): the error-aware
     corecursion. -/

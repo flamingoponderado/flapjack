@@ -83,8 +83,10 @@ theorem altFreeFuns_obeysMaxApp (bound : Nat) (functions : List (Nat × Exp)) (c
         And.intro (altFreeSing_obeysMaxApp bound body safe.1) (altFreeFuns_obeysMaxApp bound rest count safe.2)
 termination_by sizeOf functions
 decreasing_by
-  all_goals (subst_vars; simp_wf)
-  omega
+  all_goals
+    subst_vars
+    simp_wf
+    omega
 end
 
 /-- Original free-variable discovery preserves the application-arity bound.

@@ -88,7 +88,7 @@ private theorem holItreeAbs_rep_of_ok {α ε ρ : Type}
     (f : List (Option α) → HolItreeEl ε ρ) (h : HolItreeRepOk f) :
     (holItreeAbs f).rep = f := by
   unfold holItreeAbs
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 /-- HOL `type_inhabited` (`itreeTauScript.sml:54`, `[local]`), the witness
     used by HOL's `new_type_definition` for `itree`. -/
@@ -752,7 +752,7 @@ theorem holItree_rep_abs_itree_unfold_path {α ε ρ seed : Type}
     (f : seed → HolItreeNext α ε ρ seed) (s : seed) :
     (holItreeAbs (holUnfoldPath f s)).rep = holUnfoldPath f s := by
   unfold holItreeAbs
-  rw [dif_pos (holUnfoldPath_ok f s)]
+  rw [dite_eq_left (holUnfoldPath_ok f s)]
 
 /-- HOL `itree_unfold` (`itreeTauScript.sml:403-405`): the corecursive itree
     built from a one-step function. -/
