@@ -2491,6 +2491,20 @@ run_probe big_clock_typed_probeScript.sml big_clock_typed_probe.out \
   big_unclocked_typed add_to_counter_typed with_clock_clock_typed \
   add_clock_typed clock_monotone_typed with_same_clock_typed \
   big_clocked_unclocked_equiv_typed big_clocked_unclocked_equiv_list_typed \
+  wf_lem_typed ind_typed eval_list_total_typed eval_list_total_app_typed \
+  eval_match_total_typed eval_handle_total_typed evaluate_raise_empty_ctor_typed \
+  big_clocked_total_lem_typed big_clocked_total_typed big_clocked_list_total_typed \
+  big_clocked_timeout_0_typed big_clocked_unclocked_equiv_timeout_typed \
+  sub_from_counter_typed clocked_min_counter_typed clocked_min_counter_list_typed \
+  big_clocked_to_unclocked_typed big_clocked_to_unclocked_list_typed \
+  evaluate_decs_clocked_to_unclocked_lemma_typed \
+  evaluate_decs_clocked_to_unclocked_typed evaluate_decs_add_to_clock_lemma_typed \
+  evaluate_decs_add_to_clock_typed evaluate_decs_clock_mono_lemma_typed \
+  evaluate_decs_clock_mono_typed evaluate_decs_min_clock_lemma_typed \
+  evaluate_decs_min_clock_typed evaluate_decs_unclocked_to_clocked_lemma_typed \
+  evaluate_decs_unclocked_to_clocked_typed wf_dec_lem_typed dec_ind_typed \
+  evaluate_decs_total_lemma_typed big_clocked_dec_total_typed \
+  big_clocked_decs_total_typed big_dec_unclocked_no_timeout_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigClockScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \

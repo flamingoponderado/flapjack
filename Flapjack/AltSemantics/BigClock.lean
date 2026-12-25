@@ -2,6 +2,10 @@ module
 
 public import Flapjack.AltSemantics.BigStepProps
 public import Flapjack.SemanticPrimitivesHOL.ApplyProps
+public import Flapjack.AstHOL.GeneratedSize
+public import Flapjack.Misc.Pair
+import Flapjack.SemanticPrimitivesProps.Declarations
+import Flapjack.EvaluateHOL.Measure
 import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
@@ -1691,5 +1695,385 @@ theorem bigClockedUnclockedEquivList {σ : Type} :
       rw [withClockWithClock, hceq]
     rw [h1, h2] at hrel
     exact hrel
+
+
+private theorem listSizeHOL_append {α : Type} (f : α → Nat) (xs ys : List α) :
+    listSizeHOL f (xs ++ ys) = listSizeHOL f xs + listSizeHOL f ys := by
+  induction xs with
+  | nil => simp [listSizeHOL]
+  | cons x xs ih =>
+      simp only [List.cons_append, listSizeHOL, ih]
+      omega
+
+private theorem listSizeHOL_reverse {α : Type} (f : α → Nat) (xs : List α) :
+    listSizeHOL f xs.reverse = listSizeHOL f xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      rw [List.reverse_cons, listSizeHOL_append, ih]
+      simp only [listSizeHOL]
+      omega
+
+private theorem exp6SizeHOL_eq_listSize (l : List AstHOL.Exp) :
+    exp6SizeHOL l = listSizeHOL expSizeHOL l := by
+  induction l with
+  | nil => rfl
+  | cons h t ih =>
+      simp only [exp6SizeHOL, listSizeHOL, ih]
+      omega
+
+private theorem exp6SizeHOL_reverse (l : List AstHOL.Exp) :
+    exp6SizeHOL l.reverse = exp6SizeHOL l := by
+  rw [exp6SizeHOL_eq_listSize, exp6SizeHOL_eq_listSize, listSizeHOL_reverse]
+
+private theorem expSizeHOL_con_reverse (cn : Option (Ident ModN ConN))
+    (l : List AstHOL.Exp) :
+    expSizeHOL (.con cn l.reverse) = expSizeHOL (.con cn l) := by
+  simp only [expSizeHOL, exp6SizeHOL_reverse]
+
+private theorem expSizeHOL_app_reverse (op : Op) (l : List AstHOL.Exp) :
+    expSizeHOL (.app op l.reverse) = expSizeHOL (.app op l) := by
+  simp only [expSizeHOL, exp6SizeHOL_reverse]
+
+private theorem expSizeHOL_con_head_lt (cn : Option (Ident ModN ConN))
+    (h : AstHOL.Exp) (t : List AstHOL.Exp) :
+    expSizeHOL h < expSizeHOL (.con cn (h :: t)) := by
+  simp only [expSizeHOL, exp6SizeHOL]
+  omega
+
+private theorem expSizeHOL_con_tail_lt (cn : Option (Ident ModN ConN))
+    (h : AstHOL.Exp) (t : List AstHOL.Exp) :
+    expSizeHOL (.con cn t) < expSizeHOL (.con cn (h :: t)) := by
+  simp only [expSizeHOL, exp6SizeHOL]
+  omega
+
+private theorem expSizeHOL_app_head_lt (op : Op) (h : AstHOL.Exp) (t : List AstHOL.Exp) :
+    expSizeHOL h < expSizeHOL (.app op (h :: t)) := by
+  simp only [expSizeHOL, exp6SizeHOL]
+  omega
+
+private theorem expSizeHOL_app_tail_lt (op : Op) (h : AstHOL.Exp) (t : List AstHOL.Exp) :
+    expSizeHOL (.app op t) < expSizeHOL (.app op (h :: t)) := by
+  simp only [expSizeHOL, exp6SizeHOL]
+  omega
+
+private theorem exp3SizeHOL_eq_listSize (l : List (Pat × AstHOL.Exp)) :
+    exp3SizeHOL l = listSizeHOL (pairSizeHOL patSize expSizeHOL) l := by
+  induction l with
+  | nil => simp [exp3SizeHOL, listSizeHOL]
+  | cons clause rest ih =>
+      rcases clause with ⟨p, e⟩
+      simp only [exp3SizeHOL, exp5SizeHOL, listSizeHOL, pairSizeHOL, ih]
+      omega
+
+private theorem expSizeHOL_mat_eq (e : AstHOL.Exp) (l : List (Pat × AstHOL.Exp)) :
+    expSizeHOL (.mat e l) =
+      expSizeHOL e + (listSizeHOL (pairSizeHOL patSize expSizeHOL) l + 1) := by
+  simp only [expSizeHOL, exp3SizeHOL_eq_listSize]
+  omega
+
+private theorem expSizeHOL_handle_eq (e : AstHOL.Exp) (l : List (Pat × AstHOL.Exp)) :
+    expSizeHOL (.handle e l) =
+      expSizeHOL e + (listSizeHOL (pairSizeHOL patSize expSizeHOL) l + 1) := by
+  simp only [expSizeHOL, exp3SizeHOL_eq_listSize]
+  omega
+
+private theorem expSizeHOL_mat_tail_lt (e' : AstHOL.Exp) (p : Pat) (e : AstHOL.Exp)
+    (rest : List (Pat × AstHOL.Exp)) :
+    expSizeHOL (.mat e' rest) < expSizeHOL (.mat e' ((p, e) :: rest)) := by
+  simp only [expSizeHOL_mat_eq, listSizeHOL, pairSizeHOL]
+  omega
+
+private theorem expSizeHOL_mat_head_lt (e' : AstHOL.Exp) (p : Pat) (e : AstHOL.Exp)
+    (rest : List (Pat × AstHOL.Exp)) :
+    expSizeHOL e < expSizeHOL (.mat e' ((p, e) :: rest)) := by
+  simp only [expSizeHOL_mat_eq, listSizeHOL, pairSizeHOL]
+  omega
+
+/-- HOL `wf_lem` (`bigClockScript.sml:381-387`, `[local]`).
+    Proof-length note: HOL's proof is 3 lines; this port is about 4.3x that
+    (13 own lines), because it constructs the well-founded Nat and expression
+    measures separately and transfers the lexicographic relation. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml" "wf_lem" 381]
+theorem wfLem :
+    WellFounded (holLex (fun (a b : Nat) => a < b)
+      (fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b)) := by
+  have hnat : WellFounded (fun (a b : Nat) => a < b) := Nat.lt_wfRel.wf
+  have hexp : WellFounded (fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b) :=
+    InvImage.wf expSizeHOL hnat
+  let hnatRel : WellFoundedRelation Nat := ⟨fun (a b : Nat) => a < b, hnat⟩
+  let hexpRel : WellFoundedRelation AstHOL.Exp :=
+    ⟨fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b, hexp⟩
+  have hlex : WellFounded (Prod.Lex (fun (a b : Nat) => a < b)
+      (fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b)) :=
+    (Prod.lex hnatRel hexpRel).wf
+  refine Subrelation.wf (r := Prod.Lex (fun (a b : Nat) => a < b)
+      (fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b)) ?_ hlex
+  intro p q hpq
+  exact Prod.lex_def.mpr (by simpa [holLex] using hpq)
+
+/-- HOL `ind` (`bigClockScript.sml:389-390`, `[local]`): the derived
+    well-founded induction principle over `(count, exp_size exp)`. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml" "ind" 389]
+theorem expInd :
+    ∀ (P : Nat × AstHOL.Exp → Prop),
+      (∀ (x : Nat × AstHOL.Exp),
+        (∀ (y : Nat × AstHOL.Exp),
+          holLex (fun (a b : Nat) => a < b)
+            (fun (a b : AstHOL.Exp) => expSizeHOL a < expSizeHOL b) y x → P y) → P x) →
+      ∀ (x : Nat × AstHOL.Exp), P x := by
+  intro P h x
+  exact WellFounded.induction wfLem x h
+
+/-- HOL `eval_list_total` (`bigClockScript.sml:392-420`, `[local]`).
+    Proof-length note: HOL's proof is 18 lines; this port is about 2.8x that
+    with the private size-comparison helpers counted (51 total lines), because
+    the tail bound and clock monotonicity are derived explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "eval_list_total" 392]
+theorem evalListTotal {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (l : List AstHOL.Exp)
+      (i : Option (Ident ModN ConN)) (count' : Nat),
+      (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
+        p_1 < count' ∨ p_1 = count' ∧
+            expSizeHOL p_2 < expSizeHOL (.con i l) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p_1 } p_2 (s1, r1)) →
+      ∃ (s2 : State σ) (r2 : Result (List Value) Value),
+        BigStepEvaluateList true env { s with clock := count' } l (s2, r2) := by
+  intro s env l i count'
+  induction l generalizing s env count' with
+  | nil =>
+      intro _hprem
+      exact ⟨{ s with clock := count' }, .val [],
+        BigStepEvaluateList.nil true env { s with clock := count' }⟩
+  | cons h t ih =>
+      intro hprem
+      have hhlt : expSizeHOL h < expSizeHOL (.con i (h :: t)) :=
+        expSizeHOL_con_head_lt i h t
+      obtain ⟨s1, r1, he⟩ := hprem count' h (Or.inr ⟨rfl, hhlt⟩) s env
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluateList.consErr true env h t err
+              { s with clock := count' } s1 he⟩
+      | val v =>
+          have hclk : s1.clock ≤ count' := by
+            simpa using clockMonotone.1 true env { s with clock := count' } h
+              (s1, .val v) he s1 (.val v) ⟨rfl, rfl⟩
+          have hpremT : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+              p1 < s1.clock ∨ p1 = s1.clock ∧
+                  expSizeHOL p2 < expSizeHOL (.con i t) →
+                ∀ (s' : State σ) (env' : SemEnv Value),
+                  ∃ (s1' : State σ) (r1' : Result Value Value),
+                    BigStepEvaluate true env' { s' with clock := p1 } p2
+                      (s1', r1') := by
+            intro p1 p2 hcond s' env'
+            refine hprem p1 p2 ?_ s' env'
+            rcases hcond with hlt | ⟨heq, hsz⟩
+            · exact Or.inl (by omega)
+            · rcases Nat.lt_or_eq_of_le hclk with hlt | hEq
+              · exact Or.inl (by omega)
+              · refine Or.inr ⟨by omega, ?_⟩
+                have hltTail := expSizeHOL_con_tail_lt i h t
+                omega
+          obtain ⟨s2, r2, ht⟩ := ih s1 env s1.clock hpremT
+          have ht' : BigStepEvaluateList true env s1 t (s2, r2) := ht
+          cases r2 with
+          | val vs =>
+              exact ⟨s2, .val (v :: vs),
+                BigStepEvaluateList.consVal true env h t v vs
+                  { s with clock := count' } s1 s2 he ht'⟩
+          | err err =>
+              exact ⟨s2, .err err,
+                BigStepEvaluateList.consTailErr true env h t v err
+                  { s with clock := count' } s1 s2 he ht'⟩
+
+/-- HOL `eval_list_total_app` (`bigClockScript.sml:422-449`, `[local]`).
+    Proof-length note: HOL's proof is 17 lines; this port is about 3x that
+    with the private size-comparison helpers counted (51 total lines), because
+    the tail bound and clock monotonicity are derived explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "eval_list_total_app" 422]
+theorem evalListTotalApp {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (es : List AstHOL.Exp)
+      (_i : Nat) (count' : Nat) (op : Op),
+      (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
+        p_1 < count' ∨ p_1 = count' ∧
+            expSizeHOL p_2 < expSizeHOL (.app op es) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p_1 } p_2 (s1, r1)) →
+      ∃ (s2 : State σ) (r2 : Result (List Value) Value),
+        BigStepEvaluateList true env { s with clock := count' } es (s2, r2) := by
+  intro s env es i count' op
+  induction es generalizing s env count' with
+  | nil =>
+      intro _hprem
+      exact ⟨{ s with clock := count' }, .val [],
+        BigStepEvaluateList.nil true env { s with clock := count' }⟩
+  | cons h t ih =>
+      intro hprem
+      have hhlt : expSizeHOL h < expSizeHOL (.app op (h :: t)) :=
+        expSizeHOL_app_head_lt op h t
+      obtain ⟨s1, r1, he⟩ := hprem count' h (Or.inr ⟨rfl, hhlt⟩) s env
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluateList.consErr true env h t err
+              { s with clock := count' } s1 he⟩
+      | val v =>
+          have hclk : s1.clock ≤ count' := by
+            simpa using clockMonotone.1 true env { s with clock := count' } h
+              (s1, .val v) he s1 (.val v) ⟨rfl, rfl⟩
+          have hpremT : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+              p1 < s1.clock ∨ p1 = s1.clock ∧
+                  expSizeHOL p2 < expSizeHOL (.app op t) →
+                ∀ (s' : State σ) (env' : SemEnv Value),
+                  ∃ (s1' : State σ) (r1' : Result Value Value),
+                    BigStepEvaluate true env' { s' with clock := p1 } p2
+                      (s1', r1') := by
+            intro p1 p2 hcond s' env'
+            refine hprem p1 p2 ?_ s' env'
+            rcases hcond with hlt | ⟨heq, hsz⟩
+            · exact Or.inl (by omega)
+            · rcases Nat.lt_or_eq_of_le hclk with hlt | hEq
+              · exact Or.inl (by omega)
+              · refine Or.inr ⟨by omega, ?_⟩
+                have hltTail := expSizeHOL_app_tail_lt op h t
+                omega
+          obtain ⟨s2, r2, ht⟩ := ih s1 env s1.clock hpremT
+          have ht' : BigStepEvaluateList true env s1 t (s2, r2) := ht
+          cases r2 with
+          | val vs =>
+              exact ⟨s2, .val (v :: vs),
+                BigStepEvaluateList.consVal true env h t v vs
+                  { s with clock := count' } s1 s2 he ht'⟩
+          | err err =>
+              exact ⟨s2, .err err,
+                BigStepEvaluateList.consTailErr true env h t v err
+                  { s with clock := count' } s1 s2 he ht'⟩
+
+/-- HOL `eval_match_total` (`bigClockScript.sml:451-487`, `[local]`).
+    Proof-length note: HOL's proof is 25 lines; this port is about 2.4x that
+    with the private match-size helpers counted (61 total lines), because the
+    pattern-match result, binding disjointness, and premise bounds are split
+    explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "eval_match_total" 451]
+theorem evalMatchTotal {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (l : List (Pat × AstHOL.Exp))
+      (_i : Nat) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
+      (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
+        p_1 < count' ∨ p_1 = count' ∧
+            expSizeHOL p_2 < expSizeHOL (.mat e' l) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p_1 } p_2 (s1, r1)) ∧
+      s.clock ≤ count' →
+      ∃ (s2 : State σ) (r2 : Result Value Value),
+        BigStepEvaluateMatch true env s v l err_v (s2, r2) := by
+  intro s env l i count' v err_v e'
+  induction l generalizing s env count' with
+  | nil =>
+      intro _h
+      exact ⟨s, .err (.raise err_v),
+        BigStepEvaluateMatch.nil true env v err_v s⟩
+  | cons clause rest ih =>
+      rcases clause with ⟨p, e⟩
+      intro h
+      obtain ⟨hprem, hclock⟩ := h
+      by_cases hdist : (patBindings p).Nodup
+      · cases hm : pmatch env.c s.refs p v [] with
+        | typeError =>
+            exact ⟨s, .err (.abort .typeError),
+              BigStepEvaluateMatch.consTypeError true env v p e rest s err_v hm⟩
+        | «match» env' =>
+            have hcond : s.clock < count' ∨ s.clock = count' ∧
+                expSizeHOL e < expSizeHOL (.mat e' ((p, e) :: rest)) := by
+              rcases Nat.lt_or_eq_of_le hclock with hlt | hEq
+              · exact Or.inl hlt
+              · exact Or.inr ⟨hEq, expSizeHOL_mat_head_lt e' p e rest⟩
+            obtain ⟨s1, r1, he⟩ := hprem s.clock e hcond s
+              { env with v := nsAppend (alistToNs env') env.v }
+            have he' : BigStepEvaluate true
+                { env with v := nsAppend (alistToNs env') env.v } s e (s1, r1) := he
+            exact ⟨s1, r1,
+              BigStepEvaluateMatch.consMatch true env env' v p rest e
+                (s1, r1) err_v s hdist hm he'⟩
+        | noMatch =>
+            have hrestPrem : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+                p1 < count' ∨ p1 = count' ∧
+                    expSizeHOL p2 < expSizeHOL (.mat e' rest) →
+                  ∀ (s' : State σ) (env'' : SemEnv Value),
+                    ∃ (s1' : State σ) (r1' : Result Value Value),
+                      BigStepEvaluate true env'' { s' with clock := p1 } p2
+                        (s1', r1') := by
+              intro p1 p2 hcond s' env''
+              refine hprem p1 p2 ?_ s' env''
+              rcases hcond with hlt | ⟨heq, hsz⟩
+              · exact Or.inl hlt
+              · refine Or.inr ⟨heq, ?_⟩
+                have hltTail := expSizeHOL_mat_tail_lt e' p e rest
+                omega
+            obtain ⟨s2, r2, hrest⟩ := ih s env count' ⟨hrestPrem, hclock⟩
+            exact ⟨s2, r2,
+              BigStepEvaluateMatch.consNoMatch true env v p e rest
+                (s2, r2) s err_v hdist hm hrest⟩
+      · exact ⟨s, .err (.abort .typeError),
+          BigStepEvaluateMatch.consBadBindings true env v p e rest s err_v hdist⟩
+
+/-- HOL `eval_handle_total` (`bigClockScript.sml:489-525`, `[local]`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "eval_handle_total" 489]
+theorem evalHandleTotal {σ : Type} :
+    ∀ (env : SemEnv Value) (s : State σ) (l : List (Pat × AstHOL.Exp))
+      (_i : Nat) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
+      (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
+        p_1 < count' ∨ p_1 = count' ∧
+            expSizeHOL p_2 <
+              expSizeHOL e' +
+                (listSizeHOL (pairSizeHOL patSize expSizeHOL) l + 1) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p_1 } p_2 (s1, r1)) ∧
+      s.clock ≤ count' →
+      ∃ (s2 : State σ) (r2 : Result Value Value),
+        BigStepEvaluateMatch true env s v l err_v (s2, r2) := by
+  intro env s l i count' v err_v e' h
+  have hbound := expSizeHOL_mat_eq e' l
+  refine evalMatchTotal s env l i count' v err_v e' ⟨?_, h.2⟩
+  intro p1 p2 hcond s' env'
+  refine h.1 p1 p2 ?_ s' env'
+  rcases hcond with hlt | ⟨heq, hsz⟩
+  · exact Or.inl hlt
+  · refine Or.inr ⟨heq, ?_⟩
+    rw [← hbound]
+    exact hsz
+
+/-- HOL `evaluate_raise_empty_ctor`
+    (`bigClockScript.sml:527-535`, `[local]`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that
+    (11 own lines), because the constructor-arity check and build-conversion
+    witness are assembled explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "evaluate_raise_empty_ctor" 527]
+theorem evaluateRaiseEmptyCtor {σ : Type} :
+    ∀ (ck : Bool) (s : State σ) (env : SemEnv Value) (_x : Value)
+      (cn : Option (Ident ModN ConN)),
+      ∃ err : ErrorResult Value,
+        BigStepEvaluate ck env s (.raise (.con cn [])) (s, .err err) := by
+  intro ck s env _x cn
+  by_cases hcheck : doConCheck env.c cn 0 = true
+  · obtain ⟨v, hv⟩ :=
+      Flapjack.SemanticPrimitivesProps.doConCheck_buildConv env.c cn [] 0 hcheck
+    refine ⟨.raise v, ?_⟩
+    exact BigStepEvaluate.raiseRval ck env (.con cn []) s s v
+      (BigStepEvaluate.conNone ck env cn [] [] s s v hcheck hv
+        (BigStepEvaluateList.nil ck env s))
+  · exact ⟨.abort .typeError,
+      BigStepEvaluate.raiseRerr ck env (.con cn []) s s (.abort .typeError)
+        (BigStepEvaluate.conBadCheck ck env cn [] s hcheck)⟩
 
 end Flapjack.AltSemantics

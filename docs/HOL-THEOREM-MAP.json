@@ -177344,5 +177344,68 @@
   "lean_name": "bigClockedUnclockedEquivList",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture big_clocked_unclocked_equiv_list_typed in big_clock_typed_probe.out: HOL states forall s env e s' r1, evaluate_list F env s e (s',r1) iff exists c, evaluate_list T env (s with clock := c) e (s' with clock := 0,r1) ∧ r1 ≠ Rerr (Rabort Rtimeout_error) ∧ s.clock = s'.clock, with e : exp list and r1 : (v list, v) result, over shared state type α. Lean bigClockedUnclockedEquivList keeps binder order s, env, es, s', r1 and the iff, renders F/T as false/true and the tags as .err/.abort/.timeoutError. The forward direction uses bigUnclockedUnchanged's list conjunct and addClock's list conjunct, and the reverse uses bigUnclockedIgnore's list conjunct with withClockWithClock and withSameClock state rewrites. Proof-length note: HOL's proof is 3 lines; this port is about 5.3x that (16 own lines), because the two directions explicitly assemble the clock-change witnesses and list-result state updates. No quantifier, premise or carrier change; relation names mention BigStepEvaluateList and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "wf_lem",
+  "hol_line": 381,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "wfLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay wf_lem_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:381-387: HOL states WF (($< :(num->num->bool)) LEX measure exp_size). Lean wfLem states WellFounded (holLex (fun a b : Nat => a < b) (fun a b : Exp => expSizeHOL a < expSizeHOL b)); holLex is the tagged LEX_DEF port and measure exp_size is the pointwise expSizeHOL comparison. expSizeHOL is the untagged transcription of the generated ast$exp_size equations captured as exp_size_def_typed in ast_syntax_probe.out. Proof-length note: HOL's proof is 3 lines; this port is about 4.3x that (13 own lines), because it constructs the Nat and expression measures separately and transfers the lexicographic relation. No quantifier, premise or carrier change; relation names mention holLex under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "ind",
+  "hol_line": 389,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "expInd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture ind_typed in big_clock_typed_probe.out for the [local] derived HOL theorem at bigClockScript.sml:389-390: HOL's SIMP_RULE with wf_lem applied to WF_INDUCTION_THM gives forall P, (forall x, (forall y, ($< LEX measure exp_size) y x ==> P y) ==> P x) ==> forall x, P x over num # exp. Lean expInd binds P then the step and point, with the same holLex relation and expSizeHOL measure; the proof is WellFounded.induction wfLem. No quantifier, premise or carrier change; relation names mention holLex under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "eval_list_total",
+  "hol_line": 392,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "evalListTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eval_list_total_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:392-420: HOL binds s env l i count' and states the premise over p_1 p_2 and inner s' env' implying an evaluation of p_2 at clock p_1, with the bound disjunction p_1 < count' or p_1 = count' and exp_size p_2 < exp_size (Con i l), and concludes exists s2 r2, evaluate_list T env (s with clock := count') l (s2,r2). Lean evalListTotal keeps that binder and quantifier order, the result types (v,v) result and (v list,v) result, and renders exp_size with the untagged generated expSizeHOL captured by exp_size_def_typed. The proof inducts on l, uses private expSizeHOL_con_head_lt/expSizeHOL_con_tail_lt helpers and clockMonotone. Proof-length note: HOL's proof is 18 lines; this port is about 2.8x that with the private size-comparison helpers counted (51 total lines), because the tail bound and clock monotonicity are derived explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "eval_list_total_app",
+  "hol_line": 422,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "evalListTotalApp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eval_list_total_app_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:422-449: HOL binds s env es i count' explicitly and free op outermost after them, with bound exp_size p_2 < exp_size (App op es). Lean evalListTotalApp binds s env es then vacuous i (retained as _i) and count', then free op, uses the untagged generated expSizeHOL, and keeps the same premise and exists result types. The proof mirrors evalListTotal with private expSizeHOL_app_head_lt/expSizeHOL_app_tail_lt and clockMonotone. Proof-length note: HOL's proof is 17 lines; this port is about 3x that with the private size-comparison helpers counted (51 total lines), because the tail bound and clock monotonicity are derived explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "eval_match_total",
+  "hol_line": 451,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "evalMatchTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eval_match_total_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:451-487: HOL binds s env l i count' v err_v explicitly and free e' after them, with conjunction premise (forall p_1 p_2, bound on exp_size (Mat e' l), inner forall s env) and s.clock <= count', concluding exists s2 r2, evaluate_match T env s v l err_v (s2,r2). Lean evalMatchTotal keeps that binder order (vacuous i as _i), the single conjunction premise, the untagged generated expSizeHOL, and the result types. The proof inducts on l, splits on pat_bindings disjointness and the pmatch result, uses private expSizeHOL_mat_head_lt/expSizeHOL_mat_tail_lt helpers and clock premise transport. Proof-length note: HOL's proof is 25 lines; this port is about 2.4x that with the private match-size helpers counted (61 total lines), because the pattern-match result, binding disjointness, and premise bounds are split explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "eval_handle_total",
+  "hol_line": 489,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "evalHandleTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eval_handle_total_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:489-525: HOL binds env s l i count' v err_v explicitly and free e' after them, with bound exp_size p_2 < exp_size e' + (list_size (pair_size pat_size exp_size) l + 1) and the same conjunction premise and evaluate_match conclusion as eval_match_total. Lean evalHandleTotal keeps that binder order (vacuous i as _i), preserves the expanded bound literally with listSizeHOL/pairSizeHOL/patSize and the untagged expSizeHOL, and proves the statement from evalMatchTotal using the private expSizeHOL_mat_eq equality. No proof-length note is needed (the body is within twice HOL's 25 lines); no quantifier, premise or carrier change, and relation names mention BigStepEvaluate and BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "evaluate_raise_empty_ctor",
+  "hol_line": 527,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "evaluateRaiseEmptyCtor",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_raise_empty_ctor_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:527-535: HOL binds ck s env x cn and concludes exists err : v error_result, evaluate ck env s (Raise (Con cn [])) (s, Rerr err). Lean evaluateRaiseEmptyCtor keeps that binder order with vacuous x retained as _x, the ErrorResult Value existential, the .raise/.con/.err form and the unchanged state; the proof splits doConCheck and uses the tagged doConCheck_buildConv together with conNone/conBadCheck and raiseRval/raiseRerr. Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that (11 own lines), because the constructor-arity check and build-conversion witness are assembled explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate under SOUNDNESS item 8."
 }
 ]
