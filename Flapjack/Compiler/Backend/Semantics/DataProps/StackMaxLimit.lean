@@ -9,6 +9,7 @@ public import Flapjack.Compiler.Backend.Semantics.DataProps.CutFields
 public import Flapjack.Compiler.Backend.Semantics.DataProps.Jump
 public import Flapjack.Compiler.Backend.Semantics.DataSem.EvaluateClock
 public import Flapjack.Misc.ClockWeightInduction
+import Flapjack.Misc.ProofTactics.Cases
 public import Flapjack.HolRef
 
 @[expose] public section
@@ -57,109 +58,12 @@ theorem doAppAux_limits {C F : Type} (op : ClosLang.Op) (values : List Value)
     (state next : State C F) (value : Value)
     (run : doAppAux op values state = .val (value, next)) :
     next.limits = state.limits := by
-  cases op with
-  | ffi name =>
-    rcases values with _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩ <;>
-      simp only [doAppAux] at run
-    all_goals repeat' (first | split at run | simp_all)
-    all_goals rcases run with ⟨_, rfl⟩
-    all_goals simp
-  | intOp o =>
-    cases h : applyNonFfi (.intOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.intOp o) values state next value h
-  | wordOp o =>
-    cases h : applyNonFfi (.wordOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.wordOp o) values state next value h
-  | label l =>
-    cases h : applyNonFfi (.label l) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.label l) values state next value h
-  | install =>
-    cases h : applyNonFfi (.install) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.install) values state next value h
-  | thunkOp o =>
-    cases h : applyNonFfi (.thunkOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.thunkOp o) values state next value h
-  | globOp o =>
-    cases h : applyNonFfi (.globOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.globOp o) values state next value h
-  | blockOp o =>
-    cases h : applyNonFfi (.blockOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.blockOp o) values state next value h
-  | memOp o =>
-    cases h : applyNonFfi (.memOp o) values state with
-    | none =>
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-    | some pair =>
-      obtain ⟨value', next'⟩ := pair
-      simp only [doAppAux] at run
-      simp only [h] at run
-      cases run
-      exact applyNonFfi_limits (.memOp o) values state next value h
+  cases op
+  all_goals simp only [doAppAux] at run
+  all_goals case_eqs at run
+  all_goals first
+    | rfl
+    | exact applyNonFfi_limits _ values state next value (by assumption)
 
 end
 

@@ -22,7 +22,8 @@ same shape.
   `close_cases? => tac` suggests that list.
 * `case_eqs at h` is `gvs [AllCaseEqs ()]` for one hypothesis: it splits every
   `match` and `if` in `h`, discards the impossible branches, and substitutes
-  the variable equations that remain.
+  the variable equations that remain. `case_eqs at h₁ h₂ ⊢` does this for
+  several hypotheses and for the conclusion.
 
 `unfoldSplit f` in `Flapjack/Misc/ProofTactics.lean` is the older, unhygienic
 form of `case_eqs` for a hypothesis named `run`.
@@ -272,6 +273,7 @@ private partial def destructHyps (goal : MVarId) (pending : List Name)
   match pending with
   | [] => return some (goal, finished)
   | name :: rest =>
+    Core.checkSystem "case_eqs"
     goal.withContext do
       let some decl := (← getLCtx).findFromUserName? name
         | destructHyps goal rest finished
@@ -349,10 +351,12 @@ The reduction is `dsimp only` (beta, a `match` on a constructor, a projection
 of a constructor, `let`) together with `pure` and bind of `Option` applied to
 `some` or `none`. It unfolds no definition. The loop ends because `dsimp only`
 fails on a reduced hypothesis; `rounds` bounds it as well. -/
-private partial def splitAndReduce (h : TSyntax `ident) (goal : MVarId) (rounds : Nat := 64) :
-    TacticM (Array MVarId) := do
+private partial def splitAndReduce (h : Option (TSyntax `ident)) (goal : MVarId)
+    (rounds : Nat := 64) : TacticM (Array MVarId) := do
   setGoals [goal]
-  evalTactic (← `(tactic| repeat' split at $h:ident))
+  match h with
+  | some h => evalTactic (← `(tactic| repeat' split at $h:ident))
+  | none => evalTactic (← `(tactic| repeat' split))
   let branches ← getUnsolvedGoals
   let mut results : Array MVarId := #[]
   for branch in branches do
@@ -360,9 +364,15 @@ private partial def splitAndReduce (h : TSyntax `ident) (goal : MVarId) (rounds 
     -- `dsimp` fails when it changes nothing; the `catch` restores the state.
     let reduced ←
       try
-        withoutRecover <| evalTactic (← `(tactic|
-          dsimp only [Option.pure_def, some_bind, none_bind, Option.bind_some,
-            Option.bind_none] at $h:ident))
+        match h with
+        | some h =>
+          withoutRecover <| evalTactic (← `(tactic|
+            dsimp only [Option.pure_def, some_bind, none_bind, Option.bind_some,
+              Option.bind_none] at $h:ident))
+        | none =>
+          withoutRecover <| evalTactic (← `(tactic|
+            dsimp only [Option.pure_def, some_bind, none_bind, Option.bind_some,
+              Option.bind_none]))
         pure true
       catch _ =>
         pure false
@@ -395,17 +405,44 @@ the evaluator has been unfolded. On the main goal it
 4. drops every equation `t = t`;
 5. substitutes each resulting equation that has a variable on one side.
 
-Only `h` and its parts are analysed, and no definition is unfolded: a bind
-whose first argument is not `some` or `none` stays as it is unless it was
-unfolded to a `match` beforehand. A branch stays open when it is impossible
-for another reason, for example when two discriminant equations that `split`
-added contradict each other (`f x = some v` and `f x = none`); close such a
-branch with `simp_all` or `contradiction` after `case_eqs`.
+Each branch is then checked against the rest of its context:
+
+6. a discriminant hypothesis that `split` added is taken apart like `h` when
+   it is `False`, `t = t`, or an equation between literals or constructor
+   applications. So a `match` on `(a, b)` with pattern `(x, y)` leaves no
+   second copy of the variables;
+7. two hypotheses that equate the same term with constructor applications
+   (`f x = some v` and `f x = some w`, or `f x = none`) are combined: the
+   branch is closed when the constructors differ, and otherwise the arguments
+   are identified. The second hypothesis is then dropped if it is a part of
+   `h` or has an inaccessible name (as the equations that `split` adds do); a
+   hypothesis with an accessible name is used but stays;
+8. a branch is closed when a hypothesis `∀ xs, d = p xs → False`, which
+   `split` adds in the catch-all branch of a `match`, is refuted by an
+   equation `d = p ys` of the context. A `match` on several scrutinees needs
+   one such equation for each of them. This does not apply when a scrutinee
+   is a variable: `split` then states the branch with heterogeneous
+   equations, so substitute the variable first (`subst`);
+9. a branch is closed when `contradiction` closes it, in particular when a
+   hypothesis `res ≠ some .error` has become `some .error ≠ some .error`.
+
+`case_eqs at h₁ h₂` analyses the hypotheses one after the other in every
+branch. `case_eqs at ⊢` splits the conclusion in the same way and applies
+steps 6 to 9 to each branch; `case_eqs at h ⊢` does both. With step 7 this
+follows a second run of an evaluator in step with a first one: when `h` has
+been analysed and the conclusion scrutinises the same terms, every branch of
+the conclusion that disagrees with `h` is closed.
+
+No definition is unfolded: a bind whose first argument is not `some` or `none`
+stays as it is unless it was unfolded to a `match` beforehand. Steps 7 and 8
+compare terms syntactically (up to instances of reducible definitions), so
+bring both sides to the same form first. A branch that is impossible for
+another reason stays open.
 
 The parts of `h` that remain are again called `h` (the last one is the
 accessible one; use `rename_i` for the others), and the discriminant equations
 that `split` adds are anonymous. Other goals are untouched. The tactic fails
-if `h` is not a hypothesis of the main goal; it succeeds without change when
+if a named hypothesis is not in the main goal; it succeeds without change when
 there is nothing to split or take apart.
 
 ```lean
@@ -419,37 +456,216 @@ example (f : Nat → Option Nat) (x y : Nat)
 Here the `none` branch is closed, and in the `some v` branch `y` is replaced
 by `v` and `x` by `3`, leaving the discriminant equation `f 3 = some v`.
 -/
-syntax (name := caseEqs) "case_eqs" " at " ident : tactic
+syntax (name := caseEqs) "case_eqs" " at" (ppSpace colGt ident)* (" ⊢")? : tactic
 
-elab_rules : tactic
-  | `(tactic| case_eqs at $h:ident) => do
-    let main ← getMainGoal
-    let others := (← getUnsolvedGoals).filter (· != main)
-    main.withContext do
-      if ((← getLCtx).findFromUserName? h.getId).isNone then
-        throwErrorAt h "case_eqs: there is no hypothesis `{h.getId}` in the main goal"
-    let branches ← splitAndReduce h main
-    let mut results : Array MVarId := #[]
-    for branch in branches do
+/-- Combine hypotheses that equate one term with two constructor applications:
+from `d = c₁ xs` and `d = c₂ ys` follows `c₁ xs = c₂ ys`, which closes the goal
+when the constructors differ and otherwise identifies `xs` with `ys`. The
+second hypothesis is then dropped when it is redundant and not the user's: its
+name is inaccessible or one of `targets`, and nothing depends on it. Returns
+`none` when the goal was closed.
+
+Termination: every recursive call lowers `fuel`. The first call passes the
+square of the number of hypotheses, which bounds the number of pairs. `handled`
+holds the pairs (by their two statements) that were combined without dropping
+the second hypothesis, so that the remaining fuel is spent on other pairs. -/
+private def resolveClashes (targets : Array Name) (goal : MVarId) (fuel : Nat)
+    (handled : Array (Expr × Expr) := #[]) : MetaM (Option MVarId) := do
+  match fuel with
+  | 0 => return some goal
+  | fuel + 1 =>
+    Core.checkSystem "case_eqs"
+    let found ← goal.withContext do
+      let mut equations : Array (FVarId × Expr × Expr × Expr) := #[]
+      for decl in ← getLCtx do
+        if decl.isImplementationDetail then continue
+        let type ← whnfR (← instantiateMVars decl.type)
+        let some (_, lhs, rhs) := type.eq? | continue
+        if (← isConstructorApp (← whnfR rhs)) then
+          for (other, otherType, key, value) in equations do
+            if key == lhs && !handled.contains (otherType, type) then
+              return some (other, otherType, value, decl, type, rhs)
+          equations := equations.push (decl.fvarId, type, lhs, rhs)
+      return none
+    let some (first, firstType, firstValue, second, secondType, secondValue) := found
+      | return some goal
+    goal.withContext do
+      let droppable := second.userName.hasMacroScopes || targets.contains second.userName
+      -- A pair whose second equation stays is recorded, so that the search
+      -- does not return it again.
+      if firstValue == secondValue then
+        let cleared ← if droppable then observing? (goal.clear second.fvarId) else pure none
+        let handled := if cleared.isSome then handled else handled.push (firstType, secondType)
+        return ← resolveClashes targets (cleared.getD goal) fuel handled
+      let proof ← mkEqTrans (← mkEqSymm (.fvar first)) second.toExpr
+      let unique ← mkFreshUserName `heq
+      let asserted ← goal.assert unique (← mkEq firstValue secondValue) proof
+      let (_, introduced) ← asserted.intro1P
+      -- Drop the second equation: it follows from the first and the new one.
+      let cleared ←
+        if droppable then observing? (introduced.clear second.fvarId) else pure none
+      let handled := if cleared.isSome then handled else handled.push (firstType, secondType)
+      match ← destructHyps (cleared.getD introduced) [unique] with
+      | none => return none
+      | some (next, remaining) =>
+        -- Beside a second equation that was kept, what is left of the
+        -- combined equation is redundant.
+        let mut current := next
+        if cleared.isNone then
+          for name in remaining do
+            current ← current.withContext do
+              match (← getLCtx).findFromUserName? name with
+              | some decl => return (← observing? (current.clear decl.fvarId)).getD current
+              | none => return current
+        resolveClashes targets current fuel handled
+
+/-- Find proofs for the propositional `holes` from position `index` on among
+the hypotheses `equations` (proof and statement), by unification up to
+reducible definitions. On failure the metavariable context is restored. The
+recursion ends because `index` grows up to the number of holes. -/
+private partial def fillPremises (holes : Array Expr) (equations : Array (Expr × Expr))
+    (index : Nat) : MetaM Bool := do
+  let some hole := holes[index]?
+    | return true
+  let holeType ← inferType hole
+  unless ← isProp holeType do
+    return ← fillPremises holes equations (index + 1)
+  for (equation, equationType) in equations do
+    let filled ← commitWhen do
+      unless ← withReducible (isDefEq holeType equationType) do return false
+      unless ← withReducible (isDefEq hole equation) do return false
+      fillPremises holes equations (index + 1)
+    if filled then return true
+  return false
+
+/-- Close `goal` when a hypothesis `∀ xs, d₁ = p₁ xs → … → dₙ = pₙ xs → False`,
+which `split` adds in the catch-all branch of a `match` on `d₁, …, dₙ`, is
+refuted by equations `dᵢ = pᵢ ys` in the context. Returns whether the goal was
+closed. -/
+private def closeByFallthrough (goal : MVarId) : MetaM Bool :=
+  goal.withContext do
+    let mut equations : Array (Expr × Expr) := #[]
+    let mut negations : Array (Expr × Expr) := #[]
+    for decl in ← getLCtx do
+      if decl.isImplementationDetail then continue
+      let type ← instantiateMVars decl.type
+      if type.isForall then
+        if type.getForallBody.isFalse then
+          negations := negations.push (decl.toExpr, type)
+      else if type.isAppOfArity ``Eq 3 then
+        equations := equations.push (decl.toExpr, type)
+    for (negation, negationType) in negations do
+      Core.checkSystem "case_eqs"
+      let closed ← commitWhen do
+        let (holes, _, _) ← forallMetaTelescope negationType
+        unless ← fillPremises holes equations 0 do return false
+        let proof ← instantiateMVars (mkAppN negation holes)
+        if proof.hasExprMVar then return false
+        goal.assign (← mkFalseElim (← goal.getType) proof)
+        return true
+      if closed then return true
+    return false
+
+/-- Whether a hypothesis of type `type` that `split` added is taken apart by
+`case_eqs`: `False`, `t = t`, an equation between constructor applications or
+an equation decided by literal arithmetic. Other discriminant facts, such as
+`f x = some v` or the condition of an `if`, are kept as they are. -/
+private def isDestructedDiscriminant (type : Expr) : MetaM Bool := do
+  let type ← whnfR type
+  if type.isFalse then return true
+  let some (_, lhs, rhs) := type.eq? | return false
+  if lhs == rhs then return true
+  if (← isLiteralEquation lhs rhs) then return true
+  isConstructorEquation type
+
+/-- `case_eqs` for one hypothesis `h` of `goal`, or for its conclusion when `h`
+is `none`. Returns the branches that stay open. -/
+private def caseEqsAt (h : Option (TSyntax `ident)) (goal : MVarId) :
+    TacticM (Array MVarId) := do
+  let before ← goal.withContext do
+    return (← getLCtx).foldl (init := (∅ : FVarIdSet)) fun known decl => known.insert decl.fvarId
+  let branches ← splitAndReduce h goal
+  let mut results : Array MVarId := #[]
+  for branch in branches do
+    -- The hypotheses that `split` added have inaccessible names.
+    let added ← branch.withContext do
+      let mut added : Array FVarId := #[]
+      for decl in ← getLCtx do
+        if decl.isImplementationDetail || before.contains decl.fvarId then continue
+        unless decl.userName.hasMacroScopes do continue
+        unless ← isProp decl.type do continue
+        if ← isDestructedDiscriminant (← instantiateMVars decl.type) then
+          added := added.push decl.fvarId
+      return added
+    let mut current := branch
+    let mut discriminants : List Name := []
+    for fvarId in added do
+      let unique ← mkFreshUserName `heq
+      current ← current.rename fvarId unique
+      discriminants := discriminants ++ [unique]
+    let some (afterDiscriminants, _) ← destructHyps current discriminants
+      | continue
+    current := afterDiscriminants
+    if let some h := h then
       let unique ← mkFreshUserName `h
-      let renamed ← branch.withContext do
+      let renamed ← current.withContext do
         match (← getLCtx).findFromUserName? h.getId with
-        | some decl => return some (← branch.rename decl.fvarId unique)
+        | some decl => return some (← current.rename decl.fvarId unique)
         | none => return none
-      let some start := renamed
-        | results := results.push branch
-          continue
-      match ← destructHyps start [unique] with
-      | none => pure ()
-      | some (goal, remaining) =>
-        let mut current := goal
+      if let some start := renamed then
+        let some (afterHyp, remaining) ← destructHyps start [unique]
+          | continue
+        current := afterHyp
         for name in remaining do
           current ← current.withContext do
             match (← getLCtx).findFromUserName? name with
             | some decl => current.rename decl.fvarId h.getId
             | none => return current
-        results := results.push current
-    setGoals (results.toList ++ others)
+    let targets := match h with
+      | some h => #[h.getId]
+      | none => #[]
+    let hypotheses ← current.withContext do
+      return (← getLCtx).foldl (init := 0) fun count _ => count + 1
+    let some afterClashes ← resolveClashes targets current (hypotheses * hypotheses)
+      | continue
+    current := afterClashes
+    if ← closeByFallthrough current then
+      continue
+    -- A branch that another hypothesis contradicts is closed, for example
+    -- `res ≠ some error` after `res` was replaced by `some error`.
+    if ← current.contradictionCore {} then
+      continue
+    results := results.push current
+  return results
+
+elab_rules : tactic
+  | `(tactic| case_eqs at%$token $hs:ident* $[⊢%$turnstile]?) => do
+    if hs.isEmpty && turnstile.isNone then
+      throwErrorAt token "case_eqs: name a hypothesis or `⊢` after `at`"
+    let main ← getMainGoal
+    let others := (← getUnsolvedGoals).filter (· != main)
+    main.withContext do
+      for h in hs do
+        if ((← getLCtx).findFromUserName? h.getId).isNone then
+          throwErrorAt h "case_eqs: there is no hypothesis `{h.getId}` in the main goal"
+    let mut goals : Array MVarId := #[main]
+    for h in hs do
+      let mut next : Array MVarId := #[]
+      for goal in goals do
+        -- An earlier hypothesis of the list may have used this one up.
+        let present ← goal.withContext do
+          return ((← getLCtx).findFromUserName? h.getId).isSome
+        if present then
+          next := next ++ (← caseEqsAt (some h) goal)
+        else
+          next := next.push goal
+      goals := next
+    if turnstile.isSome then
+      let mut next : Array MVarId := #[]
+      for goal in goals do
+        next := next ++ (← caseEqsAt none goal)
+      goals := next
+    setGoals (goals.toList ++ others)
 
 end Flapjack.ProofTactics
 

@@ -581,77 +581,20 @@ theorem decodeLiteral_canonical (s : Sexp) (lit : Lit) (h : decodeLiteral s = so
         cases rest with
         | cons a r => simp [decodeLiteral, hs] at h
         | nil =>
-          simp only [decodeLiteral, hs] at h
+          simp only [decodeLiteral, hs, bind, Option.bind] at h
           dsimp at h
-          split at h
-          next neg =>
-            cases arg with
-            | num n =>
-              cases n with
-              | zero => simp at h
-              | succ n =>
-                simp at h
-                subst lit
-                simp only [beq_iff_eq] at neg
-                rw [shape]
-                have ineg : -1 + -(n : Int) = Int.negSucc n := by omega
-                rw [ineg]
-                simp [litsexp, listsexp, neg]
-                rfl
-            | sym _ | str _ | cons _ _ => simp at h
-          next notNeg =>
-            split at h
-            next charName =>
-              cases hd : destString arg with
-              | none => simp [hd] at h
-              | some val =>
-                cases val with
-                | implode bytes =>
-                  cases bytes with
-                  | nil => simp [hd] at h
-                  | cons c cs =>
-                    cases cs with
-                    | nil =>
-                      simp [hd] at h
-                      subst lit
-                      have eqArg := (destString_some arg (.implode [c])).1.mp hd
-                      simp only [beq_iff_eq] at charName
-                      rw [shape]
-                      simp [litsexp, listsexp, charName, eqArg]
-                      rfl
-                    | cons d ds => simp [hd] at h
-            next notChar =>
-              cases arg with
-              | num n =>
-                dsimp at h
-                split at h
-                next word8 =>
-                  simp at h
-                  subst lit
-                  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at word8
-                  rw [shape]
-                  simp [litsexp, listsexp, word8.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt word8.2]
-                  rfl
-                next notWord8 =>
-                  split at h
-                  next word64 =>
-                    simp at h
-                    subst lit
-                    simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at word64
-                    rw [shape]
-                    simp [litsexp, listsexp, word64.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt word64.2]
-                    rfl
-                  next notWord64 =>
-                    split at h
-                    next float64 =>
-                      simp at h
-                      subst lit
-                      simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at float64
-                      rw [shape]
-                      simp [litsexp, listsexp, float64.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt float64.2]
-                      rfl
-                    next _ => simp at h
-              | sym _ | str _ | cons _ _ => simp at h
+          case_eqs at h
+          all_goals
+            simp_all [litsexp, listsexp, beq_iff_eq, Bool.and_eq_true,
+              decide_eq_true_eq, destString_some, BitVec.toNat_ofNat, Nat.mod_eq_of_lt]
+          all_goals
+            first
+            | rfl
+            | rename_i arg n hname hne
+              obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hne
+              have ineg : -(m.succ : Int) = Int.negSucc m := by omega
+              rw [ineg]
+              rfl
 
 /-- Decoding an encoded literal returns the original literal. -/
 @[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexplit_litsexp"]
@@ -1184,103 +1127,59 @@ theorem decodeOp_canonical (s : Sexp) (op : Op) (h : decodeOp s = some op) : ops
     | sym name =>
       cases tail with
       | str bytes =>
-        simp only [decodeOp] at h
-        split at h
-        next isFfi =>
-          cases hv : destString (.str bytes) with
-          | none => simp [hv] at h
-          | some value =>
-            simp [hv] at h
-            subst op
-            have encoded := (destString_some (.str bytes) value).1.mp hv
-            simp only [beq_iff_eq] at isFfi
-            have eq := congrArg (fun text => (ofString text).explode) isFfi
-            simp only [ofString_toStringOfBytes, MlString.explode_implode] at eq
-            simp [opsexp, opSym, encoded, eq]
-            rfl
-        next notFfi => simp at h
+        simp only [decodeOp, Option.map] at h
+        case_eqs at h
+        have hv := ‹destString _ = some _›
+        have hname := ‹(_ == "FFI") = true›
+        have encoded := (destString_some _ _).1.mp hv
+        simp only [beq_iff_eq] at hname
+        have eq := congrArg (fun text => (ofString text).explode) hname
+        simp only [ofString_toStringOfBytes, MlString.explode_implode] at eq
+        simp [opsexp, opSym, encoded, eq]
+        rfl
       | sym mode =>
-        simp only [decodeOp, symbolName] at h
-        dsimp at h
-        split at h <;> simp_all
-        all_goals split at h <;> simp_all
+        simp only [decodeOp, symbolName, bind, Option.bind] at h
+        case_eqs at h
         all_goals
-          first | (have hn := h.1; have ho := h.2; subst op) | subst op
-          have en : name = (ofString (toStringOfBytes (.implode name))).explode := by
+          have hn : name = (ofString (toStringOfBytes (.implode name))).explode := by
             simp [ofString_toStringOfBytes]
-          have em : mode = (ofString (toStringOfBytes (.implode mode))).explode := by
+          have hm : mode = (ofString (toStringOfBytes (.implode mode))).explode := by
             simp [ofString_toStringOfBytes]
-          rw [en, em]
-          clear en em
+          rw [hn, hm]
+          clear hn hm
           simp_all [opsexp, opSym, opMode]
-          constructor <;> rfl
+          constructor
+          all_goals rfl
       | num n =>
         simp only [decodeOp] at h
-        split at h <;> simp_all
+        case_eqs at h
         all_goals
-          subst op
-          rename_i _ heq
-          have eq := congrArg (fun text => (ofString text).explode) heq
+          have eq := congrArg (fun text => (ofString text).explode)
+            ‹toStringOfBytes _ = _›
           simp only [ofString_toStringOfBytes, MlString.explode_implode] at eq
           simp [opsexp, opSym, opShiftName, eq]
           rfl
       | cons left right =>
-        simp only [decodeOp] at h
-        dsimp at h
-        split at h
-        next isArith =>
-          cases ha : decodeArith left with
-          | none => simp [ha] at h
-          | some arith =>
-            cases hb : decodePrimType right with
-            | none => simp [ha, hb] at h
-            | some ty =>
-              simp [ha, hb] at h
-              subst op
-              have ea := decodeArith_canonical left arith ha
-              have eb := decodePrimType_canonical right ty hb
-              simp only [beq_iff_eq] at isArith
-              have en := congrArg (fun text => (ofString text).explode) isArith
-              simp only [ofString_toStringOfBytes, MlString.explode_implode] at en
-              simp [opsexp, opSym, ea, eb, en]
-              rfl
-        next notArith =>
-          split at h
-          next isFromTo =>
-            cases ha : decodePrimType left with
-            | none => simp [ha] at h
-            | some fromTy =>
-              cases hb : decodePrimType right with
-              | none => simp [ha, hb] at h
-              | some toTy =>
-                simp [ha, hb] at h
-                subst op
-                have ea := decodePrimType_canonical left fromTy ha
-                have eb := decodePrimType_canonical right toTy hb
-                simp only [beq_iff_eq] at isFromTo
-                have en := congrArg (fun text => (ofString text).explode) isFromTo
-                simp only [ofString_toStringOfBytes, MlString.explode_implode] at en
-                simp [opsexp, opSym, ea, eb, en]
-                rfl
-          next notFromTo =>
-            split at h
-            next isTest =>
-              cases ha : decodeTest left with
-              | none => simp [ha] at h
-              | some test =>
-                cases hb : decodePrimType right with
-                | none => simp [ha, hb] at h
-                | some ty =>
-                  simp [ha, hb] at h
-                  subst op
-                  have ea := decodeTest_canonical left test ha
-                  have eb := decodePrimType_canonical right ty hb
-                  simp only [beq_iff_eq] at isTest
-                  have en := congrArg (fun text => (ofString text).explode) isTest
-                  simp only [ofString_toStringOfBytes, MlString.explode_implode] at en
-                  simp [opsexp, opSym, ea, eb, en]
-                  rfl
-            next _ => simp at h
+        simp only [decodeOp, bind, Option.bind] at h
+        case_eqs at h
+        all_goals
+          first
+          | have ha := ‹decodeArith left = some _›
+            have ea := decodeArith_canonical _ _ ha
+            have hname := ‹(_ == "Arith") = true›
+          | have ha := ‹decodePrimType left = some _›
+            have ea := decodePrimType_canonical _ _ ha
+            have hname := ‹(_ == "FromTo") = true›
+          | have ha := ‹decodeTest left = some _›
+            have ea := decodeTest_canonical _ _ ha
+            have hname := ‹(_ == "Test") = true›
+          have hb := ‹decodePrimType right = some _›
+          have eb := decodePrimType_canonical _ _ hb
+          simp only [beq_iff_eq] at hname
+          have en := congrArg (fun text => (ofString text).explode) hname
+          simp only [ofString_toStringOfBytes, MlString.explode_implode] at en
+          simp [opsexp, opSym, ea, eb, en]
+          rfl
     | num _ | str _ | cons _ _ => simp [decodeOp] at h
 
 @[hol "cakeml/compiler/parsing/fromSexpScript.sml" "opsexp_11"]

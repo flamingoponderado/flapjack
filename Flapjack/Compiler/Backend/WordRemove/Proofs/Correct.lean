@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.WordRemove.Proofs.CompileState
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Props.EvaluateConsts
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -253,22 +254,8 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
   | .mustTerminate q, s, r, s', h, hne, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.1
       rw [ht] at h
-      by_cases hd : s.termdep = 0
-      · simp only [hd, ite_true, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hd, ite_false] at h
-      rcases hq : evaluate q { s with
-          clock := wordSemMustTerminateLimit width
-          termdep := s.termdep - 1 } with ⟨r1, s1⟩
-      rw [hq] at h
-      have key : r1 ≠ some .timeOut ∧ r = r1 ∧
-          s' = { s1 with clock := s.clock, termdep := s.termdep } := by
-        rcases r1 with _ | (_ | _ | _ | _ | _ | _ | _ | _) <;>
-          simp only [Prod.mk.injEq] at h <;>
-          first
-            | exact absurd h.1.symm hne
-            | exact ⟨by simp, h.1.symm, h.2.symm⟩
-      obtain ⟨hr1, rfl, rfl⟩ := key
+      case_eqs at h
+      rename_i r s1 hq _ hr1
       have hc1 := evaluate_clock q _ r _ hq
       obtain ⟨k, hk⟩ := word_remove_correct_aux c q _ r s1 hq hne hc
       have hdec := evaluate_dec_clock _ _ _ _ hk
@@ -310,140 +297,72 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
       rw [ht] at h
       rw [show removeMustTerminate (WordLangProgHOL.ite cmp r1 ri c1 c2) =
         .ite cmp r1 ri (removeMustTerminate c1) (removeMustTerminate c2) from rfl]
-      rcases hx : getVar r1 s with _ | x
-      · simp only [hx, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      rcases hy : WordSemStateFiniteExact.getVarImm ri s with _ | y
-      · simp only [hx, hy, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hx, hy] at h
-      rcases hw : wordSemWordCmp cmp x y with _ | (_ | _)
-      · simp only [hw, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      · simp only [hw] at h
-        obtain ⟨k, hk⟩ := word_remove_correct_aux c c2 s r s' h hne hc
+      -- The error branches contradict `hne`; the two others run one branch each.
+      case_eqs at h
+      all_goals
+        obtain ⟨k, hk⟩ := word_remove_correct_aux c _ s r s' h hne hc
         refine ⟨k, ?_⟩
-        rw [ht, getVar_compileState, getVarImm_compileState, hx, hy]
-        simp only [hw]
-        exact hk
-      · simp only [hw] at h
-        obtain ⟨k, hk⟩ := word_remove_correct_aux c c1 s r s' h hne hc
-        refine ⟨k, ?_⟩
-        rw [ht, getVar_compileState, getVarImm_compileState, hx, hy]
-        simp only [hw]
-        exact hk
+        simp only [ht, getVar_compileState, getVarImm_compileState, *]
   | .loop names body exitNames, s, r, s', h, hne, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       rw [ht] at h
       rw [show removeMustTerminate (WordLangProgHOL.loop names body exitNames) =
         .loop names (removeMustTerminate body) exitNames from rfl]
-      rcases hcs : cutState (names, .ln) s with _ | x
-      · simp only [hcs, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hcs] at h
-      have hcx := cutState_clock_termdep _ _ _ hcs
-      have hxc : x.compile = removeCompileRel c := by
-        rw [cutState_compile _ _ _ hcs]; exact hc
-      rcases hb : evaluate body x with ⟨r1, s1⟩
-      rw [hb] at h
-      have hc1 := evaluate_clock body x r1 s1 hb
-      have hcomp := (evaluate_consts body x r1 s1 hb).2.2.2.2.1
-      by_cases hcont : wordSemContLoop r1 = true
-      · simp only [hcont, ite_true] at h
-        have hr1 : r1 ≠ some .error ∧ r1 ≠ some .timeOut := by
-          constructor <;> rintro rfl <;> simp [wordSemContLoop] at hcont
-        obtain ⟨k1, hk1⟩ := word_remove_correct_aux c body x r1 s1 hb hr1.1 hxc
-        by_cases hz : s1.clock = 0
-        · simp only [hz, ite_true, Prod.mk.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          refine ⟨k1, ?_⟩
-          rw [ht, cutState_compileState, hcs]
-          simp only [Option.map_some]
-          rw [hk1]
-          simp only [hcont, ite_true]
-          rw [ite_eq_left (by simp [compileState, hz]), flushState_compileState]
-        · simp only [hz, ite_false] at h
-          obtain ⟨k2, hk2⟩ := word_remove_correct_aux c (.loop names body exitNames)
-            (decClock s1) r s' h hne (by show s1.compile = _; rw [← hcomp]; exact hxc)
-          refine ⟨k1 + k2, ?_⟩
-          rw [ht, cutState_compileState, hcs]
-          simp only [Option.map_some]
-          rw [evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, hr1.2⟩ k2]
-          simp only [hcont, ite_true]
-          rw [ite_eq_right (by simp only [compileState]; omega), ← compileState_decClock k2 c s1 hz]
-          exact hk2
-      · simp only [hcont, Bool.false_eq_true, ite_false] at h
-        have hr1 : r1 ≠ some .error := by
-          rintro rfl
-          simp only [wordSemExitLoop, Prod.mk.injEq] at h
-          exact hne h.1.symm
-        obtain ⟨k1, hk1⟩ := word_remove_correct_aux c body x r1 s1 hb hr1 hxc
-        refine ⟨k1, ?_⟩
+      -- Four branches survive `hne`: time-out after the body, the next iteration,
+      -- `break 0`, and any other result of the body. All run the body first.
+      case_eqs at h
+      all_goals
+        have hcs := ‹cutState (names, .ln) s = some _›
+        have hb := ‹evaluate body _ = _›
+        have hcx := cutState_clock_termdep _ _ _ hcs
+        have hxc := (cutState_compile _ _ _ hcs).trans hc
+        have hc1 := evaluate_clock body _ _ _ hb
+        have hcomp := (evaluate_consts body _ _ _ hb).2.2.2.2.1
+        obtain ⟨k1, hk1⟩ := word_remove_correct_aux c body _ _ _ hb
+          (fun hr => by simp_all [wordSemContLoop, wordSemExitLoop]) hxc
+      · refine ⟨k1, ?_⟩
+        simp only [ht, cutState_compileState, Option.map_some, ite_true, *]
+        rw [ite_eq_left (by simp [compileState, *]), flushState_compileState]
+      · rename_i s1 _ hcont hz
+        obtain ⟨k2, hk2⟩ := word_remove_correct_aux c (.loop names body exitNames)
+          (decClock s1) r s' h hne (hcomp.symm.trans hxc)
+        refine ⟨k1 + k2, ?_⟩
         rw [ht, cutState_compileState, hcs]
         simp only [Option.map_some]
-        rw [hk1]
-        simp only [hcont, Bool.false_eq_true, ite_false]
-        rcases r1 with _ | ⟨_, _⟩ | ⟨_, _⟩ | (_ | k) | k | _ | _ | _ | _ <;>
-          simp only [Prod.mk.injEq] at h <;>
-          try (obtain ⟨rfl, rfl⟩ := h; rfl)
-        rw [cutState_compileState]
-        rcases hce : cutState (exitNames, .ln) s1 with _ | s2 <;>
-          simp only [hce, Option.map_none, Option.map_some, Prod.mk.injEq] at h ⊢
-        · obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-        · obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
+        rw [evaluate_add_clock_compileState _ _ _ _ _ _
+          ⟨hk1, fun hr => by simp_all [wordSemContLoop]⟩ k2]
+        simp only [hcont, ite_true]
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), ← compileState_decClock k2 c s1 hz]
+        exact hk2
+      all_goals
+        refine ⟨k1, ?_⟩
+        simp [ht, cutState_compileState, *]
   | .call none dest args handler, s, r, s', h, hne, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
       rw [ht] at h
-      rcases hg : WordSemStateFiniteExact.getVars args s with _ | xs
-      · simp only [hg, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hg] at h
-      by_cases hbad : wordSemBadDestArgs dest args = true
-      · simp only [hbad, ite_true, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hbad, Bool.false_eq_true, ite_false] at h
-      rcases hf : wordSemFindCode dest (wordSemAddRetLoc (none : Option (List Nat × WordLangCutsetsHOL × WordLangProgHOL (BitVec width) × Nat × Nat)) xs) s.code s.stackSize with
-        _ | ⟨args1, prog, ss⟩
-      · simp only [hf, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hf] at h
-      cases handler with
-      | some hv =>
-        simp only [Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      | none =>
-        simp only at h
-        rw [show removeMustTerminate (WordLangProgHOL.call none dest args none) =
-          (.call none dest args none : WordLangProgHOL (BitVec width)) from rfl]
-        by_cases hz : s.clock = 0
-        · simp only [hz, ite_true, Prod.mk.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          refine ⟨0, ?_⟩
-          rw [ht, getVars_compileState, hg]
-          simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I, hf,
-            Option.map_some]
-          rw [ite_eq_left (by simp [compileState, hz]), flushState_compileState]
-        · simp only [hz, ite_false] at h
-          rcases hcv : evaluate prog (WordSemStateFiniteExact.callEnv args1 ss (decClock s)) with
-            ⟨rc, sc⟩
-          rw [hcv] at h
-          have hc1 := evaluate_clock prog _ rc sc hcv
-          by_cases hb : wordSemBadFunReturn rc = true
-          · simp only [hb, ite_true, Prod.mk.injEq] at h
-            exact absurd h.1.symm hne
-          simp only [hb, Bool.false_eq_true, ite_false, Prod.mk.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          obtain ⟨k, hk⟩ := word_remove_correct_aux c prog _ _ sc hcv hne hc
-          refine ⟨k, ?_⟩
-          rw [ht, getVars_compileState, hg]
-          simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I, hf,
-            Option.map_some]
-          rw [ite_eq_right (by simp only [compileState]; omega), ← compileState_decClock k c s hz,
-            callEnv_compileState, hk]
-          simp only [hb, Bool.false_eq_true, ite_false]
+      -- Two branches survive `hne`: time-out at the call, and the callee's result.
+      case_eqs at h
+      · refine ⟨0, ?_⟩
+        simp only [removeMustTerminate, ht, getVars_compileState, cs_code, cs_stackSize,
+          findCode_map_I, Option.map_some, Bool.false_eq_true, ite_false, *]
+        rw [ite_eq_left (by simp [compileState, *]), flushState_compileState]
+      · rename_i hz _ _ _ hcv hb
+        have hc1 := evaluate_clock _ _ _ _ hcv
+        obtain ⟨k, hk⟩ := word_remove_correct_aux c _ _ _ _ hcv hne hc
+        refine ⟨k, ?_⟩
+        simp only [removeMustTerminate, ht, getVars_compileState, cs_code, cs_stackSize,
+          findCode_map_I, Option.map_some, Bool.false_eq_true, ite_false, *]
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), ← compileState_decClock k c s hz,
+          callEnv_compileState, hk]
+        simp only [hb, Bool.false_eq_true, ite_false]
   | .call (some (n, names, retHandler, l1, l2)) dest args handler, s, r, s', h, hne, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
       rw [ht] at h
+      simp only [wordSemAddRetLoc] at h
       have hrm : removeMustTerminate
           (WordLangProgHOL.call (some (n, names, retHandler, l1, l2)) dest args handler) =
           .call (some (n, names, removeMustTerminate retHandler, l1, l2)) dest args
@@ -452,141 +371,85 @@ theorem word_remove_correct_aux (c : WordCompileFn width C) :
         | none => rfl
         | some hv => obtain ⟨_, _, _, _⟩ := hv; rfl
       rw [hrm]
-      rcases hg : WordSemStateFiniteExact.getVars args s with _ | xs
-      · simp only [hg, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hg] at h
-      by_cases hbad : wordSemBadDestArgs dest args = true
-      · simp only [hbad, ite_true, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hbad, Bool.false_eq_true, ite_false] at h
-      rcases hf : wordSemFindCode dest (wordSemAddRetLoc (some (n, names, retHandler, l1, l2)) xs)
-          s.code s.stackSize with _ | ⟨args1, prog, ss⟩
-      · simp only [hf, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hf] at h
-      simp only [wordSemAddRetLoc] at hf
-      by_cases hdc : sptDomainEmpty names.fst ∨ ¬ n.Nodup
-      · simp only [hdc, ite_true, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hdc, ite_false] at h
-      rcases hce : wordSemCutEnvs names s.locals with _ | envs
-      · simp only [hce, Prod.mk.injEq] at h
-        exact absurd h.1.symm hne
-      simp only [hce] at h
-      have hpm : ∀ (t : WordSemStateFiniteExact width C F),
+      have hpm : ∀ envs (t : WordSemStateFiniteExact width C F),
           pushEnv envs (handler.map (fun hv => (hv.1, removeMustTerminate hv.2.1, hv.2.2.1, hv.2.2.2))) t =
             pushEnv envs handler t := by
-        intro t
+        intro envs t
         cases handler with
         | none => rfl
         | some hv => obtain ⟨_, _, _, _⟩ := hv; rfl
-      by_cases hz : s.clock = 0
-      · simp only [hz, ite_true, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        refine ⟨0, ?_⟩
-        rw [ht, getVars_compileState, hg]
-        simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I,
-          wordSemAddRetLoc, hf, Option.map_some, hdc, cs_locals, hce]
-        rw [ite_eq_left (by simp [compileState, hz]), hpm, pushEnv_compileState, callEnv_compileState]
-        simp only [compileState, flushState, hz]
-      simp only [hz, ite_false] at h
-      rcases hcv : evaluate prog
-          (WordSemStateFiniteExact.callEnv args1 ss (pushEnv envs handler (decClock s))) with
-        ⟨rc, s2⟩
-      rw [hcv] at h
-      have hc1 := evaluate_clock prog _ rc s2 hcv
-      have hTc : (WordSemStateFiniteExact.callEnv args1 ss (pushEnv envs handler (decClock s))).compile =
-          removeCompileRel c := by
+      have hTc : ∀ args1 ss envs,
+          (WordSemStateFiniteExact.callEnv args1 ss (pushEnv envs handler (decClock s))).compile =
+            removeCompileRel c := by
+        intro args1 ss envs
         rcases handler with _ | ⟨_, _, _, _⟩ <;> exact hc
-      have hcomp := (evaluate_consts prog _ rc s2 hcv).2.2.2.2.1
-      have htgt : ∀ k, WordSemStateFiniteExact.callEnv args1 ss
-          (pushEnv envs (handler.map (fun hv => (hv.1, removeMustTerminate hv.2.1, hv.2.2.1, hv.2.2.2)))
-            (decClock (compileState k c s))) =
+      have htgt : ∀ args1 ss envs k, ¬ s.clock = 0 → WordSemStateFiniteExact.callEnv args1 ss
+          (pushEnv envs handler (decClock (compileState k c s))) =
           compileState k c
             (WordSemStateFiniteExact.callEnv args1 ss (pushEnv envs handler (decClock s))) := by
-        intro k
-        rw [← compileState_decClock k c s hz, hpm, pushEnv_compileState, callEnv_compileState]
-      rcases rc with _ | ⟨x, ys⟩ | ⟨x, y⟩ | k | k | _ | _ | _ | _
-      rotate_left
-      · by_cases hx : x ≠ WordLocW.loc l1 l2 ∨ ys.length ≠ n.length
-        · simp only [hx, ite_true, Prod.mk.injEq] at h
-          exact absurd h.1.symm hne
-        simp only [hx, ite_false] at h
-        rcases hp : popEnv s2 with _ | s1
-        · simp only [hp, Prod.mk.injEq] at h
-          exact absurd h.1.symm hne
-        simp only [hp] at h
-        have hc2 : s1.clock = s2.clock ∧ s1.termdep = s2.termdep :=
-          ⟨popEnv_clock _ _ hp, popEnv_termdep _ _ hp⟩
+        intro args1 ss envs k hz
+        rw [← compileState_decClock k c s hz, pushEnv_compileState, callEnv_compileState]
+      -- Five branches survive `hne`: time-out at the call, a returned result, an
+      -- exception without and with a handler, and any other result of the callee.
+      case_eqs at h
+      all_goals
+        simp only [ht, getVars_compileState, cs_code, cs_stackSize, findCode_map_I,
+          wordSemAddRetLoc, Option.map_some, cs_locals, Bool.false_eq_true, ite_false, *]
+      · refine ⟨0, ?_⟩
+        rw [ite_eq_left (by simp [compileState, *]), pushEnv_compileState, callEnv_compileState]
+        simp only [compileState, flushState, *]
+      all_goals
+        have hz := ‹¬s.clock = 0›
+        have hcv := ‹evaluate _ (WordSemStateFiniteExact.callEnv _ _ _) = _›
+        have hc1 := evaluate_clock _ _ _ _ hcv
+        have hcomp := (evaluate_consts _ _ _ _ hcv).2.2.2.2.1
+        obtain ⟨k1, hk1⟩ := word_remove_correct_aux c _ _ _ _ hcv
+          (by first | exact hne | simp) (hTc _ _ _)
+      · rename_i x ys s2 _ hx _ s1 hp hdom
+        have hc2 := And.intro (popEnv_clock _ _ hp) (popEnv_termdep _ _ hp)
         have hs1c : s1.compile = s2.compile := by
           unfold popEnv at hp
           split at hp <;> cases hp <;> rfl
-        by_cases hdom : sptDomainEqUnion s1.locals envs.fst envs.snd
-        · simp only [hdom, ite_true] at h
-          obtain ⟨k1, hk1⟩ := word_remove_correct_aux c prog _ _ s2 hcv (by simp) hTc
-          obtain ⟨k2, hk2⟩ := word_remove_correct_aux c retHandler (setVars n ys s1) r s' h hne
-            (by show s1.compile = _; rw [hs1c, ← hcomp]; exact hTc)
-          refine ⟨k1 + k2, ?_⟩
-          rw [ht, getVars_compileState, hg]
-          simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I,
-            wordSemAddRetLoc, hf, Option.map_some, hdc, cs_locals, hce]
-          rw [ite_eq_right (by simp only [compileState]; omega), htgt,
-            evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
-          simp only [hx, ite_false, popEnv_compileState, hp, Option.map_some, cs_locals, hdom,
-            ite_true, setVars_compileState]
-          exact hk2
-        · simp only [hdom, ite_false, Prod.mk.injEq] at h
-          exact absurd h.1.symm hne
-      · cases handler with
-        | none =>
-          simp only [Prod.mk.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          obtain ⟨k1, hk1⟩ := word_remove_correct_aux c prog _ _ _ hcv hne hTc
-          refine ⟨k1, ?_⟩
-          rw [ht, getVars_compileState, hg]
-          simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I,
-            wordSemAddRetLoc, hf, Option.map_some, hdc, cs_locals, hce]
-          rw [ite_eq_right (by simp only [compileState]; omega), htgt, hk1]
-          rfl
-        | some hv =>
-          obtain ⟨n', hprog, l1', l2'⟩ := hv
-          simp only at h
-          by_cases hx : x ≠ WordLocW.loc l1' l2'
-          · rw [ite_eq_left hx] at h
-            simp only [Prod.mk.injEq] at h
-            exact absurd h.1.symm hne
-          rw [ite_eq_right hx] at h
-          by_cases hdom : sptDomainEqUnion s2.locals envs.fst envs.snd
-          · simp only [hdom, ite_true] at h
-            obtain ⟨k1, hk1⟩ := word_remove_correct_aux c prog _ _ s2 hcv (by simp) hTc
-            obtain ⟨k2, hk2⟩ := word_remove_correct_aux c hprog (setVar n' y s2) r s' h hne
-              (by show s2.compile = _; rw [← hcomp]; exact hTc)
-            refine ⟨k1 + k2, ?_⟩
-            have htgt' := htgt (k1 + k2)
-            simp only [Option.map_some] at htgt'
-            rw [ht, getVars_compileState, hg]
-            simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I,
-              wordSemAddRetLoc, hf, Option.map_some, hdc, cs_locals, hce]
-            rw [ite_eq_right (by simp only [compileState]; omega), htgt',
-              evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
-            simp only [Option.map_some]
-            rw [ite_eq_right hx]
-            simp only [cs_locals, hdom, ite_true, setVar_compileState]
-            exact hk2
-          · simp only [hdom, ite_false, Prod.mk.injEq] at h
-            exact absurd h.1.symm hne
-      all_goals
-        simp only [Prod.mk.injEq] at h
-        first
-          | exact absurd h.1.symm hne
-          | (obtain ⟨rfl, rfl⟩ := h
-             obtain ⟨k1, hk1⟩ := word_remove_correct_aux c prog _ _ _ hcv hne hTc
-             refine ⟨k1, ?_⟩
-             rw [ht, getVars_compileState, hg]
-             simp only [hbad, Bool.false_eq_true, ite_false, cs_code, cs_stackSize, findCode_map_I,
-               wordSemAddRetLoc, hf, Option.map_some, hdc, cs_locals, hce]
-             rw [ite_eq_right (by simp only [compileState]; omega), htgt, hk1])
+        obtain ⟨k2, hk2⟩ := word_remove_correct_aux c retHandler (setVars n ys s1) r s' h hne
+          (by
+            show s1.compile = _
+            rw [hs1c, ← hcomp]
+            exact hTc _ _ _)
+        refine ⟨k1 + k2, ?_⟩
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz,
+          evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
+        simp only [hx, ite_false, popEnv_compileState, hp, Option.map_some, cs_locals, hdom,
+          ite_true, setVars_compileState]
+        exact hk2
+      · refine ⟨k1, ?_⟩
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz, hk1]
+        rfl
+      · rename_i x y s2 _ n' hprog l1' l2' _ hx hdom
+        obtain ⟨k2, hk2⟩ := word_remove_correct_aux c hprog (setVar n' y s2) r s' h hne
+          (by
+            show s2.compile = _
+            rw [← hcomp]
+            exact hTc _ _ _)
+        refine ⟨k1 + k2, ?_⟩
+        simp only [Option.map_some] at hpm
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), hpm, htgt _ _ _ _ hz,
+          evaluate_add_clock_compileState _ _ _ _ _ _ ⟨hk1, by simp⟩ k2]
+        simp only [Option.map_some]
+        rw [ite_eq_right hx]
+        simp only [cs_locals, hdom, ite_true, setVar_compileState]
+        exact hk2
+      · refine ⟨k1, ?_⟩
+        rw [ite_eq_right (by
+          simp only [compileState]
+          omega), htgt _ _ _ _ hz, hk1]
+        rcases r with _ | ⟨_, _⟩ | ⟨_, _⟩ | _ | _ | _ | _ | _ | _
+        all_goals first | rfl | exact False.elim (by solve_by_elim)
   | .install ptr len dptr dlen names, s, r, s', h, _, hc =>
       ⟨0, by rw [show removeMustTerminate (WordLangProgHOL.install ptr len dptr dlen names) =
           .install ptr len dptr dlen names from rfl, evaluate_install_compileState 0 c s hc, h]⟩

@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.EvaluateApplyColour.Leaves
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -68,7 +69,8 @@ theorem evaluateApplyColour_InstFp {width : Nat} [NeZero width] {C F : Type}
     rw [evaluate] at he ⊢
     rw [evaluate]
     simp only [inst, getFpVar, hfp] at he ⊢
-  case fpMov =>
+  -- Routine floating-point ops only install a fresh FP result and keep the state relation.
+  close_cases leaving fpToInt fpFromInt fpLess fpLessEqual fpEqual fpMovToReg fpMovFromReg =>
     split at he
     · rename_i rst hinst
       repeat' first | split at hinst | cases hinst
@@ -76,121 +78,27 @@ theorem evaluateApplyColour_InstFp {width : Nat} [NeZero width] {C F : Type}
         dsimp only
         exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
     · exact absurd rfl he
-  case fpAbs =>
+  -- Comparison ops write one boolean local and keep the state relation.
+  close_cases leaving fpToInt fpFromInt fpMovToReg fpMovFromReg =>
     split at he
     · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
+      split at hinst
+      · cases hinst
         dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
+        refine ⟨rfl, wsrLocals _ _ hs, ?_⟩
+        simp only [applyColourLocals, setVar]
+        refine strongLocalsRelInsert f _ _ _ _ _ ⟨injInsertOfIset hok.2, ?_⟩
+        exact slrMono hr (fun k hk => (sptDomain_del _ _ k).mpr ⟨hk.2, hk.1⟩)
+      · cases hinst
     · exact absurd rfl he
-  case fpNeg =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpSqrt =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpAdd =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpSub =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpMul =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpDiv =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpFma =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        dsimp only
-        exact ⟨rfl, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpToInt =>
+  -- The two conversions only install a fresh FP result when the width fits.
+  close_cases leaving fpMovToReg fpMovFromReg =>
     split at he
     · rename_i rst hinst
       repeat' first | split at hinst | cases hinst
       all_goals
         simp_all only
         first | exact ⟨rfl, wsrSetFp _ _ hs, hr⟩ | exact ⟨trivial, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpFromInt =>
-    split at he
-    · rename_i rst hinst
-      repeat' first | split at hinst | cases hinst
-      all_goals
-        simp_all only
-        first | exact ⟨rfl, wsrSetFp _ _ hs, hr⟩ | exact ⟨trivial, wsrSetFp _ _ hs, hr⟩
-    · exact absurd rfl he
-  case fpLess =>
-    split at he
-    · rename_i rst hinst
-      split at hinst
-      · cases hinst
-        dsimp only
-        refine ⟨rfl, wsrLocals _ _ hs, ?_⟩
-        simp only [applyColourLocals, setVar]
-        refine strongLocalsRelInsert f _ _ _ _ _ ⟨injInsertOfIset hok.2, ?_⟩
-        exact slrMono hr (fun k hk => (sptDomain_del _ _ k).mpr ⟨hk.2, hk.1⟩)
-      · cases hinst
-    · exact absurd rfl he
-  case fpLessEqual =>
-    split at he
-    · rename_i rst hinst
-      split at hinst
-      · cases hinst
-        dsimp only
-        refine ⟨rfl, wsrLocals _ _ hs, ?_⟩
-        simp only [applyColourLocals, setVar]
-        refine strongLocalsRelInsert f _ _ _ _ _ ⟨injInsertOfIset hok.2, ?_⟩
-        exact slrMono hr (fun k hk => (sptDomain_del _ _ k).mpr ⟨hk.2, hk.1⟩)
-      · cases hinst
-    · exact absurd rfl he
-  case fpEqual =>
-    split at he
-    · rename_i rst hinst
-      split at hinst
-      · cases hinst
-        dsimp only
-        refine ⟨rfl, wsrLocals _ _ hs, ?_⟩
-        simp only [applyColourLocals, setVar]
-        refine strongLocalsRelInsert f _ _ _ _ _ ⟨injInsertOfIset hok.2, ?_⟩
-        exact slrMono hr (fun k hk => (sptDomain_del _ _ k).mpr ⟨hk.2, hk.1⟩)
-      · cases hinst
     · exact absurd rfl he
   case fpMovToReg r1 r2 d =>
     by_cases hw : width = 64

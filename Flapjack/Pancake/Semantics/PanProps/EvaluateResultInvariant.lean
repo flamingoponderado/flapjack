@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateFinite
 public import Flapjack.Pancake.Semantics.PanProps
 public import Flapjack.Pancake.Semantics.PanProps.EvalInvariant
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -297,22 +298,10 @@ private theorem returnStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     (heval : returnStepHOLExact state expression evalExpression = (result, output)) :
     output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  cases hvalue : evalExpression state expression with
-  | none =>
-      simp [returnStepHOLExact, hvalue] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
-  | some value =>
-      have hvalueWf := hevalWf value hvalue
-      by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL state.structs
-          (shapeOfHOLExact value) ≤ 32
-      · simp [returnStepHOLExact, hvalue, hsize] at heval
-        rcases heval with ⟨rfl, rfl⟩
-        exact ⟨rfl, panSemExactStateVarsHOLWf_emptyLocals state hvars,
-          by simp [panSemResultHOLWf, hvalueWf]⟩
-      · simp [returnStepHOLExact, hvalue, hsize] at heval
-        rcases heval with ⟨rfl, rfl⟩
-        exact ⟨rfl, hvars, trivial⟩
+  simp only [returnStepHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    simp_all [panSemResultHOLWf, panSemExactStateVarsHOLWf_emptyLocals]
 
 private theorem raiseStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     [NeZero width] (state : PanSemStateExact width σ) (exception : MlS)
@@ -325,32 +314,10 @@ private theorem raiseStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     (heval : raiseStepHOLExact state exception expression evalExpression = (result, output)) :
     output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  cases hvalue : evalExpression state expression with
-  | none =>
-      simp [raiseStepHOLExact, hvalue] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
-  | some value =>
-      have hvalueWf := hevalWf value hvalue
-      cases hshape : state.eshapes exception with
-      | none =>
-          simp [raiseStepHOLExact, hvalue, hshape] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, hvars, trivial⟩
-      | some shape =>
-          by_cases heq : shapeEqHOL (shapeOfHOLExact value) shape
-          · by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                state.structs (shapeOfHOLExact value) ≤ 32
-            · simp [raiseStepHOLExact, hvalue, hshape, heq, hsize] at heval
-              rcases heval with ⟨rfl, rfl⟩
-              exact ⟨rfl, panSemExactStateVarsHOLWf_emptyLocals state hvars,
-                by simp [panSemResultHOLWf, hvalueWf]⟩
-            · simp [raiseStepHOLExact, hvalue, hshape, heq, hsize] at heval
-              rcases heval with ⟨rfl, rfl⟩
-              exact ⟨rfl, hvars, trivial⟩
-          · simp [raiseStepHOLExact, hvalue, hshape, heq] at heval
-            rcases heval with ⟨rfl, rfl⟩
-            exact ⟨rfl, hvars, trivial⟩
+  simp only [raiseStepHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    simp_all [panSemResultHOLWf, panSemExactStateVarsHOLWf_emptyLocals]
 
 private theorem tickStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     [NeZero width] (state : PanSemStateExact width σ)
@@ -375,54 +342,20 @@ private theorem shMemLoadHOLExact_shapeInvariant {width : Nat} {σ : Type}
     (heval : shMemLoadHOLExact state kind name address nb = (result, output)) :
       output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  unfold shMemLoadHOLExact at heval
-  by_cases hzero : nb = 0
-  · by_cases hdomain : state.shMemaddrs address
-    · generalize hffi : callFFIHOL state.ffi (.sharedMem .mappedRead)
-          [BitVec.ofNat 8 nb] (panWordToBytesHOL address false) = ffiResult at heval
-      cases ffiResult with
-      | final event =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, panSemExactStateVarsHOLWf_emptyLocals state hvars, trivial⟩
-      | ret newFfi bytes =>
-          have hnew : isWfShapeValueHOLExact state.structs
-              (.val (.word (panWordOfBytesHOL (width := width) false 0 bytes))) = true := by
-            simp [isWfShapeValueHOLExact]
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨by cases kind <;> rfl, by
-            have hset := panSemExactStateVarsHOLWf_setKvar state kind name
-              (.val (.word (panWordOfBytesHOL (width := width) false 0 bytes))) hvars hnew
-            simpa [panSemExactStateVarsHOLWf, setKvarHOLExact,
-              setVarHOLExact, setGlobalHOLExact] using hset,
-            trivial⟩
-    · simp [hzero, hdomain] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
-  · by_cases hdomain : state.shMemaddrs (panByteAlignHOL address)
-    · generalize hffi : callFFIHOL state.ffi (.sharedMem .mappedRead)
-          [BitVec.ofNat 8 nb] (panWordToBytesHOL address false) = ffiResult at heval
-      cases ffiResult with
-      | final event =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, panSemExactStateVarsHOLWf_emptyLocals state hvars, trivial⟩
-      | ret newFfi bytes =>
-          have hnew : isWfShapeValueHOLExact state.structs
-              (.val (.word (panWordOfBytesHOL (width := width) false 0 bytes))) = true := by
-            simp [isWfShapeValueHOLExact]
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨by cases kind <;> rfl, by
-            have hset := panSemExactStateVarsHOLWf_setKvar state kind name
-              (.val (.word (panWordOfBytesHOL (width := width) false 0 bytes))) hvars hnew
-            simpa [panSemExactStateVarsHOLWf, setKvarHOLExact,
-              setVarHOLExact, setGlobalHOLExact] using hset,
-            trivial⟩
-    · simp [hzero, hdomain] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
+  simp only [shMemLoadHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    cases kind
+    all_goals
+      first
+      | (simp_all [panSemResultHOLWf, panSemExactStateVarsHOLWf_emptyLocals]
+         done)
+      | (refine ⟨?_, ?_, ?_⟩
+         · simp [setKvarHOLExact]
+         · apply panSemExactStateVarsHOLWf_setKvar
+           · simpa [panSemExactStateVarsHOLWf] using hvars
+           · simp [isWfShapeValueHOLExact]
+         · simp [panSemResultHOLWf])
 
 private theorem shMemStoreHOLExact_shapeInvariant {width : Nat} {σ : Type}
     [NeZero width] (state : PanSemStateExact width σ) [DecidablePred state.shMemaddrs]
@@ -432,40 +365,14 @@ private theorem shMemStoreHOLExact_shapeInvariant {width : Nat} {σ : Type}
     (heval : shMemStoreHOLExact state word address nb = (result, output)) :
     output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  unfold shMemStoreHOLExact at heval
-  by_cases hzero : nb = 0
-  · by_cases hdomain : state.shMemaddrs address
-    · generalize hffi : callFFIHOL state.ffi (.sharedMem .mappedWrite)
-          [BitVec.ofNat 8 nb]
-          (panWordToBytesHOL word false ++ panWordToBytesHOL address false) = ffiResult at heval
-      cases ffiResult with
-      | final event =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, hvars, trivial⟩
-      | ret newFfi bytes =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, by simpa [panSemExactStateVarsHOLWf] using hvars, trivial⟩
-    · simp [hzero, hdomain] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
-  · by_cases hdomain : state.shMemaddrs (panByteAlignHOL address)
-    · generalize hffi : callFFIHOL state.ffi (.sharedMem .mappedWrite)
-          [BitVec.ofNat 8 nb]
-          ((panWordToBytesHOL word false).take nb ++ panWordToBytesHOL address false) = ffiResult at heval
-      cases ffiResult with
-      | final event =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, hvars, trivial⟩
-      | ret newFfi bytes =>
-          simp [hzero, hdomain] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, by simpa [panSemExactStateVarsHOLWf] using hvars, trivial⟩
-    · simp [hzero, hdomain] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
+  simp only [shMemStoreHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    first
+    | (simp_all [panSemResultHOLWf]
+       done)
+    | (simp_all [panSemResultHOLWf]
+       simpa [panSemExactStateVarsHOLWf] using hvars)
 
 private theorem assignStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     [NeZero width] (state : PanSemStateExact width σ) (kind : VarKind) (name : MlS)
@@ -507,31 +414,18 @@ private theorem primitiveStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
       (result, output)) :
     output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  cases hvalues : evalExpressions state arguments with
-  | none =>
-      simp [primitiveStepHOLExact, hvalues] at heval
-      rcases heval with ⟨rfl, rfl⟩
-      exact ⟨rfl, hvars, trivial⟩
-  | some values =>
-      cases hprim : panPrimopHOLExact operator values with
-      | none =>
-          simp [primitiveStepHOLExact, hvalues, hprim] at heval
-          rcases heval with ⟨rfl, rfl⟩
-          exact ⟨rfl, hvars, trivial⟩
-      | some value =>
-          cases hvalid : isValidValueHOLExact state .local name value with
-          | false =>
-              simp [primitiveStepHOLExact, hvalues, hprim, hvalid] at heval
-              rcases heval with ⟨rfl, rfl⟩
-              exact ⟨rfl, hvars, trivial⟩
-          | true =>
-              have hvalueWf := panPrimopHOLExact_isWfShapeValueHOLExact
-                state.structs operator values value hprim
-              simp [primitiveStepHOLExact, hvalues, hprim, hvalid] at heval
-              rcases heval with ⟨rfl, rfl⟩
-              exact ⟨rfl,
-                panSemExactStateVarsHOLWf_setKvar state .local name value hvars hvalueWf,
-                trivial⟩
+  simp only [primitiveStepHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    simp_all [panSemResultHOLWf, panSemExactStateVarsHOLWf,
+      setVarHOLExact]
+    all_goals
+      apply valuesHOLWf_setVarHOLExact
+      · first
+        | exact hvars.1
+        | exact hvars.2
+      · apply panPrimopHOLExact_isWfShapeValueHOLExact
+        assumption
 
 private theorem panSemExactStateVarsHOLWf_of_memoryStep {width : Nat} {σ : Type}
     [NeZero width] (state : PanSemStateExact width σ)
@@ -568,40 +462,16 @@ private theorem storeStepHOLExact_shapeInvariant {width : Nat} {σ : Type}
     (heval : storeStepHOLExact state destination source evalExpression = (result, output)) :
     output.structs = state.structs ∧ panSemExactStateVarsHOLWf state.structs output ∧
       panSemResultHOLWf state.structs result := by
-  have hstep : (storeStepHOLExact state destination source evalExpression).2.structs =
-      state.structs := by
-    unfold storeStepHOLExact
-    repeat' (first | split | simp)
-  have hlocals : (storeStepHOLExact state destination source evalExpression).2.locals = state.locals := by
-    unfold storeStepHOLExact
-    repeat' (first | split)
-    all_goals rfl
-  have hglobals : (storeStepHOLExact state destination source evalExpression).2.globals = state.globals := by
-    unfold storeStepHOLExact
-    repeat' (first | split)
-    all_goals rfl
-  have hresult : (storeStepHOLExact state destination source evalExpression).1 =
-      none ∨ (storeStepHOLExact state destination source evalExpression).1 = some .error := by
-    unfold storeStepHOLExact
-    repeat' (first | split)
-    all_goals simp
-  have houtput : output = (storeStepHOLExact state destination source evalExpression).2 :=
-    (congrArg Prod.snd heval).symm
-  have hresultEq : result =
-      (storeStepHOLExact state destination source evalExpression).1 :=
-    (congrArg Prod.fst heval).symm
-  refine ⟨?_, ?_, ?_⟩
-  · rw [houtput]
-    exact hstep
-  · constructor
-    · intro name value hvalue
-      rw [houtput, hlocals] at hvalue
-      exact hvars.1 name value hvalue
-    · intro name value hvalue
-      rw [houtput, hglobals] at hvalue
-      exact hvars.2 name value hvalue
-  · rw [hresultEq]
-    rcases hresult with h | h <;> simp [panSemResultHOLWf, h]
+  unfold panSemExactStateVarsHOLWf at hvars
+  rcases hvars with ⟨hlocalsWf, hglobalsWf⟩
+  simp only [storeStepHOLExact] at heval
+  case_eqs at heval
+  all_goals
+    simp_all [panSemResultHOLWf, panSemExactStateVarsHOLWf,
+      valuesHOLWf]
+    first
+    | assumption
+    | exact ⟨hlocalsWf, hglobalsWf⟩
 
 private theorem evalPanSemNonrecursiveHOLExact_shapeInvariant {width : Nat} {σ : Type}
     [NeZero width] (program : ProgHOL width) (state : PanSemStateExact width σ)

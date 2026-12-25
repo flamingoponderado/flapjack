@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.PanItree.EquivTimeoutAddClock
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -224,305 +225,39 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
     case assign =>
       intro vk v src s t hEval
       rw [evaluateHOLFiniteState_assign, evalExact_bstate_classical s src] at hEval
-      cases hv : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) src with
-      | none =>
-          simp only [hv] at hEval
-          simp at hEval
-      | some value =>
-          simp only [hv] at hEval
-          cases hvalid : isValidValueHOLFinite s vk v value with
-          | false =>
-              simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
-              simp at hEval
-          | true =>
-              simp only [hvalid, ite_true] at hEval
-              simp at hEval
+      case_eqs at hEval
     case primitive =>
       intro v pop es s t hEval
       rw [evaluateHOLFiniteState_primitive, evalList_bstate_classical s es] at hEval
-      cases hv : es.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e) with
-      | none =>
-          simp only [hv] at hEval
-          simp at hEval
-      | some values =>
-          simp only [hv] at hEval
-          cases hp : panPrimopHOLExact pop values with
-          | none =>
-              simp only [hp] at hEval
-              simp at hEval
-          | some value =>
-              simp only [hp] at hEval
-              cases hvalid : isValidValueHOLFinite s .local v value with
-              | false =>
-                  simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
-                  simp at hEval
-              | true =>
-                  simp only [hvalid, ite_true] at hEval
-                  simp at hEval
+      case_eqs at hEval
     case store =>
       intro dst src s t hEval
       rw [evaluateHOLFiniteState_store, evalExact_bstate_classical s dst] at hEval
-      cases hdst : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) dst with
-      | none =>
-          simp only [hdst] at hEval
-          simp at hEval
-      | some dv =>
-          simp only [hdst] at hEval
-          cases dv with
-          | rStruct _ =>
-              simp at hEval
-          | nStruct _ _ =>
-              simp at hEval
-          | val payload =>
-              cases payload with
-              | word address =>
-                  rw [evalExact_bstate_classical s src] at hEval
-                  cases hsrc : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-                      (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) src with
-                  | none =>
-                      simp only [hsrc] at hEval
-                      simp at hEval
-                  | some sv =>
-                      simp only [hsrc] at hEval
-                      cases hmem : @panMemStoresHOL width _ address (flattenHOL sv) s.memaddrs
-                          (fun a => Classical.propDecidable (s.memaddrs a)) s.memory with
-                      | none =>
-                          simp only [hmem] at hEval
-                          simp at hEval
-                      | some memory =>
-                          simp only [hmem] at hEval
-                          simp at hEval
+      case_eqs at hEval
     case store32 =>
       intro dst src s t hEval
       rw [evaluateHOLFiniteState_store32, evalExact_bstate_classical s dst] at hEval
-      cases hdst : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) dst with
-      | none =>
-          simp only [hdst] at hEval
-          simp at hEval
-      | some dv =>
-          simp only [hdst] at hEval
-          cases dv with
-          | rStruct _ =>
-              simp at hEval
-          | nStruct _ _ =>
-              simp at hEval
-          | val payload =>
-              cases payload with
-              | word address =>
-                  rw [evalExact_bstate_classical s src] at hEval
-                  cases hsrc : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-                      (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) src with
-                  | none =>
-                      simp only [hsrc] at hEval
-                      simp at hEval
-                  | some sv =>
-                      simp only [hsrc] at hEval
-                      cases sv with
-                      | rStruct _ =>
-                          simp at hEval
-                      | nStruct _ _ =>
-                          simp at hEval
-                      | val p2 =>
-                          cases p2 with
-                          | word value =>
-                              cases hmem : @panMemStore32HOL width _ s.memory s.memaddrs
-                                  (fun a => Classical.propDecidable (s.memaddrs a))
-                                  s.be address (BitVec.ofNat 32 value.toNat) with
-                              | none =>
-                                  simp only [hmem] at hEval
-                                  simp at hEval
-                              | some memory =>
-                                  simp only [hmem] at hEval
-                                  simp at hEval
+      case_eqs at hEval
     case storeByte =>
       intro dst src s t hEval
       rw [evaluateHOLFiniteState_storeByte, evalExact_bstate_classical s dst] at hEval
-      cases hdst : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) dst with
-      | none =>
-          simp only [hdst] at hEval
-          simp at hEval
-      | some dv =>
-          simp only [hdst] at hEval
-          cases dv with
-          | rStruct _ =>
-              simp at hEval
-          | nStruct _ _ =>
-              simp at hEval
-          | val payload =>
-              cases payload with
-              | word address =>
-                  rw [evalExact_bstate_classical s src] at hEval
-                  cases hsrc : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-                      (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) src with
-                  | none =>
-                      simp only [hsrc] at hEval
-                      simp at hEval
-                  | some sv =>
-                      simp only [hsrc] at hEval
-                      cases sv with
-                      | rStruct _ =>
-                          simp at hEval
-                      | nStruct _ _ =>
-                          simp at hEval
-                      | val p2 =>
-                          cases p2 with
-                          | word value =>
-                              cases hmem : @panMemStoreByteWord8HOL width _ s.memory
-                                  s.memaddrs (fun a => Classical.propDecidable (s.memaddrs a))
-                                  s.be address (BitVec.ofNat 8 value.toNat) with
-                              | none =>
-                                  simp only [hmem] at hEval
-                                  simp at hEval
-                              | some memory =>
-                                  simp only [hmem] at hEval
-                                  simp at hEval
+      case_eqs at hEval
     case shMemLoad =>
       intro op vk v ad s t hEval
       rw [evaluateHOLFiniteState_shMemLoad_source] at hEval
       simp only [evalHOLFinite_eq_toExact] at hEval
       rw [evalExact_bstate_classical s ad] at hEval
-      cases had : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) ad with
-      | none =>
-          simp only [had] at hEval
-          simp at hEval
-      | some dv =>
-          simp only [had] at hEval
-          cases dv with
-          | rStruct _ =>
-              simp at hEval
-          | nStruct _ _ =>
-              simp at hEval
-          | val payload =>
-              cases payload with
-              | word addr =>
-                  cases hkv : lookupKvarHOLFinite vk v s with
-                  | none =>
-                      simp only [hkv] at hEval
-                      simp at hEval
-                  | some vv =>
-                      simp only [hkv] at hEval
-                      cases vv with
-                      | rStruct _ =>
-                          simp at hEval
-                      | nStruct _ _ =>
-                          simp at hEval
-                      | val p2 =>
-                          cases p2 with
-                          | word _ =>
-                              dsimp only at hEval
-                              have hres : (@shMemLoadHOLFiniteExact width σ _ width _
-                                  vk v addr (nbOpHOL op) s
-                                  (fun current =>
-                                    Classical.propDecidable (s.shMemaddrs current))).1 =
-                                  some .timeOut := (Prod.mk.inj hEval).1
-                              unfold shMemLoadHOLFiniteExact at hres
-                              by_cases hnb : nbOpHOL op = 0
-                              · rw [ite_eq_left hnb] at hres
-                                by_cases haddr : s.shMemaddrs addr
-                                · rw [ite_eq_left haddr] at hres
-                                  cases hc : callFFIHOL s.ffi (.sharedMem .mappedRead)
-                                      [BitVec.ofNat 8 (nbOpHOL op)]
-                                      (panWordToBytesHOL addr false) with
-                                  | final event =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                  | ret newFfi newBytes =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                · rw [ite_eq_right haddr] at hres
-                                  simp at hres
-                              · rw [ite_eq_right hnb] at hres
-                                by_cases haddr : s.shMemaddrs (panByteAlignHOL addr)
-                                · rw [ite_eq_left haddr] at hres
-                                  cases hc : callFFIHOL s.ffi (.sharedMem .mappedRead)
-                                      [BitVec.ofNat 8 (nbOpHOL op)]
-                                      (panWordToBytesHOL addr false) with
-                                  | final event =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                  | ret newFfi newBytes =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                · rw [ite_eq_right haddr] at hres
-                                  simp at hres
+      case_eqs at hEval
+      unfold shMemLoadHOLFiniteExact at hEval
+      case_eqs at hEval
     case shMemStore =>
       intro op ad e s t hEval
       rw [evaluateHOLFiniteState_shMemStore_total] at hEval
       dsimp only at hEval
       rw [evalExact_bstate_classical s ad, evalExact_bstate_classical s e] at hEval
-      cases haddress : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) ad with
-      | none =>
-          simp only [haddress] at hEval
-          simp at hEval
-      | some av =>
-          simp only [haddress] at hEval
-          cases av with
-          | rStruct _ =>
-              simp at hEval
-          | nStruct _ _ =>
-              simp at hEval
-          | val p =>
-              cases p with
-              | word addr =>
-                  cases hvalue : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-                      (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e with
-                  | none =>
-                      simp only [hvalue] at hEval
-                      simp at hEval
-                  | some vv =>
-                      simp only [hvalue] at hEval
-                      cases vv with
-                      | rStruct _ =>
-                          simp at hEval
-                      | nStruct _ _ =>
-                          simp at hEval
-                      | val p2 =>
-                          cases p2 with
-                          | word bytes =>
-                              dsimp only at hEval
-                              have hres : (@shMemStoreHOLExact width σ _
-                                  s.toExact _
-                                  bytes addr (nbOpHOL op)).1 =
-                                  some .timeOut := (Prod.mk.inj hEval).1
-                              unfold shMemStoreHOLExact at hres
-                              by_cases hnb : nbOpHOL op = 0
-                              · rw [ite_eq_left hnb] at hres
-                                by_cases haddr : s.shMemaddrs addr
-                                · rw [ite_eq_left haddr] at hres
-                                  cases hc : callFFIHOL s.ffi (.sharedMem .mappedWrite)
-                                      [BitVec.ofNat 8 (nbOpHOL op)]
-                                      (panWordToBytesHOL bytes false ++
-                                        panWordToBytesHOL addr false) with
-                                  | final event =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                  | ret newFfi newBytes =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                · rw [ite_eq_right haddr] at hres
-                                  simp at hres
-                              · rw [ite_eq_right hnb] at hres
-                                by_cases haddr : s.shMemaddrs (panByteAlignHOL addr)
-                                · rw [ite_eq_left haddr] at hres
-                                  cases hc : callFFIHOL s.ffi (.sharedMem .mappedWrite)
-                                      [BitVec.ofNat 8 (nbOpHOL op)]
-                                      ((panWordToBytesHOL bytes false).take (nbOpHOL op) ++
-                                        panWordToBytesHOL addr false) with
-                                  | final event =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                  | ret newFfi newBytes =>
-                                      simp only [hc] at hres
-                                      simp at hres
-                                · rw [ite_eq_right haddr] at hres
-                                  simp at hres
+      case_eqs at hEval
+      unfold shMemStoreHOLExact at hEval
+      case_eqs at hEval
     case seq =>
       intro first second s ih t hEval
       rw [evaluateHOLFiniteState_seq_line780] at hEval
@@ -863,48 +598,11 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
     case ret =>
       intro e s t hEval
       rw [evaluateHOLFiniteState_return, evalExact_bstate_classical s e] at hEval
-      cases hv : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e with
-      | none =>
-          simp only [hv] at hEval
-          simp at hEval
-      | some value =>
-          simp only [hv] at hEval
-          by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-              s.structs (shapeOfHOLExact value) ≤ 32
-          · rw [ite_eq_left hsize] at hEval
-            simp at hEval
-          · rw [ite_eq_right hsize] at hEval
-            simp at hEval
+      case_eqs at hEval
     case rai =>
       intro eid e s t hEval
       rw [evaluateHOLFiniteState_raise, evalExact_bstate_classical s e] at hEval
-      cases hsl : s.eshapes.lookup eid with
-      | none =>
-          cases hv : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-              (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e with
-          | none =>
-              simp only [hsl, hv] at hEval
-              simp at hEval
-          | some value =>
-              simp only [hsl, hv] at hEval
-              simp at hEval
-      | some shape =>
-          cases hv : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
-              (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e with
-          | none =>
-              simp only [hsl, hv] at hEval
-              simp at hEval
-          | some value =>
-              simp only [hsl, hv] at hEval
-              let condition : Prop := shapeOfHOLExact value = shape ∧
-                Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL s.structs
-                  (shapeOfHOLExact value) ≤ 32
-              by_cases hcond : condition
-              · rw [ite_eq_left hcond] at hEval
-                simp at hEval
-              · rw [ite_eq_right hcond] at hEval
-                simp at hEval
+      case_eqs at hEval
     case tick =>
       intro s t hEval
       rw [evaluateHOLFiniteState_tick] at hEval
@@ -1609,7 +1307,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
     functional evaluation times out and the interaction-tree semantics diverges,
     the timeout run's FFI event list is a prefix of the initial event list
     followed by the tree trace.  Proof-length note: HOL's proof is about 220
-    lines using its `eval` automation; the Lean proof is about 7x that length
+    lines using its `eval` automation; the Lean proof is about 5.3x that length
     because every `ProgHOL` constructor, timeout arm and trace decomposition is
     explicit.  No premise or case is omitted. -/
 @[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"

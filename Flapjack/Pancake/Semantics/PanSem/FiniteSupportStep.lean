@@ -1392,8 +1392,31 @@ theorem evalPanSemNonrecursiveHOLExact_memaddrs {width : Nat} {σ : Type}
     (output : Option (PanSemResultExact width) × PanSemStateExact width σ)
     (h : evalPanSemNonrecursiveHOLExact program state = some output) :
     output.2.memaddrs = state.memaddrs := by
-  cases program with
-  | assign kind name value =>
+  cases program
+  -- Routine cases either fail or preserve the target domain unchanged.
+  close_cases leaving assign primitive extCall raise shMemLoad shMemStore =>
+    simp only [evalPanSemNonrecursiveHOLExact] at h
+    first
+    | obtain rfl := Option.some.inj h
+      first
+      | rfl
+      | dsimp only [storeStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [store32StepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [storeByteStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [returnStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [tickStepHOLExact]
+        repeat' split
+        all_goals rfl
+    | exact absurd h (by simp)
+  case assign kind name value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalHOLExact state value with
@@ -1402,7 +1425,7 @@ theorem evalPanSemNonrecursiveHOLExact_memaddrs {width : Nat} {σ : Type}
           by_cases hvalid : isValidValueHOLExact state kind name v = true
           · cases kind <;> simp [assignStepHOLExact, hEval, hvalid, setKvarHOLExact]
           · simp [assignStepHOLExact, hEval, hvalid]
-  | primitive name operator args =>
+  case primitive name operator args =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalListHOLExact state args with
@@ -1414,37 +1437,13 @@ theorem evalPanSemNonrecursiveHOLExact_memaddrs {width : Nat} {σ : Type}
               by_cases hvalid : isValidValueHOLExact state .local name v = true
               · simp [primitiveStepHOLExact, hEval, hPrim, hvalid, setVarHOLExact]
               · simp [primitiveStepHOLExact, hEval, hPrim, hvalid]
-  | store address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [storeStepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | store32 address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [store32StepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | storeByte address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [storeByteStepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | extCall function configuration configurationLength array arrayLength =>
+  case extCall function configuration configurationLength array arrayLength =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact extCallStepHOLExact_memaddrs state
         (fun _ expression => evalHOLExact state expression) function
         configuration configurationLength array arrayLength
-  | raise exception value =>
+  case raise exception value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalHOLExact state value with
@@ -1457,56 +1456,16 @@ theorem evalPanSemNonrecursiveHOLExact_memaddrs {width : Nat} {σ : Type}
               split
               · split <;> rfl
               · rfl
-  | «return» value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [returnStepHOLExact]; split
-      · split <;> rfl
-      · rfl
-  | shMemLoad size kind name address =>
+  case shMemLoad size kind name address =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact (shMemLoadClauseHOLExact_preservesDomains state size kind name address
         (fun _ expression => evalHOLExact state expression)).1
-  | shMemStore size address value =>
+  case shMemStore size address value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact (shMemStoreClauseHOLExact_preservesDomains state size address value
         (fun _ expression => evalHOLExact state expression)).1
-  | tick =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [tickStepHOLExact]; split <;> rfl
-  | skip =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | dec _ _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | seq _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | ite _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | «while» _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | «break» =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | «continue» =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | call _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | decCall _ _ _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | annot _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
 
 /-- Flapjack-specific shared-memory domain invariant of the nonrecursive
     clause dispatcher. There is no standalone HOL declaration to tag; this
@@ -1517,8 +1476,31 @@ theorem evalPanSemNonrecursiveHOLExact_shMemaddrs {width : Nat} {σ : Type}
     (output : Option (PanSemResultExact width) × PanSemStateExact width σ)
     (h : evalPanSemNonrecursiveHOLExact program state = some output) :
     output.2.shMemaddrs = state.shMemaddrs := by
-  cases program with
-  | assign kind name value =>
+  cases program
+  -- Routine cases either fail or preserve the target domain unchanged.
+  close_cases leaving assign primitive extCall raise shMemLoad shMemStore =>
+    simp only [evalPanSemNonrecursiveHOLExact] at h
+    first
+    | obtain rfl := Option.some.inj h
+      first
+      | rfl
+      | dsimp only [storeStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [store32StepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [storeByteStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [returnStepHOLExact]
+        repeat' split
+        all_goals rfl
+      | dsimp only [tickStepHOLExact]
+        repeat' split
+        all_goals rfl
+    | exact absurd h (by simp)
+  case assign kind name value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalHOLExact state value with
@@ -1527,7 +1509,7 @@ theorem evalPanSemNonrecursiveHOLExact_shMemaddrs {width : Nat} {σ : Type}
           by_cases hvalid : isValidValueHOLExact state kind name v = true
           · cases kind <;> simp [assignStepHOLExact, hEval, hvalid, setKvarHOLExact]
           · simp [assignStepHOLExact, hEval, hvalid]
-  | primitive name operator args =>
+  case primitive name operator args =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalListHOLExact state args with
@@ -1539,37 +1521,13 @@ theorem evalPanSemNonrecursiveHOLExact_shMemaddrs {width : Nat} {σ : Type}
               by_cases hvalid : isValidValueHOLExact state .local name v = true
               · simp [primitiveStepHOLExact, hEval, hPrim, hvalid, setVarHOLExact]
               · simp [primitiveStepHOLExact, hEval, hPrim, hvalid]
-  | store address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [storeStepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | store32 address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [store32StepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | storeByte address value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [storeByteStepHOLExact]; split
-      · split
-        · split <;> rfl
-        · rfl
-      · rfl
-  | extCall function configuration configurationLength array arrayLength =>
+  case extCall function configuration configurationLength array arrayLength =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact extCallStepHOLExact_shMemaddrs state
         (fun _ expression => evalHOLExact state expression) function
         configuration configurationLength array arrayLength
-  | raise exception value =>
+  case raise exception value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       cases hEval : evalHOLExact state value with
@@ -1582,56 +1540,16 @@ theorem evalPanSemNonrecursiveHOLExact_shMemaddrs {width : Nat} {σ : Type}
               split
               · split <;> rfl
               · rfl
-  | «return» value =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [returnStepHOLExact]; split
-      · split <;> rfl
-      · rfl
-  | shMemLoad size kind name address =>
+  case shMemLoad size kind name address =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact (shMemLoadClauseHOLExact_preservesDomains state size kind name address
         (fun _ expression => evalHOLExact state expression)).2
-  | shMemStore size address value =>
+  case shMemStore size address value =>
       simp only [evalPanSemNonrecursiveHOLExact] at h
       obtain rfl := Option.some.inj h
       exact (shMemStoreClauseHOLExact_preservesDomains state size address value
         (fun _ expression => evalHOLExact state expression)).2
-  | tick =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h
-      simp only [tickStepHOLExact]; split <;> rfl
-  | skip =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | dec _ _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | seq _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | ite _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | «while» _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | «break» =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | «continue» =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
-  | call _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | decCall _ _ _ _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      exact absurd h (by simp)
-  | annot _ _ =>
-      simp only [evalPanSemNonrecursiveHOLExact] at h
-      obtain rfl := Option.some.inj h; rfl
 
 /-!
 ## FFI event-prefix preserved by the exact panSem clause steps

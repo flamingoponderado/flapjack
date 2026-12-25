@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Proofs.PanGlobals
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateClock
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -40,64 +41,26 @@ theorem evaluateUnchangedLocal_CallNoHandler {width : Nat} {σ : Type} [NeZero w
     subst name
     simp [freeVarIdsHOL] at hfresh
   rw [evaluateHOLFiniteState_call] at heval
-  cases ha : @evalListHOLFinite width σ _ state
-      (fun a => Classical.propDecidable (state.memaddrs a)) arguments with
-  | none =>
-    simp only [ha] at heval
-    exact False.elim (herror (Prod.mk.inj heval).1.symm)
-  | some values =>
-    simp only [ha] at heval
-    cases hl : lookupCodeHOLFinite state.code.lookup function values with
-    | none =>
-      simp only [hl] at heval
-      exact False.elim (herror (Prod.mk.inj heval).1.symm)
-    | some entry =>
-      obtain ⟨body, callee, shape⟩ := entry
-      simp only [hl] at heval
-      by_cases hc : state.clock = 0
-      · simp only [ite_eq_left hc] at heval
-        obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-        simp [goodResHOL] at hgood
-      · simp only [ite_eq_right hc] at heval
-        have hex : ∃ r st, evaluateHOLFiniteState (callEntryStateHOLFinite state callee) body = (r, st) := ⟨_, _, rfl⟩
-        obtain ⟨r, st, hb⟩ := hex
-        simp only [hb] at heval
-        cases r with
-        | none => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-        | some r =>
-          cases r with
-          | «break» => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | «continue» => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | exception eid exn =>
-            obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-            simp [goodResHOL] at hgood
-          | timeOut =>
-            obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-            simp [goodResHOL] at hgood
-          | finalFfi event =>
-            obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-            simp [goodResHOL] at hgood
-          | error => exact False.elim (herror (Prod.mk.inj heval).1.symm)
-          | returned ret =>
-            by_cases hs : shapeEqHOL (shapeOfHOLExact ret) shape = true
-            · simp only [hs, ↓reduceIte] at heval
-              cases target with
-              | none =>
-                obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-                rfl
-              | some target =>
-                obtain ⟨kind, destination⟩ := target
-                by_cases hv : isValidValueHOLExact state.toExact kind destination ret = true
-                · simp only [hv] at heval
-                  obtain ⟨rfl, rfl⟩ := Prod.mk.inj heval
-                  cases kind with
-                  | «local» =>
-                    simp [setKvarHOLFinite, setVarHOLFinite, HolFiniteMapExact.update,
-                      FUPDATE, Ne.symm (hn destination rfl)]
-                  | «global» => rfl
-                · simp only [hv] at heval
-                  exact False.elim (herror (Prod.mk.inj heval).1.symm)
-            · simp only [hs] at heval
-              exact False.elim (herror (Prod.mk.inj heval).1.symm)
+  case_eqs at heval
+  case h_2 => rfl
+  case h_3.isTrue =>
+    rename_i _ _ _ _ kind nm _
+    cases kind with
+    | «local» =>
+        simp only [setKvarHOLFinite, setVarHOLFinite,
+          HolFiniteMapExact.update, FUPDATE, beq_iff_eq,
+          Ne.symm (hn nm rfl)]
+        rfl
+    | «global» => rfl
+  case h_6 =>
+    rename_i other _ hbreak hcont hret hexn _
+    cases other with
+    | «break» => exact (hbreak rfl).elim
+    | «continue» => exact (hcont rfl).elim
+    | returned v => exact (hret v rfl).elim
+    | exception eid v => exact (hexn eid v rfl).elim
+    | error => exact (herror rfl).elim
+    | timeOut => simp [goodResHOL] at hgood
+    | finalFfi event => simp [goodResHOL] at hgood
 
 end Flapjack.PanGlobalsUnchangedLocalCallNoHandler
