@@ -38,7 +38,9 @@ theorem compileExps_eq_list (maxApp : Nat) (es : List ClosLang.Exp) (aux : Aux) 
         rw [ht] at tail
         simp [compileExpsHOL, compileExpListHOL, first, tail, he, ht]
 termination_by 2 * sizeOf es
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- The source singleton cases yield exactly one reformulated expression. -/
 theorem compileExpsSingleton_eq (maxApp : Nat) (e : ClosLang.Exp) (aux : Aux) :
@@ -92,7 +94,8 @@ theorem compileExpsSingleton_eq (maxApp : Nat) (e : ClosLang.Exp) (aux : Aux) :
     | mk a aux1 =>
       have cs := compileExps_eq_list maxApp xs aux
       rw [hs] at cs
-      simp [compileExpsSingletonHOL, compileExpHOL, cs, hs] <;> rfl
+      simp [compileExpsSingletonHOL, compileExpHOL, cs, hs]
+      repeat' rfl
   | app t loc x xs =>
     cases hx : compileExpHOL maxApp x aux with
     | mk a aux1 =>
@@ -172,7 +175,9 @@ theorem compileExpsFuns_eq_list (maxApp : Nat) (fs : List (Nat × ClosLang.Exp))
         rw [ht] at tail
         simp [compileExpsFunsHOL, compileExpListHOL, head, tail, he, ht]
 termination_by 2 * sizeOf fs + 1
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 end
 
 /-- The original singleton and list forms agree with the reformulation. -/

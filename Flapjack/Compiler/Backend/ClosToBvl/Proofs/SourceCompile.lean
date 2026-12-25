@@ -61,7 +61,8 @@ theorem compileExp_checked_eq (maxApp : Nat) (expression : ClosLang.Exp)
     | mk a aux1 =>
       have cx := compileExpList_checked_eq maxApp xs aux
       rw [hx] at cx
-      simp [compileExp?, compileExpHOL, cx, hx] <;> rfl
+      simp [compileExp?, compileExpHOL, cx, hx]
+      repeat' rfl
   | app t loc x xs =>
     cases hx : compileExpHOL maxApp x aux with
     | mk a aux1 =>
@@ -116,7 +117,9 @@ theorem compileExp_checked_eq (maxApp : Nat) (expression : ClosLang.Exp)
             simp only [List.length_map, List.length_cons, List.map_cons] at check
             simp [compileExp?, compileExpHOL, cf, cb, hf, hb, check]
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- The executed list converter returns the original total result. -/
 theorem compileExpList_checked_eq (maxApp : Nat) (expressions : List ClosLang.Exp)
@@ -135,7 +138,9 @@ theorem compileExpList_checked_eq (maxApp : Nat) (expressions : List ClosLang.Ex
         rw [hs] at cs
         simp [compileExpList?, compileExpListHOL, cx, cs, hx, hs]
 termination_by sizeOf expressions
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- The checked recursive-group traversal matches the source-shaped helper. -/
 theorem compileExpFuns_checked_eq (maxApp : Nat) (functions : List (Nat × ClosLang.Exp))
@@ -155,7 +160,9 @@ theorem compileExpFuns_checked_eq (maxApp : Nat) (functions : List (Nat × ClosL
         rw [hs] at cs
         simp [compileExpFuns?, compileExpFunsHOL, cx, cs, hx, hs]
 termination_by sizeOf functions
-decreasing_by all_goals simp_wf; all_goals omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 end
 
 /-- The recursive-group helper implements the source's mapped bodies followed
