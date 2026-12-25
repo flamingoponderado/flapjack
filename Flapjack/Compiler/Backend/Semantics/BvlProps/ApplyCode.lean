@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.ApplyCode
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -72,60 +73,42 @@ theorem doApp_withCode {C F : Type} (op : ClosLang.Op) (args : List BvlSem.Value
       .val (value, { next with code := code, compile := compiler, compileOracle := oracle }) := by
   cases op with
   | globOp operation =>
-    cases found : applyGlobal operation args state with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyGlobal_setCode, found, setCodeOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyGlobal_setCode, setCodeOption,
+      ‹applyGlobal operation args state = some _›]
   | blockOp operation =>
-    cases found : applyBlock operation args state with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyBlock_setCode, found, setCodeOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyBlock_setCode, setCodeOption,
+      ‹applyBlock operation args state = some _›]
   | memOp operation =>
-    cases found : applyMemory operation args state with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyMemory_setCode, found, setCodeOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyMemory_setCode, setCodeOption,
+      ‹applyMemory operation args state = some _›]
   | intOp operation =>
-    cases found : applyNumeric (.intOp operation) args state with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyNumeric_setCode, found, setCodeOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyNumeric_setCode, setCodeOption,
+      ‹applyNumeric (.intOp operation) args state = some _›]
   | wordOp operation =>
-    cases found : applyNumeric (.wordOp operation) args state with
-    | none => simp [doApp, found] at run
-    | some pair =>
-      have equal : pair = (value, next) := by simpa [doApp, found] using run
-      subst pair
-      simp [doApp, applyNumeric_setCode, found, setCodeOption]
+    simp only [doApp] at run
+    case_eqs at run
+    simp [doApp, applyNumeric_setCode, setCodeOption,
+      ‹applyNumeric (.wordOp operation) args state = some _›]
   | label index =>
-    cases args with
-    | cons a rest => simp [doApp] at run
-    | nil =>
-      cases found : sptLookup index state.code with
-      | none => simp [doApp, found] at run
-      | some entry =>
-        have present : sptDomain code index := domain index (by simp [sptDomain, found])
-        cases newFound : sptLookup index code with
-        | none => simp [sptDomain, newFound] at present
-        | some replacement =>
-          simp [doApp, found] at run
-          rcases run with ⟨rfl, rfl⟩
-          simp [doApp, newFound]
+    simp only [doApp] at run
+    case_eqs at run
+    have hlookup := ‹sptLookup index state.code = some _›
+    have hpresent := domain index (by simp [sptDomain, hlookup])
+    cases hnew : sptLookup index code with
+    | none => simp [sptDomain, hnew] at hpresent
+    | some entry => simp [doApp, hnew]
   | install => exact (notInstall rfl).elim
   | ffi | thunkOp =>
     simp only [doApp] at run ⊢
-    repeat' split at run
-    all_goals simp_all
-    all_goals aesop
+    case_eqs at run ⊢
 
 /-- A non-install error is preserved when the new code domain is contained
 in the old one, or the error is not a type error. -/
