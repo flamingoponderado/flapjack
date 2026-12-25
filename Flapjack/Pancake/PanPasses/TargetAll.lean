@@ -370,7 +370,10 @@ private theorem compileProgHOLExact_eq_staged {width : Nat} [NeZero width]
   rw [hfuncs]
   simp only [List.length_map, List.zipWith_map_right, List.map_zipWith]
 
-/-- HOL `pan_passesScript.sml:99-101` `compile_prog_eq_pan_to_target_all`. -/
+/-- HOL `pan_passesScript.sml:99-101` `compile_prog_eq_pan_to_target_all`.
+    Proof-length note: HOL's proof is 6 lines; this port is about 4.3x that with
+    the staged compilation helpers counted, because the definition unfoldings
+    and stage equality are written out explicitly. -/
 @[hol "cakeml/pancake/pan_passesScript.sml" "compile_prog_eq_pan_to_target_all"
   (words_as_type_indexed_bitvec)]
 theorem compileProgEqPanToTargetAll {width : Nat} [NeZero width]

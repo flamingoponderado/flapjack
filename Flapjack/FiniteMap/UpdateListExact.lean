@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Semantics.CrepSem.HOLState
 public import Flapjack.FiniteMap.MapKeys
+public import Flapjack.Misc.Disjoint
 
 @[expose] public section
 
@@ -38,18 +39,23 @@ theorem holFmapAsFiniteSupportParamWitness_updateListEq_append_commutes_fm
     DISJOINT (set (MAP FST l1)) (set (MAP FST l2)) ⇒
     fm |++ l1 |++ l2 = fm |++ l2 |++ l1`. The Lean statement keeps the binder
     order l1, l2, fm and the single disjointness premise as one hypothesis,
-    renders `|++` as `updateListEq`, and uses the reviewed canonical
-    `HolFiniteMapExact` carrier for `fm`; the proof reuses the raw
+    renders `|++` as `updateListEq`, `DISJOINT (set (MAP FST _))` with the
+    tagged `holDisjoint` over the key-set predicates, and uses the reviewed
+    canonical `HolFiniteMapExact` carrier for `fm`; the proof reuses the raw
     `FUPDATE_LIST_APPEND_COMMUTES_HOL` lemma at the carrier's lookup. -/
 @[hol "HOL/src/finite_maps/finite_mapScript.sml" "FUPDATE_LIST_APPEND_COMMUTES"
   (fmap_as_finite_support_parameters := [fm])]
 theorem updateListEq_append_commutes {α β : Type} [DecidableEq α]
     (l1 l2 : List (α × β)) (fm : HolFiniteMapExact α β)
-    (h : ∀ key, key ∈ l1.map Prod.fst → key ∉ l2.map Prod.fst) :
+    (h : holDisjoint { key | key ∈ l1.map Prod.fst }
+      { key | key ∈ l2.map Prod.fst }) :
     (fm.updateListEq l1).updateListEq l2 =
       (fm.updateListEq l2).updateListEq l1 := by
+  have h' : ∀ key, key ∈ l1.map Prod.fst → key ∉ l2.map Prod.fst := by
+    intro key h1 h2
+    exact (inDisjoint _ _).mp h ⟨key, h1, h2⟩
   apply ext_lookup
   intro key
-  exact congrFun (FUPDATE_LIST_APPEND_COMMUTES_HOL l1 l2 fm.lookup h) key
+  exact congrFun (FUPDATE_LIST_APPEND_COMMUTES_HOL l1 l2 fm.lookup h') key
 
 end Flapjack.HolFiniteMapExact

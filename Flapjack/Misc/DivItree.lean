@@ -66,7 +66,10 @@ noncomputable def holDivItreeAbs {α ε ρ : Type} [Nonempty ρ]
     (f : List α → HolDivItreeEl ε ρ) : HolDivItree α ε ρ := by
   classical
   exact if h : HolDivItreeRepOk f then ⟨f, h⟩
-    else ⟨fun _ => .ret (holArb ρ), by intro path hbad; rfl⟩
+    else
+      ⟨fun _ => .ret (holArb ρ), by
+        intro path hbad
+        rfl⟩
 
 private theorem holDivItreeAbs_rep_of_ok {α ε ρ : Type} [Nonempty ρ]
     (f : List α → HolDivItreeEl ε ρ) (h : HolDivItreeRepOk f) :
@@ -227,9 +230,12 @@ private theorem holDivPathOk_vis_cons {α ε ρ : Type} (e : ε)
 
 /-- HOL `itree_rep_ok_Vis` (`itreeScript.sml:145`, `[local]`): an event step
     whose continuations satisfy the invariant does too. HOL's outer binder `a`
-    is vacuous (shadowed by the inner `∀a` and absent from the conclusion); it
-    is omitted after source review, with remaining binder order `g`, then the
-    free variable `e`, matching the capture. -/
+    is vacuous (shadowed by the inner `∀a` and absent from the conclusion), so
+    it is omitted after source review, with remaining binder order `g`, then the
+    free variable `e`, matching the capture.
+    Proof-length note: HOL's proof is 11 lines; this port is about 3x that with
+    the private path-invariant helper counted, because the path cases are
+    written out explicitly. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_rep_ok_Vis" 145
   (total_function_inhabitants := [ρ])]
 theorem holDivVisRep_ok {α ε ρ : Type} [Nonempty ρ]
@@ -2457,7 +2463,7 @@ theorem holItruncate_ret {α ε ρ : Type} [Nonempty ρ]
         simp only [holDivCase_ret]
 
 /-- HOL `itruncate_implies_ifinite` (`itreeScript.sml:810-815`): a tree that
-    is unchanged by truncation is finite. Proof length: HOL 2 lines; Lean 19
+    is unchanged by truncation is finite. Proof length: HOL 2 lines, Lean 19
     proof lines (about 9.5x), because the depth cases and constructor cases are
     explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_implies_ifinite" 810

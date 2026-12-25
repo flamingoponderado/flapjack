@@ -82,7 +82,10 @@ noncomputable def holItreeAbs {α ε ρ : Type}
     (f : List (Option α) → HolItreeEl ε ρ) : HolItree α ε ρ := by
   classical
   exact if h : HolItreeRepOk f then ⟨f, h⟩
-    else ⟨fun _ => .silence, by intro path hbad; rfl⟩
+    else
+      ⟨fun _ => .silence, by
+        intro path hbad
+        rfl⟩
 
 private theorem holItreeAbs_rep_of_ok {α ε ρ : Type}
     (f : List (Option α) → HolItreeEl ε ρ) (h : HolItreeRepOk f) :

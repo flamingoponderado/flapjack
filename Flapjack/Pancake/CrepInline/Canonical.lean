@@ -711,8 +711,8 @@ noncomputable def compileInlProgHOLExact {α : Type}
     and the tagged body calls the tagged `compileInlProgHOLExact`. The
     kernel-checked `@[csimp]` replacement `compileInlTopHOLExactExecutable`
     derives the finite support from the filtered alist's keys. The word-indexed
-    representation is recorded by the qualifier; source membership, alist
-    first-binding behavior, and recursive inlining are checked by
+    representation is recorded by the qualifier, with source membership, alist
+    first-binding behavior, and recursive inlining checked by
     `canonicalOracleGuard`. -/
 @[hol "cakeml/pancake/crep_inlineScript.sml" "compile_inl_top_def"
   (words_as_type_indexed_bitvec)]

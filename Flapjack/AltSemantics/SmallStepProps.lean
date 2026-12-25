@@ -1767,7 +1767,11 @@ theorem smallEvalPrefix {α β : Type} :
           rcases hsmall with ⟨env'', e'', c'', hr, hstep⟩
           exact ⟨env'', e'', c'', Relation.ReflTransGen.trans hrtc hr, hstep⟩
 
-/-- HOL `e_single_step_add_ctxt` (`smallStepPropsScript.sml:63`). -/
+/-- HOL `e_single_step_add_ctxt` (`smallStepPropsScript.sml:63`).
+    Proof-length note: HOL's proof is 29 lines; this port is about 9.3x that
+    with the private `smallEStep_append_estep` helper and its helpers counted,
+    because every expression, value and exception step shape is split
+    explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_single_step_add_ctxt" 63]
 theorem eSingleStepAddCtxt {σ : Type} :
@@ -1779,7 +1783,11 @@ theorem eSingleStepAddCtxt {σ : Type} :
   intro s env e c s' env' e' c' c'' h
   exact smallEStep_append_estep env s e c c'' env' s' e' c' h
 
-/-- HOL `e_single_error_add_ctxt` (`smallStepPropsScript.sml:100`). -/
+/-- HOL `e_single_error_add_ctxt` (`smallStepPropsScript.sml:100`).
+    Proof-length note: HOL's proof is 31 lines; this port is about 7.3x that
+    with the private `smallEStep_append_eabort` helper and its helpers counted,
+    because every expression, value and exception abort branch is split
+    explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_single_error_add_ctxt" 100]
 theorem eSingleErrorAddCtxt {α β : Type} :
@@ -1790,7 +1798,11 @@ theorem eSingleErrorAddCtxt {α β : Type} :
   intro env s _fp e c c' a h
   exact smallEStep_append_eabort env s e c c' a h
 
-/-- HOL `e_single_error_add_ctxt_optimise` (`smallStepPropsScript.sml:139`). -/
+/-- HOL `e_single_error_add_ctxt_optimise` (`smallStepPropsScript.sml:139`).
+    Proof-length note: HOL's proof is 31 lines; this port is about 7.3x that
+    with the private `smallEStep_append_eabort` helper and its helpers counted,
+    because every expression, value and exception abort branch is split
+    explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_single_error_add_ctxt_optimise" 139]
 theorem eSingleErrorAddCtxtOptimise {α : Type} :
@@ -2056,7 +2068,10 @@ private theorem smallEval_exp_step {σ : Type}
             exact ⟨env2, e2, c2,
               (rtc_smallEStepReln_step_iff_of_ne hstep hne).mpr hrtc, habort⟩
 
-/-- HOL `small_eval_raise` (`smallStepPropsScript.sml:308`). -/
+/-- HOL `small_eval_raise` (`smallStepPropsScript.sml:308`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_raise" 308]
 theorem smallEvalRaise {α β γ : Type} :
@@ -2069,7 +2084,10 @@ theorem smallEvalRaise {α β γ : Type} :
   exact smallEval_exp_step env s (.raise e1) c env s e1 ((.craise (), env) :: c)
     (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_handle` (`smallStepPropsScript.sml:316`). -/
+/-- HOL `small_eval_handle` (`smallStepPropsScript.sml:316`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_handle" 316]
 theorem smallEvalHandle {α β : Type} :
@@ -2083,7 +2101,10 @@ theorem smallEvalHandle {α β : Type} :
   exact smallEval_exp_step env s (.handle e1 pes) c env s e1
     ((.chandle () pes, env) :: c) (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_con` (`smallStepPropsScript.sml:324`). -/
+/-- HOL `small_eval_con` (`smallStepPropsScript.sml:324`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 18.5x that
+    with the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_con" 324]
 theorem smallEvalCon {α β : Type} :
@@ -2101,7 +2122,10 @@ theorem smallEvalCon {α β : Type} :
     ((.ccon cn [] () es.reverse, env) :: c)
     (by simp [smallEStep, smallPush, hcheck']) r
 
-/-- HOL `small_eval_app` (`smallStepPropsScript.sml:337`). -/
+/-- HOL `small_eval_app` (`smallStepPropsScript.sml:337`).
+    Proof-length note: HOL's proof is 14 lines; this port is about 6.7x that
+    with the private `smallEval_exp_step` and list-end helpers counted,
+    because the argument-list split and one-step cases are all explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_app" 337]
 theorem smallEvalApp {α : Type} :
@@ -2140,7 +2164,10 @@ theorem smallEvalApp {α : Type} :
         subst he
         exact h
 
-/-- HOL `small_eval_log` (`smallStepPropsScript.sml:359`). -/
+/-- HOL `small_eval_log` (`smallStepPropsScript.sml:359`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_log" 359]
 theorem smallEvalLog {α : Type} :
@@ -2153,7 +2180,10 @@ theorem smallEvalLog {α : Type} :
   exact smallEval_exp_step env s (.log op e1 e2) c env s e1
     ((.clog op () e2, env) :: c) (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_if` (`smallStepPropsScript.sml:367`). -/
+/-- HOL `small_eval_if` (`smallStepPropsScript.sml:367`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_if" 367]
 theorem smallEvalIf {α : Type} :
@@ -2166,7 +2196,10 @@ theorem smallEvalIf {α : Type} :
   exact smallEval_exp_step env s (.if_ e1 e2 e3) c env s e1
     ((.cif () e2 e3, env) :: c) (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_match` (`smallStepPropsScript.sml:375`). -/
+/-- HOL `small_eval_match` (`smallStepPropsScript.sml:375`).
+    Proof-length note: HOL's proof is 1 line; this port is about 72x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_match" 375]
 theorem smallEvalMatch {α β : Type} :
@@ -2181,7 +2214,10 @@ theorem smallEvalMatch {α β : Type} :
     ((.cmatCheck () pes bindExnV, env) :: c)
     (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_let` (`smallStepPropsScript.sml:383`). -/
+/-- HOL `small_eval_let` (`smallStepPropsScript.sml:383`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_let" 383]
 theorem smallEvalLet {α : Type} :
@@ -2194,7 +2230,10 @@ theorem smallEvalLet {α : Type} :
   exact smallEval_exp_step env s (.let_ n e1 e2) c env s e1
     ((.clet n () e2, env) :: c) (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_letrec` (`smallStepPropsScript.sml:391`). -/
+/-- HOL `small_eval_letrec` (`smallStepPropsScript.sml:391`).
+    Proof-length note: HOL's proof is 1 line; this port is about 72x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_letrec" 391]
 theorem smallEvalLetrec {α β γ : Type} :
@@ -2211,7 +2250,10 @@ theorem smallEvalLetrec {α β γ : Type} :
     { env with v := buildRecEnv funs env env.v } s e1 c
     (by simp [smallEStep, hnodup]) r
 
-/-- HOL `small_eval_tannot` (`smallStepPropsScript.sml:400`). -/
+/-- HOL `small_eval_tannot` (`smallStepPropsScript.sml:400`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_tannot" 400]
 theorem smallEvalTannot {α : Type} :
@@ -2224,7 +2266,10 @@ theorem smallEvalTannot {α : Type} :
   exact smallEval_exp_step env s (.tannot e1 t) c env s e1
     ((.ctannot () t, env) :: c) (by simp [smallEStep, smallPush]) r
 
-/-- HOL `small_eval_lannot` (`smallStepPropsScript.sml:408`). -/
+/-- HOL `small_eval_lannot` (`smallStepPropsScript.sml:408`).
+    Proof-length note: HOL's proof is 1 line; this port is about 71x that with
+    the private `smallEval_exp_step` helper counted, because the generic
+    one-step expression equivalence spells out all constructor and side cases. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_lannot" 408]
 theorem smallEvalLannot {α : Type} :
@@ -2785,7 +2830,10 @@ private theorem altSmallEval_val_cons_step {σ : Type}
             exact ⟨env2, e2, c2,
               (rtc_smallEStepReln_step_iff_of_ne hstep hne).mpr hrtc, habort⟩
 
-/-- HOL `small_eval_match_thm` (`smallStepPropsScript.sml:604`). -/
+/-- HOL `small_eval_match_thm` (`smallStepPropsScript.sml:604`).
+    Proof-length note: HOL's proof is 55 lines; this port is about 2.2x that
+    with the private altSmallEval helpers counted, because the match-result
+    cases and step equations are written out explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_match_thm" 604]
 theorem smallEvalMatchThm {σ : Type} :
@@ -2960,7 +3008,10 @@ private theorem smallEStep_abort_ne_timeout {σ : Type}
       unfold smallEStep at h
       case_eqs at h
 
-/-- HOL `step_e_not_timeout` (`smallStepPropsScript.sml:782`). -/
+/-- HOL `step_e_not_timeout` (`smallStepPropsScript.sml:782`).
+    Proof-length note: HOL's proof is 8 lines; this port is about 3x that with
+    the private abort-not-timeout helpers counted, because the continue,
+    application and expression abort cases are unfolded explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "step_e_not_timeout" 782]
 theorem stepENotTimeout {α : Type} :
@@ -3196,7 +3247,9 @@ private theorem doApp_none_of_length_gt_three {σ : Type}
           cases op with
           | arith action typ =>
               have hda := doArith_eq_none_of_length_gt_three action typ
-                (a :: b :: c :: d :: rest) (by simp only [List.length_cons]; omega)
+                (a :: b :: c :: d :: rest) (by
+                  simp only [List.length_cons]
+                  omega)
               simp [doApp, hda]
           | shift ws sh n =>
               cases ws with
@@ -3240,7 +3293,9 @@ private theorem doApp_none_of_length_gt_five {σ : Type}
               | arith action typ =>
                   have hda := doArith_eq_none_of_length_gt_three action typ
                     (a :: b :: c :: d :: e :: f :: rest)
-                    (by simp only [List.length_cons]; omega)
+                    (by
+                      simp only [List.length_cons]
+                      omega)
                   simp [doApp, hda]
               | shift ws sh n =>
                   cases ws with
@@ -3317,7 +3372,10 @@ private theorem smallApplication_eq_typeError_of_length_gt_five {σ : Type}
   | evalOp => rw [hdoApp]
   | simple => rw [hdoApp]
 
-/-- HOL `small_eval_app_err` (`smallStepPropsScript.sml:693`). -/
+/-- HOL `small_eval_app_err` (`smallStepPropsScript.sml:693`).
+    Proof-length note: HOL's proof is 28 lines; this port is about 5x that with
+    the private doApp and application type-error helpers counted, because the
+    operation and argument-shape cases are all explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_app_err" 693]
 theorem smallEvalAppErr {α : Type} :
@@ -3386,7 +3444,10 @@ theorem smallEvalAppErr {α : Type} :
       intro s' vs hr op env0 v1 v0 hprem
       cases hr
 
-/-- HOL `small_eval_app_err_more` (`smallStepPropsScript.sml:737`). -/
+/-- HOL `small_eval_app_err_more` (`smallStepPropsScript.sml:737`).
+    Proof-length note: HOL's proof is 29 lines; this port is about 5.1x that
+    with the private doApp and application type-error helpers counted, because
+    the operation and argument-shape cases are all explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_app_err_more" 737]
 theorem smallEvalAppErrMore {α : Type} :
@@ -3623,7 +3684,10 @@ private theorem smallEvalList_capp_mid {σ : Type} (env : SemEnv Value)
       have hfinal := Relation.ReflTransGen.trans hleft htail
       simpa [frame, List.reverse_cons, List.append_assoc] using hfinal
 
-/-- HOL `e_step_to_Con` (`smallStepPropsScript.sml:898`). -/
+/-- HOL `e_step_to_Con` (`smallStepPropsScript.sml:898`).
+    Proof-length note: HOL's proof is 20 lines; this port is about 3x that with
+    the private constructor middle-step helpers counted, because the list and
+    context cases are written out explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_step_to_Con" 898]
 theorem eStepToCon {α : Type} :
@@ -3712,7 +3776,10 @@ private theorem smallEvalList_append_of_split {σ : Type}
           exact SmallEvalList.consVal hhead htailApp
 
 /-- HOL `small_eval_list_Rval_APPEND`
-    (`smallStepPropsScript.sml:958`). -/
+    (`smallStepPropsScript.sml:958`).
+    Proof-length note: HOL's proof is 16 lines; this port is about 2.2x that
+    with the private list-append split helpers counted, because the split and
+    reconstruction cases are written out explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_Rval_APPEND" 958]
 theorem smallEvalListRvalAppend {α : Type} :
@@ -4203,7 +4270,10 @@ private theorem extendDecEnv_eq_iff_empty (x benv : SemEnv Value) :
     exact extendDecEnv_empty_left_hol benv
 
 /-- HOL `collapse_env_unchanged`
-    (`smallStepPropsScript.sml:1190-1202`). -/
+    (`smallStepPropsScript.sml:1190-1202`).
+    Proof-length note: HOL's proof is 9 lines; this port is about 5.4x that with
+    the private `extendDecEnv` equality helpers counted, because the namespace
+    append equality and empty-environment cases are expanded explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "collapse_env_unchanged" 1190]
 theorem collapseEnvUnchanged :
@@ -4465,7 +4535,10 @@ private theorem smallDeclStepReln_ctxtWeaken {α : Type}
   exact hw
 
 /-- HOL `decl_step_ctxt_weaken_Dstep`
-    (`smallStepPropsScript.sml:1232-1243`). -/
+    (`smallStepPropsScript.sml:1232-1243`).
+    Proof-length note: HOL's proof is 6 lines; this port is about 26x that with
+    the private `smallDeclStep_ctxtWeaken` case analysis helper counted,
+    because every declaration, expression and context shape is split. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_ctxt_weaken_Dstep" 1232]
 theorem declStepCtxtWeakenDstep {σ : Type} :
@@ -4485,7 +4558,10 @@ theorem declStepCtxtWeakenDstep {σ : Type} :
   exact hw
 
 /-- HOL `decl_step_ctxt_weaken_Dabort`
-    (`smallStepPropsScript.sml:1245-1256`). -/
+    (`smallStepPropsScript.sml:1245-1256`).
+    Proof-length note: HOL's proof is 6 lines; this port is about 26x that with
+    the private `smallDeclStep_ctxtWeaken` case analysis helper counted,
+    because every declaration, expression and context shape is split. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_ctxt_weaken_Dabort" 1245]
 theorem declStepCtxtWeakenDabort {σ α β γ : Type} :
@@ -4503,7 +4579,10 @@ theorem declStepCtxtWeakenDabort {σ α β γ : Type} :
   exact hw
 
 /-- HOL `decl_step_ctxt_weaken_Draise`
-    (`smallStepPropsScript.sml:1258-1269`). -/
+    (`smallStepPropsScript.sml:1258-1269`).
+    Proof-length note: HOL's proof is 6 lines; this port is about 26x that with
+    the private `smallDeclStep_ctxtWeaken` case analysis helper counted,
+    because every declaration, expression and context shape is split. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_ctxt_weaken_Draise" 1258]
 theorem declStepCtxtWeakenDraise {σ α β γ : Type} :
@@ -4700,7 +4779,10 @@ private theorem smallEStepReln_rtc_declStepReln {σ : Type}
       exact Relation.ReflTransGen.trans h1' h2'
 
 /-- HOL `e_step_reln_decl_step_reln`
-    (`smallStepPropsScript.sml:1308-1324`). -/
+    (`smallStepPropsScript.sml:1308-1324`).
+    Proof-length note: HOL's proof is 6 lines; this port is about 8x that with
+    the private step-mapping and closure-transport helpers counted, because
+    each single-step and induction case is written out explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_step_reln_decl_step_reln" 1308]
 theorem eStepRelnDeclStepReln {σ : Type} :
@@ -4725,6 +4807,69 @@ private theorem extendDecEnv_assoc_hol (inner middle outer : SemEnv Value) :
     extendDecEnv inner (extendDecEnv middle outer) =
       extendDecEnv (extendDecEnv inner middle) outer :=
   Flapjack.SemanticPrimitivesProps.extendDecEnv_assoc inner middle outer
+
+private theorem smallEvalDec_ctxtWeaken {σ : Type}
+    (benv enva : SemEnv Value) (st0 : State σ) (d : Dec)
+    (st1 : State σ) (res : Result (SemEnv Value) Value) (extra : DeclCtxt)
+    (hdec : smallEvalDec benv (st0, .decl d, []) (st1, res))
+    (hcol : collapseEnv enva extra = benv) :
+    match res with
+    | .val env1 =>
+        Relation.ReflTransGen (smallDeclStepReln enva)
+          (st0, .decl d, extra) (st1, .env env1, extra)
+    | .err err =>
+        ∃ dst : DeclEval × DeclCtxt,
+          Relation.ReflTransGen (smallDeclStepReln enva)
+            (st0, .decl d, extra) (st1, dst.1, dst.2) ∧
+          smallDeclStep enva (st1, dst.1, dst.2) =
+            rerrToDeclStepResult err := by
+  cases res with
+  | val env1 =>
+      simp only [smallEvalDec] at hdec
+      have h0 : Relation.ReflTransGen
+          (smallDeclStepReln (collapseEnv enva extra))
+          (st0, .decl d, []) (st1, .env env1, []) := by
+        simpa only [hcol] using hdec
+      simpa using rtcDeclStepRelnCtxtWeaken enva extra
+        st0 (.decl d) [] st1 (.env env1) [] h0
+  | err err =>
+      cases err with
+      | raise v =>
+          simp only [smallEvalDec] at hdec
+          rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
+          have h0 : Relation.ReflTransGen
+              (smallDeclStepReln (collapseEnv enva extra))
+              (st0, .decl d, []) (st1, dev', dcs') := by
+            simpa only [hcol] using hrtc
+          have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
+              (st0, .decl d, extra) (st1, dev', dcs' ++ extra) := by
+            simpa using rtcDeclStepRelnCtxtWeaken enva extra
+              st0 (.decl d) [] st1 dev' dcs' h0
+          have hstep' : smallDeclStep (collapseEnv enva extra)
+              (st1, dev', dcs') = .draise v := by
+            simpa only [hcol] using hstep
+          have hstepW := declStepCtxtWeakenDraise enva extra
+            st1 dev' dcs' () () () v hstep'
+          refine ⟨(dev', dcs' ++ extra), hrtcW, ?_⟩
+          simpa [rerrToDeclStepResult] using hstepW
+      | abort a =>
+          simp only [smallEvalDec] at hdec
+          rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
+          have h0 : Relation.ReflTransGen
+              (smallDeclStepReln (collapseEnv enva extra))
+              (st0, .decl d, []) (st1, dev', dcs') := by
+            simpa only [hcol] using hrtc
+          have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
+              (st0, .decl d, extra) (st1, dev', dcs' ++ extra) := by
+            simpa using rtcDeclStepRelnCtxtWeaken enva extra
+              st0 (.decl d) [] st1 dev' dcs' h0
+          have hstep' : smallDeclStep (collapseEnv enva extra)
+              (st1, dev', dcs') = .dabort a := by
+            simpa only [hcol] using hstep
+          have hstepW := declStepCtxtWeakenDabort enva extra
+            st1 dev' dcs' () () () a hstep'
+          refine ⟨(dev', dcs' ++ extra), hrtcW, ?_⟩
+          simpa [rerrToDeclStepResult] using hstepW
 
 private theorem smallEvalDecsRvalDmodAux {σ : Type} :
     ∀ (env : SemEnv Value) (st : State σ) (decs : List Dec)
@@ -4776,13 +4921,9 @@ private theorem smallEvalDecsRvalDmodAux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdmod mn envb (d :: ds)])
             (st0, .decl d, extra) := by
@@ -4812,7 +4953,11 @@ private theorem smallEvalDecsRvalDmodAux {σ : Type} :
     cases hres2
 
 /-- HOL `small_eval_decs_Rval_Dmod_lemma`
-    (`smallStepPropsScript.sml:1326-1344`). -/
+    (`smallStepPropsScript.sml:1326-1344`).
+    Proof-length note: HOL's proof is 11 lines; this port is about 11x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records every declaration-context
+    weakening and association rewrite explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dmod_lemma" 1326]
 theorem smallEvalDecsRvalDmodLemma {σ : Type} :
@@ -4909,13 +5054,9 @@ private theorem smallEvalDecsRerrDmodAux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdmod mn envb (d :: ds)])
             (st0, .decl d, extra) := by
@@ -4937,76 +5078,38 @@ private theorem smallEvalDecsRerrDmodAux {σ : Type} :
     rw [← hst, ← herr]
     cases e with
     | raise v =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdmod mn (extendDecEnv envc envb) ds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv envc envb) enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .draise v := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.raise v) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.raise v)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdmod mn envb (d :: ds)])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
     | abort a =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdmod mn (extendDecEnv envc envb) ds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv envc envb) enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .dabort a := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.abort a) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.abort a)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdmod mn envb (d :: ds)])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
 
 /-- HOL `small_eval_decs_Rerr_Dmod_lemma`
-    (`smallStepPropsScript.sml:1357-1385`). -/
+    (`smallStepPropsScript.sml:1357-1385`).
+    Proof-length note: HOL's proof is 20 lines; this port is about 6.8x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction unfolds the error step and weakens both
+    its closure and final step explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dmod_lemma" 1357]
 theorem smallEvalDecsRerrDmodLemma {σ : Type} :
@@ -5117,13 +5220,9 @@ private theorem smallEvalDecsRvalDlocalLemma1Aux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalL envb (d :: ds) gds])
             (st0, .decl d, extra) := by
@@ -5155,7 +5254,11 @@ private theorem smallEvalDecsRvalDlocalLemma1Aux {σ : Type} :
     cases hres2
 
 /-- HOL `small_eval_decs_Rval_Dlocal_lemma_1`
-    (`smallStepPropsScript.sml:1401-1420`). -/
+    (`smallStepPropsScript.sml:1401-1420`).
+    Proof-length note: HOL's proof is 11 lines; this port is about 11x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records the cdlocalL continuation frame
+    and association rewrites explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dlocal_lemma_1" 1401]
 theorem smallEvalDecsRvalDlocalLemma1 {σ : Type} :
@@ -5225,13 +5328,9 @@ private theorem smallEvalDecsRvalDlocalLemma2Aux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalG lenv genv (d :: ds)])
             (st0, .decl d, extra) := by
@@ -5263,7 +5362,11 @@ private theorem smallEvalDecsRvalDlocalLemma2Aux {σ : Type} :
     cases hres2
 
 /-- HOL `small_eval_decs_Rval_Dlocal_lemma_2`
-    (`smallStepPropsScript.sml:1422-1440`). -/
+    (`smallStepPropsScript.sml:1422-1440`).
+    Proof-length note: HOL's proof is 11 lines; this port is about 11x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records the cdlocalG continuation frame
+    and association rewrites explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dlocal_lemma_2" 1422]
 theorem smallEvalDecsRvalDlocalLemma2 {σ : Type} :
@@ -5377,13 +5480,9 @@ private theorem smallEvalDecsRerrDlocalLemma1Aux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalL envb (d :: ds) gds])
             (st0, .decl d, extra) := by
@@ -5405,76 +5504,38 @@ private theorem smallEvalDecsRerrDlocalLemma1Aux {σ : Type} :
     rw [← hst, ← herr]
     cases e with
     | raise v =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdlocalL (extendDecEnv envc envb) ds gds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv envc envb) enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .draise v := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.raise v) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.raise v)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalL envb (d :: ds) gds])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
     | abort a =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdlocalL (extendDecEnv envc envb) ds gds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv envc envb) enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .dabort a := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.abort a) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.abort a)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalL envb (d :: ds) gds])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
 
 /-- HOL `small_eval_decs_Rerr_Dlocal_lemma_1`
-    (`smallStepPropsScript.sml:1459-1484`). -/
+    (`smallStepPropsScript.sml:1459-1484`).
+    Proof-length note: HOL's proof is 17 lines; this port is about 8x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction unfolds the error step and weakens the
+    cdlocalL continuation closure and final step explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dlocal_lemma_1" 1459]
 theorem smallEvalDecsRerrDlocalLemma1 {σ : Type} :
@@ -5548,13 +5609,9 @@ private theorem smallEvalDecsRerrDlocalLemma2Aux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalG lenv genv (d :: ds)])
             (st0, .decl d, extra) := by
@@ -5578,78 +5635,40 @@ private theorem smallEvalDecsRerrDlocalLemma2Aux {σ : Type} :
     rw [← hst, ← herr]
     cases e with
     | raise v =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdlocalG lenv (extendDecEnv envc genv) ds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv (extendDecEnv envc genv) lenv)
               enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .draise v := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.raise v) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.raise v)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalG lenv genv (d :: ds)])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
     | abort a =>
-        simp only [smallEvalDec] at hdec
-        rcases hdec with ⟨dev', dcs', hrtc, hstep⟩
         let extra : DeclCtxt :=
           [.cdlocalG lenv (extendDecEnv envc genv) ds]
         have hcol : collapseEnv enva extra =
             extendDecEnv (extendDecEnv (extendDecEnv envc genv) lenv)
               enva := by
           simp [extra, collapseEnv]
-        have hrtcW : Relation.ReflTransGen (smallDeclStepReln enva)
-            (st0, .decl d, extra)
-            (st1, dev', dcs' ++ extra) := by
-          have h0 : Relation.ReflTransGen
-              (smallDeclStepReln (collapseEnv enva extra))
-              (st0, .decl d, []) (st1, dev', dcs') := by
-            rw [hcol]
-            rw [← henv]
-            exact hrtc
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 dev' dcs' h0
-        have hstep' : smallDeclStep (collapseEnv enva extra)
-            (st1, dev', dcs') = .dabort a := by
-          rw [hcol]
-          rw [← henv]
-          exact hstep
-        have hstepW := declStepCtxtWeakenErr (α := Unit) (β := Unit)
-          (γ := Unit) enva extra st1 dev' dcs' () () ()
-          (ErrorResult.abort a) hstep'
+        obtain ⟨dst, hrtcW, hstepW⟩ := smallEvalDec_ctxtWeaken benv enva st0 d
+          st1 (.err (.abort a)) extra hdec (hcol.trans henv.symm)
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc, [.cdlocalG lenv genv (d :: ds)])
             (st0, .decl d, extra) := by
           simp [smallDeclStepReln, smallDeclStep, smallDeclContinue, extra]
-        refine ⟨(dev', dcs' ++ extra), ?_, ?_⟩
-        · exact Relation.ReflTransGen.head hstep0 hrtcW
-        · simpa [rerrToDeclStepResult] using hstepW
+        exact ⟨dst, Relation.ReflTransGen.head hstep0 hrtcW, hstepW⟩
 
 /-- HOL `small_eval_decs_Rerr_Dlocal_lemma_2`
-    (`smallStepPropsScript.sml:1486-1511`). -/
+    (`smallStepPropsScript.sml:1486-1511`).
+    Proof-length note: HOL's proof is 17 lines; this port is about 8.4x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction unfolds the error step and weakens the
+    cdlocalG continuation closure and final step explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dlocal_lemma_2" 1486]
 theorem smallEvalDecsRerrDlocalLemma2 {σ : Type} :
@@ -5865,7 +5884,10 @@ private theorem smallDeclStepReln_expVal_invariant {σ : Type}
         hrtcE.trans (Relation.ReflTransGen.single hstepE)⟩
 
 /-- HOL `small_decl_diverges_ExpVal_lemma` (`smallStepPropsScript.sml:1552`,
-    source-local). -/
+    source-local).
+    Proof-length note: HOL's proof is 24 lines; this port is about 4x that with
+    the private invariant helpers counted, because the closure induction and
+    every value/exception/expression case are written out explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_decl_diverges_ExpVal_lemma"]
 theorem smallDeclDivergesExpValLemma {σ : Type} :
@@ -5972,13 +5994,9 @@ private theorem declStepToDmodAux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc,
               [.cdmod mn envb (d :: (ds ++ [mid] ++ right))])
@@ -6018,7 +6036,11 @@ private theorem declStepToDmodAux {σ : Type} :
     injection hres with _ hres2
     cases hres2
 
-/-- HOL `decl_step_to_Dmod` (`smallStepPropsScript.sml:1596-1620`). -/
+/-- HOL `decl_step_to_Dmod` (`smallStepPropsScript.sml:1596-1620`).
+    Proof-length note: HOL's proof is 16 lines; this port is about 8.2x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records the cdmod continuation frame
+    split and association rewrites explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_to_Dmod" 1596]
 theorem declStepToDmod {σ : Type} :
@@ -6091,13 +6113,9 @@ private theorem declStepToDlocalLocalAux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envc,
               [.cdlocalL envb (d :: (ds ++ [mid] ++ right)) gds])
@@ -6138,7 +6156,11 @@ private theorem declStepToDlocalLocalAux {σ : Type} :
     cases hres2
 
 /-- HOL `decl_step_to_Dlocal_local`
-    (`smallStepPropsScript.sml:1648-1672`). -/
+    (`smallStepPropsScript.sml:1648-1672`).
+    Proof-length note: HOL's proof is 16 lines; this port is about 8.3x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records the cdlocalL continuation frame
+    split and association rewrites explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_to_Dlocal_local" 1648]
 theorem declStepToDlocalLocal {σ : Type} :
@@ -6214,13 +6236,9 @@ private theorem declStepToDlocalGlobalAux {σ : Type} :
         have hdecWeaken : Relation.ReflTransGen (smallDeclStepReln enva)
             (st0, .decl d, extra)
             (st1, .env env1, extra) := by
-          have h0 : Relation.ReflTransGen (smallDeclStepReln benv)
-              (st0, .decl d, []) (st1, .env env1, []) := by
-            simpa only [smallEvalDec] using hdec
-          rw [henv] at h0
-          rw [← hcol] at h0
-          simpa using rtcDeclStepRelnCtxtWeaken enva extra
-            st0 (.decl d) [] st1 (.env env1) [] h0
+          have hw := smallEvalDec_ctxtWeaken benv enva st0 d st1 (.val env1)
+            extra hdec (hcol.trans henv.symm)
+          simpa only using hw
         have hstep0 : smallDeclStepReln enva
             (st0, .env envd,
               [.cdlocalG envb envc (d :: (ds ++ [mid] ++ right))])
@@ -6263,7 +6281,11 @@ private theorem declStepToDlocalGlobalAux {σ : Type} :
     cases hres2
 
 /-- HOL `decl_step_to_Dlocal_global`
-    (`smallStepPropsScript.sml:1622-1646`). -/
+    (`smallStepPropsScript.sml:1622-1646`).
+    Proof-length note: HOL's proof is 16 lines; this port is about 8.5x that,
+    counting the wrapper, Aux and shared `smallEvalDec_ctxtWeaken` helper
+    (47 lines), because the induction records the cdlocalG continuation frame
+    split and association rewrites explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_to_Dlocal_global" 1622]
 theorem declStepToDlocalGlobal {σ : Type} :
@@ -6395,7 +6417,10 @@ private theorem smallDeclStep_clock {σ : Type} (env : SemEnv Value)
               | estuck => simp [smallDeclStep, hs]
 
 /-- HOL `decl_step_ignore_clock`
-    (`smallStepPropsScript.sml:1674-1679`). -/
+    (`smallStepPropsScript.sml:1674-1679`).
+    Proof-length note: HOL's proof is 1 line; this port is about 103x that with
+    the private `smallDeclStep_clock` declaration-case helper counted, because
+    every declaration and expression step clause is reconstructed explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_ignore_clock" 1674]
 theorem declStepIgnoreClock {σ : Type} (env : SemEnv Value)
@@ -6424,7 +6449,10 @@ private theorem rtcDeclStepReln_ignoreClock_aux {σ : Type}
         (declStepIgnoreClock env stm devm dcsm stl devl dcsl clk hstep)
 
 /-- HOL `RTC_decl_step_reln_ignore_clock`
-    (`smallStepPropsScript.sml:1681-1692`). -/
+    (`smallStepPropsScript.sml:1681-1692`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that with
+    the clock-ignoring step helper counted, because closure induction and
+    endpoint reconstruction are explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_ignore_clock" 1681]
 theorem rtcDeclStepRelnIgnoreClock {σ : Type} :
@@ -6440,7 +6468,10 @@ theorem rtcDeclStepRelnIgnoreClock {σ : Type} :
     (st, dev, dcs) (st', dev', dcs') h
 
 /-- HOL `io_events_mono_e_step`
-    (`smallStepPropsScript.sml:1794-1803`). -/
+    (`smallStepPropsScript.sml:1794-1803`).
+    Proof-length note: HOL's proof is 5 lines; this port is about 20x that with
+    the private step-monotonicity helpers counted, because each expression,
+    value and exception step case is discharged explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "io_events_mono_e_step" 1794]
 theorem ioEventsMonoEStep {α : Type} (e1 e2 : SmallStepState α) :
@@ -6472,7 +6503,10 @@ private theorem rtcEStepReln_ioEventsMono_aux {α : Type} :
       exact ioEventsMonoHOL_trans a.2.1.2 sm.2 sl.2 ⟨ih, hm⟩
 
 /-- HOL `RTC_e_step_reln_io_events_mono`
-    (`smallStepPropsScript.sml:1815-1824`). -/
+    (`smallStepPropsScript.sml:1815-1824`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 3x that with
+    the step-monotonicity helpers counted, because closure induction and
+    transitivity are explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_e_step_reln_io_events_mono" 1815]
 theorem rtcEStepRelnIoEventsMono {α : Type} :
@@ -6503,7 +6537,10 @@ private theorem rtcDeclStepReln_ioEventsMono_aux {α : Type}
       exact ioEventsMonoHOL_trans a.1.ffi stm.ffi stl.ffi ⟨ih, hm⟩
 
 /-- HOL `RTC_decl_step_reln_io_events_mono`
-    (`smallStepPropsScript.sml:1826-1835`). -/
+    (`smallStepPropsScript.sml:1826-1835`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 2.8x that with
+    the private declaration-step monotonicity helpers counted, because closure
+    induction and transitivity are explicit. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_io_events_mono" 1826]
 theorem rtcDeclStepRelnIoEventsMono {α : Type} :

@@ -92,7 +92,9 @@ theorem fmEmptyZipFlookupExactHOL {α β : Type} [DecidableEq α]
       mem_zip_getElem xs ys (x, y) hmem
     have hbound : i < (xs.zip ys).length := by
       rw [List.length_zip]
-      exact Nat.lt_min.mpr ⟨hi, by rw [← hlen]; exact hi⟩
+      refine Nat.lt_min.mpr ⟨hi, ?_⟩
+      rw [← hlen]
+      exact hi
     refine ⟨i, hi, ?_⟩
     rw [holEl_eq_getElem i (xs.zip ys) hbound, List.getElem_zip]
     exact Prod.ext hleft hright

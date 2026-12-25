@@ -66,9 +66,10 @@ def coclModel (s : Spt InferT) : List InferT → Nat → Prop
   | [], _ => False
   | t :: ts, n => cocModel s t n ∨ coclModel s ts n
 
-/-- Exact HOL `cocl_def` (`unifyScript.sml:374-378`): the list occurrence model
-has one clause for the empty list and one for a cons. -/
-@[hol "cakeml/compiler/inference/unifyScript.sml" "cocl_def"]
+/-- Flapjack infrastructure for HOL's `cocl_def` (`unifyScript.sml:374-378`):
+the list occurrence model has one clause for the empty list and one for a cons.
+It is expressed over `cocModel`, which is only compared with HOL under `cwfs`,
+so no unconditional port is claimed and the declaration is untagged. -/
 theorem coclDef :
     (∀ (s : Spt InferT) (n : Nat), coclModel s [] n ↔ False) ∧
       ∀ (s : Spt InferT) (i : InferT) (is : List InferT) (n : Nat),

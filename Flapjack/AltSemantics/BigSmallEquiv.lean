@@ -72,7 +72,10 @@ private theorem doOpApp_append_three (l : List Value) (a b c : Value) :
               simp [doOpApp]
 
 /-- HOL `do_opapp_too_many`
-    (`bigSmallEquivScript.sml:40-44`, `[local]`). -/
+    (`bigSmallEquivScript.sml:40-44`, `[local]`).
+    Proof-length note: HOL's proof is 1 line; this port is about 15x that with
+    the private doOpApp append-three helper counted, because the list shape
+    cases are split explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
   "do_opapp_too_many" 40]
 theorem doOpappTooMany (vs' : List Value) (v'' v' v : Value) :

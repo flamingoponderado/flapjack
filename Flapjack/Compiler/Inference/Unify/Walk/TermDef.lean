@@ -15,12 +15,11 @@ theorem holFmapAsFiniteSupportParamWitness_tWalkDef_s
     FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
   holFmapAsFiniteSupportParamWitness_tVR_subst s key
 
-/-- Exact HOL `t_walk_def` (`unifyScript.sml:2079-2082`): decoding first-order
-walking through the inference-type encoding. The finite map input uses the
-canonical carrier; the walker model inherits the off-well-formedness choice of
-the first-order walk and is only identified with HOL under `tWfs`. -/
-@[hol "cakeml/compiler/inference/unifyScript.sml" "t_walk_def"
-  (fmap_as_finite_support_parameters := [s])]
+/-- Flapjack infrastructure modelling HOL's first-order `t_walk_def`
+(`unifyScript.sml:2079-2082`): decoding walking through the inference-type
+encoding. The walker model inherits the off-well-formedness choice of the
+first-order walk and is only identified with HOL under `tWfs`, so no
+unconditional port is claimed and the declaration is untagged. -/
 theorem tWalkDef (s : HolFiniteMapExact Nat InferT) (t : InferT) :
     tWalk s t = decodeInferT
       (walk (s.map2 (fun p => encodeInferT p.2)) (encodeInferT t)) := by

@@ -22,12 +22,11 @@ theorem holFmapAsFiniteSupportParamWitness_tOcDef_s
     FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
   holFmapAsFiniteSupportParamWitness_tVR_subst s key
 
-/-- Exact HOL `t_oc_def` (`unifyScript.sml:2092-2096`) over the reviewed
-inference-type encoding and occurrence relation. The finite-map input uses the
-canonical carrier; the occurrence relation is the source-shaped model whose
-off-well-formedness choice is only identified with HOL under `tWfs`. -/
-@[hol "cakeml/compiler/inference/unifyScript.sml" "t_oc_def"
-  (fmap_as_finite_support_parameters := [s])]
+/-- Flapjack infrastructure for HOL's `t_oc_def` (`unifyScript.sml:2092-2096`)
+over the reviewed inference-type encoding and occurrence relation. The
+occurrence relation is the source-shaped model whose off-well-formedness choice
+is only identified with HOL under `tWfs`, so no unconditional port is claimed
+and the declaration is untagged. -/
 theorem tOcDef (s : HolFiniteMapExact Nat InferT) (t : InferT) (v : Nat) :
     tOc s t v ↔ Oc (s.map2 (fun p => encodeInferT p.2)) (encodeInferT t) v := by
   rfl
