@@ -61,6 +61,7 @@ public import Flapjack.Pancake.Semantics.PanSem.EvalExact
 public import Flapjack.Pancake.Semantics.PanSem.FiniteSupportStep
 public import Flapjack.Pancake.Semantics.PanSem.ExtCallExact
 public import Flapjack.Pancake.Semantics.PanSem.GlobalsShapesExact
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -4041,21 +4042,18 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
   dsimp only at heval
   cases hcond : evalHOLFinite context.state (h := context.memaddrsDecidable) condition with
   | none =>
-      rw [hcond] at heval; try simp only [] at heval
-      simp only [Option.some.injEq, Prod.mk.injEq] at heval
-      rcases heval with ⟨_, rfl⟩
+      simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+      obtain ⟨_, rfl⟩ := heval
       rfl
   | some v =>
       cases v with
       | rStruct fields =>
-          rw [hcond] at heval; try simp only [] at heval
-          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-          rcases heval with ⟨_, rfl⟩
+          simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+          obtain ⟨_, rfl⟩ := heval
           rfl
       | nStruct name fields =>
-          rw [hcond] at heval; try simp only [] at heval
-          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-          rcases heval with ⟨_, rfl⟩
+          simp only [hcond, Option.some.injEq, Prod.mk.injEq] at heval
+          obtain ⟨_, rfl⟩ := heval
           rfl
       | val w =>
           cases w with
@@ -4087,37 +4085,12 @@ theorem globalsShapes_while_arm {width : Nat} {σ : Type} [NeZero width]
                           (br, bodyContext.state)).2 = globalsShapes context.state
                         rw [globalsShapes_fixClockHOLFinite]
                         exact hbodyGlob
-                      cases bodyResult with
-                      | none =>
-                          exact hloopInv none bodyContext hbody (Or.inl rfl) result output heval
-                      | some r =>
-                          cases r with
-                          | «continue» =>
-                              exact hloopInv (some .continue) bodyContext hbody (Or.inr rfl) result output heval
-                          | error =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .error)
-                          | timeOut =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .timeOut)
-                          | «break» =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some .break)
-                          | returned value =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.returned value))
-                          | exception exceptionId value =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.exception exceptionId value))
-                          | finalFfi event =>
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hfixedGlob (some (.finalFfi event))
+                      case_eqs at heval
+                      -- Routine while exits keep globals via fixClock; loop bodies use hloopInv.
+                      close_cases =>
+                        first
+                        | exact hfixedGlob _
+                        | exact hloopInv _ _ hbody (by simp) _ _ heval
               · rw [ite_eq_right hw] at heval; try simp only [] at heval
                 simp only [Option.some.injEq, Prod.mk.injEq] at heval
                 rcases heval with ⟨_, rfl⟩
@@ -4208,134 +4181,17 @@ theorem globalsShapes_call_arm {width : Nat} {σ : Type} [NeZero width]
               intro br
               rw [globalsShapes_setLocals]
               exact hfixedGlob br
-            cases bodyResult with
-            | none =>
-                try simp only [] at heval
-                simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                rcases heval with ⟨_, rfl⟩
-                exact hfixedGlob none
-            | some r =>
-                try simp only [] at heval
-                cases r with
-                | error =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hfixedGlob (some .error)
-                | timeOut =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some .timeOut)
-                | «break» =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hfixedGlob (some .break)
-                | «continue» =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hfixedGlob (some .continue)
-                | returned value =>
-                    try simp only [] at heval
-                    by_cases hshape : shapeEqHOL (shapeOfHOLExact value) returnShape = true
-                    · rw [ite_eq_left hshape] at heval
-                      try simp only [] at heval
-                      cases info with
-                      | none =>
-                          try simp only [] at heval
-                          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                          rcases heval with ⟨_, rfl⟩
-                          exact hEmpty (some (.returned value))
-                      | some pair =>
-                          obtain ⟨varOpt, _rest⟩ := pair
-                          cases varOpt with
-                          | none =>
-                              try simp only [] at heval
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hLocals (some (.returned value))
-                          | some kv =>
-                              obtain ⟨kind, name⟩ := kv
-                              try simp only [] at heval
-                              by_cases hvalid : isValidValueHOLExact context.state.toExact kind name value = true
-                              · rw [ite_eq_left hvalid] at heval
-                                try simp only [] at heval
-                                simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                                rcases heval with ⟨_, rfl⟩
-                                have hm := hLocals (some (.returned value))
-                                exact (globalsShapes_setKvarHOLFinite_of_globalsShapes
-                                  (source := context.state) kind name value _ hm hvalid).trans hm
-                              · rw [ite_eq_right hvalid] at heval
-                                try simp only [] at heval
-                                simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                                rcases heval with ⟨_, rfl⟩
-                                exact hfixedGlob (some (.returned value))
-                    · rw [ite_eq_right hshape] at heval
-                      try simp only [] at heval
-                      simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                      rcases heval with ⟨_, rfl⟩
-                      exact hfixedGlob (some (.returned value))
-                | exception exceptionId value =>
-                    try simp only [] at heval
-                    cases info with
-                    | none =>
-                        try simp only [] at heval
-                        simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                        rcases heval with ⟨_, rfl⟩
-                        exact hEmpty (some (.exception exceptionId value))
-                    | some pair =>
-                        obtain ⟨_varOpt, hopt⟩ := pair
-                        cases hopt with
-                        | none =>
-                            try simp only [] at heval
-                            simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                            rcases heval with ⟨_, rfl⟩
-                            exact hEmpty (some (.exception exceptionId value))
-                        | some triple =>
-                            obtain ⟨handlerId, handlerVar, handlerProgram⟩ := triple
-                            try simp only [] at heval
-                            by_cases heq : exceptionId = handlerId
-                            · rw [ite_eq_left heq] at heval
-                              try simp only [] at heval
-                              cases hlookup : context.state.eshapes.lookup exceptionId with
-                              | none =>
-                                  rw [hlookup] at heval
-                                  try simp only [] at heval
-                                  try simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                                  rcases heval with ⟨_, rfl⟩
-                                  exact hfixedGlob (some (.exception exceptionId value))
-                              | some shape =>
-                                  rw [hlookup] at heval
-                                  try simp only [] at heval
-                                  by_cases hguard :
-                                      (shapeEqHOL (shapeOfHOLExact value) shape &&
-                                        isValidValueHOLExact context.state.toExact .local handlerVar value) = true
-                                  · rw [ite_eq_left hguard] at heval
-                                    try simp only [] at heval
-                                    exact hhandlerInv handlerVar value handlerProgram
-                                      (bodyContext.withState
-                                        (fixClockHOLFinite (callEntryStateHOLFinite context.state callee)
-                                          ((some (.exception exceptionId value) :
-                                            Option (PanSemResultExact width)), bodyContext.state)).2
-                                        rfl rfl)
-                                      result output heval
-                                  · rw [ite_eq_right hguard] at heval
-                                    try simp only [] at heval
-                                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                                    rcases heval with ⟨_, rfl⟩
-                                    exact hfixedGlob (some (.exception exceptionId value))
-                            · rw [ite_eq_right heq] at heval
-                              try simp only [] at heval
-                              simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                              rcases heval with ⟨_, rfl⟩
-                              exact hEmpty (some (.exception exceptionId value))
-                | finalFfi event =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some (.finalFfi event))
+            case_eqs at heval
+            -- Every branch preserves globals via fixClock, cleared locals, or setKvar.
+            close_cases =>
+              first
+              | exact hfixedGlob _
+              | exact hEmpty _
+              | exact hLocals _
+              | exact hhandlerInv _ _ _ _ _ _ heval
+              | exact (globalsShapes_setKvarHOLFinite_of_globalsShapes
+                  (source := context.state) _ _ _ _ (hLocals _) (by assumption)).trans
+                  (hLocals _)
 
 /-- FLAPJACK-SPECIFIC (not a HOL declaration): the `DecCall` arm of the
 whole-program `globalsShapes` invariant used by HOL
@@ -4420,78 +4276,14 @@ theorem globalsShapes_decCall_arm {width : Nat} {σ : Type} [NeZero width]
               intro br
               rw [globalsShapes_emptyLocalsHOLFinite]
               exact hfixedGlob br
-            cases bodyResult with
-            | none =>
-                try simp only [] at heval
-                simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                rcases heval with ⟨_, rfl⟩
-                exact hfixedGlob none
-            | some r =>
-                cases r with
-                | «break» =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hfixedGlob (some .break)
-                | «continue» =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hfixedGlob (some .continue)
-                | returned value =>
-                    try simp only [] at heval
-                    by_cases hg : (shapeEqHOL (shapeOfHOLExact value) shape &&
-                        shapeEqHOL (shapeOfHOLExact value) returnShape) = true
-                    · rw [ite_eq_left hg] at heval
-                      try simp only [] at heval
-                      cases hcont : evalPanSemRecursiveCallFiniteContext continuation
-                          (callContinuationContextHOLFinite context
-                            (callFixedContextHOLFinite
-                              (callEntryStateHOLFinite context.state callee)
-                              (some (.returned value)) bodyContext) resultName value) with
-                      | none =>
-                          rw [hcont] at heval
-                          simp at heval
-                      | some q =>
-                          obtain ⟨contResult, contPost⟩ := q
-                          rw [hcont] at heval
-                          try simp only [] at heval
-                          have hcontGlob :=
-                            hcontInv (callFixedContextHOLFinite
-                                (callEntryStateHOLFinite context.state callee)
-                                (some (.returned value)) bodyContext)
-                              value contResult contPost hcont
-                          simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                          rcases heval with ⟨_, rfl⟩
-                          rw [globalsShapes_setLocals]
-                          exact hcontGlob
-                    · rw [ite_eq_right hg] at heval
-                      try simp only [] at heval
-                      simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                      rcases heval with ⟨_, rfl⟩
-                      exact hfixedGlob (some (.returned value))
-                | error =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some .error)
-                | timeOut =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some .timeOut)
-                | exception exceptionId value =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some (.exception exceptionId value) :
-                      Option (PanSemResultExact width))
-                | finalFfi event =>
-                    try simp only [] at heval
-                    simp only [Option.some.injEq, Prod.mk.injEq] at heval
-                    rcases heval with ⟨_, rfl⟩
-                    exact hEmpty (some (.finalFfi event) :
-                      Option (PanSemResultExact width))
+            case_eqs at heval
+            -- Every branch preserves globals via fixClock, cleared locals, or the continuation.
+            close_cases =>
+              first
+              | exact hfixedGlob _
+              | exact hEmpty _
+              | rw [globalsShapes_setLocals]
+                exact hcontInv _ _ _ _ (by assumption)
 
 section GlobalsShapesInvariant
 

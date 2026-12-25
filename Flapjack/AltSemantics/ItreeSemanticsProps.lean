@@ -9,6 +9,7 @@ public import Flapjack.Misc.LprefixLub
 public import Flapjack.Misc.Option
 public import Flapjack.EvaluateProps
 public import Flapjack.Misc.Rtc
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -464,89 +465,10 @@ private theorem smallContinue_eq_estuck {σ : Type}
     smallContinue s v cs = .estuck ↔ cs = [] := by
   constructor
   · intro h
-    cases cs with
-    | nil => rfl
-    | cons frame rest =>
-        cases frame with
-        | mk f env' =>
-            cases f with
-            | craise _ =>
-                simp [smallContinue] at h
-            | chandle _ pes =>
-                simp [smallContinue, smallReturn] at h
-            | capp op vs u es =>
-                cases es with
-                | nil =>
-                    simp [smallContinue] at h
-                    exact False.elim
-                      (smallApplication_not_estuck op env' s (v :: vs) rest h)
-                | cons e es' =>
-                    simp [smallContinue, smallPush] at h
-            | cforce n =>
-                cases hd : destThunk [v] s.1 with
-                | badRef =>
-                    simp [smallContinue, hd] at h
-                | notThunk =>
-                    cases hs : storeAssign n (.thunk .evaluated v) s.1 with
-                    | none =>
-                        simp [smallContinue, hd, hs] at h
-                    | some s' =>
-                        simp [smallContinue, hd, hs, smallReturn] at h
-                | isThunk mode val =>
-                    simp [smallContinue, hd] at h
-            | clog l _ e =>
-                cases hl : doLog l v e with
-                | none =>
-                    simp [smallContinue, hl] at h
-                | some res =>
-                    cases res with
-                    | exp e' =>
-                        simp [smallContinue, hl] at h
-                    | val v' =>
-                        simp [smallContinue, hl, smallReturn] at h
-            | cif _ e1 e2 =>
-                cases hi : doIf v e1 e2 with
-                | none =>
-                    simp [smallContinue, hi] at h
-                | some e =>
-                    simp [smallContinue, hi] at h
-            | cmatCheck _ pes errV =>
-                by_cases hp : canPmatchAll env'.c s.1 (pes.map Prod.fst) v = true
-                · simp [smallContinue, hp] at h
-                · simp [smallContinue, hp] at h
-            | cmat _ pes errV =>
-                cases pes with
-                | nil => simp [smallContinue] at h
-                | cons pe restPes =>
-                    cases pe with
-                    | mk p e =>
-                        by_cases hb : (patBindings p).Nodup
-                        · simp only [smallContinue, hb, ite_true] at h
-                          cases hp : pmatch env'.c s.1 p v [] with
-                          | typeError => simp [hp] at h
-                          | noMatch => simp [hp] at h
-                          | «match» env'' => simp [hp] at h
-                        · simp [smallContinue, hb] at h
-            | clet n _ e =>
-                simp [smallContinue] at h
-            | ccon n vs _ es =>
-                cases es with
-                | nil =>
-                    by_cases hc : doConCheck env'.c n (vs.length + 1) = true
-                    · simp only [smallContinue, hc, ite_true] at h
-                      cases hb : buildConv env'.c n (v :: vs) with
-                      | none => simp [hb] at h
-                      | some v' => simp [hb, smallReturn] at h
-                    · simp [smallContinue, hc] at h
-                | cons e es' =>
-                    by_cases hc : doConCheck env'.c n
-                        (vs.length + 1 + 1 + es'.length) = true
-                    · simp [smallContinue, hc, smallPush] at h
-                    · simp [smallContinue, hc] at h
-            | ctannot _ _ =>
-                simp [smallContinue, smallReturn] at h
-            | clannot _ _ =>
-                simp [smallContinue, smallReturn] at h
+    simp only [smallContinue, smallReturn, smallPush] at h
+    case_eqs at h
+    · rfl
+    · exact absurd h (smallApplication_not_estuck _ _ _ _ _)
   · intro hc
     cases hc
     simp [smallContinue]
@@ -2104,75 +2026,8 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
     holApplication op env st vs cs ≠ .edone := by
   intro h
   rw [holApplicationThm] at h
-  cases hc : getOpClass op with
-  | funApp =>
-      cases hdo : doOpApp vs with
-      | none => simp [hc, hdo] at h
-      | some p =>
-          rcases p with ⟨env', e⟩
-          simp [hc, hdo] at h
-  | force =>
-      have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
-        rintro ⟨n, rfl⟩
-        simp [getOpClass] at hc
-      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        ite_eq_right hnotffi] at h
-      cases hv : vs with
-      | nil => simp [hv] at h
-      | cons v rest =>
-          cases rest with
-          | cons w rest' => simp [hv] at h
-          | nil =>
-              cases v with
-              | litv l => simp [hv] at h
-              | conv st vals => simp [hv] at h
-              | closure env0 n e => simp [hv] at h
-              | recclosure env0 funs n => simp [hv] at h
-              | loc b n =>
-                  cases hd : destThunk [.loc b n] st with
-                  | badRef => simp [hv, hd] at h
-                  | notThunk => simp [hv, hd] at h
-                  | isThunk mode val =>
-                      cases mode with
-                      | evaluated => simp [hv, hd, holReturn] at h
-                      | notEvaluated => simp [hv, hd, holReturn] at h
-              | vectorv vals => simp [hv] at h
-              | env st0 id => simp [hv] at h
-  | evalOp =>
-      have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
-        rintro ⟨n, rfl⟩
-        simp [getOpClass] at hc
-      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        ite_eq_right hnotffi] at h
-      cases hdo : doAppStore st op vs with
-      | none => simp [hdo] at h
-      | some p =>
-          rcases p with ⟨s', res⟩
-          cases res with
-          | rval v => simp [hdo, holReturn] at h
-          | rraise v => simp [hdo] at h
-  | simple =>
-      by_cases hffi : ∃ n : MlString, op = .ffi n
-      · obtain ⟨n, rfl⟩ := hffi
-        simp only [getOpClass, storeLookup_source] at h
-        split at h
-        all_goals try split_ifs at h
-        all_goals simp_all
-        all_goals split at h
-        all_goals try split_ifs at h
-        all_goals try simp_all
-        all_goals
-          exact option_store_match_ne_edone _ _ (fun _ hh => by cases hh) h
-      · rw [hc] at h
-        simp only [ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-          ite_eq_right hffi] at h
-        cases hdo : doAppStore st op vs with
-        | none => simp [hdo] at h
-        | some p =>
-            rcases p with ⟨s', res⟩
-            cases res with
-            | rval v => simp [hdo, holReturn] at h
-            | rraise v => simp [hdo] at h
+  case_eqs at h
+  simp_all
 
 /-- HOL `application_FFI_results`
     (`itree_semanticsPropsScript.sml:574-583`). -/
@@ -2200,66 +2055,10 @@ private theorem holContinue_eq_edone (s : Store Value) (v : Value)
     (cs : List Ctxt) : holContinue s v cs = .edone ↔ cs = [] := by
   constructor
   · intro h
-    cases cs with
-    | nil => rfl
-    | cons frame rest =>
-        rcases frame with ⟨f, env'⟩
-        cases f with
-        | capp op vs es =>
-            cases es with
-            | nil =>
-                have h' : holApplication op env' s (v :: vs) rest = .edone := by
-                  simpa [holContinue] using h
-                exact absurd h' (holApplicationNotEdone op env' s (v :: vs) rest)
-            | cons e es' => simp [holContinue, holPush] at h
-        | cforce n =>
-            cases hd : destThunk [v] s with
-            | badRef => simp [holContinue, hd] at h
-            | notThunk =>
-                cases hs : storeAssign n (.thunk .evaluated v) s with
-                | none => simp [holContinue, hd, hs] at h
-                | some s' => simp [holContinue, hd, hs, holReturn] at h
-            | isThunk mode val => simp [holContinue, hd] at h
-        | clog l e =>
-            cases hl : doLog l v e with
-            | none => simp [holContinue, hl] at h
-            | some res =>
-                cases res with
-                | exp e' => simp [holContinue, hl] at h
-                | val v' => simp [holContinue, hl, holReturn] at h
-        | cif e1 e2 =>
-            cases hi : doIf v e1 e2 with
-            | none => simp [holContinue, hi] at h
-            | some e => simp [holContinue, hi] at h
-        | cmatCheck pes errV =>
-            by_cases hp : canPmatchAll env'.c s (pes.map Prod.fst) v = true
-            · simp [holContinue, hp] at h
-            · simp [holContinue, hp] at h
-        | cmat pes errV =>
-            cases pes with
-            | nil => simp [holContinue] at h
-            | cons pe restPes =>
-                rcases pe with ⟨p, e⟩
-                by_cases hb : (patBindings p).Nodup
-                · cases hp : pmatch env'.c s p v [] with
-                  | typeError => simp [holContinue, hb, hp] at h
-                  | noMatch => simp [holContinue, hb, hp] at h
-                  | «match» env'' => simp [holContinue, hb, hp] at h
-                · simp [holContinue, hb] at h
-        | ccon n vs es =>
-            cases es with
-            | nil =>
-                by_cases hc : doConCheck env'.c n (vs.length + 1) = true
-                · cases hb : buildConv env'.c n (v :: vs) with
-                  | none => simp [holContinue, hc, hb] at h
-                  | some v' => simp [holContinue, hc, hb, holReturn] at h
-                · simp [holContinue, hc] at h
-            | cons e es' =>
-                by_cases hc : doConCheck env'.c n
-                    (vs.length + 1 + 1 + es'.length) = true
-                · simp [holContinue, hc, holPush] at h
-                · simp [holContinue, hc] at h
-        | _ => simp [holContinue, holReturn] at h
+    simp only [holContinue, holReturn, holPush] at h
+    case_eqs at h
+    · rfl
+    · exact absurd h (holApplicationNotEdone _ _ _ _ _)
   · intro h
     subst h
     simp [holContinue]
@@ -2533,57 +2332,7 @@ private theorem holApplication_ne_effi_of_not_ffi (op : Op)
       .effi (.extCall s) conf ws lnum env' st' cs' := by
   intro h
   rw [holApplicationThm] at h
-  cases hc : getOpClass op with
-  | funApp =>
-      cases hdo : doOpApp vs with
-      | none => simp [hc, hdo] at h
-      | some p =>
-          rcases p with ⟨env0, e0⟩
-          simp [hc, hdo] at h
-  | force =>
-      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.force = OpClass.funApp)),
-        ite_eq_right hffi] at h
-      cases hv : vs with
-      | nil => simp [hv] at h
-      | cons v rest =>
-          cases rest with
-          | cons w rest' => simp [hv] at h
-          | nil =>
-              cases v with
-              | litv l => simp [hv] at h
-              | conv st0 vals => simp [hv] at h
-              | closure env0 n e => simp [hv] at h
-              | recclosure env0 funs n => simp [hv] at h
-              | loc b n =>
-                  cases hd : destThunk [.loc b n] st with
-                  | badRef => simp [hv, hd] at h
-                  | notThunk => simp [hv, hd] at h
-                  | isThunk mode val =>
-                      cases mode with
-                      | evaluated => simp [hv, hd, holReturn] at h
-                      | notEvaluated => simp [hv, hd, holReturn] at h
-              | vectorv vals => simp [hv] at h
-              | env st0 id => simp [hv] at h
-  | evalOp =>
-      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
-        ite_eq_right hffi] at h
-      cases hdo : doAppStore st op vs with
-      | none => simp [hdo] at h
-      | some p =>
-          rcases p with ⟨s', res⟩
-          cases res with
-          | rval v => simp [hdo, holReturn] at h
-          | rraise v => simp [hdo] at h
-  | simple =>
-      simp only [hc, ite_eq_right (by decide : ¬ (OpClass.simple = OpClass.funApp)),
-        ite_eq_right hffi] at h
-      cases hdo : doAppStore st op vs with
-      | none => simp [hdo] at h
-      | some p =>
-          rcases p with ⟨s', res⟩
-          cases res with
-          | rval v => simp [hdo, holReturn] at h
-          | rraise v => simp [hdo] at h
+  case_eqs at h
 
 /-- HOL `application_eq_Effi_fields`
     (`itree_semanticsPropsScript.sml:584-593`). -/
