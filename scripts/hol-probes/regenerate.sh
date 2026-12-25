@@ -2485,6 +2485,12 @@ run_probe big_step_props_typed_probeScript.sml \
   big_evaluate_io_events_mono_typed evaluate_dec_io_events_mono_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigStepPropsScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe big_clock_typed_probeScript.sml big_clock_typed_probe.out \
+  big_unclocked_unchanged_typed lemma_typed with_clock_refs_typed \
+  big_unclocked_ignore_typed with_clock_with_clock_typed \
+  big_unclocked_typed add_to_counter_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigClockScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \
   big_small_invariants_typed_probe.out \
   evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \

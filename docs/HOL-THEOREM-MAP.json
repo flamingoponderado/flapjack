@@ -177227,5 +177227,68 @@
   "lean_name": "opClassOpForce",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay opClass_op_Force_typed in big_small_equiv_typed_probe.out for the [local, simp] HOL theorem at bigSmallEquivScript.sml:46-50: HOL states forall op : op, opClass op Force ⇔ op = ThunkOp ForceThunk. Lean opClassOpForce (op : Op) keeps the same binder, biconditional and both sides, rendering opClass as BigStepOpClass, Force as .force and ThunkOp ForceThunk as .thunkOp .forceThunk. The proof cases op and closes with grind [BigStepOpClass]. No quantifier, premise or carrier change; the elaborated constant closure gives false for reals_as_rational_cuts inheritance, and the declaration mentions BigStepOpClass under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "big_unclocked_unchanged",
+  "hol_line": 19,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "bigUnclockedUnchanged",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay big_unclocked_unchanged_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:19-37: HOL states the three conjuncts for evaluate, evaluate_list and evaluate_match over ck, env, a state s : 'ffi state, e/es/v/pes/err_v and result r1, with each implication evaluate ... ⇒ ck = F ⇒ (SND r1 ≠ Rerr (Rabort Rtimeout_error) ∧ s.clock = (FST r1).clock). Lean bigUnclockedUnchanged keeps one shared state type σ, the exact binder order and three conjuncts, renders ck = F as ck = false, SND/FST as .2/.1, Rerr/Rabort/Rtimeout_error as .err/.abort/.timeoutError and the relations as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof uses private recursor helpers with doApp_not_timeout. Proof-length note: HOL's proof is 3 lines; this port is about 16x that with the three private bigStepEvaluateUnclockedUnchanged, bigStepEvaluateListUnclockedUnchanged and bigStepEvaluateMatchUnclockedUnchanged helpers counted (3 own lines), because each mutual relation's constructor cases are discharged separately. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "lemma",
+  "hol_line": 44,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "stateUpdateClockRefsFfi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay lemma_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:44-49: HOL's free variables in first-occurrence order s, c, r, io give ((s with clock := c) with <| refs := r; ffi := io |>) = s with <| clock := c; refs := r; ffi := io |>, with s : 'ffi state, c : num, r : v store_v list, io : 'ffi ffi_state. Lean stateUpdateClockRefsFfi binds s, c, r, io in that order over State σ, Store Value and HolFfiState σ and states the same record-update equality; proof is rfl. No quantifier, premise or carrier change; the statement mentions State/HolFfiState under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "with_clock_refs",
+  "hol_line": 51,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "withClockRefs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with with_clock_refs_typed in big_clock_typed_probe.out: HOL states forall (ck : num), ((s : α state) with clock := ck).refs = s.refs, with ck explicit and s free. Lean withClockRefs binds ck first then s (HOL's explicit quantifier first, then free s), over State σ and Nat, and states ({ s with clock := ck } : State σ).refs = s.refs; proof is rfl. No quantifier, premise or carrier change; the statement mentions State under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "big_unclocked_ignore",
+  "hol_line": 57,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "bigUnclockedIgnore",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with big_unclocked_ignore_typed in big_clock_typed_probe.out: HOL states the conjunction for evaluate, evaluate_list and evaluate_match: each evaluation implies forall count st' r, r1 = (st',r) ∧ r ≠ Rerr (Rabort Rtimeout_error) ⇒ evaluate F env (s with clock := count) ... (st' with clock := count, r). Lean bigUnclockedIgnore keeps the exact binder order (ck env s e/es/v pes err_v r1 then count st' r after the implication), the implication-then-quantifier structure, one conjunction premise, and renders F as false, Rerr/Rabort/Rtimeout_error as .err/.abort/.timeoutError and relations as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof uses private recursor helpers sharing the local macro bigClockIgnoreCases; proof-length note: HOL's proof is 84 lines; this port is about 4x that with the three private ignore helpers and the shared file-local macro bigClockIgnoreCases counted (14 own lines), because every big-step relation constructor is listed in the macro. The sweep's A flag is a parser artefact from the top-level conjunction of the three relation conjuncts and the conjunction premise, not a dropped conjunct. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "with_clock_with_clock",
+  "hol_line": 166,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "withClockWithClock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay with_clock_with_clock_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:166-170: HOL's free variables in first-occurrence order s, a, b give (s with clock := a) with clock := b = (s with clock := b). Lean withClockWithClock binds s, a, b in that order over State σ and Nat and states ({ { s with clock := a } with clock := b } : State σ) = { s with clock := b }; proof is rfl. No quantifier, premise or carrier change; the statement mentions State under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "big_unclocked",
+  "hol_line": 172,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "bigUnclocked",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture big_unclocked_typed in big_clock_typed_probe.out: HOL states forall s env e s' r count1 count2, (evaluate F env s e (s',r) ⇒ r ≠ Rerr (Rabort Rtimeout_error) ∧ s.clock = s'.clock) ∧ (evaluate F env (s with clock := count1) e (s' with clock := count1,r) ⇒ evaluate F env (s with clock := count2) e (s' with clock := count2,r)). Lean bigUnclocked keeps binder order s env e s' r count1 count2, both conjuncts with the same premise order, and renders F as false and Rerr/Rabort/Rtimeout_error as .err/.abort/.timeoutError. The proof applies the tagged bigUnclockedUnchanged and bigUnclockedIgnore with withClockWithClock rewrites. Proof-length note: HOL's proof is 2 lines; this port is about 5.5x that (11 own lines), because Lean applies the clock-unchanged and clock-ignoring results with explicit double-clock rewrites. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "add_to_counter",
+  "hol_line": 186,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "addToCounter",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with add_to_counter_typed in big_clock_typed_probe.out: HOL states the conjunction for evaluate, evaluate_list and evaluate_match: each evaluation implies forall s' r' extra, (r1 = (s',r') ∧ r' ≠ Rerr (Rabort Rtimeout_error) ∧ ck = T) ⇒ evaluate T env (s with clock := s.clock + extra) ... ((s' with clock := s'.clock + extra), r'). Lean addToCounter keeps the exact binder order (ck env s e/es/v pes err_v r1 then s' r' extra after the implication), the single conjunction premise and T as true, rendering error/result tags as .err/.abort/.timeoutError and relations as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof uses private recursor helpers sharing the local macro bigClockAddCases, with the clock-decrement equality proved by omega; proof-length note: HOL's proof is 37 lines; this port is about 11.7x that with the three private add-to-counter helpers and the shared file-local macro bigClockAddCases counted (15 own lines), because every big-step relation constructor and the clock-decrement arithmetic are explicit. The sweep's A flag is a parser artefact from the top-level conjunction of the relation conjuncts and the multi-conjunct premise, not a dropped conjunct. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
 }
 ]

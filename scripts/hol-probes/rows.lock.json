@@ -112,6 +112,7 @@
     {"bytes": 78, "out": "balanced_map_structural_size_probe.out", "rows": 1, "sha256": "b9a27821b81e4cbded851f82943afcb0643d8f329b4d22efe1d9c706bab1116e"},
     {"bytes": 23298, "out": "balanced_map_typed_probe.out", "rows": 67, "sha256": "027c0ff11756a7a603b6790acdc32ee360b952ac18597b6f4cc93b73d242637d"},
     {"bytes": 10878, "out": "balanced_map_union_probe.out", "rows": 20, "sha256": "7ee2dc20aaf8450c2874ca52b796e9840af1d450857f2598730426aa046262a7"},
+    {"bytes": 4050, "out": "big_clock_typed_probe.out", "rows": 7, "sha256": "513238338c1ddf1be046f52293a5352a4f0fc3b9b461939d993ee0dd7f7325ea"},
     {"bytes": 751, "out": "big_small_equiv_typed_probe.out", "rows": 6, "sha256": "4272e2a6c63eed36237654fc42cc04921c86d2ec602239722232aac41798d49f"},
     {"bytes": 19314, "out": "big_small_invariants_typed_probe.out", "rows": 13, "sha256": "e466002fcba48076f9528c2a24a34dabb2e666218175ae2c9dbce00d9e893a88"},
     {"bytes": 3742, "out": "big_step_props_typed_probe.out", "rows": 6, "sha256": "a8f89d3b82cbe90e833df99125c23887913f721beed3b94bae43cf56aaca5033"},

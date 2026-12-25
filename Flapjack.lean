@@ -27,6 +27,7 @@ import Flapjack.AltSemantics.SmallStep
 import Flapjack.AltSemantics.SmallStepProps
 import Flapjack.AltSemantics.BigStep
 import Flapjack.AltSemantics.BigStepProps
+import Flapjack.AltSemantics.BigClock
 import Flapjack.AltSemantics.BigSmallInvariants
 import Flapjack.AltSemantics.BigSmallEquiv
 import Flapjack.AltSemantics.Determ
