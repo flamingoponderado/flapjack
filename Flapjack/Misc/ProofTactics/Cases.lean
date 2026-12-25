@@ -416,7 +416,12 @@ Each branch is then checked against the rest of its context:
    branch is closed when the constructors differ, and otherwise the arguments
    are identified. The second hypothesis is then dropped if it is a part of
    `h` or has an inaccessible name (as the equations that `split` adds do); a
-   hypothesis with an accessible name is used but stays;
+   hypothesis with an accessible name is used but stays. What is left of the
+   combined equation and cannot be substituted, such as `g y = some 1` from
+   `some (g y) = some (some 1)`, stays as an anonymous hypothesis with the
+   constructor on the right, and is combined with further equations in the
+   same way. It is dropped only if it repeats another hypothesis. Such a
+   hypothesis counts in a positional `rename_i`;
 8. a branch is closed when a hypothesis `∀ xs, d = p xs → False`, which
    `split` adds in the catch-all branch of a `match`, is refuted by an
    equation `d = p ys` of the context. A `match` on several scrutinees needs
@@ -457,6 +462,20 @@ Here the `none` branch is closed, and in the `some v` branch `y` is replaced
 by `v` and `x` by `3`, leaving the discriminant equation `f 3 = some v`.
 -/
 syntax (name := caseEqs) "case_eqs" " at" (ppSpace colGt ident)* (" ⊢")? : tactic
+
+/-- Turn the hypothesis `name` of `goal` around when it is an equation `c xs = t`
+with a constructor application on the left only, because `resolveClashes` looks
+for the constructor on the right. Its name stays. -/
+private def orientLeftover (goal : MVarId) (name : Name) : MetaM MVarId :=
+  goal.withContext do
+    let some decl := (← getLCtx).findFromUserName? name
+      | return goal
+    let some (_, lhs, rhs) := (← whnfR (← instantiateMVars decl.type)).eq?
+      | return goal
+    unless ← isConstructorApp (← whnfR lhs) do return goal
+    if ← isConstructorApp (← whnfR rhs) then return goal
+    let flipped ← goal.replace decl.fvarId (← mkEqSymm decl.toExpr) (← mkEq rhs lhs)
+    return flipped.mvarId
 
 /-- Combine hypotheses that equate one term with two constructor applications:
 from `d = c₁ xs` and `d = c₂ ys` follows `c₁ xs = c₂ ys`, which closes the goal
@@ -514,6 +533,7 @@ private def resolveClashes (targets : Array Name) (goal : MVarId) (fuel : Nat)
         -- equation was kept would add its leftover again on a later call.
         let mut current := next
         for name in remaining do
+          current ← orientLeftover current name
           current ← current.withContext do
             let lctx ← getLCtx
             let some decl := lctx.findFromUserName? name

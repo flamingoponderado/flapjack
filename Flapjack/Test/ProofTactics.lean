@@ -333,6 +333,20 @@ example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
     (h : True ∧ True) : False := by
   case_eqs at h
 
+-- The same with the first two equations swapped: what is left is
+-- `some 1 = g y`, which is turned around before it is kept.
+example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
+    (_h₂ : f x = some (some 1)) (_h₁ : f x = some (g y)) (_h₃ : g y = none)
+    (h : True ∧ True) : False := by
+  case_eqs at h
+
+-- Without a clash the turned equation stays as an anonymous hypothesis.
+example (f : Nat → Option (Option Nat)) (g : Nat → Option Nat) (x y : Nat)
+    (_h₂ : f x = some (some 1)) (_h₁ : f x = some (g y)) (h : True ∧ True) :
+    g y = some 1 := by
+  case_eqs at h
+  assumption
+
 /-- error: case_eqs: name a hypothesis or `⊢` after `at` -/
 #guard_msgs in
 example : True := by
