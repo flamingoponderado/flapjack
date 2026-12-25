@@ -1140,7 +1140,7 @@ private theorem smallApplication_append_eabort {σ : Type} (op : Op)
     smallApplication op env (st, ffi) vs (c ++ c'') = .eabort a := by
   unfold smallApplication at h
   case_eqs at h
-  all_goals simp_all [smallApplication, smallReturn]
+  all_goals simp_all [smallApplication]
 
 private theorem smallContinue_append_estep {σ : Type}
     (st : Store Value) (ffi : HolFfiState σ) (v : Value)
