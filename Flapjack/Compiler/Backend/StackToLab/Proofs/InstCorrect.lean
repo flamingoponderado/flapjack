@@ -324,111 +324,51 @@ theorem instCorrectMem {s2 : StackSemStateFiniteExact width C F} (rel : stateRel
     stateRel s2 (asmInst (.mem op r address) t) := by
   obtain ⟨a, w⟩ := address
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
-  cases op with
-  | load =>
-    simp only at h
-    split at h
-    · rename_i addr hexp
-      split at h
-      · simp at h
-      · rename_i v hload
-        simp only [Option.some.injEq] at h
-        subst h
-        unfold StackSemStateOps.memLoad at hload
-        split_ifs at hload with dom
-        cases hload
-        have step : asmInst (.mem .load r (.addr a w)) t =
-            assertState true (updReg r (s.memory addr) t) := by
-          simp [asmInst, memOp, LabSem.memLoad, addrOfWordExp rel hexp, relMemory rel,
-            relMemDomain rel, dom, relAligned rel dom]
-        rw [step]
-        exact stateRelAssertTrue (setVarUpdReg rel)
-    · simp at h
-  | store =>
-    simp only at h
-    split at h
-    · rename_i addr v hexp hv
-      split at h
-      · rename_i s1 hstore
-        simp only [Option.some.injEq] at h
-        subst h
-        have dom : s.mdomain addr = true := by
-          unfold StackSemStateOps.memStore at hstore
-          split_ifs at hstore with d
-          exact d
-        have hr : t.regs r = v := regOfLookup rel hv
-        have step : asmInst (.mem .store r (.addr a w)) t =
-            assertState true (updMem addr v t) := by
-          simp [asmInst, memOp, LabSem.memStore, addrOfWordExp rel hexp, relMemDomain rel, dom,
-            relAligned rel dom, hr]
-        rw [step]
-        exact stateRelAssertTrue (memStoreUpdMem ⟨rel, hstore⟩)
-      · simp at h
-    · simp at h
-  | load8 =>
-    simp only at h
-    split at h
-    · rename_i addr hexp
-      split at h
-      · simp at h
-      · rename_i v hload
-        simp only [Option.some.injEq] at h
-        subst h
-        have step : asmInst (.mem .load8 r (.addr a w)) t =
-            updReg r (.word (v.setWidth width)) t := by
-          simp [asmInst, memOp, LabSem.memLoadByte, addrOfWordExp rel hexp, relMemory rel,
-            relMemDomain rel, relBe rel, hload]
-        rw [step]
-        exact setVarUpdReg rel
-    · simp at h
-  | load32 =>
-    simp only at h
-    split at h
-    · rename_i addr hexp
-      split at h
-      · simp at h
-      · rename_i v hload
-        simp only [Option.some.injEq] at h
-        subst h
-        have step : asmInst (.mem .load32 r (.addr a w)) t =
-            updReg r (.word (v.setWidth width)) t := by
-          simp [asmInst, memOp, LabSem.memLoad32, addrOfWordExp rel hexp, relMemory rel,
-            relMemDomain rel, relBe rel, hload]
-        rw [step]
-        exact setVarUpdReg rel
-    · simp at h
-  | store8 =>
-    simp only at h
-    split at h
-    · rename_i addr v hexp hv
-      split at h
-      · rename_i m hstore
-        simp only [Option.some.injEq] at h
-        subst h
-        have step : asmInst (.mem .store8 r (.addr a w)) t = { t with memory := m } := by
-          simp [asmInst, memOp, LabSem.memStoreByte, addrOfWordExp rel hexp, relMemory rel,
-            relMemDomain rel, relBe rel, regOfLookup rel hv, hstore]
-        rw [step]
-        exact stateRelWithMemory rel m
-      · simp at h
-    · simp at h
-  | store32 =>
-    simp only at h
-    split at h
-    · rename_i addr v hexp hv
-      split at h
-      · rename_i m hstore
-        simp only [Option.some.injEq] at h
-        subst h
-        have step : asmInst (.mem .store32 r (.addr a w)) t = { t with memory := m } := by
-          simp [asmInst, memOp, LabSem.memStore32, addrOfWordExp rel hexp, relMemory rel,
-            relMemDomain rel, relBe rel, regOfLookup rel hv, hstore]
-        rw [step]
-        exact stateRelWithMemory rel m
-      · simp at h
-    · simp at h
-  | load16 => simp at h
-  | store16 => simp at h
+  cases op
+  all_goals simp only at h
+  all_goals case_eqs at h
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hml := ‹StackSemStateOps.memLoad _ s = some _›
+    unfold StackSemStateOps.memLoad at hml
+    split_ifs at hml with dom
+    cases hml
+    simpa [asmInst, memOp, LabSem.memLoad, addrOfWordExp rel hexp, relMemory rel,
+      relMemDomain rel, dom, relAligned rel dom] using stateRelAssertTrue (setVarUpdReg rel)
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hml := ‹memLoadByteAuxExact _ _ _ _ = some _›
+    simpa [asmInst, memOp, LabSem.memLoadByte, addrOfWordExp rel hexp, relMemory rel,
+      relMemDomain rel, relBe rel, hml] using setVarUpdReg rel
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hml := ‹memLoad32Exact _ _ _ _ = some _›
+    simpa [asmInst, memOp, LabSem.memLoad32, addrOfWordExp rel hexp, relMemory rel,
+      relMemDomain rel, relBe rel, hml] using setVarUpdReg rel
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hv := ‹getVar r s = some _›
+    have hstore := ‹StackSemStateOps.memStore _ _ s = some _›
+    have hstore' := hstore
+    unfold StackSemStateOps.memStore at hstore'
+    split_ifs at hstore' with dom
+    have hr := regOfLookup rel hv
+    simpa [asmInst, memOp, LabSem.memStore, addrOfWordExp rel hexp, relMemDomain rel, dom,
+      relAligned rel dom, hr] using stateRelAssertTrue (memStoreUpdMem ⟨rel, hstore⟩)
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hv := ‹getVar r s = some _›
+    have hstore := ‹memStoreByteAuxExact _ _ _ _ _ = some _›
+    have hr := regOfLookup rel hv
+    simpa [asmInst, memOp, LabSem.memStoreByte, addrOfWordExp rel hexp, relMemory rel,
+      relMemDomain rel, relBe rel, hr, hstore] using stateRelWithMemory rel _
+  · have hexp := ‹wordExp s (WordLangExpHOL.op BinOp.add [WordLangExpHOL.var a,
+      WordLangExpHOL.const w]) = some _›
+    have hv := ‹getVar r s = some _›
+    have hstore := ‹memStore32Exact _ _ _ _ _ = some _›
+    have hr := regOfLookup rel hv
+    simpa [asmInst, memOp, LabSem.memStore32, addrOfWordExp rel hexp, relMemory rel,
+      relMemDomain rel, relBe rel, hr, hstore] using stateRelWithMemory rel _
 
 omit [NeZero width] in
 theorem extractHigh (v : BitVec 64) :
