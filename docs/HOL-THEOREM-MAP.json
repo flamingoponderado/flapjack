@@ -176112,5 +176112,127 @@
   "lean_name": "evaluateDecsNil",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with evaluate_decs_NIL_typed in evaluate_decs_nil_typed_probe.out: HOL states forall ck env st res, evaluate_decs ck env st [] res iff res = (st, Rval empty_dec_env). Lean evaluateDecsNil keeps the binder order ck, env, st, res with state type alpha and states BigStepEvaluateDecs ck env st [] res iff res = (st, .val emptyDecEnv). The proof rewrites with the tagged bigStepEvaluateDec_cases and simplifies emptyDecEnv, matching the HOL proof's Once evaluate_dec_cases and empty_dec_env_def. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the statement mentions BigStepEvaluateDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "big_exp_determ",
+  "hol_line": 15,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "bigExpDeterm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with big_exp_determ_typed in determ_typed_probe.out: HOL states the conjunction of determinism for evaluate, evaluate_list and evaluate_match over ck, env, a state s : 'ffi state, expression/list/match, value/pes/err_v, and result r1, with the second derivation universally quantified and conclusion r1 = r2. Lean bigExpDeterm keeps one shared state type σ, the exact binder order and all three conjuncts, rendering state # (v, v) result as State σ × Result Value Value, Rval/Rerr as .val/.err, and the list result as Result (List Value) Value. The proof applies the generated BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch recursors with the three determinism motives and closes constructor cases with grind and bigStepOpClass_unique. No quantifier, premise or carrier change; the relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "decs_determ",
+  "hol_line": 45,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "decsDeterm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with decs_determ_typed in determ_typed_probe.out: HOL states the conjunction of determinism for evaluate_dec and evaluate_decs over ck, env, state α, declaration/list, and result r1, with forall r2 and conclusion r1 = r2. Lean decsDeterm keeps one shared state type σ corresponding to HOL α, the exact binder order and both conjuncts, rendering evaluate_dec and evaluate_decs as BigStepEvaluateDec and BigStepEvaluateDecs and the result carrier as State σ × Result (SemEnv Value) Value. The proof applies the mutual BigStepEvaluateDec/BigStepEvaluateDecs recursors with the two determinism motives, using the tagged big_exp_determ expression/list/match determinants for subderivations and grind for the cases. The relation names identify doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "TC_functional_confluence",
+  "hol_line": 72,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "tcFunctionalConfluence",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TC_functional_confluence_typed in determ_typed_probe.out: HOL quantifies R : α → α → bool, the single-step determinacy premise ∀a b1 b2, R a b1 ∧ R a b2 ⇒ b1 = b2, and a b1 b2, with premise R⁺ a b1 ∧ R⁺ a b2 and conclusion b1 = b2 ∨ (R⁺ a b1 ∧ R⁺ b1 b2) ∨ (R⁺ a b2 ∧ R⁺ b2 b1). Lean tcFunctionalConfluence keeps R and the determinacy premise in the same order, renders the relation carrier as α → α → Prop, renders HOL TC R as Relation.TransGen R, keeps each conjunction as one hypothesis, and retains the ordered disjunction and both conjunction pairs. No statement difference beyond the reviewed bool-relation to Prop-relation and TC translation."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "TC_functional_deterministic",
+  "hol_line": 101,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "tcFunctionalDeterministic",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TC_functional_deterministic_typed in determ_typed_probe.out: HOL quantifies R : α → α → bool, the determinacy premise ∀a b1 b2, R a b1 ∧ R a b2 ⇒ b1 = b2, and a b1 b2, with premise R⁺ a b1 ∧ R⁺ a b2 ∧ (∀c, ¬R b1 c) ∧ (∀c, ¬R b2 c) and conclusion b1 = b2. Lean tcFunctionalDeterministic keeps the binder order, renders R as α → α → Prop, TC R as Relation.TransGen R, and keeps the four-way conjunction as one hypothesis. No statement difference beyond the reviewed relation and TC translations."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "RTC_functional_confluence",
+  "hol_line": 112,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "rtcFunctionalConfluence",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with RTC_functional_confluence_typed in determ_typed_probe.out: HOL quantifies R : α → α → bool, the determinacy premise ∀a b1 b2, R a b1 ∧ R a b2 ⇒ b1 = b2, and a b1 b2, with premise R꙳ a b1 ∧ R꙳ a b2 and conclusion (R꙳ a b1 ∧ R꙳ b1 b2) ∨ (R꙳ a b2 ∧ R꙳ b2 b1). Lean rtcFunctionalConfluence keeps R and the determinacy premise in order, renders R as α → α → Prop, renders HOL RTC R as Relation.ReflTransGen R, and keeps the premise conjunction as one hypothesis and both conclusion pairs in order. No statement difference beyond the reviewed relation and RTC translations."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "RTC_functional_deterministic",
+  "hol_line": 124,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "rtcFunctionalDeterministic",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with RTC_functional_deterministic_typed in determ_typed_probe.out: HOL quantifies R : α → α → bool, the determinacy premise ∀a b1 b2, R a b1 ∧ R a b2 ⇒ b1 = b2, and a b1 b2, with premise R꙳ a b1 ∧ R꙳ a b2 ∧ (∀c, ¬R b1 c) ∧ (∀c, ¬R b2 c) and conclusion b1 = b2. Lean rtcFunctionalDeterministic keeps the binder order, renders R as α → α → Prop, RTC R as Relation.ReflTransGen R, and keeps the four-way conjunction as one hypothesis. No statement difference beyond the reviewed relation and RTC translations."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "decl_step_reln_functional",
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "declStepRelnFunctional",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with decl_step_reln_functional_typed in determ_typed_probe.out, a typed replay because HOL does not export the source-local theorem: HOL states ∀env a b1 b2, decl_step_reln env a b1 ∧ decl_step_reln env a b2 ⇒ b1 = b2 over α state # decl_eval # decl_ctxt list. Lean declStepRelnFunctional keeps the binder order env, a, b1, b2 and the conjunction premise as one hypothesis, renders decl_step_reln env a b as smallDeclStepReln env a b (Prop equality smallDeclStep env a = .dstep b), and takes the state type σ implicitly. The proof follows the HOL rewrite with the relation definition and injectivity of Dstep. The statement mentions smallDeclStepReln and inherits reals_as_rational_cuts through smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "RTC_decl_step_confl",
+  "hol_line": 142,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "rtcDeclStepConfl",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with RTC_decl_step_confl_typed in determ_typed_probe.out: HOL states ∀env a b1 b2, RTC (decl_step_reln env) a b1 ∧ RTC (decl_step_reln env) a b2 ⇒ (RTC (decl_step_reln env) a b1 ∧ RTC (decl_step_reln env) b1 b2) ∨ (RTC (decl_step_reln env) a b2 ∧ RTC (decl_step_reln env) b2 b1) over α state # decl_eval # decl_ctxt list. Lean rtcDeclStepConfl keeps the binder order env, a, b1, b2, renders decl_step_reln^* as Relation.ReflTransGen (smallDeclStepReln env), and keeps the premise conjunction as one hypothesis and both conclusion pairs. It is proved by instantiating rtcFunctionalConfluence with declStepRelnFunctional. The statement mentions smallDeclStepReln and inherits reals_as_rational_cuts through smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "RTC_decl_step_determ",
+  "hol_line": 146,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "rtcDeclStepDeterm",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with RTC_decl_step_determ_typed in determ_typed_probe.out: HOL states ∀env a b1 b2, RTC (decl_step_reln env) a b1 ∧ RTC (decl_step_reln env) a b2 ∧ (∀c, ¬decl_step_reln env b1 c) ∧ (∀c, ¬decl_step_reln env b2 c) ⇒ b1 = b2 over α state # decl_eval # decl_ctxt list. Lean rtcDeclStepDeterm keeps the binder order env, a, b1, b2, renders decl_step_reln^* as Relation.ReflTransGen (smallDeclStepReln env), and keeps the four-way conjunction as one hypothesis. It is proved by instantiating rtcFunctionalDeterministic with declStepRelnFunctional. The statement mentions smallDeclStepReln and inherits reals_as_rational_cuts through smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "Rerr_to_decl_step_result_def",
+  "hol_line": 150,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "rerrToDeclStepResult",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with Rerr_to_decl_step_result_def_typed in determ_typed_probe.out: HOL defines Rerr_to_decl_step_result (Rraise v) = Draise v and Rerr_to_decl_step_result (Rabort v) = Dabort v, polymorphic in the state type. Lean rerrToDeclStepResult {σ : Type} : ErrorResult Value → DeclStepResult σ has exactly the clauses .raise v ↦ .draise v and .abort v ↦ .dabort v, matching the captured equations and carrier; no premise or clause is added."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "small_eval_dec_def",
+  "hol_line": 155,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "smallEvalDecDef",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with small_eval_dec_def_typed in determ_typed_probe.out: HOL has two independent state types α and β; the first conjunct states ∀benv dst st e, small_eval_dec benv dst (st, Rval e) ⇔ RTC (decl_step_reln benv) dst (st, Env e, []), and the second ∀benv dst st err, small_eval_dec benv dst (st, Rerr err) ⇔ ∃dst', RTC (decl_step_reln benv) dst (st, dst') ∧ decl_step benv (st, dst') = Rerr_to_decl_step_result err. Lean smallEvalDecDef keeps the independent type parameters α and β, the exact binder order and both conjuncts, renders RTC as Relation.ReflTransGen (smallDeclStepReln benv), Rval/Rerr as .val/.err, Env as .env, and keeps HOL's single existential dst' : decl_eval # decl_ctxt as dst' : DeclEval × DeclCtxt with (st, dst'). The proof unfolds small_eval_dec and splits err into raise and abort. The statement mentions smallEvalDec and smallDeclStep and inherits reals_as_rational_cuts (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "small_eval_dec_cases",
+  "hol_line": 168,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "smallEvalDecCases",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with small_eval_dec_cases_typed in determ_typed_probe.out: HOL states ∀env dev st res, small_eval_dec env dev res ⇔ ∃dev', RTC (decl_step_reln env) dev dev' ∧ ((∃env', SND res = Rval env' ∧ dev' = (FST res, Env env', [])) ∨ (∃err, SND res = Rerr err ∧ FST dev' = FST res ∧ decl_step env dev' = Rerr_to_decl_step_result err)) with dev/res state-type α and independent unused st : β. Lean smallEvalDecCases keeps both independent type parameters and the unused st binder (named _st only to avoid the unused-variable warning), renders RTC as Relation.ReflTransGen (smallDeclStepReln env), FST/SND as .1/.2, Rval/Rerr as .val/.err and Env as .env, and keeps the two disjuncts and witness structure. The proof rewrites with smallEvalDecDef and splits on the result and error constructors. The statement mentions smallEvalDec and smallDeclStep and inherits reals_as_rational_cuts (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/determScript.sml",
+  "hol_name": "small_eval_dec_determ",
+  "hol_line": 184,
+  "lean_path": "Flapjack/AltSemantics/Determ.lean",
+  "lean_name": "smallEvalDecDeterm",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with small_eval_dec_determ_typed in determ_typed_probe.out: HOL has free variables env, dev, r1, r2 and states small_eval_dec env dev r1 ∧ small_eval_dec env dev r2 ⇒ r1 = r2. Lean smallEvalDecDeterm binds env, dev, r1, r2 in first-occurrence order with one conjunction hypothesis h and the shared state type α, and keeps the same equality conclusion. The proof derives terminal dev1/dev2 from smallEvalDecCases, applies rtcDeclStepDeterm to get dev1 = dev2, and uses injectivity of rerrToDeclStepResult and of Result constructors to identify r1 and r2. The statement mentions smallEvalDec and inherits reals_as_rational_cuts through smallDeclStep (SOUNDNESS item 8)."
 }
 ]

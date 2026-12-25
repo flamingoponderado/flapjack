@@ -539,6 +539,7 @@
     {"bytes": 993, "out": "db_vars_source_probe.out", "rows": 8, "sha256": "db945fa4d2c7e231e5bfdf7f4f6591a8bb29099121cbba13f83368391fecfe1b"},
     {"bytes": 2328, "out": "db_vars_typed_probe.out", "rows": 15, "sha256": "8affa97d7208f403e8e352aa8fb9872f6c4f411b4ec8a1d0aa27c8c96ebfb251"},
     {"bytes": 107, "out": "default_frontend_config_probe.out", "rows": 1, "sha256": "c0d860973f9f454f3db5978bc39ead06507cf34f0095adc3c8c8e42f508e38b1"},
+    {"bytes": 6023, "out": "determ_typed_probe.out", "rows": 13, "sha256": "522ff003c9695d3842cee952286fec70095cedf6b39a669c78c40fbe6b44d274"},
     {"bytes": 287, "out": "dtw_assign_size_seen_probe.out", "rows": 2, "sha256": "a387a4311f61acf1f3a6fa52477ee9b38dc93446808def8702de80f67801f5e7"},
     {"bytes": 487, "out": "dtw_memory_gen_split_probe.out", "rows": 4, "sha256": "0af53e4d4575dc6079703499ccb299efad8df4148a65da9f2b8d17f1a368629b"},
     {"bytes": 180, "out": "dup_exn_eids_probe.out", "rows": 5, "sha256": "037c27330fea662fc0699e00a2abff4fa7651c62dcbbe7fdac1416fdc5c7b317"},

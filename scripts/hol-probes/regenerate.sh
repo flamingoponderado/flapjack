@@ -2478,6 +2478,16 @@ run_probe big_step_typed_probeScript.sml big_step_typed_probe.out \
   dec_diverges_rules_typed evaluate_dec_cases_typed \
   "$cake_dir/semantics/alt_semantics/bigStepScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe determ_typed_probeScript.sml determ_typed_probe.out \
+  big_exp_determ_typed decs_determ_typed \
+  TC_functional_confluence_typed TC_functional_deterministic_typed \
+  RTC_functional_confluence_typed RTC_functional_deterministic_typed \
+  decl_step_reln_functional_typed RTC_decl_step_confl_typed \
+  RTC_decl_step_determ_typed Rerr_to_decl_step_result_def_typed \
+  small_eval_dec_def_typed small_eval_dec_cases_typed \
+  small_eval_dec_determ_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/determScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe evaluate_decs_nil_typed_probeScript.sml \
   evaluate_decs_nil_typed_probe.out evaluate_decs_NIL_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
