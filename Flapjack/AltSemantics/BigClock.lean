@@ -1059,4 +1059,637 @@ theorem addToCounter {σ : Type} :
     exact bigStepEvaluateMatchAddToCounter ck env s v pes err_v (s', r') h hck
       extra hne
 
+/-- HOL `with_clock_clock` (`bigClockScript.sml:248-252`, `[local]`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "with_clock_clock" 248]
+theorem withClockClock {σ : Type} (s : State σ) (a : Nat) :
+    ({ s with clock := a } : State σ).clock = a := by
+  rfl
+
+private theorem liftAddClock {σ : Type} (env : SemEnv Value) (s : State σ)
+    (e : AstHOL.Exp) (s' : State σ) (r : Result Value Value)
+    (c extra : Nat)
+    (h : BigStepEvaluate true env { s with clock := c } e
+      ({ s' with clock := 0 }, r))
+    (hne : r ≠ .err (.abort .timeoutError)) :
+    BigStepEvaluate true env { s with clock := c + extra } e
+      ({ s' with clock := extra }, r) := by
+  have hh := addToCounter.1 true env { s with clock := c } e
+    ({ s' with clock := 0 }, r) h ({ s' with clock := 0 }) r extra
+    ⟨rfl, hne, rfl⟩
+  simpa using hh
+
+private theorem liftAddClockList {σ : Type} (env : SemEnv Value) (s : State σ)
+    (es : List AstHOL.Exp) (s' : State σ) (r : Result (List Value) Value)
+    (c extra : Nat)
+    (h : BigStepEvaluateList true env { s with clock := c } es
+      ({ s' with clock := 0 }, r))
+    (hne : r ≠ .err (.abort .timeoutError)) :
+    BigStepEvaluateList true env { s with clock := c + extra } es
+      ({ s' with clock := extra }, r) := by
+  have hh := addToCounter.2.1 true env { s with clock := c } es
+    ({ s' with clock := 0 }, r) h ({ s' with clock := 0 }) r extra
+    ⟨rfl, hne, rfl⟩
+  simpa using hh
+
+local macro "bigClockAddClockCases" : tactic => `(tactic| (
+  case lit =>
+    intro ck env l s hckF
+    exact ⟨0, BigStepEvaluate.lit true env l { s with clock := 0 }⟩
+  case raiseRval =>
+    intro ck env e s1 s2 v h ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.raiseRval true env e { s1 with clock := c1 }
+      { s2 with clock := 0 } v h1⟩
+  case raiseRerr =>
+    intro ck env e s1 s2 err h ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.raiseRerr true env e { s1 with clock := c1 }
+      { s2 with clock := 0 } err h1⟩
+  case handleRval =>
+    intro ck env e pes s1 s2 v h ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.handleRval true env e pes
+      { s1 with clock := c1 } { s2 with clock := 0 } v h1⟩
+  case handleMatch =>
+    intro ck env e pes v s1 s2 bv heval hmatch hcan heval_ih hmatch_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    obtain ⟨c2, h2⟩ := hmatch_ih hckF
+    have h1' := liftAddClock env s1 e s2 (.err (.raise v)) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluate.handleMatch true env e pes v
+      { s1 with clock := c1 + c2 } { s2 with clock := c2 }
+      ({ bv.1 with clock := 0 }, bv.2) h1' h2 hcan⟩
+  case handleAbort =>
+    intro ck env e pes s1 s2 a h ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.handleAbort true env e pes
+      { s1 with clock := c1 } { s2 with clock := 0 } a h1⟩
+  case handleNoMatch =>
+    intro ck env e pes v s1 s2 heval hcan ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.handleNoMatch true env e pes v
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hcan⟩
+  case conNone =>
+    intro ck env cn es vs s s' v hcheck hconv hlist ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.conNone true env cn es vs
+      { s with clock := c1 } { s' with clock := 0 } v hcheck hconv h1⟩
+  case conBadCheck =>
+    intro ck env cn es s hcheck hckF
+    exact ⟨0, BigStepEvaluate.conBadCheck true env cn es
+      { s with clock := 0 } hcheck⟩
+  case conErr =>
+    intro ck env cn es err s s' hcheck hlist ih hckF
+    obtain ⟨c1, h1⟩ := ih hckF
+    exact ⟨c1, BigStepEvaluate.conErr true env cn es err
+      { s with clock := c1 } { s' with clock := 0 } hcheck h1⟩
+  case varSome =>
+    intro ck env n v s h hckF
+    exact ⟨0, BigStepEvaluate.varSome true env n v { s with clock := 0 } h⟩
+  case varNone =>
+    intro ck env n s h hckF
+    exact ⟨0, BigStepEvaluate.varNone true env n { s with clock := 0 } h⟩
+  case fn =>
+    intro ck env n e s hckF
+    exact ⟨0, BigStepEvaluate.fn true env n e { s with clock := 0 }⟩
+  case appFunApp =>
+    intro op ck env es vs env' e bv s1 s2 hlist happ hclock hclass heval
+      hlist_ih heval_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    obtain ⟨c2, h2⟩ := heval_ih hckF
+    simp only [hckF, ite_false] at h2
+    have h1' := liftAddClockList env s1 es.reverse s2 (.val vs) c1 (c2 + 1)
+      h1 (by simp)
+    have hclockT : true →
+        ({ s2 with clock := c2 + 1 }).clock ≠ 0 := by
+      intro _
+      simp
+    exact ⟨c1 + (c2 + 1), BigStepEvaluate.appFunApp op true env es vs env' e
+      ({ bv.1 with clock := 0 }, bv.2) { s1 with clock := c1 + (c2 + 1) }
+      { s2 with clock := c2 + 1 } h1' happ hclockT hclass h2⟩
+  case appFunAppTimeout =>
+    intro
+    simp_all
+  case appFunAppNone =>
+    intro op ck env es vs s1 s2 hlist happ hclass hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appFunAppNone op true env es vs
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 happ hclass⟩
+  case appSimple =>
+    intro ck env op es vs res s1 s2 refs' ffi' hlist happ hclass hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    refine ⟨c1, ?_⟩
+    simpa [State.mk] using
+      (BigStepEvaluate.appSimple true env op es vs res
+        { s1 with clock := c1 } { s2 with clock := 0 } refs' ffi' h1 happ hclass)
+  case appForceBadRef =>
+    intro ck env op es vs s1 s2 hlist hclass hthunk hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appForceBadRef true env op es vs
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hclass hthunk⟩
+  case appForceNotThunk =>
+    intro ck env op es vs s1 s2 hlist hclass hthunk hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appForceNotThunk true env op es vs
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hclass hthunk⟩
+  case appForceNoApp =>
+    intro ck env op es vs s1 s2 f hlist hclass hthunk happ hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appForceNoApp true env op es vs
+      { s1 with clock := c1 } { s2 with clock := 0 } f h1 hclass hthunk happ⟩
+  case appForceEvaluated =>
+    intro ck env op es vs v s1 s2 hlist hclass hthunk hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appForceEvaluated true env op es vs v
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hclass hthunk⟩
+  case appForceTimeout =>
+    intro
+    simp_all
+  case appForceErr =>
+    intro ck env op es vs s1 s2 f env' e s3 err hlist hclass hthunk happ
+      hclock heval hlist_ih heval_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    obtain ⟨c2, h2⟩ := heval_ih hckF
+    simp only [hckF, ite_false] at h2
+    have h1' := liftAddClockList env s1 es.reverse s2 (.val vs) c1 (c2 + 1)
+      h1 (by simp)
+    have hclockT : true →
+        ({ s2 with clock := c2 + 1 }).clock ≠ 0 := by
+      intro _
+      simp
+    exact ⟨c1 + (c2 + 1), BigStepEvaluate.appForceErr true env op es vs
+      { s1 with clock := c1 + (c2 + 1) } { s2 with clock := c2 + 1 }
+      f env' e { s3 with clock := 0 } err h1' hclass hthunk happ hclockT h2⟩
+  case appForceUpdateNone =>
+    intro ck env op es vs s1 s2 f env' e s3 vs2 hlist hclass hthunk happ
+      hclock heval hupdate hlist_ih heval_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    obtain ⟨c2, h2⟩ := heval_ih hckF
+    simp only [hckF, ite_false] at h2
+    have h1' := liftAddClockList env s1 es.reverse s2 (.val vs) c1 (c2 + 1)
+      h1 (by simp)
+    have hclockT : true →
+        ({ s2 with clock := c2 + 1 }).clock ≠ 0 := by
+      intro _
+      simp
+    exact ⟨c1 + (c2 + 1), BigStepEvaluate.appForceUpdateNone true env op es vs
+      { s1 with clock := c1 + (c2 + 1) } { s2 with clock := c2 + 1 }
+      f env' e { s3 with clock := 0 } vs2 h1' hclass hthunk happ hclockT h2
+      hupdate⟩
+  case appForceUpdateSome =>
+    intro ck env op es vs s1 s2 f env' e s3 vs2 refs hlist hclass hthunk
+      happ hclock heval hupdate hlist_ih heval_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    obtain ⟨c2, h2⟩ := heval_ih hckF
+    simp only [hckF, ite_false] at h2
+    have h1' := liftAddClockList env s1 es.reverse s2 (.val vs) c1 (c2 + 1)
+      h1 (by simp)
+    have hclockT : true →
+        ({ s2 with clock := c2 + 1 }).clock ≠ 0 := by
+      intro _
+      simp
+    refine ⟨c1 + (c2 + 1), ?_⟩
+    simpa [State.mk] using
+      (BigStepEvaluate.appForceUpdateSome true env op es vs
+        { s1 with clock := c1 + (c2 + 1) } { s2 with clock := c2 + 1 }
+        f env' e { s3 with clock := 0 } vs2 refs h1' hclass hthunk happ
+        hclockT h2 hupdate)
+  case appBad =>
+    intro ck env op es vs s1 s2 hlist happ hclass1 hclass2 hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appBad true env op es vs
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 happ hclass1 hclass2⟩
+  case appErr =>
+    intro ck env op es err s1 s2 hlist hlist_ih hckF
+    obtain ⟨c1, h1⟩ := hlist_ih hckF
+    exact ⟨c1, BigStepEvaluate.appErr true env op es err
+      { s1 with clock := c1 } { s2 with clock := 0 } h1⟩
+  case logExp =>
+    intro ck env op e1 e2 v e' bv s1 s2 he1 hlog he2
+      he1_ih he2_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    obtain ⟨c2, h2⟩ := he2_ih hckF
+    have h1' := liftAddClock env s1 e1 s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluate.logExp true env op e1 e2 v e'
+      ({ bv.1 with clock := 0 }, bv.2) { s1 with clock := c1 + c2 }
+      { s2 with clock := c2 } h1' hlog h2⟩
+  case logVal =>
+    intro ck env op e1 e2 v bv s1 s2 he1 hlog he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.logVal true env op e1 e2 v bv
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hlog⟩
+  case logNone =>
+    intro ck env op e1 e2 v s1 s2 he1 hlog he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.logNone true env op e1 e2 v
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hlog⟩
+  case logErr =>
+    intro ck env op e1 e2 err s s' he1 he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.logErr true env op e1 e2 err
+      { s with clock := c1 } { s' with clock := 0 } h1⟩
+  case ifExp =>
+    intro ck env e1 e2 e3 v e' bv s1 s2 he1 hif he2
+      he1_ih he2_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    obtain ⟨c2, h2⟩ := he2_ih hckF
+    have h1' := liftAddClock env s1 e1 s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluate.ifExp true env e1 e2 e3 v e'
+      ({ bv.1 with clock := 0 }, bv.2) { s1 with clock := c1 + c2 }
+      { s2 with clock := c2 } h1' hif h2⟩
+  case ifNone =>
+    intro ck env e1 e2 e3 v s1 s2 he1 hif he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.ifNone true env e1 e2 e3 v
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hif⟩
+  case ifErr =>
+    intro ck env e1 e2 e3 err s s' he1 he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.ifErr true env e1 e2 e3 err
+      { s with clock := c1 } { s' with clock := 0 } h1⟩
+  case matMatch =>
+    intro ck env e pes v bv s1 s2 heval hmatch hcan
+      heval_ih hmatch_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    obtain ⟨c2, h2⟩ := hmatch_ih hckF
+    have h1' := liftAddClock env s1 e s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluate.matMatch true env e pes v
+      ({ bv.1 with clock := 0 }, bv.2) { s1 with clock := c1 + c2 }
+      { s2 with clock := c2 } h1' h2 hcan⟩
+  case matErr =>
+    intro ck env e pes err s s' heval heval_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluate.matErr true env e pes err
+      { s with clock := c1 } { s' with clock := 0 } h1⟩
+  case matNoMatch =>
+    intro ck env e pes v s1 s2 heval hcan heval_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluate.matNoMatch true env e pes v
+      { s1 with clock := c1 } { s2 with clock := 0 } h1 hcan⟩
+  case letExp =>
+    intro ck env n e1 e2 v bv s1 s2 he1 he2 he1_ih he2_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    obtain ⟨c2, h2⟩ := he2_ih hckF
+    have h1' := liftAddClock env s1 e1 s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluate.letExp true env n e1 e2 v
+      ({ bv.1 with clock := 0 }, bv.2) { s1 with clock := c1 + c2 }
+      { s2 with clock := c2 } h1' h2⟩
+  case letErr =>
+    intro ck env n e1 e2 err s s' he1 he1_ih hckF
+    obtain ⟨c1, h1⟩ := he1_ih hckF
+    exact ⟨c1, BigStepEvaluate.letErr true env n e1 e2 err
+      { s with clock := c1 } { s' with clock := 0 } h1⟩
+  case letrecOk =>
+    intro ck env funs e bv s hdistinct heval heval_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluate.letrecOk true env funs e
+      ({ bv.1 with clock := 0 }, bv.2) { s with clock := c1 }
+      hdistinct h1⟩
+  case letrecBad =>
+    intro ck env funs e s hdistinct hckF
+    exact ⟨0, BigStepEvaluate.letrecBad true env funs e
+      { s with clock := 0 } hdistinct⟩
+  case tannot =>
+    intro ck env e t s bv heval heval_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluate.tannot true env e t { s with clock := c1 }
+      ({ bv.1 with clock := 0 }, bv.2) h1⟩
+  case lannot =>
+    intro ck env e l s bv heval heval_ih hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluate.lannot true env e l { s with clock := c1 }
+      ({ bv.1 with clock := 0 }, bv.2) h1⟩
+  case nil =>
+    intro ck env s hckF
+    exact ⟨0, BigStepEvaluateList.nil true env { s with clock := 0 }⟩
+  case consVal =>
+    intro ck env e es v vs s1 s2 s3 he hlist he_ih hlist_ih hckF
+    obtain ⟨c1, h1⟩ := he_ih hckF
+    obtain ⟨c2, h2⟩ := hlist_ih hckF
+    have h1' := liftAddClock env s1 e s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluateList.consVal true env e es v vs
+      { s1 with clock := c1 + c2 } { s2 with clock := c2 }
+      { s3 with clock := 0 } h1' h2⟩
+  case consErr =>
+    intro ck env e es err s s' he he_ih hckF
+    obtain ⟨c1, h1⟩ := he_ih hckF
+    exact ⟨c1, BigStepEvaluateList.consErr true env e es err
+      { s with clock := c1 } { s' with clock := 0 } h1⟩
+  case consTailErr =>
+    intro ck env e es v err s1 s2 s3 he hlist he_ih hlist_ih hckF
+    obtain ⟨c1, h1⟩ := he_ih hckF
+    obtain ⟨c2, h2⟩ := hlist_ih hckF
+    have h1' := liftAddClock env s1 e s2 (.val v) c1 c2 h1 (by simp)
+    exact ⟨c1 + c2, BigStepEvaluateList.consTailErr true env e es v err
+      { s1 with clock := c1 + c2 } { s2 with clock := c2 }
+      { s3 with clock := 0 } h1' h2⟩
+  case nil =>
+    intro ck env v err_v s hckF
+    exact ⟨0, BigStepEvaluateMatch.nil true env v err_v
+      { s with clock := 0 }⟩
+  case consMatch =>
+    intro ck env env' v p pes e bv err_v s hdistinct hmatch heval heval_ih
+      hckF
+    obtain ⟨c1, h1⟩ := heval_ih hckF
+    exact ⟨c1, BigStepEvaluateMatch.consMatch true env env' v p pes e
+      ({ bv.1 with clock := 0 }, bv.2) err_v { s with clock := c1 }
+      hdistinct hmatch h1⟩
+  case consNoMatch =>
+    intro ck env v p e pes bv s err_v hdistinct hmatch hrest hrest_ih hckF
+    obtain ⟨c1, h1⟩ := hrest_ih hckF
+    exact ⟨c1, BigStepEvaluateMatch.consNoMatch true env v p e pes
+      ({ bv.1 with clock := 0 }, bv.2) { s with clock := c1 } err_v
+      hdistinct hmatch h1⟩
+  case consTypeError =>
+    intro ck env v p e pes s err_v hmatch hckF
+    exact ⟨0, BigStepEvaluateMatch.consTypeError true env v p e pes
+      { s with clock := 0 } err_v hmatch⟩
+  case consBadBindings =>
+    intro ck env v p e pes s err_v hdistinct hckF
+    exact ⟨0, BigStepEvaluateMatch.consBadBindings true env v p e pes
+      { s with clock := 0 } err_v hdistinct⟩
+))
+
+private theorem bigStepEvaluateAddClock {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+      ck = false →
+        ∃ c, BigStepEvaluate true env { s with clock := c } e
+          ({ r1.1 with clock := 0 }, r1.2) := by
+  intro ck env s e r1 h
+  apply BigStepEvaluate.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluate true env { s with clock := c } e
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateList true env { s with clock := c } es
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateMatch true env { s with clock := c } v pes err_v
+          ({ r1.1 with clock := 0 }, r1.2))
+  bigClockAddClockCases
+  case t => exact h
+
+private theorem bigStepEvaluateListAddClock {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ)
+      (es : List AstHOL.Exp) (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+      ck = false →
+        ∃ c, BigStepEvaluateList true env { s with clock := c } es
+          ({ r1.1 with clock := 0 }, r1.2) := by
+  intro ck env s es r1 h
+  apply BigStepEvaluateList.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluate true env { s with clock := c } e
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateList true env { s with clock := c } es
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateMatch true env { s with clock := c } v pes err_v
+          ({ r1.1 with clock := 0 }, r1.2))
+  bigClockAddClockCases
+  case t => exact h
+
+private theorem bigStepEvaluateMatchAddClock {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+      ck = false →
+        ∃ c, BigStepEvaluateMatch true env { s with clock := c } v pes err_v
+          ({ r1.1 with clock := 0 }, r1.2) := by
+  intro ck env s v pes err_v r1 h
+  apply BigStepEvaluateMatch.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluate true env { s with clock := c } e
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateList true env { s with clock := c } es
+          ({ r1.1 with clock := 0 }, r1.2))
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = false →
+        ∃ c, BigStepEvaluateMatch true env { s with clock := c } v pes err_v
+          ({ r1.1 with clock := 0 }, r1.2))
+  bigClockAddClockCases
+  case t => exact h
+
+/-- HOL `add_clock` (`bigClockScript.sml:254-324`, `[local]`).
+    Proof-length note: HOL's proof is 50 lines; this port is about 7.5x that
+    with the three private add-clock helpers and the shared file-local macro
+    `bigClockAddClockCases` counted (14 own lines), because every evaluation
+    branch constructs its clock witness explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "add_clock" 254]
+theorem addClock {σ : Type} :
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+        (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+        ∀ (s' : State σ) (r' : Result Value Value),
+          (r1 = (s', r')) ∧ ck = false →
+            ∃ c : Nat, BigStepEvaluate true env { s with clock := c } e
+              ({ s' with clock := 0 }, r')) ∧
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ)
+        (es : List AstHOL.Exp) (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+        ∀ (s' : State σ) (r' : Result (List Value) Value),
+          (r1 = (s', r')) ∧ ck = false →
+            ∃ c : Nat, BigStepEvaluateList true env { s with clock := c } es
+              ({ s' with clock := 0 }, r')) ∧
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+        ∀ (s' : State σ) (r' : Result Value Value),
+          (r1 = (s', r')) ∧ ck = false →
+            ∃ c : Nat,
+              BigStepEvaluateMatch true env { s with clock := c } v pes err_v
+                ({ s' with clock := 0 }, r') := by
+  constructor
+  · intro ck env s e r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateAddClock ck env s e (s', r') h hck
+  constructor
+  · intro ck env s es r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateListAddClock ck env s es (s', r') h hck
+  · intro ck env s v pes err_v r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateMatchAddClock ck env s v pes err_v (s', r') h hck
+
+private theorem bigStepEvaluateClockMonotone {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+      ck = true → r1.1.clock ≤ s.clock := by
+  intro ck env s e r1 h
+  apply BigStepEvaluate.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+  all_goals
+    intros
+    try grind [doApp_not_timeout]
+  case t => exact h
+
+private theorem bigStepEvaluateListClockMonotone {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ)
+      (es : List AstHOL.Exp) (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+      ck = true → r1.1.clock ≤ s.clock := by
+  intro ck env s es r1 h
+  apply BigStepEvaluateList.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+  all_goals
+    intros
+    try grind [doApp_not_timeout]
+  case t => exact h
+
+private theorem bigStepEvaluateMatchClockMonotone {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+      ck = true → r1.1.clock ≤ s.clock := by
+  intro ck env s v pes err_v r1 h
+  apply BigStepEvaluateMatch.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_2 := fun ck env s es r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ck = true → r1.1.clock ≤ s.clock)
+  all_goals
+    intros
+    try grind [doApp_not_timeout]
+  case t => exact h
+
+/-- HOL `clock_monotone` (`bigClockScript.sml:326-350`, `[local]`).
+    Proof-length note: HOL's proof is 4 lines; this port is about 12.5x that
+    with the three private clock-monotone helpers counted (14 own lines),
+    because each relation is handled by a separate recursor application. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "clock_monotone" 326]
+theorem clockMonotone {σ : Type} :
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+        (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+        ∀ (s' : State σ) (r' : Result Value Value),
+          (r1 = (s', r')) ∧ ck = true → s'.clock ≤ s.clock) ∧
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ)
+        (es : List AstHOL.Exp) (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+        ∀ (s' : State σ) (r' : Result (List Value) Value),
+          (r1 = (s', r')) ∧ ck = true → s'.clock ≤ s.clock) ∧
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+        ∀ (s' : State σ) (r' : Result Value Value),
+          (r1 = (s', r')) ∧ ck = true → s'.clock ≤ s.clock := by
+  constructor
+  · intro ck env s e r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateClockMonotone ck env s e (s', r') h hck
+  constructor
+  · intro ck env s es r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateListClockMonotone ck env s es (s', r') h hck
+  · intro ck env s v pes err_v r1 h s' r' hr
+    obtain ⟨hreq, hck⟩ := hr
+    cases hreq
+    exact bigStepEvaluateMatchClockMonotone ck env s v pes err_v (s', r') h hck
+
+/-- HOL `with_same_clock` (`bigClockScript.sml:352-356`, `[local]`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "with_same_clock" 352]
+theorem withSameClock {σ : Type} (s : State σ) :
+    ({ s with clock := s.clock } : State σ) = s := by
+  cases s
+  rfl
+
+/-- HOL `big_clocked_unclocked_equiv`
+    (`bigClockScript.sml:358-367`).
+    Proof-length note: HOL's proof is 2 lines; this port is about 8x that
+    (16 own lines), because the two directions explicitly assemble the
+    clock-change witnesses and state updates. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_unclocked_equiv" 358]
+theorem bigClockedUnclockedEquiv {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (e : AstHOL.Exp)
+      (s' : State σ) (r1 : Result Value Value),
+      BigStepEvaluate false env s e (s', r1) ↔
+        ∃ c : Nat, BigStepEvaluate true env { s with clock := c } e
+            ({ s' with clock := 0 }, r1) ∧
+          r1 ≠ .err (.abort .timeoutError) ∧ s.clock = s'.clock := by
+  intro s env e s' r1
+  constructor
+  · intro h
+    have hunch := bigUnclockedUnchanged.1 false env s e (s', r1) h rfl
+    obtain ⟨c, hc⟩ := addClock.1 false env s e (s', r1) h s' r1 ⟨rfl, rfl⟩
+    exact ⟨c, hc, hunch.1, hunch.2⟩
+  · rintro ⟨c, hc, hne, hceq⟩
+    have hrel := bigUnclockedIgnore.1 true env { s with clock := c } e
+      ({ s' with clock := 0 }, r1) hc s.clock ({ s' with clock := 0 }) r1
+      ⟨rfl, hne⟩
+    have h1 : ({ { s with clock := c } with clock := s.clock } : State σ) = s := by
+      rw [withClockWithClock]
+    have h2 : ({ { s' with clock := 0 } with clock := s.clock } : State σ) = s' := by
+      rw [withClockWithClock, hceq]
+    rw [h1, h2] at hrel
+    exact hrel
+
+/-- HOL `big_clocked_unclocked_equiv_list`
+    (`bigClockScript.sml:369-379`).
+    Proof-length note: HOL's proof is 3 lines; this port is about 5.3x that
+    (16 own lines), because the two directions explicitly assemble the
+    clock-change witnesses and list-result state updates. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_unclocked_equiv_list" 369]
+theorem bigClockedUnclockedEquivList {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (es : List AstHOL.Exp)
+      (s' : State σ) (r1 : Result (List Value) Value),
+      BigStepEvaluateList false env s es (s', r1) ↔
+        ∃ c : Nat, BigStepEvaluateList true env { s with clock := c } es
+            ({ s' with clock := 0 }, r1) ∧
+          r1 ≠ .err (.abort .timeoutError) ∧ s.clock = s'.clock := by
+  intro s env es s' r1
+  constructor
+  · intro h
+    have hunch := bigUnclockedUnchanged.2.1 false env s es (s', r1) h rfl
+    obtain ⟨c, hc⟩ := addClock.2.1 false env s es (s', r1) h s' r1 ⟨rfl, rfl⟩
+    exact ⟨c, hc, hunch.1, hunch.2⟩
+  · rintro ⟨c, hc, hne, hceq⟩
+    have hrel := bigUnclockedIgnore.2.1 true env { s with clock := c } es
+      ({ s' with clock := 0 }, r1) hc s.clock ({ s' with clock := 0 }) r1
+      ⟨rfl, hne⟩
+    have h1 : ({ { s with clock := c } with clock := s.clock } : State σ) = s := by
+      rw [withClockWithClock]
+    have h2 : ({ { s' with clock := 0 } with clock := s.clock } : State σ) = s' := by
+      rw [withClockWithClock, hceq]
+    rw [h1, h2] at hrel
+    exact hrel
+
 end Flapjack.AltSemantics

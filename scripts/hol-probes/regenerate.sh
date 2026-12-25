@@ -2488,7 +2488,9 @@ run_probe big_step_props_typed_probeScript.sml \
 run_probe big_clock_typed_probeScript.sml big_clock_typed_probe.out \
   big_unclocked_unchanged_typed lemma_typed with_clock_refs_typed \
   big_unclocked_ignore_typed with_clock_with_clock_typed \
-  big_unclocked_typed add_to_counter_typed \
+  big_unclocked_typed add_to_counter_typed with_clock_clock_typed \
+  add_clock_typed clock_monotone_typed with_same_clock_typed \
+  big_clocked_unclocked_equiv_typed big_clocked_unclocked_equiv_list_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigClockScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \
