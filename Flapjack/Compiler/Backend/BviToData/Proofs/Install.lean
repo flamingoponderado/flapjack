@@ -7,6 +7,7 @@ public import Flapjack.Compiler.Backend.Semantics.BviSem.Apply
 public import Flapjack.Compiler.Backend.Semantics.DataSem.Apply
 public import Flapjack.Misc.Sptree.Map
 public import Flapjack.Misc.Sptree.Wf
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -125,63 +126,38 @@ theorem doApp_install {C F : Type} (args : List DataSem.Value)
           cases rest with
           | cons e rest => simp [BviSem.doApp, BviSem.doInstall] at run
           | nil =>
-            cases c <;> cases d <;> simp [dataToBviValue, BviSem.doApp, BviSem.doInstall,
+            cases c
+            all_goals cases d
+            all_goals simp [dataToBviValue, BviSem.doApp, BviSem.doInstall,
               valueToBytes_projection, valueToWords_projection] at run
             case number.number len1 len2 =>
-              cases bytesRun : DataSem.valueToBytes a with
-              | none => simp [bytesRun] at run
-              | some bytes =>
-                cases dataRun : DataSem.valueToWords b with
-                | none => simp [bytesRun, dataRun] at run
-                | some data =>
-                  simp [bytesRun, dataRun] at run
-                  split at run
-                  · simp at run
-                  · rename_i lengths
-                    cases oracleRun : source.compileOracle 0 with
-                    | mk cfg programs =>
-                      have targetOracle : target.compileOracle 0 = (cfg, compileProg programs) := by
-                        rw [related.2.2.1]
-                        simp [oracleRun]
-                      have compileEq : target.compile cfg (compileProg programs) = source.compile cfg programs := by
-                        rw [related.2.2.2.1]
-                      simp [oracleRun] at run
-                      split at run
-                      · rename_i valid
-                        cases programs with
-                        | nil => simp at run
-                        | cons first programs =>
-                          obtain ⟨label, argc, body⟩ := first
-                          cases compiled : source.compile cfg ((label, argc, body) :: programs) with
-                          | none => simp [compiled] at run
-                          | some output =>
-                            obtain ⟨outBytes, outData, outConfig⟩ := output
-                            simp [compiled] at run
-                            split at run
-                            · rename_i agrees
-                              simp at run
-                              obtain ⟨rfl, rfl⟩ := run
-                              obtain ⟨rfl, rfl, oracleCfg⟩ := agrees
-                              have lenEq : len1 = (bytes.length : Int) ∧ len2 = (data.length : Int) := by
-                                simpa using lengths
-                              have oracleEq : (target.compileOracle 1).1 = (source.compileOracle 1).1 := by
-                                rw [related.2.2.1]
-                              have targetCompiled : target.compile cfg (compileProg ((label, argc, body) :: programs)) =
-                                  some (bytes, data, outConfig) := compileEq.trans compiled
-                              simp only [compileProg, List.map_cons, compilePart] at targetCompiled
-                              rcases lenEq with ⟨rfl, rfl⟩
-                              refine ⟨{ target with
-                                stackMax := none
-                                stackFrameSizes := .ln
-                                safeForSpace := false
-                                code := sptUnion target.code (sptFromAList (compileProg ((label, argc, body) :: programs)))
-                                compileOracle := fun n => target.compileOracle (n + 1) },
-                                .codePtr label, ?_, by simp [dataToBviValue], ?_, rfl, rfl, rfl, rfl⟩
-                              · simp [DataSem.doApp, DataSem.doInstall, bytesRun, dataRun, targetOracle,
-                                  targetCompiled, oracleEq, oracleCfg, compileProg, compilePart]
-                              · simpa [stateRel] using stateRel_install source target related ((label, argc, body) :: programs)
-                            · simp at run
-                      · simp at run
+              case_eqs at run
+              rename_i _o1 _o2 bytes data hbytes hwords hlenEq hvalid _o3
+                _progs compiledBytes compiledData nextConfig key snd tail hcompiled hprog hagrees
+              simp only [not_or, not_not] at hlenEq
+              obtain ⟨rfl, rfl⟩ := hlenEq
+              have compileEq : target.compile (source.compileOracle 0).1
+                  (compileProg (source.compileOracle 0).2) =
+                  source.compile (source.compileOracle 0).1 (source.compileOracle 0).2 := by
+                rw [related.2.2.2.1]
+              have targetCompiled : target.compile (source.compileOracle 0).1
+                  (compileProg (source.compileOracle 0).2) =
+                  some (bytes, data, nextConfig) := by
+                rw [compileEq]
+                simpa [hagrees.1, hagrees.2.1] using hcompiled
+              rw [hprog] at targetCompiled ⊢
+              simp only [compileProg, List.map_cons, compilePart] at targetCompiled
+              refine ⟨{ target with
+                stackMax := none
+                stackFrameSizes := .ln
+                safeForSpace := false
+                code := sptUnion target.code (sptFromAList (compileProg ((key, snd) :: tail)))
+                compileOracle := fun n => target.compileOracle (n + 1) },
+                .codePtr key, ?_, by simp [dataToBviValue], ?_, rfl, rfl, rfl, rfl⟩
+              · simp [DataSem.doApp, DataSem.doInstall, hbytes, hwords, related.2.2.1,
+                  hprog, targetCompiled, hagrees.2.2, compileProg, compilePart]
+              · simpa [stateRel, hprog] using
+                  stateRel_install source target related ((key, snd) :: tail)
 
 /-- A successful compiled installation establishes the continuing expression
 invariant. The installation-specific frame permits its stack-frame metadata
