@@ -291,7 +291,7 @@ theorem call_some_rec_bound (m l sz ss d t : Option Nat) (h1 : optionLe ss d)
     `call_env`/`push_env` frame; the `clock = 0` branch is pure option
     arithmetic.
 
-    Q27 disclosure: HOL's proof is 48 lines; this port is about 2.1x that.  The
+    Q27 disclosure: HOL's proof is 38 lines; this port is about 2.8x that.  The
     excess is the case analysis of `evaluate`'s `result option`
     (HOL's `CaseEq"wordSem$result"`), the `if`/`match` case splits
     that HOL discharges inside one `simp [...]`, and the two untagged option
