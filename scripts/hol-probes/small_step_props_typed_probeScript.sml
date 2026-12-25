@@ -43,6 +43,11 @@ val _ = replay "e_step_add_ctxt_help_typed"
 val _ = emit "e_step_add_ctxt_typed" "e_step_add_ctxt";
 val _ = emit "e_step_raise_lemma_typed" "e_step_raise_lemma";
 val _ = emit "small_eval_err_add_ctxt_typed" "small_eval_err_add_ctxt";
+val _ = replay "small_eval_err_add_ctxt_original_typed"
+  "!s env e c err c' s'. \
+   \ EVERY (\\c. (¬?pes env. c = (Chandle () pes, env))) c' \
+   \   ==> small_eval env s e c (s', Rerr err) \
+   \   ==> small_eval env s e (c++c') (s', Rerr err)";
 val _ = emit "small_eval_raise_typed" "small_eval_raise";
 val _ = emit "small_eval_handle_typed" "small_eval_handle";
 val _ = emit "small_eval_con_typed" "small_eval_con";

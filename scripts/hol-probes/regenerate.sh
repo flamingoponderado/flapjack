@@ -2494,7 +2494,8 @@ run_probe small_step_props_typed_probeScript.sml \
   e_single_step_add_ctxt_typed e_single_error_add_ctxt_typed \
   e_single_error_add_ctxt_optimise_typed e_step_add_ctxt_help_typed \
   e_step_add_ctxt_typed e_step_raise_lemma_typed \
-  small_eval_err_add_ctxt_typed small_eval_raise_typed \
+  small_eval_err_add_ctxt_typed \
+  small_eval_err_add_ctxt_original_typed small_eval_raise_typed \
   small_eval_handle_typed small_eval_con_typed small_eval_app_typed \
   small_eval_log_typed small_eval_if_typed small_eval_match_typed \
   small_eval_let_typed small_eval_letrec_typed small_eval_tannot_typed \
