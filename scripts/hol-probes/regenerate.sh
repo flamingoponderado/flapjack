@@ -9456,7 +9456,9 @@ run_probe prim_types_program_probeScript.sml prim_types_program_probe.out \
 run_probe ast_syntax_probeScript.sml ast_syntax_probe.out \
   ast_t_datatype_typed pat_datatype_typed exp_datatype_typed dec_datatype_typed type_def_abbrev \
   pat_bindings_def_typed pat_size_def_typed ast_t_size_def_typed id_size_def_typed \
-  ast_pat1_size_typed \
+  ast_pat1_size_typed exp_size_def_typed dec_size_def_typed lop_size_def_typed \
+  locs_size_def_typed locn_size_def_typed exp_size_lit_typed exp_size_let_typed \
+  exp_size_con2_typed dec_size_dlet_typed exp_size_force_char_typed \
   "$cake_dir/semantics/astScript.sml" "$cake_dir/semantics"
 
 run_probe ast_lit_op_probeScript.sml ast_lit_op_probe.out \
