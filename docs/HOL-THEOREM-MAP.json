@@ -177046,5 +177046,45 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture RTC_decl_step_reln_ignore_clock_typed: HOL states forall env clk st dev dcs st' dev' dcs', (decl_step_reln env)^* (st,dev,dcs) (st',dev',dcs') implies (decl_step_reln env)^* (st with clock := clk,dev,dcs) (st' with clock := clk,dev',dcs'), over state type α. Lean rtcDeclStepRelnIgnoreClock keeps the exact binder order env, clk, st, dev, dcs, st', dev', dcs' and the closure endpoints with record updates, rendering the closure as ReflTransGen (smallDeclStepReln env). The proof transports the closure with the private rtcDeclStepReln_ignoreClock_aux helper: induction over ReflTransGen, using the tagged declStepIgnoreClock on each tail step and ReflTransGen.refl for the reflexive case. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "io_events_mono_e_step",
+  "hol_line": 1794,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "ioEventsMonoEStep",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture io_events_mono_e_step_typed: HOL has free variables e1 and e2 of type v sem_env # (v store_v list # α ffi_state) # exp_val_exn # (ctxt_frame # v sem_env) list and states e_step e1 = Estep e2 implies io_events_mono (SND (FST (SND e1))) (SND (FST (SND e2))). Lean ioEventsMonoEStep keeps e1, e2 as parameters in first-occurrence order over the shared state type α, renders the projections SND (FST (SND e)) as e.2.1.2, Estep as .estep and io_events_mono as ioEventsMonoHOL, and keeps the implication. The proof destructs both states and their store/ffi pairs and applies the private smallEStep_ioEventsMono helper from the same module. Inherits reals_as_rational_cuts through smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "RTC_e_step_reln_io_events_mono",
+  "hol_line": 1815,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "rtcEStepRelnIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture RTC_e_step_reln_io_events_mono_typed: HOL states forall env s ev cs env' s' ev' cs', (e_step_reln)^* (env,s,ev,cs) (env',s',ev',cs') implies io_events_mono (SND s) (SND s'), over shared state type α with s,s' the store/ffi pairs. Lean rtcEStepRelnIoEventsMono keeps the exact binder order env, s, ev, cs, env', s', ev', cs' and renders the closure as ReflTransGen smallEStepReln. The proof uses the private rtcEStepReln_ioEventsMono_aux helper: induction over ReflTransGen, using the tagged ioEventsMonoEStep on single steps and the tagged ioEventsMonoHOL_trans transitivity with ioEventsMonoHOL_refl for the reflexive case. Inherits reals_as_rational_cuts through smallEStepReln/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "RTC_decl_step_reln_io_events_mono",
+  "hol_line": 1826,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "rtcDeclStepRelnIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture RTC_decl_step_reln_io_events_mono_typed: HOL states forall env s s' : state # decl_eval # decl_ctxt, (decl_step_reln env)^* s s' implies io_events_mono (FST s).ffi (FST s').ffi, over shared state type α. Lean rtcDeclStepRelnIoEventsMono keeps the binder order env, s, s' and states ioEventsMonoHOL s.1.ffi s'.1.ffi, rendering the closure as ReflTransGen (smallDeclStepReln env). The proof uses the private rtcDeclStepReln_ioEventsMono_aux helper: induction over ReflTransGen, using the tagged holIoEventsMonoDeclStep on each single step and ioEventsMonoHOL_trans with ioEventsMonoHOL_refl. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "lprefix_chain_RTC_decl_step_reln",
+  "hol_line": 1837,
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "lprefixChainRTCDeclStepReln",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture lprefix_chain_RTC_decl_step_reln_typed: HOL states lprefix_chain (fromList (FST st').ffi.io_events | RTC (decl_step_reln env) st st'), with env and st free theorem variables and set abstraction via HOL GSPEC: the abbreviation {E | P} binds the variables free in both E and P, here only st', and membership in the set is exists st', l = E ∧ P. Lean lprefixChainRTCDeclStepReln binds env and st in first-occurrence order, uses HolLList.lprefixChain with the predicate fun l => exists st', l = HolLList.fromList st'.1.ffi.ioEvents and RTC (smallDeclStepReln env) st st', matching the HOL GSPEC membership equality-first shape and same st' binder. The proof cases the two memberships and applies the tagged rtcDeclStepConfl to split on the two reachable endpoints; in each branch the tagged rtcDeclStepRelnIoEventsMono gives the ioEventsMonoHOL prefix, which is converted to HolLList.lprefix of the fromList traces with the tagged HolLList.lprefix_fromList. The sweep's D flag is a parser artefact: its token regex truncates the bound variable st' to st, making the bound variable appear before the free env fixed by HOL's set abstraction binder rules. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep (SOUNDNESS item 8)."
 }
 ]

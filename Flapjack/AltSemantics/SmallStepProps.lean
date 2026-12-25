@@ -5,6 +5,7 @@ public import Flapjack.AltSemantics.Determ
 public import Flapjack.EvaluateProps
 public import Flapjack.NamespaceProps
 public import Flapjack.SemanticPrimitivesProps.Environment
+public import Flapjack.Misc.LprefixLub
 public import Flapjack.EvaluateProps.DoApp
 public import Flapjack.SemanticPrimitivesHOL.ApplyProps
 public import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
@@ -6447,6 +6448,107 @@ theorem rtcDeclStepRelnIgnoreClock {σ : Type} :
   intro env clk st dev dcs st' dev' dcs' h
   simpa using rtcDeclStepReln_ignoreClock_aux env clk
     (st, dev, dcs) (st', dev', dcs') h
+
+/-- HOL `io_events_mono_e_step`
+    (`smallStepPropsScript.sml:1794-1803`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "io_events_mono_e_step" 1794]
+theorem ioEventsMonoEStep {α : Type} (e1 e2 : SmallStepState α) :
+    smallEStep e1 = .estep e2 →
+      ioEventsMonoHOL e1.2.1.2 e2.2.1.2 := by
+  intro h
+  rcases e1 with ⟨env1, s1, ev1, cs1⟩
+  rcases e2 with ⟨env2, s2, ev2, cs2⟩
+  rcases s1 with ⟨st1, ffi1⟩
+  rcases s2 with ⟨st2, ffi2⟩
+  have hstep : smallEStep (env1, (st1, ffi1), ev1, cs1) =
+      .estep (env2, (st2, ffi2), ev2, cs2) := h
+  have hmono := smallEStep_ioEventsMono env1 (st1, ffi1) ev1 cs1
+    env2 st2 ffi2 ev2 cs2 hstep
+  simpa using hmono
+
+private theorem rtcEStepReln_ioEventsMono_aux {α : Type} :
+    ∀ (a b : SmallStepState α),
+      Relation.ReflTransGen smallEStepReln a b →
+      ioEventsMonoHOL a.2.1.2 b.2.1.2 := by
+  intro a b h
+  induction h with
+  | refl => exact ioEventsMonoHOL_refl _
+  | @tail mid last hrtc hstep ih =>
+      rcases mid with ⟨envm, sm, evm, csm⟩
+      rcases last with ⟨envl, sl, evl, csl⟩
+      have hm := ioEventsMonoEStep (envm, sm, evm, csm)
+        (envl, sl, evl, csl) hstep
+      exact ioEventsMonoHOL_trans a.2.1.2 sm.2 sl.2 ⟨ih, hm⟩
+
+/-- HOL `RTC_e_step_reln_io_events_mono`
+    (`smallStepPropsScript.sml:1815-1824`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "RTC_e_step_reln_io_events_mono" 1815]
+theorem rtcEStepRelnIoEventsMono {α : Type} :
+    ∀ (env : SemEnv Value) (s : Store Value × HolFfiState α)
+      (ev : ExpValExn) (cs : List SmallCtxt) (env' : SemEnv Value)
+      (s' : Store Value × HolFfiState α) (ev' : ExpValExn)
+      (cs' : List SmallCtxt),
+      Relation.ReflTransGen smallEStepReln (env, s, ev, cs)
+          (env', s', ev', cs') →
+        ioEventsMonoHOL s.2 s'.2 := by
+  intro env s ev cs env' s' ev' cs' h
+  simpa using rtcEStepReln_ioEventsMono_aux
+    (env, s, ev, cs) (env', s', ev', cs') h
+
+private theorem rtcDeclStepReln_ioEventsMono_aux {α : Type}
+    (env : SemEnv Value) :
+    ∀ (a b : SmallDeclState α),
+      Relation.ReflTransGen (smallDeclStepReln env) a b →
+      ioEventsMonoHOL a.1.ffi b.1.ffi := by
+  intro a b h
+  induction h with
+  | refl => exact ioEventsMonoHOL_refl _
+  | @tail mid last hrtc hstep ih =>
+      rcases mid with ⟨stm, devm, dcsm⟩
+      rcases last with ⟨stl, devl, dcsl⟩
+      have hm := holIoEventsMonoDeclStep env (stm, devm, dcsm)
+        (stl, devl, dcsl) hstep
+      exact ioEventsMonoHOL_trans a.1.ffi stm.ffi stl.ffi ⟨ih, hm⟩
+
+/-- HOL `RTC_decl_step_reln_io_events_mono`
+    (`smallStepPropsScript.sml:1826-1835`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "RTC_decl_step_reln_io_events_mono" 1826]
+theorem rtcDeclStepRelnIoEventsMono {α : Type} :
+    ∀ (env : SemEnv Value) (s s' : SmallDeclState α),
+      Relation.ReflTransGen (smallDeclStepReln env) s s' →
+        ioEventsMonoHOL s.1.ffi s'.1.ffi := by
+  intro env s s' h
+  exact rtcDeclStepReln_ioEventsMono_aux env s s' h
+
+/-- HOL `lprefix_chain_RTC_decl_step_reln`
+    (`smallStepPropsScript.sml:1837-1844`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "lprefix_chain_RTC_decl_step_reln" 1837]
+theorem lprefixChainRTCDeclStepReln {α : Type} (env : SemEnv Value)
+    (st : SmallDeclState α) :
+    HolLList.lprefixChain (fun l : HolLList HolIoEvent =>
+      ∃ st' : SmallDeclState α,
+        l = HolLList.fromList st'.1.ffi.ioEvents ∧
+        Relation.ReflTransGen (smallDeclStepReln env) st st') := by
+  intro ll1 ll2 hmem
+  rcases hmem with ⟨⟨st1', hll1, hrtc1⟩, ⟨st2', hll2, hrtc2⟩⟩
+  rcases rtcDeclStepConfl env st st1' st2' ⟨hrtc1, hrtc2⟩ with
+    ⟨_, h12⟩ | ⟨_, h21⟩
+  · left
+    have hmono := rtcDeclStepRelnIoEventsMono env st1' st2' h12
+    have hpref : st1'.1.ffi.ioEvents <+: st2'.1.ffi.ioEvents := hmono.1
+    have hlpref := (HolLList.lprefix_fromList _ _).mpr hpref
+    rw [hll1, hll2]
+    exact hlpref
+  · right
+    have hmono := rtcDeclStepRelnIoEventsMono env st2' st1' h21
+    have hpref : st2'.1.ffi.ioEvents <+: st1'.1.ffi.ioEvents := hmono.1
+    have hlpref := (HolLList.lprefix_fromList _ _).mpr hpref
+    rw [hll2, hll1]
+    exact hlpref
 
 end Flapjack.AltSemantics
 
