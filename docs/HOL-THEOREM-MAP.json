@@ -177140,5 +177140,68 @@
   "lean_name": "evaluateDecIoEventsMono",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture evaluate_dec_io_events_mono_typed: HOL states the conjunction for evaluate_dec and evaluate_decs over ck, env, a state st : 'ffi state and d/ds/result r, with each implication concluding io_events_mono st.ffi (FST r).ffi. Lean evaluateDecIoEventsMono keeps one shared state type σ, the exact binder order and both conjuncts, rendering the declaration relations as BigStepEvaluateDec/BigStepEvaluateDecs and io_events_mono as ioEventsMonoHOL st.ffi r.1.ffi. The proof applies the two mutual declaration recursors with IO-monotonicity motives and closes cases with close_cases and grind using ioEventsMonoHOL_refl, ioEventsMonoHOL_trans and the private bigStepEvaluateIoEventsMonoPair wrapper of the tagged expression monotonicity result; no quantifier, premise or carrier change. The relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_ctxt",
+  "hol_line": 13,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_ctxt_rules_typed and evaluate_ctxt_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_ctxt (bigSmallInvariantsScript.sml:13-163): Lean EvaluateCtxt is the Prop-valued inductive over ck : Bool, SemEnv Value, State σ, SmallCtxtFrame, Value and State σ × Result Value Value. It keeps all 30 rules in HOL order: Craise, Chandle, Capp FunApp, Capp FunApp timeout, Capp FunApp none, Capp Simple, Capp Force bad, Capp Force evaluated, Capp Force timeout, Capp Force err, Capp Force update none, Capp Force update some, Cforce bad, Cforce ok, Capp non-FunApp/Force bad, Capp error, Clog exp/val/none, Cif exp/none, Cmat, Cmat_check match/fail, Clet, Ccon ok/bad/err, Ctannot and Clannot. Constructors map ctxt_frame tags to SmallCtxtFrame .c...; REVERSE to List.reverse, do_opapp/do_app to doOpApp/doApp, dest_thunk/store_assign/update_thunk to destThunk/storeAssign/updateThunk, opClass to BigStepOpClass, T to true, do_log/do_if to doLog/doIf, evaluate/evaluate_list/evaluate_match to BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch, can_pmatch_all to canPmatchAll = true, do_con_check to doConCheck = true, build_conv to buildConv, LENGTH to length and MAP FST to pes.map Prod.fst. Conjunction premises are split into constructor fields and disjunctions are preserved; no rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_ctxt_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_ctxts",
+  "hol_line": 165,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateCtxts",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_ctxts_rules_typed and evaluate_ctxts_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_ctxts (bigSmallInvariantsScript.sml:165-184): Lean EvaluateCtxts is the Prop-valued inductive over ck : Bool, State σ, List SmallCtxt, Result Value Value and State σ × Result Value Value. It has the five HOL rules in order: nil (empty context returns res with the same state), cons (a Rval v through a head frame via EvaluateCtxt plus EvaluateCtxts), err (an error propagated through non-handle frames or non-raise errors via the disjunction of forall pes and forall v), handleNoMatch (not canPmatchAll with an aborting tail context yields Rraise v) and handleMatch (EvaluateMatch with canPmatchAll and tail contexts). The map from HOL ctxt lists, Rval/Rerr/Rraise/Rabort and can_pmatch_all to List, .val/.err/.raise/.abort and canPmatchAll = true is the same as in the surrounding source carriers. Conjunction premises are split into fields and the HOL disjunction premise is kept as one field; no rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_ctxts_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention EvaluateCtxt and BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_state",
+  "hol_line": 186,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateState",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_state_rules_typed and evaluate_state_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_state (bigSmallInvariantsScript.sml:186-196): Lean EvaluateState is the Prop-valued inductive over ck : Bool, SemEnv Value × State σ × ExpValExn × List SmallCtxt and State σ × Result Value Value. It has the same three rules in HOL order: Exp e (Evaluate ck env on s with clock := clk to (st, res) plus EvaluateCtxts ck st c res bv), Val v (EvaluateCtxts on s with clock := clk to Rval v) and Exn v (EvaluateCtxts on s with clock := clk to Rerr (Rraise v)). The tuple state, exp_val_exn tags .exp/.val/.exn, clock update and Rval/Rerr/Rraise rendering match the source carriers; clk : Nat is retained in each rule. No rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_state_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention BigStepEvaluate, EvaluateCtxts and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "lift_dec_result_def",
+  "hol_line": 198,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "liftDecResult",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lift_dec_result_def_typed in big_small_invariants_typed_probe.out: HOL defines lift_dec_result mn on (α sem_env, β) result by Rval env = Rval (lift_dec_env mn env) and Rerr r = Rerr r, with independent type parameters α and β and mn : mlstring. Lean liftDecResult {α β : Type} (mn : ModN) has the same two clauses over Result (SemEnv α) β, using the tagged liftDecEnv mn env and returning .err r unchanged. The type parameters stay independent and no clause or success condition was changed; the declaration mentions liftDecEnv under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_dec_ctxt",
+  "hol_line": 203,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateDecCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_ctxt_rules_typed and evaluate_dec_ctxt_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_dec_ctxt (bigSmallInvariantsScript.sml:203-218): Lean EvaluateDecCtxt is the Prop-valued inductive over ck : Bool, SemEnv Value, State σ, DeclCtxtFrame, SemEnv Value and State σ × Result (SemEnv Value) Value. It has the same four rules in HOL order: Cdmod with BigStepEvaluateDecs on env' +++ env +++ benv and result liftDecResult mn (combineDecResult (env' +++ env) r); CdlocalL error via BigStepEvaluateDecs on env' +++ lenv +++ benv; CdlocalL success via BigStepEvaluateDecs on env' +++ lenv +++ benv then lenv' +++ env' +++ lenv +++ benv; and CdlocalG via BigStepEvaluateDecs on env' +++ genv +++ lenv +++ benv with combineDecResult (env' +++ genv). HOL left-associated +++ is rendered as nested extendDecEnv calls, decl_ctxt_frame tags as .cdmod/.cdlocalL/.cdlocalG, Rval/Rerr as .val/.err and evaluate_decs as BigStepEvaluateDecs. No rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_dec_ctxt_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention BigStepEvaluateDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_dec_ctxts",
+  "hol_line": 220,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateDecCtxts",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_ctxts_rules_typed and evaluate_dec_ctxts_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_dec_ctxts (bigSmallInvariantsScript.sml:220-228): Lean EvaluateDecCtxts is the Prop-valued inductive over ck : Bool, SemEnv Value, State σ, List DeclCtxtFrame, Result (SemEnv Value) Value and State σ × Result (SemEnv Value) Value. It has the same three rules in HOL order: nil (empty declaration context returns (s, r)), cons (EvaluateDecCtxt at collapseEnv benv cs with a Rval env plus the recursive EvaluateDecCtxts) and err (Rerr err returns (s, Rerr err)). The context list carrier is the tagged DeclCtxt, collapse_env is collapseEnv and Result tags are .val/.err. No rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_dec_ctxts_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention EvaluateDecCtxt and collapseEnv under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml",
+  "hol_name": "evaluate_dec_state",
+  "hol_line": 230,
+  "lean_path": "Flapjack/AltSemantics/BigSmallInvariants.lean",
+  "lean_name": "EvaluateDecState",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_state_rules_typed and evaluate_dec_state_type_typed in big_small_invariants_typed_probe.out and the source Inductive evaluate_dec_state (bigSmallInvariantsScript.sml:230-259): Lean EvaluateDecState is the Prop-valued inductive over ck : Bool, SemEnv Value, State σ × DeclEval × List DeclCtxtFrame and State σ × Result (SemEnv Value) Value. It has the same six rules in HOL order: Env env via EvaluateDecCtxts on st with clock := clk to Rval env; Decl d via BigStepEvaluateDec at collapseEnv benv dcs on st with clock := clk plus EvaluateDecCtxts; ExpVal error via EvaluateState returning Rerr err; ExpVal matching type error with the implication ALL_DISTINCT (pat_bindings pats) => pmatch ... = Match_type_error; ExpVal No_match with ALL_DISTINCT and pmatch = No_match returning Rraise bind_exn_v; and ExpVal Match new_vals with ALL_DISTINCT, pmatch = Match new_vals and EvaluateDecCtxts from Rval {v := alist_to_ns new_vals; c := nsEmpty}. decl_eval tags map to .env/.decl/.expVal, ALL_DISTINCT to .Nodup, pmatch to MatchResult .match/.noMatch/.typeError, pat_bindings to patBindings, alist_to_ns to alistToNs, nsEmpty to nsEmpty and bind_exn_v to bindExnV; clk : Nat is retained. No rule or premise was added or dropped. The sweep's no-capture flag is expected: the typed capture is evaluate_dec_state_rules_typed. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rules mention EvaluateState, BigStepEvaluateDec and doApp under SOUNDNESS item 8."
 }
 ]

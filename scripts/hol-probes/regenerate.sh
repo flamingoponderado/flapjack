@@ -2485,6 +2485,17 @@ run_probe big_step_props_typed_probeScript.sml \
   big_evaluate_io_events_mono_typed evaluate_dec_io_events_mono_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigStepPropsScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe big_small_invariants_typed_probeScript.sml \
+  big_small_invariants_typed_probe.out \
+  evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \
+  evaluate_ctxts_type_typed evaluate_ctxts_rules_typed \
+  evaluate_state_type_typed evaluate_state_rules_typed \
+  lift_dec_result_def_typed evaluate_dec_ctxt_type_typed \
+  evaluate_dec_ctxt_rules_typed evaluate_dec_ctxts_type_typed \
+  evaluate_dec_ctxts_rules_typed evaluate_dec_state_type_typed \
+  evaluate_dec_state_rules_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe determ_typed_probeScript.sml determ_typed_probe.out \
   big_exp_determ_typed decs_determ_typed \
   TC_functional_confluence_typed TC_functional_deterministic_typed \
