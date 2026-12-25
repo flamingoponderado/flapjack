@@ -175896,5 +175896,32 @@
   "statement_status": "reviewed_str_tree_as_strings",
   "str_tree_as_strings": true,
   "reviewer": "Source comparison with pan_to_strs_def_typed in pan_passes_local_typed_probe.out: pan_to_strs xs = map_to_append (str_tree_to_strs «\\n\\n» o display_to_str_tree o pan_fun_to_display) xs. Lean panToStrs renders the same chain through mapAppendDisplayStrings, displayStrTreeToStrings and displayToStrTree over the tagged panFunToDisplay, and the str_tree_as_strings qualifier records the mlstring/string-tree rendering; holStrTreeWitness_panToStrs proves every fragment DisplayStrTreeRanged."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "pan_to_target_all_def",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "panToTargetAllHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with pan_to_target_all_def_typed in pan_passes_local_typed_probe.out: forall asm_conf c prog, pan_to_target_all asm_conf c prog is the staged compiler trace and output over main-first selection, pan_simp, pan_structs, pan_globals, pan_to_crep, crep_inline, crep_arith, make_funcs/comp_func, loop_optimise, loop_to_word, the generated main and stub name-tree union, exported-program update and from_word_0_all. Lean panToTargetAllHOL keeps binder order asmConf, config, program (with HOL's word dimension as {width : Nat} [NeZero width]) and every stage label, list order and record update. The trace carrier AnyPanProgHOL mirrors HOL any_pan_prog's Pan/Crep/Loop/Cake constructors, with Cake AnyProgHOL mirroring HOL backend_passes any_prog's Source/Flat/Clos/Bvl/Bvi/Data/Word/Stack/Lab constructors over reviewed exact carriers (AstHOL.Dec, FlatLang.Exp, ClosLang.Exp, Bvl.Exp, Bvi.Exp, DataLang.Prog, WordLangProgHOL (BitVec width), StackLang.HolProg width, LabSem.LabSectionHOL width and Spt MlString); both local mirrors are untagged pending their typed datatype captures. Stage calls use the tagged exact definitions, the internal function map is the reviewed canonical crepToLoopMakeFuncsExactHOL producer, and the result option uses HOL's word8/word carriers. The words_as_type_indexed_bitvec qualifier records the width-indexed carrier translation and no other carrier, hypothesis or conclusion change."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_prog_eq_pan_to_target_all",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "compileProgEqPanToTargetAll",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_prog_eq_pan_to_target_all_typed in pan_passes_local_typed_probe.out: compile_prog asm_conf c p = SND (pan_to_target_all asm_conf c p). Lean compileProgEqPanToTargetAll keeps binder order asmConf, config, program (width implicit with [NeZero width]), the same equality conclusion between the tagged compileProgHOL and the SND projection of panToTargetAllHOL, and no premise. The result carrier option (word8 list # 'a word list # config) is rendered with List (BitVec 8) x List (BitVec width) x Backend.Config; words_as_type_indexed_bitvec records that positive-width word translation only. The proof unfolds panToTargetAllHOL, uses the reviewed fromWord0All_snd and compileProgHOLExact_eq_staged helper, and does not add hypotheses or alter quantifiers."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "compile_alt",
+  "lean_path": "Flapjack/Pancake/PanPasses/TargetAll.lean",
+  "lean_name": "compileAlt",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_alt_typed in pan_passes_local_typed_probe.out: compile_prog asm_conf c p = FST (pan_compile_tap asm_conf c p). Lean compileAlt keeps binder order asmConf, config, program (width implicit with [NeZero width]) and the same FST equality conclusion with no premise. The helper panCompileTapHOL is untagged because its second component is the flattened List String rendering of the trace printer while HOL pan_compile_tap returns an mlstring app_list; its first projection has exactly HOL's faithful behavior (when explore_flag is true, the output of panToTargetAllHOL; otherwise compileProgHOL), so the tagged theorem observes only that faithful FST projection and does not claim the flattened printer as an exact HOL port. words_as_type_indexed_bitvec records the positive-width word translation; the proof splits on explore_flag and uses compileProgEqPanToTargetAll for the true branch."
 }
 ]
