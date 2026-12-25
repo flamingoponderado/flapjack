@@ -2,6 +2,7 @@ module
 
 public import Flapjack.AltSemantics.ItreeSemanticsProps
 public import Flapjack.AltSemantics.SmallStepProps
+public import Flapjack.AltSemantics.BigStep
 public import Flapjack.Misc.Option.Rel
 public import Flapjack.PrimSemEnv
 public import Flapjack.EvaluateProps.FfiIntro
@@ -9268,6 +9269,19 @@ private theorem smallEvalDec_dlocal_eq_smallEvalDecs {α : Type}
   · intro h
     rcases res with ⟨st', res⟩
     exact smallEvalDecs_to_smallEvalDec_Dlocal env st st' prog res h
+
+/-- HOL `evaluate_decs_NIL`
+    (`itree_semanticsEquivScript.sml:1660-1664`, `[local, simp]`): empty
+    declaration-list evaluation is exactly the unchanged state and the empty
+    declaration environment. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "evaluate_decs_NIL" 1660]
+theorem evaluateDecsNil {α : Type} (ck : Bool) (env : SemEnv Value)
+    (st : State α) (res : State α × Result (SemEnv Value) Value) :
+    BigStepEvaluateDecs ck env st [] res ↔ res = (st, .val emptyDecEnv) := by
+  have hcases := (bigStepEvaluateDec_cases (σ := α)).2 ck env st [] res
+  rw [hcases]
+  simp [emptyDecEnv]
 
 /-- HOL `small_eval_decs_eq_Dlocal`
     (`itree_semanticsEquivScript.sml:1666-1674`).

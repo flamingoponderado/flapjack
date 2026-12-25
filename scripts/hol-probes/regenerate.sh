@@ -2473,6 +2473,15 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
   div_no_trace_LNIL_typed bounded_trace_eq_typed evaluate_behaviour_def_typed \
   itree_behaviour_def_typed evaluate_to_itree_typed \
   "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
+run_probe big_step_typed_probeScript.sml big_step_typed_probe.out \
+  opClass_rules_typed evaluate_rules_typed evaluate_dec_rules_typed \
+  dec_diverges_rules_typed evaluate_dec_cases_typed \
+  "$cake_dir/semantics/alt_semantics/bigStepScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
+run_probe evaluate_decs_nil_typed_probeScript.sml \
+  evaluate_decs_nil_typed_probe.out evaluate_decs_NIL_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
 run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Div_rep_def_typed Vis_rep_def_typed Ret_def_typed Div_def_typed \

@@ -176022,5 +176022,95 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with from_word_0_thm_typed in backend_passes_typed_probe.out: forall ps asm_conf c names p, SND (from_word_0_all ps asm_conf c names p) = from_word_0 asm_conf c names p. Lean fromWord0AllHOL_thm states the theorem for every trace prefix ps (not only []), with the same binder order and .2 projection equality and no premise. The proof unfolds fromWord0AllHOL, wordInternalAllHOL, Backend.fromWord0 and WordToWord.compile, applies the tagged fromWordAllHOL_thm, and uses List.zip_map_left/map_map; the word-indexed carriers are covered by the reviewed words_as_type_indexed_bitvec translation. No statement change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "opClass",
+  "hol_line": 15,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepOpClass",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with opClass_rules_typed in big_step_typed_probe.out and the source Inductive opClass (bigStepScript.sml:15-39): Lean BigStepOpClass is the Prop-valued inductive over AstHOL.Op and AstHOL.OpClass with the same seven rules in HOL order (FFI and Shift Simple, the single disjunctive Simple rule over the listed operators and existentials, Opapp FunApp, Eval EvalOp, ThunkOp ForceThunk Force, and ThunkOp op for op != ForceThunk Simple). Op and OpClass payloads are the already-reviewed source carriers; no rule or premise is added or dropped."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate",
+  "hol_line": 47,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepEvaluate",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_rules_typed in big_step_typed_probe.out and the source evaluate inductive block (bigStepScript.sml:47-383): Lean BigStepEvaluate is the expression relation of the mutual block over ck, SemEnv Value, State sigma, AstHOL.Exp and State x Result Value Value, with all expression rules in HOL order and their premises and results (Lit, Raise, Handle, Con, Var, Fun, App FunApp/Force/Simple/bad, Log, If, Mat, Let, Letrec, Tannot, Lannot). It shares the block with BigStepEvaluateList and BigStepEvaluateMatch, which are separate Lean declarations for the same one HOL Inductive evaluate block. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the constructor propositions name doApp and doArith under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate",
+  "hol_line": 47,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepEvaluateList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_rules_typed in big_step_typed_probe.out and the evaluate_list clauses of the source evaluate inductive block (bigStepScript.sml:333-353): Lean BigStepEvaluateList is part of the same mutual inductive block over ck, env, state, expression list and State x Result (List Value) Value, with nil, head value and tail value, head error and tail error rules in HOL order and matching premises. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the constructor propositions name BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate",
+  "hol_line": 47,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepEvaluateMatch",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_rules_typed in big_step_typed_probe.out and the evaluate_match clauses of the source evaluate inductive block (bigStepScript.sml:355-382): Lean BigStepEvaluateMatch is part of the same mutual inductive block over ck, env, state, value, pattern/expression clauses, error value and State x Result Value Value, with nil, cons Match/No_match/Match_type_error and non-distinct-binding rules in HOL order and matching premises. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the constructor propositions name BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate_dec",
+  "hol_line": 387,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepEvaluateDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_rules_typed in big_step_typed_probe.out and the source evaluate_dec inductive block (bigStepScript.sml:387-508): Lean BigStepEvaluateDec renders the declaration relation over ck, SemEnv Value, State sigma, Dec and State x Result (SemEnv Value) Value, with all Dlet, Dletrec, Dtype, Denv, Dtabbrev, Dexn, Dmod and Dlocal rules in HOL order. Pattern equality uses MatchResult.match/noMatch/typeError, alist_to_ns is alistToNs, build_rec_env is buildRecEnv, build_tdefs is buildTdefs and extend_dec_env is extendDecEnv with the same argument order; +++ is extendDecEnv. It shares the block with BigStepEvaluateDecs in this same Lean mutual declaration block. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the constructor propositions name BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate_dec",
+  "hol_line": 387,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepEvaluateDecs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_rules_typed in big_step_typed_probe.out and the evaluate_decs clauses of the source evaluate_dec inductive block (bigStepScript.sml:493-508): Lean BigStepEvaluateDecs is the mutually defined declaration-list relation with nil (empty environment), head error propagation and head value plus tail evaluation combined by combine_dec_result, keeping HOL result and environment order. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the declaration mentions BigStepEvaluateDec and BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "dec_diverges",
+  "hol_line": 510,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepDecDiverges",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with dec_diverges_rules_typed in big_step_typed_probe.out and the source dec_diverges inductive block (bigStepScript.sml:510-544): Lean BigStepDecDiverges is the mutually defined declaration divergence relation with the Dlet (patBindings.Nodup, everyExp oneConCheck and smallEDiverges on (st.refs, st.ffi)), Dmod, Dlocal value and divergence, and Dlocal local-divergence rules in HOL order; it shares the block with BigStepDecsDiverges. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rule propositions mention smallEDiverges and evaluate_dec under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "dec_diverges",
+  "hol_line": 510,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "BigStepDecsDiverges",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with dec_diverges_rules_typed in big_step_typed_probe.out and the decs_diverges clauses of the source dec_diverges inductive block (bigStepScript.sml:534-544): Lean BigStepDecsDiverges has the cons divergence rule and the cons successful-evaluation-plus-tail-divergence rule in HOL order, using BigStepEvaluateDec with false and extendDecEnv in the same argument order. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the rule propositions mention BigStepDecDiverges and BigStepEvaluateDec under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/bigStepScript.sml",
+  "hol_name": "evaluate_dec_cases",
+  "hol_line": 387,
+  "lean_path": "Flapjack/AltSemantics/BigStep.lean",
+  "lean_name": "bigStepEvaluateDec_cases",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_dec_cases_typed in big_step_typed_probe.out: the Lean theorem states the same conjunction of case characterizations for evaluate_dec and evaluate_decs with the captured binder names a0..a9, the same ordered disjuncts and conjunct premises, Match/noMatch/typeError cases, alistToNs, buildRecEnv, buildTdefs, declareEnv, nsLift, extendDecEnv and combineDecResult, and the same empty-declaration-list bare-empty-env case. The proof is the generated case theorem checked against the inductive constructors (grind), not a proof of HOL-to-Lean equivalence. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the declaration mentions BigStepEvaluateDec and BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "evaluate_decs_NIL",
+  "hol_line": 1660,
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "evaluateDecsNil",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with evaluate_decs_NIL_typed in evaluate_decs_nil_typed_probe.out: HOL states forall ck env st res, evaluate_decs ck env st [] res iff res = (st, Rval empty_dec_env). Lean evaluateDecsNil keeps the binder order ck, env, st, res with state type alpha and states BigStepEvaluateDecs ck env st [] res iff res = (st, .val emptyDecEnv). The proof rewrites with the tagged bigStepEvaluateDec_cases and simplifies emptyDecEnv, matching the HOL proof's Once evaluate_dec_cases and empty_dec_env_def. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the statement mentions BigStepEvaluateDecs under SOUNDNESS item 8."
 }
 ]
