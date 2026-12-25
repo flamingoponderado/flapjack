@@ -60,35 +60,39 @@ theorem compCorrectJumpLower {width : Nat} [NeZero width] {C F : Type}
   have clocks : target.clock = source.clock := relation.2.2.2.2.2.2.2.2.1
   rw [evaluate_jumpLower] at sourceRun
   case_eqs at sourceRun
-  · rename_i _o1 _o2 xw yw hfirst hsecond hlower _o3 prog hfind hzero
-    have targetFirst : target.regs.lookup first = some (.word xw) := readFirst.symm.trans hfirst
-    have targetSecond : target.regs.lookup second = some (.word yw) := readSecond.symm.trans hsecond
-    have hlookup : sptLookup label source.code = some prog := by
-      simpa [StackSemControl.findCode] using hfind
+  all_goals
+    have hfirst := ‹getVar first source = some (.word _)›
+    have hsecond := ‹getVar second source = some (.word _)›
+    have targetFirst := readFirst.symm.trans hfirst
+    have targetSecond := readSecond.symm.trans hsecond
+  · have hlower := ‹wordCmpHOL .lower _ _ = true›
+    have hzero := ‹source.clock = 0›
+    have hlookup : sptLookup label source.code = some _ :=
+      ‹StackSemControl.findCode (.inl label) _ _ = some _›
     obtain ⟨targetLookup, _⟩ :=
-      FindCode.codeLookup jump bounds pointer label source target prog relation hlookup
+      FindCode.codeLookup jump bounds pointer label source target _ relation hlookup
     refine ⟨0, emptyEnv target, ?_, ?_⟩
     · simpa only [comp, Nat.zero_add] using
         (evaluate_jumpLower first second label target).trans (by
           simp only [getVar, targetFirst, targetSecond, hlower, ite_true,
             StackSemControl.findCode, targetLookup, clocks, hzero])
     · exact (RelationLaws.stateRelConst jump bounds pointer source target relation).2.2.2.2.1
-  · rename_i _o4 _o3 xw yw hfirst hsecond hlower _o2 prog hfind hnonzero
-      _pair res s1 hbody hbad
-    have targetFirst : target.regs.lookup first = some (.word xw) := readFirst.symm.trans hfirst
-    have targetSecond : target.regs.lookup second = some (.word yw) := readSecond.symm.trans hsecond
-    have hlookup : sptLookup label source.code = some prog := by
-      simpa [StackSemControl.findCode] using hfind
+  · have hlower := ‹wordCmpHOL .lower _ _ = true›
+    have hnonzero := ‹¬source.clock = 0›
+    have hbad := ‹¬StackSemControl.badFunReturn _ = true›
+    have hlookup : sptLookup label source.code = some _ :=
+      ‹StackSemControl.findCode (.inl label) _ _ = some _›
     obtain ⟨targetLookup, bodyBound⟩ :=
-      FindCode.codeLookup jump bounds pointer label source target prog relation hlookup
+      FindCode.codeLookup jump bounds pointer label source target _ relation hlookup
     obtain ⟨clock, postTarget, targetRun, postRelation⟩ :=
-      calleeIH xw yw prog hfirst hsecond hlower hlookup hnonzero res s1
+      calleeIH _ _ _ hfirst hsecond hlower hlookup hnonzero _ _
         (decClock target) pointer bounds jump
-        ⟨hbody, notError, RelationLaws.stateRelDecClock jump bounds pointer source target relation,
-          bodyBound⟩
+        ⟨‹evaluate (_, decClock source) = _›, notError,
+          RelationLaws.stateRelDecClock jump bounds pointer source target relation, bodyBound⟩
     refine ⟨clock, postTarget, ?_, ?_⟩
     swap
-    · cases res with
+    · rename Option (StackSemResult width) => res
+      cases res with
       | none => exact postRelation
       | some r =>
         cases r
@@ -105,9 +109,7 @@ theorem compCorrectJumpLower {width : Nat} [NeZero width] {C F : Type}
       targetLookup, hlower, ite_true, nonzero, ite_false]
     rw [clockEq, targetRun]
     simp [hbad]
-  · rename_i _o1 _o2 xw yw hfirst hsecond hlower
-    have targetFirst : target.regs.lookup first = some (.word xw) := readFirst.symm.trans hfirst
-    have targetSecond : target.regs.lookup second = some (.word yw) := readSecond.symm.trans hsecond
+  · have hlower := ‹¬wordCmpHOL .lower _ _ = true›
     refine ⟨0, target, ?_, relation⟩
     simpa only [comp, Nat.zero_add] using
       (evaluate_jumpLower first second label target).trans (by

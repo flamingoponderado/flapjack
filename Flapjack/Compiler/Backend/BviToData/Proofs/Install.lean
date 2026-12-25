@@ -132,32 +132,33 @@ theorem doApp_install {C F : Type} (args : List DataSem.Value)
               valueToBytes_projection, valueToWords_projection] at run
             case number.number len1 len2 =>
               case_eqs at run
-              rename_i _o1 _o2 bytes data hbytes hwords hlenEq hvalid _o3
-                _progs compiledBytes compiledData nextConfig key snd tail hcompiled hprog hagrees
+              have hbytes := ‹DataSem.valueToBytes _ = some _›
+              have hwords := ‹DataSem.valueToWords _ = some _›
+              have hlenEq := ‹¬(¬len1 = _ ∨ ¬len2 = _)›
+              have targetCompiled := ‹source.compile _ _ = some _›
+              have hprog := ‹(source.compileOracle 0).2 = _ :: _›
+              have hagrees := ‹_ ∧ _ ∧ (source.compileOracle 1).1 = _›
               simp only [not_or, not_not] at hlenEq
               obtain ⟨rfl, rfl⟩ := hlenEq
+              obtain ⟨rfl, rfl, hnext⟩ := hagrees
               have compileEq : target.compile (source.compileOracle 0).1
                   (compileProg (source.compileOracle 0).2) =
                   source.compile (source.compileOracle 0).1 (source.compileOracle 0).2 := by
                 rw [related.2.2.2.1]
-              have targetCompiled : target.compile (source.compileOracle 0).1
-                  (compileProg (source.compileOracle 0).2) =
-                  some (bytes, data, nextConfig) := by
-                rw [compileEq]
-                simpa [hagrees.1, hagrees.2.1] using hcompiled
-              rw [hprog] at targetCompiled ⊢
+              rw [← compileEq, hprog] at targetCompiled
               simp only [compileProg, List.map_cons, compilePart] at targetCompiled
               refine ⟨{ target with
                 stackMax := none
                 stackFrameSizes := .ln
                 safeForSpace := false
-                code := sptUnion target.code (sptFromAList (compileProg ((key, snd) :: tail)))
+                code := sptUnion target.code
+                  (sptFromAList (compileProg (source.compileOracle 0).2))
                 compileOracle := fun n => target.compileOracle (n + 1) },
-                .codePtr key, ?_, by simp [dataToBviValue], ?_, rfl, rfl, rfl, rfl⟩
+                .codePtr _, ?_, by rw [dataToBviValue], ?_, rfl, rfl, rfl, rfl⟩
               · simp [DataSem.doApp, DataSem.doInstall, hbytes, hwords, related.2.2.1,
-                  hprog, targetCompiled, hagrees.2.2, compileProg, compilePart]
-              · simpa [stateRel, hprog] using
-                  stateRel_install source target related ((key, snd) :: tail)
+                  hprog, targetCompiled, hnext, compileProg, compilePart]
+              · simpa [stateRel] using
+                  stateRel_install source target related (source.compileOracle 0).2
 
 /-- A successful compiled installation establishes the continuing expression
 invariant. The installation-specific frame permits its stack-frame metadata

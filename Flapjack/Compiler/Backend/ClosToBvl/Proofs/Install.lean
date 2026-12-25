@@ -323,14 +323,12 @@ theorem install_source_inv {C F : Type} (s next : ClosSem.State C F)
   simp only [ClosSem.doInstall] at run
   case_eqs at run
   all_goals
-    rename_i _v0 sourceBytes sourceWords _o1 _o2 bytes words hbytes hwords hvalid _o3
-      _compiledBytes _compiledWords nextConfig hcompiled hagrees hclock
-    refine ⟨sourceBytes, sourceWords, bytes, words, (s.compileOracle 0).1,
-      (s.compileOracle 0).2.1, (s.compileOracle 0).2.2, nextConfig,
-      rfl, hbytes, hwords, rfl, ?_, ?_, hagrees.2.2.2, hvalid.1, hvalid.2, rfl, ?_⟩
-    · simpa [hagrees.1, hagrees.2.1] using hcompiled
-    · simpa [Flapjack.holShiftSeq] using hagrees.2.2.1
-    · simp [hclock]
+    have hvalid := ‹(∀ index ∈ (s.compileOracle 0).2.2.map Prod.fst, _) ∧ _›
+    have hagrees := ‹_ ∧ _ ∧ _ ∧ (s.compileOracle 0).2.1 ≠ []›
+    obtain ⟨rfl, rfl, hnext, hne⟩ := hagrees
+    exact ⟨_, _, _, _, _, _, _, _, rfl, ‹ClosSem.valueToBytes _ = some _›,
+      ‹ClosSem.valueToWords _ = some _›, rfl, ‹s.compile _ _ = some _›, hnext, hne,
+      hvalid.1, hvalid.2, rfl, by simp [*]⟩
 
 /-- If a compiled program is installed, each source entry resolves at its
 shifted target label and the auxiliary code for that entry is installed. -/

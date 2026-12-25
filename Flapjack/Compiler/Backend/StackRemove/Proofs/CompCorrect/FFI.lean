@@ -68,6 +68,20 @@ theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
       StackSemStateBroad.ofBroad state.toBroad state.toBroad_finiteSupport = state) :=
   StackSemStateSupport.holFmapAsFiniteSupportWitness
 
+/-- An FFI call returns as many bytes as it was given, so the array that it
+overwrites can be read at the returned length; Flapjack infrastructure with no
+independent HOL declaration. -/
+private theorem readBytearray_returned {width : Nat} [NeZero width] {F : Type}
+    {address : BitVec width} {count : Nat} {load : BitVec width → Option (BitVec 8)}
+    {ffi newFfi : HolFfiState F} {name : HolFfiName}
+    {configuration bytes newBytes : List (BitVec 8)}
+    (read : readBytearrayWordHOL address count load = some bytes)
+    (call : callFFIHOL ffi name configuration bytes = .ret newFfi newBytes) :
+    readBytearrayWordHOL address newBytes.length load = some bytes := by
+  rw [callFFILengthHOL ffi name configuration bytes newBytes newFfi call,
+    readBytearrayGenericHOL_length address count load bytes read]
+  exact read
+
 /-- Full original FFI case (2081–2098), with the original four premises,
 actual mlstring identifier, native evaluator and FFI result. Byte reads and
 framed writeback on the target are proved from the original relation. -/
@@ -97,45 +111,28 @@ theorem compCorrectFFI {width : Nat} [NeZero width] {C F : Type}
   have len2Eq := RelationLaws.stateRelGetVar jump bounds pointer len2 source target ⟨relation,bound.2.2.2.1⟩
   have ffiEq : target.ffi = source.ffi :=
     (RelationLaws.stateRelConst jump bounds pointer source target relation).2.2.2.2.1
-  rw [evaluate_ffi] at sourceRun
+  have reads (address : BitVec width) (count : Nat)
+      (read : (readBytearrayWordHOL address count
+        (memLoadByteAuxExact source.memory source.mdomain source.be)).isSome) :
+      readBytearrayWordHOL address count
+          (memLoadByteAuxExact target.memory target.mdomain target.be) =
+        readBytearrayWordHOL address count
+          (memLoadByteAuxExact source.memory source.mdomain source.be) := by
+    obtain ⟨bytes, found⟩ := Option.isSome_iff_exists.mp read
+    rw [found]
+    exact BytearrayReads.readBytearrayImp jump bounds pointer count address source target bytes
+      ⟨relation, found⟩
+  have targetRun := evaluate_ffi name ptr len ptr2 len2 ret target
+  rw [ffiEq] at targetRun
+  rw [evaluate_ffi, lenEq, ptrEq, len2Eq, ptr2Eq] at sourceRun
   case_eqs at sourceRun
   case h_1 =>
-    rename_i _x6 _x5 _x4 _x3 w1 w2 w3 w4 hlen hptr hlen2 hptr2 _x2 _x1 bytes bytes2
-      hread1 hread2 _x outcome hcall
-    have targetRead1 := BytearrayReads.readBytearrayImp jump bounds pointer w1.toNat w2 source
-      target bytes ⟨relation, hread1⟩
-    have targetRead2 := BytearrayReads.readBytearrayImp jump bounds pointer w3.toNat w4 source
-      target bytes2 ⟨relation, hread2⟩
     refine ⟨0, target, ?_, ffiEq⟩
-    simpa only [comp, Nat.zero_add] using
-      (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
-        simp only [← lenEq, ← ptrEq, ← len2Eq, ← ptr2Eq, hlen, hptr, hlen2, hptr2,
-          targetRead1, targetRead2, ffiEq, hcall])
+    simpa only [comp, Nat.zero_add] using targetRun.trans (by simp only [Option.isSome_some, *])
   case h_2 =>
-    rename_i _x6 _x5 _x4 _x3 w1 w2 w3 w4 hlen hptr hlen2 hptr2 _x2 _x1 bytes bytes2
-      hread1 hread2 _x newFfi newBytes hcall
-    have targetRead1 := BytearrayReads.readBytearrayImp jump bounds pointer w1.toNat w2 source
-      target bytes ⟨relation, hread1⟩
-    have targetRead2 := BytearrayReads.readBytearrayImp jump bounds pointer w3.toNat w4 source
-      target bytes2 ⟨relation, hread2⟩
-    have returnedLength := callFFILengthHOL source.ffi (.extCall name) bytes bytes2 newBytes
-      newFfi hcall
-    have readLength := readBytearrayGenericHOL_length w4 w3.toNat
-      (memLoadByteAuxExact source.memory source.mdomain source.be) bytes2 hread2
-    have writeRead : readBytearrayWordHOL w4 newBytes.length
-        (memLoadByteAuxExact source.memory source.mdomain source.be) = some bytes2 := by
-      rw [returnedLength, readLength]
-      exact hread2
-    refine ⟨0, { target with
-      memory := writeBytearrayExact w4 newBytes target.memory target.mdomain target.be
-      regs := restrictIn target.regs target.ffiSaveRegs
-      fpRegs := HolFiniteMapExact.empty
-      ffi := newFfi }, ?_, ?_⟩
-    · simpa only [comp, Nat.zero_add] using
-        (evaluate_ffi name ptr len ptr2 len2 ret target).trans (by
-          simp only [← lenEq, ← ptrEq, ← len2Eq, ← ptr2Eq, hlen, hptr, hlen2, hptr2,
-            targetRead1, targetRead2, ffiEq, hcall])
-    · exact stateRelFfiWriteback jump bounds pointer source target w4 newBytes bytes2 newFfi
-        relation writeRead
+    have call := ‹callFFIHOL source.ffi (.extCall name) _ _ = .ret _ _›
+    refine ⟨0, _, ?_, stateRelFfiWriteback jump bounds pointer source target _ _ _ _
+      relation (readBytearray_returned ‹_› call)⟩
+    simpa only [comp, Nat.zero_add] using targetRun.trans (by simp only [Option.isSome_some, *])
 
 end Flapjack.Compiler.Backend.StackRemove.CompCorrect.FFI

@@ -52,32 +52,26 @@ theorem evaluate_force_stackResult {C F : Type} (ret : Option (Nat × NumSet)) (
     case_eqs at run
     all_goals simp [stackResult]
     · simp [flushState]
-    · rename_i x1 value h1 x2 function h2 x3 args body size h3 retv hz x4 resultv hval
-      let entered := callEnv args size (decClock state)
-      have smaller : entered.clock < state.clock := by
-        simp [entered, callEnv, decClock]
+    · have hval := ‹(evaluate _ (callEnv _ _ (decClock state))).fst = some _›
+      have smaller : (decClock state).clock < state.clock := by
+        simp only [decClock]
         omega
-      let last := (evaluate body entered).snd
-      have bodyRun : evaluate body entered = (some resultv, last) := Prod.ext hval rfl
-      have control := bodyIH body entered last (some resultv) smaller bodyRun
-      exact stackResult_transport state entered last (some resultv) rfl rfl control
-    · rename_i x1 value h1 x2 function h2 x3 args body size h3 retv dest names x4 env h4 hz
-        x5 errorv hval
+      have bodyRun := Prod.ext (y := (_, _)) hval rfl
+      have control := bodyIH _ _ _ _ (by exact smaller) bodyRun
+      exact stackResult_transport state (callEnv _ _ (decClock state)) _ _ rfl rfl control
+    · have hval := ‹(evaluate _ (callEnv _ _ (pushEnv _ false _))).fst = some (.err _)›
+      rename ErrorResult Value => errorv
       cases errorv with
       | abort reason => trivial
       | raise raised =>
-        let entered := callEnv args size (pushEnv env false (decClock state))
-        have smaller : entered.clock < state.clock := by
-          simp [entered, callEnv, pushEnv, decClock]
+        have smaller : (decClock state).clock < state.clock := by
+          simp only [decClock]
           omega
-        let last := (evaluate body entered).snd
-        have bodyRun : evaluate body entered =
-            (some (Result.err (ErrorResult.raise raised)), last) := Prod.ext hval rfl
-        have bodyControl := bodyIH body entered last
-          (some (Result.err (ErrorResult.raise raised))) smaller bodyRun
-        obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ := bodyControl
+        have bodyRun := Prod.ext (y := (_, _)) hval rfl
+        obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ :=
+          bodyIH _ _ _ _ (by exact smaller) bodyRun
         obtain ⟨original, originalRun, jumpedStack, jumpedHandler, jumpedLocals⟩ :=
-          jumpExc_callEnv_push_noHandler_inv_locals state jumped env args size jumpRun
+          jumpExc_callEnv_push_noHandler_inv_locals state jumped _ _ _ jumpRun
         exact ⟨original, originalRun, afterStack.trans jumpedStack,
           afterHandler.trans jumpedHandler, afterLocals.trans jumpedLocals⟩
 

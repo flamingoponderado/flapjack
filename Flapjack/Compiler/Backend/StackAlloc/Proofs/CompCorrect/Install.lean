@@ -59,33 +59,37 @@ theorem goal_install (s : StackSemStateFiniteExact width C F) (ptr len dptr dlen
   rw [evaluate_install] at h
   simp only [hpre.useStack, ite_true] at h
   case_eqs at h
-  rename_i _inst _a _x6 _x5 _x4 _x3 w1 w2 w3 w4 h1 h2 h3 h4 _x2 _x1 bytes data db hdb
-    _x _progs _cb' bytes' cfg' k prog tail hcomp hprogs hcode hcond
-  rw [hprogs]
+  have h1 := ‹getVar ptr s = some (.word _)›
+  have h2 := ‹getVar len s = some (.word _)›
+  have h3 := ‹getVar dptr s = some (.word _)›
+  have h4 := ‹getVar dlen s = some (.word _)›
+  have hcode := ‹wordSemBufferFlush s.codeBuffer _ _ = some _›
+  have hdb := ‹wordSemBufferFlush s.dataBuffer _ _ = some _›
+  have hprogs := ‹(s.compileOracle 0).2.1 = _ :: _›
+  have hcomp := ‹s.compile _ _ = some _›
+  have hcond := ‹_ ∧ _ = (s.compileOracle 0).2.2 ∧ _›
   show ∃ ck regs1, evaluate (.install ptr len dptr dlen ret, Tgt anything cr c s ck regs) = _ ∧ _
-  have hcomp' : cr ((s.compileOracle 0).1) (((k, prog) :: tail).map progComp) =
-      some (bytes', cfg') := by
-    rw [hpre.compile, hprogs] at hcomp
-    exact hcomp
-  refine ⟨0, (restrictIn regs s.ffiSaveRegs).updateEq (ptr, .loc k 0), ?_,
+  rw [hpre.compile] at hcomp
+  change cr (s.compileOracle 0).1 ((s.compileOracle 0).2.1.map progComp) = _ at hcomp
+  refine ⟨0, (restrictIn regs s.ffiSaveRegs).updateEq (ptr, .loc _ 0), ?_,
     submap_fupdate_both (restrictIn_submap _ hpre.regs), ?_, fun _ => hpre.stack⟩
   · rw [tgt_zero, evaluate_install, getVar_res anything cr c s regs hpre.regs h1,
       getVar_res anything cr c s regs hpre.regs h2, getVar_res anything cr c s regs hpre.regs h3,
       getVar_res anything cr c s regs hpre.regs h4]
     have hoc : (oracleMap ∘ s.compileOracle) 0 =
-        ((s.compileOracle 0).1, ((k, prog) :: tail).map progComp, (s.compileOracle 0).2.2) := by
-      simp [oracleMap, Prod.map, hprogs]
+        ((s.compileOracle 0).1, (s.compileOracle 0).2.1.map progComp,
+          (s.compileOracle 0).2.2) := rfl
+    have hu := compiled_union c s.code (s.compileOracle 0).2.1
     dsimp only
     rw [hoc]
     dsimp only
     rw [hcode, ite_eq_left rfl, hdb]
-    simp only [List.map_cons, progComp] at hcomp' ⊢
-    rw [hcomp']
+    rw [hprogs] at hcomp hu ⊢
+    simp only [List.map_cons, progComp] at hcomp hu ⊢
+    rw [hcomp]
     dsimp only
     rw [ite_eq_left ⟨hcond.1, hcond.2.1, hcond.2.2⟩]
     simp only [Prod.mk.injEq, true_and, StackSemStateFiniteExact.mk.injEq]
-    have hu := compiled_union c s.code ((k, prog) :: tail)
-    simp only [List.map_cons, progComp] at hu
     exact ⟨funext fun _ => rfl, hu, trivial⟩
   · have hb := hpre.buf
     simp only [wordSemBufferFlush] at hdb

@@ -35,69 +35,34 @@ theorem evaluate_call_stackResult {C F : Type} (ret : Option (List Nat × NumSet
     simp only [typeError, timeoutError, fixClockEvaluate] at run
     case_eqs at run
     all_goals simp [stackResult]
-    · rename_i x1 vals h1 x2 args body size h2 retv hnone hz x3 resultv hval
-      let entered := callEnv args size (decClock state)
-      have smaller : entered.clock < state.clock := by
-        simp [entered, callEnv, decClock]
+    all_goals
+      have smaller : (decClock state).clock < state.clock := by
+        simp only [decClock]
         omega
-      let last := (evaluate body entered).snd
-      have bodyRun : evaluate body entered = (some resultv, last) := Prod.ext hval rfl
-      have control := bodyIH body entered last (some resultv) smaller bodyRun
-      exact stackResult_transport state entered last (some resultv) rfl rfl control
-    · rename_i x1 vals h1 x2 args body size h2 retv returns live hnd x3 env hcut hz x4
-        value handlerOpt hval
-      let entered := callEnv args size
-        (pushEnv env (none : Option (Nat × DataLang.Prog)).isSome (decClock state))
-      have smaller : entered.clock < state.clock := by
-        simp [entered, callEnv, pushEnv, decClock]
-        omega
-      let last := (evaluate body entered).snd
-      have bodyRun : evaluate body entered =
-          (some (Result.err (ErrorResult.raise value)), last) := Prod.ext hval rfl
-      have bodyControl := bodyIH body entered last
-        (some (Result.err (ErrorResult.raise value))) smaller bodyRun
-      obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ := bodyControl
+    · have hval := ‹(evaluate _ (callEnv _ _ (decClock state))).fst = some _›
+      have bodyRun := Prod.ext (y := (_, _)) hval rfl
+      have control := bodyIH _ _ _ _ (by exact smaller) bodyRun
+      exact stackResult_transport state (callEnv _ _ (decClock state)) _ _ rfl rfl control
+    · have hval := ‹(evaluate _ (callEnv _ _ (pushEnv _ _ _))).fst = some (.err (.raise _))›
+      have bodyRun := Prod.ext (y := (_, _)) hval rfl
+      obtain ⟨jumped, jumpRun, afterStack, afterHandler, afterLocals⟩ :=
+        bodyIH _ _ _ _ (by exact smaller) bodyRun
       obtain ⟨original, originalRun, jumpedStack, jumpedHandler, jumpedLocals⟩ :=
-        jumpExc_callEnv_push_noHandler_inv_locals state jumped env args size jumpRun
+        jumpExc_callEnv_push_noHandler_inv_locals state jumped _ _ _ jumpRun
       exact ⟨original, originalRun, afterStack.trans jumpedStack,
         afterHandler.trans jumpedHandler, afterLocals.trans jumpedLocals⟩
-    · rename_i x1 vals h1 x2 args bodyCallee size h2 retv returns live hnd x3 env hcut hz x4
-        value handlerOpt name bodyHandler hval
-      let entered := callEnv args size
-        (pushEnv env (some (name, bodyHandler)).isSome (decClock state))
-      have smaller : entered.clock < state.clock := by
-        simp [entered, callEnv, pushEnv, decClock]
-        omega
-      let last := (evaluate bodyCallee entered).snd
-      have bodyRun : evaluate bodyCallee entered =
-          (some (Result.err (ErrorResult.raise value)), last) := Prod.ext hval rfl
-      have bodyControl := bodyIH bodyCallee entered last
-        (some (Result.err (ErrorResult.raise value))) smaller bodyRun
-      obtain ⟨jumped, jumpRun, afterStack, afterHandler, _⟩ := bodyControl
-      have expected := jumpExc_callEnv_push_handler state args size env
-      have jumpEq : jumped =
-          { entered with
-            stack := state.stack
-            handler := state.handler
-            locals := env
-            localsSize := state.localsSize } := by
-        apply Option.some.inj
-        rw [← jumpRun]
-        simpa [entered] using expected
-      have lastClock : last.clock < state.clock := by
-        have bound := evaluate_clock_le bodyCallee entered
-        rw [bodyRun] at bound
-        exact Nat.lt_of_le_of_lt bound smaller
-      have handlerRun : evaluate bodyHandler (setVar name value last) = (some result, next) := by
-        simpa [setVar, last, entered] using run
-      have handlerControl := bodyIH bodyHandler (setVar name value last) next (some result)
-        (by simpa [setVar] using lastClock) handlerRun
-      apply stackResult_transport state (setVar name value last) next (some result)
-      · simpa [setVar, jumpEq] using afterStack
-      · simpa [setVar, jumpEq] using afterHandler
-      · exact handlerControl
-    · rename_i x1 vals h1 x2 args body size h2 retv returns live hnd x3 env hcut hz x4
-        errorv hnoraise hval
+    · have hval := ‹(evaluate _ (callEnv _ _ (pushEnv _ _ _))).fst = some (.err (.raise _))›
+      have bodyRun := Prod.ext (y := (_, _)) hval rfl
+      obtain ⟨jumped, jumpRun, afterStack, afterHandler, _⟩ :=
+        bodyIH _ _ _ _ (by exact smaller) bodyRun
+      have jumpEq := Option.some.inj
+        (jumpRun.symm.trans (jumpExc_callEnv_push_handler state _ _ _))
+      subst jumpEq
+      have control := bodyIH _ _ _ _
+        (by exact Nat.lt_of_le_of_lt (evaluate_clock_le _ _) smaller) run
+      exact stackResult_transport state _ next (some result) afterStack afterHandler control
+    · have hnoraise := ‹∀ value, _ = ErrorResult.raise value → False›
+      rename ErrorResult Value => errorv
       cases errorv with
       | abort reason => trivial
       | raise raised => exact (hnoraise raised rfl).elim
