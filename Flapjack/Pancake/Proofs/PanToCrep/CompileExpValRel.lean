@@ -5,6 +5,7 @@ public import Flapjack.Pancake.Proofs.PanToCrep.CodeRelExact
 public import Flapjack.Pancake.Semantics.PanSem.EvalFinite
 public import Flapjack.Pancake.Semantics.PanProps.LocalisedExpSimps
 public import Flapjack.Pancake.Semantics.CrepProps.MemLoadFlatRel
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -1257,107 +1258,74 @@ theorem compileExpValRelHOL_cmp {width : Nat} {σ : Type} [NeZero width]
       using hlocalised
   obtain ⟨hlocLeft, hlocRight⟩ := hlocBoth
   rw [PanSemStateFiniteExact.evalHOLFinite_cmp] at heval
-  cases hleftEval : state.evalHOLFinite left with
-  | none =>
-      simp only [hleftEval] at heval
-      exact absurd heval.symm (Option.some_ne_none value)
-  | some leftValue =>
-      cases leftValue with
-      | val leftWordLab =>
-          cases leftWordLab with
-          | word lword =>
-              cases hrightEval : state.evalHOLFinite right with
-              | none =>
-                  simp only [hleftEval, hrightEval] at heval
-                  exact absurd heval.symm (Option.some_ne_none value)
-              | some rightValue =>
-                  cases rightValue with
-                  | val rightWordLab =>
-                      cases rightWordLab with
-                      | word rword =>
-                          simp only [hleftEval, hrightEval, Option.some.injEq] at heval
-                          cases hleftCompile : compileExpExactHOLW context left with
-                          | mk leftExps leftShape =>
-                              cases hrightCompile : compileExpExactHOLW context right with
-                              | mk rightExps rightShape =>
-                                  have hleftRes := hleft (.val (.word lword)) leftExps leftShape
-                                    hleftEval hstate hcode hlocals hlocLeft hleftCompile
-                                  obtain ⟨hleftMap, hleftLen, hleftShape, _⟩ := hleftRes
-                                  have hrightRes := hright (.val (.word rword)) rightExps rightShape
-                                    hrightEval hstate hcode hlocals hlocRight hrightCompile
-                                  obtain ⟨hrightMap, hrightLen, hrightShape, _⟩ := hrightRes
-                                  simp only [shapeOfHOLExact] at hleftShape hrightShape
-                                  have hleftShapeOne : leftShape = .one := hleftShape.symm
-                                  have hrightShapeOne : rightShape = .one := hrightShape.symm
-                                  rw [hleftShapeOne] at hleftLen
-                                  rw [hrightShapeOne] at hrightLen
-                                  simp only [flattenHOL, List.map_cons, List.map_nil] at hleftMap hrightMap
-                                  simp only [sizeOfShapeHOL] at hleftLen hrightLen
-                                  cases leftExps with
-                                  | nil =>
-                                      simp only [List.map_nil] at hleftMap
-                                      exact absurd hleftMap (by simp)
-                                  | cons lcode lrest =>
-                                      simp only [List.map_cons] at hleftMap
-                                      injection hleftMap with hlcodeEq _
-                                      have hlrestNil : lrest = [] := by
-                                        have hlenRest : lrest.length = 0 := by
-                                          simp only [List.length_cons] at hleftLen
-                                          omega
-                                        cases lrest with
-                                        | nil => rfl
-                                        | cons _ _ => simp at hlenRest
-                                      subst hlrestNil
-                                      cases rightExps with
-                                      | nil =>
-                                          simp only [List.map_nil] at hrightMap
-                                          exact absurd hrightMap (by simp)
-                                      | cons rcode rrest =>
-                                          simp only [List.map_cons] at hrightMap
-                                          injection hrightMap with hrcodeEq _
-                                          have hrrestNil : rrest = [] := by
-                                            have hlenRest : rrest.length = 0 := by
-                                              simp only [List.length_cons] at hrightLen
-                                              omega
-                                            cases rrest with
-                                            | nil => rfl
-                                            | cons _ _ => simp at hlenRest
-                                          subst hrrestNil
-                                          have hcmpCrep : evalCrepSemHOLExp targetState
-                                              (.cmp operator lcode rcode) =
-                                              some (.word (Compiler.Encoders.Asm.wordCmpResultHOL
-                                                operator lword rword)) := by
-                                            simp only [evalCrepSemHOLExp, hlcodeEq, hrcodeEq]
-                                            rfl
-                                          have hcompile' := hcompile
-                                          simp only [compileExpExactHOLW] at hcompile'
-                                          rw [hleftCompile] at hcompile'
-                                          rw [hrightCompile] at hcompile'
-                                          rw [hleftShapeOne] at hcompile'
-                                          rw [hrightShapeOne] at hcompile'
-                                          dsimp only at hcompile'
-                                          injection hcompile' with hexpr hshape
-                                          rw [← heval, ← hexpr, ← hshape]
-                                          refine ⟨?_, ?_, ?_, ?_⟩
-                                          · simp only [List.map_cons, List.map_nil, hcmpCrep, flattenHOL,
-                                              Compiler.Encoders.Asm.wordCmpResultHOL]
-                                          · simp only [List.length_cons, List.length_nil, sizeOfShapeHOL]
-                                          · simp only [shapeOfHOLExact]
-                                          · simp only [isWfShapeExactHOL]
-                  | nStruct structName fields =>
-                      simp only [hleftEval, hrightEval] at heval
-                      exact absurd heval.symm (Option.some_ne_none value)
-                  | rStruct rightValues =>
-                      simp only [hleftEval, hrightEval] at heval
-                      exact absurd heval.symm (Option.some_ne_none value)
-      | nStruct structName fields =>
-          cases hrightEval : state.evalHOLFinite right <;>
-            simp only [hleftEval, hrightEval] at heval <;>
-            exact absurd heval.symm (Option.some_ne_none value)
-      | rStruct leftValues =>
-          cases hrightEval : state.evalHOLFinite right <;>
-            simp only [hleftEval, hrightEval] at heval <;>
-            exact absurd heval.symm (Option.some_ne_none value)
+  case_eqs at heval
+  all_goals
+    have hle := ‹state.evalHOLFinite left = some (ValueHOL.val (HolWordLab.word _))›
+    have hre := ‹state.evalHOLFinite right = some (ValueHOL.val (HolWordLab.word _))›
+    cases hleftCompile : compileExpExactHOLW context left with
+    | mk leftExps leftShape =>
+      cases hrightCompile : compileExpExactHOLW context right with
+      | mk rightExps rightShape =>
+        have hleftRes := hleft _ leftExps leftShape hle hstate hcode hlocals hlocLeft hleftCompile
+        obtain ⟨hleftMap, hleftLen, hleftShape, _⟩ := hleftRes
+        have hrightRes := hright _ rightExps rightShape hre hstate hcode hlocals hlocRight
+          hrightCompile
+        obtain ⟨hrightMap, hrightLen, hrightShape, _⟩ := hrightRes
+        simp only [shapeOfHOLExact] at hleftShape hrightShape
+        have hleftShapeOne : leftShape = .one := hleftShape.symm
+        have hrightShapeOne : rightShape = .one := hrightShape.symm
+        rw [hleftShapeOne] at hleftLen
+        rw [hrightShapeOne] at hrightLen
+        simp only [flattenHOL, List.map_cons, List.map_nil] at hleftMap hrightMap
+        simp only [sizeOfShapeHOL] at hleftLen hrightLen
+        cases leftExps with
+        | nil =>
+          simp only [List.map_nil] at hleftMap
+          exact absurd hleftMap (by simp)
+        | cons lcode lrest =>
+          simp only [List.map_cons] at hleftMap
+          injection hleftMap with hlcodeEq _
+          have hlrestNil : lrest = [] := by
+            have hlenRest : lrest.length = 0 := by
+              simp only [List.length_cons] at hleftLen
+              omega
+            cases lrest with
+            | nil => rfl
+            | cons _ _ => simp at hlenRest
+          subst hlrestNil
+          cases rightExps with
+          | nil =>
+            simp only [List.map_nil] at hrightMap
+            exact absurd hrightMap (by simp)
+          | cons rcode rrest =>
+            simp only [List.map_cons] at hrightMap
+            injection hrightMap with hrcodeEq _
+            have hrrestNil : rrest = [] := by
+              have hlenRest : rrest.length = 0 := by
+                simp only [List.length_cons] at hrightLen
+                omega
+              cases rrest with
+              | nil => rfl
+              | cons _ _ => simp at hlenRest
+            subst hrrestNil
+            have hcompile' := hcompile
+            simp only [compileExpExactHOLW] at hcompile'
+            rw [hleftCompile] at hcompile'
+            rw [hrightCompile] at hcompile'
+            rw [hleftShapeOne] at hcompile'
+            rw [hrightShapeOne] at hcompile'
+            dsimp only at hcompile'
+            injection hcompile' with hexpr hshape
+            rw [← hexpr, ← hshape]
+            refine ⟨?_, ?_, ?_, ?_⟩
+            · simp only [List.map_cons, List.map_nil, evalCrepSemHOLExp, hlcodeEq, hrcodeEq,
+                bind, Option.bind, flattenHOL, Compiler.Encoders.Asm.wordCmpResultHOL]
+              first
+              | rw [ite_eq_left ‹Compiler.Encoders.Asm.wordCmpHOL operator _ _ = true›]
+              | rw [ite_eq_right ‹¬ Compiler.Encoders.Asm.wordCmpHOL operator _ _ = true›]
+            · simp only [List.length_cons, List.length_nil, sizeOfShapeHOL]
+            · simp only [shapeOfHOLExact]
+            · simp only [isWfShapeExactHOL]
 
 /-- Exact-carrier `Shift` case of HOL `compile_exp_val_rel`
     (`cakeml/pancake/proofs/pan_to_crepProofScript.sml`). This is a
@@ -1412,109 +1380,72 @@ theorem compileExpValRelHOL_shift {width : Nat} {σ : Type} [NeZero width]
       using hlocalised
   obtain ⟨hlocLeft, hlocRight⟩ := hlocBoth
   rw [PanSemStateFiniteExact.evalHOLFinite_shift] at heval
-  cases hleftEval : state.evalHOLFinite left with
-  | none =>
-      simp only [hleftEval] at heval
-      exact absurd heval.symm (Option.some_ne_none value)
-  | some leftValue =>
-      cases leftValue with
-      | val leftWordLab =>
-          cases leftWordLab with
-          | word lword =>
-              cases hrightEval : state.evalHOLFinite right with
-              | none =>
-                  simp only [hleftEval, hrightEval] at heval
-                  exact absurd heval.symm (Option.some_ne_none value)
-              | some rightValue =>
-                  cases rightValue with
-                  | val rightWordLab =>
-                      cases rightWordLab with
-                      | word rword =>
-                          simp only [hleftEval, hrightEval] at heval
-                          cases hshift : wordShiftHOL operator lword rword.toNat with
-                          | none =>
-                              simp only [hshift, Option.map_none] at heval
-                              exact absurd heval.symm (Option.some_ne_none value)
-                          | some sword =>
-                              simp only [hshift, Option.map_some, Option.some.injEq] at heval
-                              cases hleftCompile : compileExpExactHOLW context left with
-                              | mk leftExps leftShape =>
-                                  cases hrightCompile : compileExpExactHOLW context right with
-                                  | mk rightExps rightShape =>
-                                      have hleftRes := hleft (.val (.word lword)) leftExps leftShape
-                                        hleftEval hstate hcode hlocals hlocLeft hleftCompile
-                                      obtain ⟨hleftMap, hleftLen, hleftShape, _⟩ := hleftRes
-                                      have hrightRes := hright (.val (.word rword)) rightExps rightShape
-                                        hrightEval hstate hcode hlocals hlocRight hrightCompile
-                                      obtain ⟨hrightMap, hrightLen, hrightShape, _⟩ := hrightRes
-                                      simp only [shapeOfHOLExact] at hleftShape hrightShape
-                                      have hleftShapeOne : leftShape = .one := hleftShape.symm
-                                      have hrightShapeOne : rightShape = .one := hrightShape.symm
-                                      rw [hleftShapeOne] at hleftLen
-                                      rw [hrightShapeOne] at hrightLen
-                                      simp only [flattenHOL, List.map_cons, List.map_nil] at hleftMap hrightMap
-                                      simp only [sizeOfShapeHOL] at hleftLen hrightLen
-                                      cases leftExps with
-                                      | nil =>
-                                          simp only [List.map_nil] at hleftMap
-                                          exact absurd hleftMap (by simp)
-                                      | cons lcode lrest =>
-                                          simp only [List.map_cons] at hleftMap
-                                          injection hleftMap with hlcodeEq _
-                                          have hlrestNil : lrest = [] := by
-                                            have hlenRest : lrest.length = 0 := by
-                                              simp only [List.length_cons] at hleftLen
-                                              omega
-                                            cases lrest with
-                                            | nil => rfl
-                                            | cons _ _ => simp at hlenRest
-                                          subst hlrestNil
-                                          cases rightExps with
-                                          | nil =>
-                                              simp only [List.map_nil] at hrightMap
-                                              exact absurd hrightMap (by simp)
-                                          | cons rcode rrest =>
-                                              simp only [List.map_cons] at hrightMap
-                                              injection hrightMap with hrcodeEq _
-                                              have hrrestNil : rrest = [] := by
-                                                have hlenRest : rrest.length = 0 := by
-                                                  simp only [List.length_cons] at hrightLen
-                                                  omega
-                                                cases rrest with
-                                                | nil => rfl
-                                                | cons _ _ => simp at hlenRest
-                                              subst hrrestNil
-                                              have hshiftCrep : evalCrepSemHOLExp targetState
-                                                  (.shift operator lcode rcode) = some (.word sword) := by
-                                                simp [evalCrepSemHOLExp, hlcodeEq, hrcodeEq, hshift]
-                                              have hcompile' := hcompile
-                                              simp only [compileExpExactHOLW] at hcompile'
-                                              rw [hleftCompile] at hcompile'
-                                              rw [hrightCompile] at hcompile'
-                                              rw [hleftShapeOne] at hcompile'
-                                              rw [hrightShapeOne] at hcompile'
-                                              dsimp only at hcompile'
-                                              injection hcompile' with hexpr hshape
-                                              rw [← heval, ← hexpr, ← hshape]
-                                              refine ⟨?_, ?_, ?_, ?_⟩
-                                              · simp only [List.map_cons, List.map_nil, hshiftCrep, flattenHOL]
-                                              · simp only [List.length_cons, List.length_nil, sizeOfShapeHOL]
-                                              · simp only [shapeOfHOLExact]
-                                              · simp only [isWfShapeExactHOL]
-                  | nStruct structName fields =>
-                      simp only [hleftEval, hrightEval] at heval
-                      exact absurd heval.symm (Option.some_ne_none value)
-                  | rStruct rightValues =>
-                      simp only [hleftEval, hrightEval] at heval
-                      exact absurd heval.symm (Option.some_ne_none value)
-      | nStruct structName fields =>
-          cases hrightEval : state.evalHOLFinite right <;>
-            simp only [hleftEval, hrightEval] at heval <;>
-            exact absurd heval.symm (Option.some_ne_none value)
-      | rStruct leftValues =>
-          cases hrightEval : state.evalHOLFinite right <;>
-            simp only [hleftEval, hrightEval] at heval <;>
-            exact absurd heval.symm (Option.some_ne_none value)
+  simp only [Option.map] at heval
+  case_eqs at heval
+  have hle := ‹state.evalHOLFinite left = some (ValueHOL.val (HolWordLab.word _))›
+  have hre := ‹state.evalHOLFinite right = some (ValueHOL.val (HolWordLab.word _))›
+  have hshift := ‹wordShiftHOL operator _ _ = some _›
+  cases hleftCompile : compileExpExactHOLW context left with
+  | mk leftExps leftShape =>
+    cases hrightCompile : compileExpExactHOLW context right with
+    | mk rightExps rightShape =>
+      have hleftRes := hleft _ leftExps leftShape hle hstate hcode hlocals hlocLeft hleftCompile
+      obtain ⟨hleftMap, hleftLen, hleftShape, _⟩ := hleftRes
+      have hrightRes := hright _ rightExps rightShape hre hstate hcode hlocals hlocRight
+        hrightCompile
+      obtain ⟨hrightMap, hrightLen, hrightShape, _⟩ := hrightRes
+      simp only [shapeOfHOLExact] at hleftShape hrightShape
+      have hleftShapeOne : leftShape = .one := hleftShape.symm
+      have hrightShapeOne : rightShape = .one := hrightShape.symm
+      rw [hleftShapeOne] at hleftLen
+      rw [hrightShapeOne] at hrightLen
+      simp only [flattenHOL, List.map_cons, List.map_nil] at hleftMap hrightMap
+      simp only [sizeOfShapeHOL] at hleftLen hrightLen
+      cases leftExps with
+      | nil =>
+        simp only [List.map_nil] at hleftMap
+        exact absurd hleftMap (by simp)
+      | cons lcode lrest =>
+        simp only [List.map_cons] at hleftMap
+        injection hleftMap with hlcodeEq _
+        have hlrestNil : lrest = [] := by
+          have hlenRest : lrest.length = 0 := by
+            simp only [List.length_cons] at hleftLen
+            omega
+          cases lrest with
+          | nil => rfl
+          | cons _ _ => simp at hlenRest
+        subst hlrestNil
+        cases rightExps with
+        | nil =>
+          simp only [List.map_nil] at hrightMap
+          exact absurd hrightMap (by simp)
+        | cons rcode rrest =>
+          simp only [List.map_cons] at hrightMap
+          injection hrightMap with hrcodeEq _
+          have hrrestNil : rrest = [] := by
+            have hlenRest : rrest.length = 0 := by
+              simp only [List.length_cons] at hrightLen
+              omega
+            cases rrest with
+            | nil => rfl
+            | cons _ _ => simp at hlenRest
+          subst hrrestNil
+          have hcompile' := hcompile
+          simp only [compileExpExactHOLW] at hcompile'
+          rw [hleftCompile] at hcompile'
+          rw [hrightCompile] at hcompile'
+          rw [hleftShapeOne] at hcompile'
+          rw [hrightShapeOne] at hcompile'
+          dsimp only at hcompile'
+          injection hcompile' with hexpr hshape
+          rw [← hexpr, ← hshape]
+          refine ⟨?_, ?_, ?_, ?_⟩
+          · simp only [List.map_cons, List.map_nil, evalCrepSemHOLExp, hlcodeEq, hrcodeEq,
+              bind, Option.bind, Option.map, flattenHOL, hshift]
+          · simp only [List.length_cons, List.length_nil, sizeOfShapeHOL]
+          · simp only [shapeOfHOLExact]
+          · simp only [isWfShapeExactHOL]
 
 /-- Exact `Op` case of HOL `compile_exp_val_rel`
     (`cakeml/pancake/proofs/pan_to_crepProofScript.sml:295-341`), over the exact

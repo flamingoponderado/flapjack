@@ -8,6 +8,7 @@ public import Flapjack.Compiler.Backend.ClosToBvl.Proofs.FiniteMapEvery
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.Install
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.Conversions
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.Apply
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -319,81 +320,15 @@ theorem install_source_inv {C F : Type} (s next : ClosSem.State C F)
         clock := s.clock - 1 } ∧
       result = if s.clock = 0 then .err (.abort .timeoutError) else .val expressions := by
   classical
-  cases values with
-  | nil =>
-    simp [ClosSem.doInstall] at run
-    exact False.elim (noType run.1.symm)
-  | cons sourceBytes rest =>
-    cases rest with
-    | nil =>
-      simp [ClosSem.doInstall] at run
-      exact False.elim (noType run.1.symm)
-    | cons sourceWords rest =>
-      cases rest with
-      | cons extra rest =>
-        simp [ClosSem.doInstall] at run
-        exact False.elim (noType run.1.symm)
-      | nil =>
-        cases bytesRun : ClosSem.valueToBytes sourceBytes with
-        | none =>
-          simp [ClosSem.doInstall, bytesRun] at run
-          exact False.elim (noType run.1.symm)
-        | some bytes =>
-          cases wordsRun : ClosSem.valueToWords sourceWords with
-          | none =>
-            simp [ClosSem.doInstall, bytesRun, wordsRun] at run
-            exact False.elim (noType run.1.symm)
-          | some words =>
-            cases oracleRun : s.compileOracle 0 with
-            | mk config program =>
-              cases program with
-              | mk expressions auxiliary =>
-                by_cases valid : (∀ index ∈ auxiliary.map Prod.fst, s.code.lookup index = none) ∧
-                    (auxiliary.map Prod.fst).Nodup
-                · cases compileRun : s.compile config (expressions, auxiliary) with
-                  | none =>
-                    simp only [ClosSem.doInstall, bytesRun, wordsRun, oracleRun] at run
-                    rw [ite_eq_left valid, compileRun] at run
-                    simp only [Prod.mk.injEq] at run
-                    exact False.elim (noType run.1.symm)
-                  | some output =>
-                    obtain ⟨compiledBytes, compiledWords, nextConfig⟩ := output
-                    by_cases agrees : bytes = compiledBytes ∧ words = compiledWords ∧
-                        (Flapjack.holShiftSeq 1 s.compileOracle 0).1 = nextConfig ∧ expressions ≠ []
-                    · have step := run
-                      simp only [ClosSem.doInstall, bytesRun, wordsRun, oracleRun] at step
-                      rw [ite_eq_left valid, compileRun] at step
-                      dsimp only at step
-                      rw [ite_eq_left agrees] at step
-                      have nextEq : next = { s with
-                          code := s.code.updateListEq auxiliary
-                          compileOracle := Flapjack.holShiftSeq 1 s.compileOracle
-                          clock := s.clock - 1 } := by
-                        by_cases clock : s.clock = 0
-                        · rw [ite_eq_left clock] at step
-                          exact (congrArg Prod.snd step).symm
-                        · rw [ite_eq_right clock] at step
-                          exact (congrArg Prod.snd step).symm
-                      have resultEq : result = if s.clock = 0 then .err (.abort .timeoutError) else .val expressions := by
-                        by_cases clock : s.clock = 0
-                        · rw [ite_eq_left clock] at step ⊢
-                          exact (congrArg Prod.fst step).symm
-                        · rw [ite_eq_right clock] at step ⊢
-                          exact (congrArg Prod.fst step).symm
-                      refine ⟨sourceBytes, sourceWords, bytes, words, config, expressions, auxiliary, nextConfig,
-                        rfl, bytesRun, wordsRun, rfl, ?_, ?_, agrees.2.2.2, valid.1, valid.2, nextEq, resultEq⟩
-                      · simpa [agrees.1, agrees.2.1] using compileRun
-                      · simpa [Flapjack.holShiftSeq] using agrees.2.2.1
-                    · simp only [ClosSem.doInstall, bytesRun, wordsRun, oracleRun] at run
-                      rw [ite_eq_left valid, compileRun] at run
-                      dsimp only at run
-                      rw [ite_eq_right agrees] at run
-                      simp only [Prod.mk.injEq] at run
-                      exact False.elim (noType run.1.symm)
-                · simp only [ClosSem.doInstall, bytesRun, wordsRun, oracleRun] at run
-                  rw [ite_eq_right valid] at run
-                  simp only [Prod.mk.injEq] at run
-                  exact False.elim (noType run.1.symm)
+  simp only [ClosSem.doInstall] at run
+  case_eqs at run
+  all_goals
+    have hvalid := ‹(∀ index ∈ (s.compileOracle 0).2.2.map Prod.fst, _) ∧ _›
+    have hagrees := ‹_ ∧ _ ∧ _ ∧ (s.compileOracle 0).2.1 ≠ []›
+    obtain ⟨rfl, rfl, hnext, hne⟩ := hagrees
+    exact ⟨_, _, _, _, _, _, _, _, rfl, ‹ClosSem.valueToBytes _ = some _›,
+      ‹ClosSem.valueToWords _ = some _›, rfl, ‹s.compile _ _ = some _›, hnext, hne,
+      hvalid.1, hvalid.2, rfl, by simp [*]⟩
 
 /-- If a compiled program is installed, each source entry resolves at its
 shifted target label and the auxiliary code for that entry is installed. -/

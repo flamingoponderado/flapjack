@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.Semantics.ClosSem.Call
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.ClosureAccess
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.SimpleRelations
 public import Flapjack.HolArb
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -262,38 +263,26 @@ theorem stagePartialApp (c : Value) (maxApp : Nat) (v : Value) (rest used : List
   all_goals simp only [destClosure] at run
   all_goals try contradiction
   case closure loc supplied env arity body =>
-    split at run
-    · rename_i valid
-      split at run
-      · rename_i hpartial
-        simp only [Option.some.injEq, AppKind.partialApp.injEq] at run
-        cases c with
-        | closure cloc csupplied cenv carity cbody =>
-          simp only [cloAddPartialArgs] at run
-          simp only [Value.closure.injEq] at run
-          obtain ⟨rfl, hsupplied, rfl, rfl, rfl⟩ := run
-          have hlen : rest.length + csupplied.length =
-              (rest ++ used).length + supplied.length := by
-            have := congrArg List.length hsupplied
-            simp only [List.length_append] at this ⊢
-            omega
-          have hsmall : csupplied.length < arity := by omega
-          have hcheck : checkLoc maxApp none loc arity rest.length csupplied.length = true := by
-            simp only [Bool.and_eq_true, decide_eq_true_eq, checkLoc, List.length_append] at valid ⊢
-            omega
-          have hpartial2 : rest.length + csupplied.length < arity := by omega
-          simp only [destClosure, cloAddPartialArgs]
-          rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpartial2]
-        | recclosure cloc csupplied cenv cfunctions cindex =>
-          simp only [cloAddPartialArgs] at run
-          simp at run
-        | number n => simp [isClosureValue] at hc
-        | word64 w => simp [isClosureValue] at hc
-        | block t l => simp [isClosureValue] at hc
-        | byteVector b => simp [isClosureValue] at hc
-        | refPtr b n => simp [isClosureValue] at hc
-      · simp at run
-    · simp at run
+    case_eqs at run
+    rename_i valid hpartial
+    cases c with
+    | closure cloc csupplied cenv carity cbody =>
+      simp only [cloAddPartialArgs, Value.closure.injEq] at run
+      obtain ⟨rfl, hsupplied, rfl, rfl, rfl⟩ := run
+      have hlen : rest.length + csupplied.length =
+          (rest ++ used).length + supplied.length := by
+        have := congrArg List.length hsupplied
+        simp only [List.length_append] at this ⊢
+        omega
+      have hsmall : csupplied.length < arity := by omega
+      have hcheck : checkLoc maxApp none loc arity rest.length csupplied.length = true := by
+        simp only [Bool.and_eq_true, decide_eq_true_eq, checkLoc, List.length_append] at valid ⊢
+        omega
+      have hpartial2 : rest.length + csupplied.length < arity := by omega
+      simp [destClosure, cloAddPartialArgs, hcheck, hsmall, hpartial2]
+    | recclosure cloc csupplied cenv cfunctions cindex =>
+      simp [cloAddPartialArgs] at run
+    | _ => simp [isClosureValue] at hc
   case recclosure loc supplied env functions index =>
     cases hfound : functions[index]? with
     | none =>
@@ -302,40 +291,28 @@ theorem stagePartialApp (c : Value) (maxApp : Nat) (v : Value) (rest used : List
     | some entry =>
       obtain ⟨arity, body⟩ := entry
       simp only [hfound] at run ⊢
-      split at run
-      · rename_i valid
-        split at run
-        · rename_i hpartial
-          simp only [Option.some.injEq, AppKind.partialApp.injEq] at run
-          cases c with
-          | recclosure cloc csupplied cenv cfunctions cindex =>
-            simp only [cloAddPartialArgs] at run
-            simp only [Value.recclosure.injEq] at run
-            obtain ⟨rfl, hsupplied, rfl, rfl, rfl⟩ := run
-            have hlen : rest.length + csupplied.length =
-                (rest ++ used).length + supplied.length := by
-              have := congrArg List.length hsupplied
-              simp only [List.length_append] at this ⊢
-              omega
-            have hsmall : csupplied.length < arity := by omega
-            have hcheck : checkLoc maxApp none (loc.map (fun loc => 2 * index + loc)) arity
-                rest.length csupplied.length = true := by
-              simp only [Bool.and_eq_true, decide_eq_true_eq, checkLoc,
-                List.length_append] at valid ⊢
-              omega
-            have hpartial2 : rest.length + csupplied.length < arity := by omega
-            simp only [destClosure, cloAddPartialArgs, hfound]
-            rw [ite_eq_left (by simp [hcheck, hsmall]), ite_eq_left hpartial2]
-          | closure cloc csupplied cenv carity cbody =>
-            simp only [cloAddPartialArgs] at run
-            simp at run
-          | number n => simp [isClosureValue] at hc
-          | word64 w => simp [isClosureValue] at hc
-          | block t l => simp [isClosureValue] at hc
-          | byteVector b => simp [isClosureValue] at hc
-          | refPtr b n => simp [isClosureValue] at hc
-        · simp at run
-      · simp at run
+      case_eqs at run
+      rename_i valid hpartial
+      cases c with
+      | recclosure cloc csupplied cenv cfunctions cindex =>
+        simp only [cloAddPartialArgs, Value.recclosure.injEq] at run
+        obtain ⟨rfl, hsupplied, rfl, rfl, rfl⟩ := run
+        have hlen : rest.length + csupplied.length =
+            (rest ++ used).length + supplied.length := by
+          have := congrArg List.length hsupplied
+          simp only [List.length_append] at this ⊢
+          omega
+        have hsmall : csupplied.length < arity := by omega
+        have hcheck : checkLoc maxApp none (loc.map (fun loc => 2 * index + loc)) arity
+            rest.length csupplied.length = true := by
+          simp only [Bool.and_eq_true, decide_eq_true_eq, checkLoc,
+            List.length_append] at valid ⊢
+          omega
+        have hpartial2 : rest.length + csupplied.length < arity := by omega
+        simp [destClosure, cloAddPartialArgs, hfound, hcheck, hsmall, hpartial2]
+      | closure cloc csupplied cenv carity cbody =>
+        simp [cloAddPartialArgs] at run
+      | _ => simp [isClosureValue] at hc
 
 /-- Appending arguments within the maximum arity keeps a full application full
 and only extends its remainder. -/

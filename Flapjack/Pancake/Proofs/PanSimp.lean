@@ -8,6 +8,7 @@ public import Flapjack.Pancake.PanGlobals
 public import Flapjack.PanProgramSemantics
 public import Flapjack.Pancake.PanSimp
 public import Flapjack.Pancake.Semantics.PanSem.DeclContextExact
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -820,36 +821,21 @@ theorem evalPanValueDeclarationsWithStructs_functions
           rw [ih state heval]
           simp [panFunctionEntries, functions, functionEntries]
       | decl shape name expression =>
-          simp only [evalPanValueDeclarationsWithStructs] at heval
-          cases hval : evalPanValueExp structs (fun _ => none) state.globals
-              state.memory state.baseAddress state.topAddress state.bytesInWord
-              expression (memoryAccess := memoryAccess) with
-          | none => simp [hval] at heval
-          | some value =>
-              by_cases hmatch :
-                  panShapeMatches (panValueShape structs value) shape = true
-              · simp [hval, hmatch] at heval
-                rw [ih _ heval]
-                simp [panFunctionEntries, functions, functionEntries]
-              · simp [hval, hmatch] at heval
+          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none, bind,
+            Option.bind] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panFunctionEntries, functions, functionEntries]
       | function declaration =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hwf : (declaration.params.all
-                (fun parameter => isWfShape structs parameter.2) &&
-              isWfShape structs declaration.returnShape) = true
-          · simp only [hwf] at heval
-            rw [ih _ heval]
-            simp [panFunctionEntries, functions, functionEntries, List.reverse_cons, List.map_append]
-          · simp [hwf] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panFunctionEntries, functions, functionEntries, List.reverse_cons, List.map_append]
       | exnDecl exception shape =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hexists : (lookupInfo exception state.exceptions).isSome = true
-          · simp [hexists] at heval
-          · by_cases hwf : isWfShape structs shape = true
-            · simp only [hexists, hwf] at heval
-              rw [ih _ heval]
-              simp [panFunctionEntries, functions, functionEntries]
-            · simp [hexists, hwf] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panFunctionEntries, functions, functionEntries]
 
 /-! Cake's `evaluate_decls_eshapes`
     (`cakeml/pancake/semantics/panPropsScript.sml:1409`):
@@ -906,36 +892,21 @@ theorem evalPanValueDeclarationsWithStructs_exceptions
           rw [ih state heval]
           simp [panExceptionEntries_cons]
       | decl shape name expression =>
-          simp only [evalPanValueDeclarationsWithStructs] at heval
-          cases hval : evalPanValueExp structs (fun _ => none) state.globals
-              state.memory state.baseAddress state.topAddress state.bytesInWord
-              expression (memoryAccess := memoryAccess) with
-          | none => simp [hval] at heval
-          | some value =>
-              by_cases hmatch :
-                  panShapeMatches (panValueShape structs value) shape = true
-              · simp [hval, hmatch] at heval
-                rw [ih _ heval]
-                simp [panExceptionEntries_cons]
-              · simp [hval, hmatch] at heval
+          simp only [evalPanValueDeclarationsWithStructs, evalPanValueExpWith_none, bind,
+            Option.bind] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panExceptionEntries_cons]
       | function declaration =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hwf : (declaration.params.all
-                (fun parameter => isWfShape structs parameter.2) &&
-              isWfShape structs declaration.returnShape) = true
-          · simp only [hwf] at heval
-            rw [ih _ heval]
-            simp [panExceptionEntries_cons]
-          · simp [hwf] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panExceptionEntries_cons]
       | exnDecl exception shape =>
           simp only [evalPanValueDeclarationsWithStructs] at heval
-          by_cases hexists : (lookupInfo exception state.exceptions).isSome = true
-          · simp [hexists] at heval
-          · by_cases hwf : isWfShape structs shape = true
-            · simp only [hexists, hwf] at heval
-              rw [ih _ heval]
-              simp [panExceptionEntries_cons, List.append_assoc]
-            · simp [hexists, hwf] at heval
+          case_eqs at heval
+          rw [ih _ heval]
+          simp [panExceptionEntries_cons, List.append_assoc]
 
 /-! The same Cake `evaluate_decls_eshapes` equation at the public declaration
     evaluator.  This wrapper exposes the exception table after struct
