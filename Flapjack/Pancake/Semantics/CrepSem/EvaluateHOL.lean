@@ -4601,7 +4601,10 @@ over the exact no-decider evaluator: `fixClockCrepSemHOL` is the identity on any
 (`evalCrepSemHOLProg_clock_le`, HOL `evaluate_clock`, crepSemScript.sml:420-430). The
 finite-map fields of `CrepSemHOLState` and the positive-width word carrier are recorded by
 the two qualifiers; the exact-evaluator line-443 tag remains the assembled
-`evalCrepSemHOLProgExact_eq_evaluate_def`. -/
+`evalCrepSemHOLProgExact_eq_evaluate_def`. Proof-length note: HOL's proof is
+2 lines, and this port is about 6.5x that, because Lean proves the clock bound
+through the exact evaluator, cases on its result, and rewrites `fixClock` with
+that bound. -/
 @[hol "cakeml/pancake/semantics/crepSemScript.sml" "fix_clock_evaluate"
   (fmap_as_finite_support := [locals, globals, code])
   (words_as_type_indexed_bitvec)]

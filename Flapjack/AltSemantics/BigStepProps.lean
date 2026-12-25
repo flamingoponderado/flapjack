@@ -314,7 +314,11 @@ private theorem bigStepEvaluateMatchIgnoresTypesExnsEval {σ : Type} :
   bigStepIgnoreCases
 
 /-- HOL `evaluate_ignores_types_exns_eval`
-    (`bigStepPropsScript.sml:42-62`). -/
+    (`bigStepPropsScript.sml:42-62`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 8x that,
+    because the simultaneous three-part inductive statement needs explicit
+    constructor cases for each relation where HOL uses `bigStepIgnoreCases`
+    and `gvs` automation. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigStepPropsScript.sml"
   "evaluate_ignores_types_exns_eval" 42]
 theorem evaluateIgnoresTypesExnsEval {σ : Type} :

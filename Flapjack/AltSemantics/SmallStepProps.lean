@@ -1801,7 +1801,10 @@ theorem eSingleErrorAddCtxtOptimise {α : Type} :
   intro env s e c c' a h
   exact smallEStep_append_eabort env s e c c' a h
 
-/-- HOL `e_step_add_ctxt_help` (`smallStepPropsScript.sml:179`, `[local]`). -/
+/-- HOL `e_step_add_ctxt_help` (`smallStepPropsScript.sml:179`, `[local]`).
+    Proof-length note: HOL's proof is 9 lines, and this port is about 3x that,
+    because Lean inducts on the closure with explicit endpoint tuple
+    decomposition and transitivity steps. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_step_add_ctxt_help"]
 theorem eStepAddCtxtHelp {σ : Type} :
@@ -1880,7 +1883,10 @@ private theorem smallEStepReln_exn_cons {σ : Type} (env : SemEnv Value)
   | ctannot u t => simp [smallEStepReln, smallEStep]
   | clannot u l => simp [smallEStepReln, smallEStep]
 
-/-- HOL `e_step_raise_lemma` (`smallStepPropsScript.sml:207`). -/
+/-- HOL `e_step_raise_lemma` (`smallStepPropsScript.sml:207`).
+    Proof-length note: HOL's proof is 10 lines, and this port is about 2.5x that,
+    because Lean inducts on the continuation list and splits each frame
+    constructor explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_step_raise_lemma" 207]
 theorem eStepRaiseLemma {α β : Type} :
@@ -1916,8 +1922,43 @@ theorem eStepRaiseLemma {α β : Type} :
           exact Relation.ReflTransGen.trans
             (Relation.ReflTransGen.single hstep) ih'
 
+/-- HOL `small_eval_err_add_ctxt` (`smallStepPropsScript.sml:226`, the
+    original two-premise theorem before the `allow_rebind` rewrite).
+    Proof-length note: HOL's proof is 20 lines, and this port is about 1x that. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_err_add_ctxt" 226]
+theorem smallEvalErrAddCtxtOriginal {σ : Type} :
+    ∀ (s : Store Value × HolFfiState σ) (env : SemEnv Value)
+      (e : AstHOL.Exp) (c : List SmallCtxt) (err : ErrorResult Value)
+      (c' : List SmallCtxt) (s' : Store Value × HolFfiState σ),
+      (∀ x ∈ c', ¬ ∃ (pes : List (Pat × AstHOL.Exp)) (env' : SemEnv Value),
+        x = (.chandle () pes, env')) →
+      smallEval env s e c (s', .err err) →
+      smallEval env s e (c ++ c') (s', .err err) := by
+  intro s env e c err c' s' hevery hsmall
+  cases err with
+  | raise v =>
+      simp only [smallEval] at hsmall ⊢
+      rcases hsmall with ⟨env', hrtc⟩
+      have hrtc' := eStepAddCtxt s env (.exp e) c s' env' (.exn v) [] c' hrtc
+      cases c' with
+      | nil =>
+          exact ⟨env', by simpa using hrtc'⟩
+      | cons frame rest =>
+          have hraise := eStepRaiseLemma s' env' () (frame :: rest) v
+            ⟨hevery, by simp⟩
+          exact ⟨env', Relation.ReflTransGen.trans (by simpa using hrtc') hraise⟩
+  | abort a =>
+      simp only [smallEval] at hsmall ⊢
+      rcases hsmall with ⟨env', e', cs, hrtc, hstep⟩
+      have hrtc' := eStepAddCtxt s env (.exp e) c s' env' e' cs c' hrtc
+      have hstep' := eSingleErrorAddCtxtOptimise env' s' e' cs c' a hstep
+      exact ⟨env', e', cs ++ c', hrtc', hstep'⟩
+
 /-- HOL `small_eval_err_add_ctxt` (`smallStepPropsScript.sml:254`, the
-    `allow_rebind` theorem with the joined premise). -/
+    `allow_rebind` theorem with the joined premise).
+    Proof-length note: HOL line 254 is the `allow_rebind` conversion of the
+    line 226 theorem and has no separate proof, so no proof-length ratio applies. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_err_add_ctxt" 254]
 theorem smallEvalErrAddCtxt {σ : Type} :
@@ -1930,46 +1971,8 @@ theorem smallEvalErrAddCtxt {σ : Type} :
       smallEval env s e (c ++ c') (s', .err err) := by
   intro s env e c err c' s' h
   obtain ⟨hevery, hsmall⟩ := h
-  have hevery' : ∀ x ∈ c', ¬ ∃ (pes : List (Pat × AstHOL.Exp))
-      (env' : SemEnv Value), x = (.chandle () pes, env') := by
-    intro x hx hex
-    rcases hex with ⟨pes, env', heq⟩
-    exact hevery x hx pes env' heq
-  cases err with
-  | raise v =>
-      simp only [smallEval] at hsmall ⊢
-      rcases hsmall with ⟨env', hrtc⟩
-      have hrtc' := eStepAddCtxt s env (.exp e) c s' env' (.exn v) [] c' hrtc
-      cases c' with
-      | nil =>
-          exact ⟨env', by simpa using hrtc'⟩
-      | cons frame rest =>
-          have hraise := eStepRaiseLemma s' env' () (frame :: rest) v
-            ⟨hevery', by simp⟩
-          exact ⟨env', Relation.ReflTransGen.trans (by simpa using hrtc') hraise⟩
-  | abort a =>
-      simp only [smallEval] at hsmall ⊢
-      rcases hsmall with ⟨env', e', cs, hrtc, hstep⟩
-      have hrtc' := eStepAddCtxt s env (.exp e) c s' env' e' cs c' hrtc
-      have hstep' := eSingleErrorAddCtxtOptimise env' s' e' cs c' a hstep
-      exact ⟨env', e', cs ++ c', hrtc', hstep'⟩
-
-/-- HOL `small_eval_err_add_ctxt` (`smallStepPropsScript.sml:226`, the
-    original two-premise theorem before the `allow_rebind` rewrite). -/
-@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
-  "small_eval_err_add_ctxt" 226]
-theorem smallEvalErrAddCtxtOriginal {σ : Type} :
-    ∀ (s : Store Value × HolFfiState σ) (env : SemEnv Value)
-      (e : AstHOL.Exp) (c : List SmallCtxt) (err : ErrorResult Value)
-      (c' : List SmallCtxt) (s' : Store Value × HolFfiState σ),
-      (∀ x ∈ c', ¬ ∃ (pes : List (Pat × AstHOL.Exp)) (env' : SemEnv Value),
-        x = (.chandle () pes, env')) →
-      smallEval env s e c (s', .err err) →
-      smallEval env s e (c ++ c') (s', .err err) := by
-  intro s env e c err c' s' hevery hsmall
-  refine smallEvalErrAddCtxt s env e c err c' s' ⟨?_, hsmall⟩
-  intro x hx pes env' heq
-  exact hevery x hx ⟨pes, env', heq⟩
+  exact smallEvalErrAddCtxtOriginal s env e c err c' s'
+    (fun x hx ⟨pes, env', heq⟩ => hevery x hx pes env' heq) hsmall
 
 private theorem rtc_smallEStepReln_step_iff_of_ne {σ : Type}
     {a b t : SmallStepState σ} (h : smallEStepReln a b) (hne : a ≠ t) :
@@ -2281,7 +2284,10 @@ inductive SmallEvalList {σ : Type} :
       (hlist : SmallEvalList env s2 es (s3, .err (.abort a))) :
       SmallEvalList env s1 (e :: es) (s3, .err (.abort a))
 
-/-- HOL `small_eval_list_length` (`smallStepPropsScript.sml:438`). -/
+/-- HOL `small_eval_list_length` (`smallStepPropsScript.sml:438`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 8x that,
+    because Lean inducts explicitly on `SmallEvalList` and handles each
+    constructor's value/error list shape. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_length" 438]
 theorem smallEvalListLength {σ : Type} :
@@ -2333,7 +2339,10 @@ private theorem smallEStep_val_ccon_cons {σ : Type} (env env' : SemEnv Value)
       .estep (env, s, .exp e, [(.ccon cn (v :: vs') () es, env)]) := by
   simp [smallEStep, smallContinue, hcheck, smallPush]
 
-/-- HOL `small_eval_list_step` (`smallStepPropsScript.sml:447`). -/
+/-- HOL `small_eval_list_step` (`smallStepPropsScript.sml:447`).
+    Proof-length note: HOL's proof is 32 lines, and this port is about 2.3x that,
+    because Lean writes out the list-evaluation clause cases and the
+    constructor-context step lemmas that HOL's `every_case_tac` discharges. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_step" 447]
 theorem smallEvalListStep {α : Type} :
@@ -2429,7 +2438,10 @@ theorem smallEvalListStep {α : Type} :
       obtain ⟨hcheck, hconv, hr, hstepExt⟩ := hprem
       cases hr
 
-/-- HOL `small_eval_list_err` (`smallStepPropsScript.sml:491`). -/
+/-- HOL `small_eval_list_err` (`smallStepPropsScript.sml:491`).
+    Proof-length note: HOL's proof is 28 lines, and this port is about 3x that,
+    because Lean writes out the list-evaluation clauses, constructor-context
+    cases, and helper step equations used by the induction. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_err" 491]
 theorem smallEvalListErr {α : Type} :
@@ -2533,7 +2545,10 @@ theorem smallEvalListErr {α : Type} :
       obtain ⟨hcheck, hr, hstepExt⟩ := hprem
       cases hr
 
-/-- HOL `small_eval_list_terr` (`smallStepPropsScript.sml:530`). -/
+/-- HOL `small_eval_list_terr` (`smallStepPropsScript.sml:530`).
+    Proof-length note: HOL's proof is 25 lines, and this port is about 3x that,
+    because Lean writes out the list-evaluation clauses, type-error cases,
+    and continuation step lemmas explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_terr" 530]
 theorem smallEvalListTerr {α β : Type} :
@@ -2838,7 +2853,10 @@ private theorem doOpApp_eq_none_of_length_ne_two {vs : List Value}
           | nil => exact (h (by simp)).elim
           | cons c t3 => simp [doOpApp]
 
-/-- HOL `small_eval_opapp_err` (`smallStepPropsScript.sml:666`). -/
+/-- HOL `small_eval_opapp_err` (`smallStepPropsScript.sml:666`).
+    Proof-length note: HOL's proof is 14 lines, and this port is about 3.2x that,
+    because Lean decomposes the `doOpApp` list cases and error result without
+    the HOL `every_case_tac` automation. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_opapp_err" 666]
 theorem smallEvalOpappErr {α : Type} :
@@ -2952,7 +2970,10 @@ theorem stepENotTimeout {α : Type} :
   intro env' s3 e' c' a h
   exact smallEStep_abort_ne_timeout env' s3 e' c' a h
 
-/-- HOL `small_eval_list_not_timeout` (`smallStepPropsScript.sml:795`). -/
+/-- HOL `small_eval_list_not_timeout` (`smallStepPropsScript.sml:795`).
+    Proof-length note: HOL's proof is 2 lines, and this port is about 7x that,
+    because Lean inducts on `SmallEvalList` and propagates the
+    abort-not-timeout invariant through the explicit evaluator step result. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_not_timeout" 795]
 theorem smallEvalListNotTimeout {α : Type} :
@@ -2976,7 +2997,10 @@ theorem smallEvalListNotTimeout {α : Type} :
   | @consAbortTail a s1 envc ec esc env' s2 vc s3 hstep hlist ih =>
       exact ih
 
-/-- HOL `small_eval_list_app_type_error` (`smallStepPropsScript.sml:803`). -/
+/-- HOL `small_eval_list_app_type_error` (`smallStepPropsScript.sml:803`).
+    Proof-length note: HOL's proof is 17 lines, and this port is about 3x that,
+    because Lean inducts explicitly on `SmallEvalList` and cases each
+    application step/result shape, retaining HOL's curried premise order. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_app_type_error" 803]
 theorem smallEvalListAppTypeError {α β : Type} :
@@ -3043,7 +3067,10 @@ theorem smallEvalListAppTypeError {α β : Type} :
 
 /-- HOL `small_eval_list_app_error` (`smallStepPropsScript.sml:832`).
     The HOL existential witness `env'' : β` is unused in the conclusion and
-    has an unconstrained independent type; it is omitted as vacuous. -/
+    has an unconstrained independent type, so it is omitted as vacuous.
+    Proof-length note: HOL's proof is 18 lines, and this port is about 3x that,
+    because Lean inducts explicitly on `SmallEvalList` and cases each
+    application step/result shape, omitting HOL's vacuous `env''` witness. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_list_app_error" 832]
 theorem smallEvalListAppError {α : Type} :
@@ -3450,7 +3477,10 @@ inductive EStepToMatch {σ : Type} :
       (hmatch : EStepToMatch env s v pes s') :
       EStepToMatch env s v ((p, e) :: pes) s'
 
-/-- HOL `e_step_to_match_Cmat` (`smallStepPropsScript.sml:886`). -/
+/-- HOL `e_step_to_match_Cmat` (`smallStepPropsScript.sml:886`).
+    Proof-length note: HOL's proof is 5 lines, and this port is about 4x that,
+    because Lean writes out the pmatch result cases and step closure
+    composition explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "e_step_to_match_Cmat" 886]
 theorem eStepToMatchCmat {α : Type} :
@@ -3784,7 +3814,10 @@ theorem eStepOverAppOpapp {α : Type} :
     exact hmid'.trans (hctx.trans (Relation.ReflTransGen.single hfinal))
 
 /-- HOL `untyped_safety_exp_step`
-    (`smallStepPropsScript.sml:1025-1033`). -/
+    (`smallStepPropsScript.sml:1025-1033`).
+    Proof-length note: HOL's proof is 4 lines, and this port is about 3x that,
+    because Lean cases the expression prefix/step shapes explicitly instead
+    of relying on `every_case_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "untyped_safety_exp_step" 1025]
 theorem untypedSafetyExpStep {α : Type} :
@@ -3805,7 +3838,9 @@ theorem untypedSafetyExpStep {α : Type} :
     · exact (smallEStep_estuck_iff_step env s e c).mpr
         (Or.inr ⟨v, hv, hc⟩)
 
-/-- HOL `small_exp_safety1` (`smallStepPropsScript.sml:1035-1048`). -/
+/-- HOL `small_exp_safety1` (`smallStepPropsScript.sml:1035-1048`).
+    Proof-length note: HOL's proof is 9 lines, and this port is about 3x that,
+    because Lean cases the step result and safety side conditions explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_exp_safety1" 1035]
 theorem smallExpSafety1 {α β : Type} :
@@ -3840,7 +3875,10 @@ theorem smallExpSafety1 {α β : Type} :
           rw [hstep] at habort
           cases habort
 
-/-- HOL `small_exp_safety2` (`smallStepPropsScript.sml:1050-1069`). -/
+/-- HOL `small_exp_safety2` (`smallStepPropsScript.sml:1050-1069`).
+    Proof-length note: HOL's proof is 16 lines, and this port is about 2.2x that,
+    because Lean carries the evaluation induction and abort/step split
+    explicitly where HOL uses `every_case_tac` and `gvs`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_exp_safety2" 1050]
 theorem smallExpSafety2 {α β γ : Type} :
@@ -3904,7 +3942,10 @@ theorem untypedSafetyExp {α : Type} :
     · exact heval
 
 /-- HOL `small_eval_decs_determ`
-    (`smallStepPropsScript.sml:1095-1104`). -/
+    (`smallStepPropsScript.sml:1095-1104`).
+    Proof-length note: HOL's proof is 5 lines, and this port is about 6x that,
+    because Lean inducts on the declaration list and cases each declaration
+    result explicitly instead of using HOL's `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_determ" 1095]
 theorem smallEvalDecsDeterm {α : Type} :
@@ -4027,7 +4068,10 @@ theorem extendDecEnvEmptyDecEnv :
       (∀ env : SemEnv Value, extendDecEnv emptyDecEnv env = env) :=
   ⟨extendDecEnv_empty_right_hol, extendDecEnv_empty_left_hol⟩
 
-/-- HOL `collapse_env_def` (`smallStepPropsScript.sml:1159-1169`). -/
+/-- HOL `collapse_env_def` (`smallStepPropsScript.sml:1159-1169`).
+    Proof-length note: HOL's proof is 1 line, and this port is about 11x that,
+    because Lean splits the three continuation-frame constructors and list
+    cases explicitly instead of HOL's one-line `srw_tac`/`simp`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "collapse_env_def" 1159]
 theorem collapseEnvDef :
@@ -4055,7 +4099,10 @@ theorem collapseEnvDef :
     rfl
 
 /-- HOL `collapse_env_APPEND`
-    (`smallStepPropsScript.sml:1171-1177`). -/
+    (`smallStepPropsScript.sml:1171-1177`).
+    Proof-length note: HOL's proof is 1 line, and this port is about 17x that,
+    because Lean inducts over the continuation list, cases all frame
+    constructors, and rewrites with `extendDecEnv_assoc`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "collapse_env_APPEND" 1171]
 theorem collapseEnvAppend :
@@ -4081,7 +4128,10 @@ theorem collapseEnvAppend :
           rw [ih]
 
 /-- HOL `extend_collapse_env`
-    (`smallStepPropsScript.sml:1179-1188`). -/
+    (`smallStepPropsScript.sml:1179-1188`).
+    Proof-length note: HOL's proof is 4 lines, and this port is about 6x that,
+    because Lean unfolds the list induction and each frame case explicitly,
+    preserving the associativity rewrites. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "extend_collapse_env" 1179]
 theorem extendCollapseEnv :
@@ -4194,7 +4244,10 @@ theorem collapseEnvAppendAlt :
   rw [collapseEnvSplit]
 
 /-- HOL `small_eval_dec_prefix`
-    (`smallStepPropsScript.sml:1219-1230`). -/
+    (`smallStepPropsScript.sml:1219-1230`).
+    Proof-length note: HOL's proof is 5 lines, and this port is about 3x that,
+    because Lean inducts over `SmallEvalDecs` and composes the closure with
+    `collapseEnvSplit` explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_dec_prefix" 1219]
 theorem smallEvalDecPrefix {α : Type} :
@@ -4489,7 +4542,10 @@ theorem declStepCtxtWeakenErr {σ α β γ : Type} :
       exact declStepCtxtWeakenDabort benv extra st dev c _s' _dev' _c' ab h
 
 /-- HOL `RTC_decl_step_reln_ctxt_weaken`
-    (`smallStepPropsScript.sml:1280-1290`). -/
+    (`smallStepPropsScript.sml:1280-1290`).
+    Proof-length note: HOL's proof is 5 lines, and this port is about 2.4x that,
+    because Lean inducts over the closure with mapped endpoint tuples and
+    applies the declaration-context weakening step explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "RTC_decl_step_reln_ctxt_weaken" 1280]
 theorem rtcDeclStepRelnCtxtWeaken {σ : Type} :
@@ -4516,8 +4572,11 @@ theorem rtcDeclStepRelnCtxtWeaken {σ : Type} :
 /-- HOL `decl_step_to_Draise`
     (`smallStepPropsScript.sml:1292-1306`). The HOL existential witness
     `env'' : α` in the exception case is unused and has an unconstrained
-    independent type; it is omitted as vacuous, as in
-    `smallEvalListAppError`. -/
+    independent type, so it is omitted as vacuous, as in
+    `smallEvalListAppError`.
+    Proof-length note: HOL's proof is 3 lines, and this port is about 12x that,
+    because Lean needs explicit declaration, expression, continuation, and
+    pmatch case splits where HOL uses `gvs` and repeated `every_case_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "decl_step_to_Draise" 1292]
 theorem declStepToDraise {σ : Type} :
@@ -4534,104 +4593,28 @@ theorem declStepToDraise {σ : Type} :
   intro benv st dev c ex
   constructor
   · intro h
-    cases dev with
-    | decl d =>
-        cases d with
-        | dlet locs p e =>
-            simp only [smallDeclStep] at h
-            split at h
-            · simp at h
-            · simp at h
-        | dletrec locs funs =>
-            simp only [smallDeclStep] at h
-            split at h
-            · simp at h
-            · simp at h
-        | dtype locs tds =>
-            simp only [smallDeclStep] at h
-            split at h
-            · simp at h
-            · simp at h
-        | dtabbrev locs tvs n t => simp [smallDeclStep] at h
-        | dexn locs cn ts => simp [smallDeclStep] at h
-        | dmod mn ds => simp [smallDeclStep] at h
-        | dlocal lds gds => simp [smallDeclStep] at h
-        | denv n =>
-            simp only [smallDeclStep] at h
-            cases hdecl : declareEnv st.evalState (collapseEnv benv c) with
-            | none => simp [hdecl] at h
-            | some res =>
-                rcases res with ⟨x, es'⟩
-                simp [hdecl] at h
-    | env env0 =>
-        simp only [smallDeclStep, smallDeclContinue] at h
-        cases c with
-        | nil => simp at h
-        | cons frame rest =>
-            cases frame with
-            | cdmod mn e ds =>
-                cases ds with
-                | nil => simp at h
-                | cons d ds => simp at h
-            | cdlocalL lenv lds gds =>
-                cases lds with
-                | nil => simp at h
-                | cons ld lds => simp at h
-            | cdlocalG lenv genv gds =>
-                cases gds with
-                | nil => simp at h
-                | cons gd gds => simp at h
-    | expVal env0 ev ec locs0 pat0 =>
-        cases ev with
-        | val v =>
-            cases ec with
-            | nil =>
-                simp only [smallDeclStep] at h
-                by_cases hb : (patBindings pat0).Nodup
-                · simp only [hb, ite_true] at h
-                  cases hp : pmatch (collapseEnv benv c).c st.refs pat0 v [] with
-                  | typeError => simp [hp] at h
-                  | noMatch =>
-                      simp only [hp] at h
-                      injection h with h1
-                      exact Or.inl ⟨env0, v, locs0, pat0, rfl, hb, hp, h1.symm⟩
-                  | «match» newVals => simp [hp] at h
-                · simp [hb] at h
-            | cons frame rest =>
-                simp only [smallDeclStep] at h
-                cases hs : smallEStep (env0, (st.refs, st.ffi), .val v,
-                    frame :: rest) with
-                | estep q => simp [hs] at h
-                | eabort a => simp [hs] at h
-                | estuck => simp [hs] at h
-        | exn v =>
-            cases ec with
-            | nil =>
-                simp only [smallDeclStep] at h
-                injection h with h1
-                exact Or.inr ⟨env0, v, locs0, pat0, rfl, h1.symm⟩
-            | cons frame rest =>
-                simp only [smallDeclStep] at h
-                cases hs : smallEStep (env0, (st.refs, st.ffi), .exn v,
-                    frame :: rest) with
-                | estep q => simp [hs] at h
-                | eabort a => simp [hs] at h
-                | estuck => simp [hs] at h
-        | exp e =>
-            cases ec with
-            | nil =>
-                simp only [smallDeclStep] at h
-                cases hs : smallEStep (env0, (st.refs, st.ffi), .exp e, []) with
-                | estep q => simp [hs] at h
-                | eabort a => simp [hs] at h
-                | estuck => simp [hs] at h
-            | cons frame rest =>
-                simp only [smallDeclStep] at h
-                cases hs : smallEStep (env0, (st.refs, st.ffi), .exp e,
-                    frame :: rest) with
-                | estep q => simp [hs] at h
-                | eabort a => simp [hs] at h
-                | estuck => simp [hs] at h
+    simp only [smallDeclStep] at h
+    case_eqs at h
+    · cases c with
+      | nil => simp [smallDeclContinue] at h
+      | cons frame rest =>
+          cases frame with
+          | cdmod mn e ds =>
+              cases ds with
+              | nil => simp [smallDeclContinue] at h
+              | cons d ds => simp [smallDeclContinue] at h
+          | cdlocalL lenv lds gds =>
+              cases lds with
+              | nil => simp [smallDeclContinue] at h
+              | cons ld lds => simp [smallDeclContinue] at h
+          | cdlocalG lenv genv gds =>
+              cases gds with
+              | nil => simp [smallDeclContinue] at h
+              | cons gd gds => simp [smallDeclContinue] at h
+    · rename_i dev env locs p ev ec v hnd x heq
+      exact Or.inl ⟨env, v, locs, p, rfl, hnd, heq, rfl⟩
+    · rename_i dev env locs p ev ec v
+      exact Or.inr ⟨env, v, locs, p, rfl, rfl⟩
   · intro h
     rcases h with
       ⟨env', v, locs, p, hdev, hnd, hpmatch, hex⟩ |
@@ -4848,7 +4831,10 @@ theorem smallEvalDecsRvalDmodLemma {σ : Type} :
     st' new_env envc envb enva mn rfl henv
 
 /-- HOL `small_eval_decs_Rval_Dmod`
-    (`smallStepPropsScript.sml:1346-1355`). -/
+    (`smallStepPropsScript.sml:1346-1355`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 5x that,
+    because Lean routes through the private Aux induction with explicit
+    result-pair cases and `extendDecEnv` association rewrites. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dmod" 1346]
 theorem smallEvalDecsRvalDmod {α β : Type} :
@@ -5040,7 +5026,10 @@ theorem smallEvalDecsRerrDmodLemma {σ : Type} :
     st' err envc envb enva mn rfl henv
 
 /-- HOL `small_eval_decs_Rerr_Dmod`
-    (`smallStepPropsScript.sml:1387-1399`). -/
+    (`smallStepPropsScript.sml:1387-1399`).
+    Proof-length note: HOL's proof is 7 lines, and this port is about 3.6x that,
+    because Lean routes through the private Aux induction with explicit
+    result-pair cases and error-step weakening. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dmod" 1387]
 theorem smallEvalDecsRerrDmod {α β : Type} :
@@ -5293,7 +5282,10 @@ theorem smallEvalDecsRvalDlocalLemma2 {σ : Type} :
     hdecs st' new_env envc lenv genv enva rfl henv
 
 /-- HOL `small_eval_decs_Rval_Dlocal`
-    (`smallStepPropsScript.sml:1442-1457`). -/
+    (`smallStepPropsScript.sml:1442-1457`).
+    Proof-length note: HOL's proof is 9 lines, and this port is about 3x that,
+    because Lean applies the two local lemmas through explicit empty-env
+    rewrites and composes the closure steps. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rval_Dlocal" 1442]
 theorem smallEvalDecsRvalDlocal {σ : Type} :
@@ -5678,8 +5670,25 @@ theorem smallEvalDecsRerrDlocalLemma2 {σ : Type} :
   exact smallEvalDecsRerrDlocalLemma2Aux env st decs (st', .err err) hdecs
     st' err envc lenv genv enva rfl henv
 
+private theorem smallEvalDec_err_of_step {σ : Type} (env : SemEnv Value)
+    (start : SmallDeclState σ) (dst : DeclEval × DeclCtxt)
+    (st' : State σ) (err : ErrorResult Value)
+    (hrtc : Relation.ReflTransGen (smallDeclStepReln env) start (st', dst.1, dst.2))
+    (hstep : smallDeclStep env (st', dst.1, dst.2) = rerrToDeclStepResult err) :
+    smallEvalDec env start (st', .err err) := by
+  cases err with
+  | raise v =>
+      simp only [smallEvalDec, rerrToDeclStepResult] at hstep ⊢
+      exact ⟨dst.1, dst.2, hrtc, hstep⟩
+  | abort a =>
+      simp only [smallEvalDec, rerrToDeclStepResult] at hstep ⊢
+      exact ⟨dst.1, dst.2, hrtc, hstep⟩
+
 /-- HOL `small_eval_decs_Rerr_Dlocal`
-    (`smallStepPropsScript.sml:1513-1528`). -/
+    (`smallStepPropsScript.sml:1513-1528`).
+    Proof-length note: HOL's proof is 7 lines, and this port is about 5x that,
+    because Lean splits the disjunction, rewrites the empty environments,
+    and assembles the error step through a private helper. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_eval_decs_Rerr_Dlocal" 1513]
 theorem smallEvalDecsRerrDlocal {σ : Type} :
@@ -5705,20 +5714,8 @@ theorem smallEvalDecsRerrDlocal {σ : Type} :
       obtain ⟨dst, hrtc, hstep⟩ :=
         smallEvalDecsRerrDlocalLemma1 env st lds st' err
           emptyDecEnv emptyDecEnv env gds ⟨h1, henv⟩
-      have hrtcFull := Relation.ReflTransGen.head hstep0 hrtc
-      cases err with
-      | raise v =>
-          simp only [smallEvalDec]
-          have hstep' : smallDeclStep env (st', dst.1, dst.2) =
-              .draise v := by
-            simpa [rerrToDeclStepResult] using hstep
-          exact ⟨dst.1, dst.2, hrtcFull, hstep'⟩
-      | abort a =>
-          simp only [smallEvalDec]
-          have hstep' : smallDeclStep env (st', dst.1, dst.2) =
-              .dabort a := by
-            simpa [rerrToDeclStepResult] using hstep
-          exact ⟨dst.1, dst.2, hrtcFull, hstep'⟩
+      exact smallEvalDec_err_of_step env _ dst st' err
+        (Relation.ReflTransGen.head hstep0 hrtc) hstep
   | inr h2 =>
       rcases h2 with ⟨st'', new_env, h1, h2⟩
       have hrtc1 := smallEvalDecsRvalDlocalLemma1 env st lds st'' new_env
@@ -5736,24 +5733,14 @@ theorem smallEvalDecsRerrDlocal {σ : Type} :
         smallEvalDecsRerrDlocalLemma2Aux (extendDecEnv new_env env)
           st'' gds (st', .err err) h2 st' err emptyDecEnv new_env
           emptyDecEnv env rfl henv2
-      have hprefix := Relation.ReflTransGen.head hstep0
-        (hrtc1'.trans hrtc2)
-      cases err with
-      | raise v =>
-          simp only [smallEvalDec]
-          have hstep' : smallDeclStep env (st', dst.1, dst.2) =
-              .draise v := by
-            simpa [rerrToDeclStepResult] using hstep2
-          exact ⟨dst.1, dst.2, hprefix, hstep'⟩
-      | abort a =>
-          simp only [smallEvalDec]
-          have hstep' : smallDeclStep env (st', dst.1, dst.2) =
-              .dabort a := by
-            simpa [rerrToDeclStepResult] using hstep2
-          exact ⟨dst.1, dst.2, hprefix, hstep'⟩
+      exact smallEvalDec_err_of_step env _ dst st' err
+        (Relation.ReflTransGen.head hstep0 (hrtc1'.trans hrtc2)) hstep2
 
 /-- HOL `small_decl_diverges_prefix`
-    (`smallStepPropsScript.sml:1530-1539`). -/
+    (`smallStepPropsScript.sml:1530-1539`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 3.3x that,
+    because Lean cases the confluence outcome and the closure head
+    explicitly instead of using `gvs` and `goal_assum`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_decl_diverges_prefix" 1530]
 theorem smallDeclDivergesPrefix {σ : Type} :
@@ -5908,7 +5895,10 @@ theorem smallDeclDivergesExpValLemma {σ : Type} :
   exact ⟨_, by simpa using hdecl⟩
 
 /-- HOL `small_decl_diverges_ExpVal`
-    (`smallStepPropsScript.sml:1585-1594`). -/
+    (`smallStepPropsScript.sml:1585-1594`).
+    Proof-length note: HOL's proof is 4 lines, and this port is about 3x that,
+    because Lean inducts over the declaration evaluation and handles the
+    expression forms and vacuous witness explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "small_decl_diverges_ExpVal" 1585]
 theorem smallDeclDivergesExpVal {σ α β : Type} :
@@ -6524,7 +6514,10 @@ theorem rtcDeclStepRelnIoEventsMono {α : Type} :
   exact rtcDeclStepReln_ioEventsMono_aux env s s' h
 
 /-- HOL `lprefix_chain_RTC_decl_step_reln`
-    (`smallStepPropsScript.sml:1837-1844`). -/
+    (`smallStepPropsScript.sml:1837-1844`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 5x that,
+    because Lean inducts over the closure and applies the per-step io-event
+    monotonicity helper lemmas explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
   "lprefix_chain_RTC_decl_step_reln" 1837]
 theorem lprefixChainRTCDeclStepReln {α : Type} (env : SemEnv Value)

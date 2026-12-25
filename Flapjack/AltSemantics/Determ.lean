@@ -247,7 +247,10 @@ theorem tcFunctionalDeterministic {α : Type} (R : α → α → Prop)
   · rcases Relation.TransGen.head'_iff.mp h21.2 with ⟨c, step, _⟩
     exact False.elim (hn2 c step)
 
-/-- HOL `RTC_functional_confluence` (`determScript.sml:112-122`). -/
+/-- HOL `RTC_functional_confluence` (`determScript.sml:112-122`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 5x that,
+    because Lean explicitly inverts both closures and splits the three
+    confluence cases instead of using HOL's `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "RTC_functional_confluence" 112]
 theorem rtcFunctionalConfluence {α : Type} (R : α → α → Prop)
@@ -272,7 +275,10 @@ theorem rtcFunctionalConfluence {α : Type} (R : α → α → Prop)
       · exact Or.inl ⟨h1, Relation.TransGen.to_reflTransGen h12.2⟩
       · exact Or.inr ⟨h2, Relation.TransGen.to_reflTransGen h21.2⟩
 
-/-- HOL `RTC_functional_deterministic` (`determScript.sml:124-134`). -/
+/-- HOL `RTC_functional_deterministic` (`determScript.sml:124-134`).
+    Proof-length note: HOL's proof is 3 lines, and this port is about 4x that,
+    because Lean explicitly splits both closures and the TC cases instead of
+    rewriting with `RTC_CASES_TC` and `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "RTC_functional_deterministic" 124]
 theorem rtcFunctionalDeterministic {α : Type} (R : α → α → Prop)
@@ -336,7 +342,10 @@ theorem rtcDeclStepDeterm {σ : Type} :
     (declStepRelnFunctional env) a b1 b2 h
 
 /-- HOL `small_eval_dec_def` (`determScript.sml:155-166`), the theorem
-    characterising the small-step declaration evaluation. -/
+    characterising the small-step declaration evaluation.
+    Proof-length note: HOL's proof is 3 lines, and this port is about 6x that,
+    because Lean expands the product and error cases explicitly instead of
+    using `EXISTS_PROD` and `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "small_eval_dec_def" 155]
 theorem smallEvalDecDef {α β : Type} :
@@ -424,7 +433,10 @@ private theorem smallDeclStepReln_err_none {σ : Type} (env : SemEnv Value)
   rw [hstep] at hc
   exact rerrToDeclStepResult_ne_dstep err c hc
 
-/-- HOL `small_eval_dec_cases` (`determScript.sml:168-182`). -/
+/-- HOL `small_eval_dec_cases` (`determScript.sml:168-182`).
+    Proof-length note: HOL's proof is 5 lines, and this port is about 7x that,
+    because Lean cases on the result and splits the existential cases without
+    `PairCases_on` and `goal_assum`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "small_eval_dec_cases" 168]
 theorem smallEvalDecCases {α β : Type} :
@@ -473,7 +485,10 @@ theorem smallEvalDecCases {α β : Type} :
           subst hst
           exact ⟨(dev'', dcs''), hrtc, hstep⟩
 
-/-- HOL `small_eval_dec_determ` (`determScript.sml:184-218`). -/
+/-- HOL `small_eval_dec_determ` (`determScript.sml:184-218`).
+    Proof-length note: HOL's proof is 30 lines, and this port is about 2.4x that,
+    because Lean states the no-step lemmas and explicit raise/abort result
+    cases that HOL discharges with `gvs` and `metis_tac`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/determScript.sml"
   "small_eval_dec_determ" 184]
 theorem smallEvalDecDeterm {α : Type} (env : SemEnv Value)
