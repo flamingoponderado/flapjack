@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 public import Flapjack.Compiler.Backend.StackToLab.Proofs.Prelude
 public import Flapjack.Compiler.Backend.Semantics.StackSem.Inst
 public import Flapjack.Compiler.Backend.LabSem.Inst
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -450,99 +451,28 @@ theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel 
   cases op
   all_goals simp only [StackSemInst.instHOL, StackSemFpInstructions.instFp, instFpRegister,
     Option.join_some] at h
-  case fpMov d1 d2 =>
+  -- Routine FP arms split once and reduce to a frame or register update.
+  close_cases leaving fpSqrt fpFma fpMovToReg fpMovFromReg fpToInt fpFromInt =>
     split at h
-    · rename_i f hf; cases h
-      have step : asmInst (.fp (.fpMov d1 d2)) t = updFpReg d1 f t := by
-        simp [asmInst, fpUpd, rd hf]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpAbs d1 d2 =>
-    split at h
-    · rename_i f hf; cases h
-      have step : asmInst (.fp (.fpAbs d1 d2)) t = updFpReg d1 (holFp64Abs f) t := by
-        simp [asmInst, fpUpd, rd hf]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpNeg d1 d2 =>
-    split at h
-    · rename_i f hf; cases h
-      have step : asmInst (.fp (.fpNeg d1 d2)) t = updFpReg d1 (holFp64Negate f) t := by
-        simp [asmInst, fpUpd, rd hf]
-      rw [step]; exact setFpVarUpdFpReg rel
+    · cases h
+      simp_all [asmInst, fpUpd]
+      first
+      | exact setFpVarUpdFpReg rel
+      | exact setVarUpdReg rel
     · simp at h
   case fpSqrt d1 d2 =>
     unfold instFpSqrt at h
     split at h
-    · rename_i f hf; cases h
-      have step : asmInst (.fp (.fpSqrt d1 d2)) t =
-          updFpReg d1 (holFp64SqrtReal .roundTiesToEven f) t := by
-        simp [asmInst, fpUpd, rd hf, holFp64Sqrt_agreement]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpLess r d1 d2 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpLess r d1 d2)) t = updReg r (.word
-          (if holFp64LessThan f1 f2 then BitVec.ofNat width 1 else BitVec.ofNat width 0)) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setVarUpdReg rel
-    · simp at h
-  case fpLessEqual r d1 d2 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpLessEqual r d1 d2)) t = updReg r (.word
-          (if holFp64LessEqual f1 f2 then BitVec.ofNat width 1 else BitVec.ofNat width 0)) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setVarUpdReg rel
-    · simp at h
-  case fpEqual r d1 d2 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpEqual r d1 d2)) t = updReg r (.word
-          (if holFp64Equal f1 f2 then BitVec.ofNat width 1 else BitVec.ofNat width 0)) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setVarUpdReg rel
-    · simp at h
-  case fpAdd d1 d2 d3 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpAdd d1 d2 d3)) t =
-          updFpReg d1 (holFp64Add .roundTiesToEven f1 f2) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpSub d1 d2 d3 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpSub d1 d2 d3)) t =
-          updFpReg d1 (holFp64Sub .roundTiesToEven f1 f2) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpMul d1 d2 d3 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpMul d1 d2 d3)) t =
-          updFpReg d1 (holFp64Mul .roundTiesToEven f1 f2) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setFpVarUpdFpReg rel
-    · simp at h
-  case fpDiv d1 d2 d3 =>
-    split at h
-    · rename_i f1 f2 h1 h2; cases h
-      have step : asmInst (.fp (.fpDiv d1 d2 d3)) t =
-          updFpReg d1 (holFp64Div .roundTiesToEven f1 f2) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2]
-      rw [step]; exact setFpVarUpdFpReg rel
+    · rename_i f hf
+      cases h
+      simpa [asmInst, fpUpd, rd hf, holFp64Sqrt_agreement] using setFpVarUpdFpReg rel
     · simp at h
   case fpFma d1 d2 d3 =>
     split at h
-    · rename_i f1 f2 f3 h1 h2 h3; cases h
-      have step : asmInst (.fp (.fpFma d1 d2 d3)) t =
-          updFpReg d1 (holFp64MulAdd .roundTiesToEven f2 f3 f1) t := by
-        simp [asmInst, fpUpd, rd h1, rd h2, rd h3, fpSemFpfma]
-      rw [step]; exact setFpVarUpdFpReg rel
+    · rename_i f1 f2 f3 h1 h2 h3
+      cases h
+      simpa [asmInst, fpUpd, rd h1, rd h2, rd h3, fpSemFpfma]
+        using setFpVarUpdFpReg rel
     · simp at h
   case fpMovToReg r1 r2 d =>
     split at h
@@ -550,31 +480,22 @@ theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel 
     · rename_i f hf
       split_ifs at h with w64
       · cases h
-        have step : asmInst (.fp (.fpMovToReg r1 r2 d)) t =
-            updReg r1 (.word (f.setWidth width)) t := by
-          simp [asmInst, fpUpd, rd hf, w64]
-        rw [step]; exact setVarUpdReg rel
+        simpa [asmInst, fpUpd, rd hf, w64] using setVarUpdReg rel
       · cases h
-        have step : asmInst (.fp (.fpMovToReg r1 r2 d)) t =
-            updReg r2 (.word ((f.extractLsb' 32 32).setWidth width))
-              (updReg r1 (.word ((f.extractLsb' 0 32).setWidth width)) t) := by
-          simp [asmInst, fpUpd, rd hf, w64, extractHigh, extractLow]
-        rw [step]; exact setVarUpdReg (setVarUpdReg rel)
+        simpa [asmInst, fpUpd, rd hf, w64, extractHigh, extractLow]
+          using setVarUpdReg (setVarUpdReg rel)
   case fpMovFromReg d r1 r2 =>
     split_ifs at h with w64
     · split at h
-      · rename_i v hv; cases h
-        have step : asmInst (.fp (.fpMovFromReg d r1 r2)) t =
-            updFpReg d (v.setWidth 64) t := by
-          simp [asmInst, fpUpd, w64, regOfLookup rel hv]
-        rw [step]; exact setFpVarUpdFpReg rel
+      · rename_i v hv
+        cases h
+        simpa [asmInst, fpUpd, w64, regOfLookup rel hv] using setFpVarUpdFpReg rel
       · simp at h
     · split at h
-      · rename_i lo hi hlo hhi; cases h
-        have step : asmInst (.fp (.fpMovFromReg d r1 r2)) t =
-            updFpReg d ((hi ++ lo).setWidth 64) t := by
-          simp [asmInst, fpUpd, w64, regOfLookup rel hlo, regOfLookup rel hhi]
-        rw [step]; exact setFpVarUpdFpReg rel
+      · rename_i lo hi hlo hhi
+        cases h
+        simpa [asmInst, fpUpd, w64, regOfLookup rel hlo, regOfLookup rel hhi]
+          using setFpVarUpdFpReg rel
       · simp at h
   case fpToInt d1 d2 =>
     unfold instFpToInt at h
@@ -586,15 +507,14 @@ theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel 
       · rename_i i hi
         by_cases fits : (BitVec.ofInt 32 i).toInt = i
         swap
-        · rw [ite_eq_right fits] at h; simp at h
+        · rw [ite_eq_right fits] at h
+          simp at h
         rw [ite_eq_left fits] at h
         by_cases w64 : width = 64
         · rw [ite_eq_left w64] at h
           cases h
-          have step : asmInst (.fp (.fpToInt d1 d2)) t =
-              updFpReg d1 ((BitVec.ofInt 32 i).setWidth 64) (assertState true t) := by
-            simp [asmInst, fpUpd, rd hf, hi, fits, w64]
-          rw [step, Prelude.assertT]; exact setFpVarUpdFpReg rel
+          simpa [asmInst, fpUpd, rd hf, hi, fits, w64, Prelude.assertT]
+            using setFpVarUpdFpReg rel
         · rw [ite_eq_right w64] at h
           split at h
           · simp at h
@@ -602,38 +522,28 @@ theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel 
             by_cases odd : d1 % 2 = 1
             · simp only [odd, ite_true, Option.some.injEq] at h
               subst h
-              have step : asmInst (.fp (.fpToInt d1 d2)) t =
-                  updFpReg (d1 / 2) (holBitFieldInsert 63 32 (BitVec.ofInt 32 i) g)
-                    (assertState true t) := by
-                simp [asmInst, fpUpd, rd hf, hi, fits, w64, rd hg, odd]
-              rw [step, Prelude.assertT]; exact setFpVarUpdFpReg rel
+              simpa [asmInst, fpUpd, rd hf, hi, fits, w64, rd hg, odd, Prelude.assertT]
+                using setFpVarUpdFpReg rel
             · simp only [odd, ite_false, Option.some.injEq] at h
               subst h
-              have step : asmInst (.fp (.fpToInt d1 d2)) t =
-                  updFpReg (d1 / 2) (holBitFieldInsert 31 0 (BitVec.ofInt 32 i) g)
-                    (assertState true t) := by
-                simp [asmInst, fpUpd, rd hf, hi, fits, w64, rd hg, odd]
-              rw [step, Prelude.assertT]; exact setFpVarUpdFpReg rel
+              simpa [asmInst, fpUpd, rd hf, hi, fits, w64, rd hg, odd, Prelude.assertT]
+                using setFpVarUpdFpReg rel
   case fpFromInt d1 d2 =>
     unfold instFpFromInt at h
     by_cases w64 : width = 64
     · rw [ite_eq_left w64] at h
       split at h
-      · rename_i f hf; cases h
-        have step : asmInst (.fp (.fpFromInt d1 d2)) t = updFpReg d1
-            (holIntToFp64 .roundTiesToEven (holWordExtract 31 0 f 32).toInt) t := by
-          simp [asmInst, fpUpd, rd hf, w64]
-        rw [step]; exact setFpVarUpdFpReg rel
+      · rename_i f hf
+        cases h
+        simpa [asmInst, fpUpd, rd hf, w64] using setFpVarUpdFpReg rel
       · simp at h
     · rw [ite_eq_right w64] at h
       split at h
-      · rename_i f hf; cases h
-        have step : asmInst (.fp (.fpFromInt d1 d2)) t = updFpReg d1
-            (holIntToFp64 .roundTiesToEven (if d2 % 2 = 1 then holWordExtract 63 32 f width
-              else holWordExtract 31 0 f width).toInt) t := by
-          simp only [asmInst, fpUpd, ite_eq_right w64]
-          rw [rd hf]
-        rw [step]; exact setFpVarUpdFpReg rel
+      · rename_i f hf
+        cases h
+        simp only [asmInst, fpUpd, ite_eq_right w64]
+        rw [rd hf]
+        exact setFpVarUpdFpReg rel
       · simp at h
 
 end
