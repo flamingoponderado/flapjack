@@ -177424,7 +177424,7 @@
   "lean_path": "Flapjack/AltSemantics/BigClock.lean",
   "lean_name": "bigClockedTotal",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with big_clocked_total_typed in big_clock_typed_probe.out at bigClockScript.sml:681-686: HOL states forall s env e, exists s' r, evaluate T env s e (s',r). Lean bigClockedTotal keeps binder order s env e, both existentials and the result types, renders T as true and BigStepEvaluate, and proves the statement from bigClockedTotalLem with count_e = (s.clock, e). No quantifier, premise or carrier change; relation names mention BigStepEvaluate under SOUNDNESS item 8."
+  "reviewer": "Source comparison with big_clocked_total_typed in big_clock_typed_probe.out at bigClockScript.sml:681-686: HOL states forall s env e, exists s' r, evaluate T env s e (s',r). Lean bigClockedTotal keeps binder order s env e, both existentials and the result types, renders T as true and BigStepEvaluate, and proves the statement from bigClockedTotalLem with count_e = (s.clock, e). Proof-length: HOL's proof is 1 line; this port is 4 own lines (4x), because it instantiates bigClockedTotalLem at `(s.clock, e)` and lists the result existentials explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate under SOUNDNESS item 8."
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
@@ -177452,5 +177452,50 @@
   "lean_name": "bigClockedUnclockedEquivTimeout",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with big_clocked_unclocked_equiv_timeout_typed in big_clock_typed_probe.out at bigClockScript.sml:731-744: HOL states forall s env e, (forall r, not evaluate F env s e r) iff forall c, exists s', evaluate T env (s with clock := c) e (s', Rerr (Rabort Rtimeout_error)) and s'.clock = 0. Lean bigClockedUnclockedEquivTimeout keeps binder order s env e, the iff and both quantifier orders, renders F/T as false/true and the error tags, and proves the forward direction with bigClockedTotal, bigClockedTimeout0 and bigUnclockedIgnore, and the reverse with bigUnclockedUnchanged, bigClockedUnclockedEquiv and bigExpDeterm. Proof-length note: HOL's proof is 8 lines; this port is about 3.5x that (28 own lines), because both directions explicitly assemble the total evaluation, timeout-zero, determinism and clock-restoring steps. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "sub_from_counter",
+  "hol_line": 746,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "subFromCounter",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sub_from_counter_typed in big_clock_typed_probe.out at bigClockScript.sml:746-827: HOL has the free variable extra in first occurrence order and states three conjuncts for evaluate, evaluate_list and evaluate_match; each evaluation implies forall count count' s' r', with one conjunction premise s.clock = count + extra ∧ r1 = (s',r') ∧ s'.clock = count' + extra ∧ ck = T, and concludes the true-clock evaluation from count to count'. Lean subFromCounter binds free extra as the outermost theorem parameter before the conjunction, keeps each conjunct's explicit quantifier order and the single conjunction premise, renders FST/SND as projections and the error tags as .err/.abort/.timeoutError, and uses BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch. The proof uses private clock-lemma helpers and a shared 631-line file-local subFromCounterCases macro covering every constructor; proof-length note: HOL's proof is 55 lines; this port is about 14x that with the shared macro and private helpers counted by hand (about 770 lines), because every constructor case constructs explicit shifted intermediate counters. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and doApp under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "clocked_min_counter",
+  "hol_line": 829,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "clockedMinCounter",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with clocked_min_counter_typed in big_clock_typed_probe.out at bigClockScript.sml:829-839: HOL states forall s env e s' r', evaluate T env s e (s',r') implies evaluate T env (s with clock := s.clock - s'.clock) e (s' with clock := 0, r'). Lean clockedMinCounter keeps binder order s env e s' r', renders T as true and BigStepEvaluate, and proves it from evalClockLe and the expression conjunct of subFromCounter with extra = s'.clock. Proof-length note: HOL's proof is 4 lines; this port is 8 own lines (2x), because it derives the clock inequality and instantiates subFromCounter through omega. No quantifier, premise or carrier change; relation names mention BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "clocked_min_counter_list",
+  "hol_line": 841,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "clockedMinCounterList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with clocked_min_counter_list_typed in big_clock_typed_probe.out at bigClockScript.sml:841-848: HOL states forall s env e s' r', evaluate_list T env s e (s',r') implies evaluate_list T env (s with clock := s.clock - s'.clock) e (s' with clock := 0, r'). Lean clockedMinCounterList keeps binder order s env e s' r' with e : exp list and r' : (v list,v) result, renders T as true and BigStepEvaluateList, and proves it from listClockLe and the list conjunct of subFromCounter with extra = s'.clock. Proof-length note: HOL's proof is 2 lines; this port is 8 own lines (4x), because it derives the clock inequality and instantiates subFromCounter's list conjunct through omega. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "big_clocked_to_unclocked",
+  "hol_line": 850,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "bigClockedToUnclocked",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with big_clocked_to_unclocked_typed in big_clock_typed_probe.out at bigClockScript.sml:850-857: HOL has free variables env s e s' r in first-occurrence order and states one conjunction premise evaluate T env s e (s',r) ∧ r ≠ Rerr (Rabort Rtimeout_error) implying evaluate F env s e (s' with clock := s.clock, r). Lean bigClockedToUnclocked binds env s e s' r in that order, keeps the single conjunction premise and renders F/T as false/true and the error tags as .err/.abort/.timeoutError. The proof uses clockedMinCounter and the reverse direction of bigClockedUnclockedEquiv. Proof-length note: HOL's proof is 2 lines; this port is 8 own lines (4x), because it destructs the conjunction and constructs the unclocked equivalence witness explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "big_clocked_to_unclocked_list",
+  "hol_line": 859,
+  "lean_path": "Flapjack/AltSemantics/BigClock.lean",
+  "lean_name": "bigClockedToUnclockedList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with big_clocked_to_unclocked_list_typed in big_clock_typed_probe.out at bigClockScript.sml:859-871: HOL binds env s e r explicitly with e : exp list and r : state # (v list,v) result and states one conjunction premise evaluate_list T env s e r ∧ SND r ≠ Rerr (Rabort Rtimeout_error) implying evaluate_list F env s e (FST r with clock := s.clock, SND r). Lean bigClockedToUnclockedList keeps binder order env s e r, the single conjunction premise and both projections, and renders T/F and error tags as in the other ports. The proof uses clockedMinCounterList and the reverse direction of bigClockedUnclockedEquivList. Proof-length note: HOL's proof is 6 lines; this port is 9 own lines (1.5x), within twice HOL's proof. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
 }
 ]
