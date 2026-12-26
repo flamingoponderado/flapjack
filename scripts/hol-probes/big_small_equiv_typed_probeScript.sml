@@ -50,9 +50,9 @@ val _ = emit "evaluate_state_no_ctxt_typed" "evaluate_state_no_ctxt";
 val _ = emit "evaluate_state_val_no_ctxt_typed" "evaluate_state_val_no_ctxt";
 val _ = emit "evaluate_state_val_raise_ctxt_typed"
   "evaluate_state_val_raise_ctxt";
-val _ = replay "evaluate_change_state_typed"
-  "evaluate a b c d (e,f) ∧ c = c' ∧ e = e' ⇒ \
-   \evaluate a b c' d (e',f)";
+val _ = show "evaluate_change_state_typed"
+  (Q.prove (`evaluate a b c d (e,f) ∧ c = c' ∧ e = e' ⇒
+    evaluate a b c' d (e',f)`, srw_tac[][] >> srw_tac[][]) |> GEN_ALL);
 val _ = emit "small_big_exp_equiv_typed" "small_big_exp_equiv";
 val _ = emit "e_diverges_big_clocked_typed" "e_diverges_big_clocked";
 val _ = emit "untyped_safety_decs_typed" "untyped_safety_decs";

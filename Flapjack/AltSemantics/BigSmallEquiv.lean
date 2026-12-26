@@ -1664,16 +1664,17 @@ theorem evaluateListNil {σ : Type} (ck : Bool) (env : SemEnv Value)
     exact BigStepEvaluateList.nil ck env s1
 
 /-- HOL `evaluate_change_state` (`bigSmallEquivScript.sml:1173-1176`,
-    `[local]`, `= Q.prove`). HOL states this as a `= Q.prove` theorem
-    without a separate Proof/QED, so no proof-length ratio applies. -/
+    `[local]`, `= Q.prove(…) |> GEN_ALL`). Its `GEN_ALL` explicitly
+    quantifies `f e' e d c' c b a` in that order. HOL states this without a
+    separate Proof/QED, so no proof-length ratio applies. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
   "evaluate_change_state" 1173]
 theorem evaluateChangeState {σ : Type} :
-    ∀ (a : Bool) (b : SemEnv Value) (c : State σ) (d : AstHOL.Exp)
-      (e : State σ) (f : Result Value Value) (c' e' : State σ),
+    ∀ (f : Result Value Value) (e' : State σ) (e : State σ) (d : AstHOL.Exp)
+      (c' : State σ) (c : State σ) (b : SemEnv Value) (a : Bool),
       BigStepEvaluate a b c d (e, f) ∧ c = c' ∧ e = e' →
         BigStepEvaluate a b c' d (e', f) := by
-  intro a b c d e f c' e' h
+  intro f e' e d c' c b a h
   rcases h with ⟨heval, hc, he⟩
   cases hc
   cases he
