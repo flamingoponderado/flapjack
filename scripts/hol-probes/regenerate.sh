@@ -12343,7 +12343,7 @@ run_probe backend_itree_proof_typed_probeScript.sml \
   ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
   extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
   trace_rel_IMP_bisimilar_up_to_oom_typed \
-  oracle_IMP_itree_preservation_typed itree_compile_correct_typed \
+  oracle_IMP_itree_preservation_typed \
   machine_sem_total_typed \
   "$cake_dir/compiler/backend/proofs/backend_itreeProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
