@@ -27,7 +27,7 @@ open Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
 /-- HOL `result_bind_def` (`interpScript.sml:82-89`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "result_bind_def" 82]
-noncomputable def resultBind {α β σ : Type}
+def resultBind {α β σ : Type}
     (x : State σ → State σ × Result α Value)
     (f : α → State σ → State σ × Result β Value) :
     State σ → State σ × Result β Value :=
@@ -39,34 +39,34 @@ noncomputable def resultBind {α β σ : Type}
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "result_return_def" 90]
 def resultReturn {σ α β : Type} (x : α) :
-    State σ → State σ × Result α β :=
+    σ → σ × Result α β :=
   fun s => (s, .val x)
 
 /-- HOL `result_raise_def` (`interpScript.sml:94-97`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "result_raise_def" 94]
 def resultRaise {σ α β : Type} (err : ErrorResult β) :
-    State σ → State σ × Result α β :=
+    σ → σ × Result α β :=
   fun s => (s, .err err)
 
 /-- HOL `get_store_def` (`interpScript.sml:98-101`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "get_store_def" 98]
-noncomputable def getStore {σ : Type} :
+def getStore {σ : Type} :
     State σ → State σ × Result (State σ) Value :=
   fun s => (s, .val s)
 
 /-- HOL `set_store_def` (`interpScript.sml:102-105`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "set_store_def" 102]
-noncomputable def setStore {σ : Type} (s : State σ) :
+def setStore {σ : Type} (s : State σ) :
     State σ → State σ × Result Unit Value :=
   fun _ => (s, .val ())
 
 /-- HOL `dec_clock_def` (`interpScript.sml:106-111`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "dec_clock_def" 106]
-noncomputable def decClock {σ : Type} :
+def decClock {σ : Type} :
     State σ → State σ × Result Unit Value :=
   fun s =>
     if s.clock = 0 then (s, .err (.abort .timeoutError))
@@ -97,7 +97,8 @@ theorem getOpClassOpClass (op : Op) :
     (getOpClass op = .funApp ↔ BigStepOpClass op .funApp) ∧
     (getOpClass op = .simple ↔ BigStepOpClass op .simple) ∧
     (getOpClass op = .force ↔ BigStepOpClass op .force) := by
-  cases op <;> grind [getOpClass, BigStepOpClass]
+  cases op
+  all_goals grind [getOpClass, BigStepOpClass]
 
 private theorem evalResultExists {σ : Type} (env : SemEnv Value)
     (e : AstHOL.Exp) (st : State σ) :
@@ -167,27 +168,73 @@ private theorem runEvalMatch_spec_single {σ : Type} (env : SemEnv Value)
       (runEvalMatch env v pes err_v st) :=
   Classical.choose_spec (evalMatchResultExists env st v pes err_v)
 
-/-- HOL `run_eval_dec` (the function introduced by `run_eval_dec_def`). -/
-noncomputable def runEvalDec {σ : Type} (env : SemEnv Value)
-    (st : State σ) (d : Dec) :
-    State σ × Result (SemEnv Value) Value :=
-  Classical.choose (bigClockedDecTotal env st d)
+mutual
+/-- HOL `run_eval_dec` clauses of `run_eval_dec_def` (`interpScript.sml:413-458`),
+    in the source clause order. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
+  "run_eval_dec_def" 413]
+noncomputable def runEvalDec {σ : Type} (env : SemEnv Value) (st : State σ) :
+    Dec → State σ × Result (SemEnv Value) Value
+  | .dlet _locs p e =>
+      if (patBindings p).Nodup ∧ everyExp (oneConCheck env.c) e = true then
+        match runEval env e st with
+        | (st', .val v) =>
+            match pmatch env.c st'.refs p v [] with
+            | .typeError => (st', .err (.abort .typeError))
+            | .noMatch => (st', .err (.raise bindExnV))
+            | .match env' =>
+                (st', .val { v := alistToNs env', c := nsEmpty })
+        | (st', .err err) => (st', .err err)
+      else (st, .err (.abort .typeError))
+  | .dletrec _locs funs =>
+      if (funs.map Prod.fst).Nodup ∧
+          funs.all (fun (_, _, e) =>
+            everyExp (oneConCheck env.c) e) = true then
+        (st, .val { v := buildRecEnv funs env nsEmpty, c := nsEmpty })
+      else (st, .err (.abort .typeError))
+  | .dtype _locs tds =>
+      if tds.all checkDupCtors = true then
+        ({ st with nextTypeStamp := st.nextTypeStamp + tds.length },
+          .val { v := nsEmpty, c := buildTdefs st.nextTypeStamp tds })
+      else (st, .err (.abort .typeError))
+  | .denv n =>
+      match declareEnv st.evalState env with
+      | none => (st, .err (.abort .typeError))
+      | some (x, es') =>
+          ({ st with evalState := es' },
+            .val { v := nsSing n x, c := nsEmpty })
+  | .dtabbrev _locs _tvs _tn _t =>
+      (st, .val { v := nsEmpty, c := nsEmpty })
+  | .dexn _locs cn ts =>
+      ({ st with nextExnStamp := st.nextExnStamp + 1 },
+        .val { v := nsEmpty,
+               c := nsSing cn (ts.length, .exnStamp st.nextExnStamp) })
+  | .dmod mn ds =>
+      match runEvalDecs env st ds with
+      | (st', .val env') =>
+          (st', .val { v := nsLift mn env'.v, c := nsLift mn env'.c })
+      | (st', .err err) => (st', .err err)
+  | .dlocal lds ds =>
+      match runEvalDecs env st lds with
+      | (st', .val env') => runEvalDecs (extendDecEnv env' env) st' ds
+      | (st', .err err) => (st', .err err)
+termination_by d => sizeOf d
 
-private theorem runEvalDec_spec_single {σ : Type} (env : SemEnv Value)
-    (st : State σ) (d : Dec) :
-    BigStepEvaluateDec true env st d (runEvalDec env st d) :=
-  Classical.choose_spec (bigClockedDecTotal env st d)
-
-/-- HOL `run_eval_decs` (the function introduced by `run_eval_dec_def`). -/
-noncomputable def runEvalDecs {σ : Type} (env : SemEnv Value)
-    (st : State σ) (ds : List Dec) :
-    State σ × Result (SemEnv Value) Value :=
-  Classical.choose (bigClockedDecsTotal ds env st)
-
-private theorem runEvalDecs_spec_single {σ : Type} (env : SemEnv Value)
-    (st : State σ) (ds : List Dec) :
-    BigStepEvaluateDecs true env st ds (runEvalDecs env st ds) :=
-  Classical.choose_spec (bigClockedDecsTotal ds env st)
+/-- HOL `run_eval_decs` clauses of `run_eval_dec_def`
+    (`interpScript.sml:459-466`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
+  "run_eval_dec_def" 413]
+noncomputable def runEvalDecs {σ : Type} (env : SemEnv Value) (st : State σ) :
+    List Dec → State σ × Result (SemEnv Value) Value
+  | [] => (st, .val { v := nsEmpty, c := nsEmpty })
+  | d :: ds =>
+      match runEvalDec env st d with
+      | (st', .val env') =>
+          match runEvalDecs (extendDecEnv env' env) st' ds with
+          | (st'', r) => (st'', combineDecResult env' r)
+      | (st', .err err) => (st', .err err)
+termination_by ds => sizeOf ds
+end
 
 /-- HOL `run_eval_spec_lem` (`interpScript.sml:15-48`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
@@ -358,7 +405,8 @@ private theorem runEval_handle {σ : Type} (env : SemEnv Value)
             · have hfalse : canPmatchAll env.c st'.refs
                   (pes.map Prod.fst) v = false := by
                 cases hb : canPmatchAll env.c st'.refs
-                    (pes.map Prod.fst) v <;> simp_all
+                    (pes.map Prod.fst) v
+                all_goals simp_all
               simp only [hfalse, Bool.false_eq_true, ↓reduceIte]
               apply runEval_eq_of_eval
               exact BigStepEvaluate.handleNoMatch true env e1 pes v st st'
@@ -441,7 +489,9 @@ private theorem runEval_con {σ : Type} (env : SemEnv Value)
           · rw [ite_eq_right hlen, resultRaise]
             apply runEval_eq_of_eval
             exact BigStepEvaluate.conBadCheck true env (some n) es st
-              (by simp [doConCheck, hl]; omega)
+              (by
+                simp [doConCheck, hl]
+                omega)
 
 private theorem runEval_var {σ : Type} (env : SemEnv Value)
     (n : Ident ModN VarN) :
@@ -562,7 +612,8 @@ private theorem runEval_mat {σ : Type} (env : SemEnv Value)
         · have hfalse : canPmatchAll env.c st1.refs
               (pes.map Prod.fst) v = false := by
             cases hb : canPmatchAll env.c st1.refs
-                (pes.map Prod.fst) v <;> simp_all
+                (pes.map Prod.fst) v
+            all_goals simp_all
           simp only [hfalse, Bool.false_eq_true, ↓reduceIte]
           apply runEval_eq_of_eval
           exact BigStepEvaluate.matNoMatch true env e pes v st st1
@@ -694,7 +745,8 @@ private theorem op_eq_eval_of_getOpClass_evalOp {op : Op}
   cases op with
   | eval => rfl
   | thunkOp t =>
-      by_cases ht : t = .forceThunk <;> simp [getOpClass, ht] at h
+      by_cases ht : t = .forceThunk
+      all_goals simp [getOpClass, ht] at h
   | _ => simp [getOpClass] at h
 
 private theorem doApp_eval_none {σ : Type}
@@ -958,7 +1010,13 @@ private theorem runEvalMatch_cons {σ : Type} (env : SemEnv Value)
 
 set_option linter.unusedVariables false in
 /-- HOL `run_eval_def` (`interpScript.sml:147-412`): the eighteen functional
-    big-step equations of `run_eval`, `run_eval_list` and `run_eval_match`. -/
+    big-step equations of `run_eval`, `run_eval_list` and `run_eval_match`.
+    HOL quantifies the free `es` of the App clause outermost; Lean binds it
+    inside that conjunct, which is equivalent because `es` occurs only there.
+    Proof-length note: HOL's proof is 98 lines; this port is about 5.8x that
+    with the private equation helpers and `evalMatchResultExists` counted
+    (38 own lines and 534 helper lines), because each equation is discharged
+    separately from the chosen result functions. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
   "run_eval_def" 147]
 theorem runEvalDef
@@ -1130,5 +1188,240 @@ theorem runEvalDef
     exact runEvalMatch_nil env v err_v
   · intro env v p e pes err_v
     exact runEvalMatch_cons env v p e pes err_v
+
+/-- HOL `run_eval_decs_spec` (`interpScript.sml:469-485`).
+    Proof-length note: HOL's proof is 8 lines; this port is about 21.2x that
+    (170 own lines), because Lean spells out the ten mutual structural clauses
+    and their if/match/error cases explicitly instead of using HOL's
+    `every_case_tac` and `metis_tac` after the mutual induction. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
+  "run_eval_decs_spec" 469]
+theorem runEvalDecsSpec {σ : Type} :
+    (∀ (d : Dec) (st : State σ) (env : SemEnv Value) (st' : State σ)
+        (r : Result (SemEnv Value) Value),
+      runEvalDec env st d = (st', r) →
+        BigStepEvaluateDec true env st d (st', r)) ∧
+    ∀ (ds : List Dec) (env : SemEnv Value) (st : State σ) (st' : State σ)
+      (r : Result (SemEnv Value) Value),
+      runEvalDecs env st ds = (st', r) →
+        BigStepEvaluateDecs true env st ds (st', r) := by
+  let P : Dec → Prop := fun d =>
+    ∀ (st : State σ) (env : SemEnv Value) (st' : State σ)
+      (r : Result (SemEnv Value) Value),
+      runEvalDec env st d = (st', r) →
+        BigStepEvaluateDec true env st d (st', r)
+  let Q : List Dec → Prop := fun ds =>
+    ∀ (env : SemEnv Value) (st : State σ) (st' : State σ)
+      (r : Result (SemEnv Value) Value),
+      runEvalDecs env st ds = (st', r) →
+        BigStepEvaluateDecs true env st ds (st', r)
+  have hP : ∀ d, P d := by
+    intro d
+    apply Dec.rec (motive_1 := P) (motive_2 := Q)
+    · intro locs p e st env st' r h
+      by_cases hcond : (patBindings p).Nodup ∧
+          everyExp (oneConCheck env.c) e = true
+      · simp only [runEvalDec, ite_eq_left hcond] at h
+        cases hrun : runEval env e st with
+        | mk s1 res =>
+          cases res with
+          | val v =>
+            simp only [hrun] at h
+            cases hpm : pmatch env.c s1.refs p v [] with
+            | typeError =>
+              simp only [hpm] at h
+              rw [← h]
+              exact BigStepEvaluateDec.dletTypeError true env p e v st s1
+                locs ((evaluateRunEval env e (s1, .val v) st).mpr hrun)
+                hcond.1 hcond.2 hpm
+            | noMatch =>
+              simp only [hpm] at h
+              rw [← h]
+              exact BigStepEvaluateDec.dletNoMatch true env p e v st s1
+                locs ((evaluateRunEval env e (s1, .val v) st).mpr hrun)
+                hcond.1 hcond.2 hpm
+            | «match» env' =>
+              simp only [hpm] at h
+              rw [← h]
+              exact BigStepEvaluateDec.dletMatch true env p e v env' st s1
+                locs ((evaluateRunEval env e (s1, .val v) st).mpr hrun)
+                hcond.1 hcond.2 hpm
+          | err err =>
+            simp only [hrun] at h
+            rw [← h]
+            exact BigStepEvaluateDec.dletErr true env p e err st s1 locs
+              ((evaluateRunEval env e (s1, .err err) st).mpr hrun)
+              hcond.1 hcond.2
+      · simp only [runEvalDec, ite_eq_right hcond] at h
+        rw [← h]
+        exact BigStepEvaluateDec.dletBadBindings true env p e st locs hcond
+    · intro locs funs st env st' r h
+      by_cases hcond : (funs.map Prod.fst).Nodup ∧
+          funs.all (fun (_, _, e) => everyExp (oneConCheck env.c) e) = true
+      · simp only [runEvalDec, ite_eq_left hcond] at h
+        rw [← h]
+        exact BigStepEvaluateDec.dletrecOk true env funs st locs
+          hcond.1 hcond.2
+      · simp only [runEvalDec, ite_eq_right hcond] at h
+        rw [← h]
+        exact BigStepEvaluateDec.dletrecBad true env funs st locs hcond
+    · intro locs tds st env st' r h
+      by_cases hcond : tds.all checkDupCtors = true
+      · simp only [runEvalDec, ite_eq_left hcond] at h
+        rw [← h]
+        exact BigStepEvaluateDec.dtypeOk true env tds st locs hcond
+      · simp only [runEvalDec, ite_eq_right hcond] at h
+        rw [← h]
+        exact BigStepEvaluateDec.dtypeBad true env tds st locs hcond
+    · intro locs tvs tn t st env st' r h
+      simp only [runEvalDec] at h
+      rw [← h]
+      exact BigStepEvaluateDec.dtabbrev true env tvs tn t st locs
+    · intro locs cn ts st env st' r h
+      simp only [runEvalDec] at h
+      rw [← h]
+      exact BigStepEvaluateDec.dexn true env cn ts st locs
+    · intro mn ds ih st env st' r h
+      simp only [runEvalDec] at h
+      cases hdecs : runEvalDecs env st ds with
+      | mk s1 res =>
+        cases res with
+        | val newEnv =>
+          simp only [hdecs] at h
+          rw [← h]
+          exact BigStepEvaluateDec.dmodVal true st s1 env ds mn newEnv
+            (ih env st s1 (.val newEnv) hdecs)
+        | err err =>
+          simp only [hdecs] at h
+          rw [← h]
+          exact BigStepEvaluateDec.dmodErr true st s1 env ds mn err
+            (ih env st s1 (.err err) hdecs)
+    · intro lds ds ihL ihD st env st' r h
+      simp only [runEvalDec] at h
+      cases hlds : runEvalDecs env st lds with
+      | mk s1 res =>
+        cases res with
+        | val newEnv =>
+          simp only [hlds] at h
+          have hdsEval := ihD (extendDecEnv newEnv env) s1 st' r h
+          exact BigStepEvaluateDec.dlocalOk true st s1 env lds ds newEnv
+            (st', r) (ihL env st s1 (.val newEnv) hlds) hdsEval
+        | err err =>
+          simp only [hlds] at h
+          rw [← h]
+          exact BigStepEvaluateDec.dlocalErr true st s1 env lds ds err
+            (ihL env st s1 (.err err) hlds)
+    · intro n st env st' r h
+      simp only [runEvalDec] at h
+      cases hdecl : declareEnv st.evalState env with
+      | none =>
+        simp only [hdecl] at h
+        rw [← h]
+        exact BigStepEvaluateDec.denvNone true env st n hdecl
+      | some pair =>
+        rcases pair with ⟨x, es'⟩
+        simp only [hdecl] at h
+        rw [← h]
+        exact BigStepEvaluateDec.denvSome true env st x es' n hdecl
+    · intro env st st' r h
+      simp only [runEvalDecs] at h
+      rw [← h]
+      exact BigStepEvaluateDecs.nil true env st
+    · intro d ds ihD ihDs env st st' r h
+      simp only [runEvalDecs] at h
+      cases hdec : runEvalDec env st d with
+      | mk s1 res =>
+        cases res with
+        | val newEnv =>
+          simp only [hdec] at h
+          cases hdecs : runEvalDecs (extendDecEnv newEnv env) s1 ds with
+          | mk s2 r2 =>
+            simp only [hdecs] at h
+            rw [← h]
+            exact BigStepEvaluateDecs.consVal true st s1 s2 env d ds
+              newEnv r2 (ihD st env s1 (.val newEnv) hdec)
+              (ihDs (extendDecEnv newEnv env) s1 s2 r2 hdecs)
+        | err err =>
+          simp only [hdec] at h
+          rw [← h]
+          exact BigStepEvaluateDecs.consErr true st s1 env d ds err
+            (ihD st env s1 (.err err) hdec)
+  have hQ : ∀ ds, Q ds := by
+    intro ds
+    induction ds with
+    | nil =>
+      intro env st st' r h
+      simp only [runEvalDecs] at h
+      rw [← h]
+      exact BigStepEvaluateDecs.nil true env st
+    | cons d ds ih =>
+      intro env st st' r h
+      simp only [runEvalDecs] at h
+      cases hdec : runEvalDec env st d with
+      | mk s1 res =>
+        cases res with
+        | val newEnv =>
+          simp only [hdec] at h
+          cases hdecs : runEvalDecs (extendDecEnv newEnv env) s1 ds with
+          | mk s2 r2 =>
+            simp only [hdecs] at h
+            rw [← h]
+            exact BigStepEvaluateDecs.consVal true st s1 s2 env d ds
+              newEnv r2 (hP d st env s1 (.val newEnv) hdec)
+              (ih (extendDecEnv newEnv env) s1 s2 r2 hdecs)
+        | err err =>
+          simp only [hdec] at h
+          rw [← h]
+          exact BigStepEvaluateDecs.consErr true st s1 env d ds err
+            (hP d st env s1 (.err err) hdec)
+  exact ⟨hP, hQ⟩
+
+/-- HOL `evaluate_dec_run_eval_dec` (`interpScript.sml:487-495`).
+    Proof-length note: HOL's proof is 5 lines; this port is about 2.8x that
+    (14 own lines), because Lean destructs the recursive result pair explicitly
+    in both directions and routes through the specification and `decsDeterm`. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
+  "evaluate_dec_run_eval_dec" 487]
+theorem evaluateDecRunEvalDec {σ : Type} (env : SemEnv Value) (d : Dec)
+    (r : State σ × Result (SemEnv Value) Value) (st : State σ) :
+    BigStepEvaluateDec true env st d r ↔ runEvalDec env st d = r := by
+  constructor
+  · intro h
+    cases hrun : runEvalDec env st d with
+    | mk st' res =>
+      have hspec := runEvalDecsSpec.1 d st env st' res hrun
+      have hr := (decsDeterm (σ := σ)).1 true env st d (st', res)
+        hspec r h
+      simpa [hrun] using hr
+  · intro h
+    cases hrun : runEvalDec env st d with
+    | mk st' res =>
+      rw [hrun] at h
+      rw [← h]
+      exact runEvalDecsSpec.1 d st env st' res hrun
+
+/-- HOL `evaluate_decs_run_eval_decs` (`interpScript.sml:497-505`).
+    Proof-length note: HOL's proof is 5 lines; this port is about 2.8x that
+    (14 own lines), because Lean destructs the recursive result pair explicitly
+    in both directions and routes through the specification and `decsDeterm`. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/interpScript.sml"
+  "evaluate_decs_run_eval_decs" 497]
+theorem evaluateDecsRunEvalDecs {σ : Type} (env : SemEnv Value)
+    (ds : List Dec) (r : State σ × Result (SemEnv Value) Value) (st : State σ) :
+    BigStepEvaluateDecs true env st ds r ↔ runEvalDecs env st ds = r := by
+  constructor
+  · intro h
+    cases hrun : runEvalDecs env st ds with
+    | mk st' res =>
+      have hspec := runEvalDecsSpec.2 ds env st st' res hrun
+      have hr := (decsDeterm (σ := σ)).2 true env st ds (st', res)
+        hspec r h
+      simpa [hrun] using hr
+  · intro h
+    cases hrun : runEvalDecs env st ds with
+    | mk st' res =>
+      rw [hrun] at h
+      rw [← h]
+      exact runEvalDecsSpec.2 ds env st st' res hrun
 
 end Flapjack.AltSemantics

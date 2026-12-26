@@ -177703,7 +177703,7 @@
   "lean_path": "Flapjack/AltSemantics/Interp.lean",
   "lean_name": "resultReturn",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture result_return_def_typed in interp_typed_probe.out: HOL states forall x : β, result_return x = λs : α. (s, Rval x) with result type (β, γ) result, so state, value and error types are independent. Lean resultReturn binds x after the independent σ, α and β carriers and returns fun s => (s, .val x), matching the source equation and independence. No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+  "reviewer": "Source comparison with the typed capture result_return_def_typed in interp_typed_probe.out: HOL states forall x : β, result_return x = λs : α. (s, Rval x) with result type (β, γ) result, so the state type α is an arbitrary type independent of the value type β and error type γ. Lean resultReturn binds independent type parameters {σ α β : Type} and x : α and states σ → σ × Result α β = fun s => (s, .val x); σ is the arbitrary state type, not the concrete State carrier, matching HOL's unconstrained α. No clause or carrier change; the statement mentions Result under SOUNDNESS item 8."
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
@@ -177712,7 +177712,7 @@
   "lean_path": "Flapjack/AltSemantics/Interp.lean",
   "lean_name": "resultRaise",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture result_raise_def_typed in interp_typed_probe.out: HOL states forall err : γ error_result, result_raise err = λs : α. (s, Rerr err) with result type (α, γ) result. Lean resultRaise keeps err as ErrorResult β, independent state σ and value α carriers, and returns fun s => (s, .err err). No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+  "reviewer": "Source comparison with the typed capture result_raise_def_typed in interp_typed_probe.out: HOL states forall err : γ error_result, result_raise err = λs : α. (s, Rerr err) with result type (α, γ) result, so state, value and error types are arbitrary and independent. Lean resultRaise binds the independent type parameters {σ α β : Type} and err : ErrorResult β and states σ → σ × Result α β = fun s => (s, .err err); σ is the arbitrary state type, not the concrete State carrier, matching HOL's unconstrained α. No clause or carrier change; the statement mentions Result under SOUNDNESS item 8."
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
@@ -177776,6 +177776,51 @@
   "lean_name": "runEvalDef",
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
-  "reviewer": "Source comparison with the typed capture run_eval_def_typed in interp_typed_probe.out for interpScript.sml:147-411: HOL conjoins the eighteen run_eval, run_eval_list and run_eval_match equations. Its shared 'ffi state type occurs in the vacuous st binders of the Lit and Raise equations and in the RHS state of Handle, App, Mat and the final match-cons equation because those equations use ^st; the other equations have independent state types α, β, γ, δ, ε, ζ, η, θ, ι, κ, 'k, μ, ν, ξ, ο and π, and App also has vacuous e1 : ζ and e2 : η. Lean runEvalDef binds σ₀ for the shared HOL 'ffi state type and fresh independent σ₁ through σ₁₆ for those sixteen types, including σ₆ and σ₇ for App's vacuous e1 and e2; the vacuous st in Lit/Raise and e1/e2 in App retain HOL's names with the unused-variable linter disabled for this declaration. The eighteen conjuncts keep HOL's binder order and literal equations (Lit, Raise, Handle, Con, Var, Fun, App with EvalOp/FunApp/Force/Simple branches, Log, If, Mat, Let, Letrec, Tannot, Lannot, list nil/cons and match nil/cons), Result tags, record updates and reverse/nsAppend calls. The proof discharges each conjunct with the private equation lemmas and the chosen-witness specifications. Inherits reals_as_rational_cuts through doApp/doLog/doIf and the related primitive operations (SOUNDNESS item 8). No quantifier, premise or carrier change; relation and state names appear under SOUNDNESS item 8."
+  "reviewer": "Source comparison with the typed capture run_eval_def_typed in interp_typed_probe.out for interpScript.sml:147-411: HOL conjoins the eighteen run_eval, run_eval_list and run_eval_match equations. Its shared 'ffi state type occurs in the vacuous st binders of the Lit and Raise equations and in the RHS state of Handle, App, Mat and the final match-cons equation because those equations use ^st; the other equations have independent state types α, β, γ, δ, ε, ζ, η, θ, ι, κ, 'k, μ, ν, ξ, ο and π, and App also has vacuous e1 : ζ and e2 : η. Lean runEvalDef binds σ₀ for the shared HOL 'ffi state type and fresh independent σ₁ through σ₁₆ for those sixteen types, including σ₆ and σ₇ for App's vacuous e1 and e2; the vacuous st in Lit/Raise and e1/e2 in App retain HOL's names with the unused-variable linter disabled for this declaration. HOL quantifies the free es of the App clause outermost in the theorem; Lean binds es inside that conjunct, which is equivalent because es occurs only there. The eighteen conjuncts keep HOL's binder order and literal equations (Lit, Raise, Handle, Con, Var, Fun, App with EvalOp/FunApp/Force/Simple branches, Log, If, Mat, Let, Letrec, Tannot, Lannot, list nil/cons and match nil/cons), Result tags, record updates and reverse/nsAppend calls. The proof discharges each conjunct with the private equation lemmas and the chosen-witness specifications. Proof-length note: HOL's proof is 98 lines; this port is about 5.8x that with the private equation helpers and evalMatchResultExists counted (38 own lines and 534 helper lines, 572 total), because each equation is discharged separately from the chosen result functions. Inherits reals_as_rational_cuts through doApp/doLog/doIf and the related primitive operations (SOUNDNESS item 8). No quantifier, premise or carrier change; relation and state names appear under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_dec_def",
+  "hol_line": 413,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture run_eval_dec_def_typed in interp_typed_probe.out for interpScript.sml:413-458: HOL defines the run_eval_dec clauses Dlet, Dletrec, Dtype, Denv, Dtabbrev, Dexn, Dmod and Dlocal over v sem_env, one arbitrary state type 'ffi, and dec. Lean runEvalDec is a mutual structural recursive definition with runEvalDecs, tagged with run_eval_dec_def, keeping HOL's clause order and equations: the Dlet condition (patBindings p).Nodup ∧ everyExp (oneConCheck env.c) e = true with runEval, pmatch cases .typeError/.noMatch/.match and record result, the Dletrec ALL_DISTINCT and EVERY condition rendered with Nodup and List.all = true, the Dtype checkDupCtors condition and nextTypeStamp update, the Denv declareEnv cases, the Dtabbrev pair, the Dexn nextExnStamp update and .exnStamp payload, and the Dmod namespace lifts; locs/tvs/tn/t are vacuous pattern binders prefixed with underscores in Lean. The state type is the free type variable σ and all other payload carriers match the typed capture. No quantifier, premise or carrier change; relation, state and primitive names appear under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_dec_def",
+  "hol_line": 413,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalDecs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture run_eval_dec_def_typed in interp_typed_probe.out for interpScript.sml:459-466: HOL defines the run_eval_decs clauses [] and d::ds. Lean runEvalDecs is the mutual structural recursive companion of runEvalDec, tagged with run_eval_dec_def, keeping HOL's clause order: [] returns (st, Rval <|v := nsEmpty; c := nsEmpty|>), and d::ds cases runEvalDec env st d on Rval env' (then runEvalDecs (extendDecEnv env' env) st' ds and combines through combineDecResult env' r) or Rerr err (returning (st', Rerr err)). The shared state type is the free type variable σ and all other carriers match the typed capture, including extend_dec_env as extendDecEnv and combine_dec_result as combineDecResult. No quantifier, premise or carrier change; relation, state and primitive names appear under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_decs_spec",
+  "hol_line": 469,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalDecsSpec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture run_eval_decs_spec_typed in interp_typed_probe.out: HOL states two conjuncts over one shared state type α: forall d st env st' r, run_eval_dec env st d = (st', r) ⇒ evaluate_dec T env st d (st', r), and forall ds env st st' r, run_eval_decs env st ds = (st', r) ⇒ evaluate_decs T env st ds (st', r). Lean runEvalDecsSpec keeps the two conjuncts, their exact binder orders d st env st' r and ds env st st' r, the shared σ and the equality-to-evaluation implication shapes, rendering evaluate_dec/evaluate_decs as BigStepEvaluateDec/BigStepEvaluateDecs with T as true. The proof applies the nested Dec.rec induction over Dec and List Dec matching HOL's dec_induction and then list induction, spelling out the mutual clauses and error/match cases explicitly. Proof-length note: HOL's proof is 8 lines; this port is about 21.2x that (170 own lines), because Lean spells out the ten mutual structural clauses and their if/match/error cases explicitly instead of using HOL's every_case_tac and metis_tac after the mutual induction. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "evaluate_dec_run_eval_dec",
+  "hol_line": 487,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "evaluateDecRunEvalDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_run_eval_dec_typed in interp_typed_probe.out: HOL states forall env d r st, evaluate_dec T env st d r ⇔ run_eval_dec env st d = r, with r : α state # (v sem_env, v) result and st : α state sharing one state type. Lean evaluateDecRunEvalDec keeps binder order env d r st, the same ↔ and shared σ, and renders evaluate_dec as BigStepEvaluateDec. The proof uses runEvalDecsSpec.1 and decsDeterm in the two directions. Proof-length note: HOL's proof is 5 lines; this port is about 2.8x that (14 own lines), because Lean destructs the recursive result pair explicitly in both directions and routes through the specification and decsDeterm. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec and decsDeterm under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "evaluate_decs_run_eval_decs",
+  "hol_line": 497,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "evaluateDecsRunEvalDecs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_decs_run_eval_decs_typed in interp_typed_probe.out: HOL states forall env ds r st, evaluate_decs T env st ds r ⇔ run_eval_decs env st ds = r, with r : α state # (v sem_env, v) result and st : α state sharing one state type. Lean evaluateDecsRunEvalDecs keeps binder order env ds r st, the same ↔ and shared σ, and renders evaluate_decs as BigStepEvaluateDecs. The proof uses runEvalDecsSpec.2 and decsDeterm in the two directions. Proof-length note: HOL's proof is 5 lines; this port is about 2.8x that (14 own lines), because Lean destructs the recursive result pair explicitly in both directions and routes through the specification and decsDeterm. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDecs and decsDeterm under SOUNDNESS item 8."
 }
 ]
