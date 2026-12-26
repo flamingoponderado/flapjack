@@ -5,6 +5,7 @@ public import Flapjack.SemanticPrimitivesHOL.ApplyProps
 public import Flapjack.AstHOL.GeneratedSize
 public import Flapjack.Misc.Pair
 import Flapjack.SemanticPrimitivesProps.Declarations
+import Flapjack.AltSemantics.Determ
 import Flapjack.EvaluateHOL.Measure
 import Flapjack.Misc.ProofTactics.Cases
 
@@ -2075,5 +2076,722 @@ theorem evaluateRaiseEmptyCtor {σ : Type} :
   · exact ⟨.abort .typeError,
       BigStepEvaluate.raiseRerr ck env (.con cn []) s s (.abort .typeError)
         (BigStepEvaluate.conBadCheck ck env cn [] s hcheck)⟩
+
+
+private theorem expSizeHOL_raise_lt (e : AstHOL.Exp) :
+    expSizeHOL e < expSizeHOL (.raise e) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_handle_lt (e : AstHOL.Exp) (l : List (Pat × AstHOL.Exp)) :
+    expSizeHOL e < expSizeHOL (.handle e l) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_mat_body_lt (e : AstHOL.Exp)
+    (l : List (Pat × AstHOL.Exp)) :
+    expSizeHOL e < expSizeHOL (.mat e l) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_log_left_lt (op : Lop) (e1 e2 : AstHOL.Exp) :
+    expSizeHOL e1 < expSizeHOL (.log op e1 e2) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_log_right_lt (op : Lop) (e1 e2 : AstHOL.Exp) :
+    expSizeHOL e2 < expSizeHOL (.log op e1 e2) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_if_first_lt (e1 e2 e3 : AstHOL.Exp) :
+    expSizeHOL e1 < expSizeHOL (.if_ e1 e2 e3) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_if_second_lt (e1 e2 e3 : AstHOL.Exp) :
+    expSizeHOL e2 < expSizeHOL (.if_ e1 e2 e3) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_if_third_lt (e1 e2 e3 : AstHOL.Exp) :
+    expSizeHOL e3 < expSizeHOL (.if_ e1 e2 e3) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_let_first_lt (n : Option VarN) (e1 e2 : AstHOL.Exp) :
+    expSizeHOL e1 < expSizeHOL (.let_ n e1 e2) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_let_second_lt (n : Option VarN) (e1 e2 : AstHOL.Exp) :
+    expSizeHOL e2 < expSizeHOL (.let_ n e1 e2) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_letrec_body_lt
+    (funs : List (VarN × VarN × AstHOL.Exp)) (e : AstHOL.Exp) :
+    expSizeHOL e < expSizeHOL (.letrec funs e) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_tannot_body_lt (e : AstHOL.Exp) (t : AstT) :
+    expSizeHOL e < expSizeHOL (.tannot e t) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem expSizeHOL_lannot_body_lt (e : AstHOL.Exp) (l : Locs) :
+    expSizeHOL e < expSizeHOL (.lannot e l) := by
+  simp only [expSizeHOL]
+  omega
+
+private theorem clockCondOfLe {σ : Type} {s : State σ} {count : Nat}
+    {e' e : AstHOL.Exp} (hclk : s.clock ≤ count)
+    (hsz : expSizeHOL e' < expSizeHOL e) :
+    s.clock < count ∨ s.clock = count ∧ expSizeHOL e' < expSizeHOL e := by
+  rcases Nat.lt_or_eq_of_le hclk with hlt | hEq
+  · exact Or.inl hlt
+  · exact Or.inr ⟨hEq, hsz⟩
+
+private theorem op_of_getOpClass_funApp (op : Op)
+    (h : getOpClass op = .funApp) : op = .opapp := by
+  cases op with
+  | thunkOp t =>
+      by_cases ht : t = .forceThunk
+      · simp [getOpClass, ht] at h
+      · simp [getOpClass, ht] at h
+  | _ => simp [getOpClass] at h ⊢
+
+private theorem op_of_getOpClass_force (op : Op)
+    (h : getOpClass op = .force) : op = .thunkOp .forceThunk := by
+  cases op with
+  | thunkOp t =>
+      simp [getOpClass] at h ⊢
+      exact h
+  | _ => simp [getOpClass] at h
+
+private theorem op_of_getOpClass_evalOp (op : Op)
+    (h : getOpClass op = .evalOp) : op = .eval := by
+  cases op with
+  | thunkOp t =>
+      by_cases ht : t = .forceThunk
+      · simp [getOpClass, ht] at h
+      · simp [getOpClass, ht] at h
+  | _ => simp [getOpClass] at h ⊢
+
+private theorem bigStepOpClass_simple_of_getOpClass (op : Op)
+    (h : getOpClass op = .simple) : BigStepOpClass op .simple := by
+  cases op with
+  | thunkOp t =>
+      by_cases ht : t = .forceThunk
+      · simp [getOpClass, ht] at h
+      · exact BigStepOpClass.thunkSimple t ht
+  | opapp => simp [getOpClass] at h
+  | eval => simp [getOpClass] at h
+  | ffi name => exact BigStepOpClass.ffi name
+  | shift w s n => exact BigStepOpClass.shift w s n
+  | _ =>
+      refine BigStepOpClass.simple _ ?_
+      simp
+
+private theorem bigStepOpClass_eval_not_funApp :
+    ¬ BigStepOpClass .eval .funApp := by
+  intro h
+  cases h
+
+private theorem bigStepOpClass_eval_not_force :
+    ¬ BigStepOpClass .eval .force := by
+  intro h
+  cases h
+
+private theorem doApp_eval_none {σ : Type} (state : Store Value × HolFfiState σ)
+    (vs : List Value) : doApp state .eval vs = none := by
+  simp [doApp, doAppNumericCore, doAppBasic]
+
+/-- HOL `big_clocked_total_lem` (`bigClockScript.sml:537-679`, `[local]`).
+    Proof-length note: HOL's proof is 138 lines; this port is about 3.5x that
+    with the private size and operator-class helpers counted (486 total lines),
+    because the well-founded induction and every expression constructor and
+    application class are written explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_total_lem" 537]
+theorem bigClockedTotalLem {σ : Type} :
+    ∀ (count_e : Nat × AstHOL.Exp) (env : SemEnv Value) (s : State σ),
+      ∃ (s' : State σ) (r : Result Value Value),
+        BigStepEvaluate true env { s with clock := count_e.1 } count_e.2 (s', r) := by
+  intro count_e env s
+  revert env s
+  refine WellFounded.induction (C := fun ce : Nat × AstHOL.Exp =>
+    ∀ (env : SemEnv Value) (s : State σ),
+      ∃ (s' : State σ) (r : Result Value Value),
+        BigStepEvaluate true env { s with clock := ce.1 } ce.2 (s', r))
+    wfLem count_e ?_
+  intro ce ih env s
+  rcases ce with ⟨count, e⟩
+  have ihRel : ∀ (c : Nat) (e' : AstHOL.Exp),
+      (c < count ∨ c = count ∧ expSizeHOL e' < expSizeHOL e) →
+        ∀ (env' : SemEnv Value) (s' : State σ),
+          ∃ (s1 : State σ) (r1 : Result Value Value),
+            BigStepEvaluate true env' { s' with clock := c } e' (s1, r1) := by
+    intro c e' hrel env' s'
+    refine ih (c, e') ?_ env' s'
+    simpa [holLex] using hrel
+  cases e with
+  | lit l =>
+      exact ⟨{ s with clock := count }, .val (.litv l),
+        BigStepEvaluate.lit true env l { s with clock := count }⟩
+  | raise e' =>
+      obtain ⟨s1, r1, he⟩ := ihRel count e'
+        (Or.inr ⟨rfl, expSizeHOL_raise_lt e'⟩) env s
+      cases r1 with
+      | val v =>
+          exact ⟨s1, .err (.raise v),
+            BigStepEvaluate.raiseRval true env e' { s with clock := count } s1 v he⟩
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluate.raiseRerr true env e' { s with clock := count } s1 err he⟩
+  | handle e' pes =>
+      obtain ⟨s1, r1, he⟩ := ihRel count e'
+        (Or.inr ⟨rfl, expSizeHOL_handle_lt e' pes⟩) env s
+      cases r1 with
+      | val v =>
+          exact ⟨s1, .val v,
+            BigStepEvaluate.handleRval true env e' pes { s with clock := count } s1 v he⟩
+      | err err =>
+          cases err with
+          | abort a =>
+              exact ⟨s1, .err (.abort a),
+                BigStepEvaluate.handleAbort true env e' pes
+                  { s with clock := count } s1 a he⟩
+          | raise v =>
+              have hclk : s1.clock ≤ count := by
+                simpa using clockMonotone.1 true env { s with clock := count } e'
+                  (s1, .err (.raise v)) he s1 (.err (.raise v)) ⟨rfl, rfl⟩
+              by_cases hcan : canPmatchAll env.c s1.refs (pes.map Prod.fst) v = true
+              · have hprem : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+                    p1 < count ∨ p1 = count ∧
+                      expSizeHOL p2 < expSizeHOL e' +
+                        (listSizeHOL (pairSizeHOL patSize expSizeHOL) pes + 1) →
+                      ∀ (s' : State σ) (env' : SemEnv Value),
+                        ∃ (s1' : State σ) (r1' : Result Value Value),
+                          BigStepEvaluate true env' { s' with clock := p1 } p2
+                            (s1', r1') := by
+                  intro p1 p2 hcond s' env'
+                  refine ihRel p1 p2 ?_ env' s'
+                  rcases hcond with hlt | ⟨heq, hsz⟩
+                  · exact Or.inl hlt
+                  · refine Or.inr ⟨heq, ?_⟩
+                    rw [expSizeHOL_handle_eq e' pes]
+                    exact hsz
+                obtain ⟨s2, r2, hm⟩ :=
+                  evalHandleTotal env s1 pes 0 count v v e' ⟨hprem, hclk⟩
+                exact ⟨s2, r2,
+                  BigStepEvaluate.handleMatch true env e' pes v
+                    { s with clock := count } s1 (s2, r2) he hm hcan⟩
+              · exact ⟨s1, .err (.abort .typeError),
+                  BigStepEvaluate.handleNoMatch true env e' pes v
+                    { s with clock := count } s1 he hcan⟩
+  | con cn es =>
+      have hprem : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+          p1 < count ∨ p1 = count ∧
+            expSizeHOL p2 < expSizeHOL (.con cn es.reverse) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p1 } p2 (s1, r1) := by
+        intro p1 p2 hcond s' env'
+        refine ihRel p1 p2 ?_ env' s'
+        rcases hcond with hlt | ⟨heq, hsz⟩
+        · exact Or.inl hlt
+        · rw [expSizeHOL_con_reverse cn es] at hsz
+          exact Or.inr ⟨heq, hsz⟩
+      obtain ⟨s2, r2, hlist⟩ := evalListTotal s env es.reverse cn count hprem
+      cases r2 with
+      | err err =>
+          by_cases hcheck : doConCheck env.c cn es.length = true
+          · exact ⟨s2, .err err,
+              BigStepEvaluate.conErr true env cn es err
+                { s with clock := count } s2 hcheck hlist⟩
+          · exact ⟨{ s with clock := count }, .err (.abort .typeError),
+              BigStepEvaluate.conBadCheck true env cn es
+                { s with clock := count } hcheck⟩
+      | val vs =>
+          by_cases hcheck : doConCheck env.c cn es.length = true
+          · obtain ⟨v, hv⟩ :=
+              Flapjack.SemanticPrimitivesProps.doConCheck_buildConv
+                env.c cn vs.reverse es.length hcheck
+            exact ⟨s2, .val v,
+              BigStepEvaluate.conNone true env cn es vs
+                { s with clock := count } s2 v hcheck hv hlist⟩
+          · exact ⟨{ s with clock := count }, .err (.abort .typeError),
+              BigStepEvaluate.conBadCheck true env cn es
+                { s with clock := count } hcheck⟩
+  | var n =>
+      cases hlook : nsLookup env.v n with
+      | some v =>
+          exact ⟨{ s with clock := count }, .val v,
+            BigStepEvaluate.varSome true env n v { s with clock := count } hlook⟩
+      | none =>
+          exact ⟨{ s with clock := count }, .err (.abort .typeError),
+            BigStepEvaluate.varNone true env n { s with clock := count } hlook⟩
+  | fn n e' =>
+      exact ⟨{ s with clock := count }, .val (.closure env n e'),
+        BigStepEvaluate.fn true env n e' { s with clock := count }⟩
+  | app op es =>
+      have hprem : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+          p1 < count ∨ p1 = count ∧
+            expSizeHOL p2 < expSizeHOL (.app op es.reverse) →
+          ∀ (s' : State σ) (env' : SemEnv Value),
+            ∃ (s1 : State σ) (r1 : Result Value Value),
+              BigStepEvaluate true env' { s' with clock := p1 } p2 (s1, r1) := by
+        intro p1 p2 hcond s' env'
+        refine ihRel p1 p2 ?_ env' s'
+        rcases hcond with hlt | ⟨heq, hsz⟩
+        · exact Or.inl hlt
+        · rw [expSizeHOL_app_reverse op es] at hsz
+          exact Or.inr ⟨heq, hsz⟩
+      obtain ⟨s2, r2, hlist⟩ := evalListTotalApp s env es.reverse 0 count op hprem
+      cases r2 with
+      | err err =>
+          exact ⟨s2, .err err,
+            BigStepEvaluate.appErr true env op es err
+              { s with clock := count } s2 hlist⟩
+      | val vs =>
+          have hclk : s2.clock ≤ count := by
+            simpa using clockMonotone.2.1 true env { s with clock := count }
+              es.reverse (s2, .val vs) hlist s2 (.val vs) ⟨rfl, rfl⟩
+          have hltClock : s2.clock ≠ 0 → s2.clock - 1 < count := by
+            intro hne
+            have hpos : 0 < s2.clock := Nat.pos_of_ne_zero hne
+            omega
+          cases hclass : getOpClass op with
+          | funApp =>
+              have hop := op_of_getOpClass_funApp op hclass
+              subst op
+              cases happ : doOpApp vs.reverse with
+              | none =>
+                  exact ⟨s2, .err (.abort .typeError),
+                    BigStepEvaluate.appFunAppNone .opapp true env es vs
+                      { s with clock := count } s2 hlist happ BigStepOpClass.opapp⟩
+              | some pair =>
+                  rcases pair with ⟨env', e2⟩
+                  by_cases hzero : s2.clock = 0
+                  · exact ⟨s2, .err (.abort .timeoutError),
+                      BigStepEvaluate.appFunAppTimeout .opapp true env es vs
+                        env' e2 { s with clock := count } s2 hlist happ hzero
+                        BigStepOpClass.opapp (by simp)⟩
+                  · obtain ⟨s3, r3, he2⟩ := ihRel (s2.clock - 1) e2
+                      (Or.inl (hltClock hzero)) env' s2
+                    have hclockT : true → s2.clock ≠ 0 := by
+                      intro _h
+                      exact hzero
+                    exact ⟨s3, r3,
+                      BigStepEvaluate.appFunApp .opapp true env es vs env' e2
+                        (s3, r3) { s with clock := count } s2 hlist happ
+                        hclockT BigStepOpClass.opapp he2⟩
+          | force =>
+              have hop := op_of_getOpClass_force op hclass
+              subst op
+              cases hthunk : destThunk vs.reverse s2.refs with
+              | badRef =>
+                  exact ⟨s2, .err (.abort .typeError),
+                    BigStepEvaluate.appForceBadRef true env (.thunkOp .forceThunk)
+                      es vs { s with clock := count } s2 hlist
+                      BigStepOpClass.forceThunk hthunk⟩
+              | notThunk =>
+                  exact ⟨s2, .err (.abort .typeError),
+                    BigStepEvaluate.appForceNotThunk true env (.thunkOp .forceThunk)
+                      es vs { s with clock := count } s2 hlist
+                      BigStepOpClass.forceThunk hthunk⟩
+              | isThunk mode value =>
+                  cases mode with
+                  | evaluated =>
+                      exact ⟨s2, .val value,
+                        BigStepEvaluate.appForceEvaluated true env
+                          (.thunkOp .forceThunk) es vs value
+                          { s with clock := count } s2 hlist
+                          BigStepOpClass.forceThunk hthunk⟩
+                  | notEvaluated =>
+                      cases happ : doOpApp [value, .conv none []] with
+                      | none =>
+                          exact ⟨s2, .err (.abort .typeError),
+                            BigStepEvaluate.appForceNoApp true env
+                              (.thunkOp .forceThunk) es vs
+                              { s with clock := count } s2 value hlist
+                              BigStepOpClass.forceThunk hthunk happ⟩
+                      | some pair =>
+                          rcases pair with ⟨env', e2⟩
+                          by_cases hzero : s2.clock = 0
+                          · exact ⟨s2, .err (.abort .timeoutError),
+                              BigStepEvaluate.appForceTimeout true env
+                                (.thunkOp .forceThunk) es vs
+                                { s with clock := count } s2 value (env', e2)
+                                hlist BigStepOpClass.forceThunk hthunk happ
+                                (by simp) hzero⟩
+                          · obtain ⟨s3, r3, he2⟩ := ihRel (s2.clock - 1) e2
+                              (Or.inl (hltClock hzero)) env' s2
+                            have hclockT : true → s2.clock ≠ 0 := by
+                              intro _h
+                              exact hzero
+                            cases r3 with
+                            | err err =>
+                                exact ⟨s3, .err err,
+                                  BigStepEvaluate.appForceErr true env
+                                    (.thunkOp .forceThunk) es vs
+                                    { s with clock := count } s2 value env' e2
+                                    s3 err hlist BigStepOpClass.forceThunk hthunk
+                                    happ hclockT he2⟩
+                            | val vs2 =>
+                                cases hupd :
+                                    updateThunk vs.reverse s3.refs [vs2] with
+                                | none =>
+                                    exact ⟨s3, .err (.abort .typeError),
+                                      BigStepEvaluate.appForceUpdateNone true env
+                                        (.thunkOp .forceThunk) es vs
+                                        { s with clock := count } s2 value env' e2
+                                        s3 vs2 hlist BigStepOpClass.forceThunk
+                                        hthunk happ hclockT he2 hupd⟩
+                                | some refs =>
+                                    exact ⟨{ s3 with refs := refs }, .val vs2,
+                                      BigStepEvaluate.appForceUpdateSome true env
+                                        (.thunkOp .forceThunk) es vs
+                                        { s with clock := count } s2 value env' e2
+                                        s3 vs2 refs hlist BigStepOpClass.forceThunk
+                                        hthunk happ hclockT he2 hupd⟩
+          | evalOp =>
+              have hop := op_of_getOpClass_evalOp op hclass
+              subst op
+              have hnone : doApp (s2.refs, s2.ffi) .eval vs.reverse = none :=
+                doApp_eval_none _ _
+              exact ⟨s2, .err (.abort .typeError),
+                BigStepEvaluate.appBad true env .eval es vs
+                  { s with clock := count } s2 hlist hnone
+                  bigStepOpClass_eval_not_funApp bigStepOpClass_eval_not_force⟩
+          | simple =>
+              have hsimple := bigStepOpClass_simple_of_getOpClass op hclass
+              have hnot := (opClass11 op).1 hsimple
+              cases hdo : doApp (s2.refs, s2.ffi) op vs.reverse with
+              | none =>
+                  exact ⟨s2, .err (.abort .typeError),
+                    BigStepEvaluate.appBad true env op es vs
+                      { s with clock := count } s2 hlist hdo hnot.2 hnot.1⟩
+              | some result =>
+                  rcases result with ⟨⟨refs', ffi'⟩, res⟩
+                  exact ⟨{ s2 with refs := refs', ffi := ffi' }, res,
+                    BigStepEvaluate.appSimple true env op es vs res
+                      { s with clock := count } s2 refs' ffi' hlist hdo hsimple⟩
+  | log lop e1 e2 =>
+      obtain ⟨s1, r1, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_log_left_lt lop e1 e2⟩) env s
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluate.logErr true env lop e1 e2 err
+              { s with clock := count } s1 he1⟩
+      | val v =>
+          cases hlog : doLog lop v e2 with
+          | none =>
+              exact ⟨s1, .err (.abort .typeError),
+                BigStepEvaluate.logNone true env lop e1 e2 v
+                  { s with clock := count } s1 he1 hlog⟩
+          | some ov =>
+              cases ov with
+              | val bv =>
+                  exact ⟨s1, .val bv,
+                    BigStepEvaluate.logVal true env lop e1 e2 v bv
+                      { s with clock := count } s1 he1 hlog⟩
+              | exp e' =>
+                  have heq : e' = e2 :=
+                    Flapjack.EvaluateHOL.doLog_selected lop v e2 e' hlog
+                  subst e'
+                  have hclk : s1.clock ≤ count := by
+                    simpa using clockMonotone.1 true env { s with clock := count }
+                      e1 (s1, .val v) he1 s1 (.val v) ⟨rfl, rfl⟩
+                  obtain ⟨s2, r2, he2⟩ := ihRel s1.clock e2
+                    (clockCondOfLe hclk (expSizeHOL_log_right_lt lop e1 e2))
+                    env s1
+                  exact ⟨s2, r2,
+                    BigStepEvaluate.logExp true env lop e1 e2 v e2
+                      (s2, r2) { s with clock := count } s1 he1 hlog he2⟩
+  | if_ e1 e2 e3 =>
+      obtain ⟨s1, r1, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_if_first_lt e1 e2 e3⟩) env s
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluate.ifErr true env e1 e2 e3 err
+              { s with clock := count } s1 he1⟩
+      | val v =>
+          cases hif : doIf v e2 e3 with
+          | none =>
+              exact ⟨s1, .err (.abort .typeError),
+                BigStepEvaluate.ifNone true env e1 e2 e3 v
+                  { s with clock := count } s1 he1 hif⟩
+          | some chosen =>
+              have hsel := Flapjack.EvaluateHOL.doIf_selected v e2 e3 chosen hif
+              have hclk : s1.clock ≤ count := by
+                simpa using clockMonotone.1 true env { s with clock := count }
+                  e1 (s1, .val v) he1 s1 (.val v) ⟨rfl, rfl⟩
+              rcases hsel with hchosen | hchosen
+              · subst chosen
+                obtain ⟨s2, r2, he2⟩ := ihRel s1.clock e2
+                  (clockCondOfLe hclk (expSizeHOL_if_second_lt e1 e2 e3))
+                  env s1
+                exact ⟨s2, r2,
+                  BigStepEvaluate.ifExp true env e1 e2 e3 v e2
+                    (s2, r2) { s with clock := count } s1 he1 hif he2⟩
+              · subst chosen
+                obtain ⟨s2, r2, he2⟩ := ihRel s1.clock e3
+                  (clockCondOfLe hclk (expSizeHOL_if_third_lt e1 e2 e3))
+                  env s1
+                exact ⟨s2, r2,
+                  BigStepEvaluate.ifExp true env e1 e2 e3 v e3
+                    (s2, r2) { s with clock := count } s1 he1 hif he2⟩
+  | mat e1 pes =>
+      obtain ⟨s1, r1, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_mat_body_lt e1 pes⟩) env s
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluate.matErr true env e1 pes err
+              { s with clock := count } s1 he1⟩
+      | val v =>
+          have hclk : s1.clock ≤ count := by
+            simpa using clockMonotone.1 true env { s with clock := count }
+              e1 (s1, .val v) he1 s1 (.val v) ⟨rfl, rfl⟩
+          by_cases hcan : canPmatchAll env.c s1.refs (pes.map Prod.fst) v = true
+          · have hprem : ∀ (p1 : Nat) (p2 : AstHOL.Exp),
+                p1 < count ∨ p1 = count ∧
+                  expSizeHOL p2 < expSizeHOL (.mat e1 pes) →
+                ∀ (s' : State σ) (env' : SemEnv Value),
+                  ∃ (s1' : State σ) (r1' : Result Value Value),
+                    BigStepEvaluate true env' { s' with clock := p1 } p2
+                      (s1', r1') := by
+              intro p1 p2 hcond s' env'
+              exact ihRel p1 p2 hcond env' s'
+            obtain ⟨s2, r2, hm⟩ :=
+              evalMatchTotal s1 env pes 0 count v bindExnV e1 ⟨hprem, hclk⟩
+            exact ⟨s2, r2,
+              BigStepEvaluate.matMatch true env e1 pes v
+                (s2, r2) { s with clock := count } s1 he1 hm hcan⟩
+          · exact ⟨s1, .err (.abort .typeError),
+              BigStepEvaluate.matNoMatch true env e1 pes v
+                { s with clock := count } s1 he1 hcan⟩
+  | let_ n e1 e2 =>
+      obtain ⟨s1, r1, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_let_first_lt n e1 e2⟩) env s
+      cases r1 with
+      | err err =>
+          exact ⟨s1, .err err,
+            BigStepEvaluate.letErr true env n e1 e2 err
+              { s with clock := count } s1 he1⟩
+      | val v =>
+          have hclk : s1.clock ≤ count := by
+            simpa using clockMonotone.1 true env { s with clock := count }
+              e1 (s1, .val v) he1 s1 (.val v) ⟨rfl, rfl⟩
+          obtain ⟨s2, r2, he2⟩ := ihRel s1.clock e2
+            (clockCondOfLe hclk (expSizeHOL_let_second_lt n e1 e2))
+            { env with v := nsOptBind n v env.v } s1
+          exact ⟨s2, r2,
+            BigStepEvaluate.letExp true env n e1 e2 v (s2, r2)
+              { s with clock := count } s1 he1 he2⟩
+  | letrec funs e1 =>
+      by_cases hdist : (funs.map Prod.fst).Nodup
+      · obtain ⟨s2, r2, he2⟩ := ihRel count e1
+          (Or.inr ⟨rfl, expSizeHOL_letrec_body_lt funs e1⟩)
+          { env with v := buildRecEnv funs env env.v } s
+        exact ⟨s2, r2,
+          BigStepEvaluate.letrecOk true env funs e1 (s2, r2)
+            { s with clock := count } hdist he2⟩
+      · exact ⟨{ s with clock := count }, .err (.abort .typeError),
+          BigStepEvaluate.letrecBad true env funs e1
+            { s with clock := count } hdist⟩
+  | tannot e1 t =>
+      obtain ⟨s2, r2, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_tannot_body_lt e1 t⟩) env s
+      exact ⟨s2, r2,
+        BigStepEvaluate.tannot true env e1 t { s with clock := count } (s2, r2) he1⟩
+  | lannot e1 l =>
+      obtain ⟨s2, r2, he1⟩ := ihRel count e1
+        (Or.inr ⟨rfl, expSizeHOL_lannot_body_lt e1 l⟩) env s
+      exact ⟨s2, r2,
+        BigStepEvaluate.lannot true env e1 l { s with clock := count } (s2, r2) he1⟩
+
+
+/-- HOL `big_clocked_total` (`bigClockScript.sml:681-686`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_total" 681]
+theorem bigClockedTotal {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (e : AstHOL.Exp),
+      ∃ (s' : State σ) (r : Result Value Value),
+        BigStepEvaluate true env s e (s', r) := by
+  intro s env e
+  obtain ⟨s', r, h⟩ := bigClockedTotalLem (s.clock, e) env s
+  exact ⟨s', r, h⟩
+
+/-- HOL `big_clocked_list_total` (`bigClockScript.sml:688-696`).
+    Proof-length note: HOL's proof is 5 lines; this port is about 4x that (20
+    own lines), because the induction explicitly destructs each head and tail
+    result shape. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_list_total" 688]
+theorem bigClockedListTotal {σ : Type} :
+    ∀ (es : List AstHOL.Exp) (env : SemEnv Value) (s : State σ),
+      ∃ (r : State σ × Result (List Value) Value),
+        BigStepEvaluateList true env s es r := by
+  intro es env s
+  induction es generalizing env s with
+  | nil =>
+      exact ⟨(s, .val []), BigStepEvaluateList.nil true env s⟩
+  | cons h t ih =>
+      obtain ⟨s1, r1, he⟩ := bigClockedTotal s env h
+      cases r1 with
+      | err err =>
+          exact ⟨(s1, .err err),
+            BigStepEvaluateList.consErr true env h t err s s1 he⟩
+      | val v =>
+          obtain ⟨rt, htail⟩ := ih env s1
+          rcases rt with ⟨s2, r2⟩
+          cases r2 with
+          | err err =>
+              exact ⟨(s2, .err err),
+                BigStepEvaluateList.consTailErr true env h t v err s s1 s2 he htail⟩
+          | val vs =>
+              exact ⟨(s2, .val (v :: vs)),
+                BigStepEvaluateList.consVal true env h t v vs s s1 s2 he htail⟩
+
+private theorem bigStepEvaluateTimeout0 {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0 := by
+  intro ck env s e r1 h
+  apply BigStepEvaluate.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_2 := fun ck env s es r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+  close_cases => first
+    | assumption
+    | grind [doApp_not_timeout]
+
+private theorem bigStepEvaluateListTimeout0 {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (es : List AstHOL.Exp)
+      (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0 := by
+  intro ck env s es r1 h
+  apply BigStepEvaluateList.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_2 := fun ck env s es r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+  close_cases => first
+    | assumption
+    | grind [doApp_not_timeout]
+
+private theorem bigStepEvaluateMatchTimeout0 {σ : Type} :
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0 := by
+  intro ck env s v pes err_v r1 h
+  apply BigStepEvaluateMatch.rec
+    (motive_1 := fun ck env s e r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_2 := fun ck env s es r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+    (motive_3 := fun ck env s v pes err_v r1 _ =>
+      ∀ (s' : State σ),
+        (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0)
+  close_cases => first
+    | assumption
+    | grind [doApp_not_timeout]
+
+/-- HOL `big_clocked_timeout_0` (`bigClockScript.sml:698-729`).
+    Proof-length note: HOL's proof is 8 lines; this port is about 5.5x that
+    with the three private timeout-zero helpers counted (2 own lines and 42
+    helper lines), because each mutual relation's constructor cases use a
+    separate recursor. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_timeout_0" 698]
+theorem bigClockedTimeout0 {σ : Type} :
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+        (r1 : State σ × Result Value Value),
+      BigStepEvaluate ck env s e r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0) ∧
+    (∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (es : List AstHOL.Exp)
+        (r1 : State σ × Result (List Value) Value),
+      BigStepEvaluateList ck env s es r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0) ∧
+    ∀ (ck : Bool) (env : SemEnv Value) (s : State σ) (v : Value)
+      (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+      (r1 : State σ × Result Value Value),
+      BigStepEvaluateMatch ck env s v pes err_v r1 →
+        ∀ (s' : State σ),
+          (r1 = (s', .err (.abort .timeoutError)) ∧ ck = true) → s'.clock = 0 :=
+  ⟨bigStepEvaluateTimeout0, bigStepEvaluateListTimeout0,
+    bigStepEvaluateMatchTimeout0⟩
+
+/-- HOL `big_clocked_unclocked_equiv_timeout`
+    (`bigClockScript.sml:731-744`).
+    Proof-length note: HOL's proof is 8 lines; this port is about 3.5x that
+    (28 own lines), because both directions explicitly assemble the total
+    evaluation, timeout-zero, determinism and clock-restoring steps. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
+  "big_clocked_unclocked_equiv_timeout" 731]
+theorem bigClockedUnclockedEquivTimeout {σ : Type} :
+    ∀ (s : State σ) (env : SemEnv Value) (e : AstHOL.Exp),
+      (∀ (r : State σ × Result Value Value),
+        ¬ BigStepEvaluate false env s e r) ↔
+      ∀ (c : Nat), ∃ (s' : State σ),
+        BigStepEvaluate true env { s with clock := c } e
+          (s', .err (.abort .timeoutError)) ∧ s'.clock = 0 := by
+  intro s env e
+  constructor
+  · intro hno c
+    obtain ⟨s1, r1, he⟩ := bigClockedTotal { s with clock := c } env e
+    by_cases htout : r1 = .err (.abort .timeoutError)
+    · have hclock := bigClockedTimeout0.1 true env { s with clock := c } e
+        (s1, r1) he s1 ⟨by simp [htout], rfl⟩
+      have he' : BigStepEvaluate true env { s with clock := c } e
+          (s1, .err (.abort .timeoutError)) := by
+        simpa [htout] using he
+      exact ⟨s1, he', hclock⟩
+    · exfalso
+      have hfalse := bigUnclockedIgnore.1 true env { s with clock := c } e
+        (s1, r1) he s.clock s1 r1 ⟨rfl, htout⟩
+      rw [withClockWithClock] at hfalse
+      exact hno _ (by simpa using hfalse)
+  · intro hall r hF
+    rcases r with ⟨s', r1⟩
+    have hunch := bigUnclockedUnchanged.1 false env s e (s', r1) hF rfl
+    obtain ⟨hne, _hceq⟩ := hunch
+    obtain ⟨c, hT, _hne', _hsclock⟩ :=
+      (bigClockedUnclockedEquiv s env e s' r1).mp hF
+    obtain ⟨s'', hT', _hclock0⟩ := hall c
+    have hdet := bigExpDeterm.1 true env { s with clock := c } e
+      ({ s' with clock := 0 }, r1) hT
+      (s'', Result.err (ErrorResult.abort Abort.timeoutError)) hT'
+    have hres : r1 = .err (.abort .timeoutError) := by
+      simpa using congrArg Prod.snd hdet
+    exact hne hres
 
 end Flapjack.AltSemantics
