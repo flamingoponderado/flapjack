@@ -2233,11 +2233,12 @@ theorem holDivUnfoldErrPath_ok {α β ε ρ seed : Type} [Nonempty ρ]
 @[hol "HOL/src/coalgebras/itreeScript.sml"
   "itree_rep_abs_itree_unfold_err_path" 422
   (total_function_inhabitants := [ρ])]
-theorem holDivItree_rep_abs_itree_unfold_err_path {α ε ρ seed : Type}
-    [Nonempty ρ] (f : seed → HolDivItreeNext α ε ρ seed)
-    (err : (ε → α → Bool) × (ε → α → ρ) × (ε → ρ)) (s : seed) :
+theorem holDivItree_rep_abs_itree_unfold_err_path
+    {α β ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext β ε ρ seed)
+    (err : (ε → β → Bool) × (ε → α → ρ) × (ε → ρ)) (s : seed) :
     ((holDivItreeAbs (holDivUnfoldErrPath f err s) :
-      HolDivItree (α ⊕ α) ε ρ)).rep =
+      HolDivItree (α ⊕ β) ε ρ)).rep =
       holDivUnfoldErrPath f err s := by
   rcases err with ⟨rel, errF, err0⟩
   unfold holDivItreeAbs
