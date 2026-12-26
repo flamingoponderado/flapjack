@@ -1,14 +1,18 @@
 module
 
 public import Flapjack.AltSemantics.BigSmallEquiv.Decs
+public import Flapjack.AltSemantics.BigSmallEquiv.Timeout
+public import Flapjack.AltSemantics.FunBigStepEquiv
+public import Flapjack.EvaluateProps.ClockIoConsequences
 import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
 /-!
-# `bigSmallEquivScript`: declaration-result and empty-context lemmas
+# `bigSmallEquivScript`: declaration helpers, totality and io-event lemmas
 
-Counterpart of the declaration-context helper lemmas of
+Counterpart of the declaration-context, empty-context, totality, io-event
+monotonicity and prefix-lub lemmas of
 `cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml`.
 -/
 
@@ -1587,7 +1591,8 @@ private theorem decsIoMono {σ : Type} :
 private theorem stateClockDecFfi {σ : Type} (ck : Bool) (s : State σ) :
     (if ck = true then ({ s with clock := s.clock - 1 } : State σ)
       else s).ffi = s.ffi := by
-  cases ck <;> rfl
+  cases ck
+  all_goals rfl
 
 private theorem stateClockUpdateFfi {σ : Type} (s : State σ) (clk : Nat) :
     ({ s with clock := clk } : State σ).ffi = s.ffi := rfl
@@ -1969,5 +1974,171 @@ theorem evaluateDecStateIoEventsMono {σ : Type} :
       evaluateDecCtxtsIoEventsMono ck env st' dcs
         (.val { v := alistToNs newVals, c := nsEmpty }) r hctxts
     exact ioEventsMonoHOL_trans _ _ _ ⟨h1, h2⟩
+
+private theorem bigDecDlocalNil {σ : Type} {ck : Bool}
+    {env : SemEnv Value} {st : State σ} {prog : List Dec}
+    {r : State σ × Result (SemEnv Value) Value}
+    (h : BigStepEvaluateDec ck env st (.dlocal [] prog) r) :
+    BigStepEvaluateDecs ck env st prog r := by
+  cases h with
+  | @dlocalOk s1 s2 env lds ds newEnv r hlds hds =>
+      cases hlds with
+      | nil =>
+          change BigStepEvaluateDecs ck (extendDecEnv emptyDecEnv env) st
+            prog r at hds
+          rw [extendDecEnvEmptyDecEnv.2 env] at hds
+          exact hds
+  | @dlocalErr s1 s2 env lds ds err hlds => cases hlds
+
+/-- HOL `lprefix_chain_evaluate_decs`
+    (`bigSmallEquivScript.sml:2419-2440`).
+    Proof-length note: HOL's proof is 15 lines; this port is 33 lines (about
+    2.2x), because the membership existentials, the functional-evaluation
+    bridge and both clock-order cases are written explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
+  "lprefix_chain_evaluate_decs" 2419]
+theorem lprefixChainEvaluateDecs {σ : Type} :
+    ∀ (st : State σ) (env : SemEnv Value) (prog : List Dec),
+      st.evalState = none →
+        HolLList.lprefixChain (fun l : HolLList HolIoEvent =>
+          ∃ (s : State σ),
+            l = HolLList.fromList s.ffi.ioEvents ∧
+              ∃ (k : Nat) (r : Result (SemEnv Value) Value),
+                BigStepEvaluateDecs true env { st with clock := k } prog
+                  (s, r)) := by
+  intro st env prog hnone l1 l2 h
+  rcases h with ⟨h1, h2⟩
+  rcases h1 with ⟨s1, hl1, k1, r1, hev1⟩
+  rcases h2 with ⟨s2, hl2, k2, r2, hev2⟩
+  have hnone1 : ({ st with clock := k1 } : State σ).evalState = none := by
+    simpa using hnone
+  have hnone2 : ({ st with clock := k2 } : State σ).evalState = none := by
+    simpa using hnone
+  have heq1 : Flapjack.EvaluateHOL.evaluateDecs { st with clock := k1 } env
+      prog = (s1, r1) :=
+    (functionalEvaluateDecs { st with clock := k1 } env prog s1 r1 hnone1).mpr
+      hev1
+  have heq2 : Flapjack.EvaluateHOL.evaluateDecs { st with clock := k2 } env
+      prog = (s2, r2) :=
+    (functionalEvaluateDecs { st with clock := k2 } env prog s2 r2 hnone2).mpr
+      hev2
+  rcases Nat.le_total k1 k2 with hle | hle
+  · left
+    rw [hl1, hl2]
+    apply (HolLList.lprefix_fromList _ _).mpr
+    have hmono := Flapjack.EvaluateProps.evaluateDecs_ffiMonoClock
+      k1 k2 st env prog hle
+    have hpref : s1.ffi.ioEvents <+: s2.ffi.ioEvents := by
+      simpa [heq1, heq2] using hmono.1
+    exact hpref
+  · right
+    rw [hl2, hl1]
+    apply (HolLList.lprefix_fromList _ _).mpr
+    have hmono := Flapjack.EvaluateProps.evaluateDecs_ffiMonoClock
+      k2 k1 st env prog hle
+    have hpref : s2.ffi.ioEvents <+: s1.ffi.ioEvents := by
+      simpa [heq1, heq2] using hmono.1
+    exact hpref
+
+/-- HOL `lprefix_lub_big_small`
+    (`bigSmallEquivScript.sml:2442-2475`).
+    Proof-length note: HOL's proof is 22 lines; this port is 87 lines with the
+    private `bigDecDlocalNil` helper counted (about 4x), because both
+    prefix-relation directions, timeout determinism, clock-ignoring closure
+    and evaluation-clock conversion are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
+  "lprefix_lub_big_small" 2442]
+theorem lprefixLubBigSmall {σ : Type} (st : State σ) (env : SemEnv Value)
+    (prog : List Dec) :
+    st.evalState = none ∧ BigStepDecsDiverges env st prog →
+      HolLList.lprefixLub (fun l : HolLList HolIoEvent =>
+          ∃ (s : State σ),
+            l = HolLList.fromList s.ffi.ioEvents ∧
+              ∃ (k : Nat) (r : Result (SemEnv Value) Value),
+                BigStepEvaluateDecs true env { st with clock := k } prog
+                  (s, r)) =
+        HolLList.lprefixLub (fun l : HolLList HolIoEvent =>
+          ∃ (s : SmallDeclState σ),
+            l = HolLList.fromList s.1.ffi.ioEvents ∧
+              Relation.ReflTransGen (smallDeclStepReln env)
+                (st, .decl (.dlocal [] prog), []) s) := by
+  intro h
+  let ls1 : HolLList HolIoEvent → Prop := fun l =>
+    ∃ (s : State σ),
+      l = HolLList.fromList s.ffi.ioEvents ∧
+        ∃ (k : Nat) (r : Result (SemEnv Value) Value),
+          BigStepEvaluateDecs true env { st with clock := k } prog (s, r)
+  let ls2 : HolLList HolIoEvent → Prop := fun l =>
+    ∃ (s : SmallDeclState σ),
+      l = HolLList.fromList s.1.ffi.ioEvents ∧
+        Relation.ReflTransGen (smallDeclStepReln env)
+          (st, .decl (.dlocal [] prog), []) s
+  change HolLList.lprefixLub ls1 = HolLList.lprefixLub ls2
+  have hc1 : HolLList.lprefixChain ls1 :=
+    lprefixChainEvaluateDecs st env prog h.1
+  have hc2 : HolLList.lprefixChain ls2 := by
+    simpa [ls2] using
+      lprefixChainRTCDeclStepReln (α := σ) env
+        (st, .decl (.dlocal [] prog), [])
+  have hr12 : HolLList.lprefixRel ls1 ls2 := by
+    intro l1 hl1
+    rcases hl1 with ⟨s1, hl1, k1, r1, hev1⟩
+    have hclocked := (decsDivergesBigClocked (σ := σ) env st prog).mp h.2 k1
+    rcases hclocked with ⟨st1, htimeout⟩
+    have hdet := ((decsDeterm (σ := σ)).2 true env
+      { st with clock := k1 } prog (s1, r1) hev1
+      (st1, .err (.abort .timeoutError)) htimeout)
+    have hs1 : s1 = st1 := congrArg Prod.fst hdet
+    have htimeout' : BigStepEvaluateDecs true env
+        { st with clock := k1 } prog (s1, .err (.abort .timeoutError)) := by
+      simpa [← hs1] using htimeout
+    obtain ⟨dev, dcs, hrtc⟩ := bigDecsToSmallDecsTimeout (σ := σ) env
+      { st with clock := k1 } prog s1 htimeout'
+    rw [withClockWithClock] at hrtc
+    have hrtc' : Relation.ReflTransGen (smallDeclStepReln env)
+        ({ st with clock := s1.clock }, .decl (.dlocal [] prog), [])
+        (s1, dev, dcs) := hrtc
+    have hclock := rtcDeclStepRelnIgnoreClock (σ := σ) env st.clock
+      { st with clock := s1.clock } (.decl (.dlocal [] prog)) []
+      s1 dev dcs hrtc'
+    have hst : ({ { st with clock := s1.clock } with clock := st.clock } :
+        State σ) = st := by
+      rw [withClockWithClock]
+    have hrtcFinal : Relation.ReflTransGen (smallDeclStepReln env)
+        (st, .decl (.dlocal [] prog), [])
+        ({ s1 with clock := st.clock }, dev, dcs) := by
+      simpa [hst] using hclock
+    refine ⟨HolLList.fromList s1.ffi.ioEvents, ?_, ?_⟩
+    · refine ⟨({ s1 with clock := st.clock }, dev, dcs), ?_, hrtcFinal⟩
+      rfl
+    · rw [hl1]
+      exact HolLList.lprefix_refl _
+  have hr21 : HolLList.lprefixRel ls2 ls1 := by
+    intro l2 hl2
+    rcases hl2 with ⟨s, hl2, hrtc⟩
+    rcases s with ⟨s0, dev, dcs⟩
+    obtain ⟨r, hEvalState⟩ :=
+      evaluateDecStateTTotal (σ := σ) env (s0, dev, dcs)
+    have hEvalStart := smallDecToBigDec (σ := σ) env st
+      (.decl (.dlocal [] prog)) [] s0 dev dcs true r hrtc hEvalState
+    obtain ⟨clk, hdec⟩ :=
+      (evaluateDecStateNoCtxt (σ := σ) true env st (.dlocal [] prog) r).mp
+        hEvalStart
+    rcases r with ⟨st', res⟩
+    have hdecs : BigStepEvaluateDecs true env { st with clock := clk } prog
+        (st', res) :=
+      bigDecDlocalNil hdec
+    refine ⟨HolLList.fromList st'.ffi.ioEvents, ?_, ?_⟩
+    · refine ⟨st', rfl, clk, res, hdecs⟩
+    · rw [hl2]
+      apply (HolLList.lprefix_fromList _ _).mpr
+      have hmono := evaluateDecStateIoEventsMono (σ := σ) true env
+        (s0, dev, dcs) (st', res) hEvalState
+      simpa using hmono.1
+  have hlubEq := HolLList.IMP_build_lprefix_lub_EQ hc1 hc2 hr12 hr21
+  funext ll
+  apply propext
+  rw [HolLList.build_prefix_lub_intro (ls := ls1) hc1,
+    HolLList.build_prefix_lub_intro (ls := ls2) hc2, hlubEq]
 
 end Flapjack.AltSemantics
