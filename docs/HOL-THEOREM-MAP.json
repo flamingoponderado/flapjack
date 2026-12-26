@@ -177178,7 +177178,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "result_cases",
   "hol_line": 12,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "resultCases",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay result_cases_typed in big_small_equiv_typed_probe.out for the [local] HOL theorem at bigSmallEquivScript.sml:12-16: HOL states forall r : α # (β, γ) result with independent pair-first α, result-value β and exception-payload γ, the disjunction (∃s v. r = (s, Rval v)) ∨ (∃s v. r = (s, Rerr (Rraise v))) ∨ (∃s a. r = (s, Rerr (Rabort a))). Lean resultCases keeps the same binder r over σ × Result α β with independent {σ α β : Type}, the same three disjuncts in order with existential binders s v (v : α in the first, v : β in the second) and s a, and renders Result as .val/.err/.raise/.abort. The proof cases r, the result and the error result. The typed capture is a replay because the HOL theorem is [local]; no quantifier, premise or carrier change. The declaration mentions Result/ErrorResult/Abort under SOUNDNESS item 8."
@@ -177187,7 +177187,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "to_small_st_def",
   "hol_line": 26,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "toSmallSt",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with to_small_st_def_typed in big_small_equiv_typed_probe.out: HOL defines to_small_st s = (s.refs, s.ffi) for s : α state. Lean toSmallSt {α : Type} (st : State α) : Store Value × HolFfiState α has the same single equation (st.refs, st.ffi), with α implicit and the same refs/ffi projections. No clause or carrier change; the declaration mentions State, Store and HolFfiState under SOUNDNESS item 8."
@@ -177196,7 +177196,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "to_small_st_with_clock",
   "hol_line": 30,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "toSmallStWithClock",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with to_small_st_with_clock_typed in big_small_equiv_typed_probe.out: HOL states to_small_st (s with clock := ck) = to_small_st s, with s : α state and ck : num free in the stored theorem. Lean toSmallStWithClock binds the free variables in first-occurrence order st : State α then ck : Nat, keeps the same updated projection and conclusion toSmallSt { st with clock := ck } = toSmallSt st, and is tagged simp as in HOL [simp]. Proof is rfl because toSmallSt projects refs and ffi. No statement or carrier change; the declaration mentions State/HolFfiState under SOUNDNESS item 8."
@@ -177205,7 +177205,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "to_small_res_def",
   "hol_line": 36,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "toSmallRes",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with to_small_res_def_typed in big_small_equiv_typed_probe.out: HOL defines to_small_res r = (to_small_st (FST r), SND r) for r : α state # β with independent α and β. Lean toSmallRes {α β : Type} (r : State α × β) : (Store Value × HolFfiState α) × β has the same single equation (toSmallSt r.1, r.2), keeping α and β independent and FST/SND as .1/.2. No clause or carrier change; the declaration mentions toSmallSt/State/HolFfiState under SOUNDNESS item 8."
@@ -177214,7 +177214,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "do_opapp_too_many",
   "hol_line": 40,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "doOpappTooMany",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay do_opapp_too_many_typed in big_small_equiv_typed_probe.out for the [local] HOL theorem at bigSmallEquivScript.sml:40-44: HOL has explicit binder vs' : v list and free v'', v', v : v and states do_opapp (REVERSE (v''::vs') ++ [v'] ++ [v]) = NONE. Lean doOpappTooMany binds HOL's explicit binder first and the free variables in first-occurrence order vs', v'', v', v, renders REVERSE as List.reverse and do_opapp as doOpApp, and concludes doOpApp (List.reverse (v'' :: vs') ++ [v'] ++ [v]) = none. The proof uses the private helper doOpApp_append_three (no separately named HOL original) showing doOpApp is none on any list ending in three values. Proof-length: HOL's proof is 1 line; this port is 15 lines with the private doOpApp append-three helper counted (about 15x), because the list shape cases are split explicitly. No quantifier, premise or carrier change; the declaration mentions doOpApp under SOUNDNESS item 8."
@@ -177223,7 +177223,7 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "opClass_op_Force",
   "hol_line": 46,
-  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Basic.lean",
   "lean_name": "opClassOpForce",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay opClass_op_Force_typed in big_small_equiv_typed_probe.out for the [local, simp] HOL theorem at bigSmallEquivScript.sml:46-50: HOL states forall op : op, opClass op Force ⇔ op = ThunkOp ForceThunk. Lean opClassOpForce (op : Op) keeps the same binder, biconditional and both sides, rendering opClass as BigStepOpClass, Force as .force and ThunkOp ForceThunk as .thunkOp .forceThunk. The proof cases op and closes with grind [BigStepOpClass]. No quantifier, premise or carrier change; the elaborated constant closure gives false for reals_as_rational_cuts inheritance, and the declaration mentions BigStepOpClass under SOUNDNESS item 8."
@@ -177237,6 +177237,24 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture big_exp_to_small_exp_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:55-800: HOL states the conjunction of three implications over one shared 'ffi state type, with binder orders ck env s e r, ck env s es r, and ck env s v pes err_v r; the first is evaluate ck env s e r ⇒ (ck = F) ⇒ small_eval env (to_small_st s) e [] (to_small_res r), the second evaluate_list ck env s es r ⇒ (ck = F) ⇒ small_eval_list env (to_small_st s) es (to_small_res r), and the third evaluate_match ck env s v pes err_v r ⇒ (ck = F) ⇒ small_eval_match env (to_small_st s) v pes err_v (to_small_res r), with the result carriers ('ffi state # (v, v) result) and ('ffi state # (v list, v) result). Lean bigExpToSmallExp keeps one shared state type σ, the exact three conjuncts, binder orders and implication order, renders ck = F as ck = false, to_small_st/to_small_res as toSmallSt/toSmallRes, the three relation families as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch and smallEval/SmallEvalList/SmallEvalMatch, and keeps State σ × Result Value Value and State σ × Result (List Value) Value. The proof proves the three motives with one mutual BigStepEvaluate.rec induction in private bigExpToSmallExpExpr, and derives the list and match projections with private bigExpToSmallExpList and bigExpToSmallExpMatch recursors whose other motives are True, using the already proved expression theorem; the expression cases, including all application classes and thunk force cases, use shared private context and small-application helpers rather than repeating the 37 expression constructors three times. Proof-length note: HOL's proof is 734 lines; this port is 1260 lines with the private helpers counted (7 own lines and 1253 helper lines, about 1.7x), because the mutual induction and every constructor, application, list and thunk case are written out explicitly. Inherits reals_as_rational_cuts through smallEval/smallEStepReln and BigStepEvaluate (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxts_cons",
+  "hol_line": 802,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateCtxtsCons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxts_cons_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:802-832: HOL has binders ck : bool, s1 : α state, f : ctxt_frame # v sem_env, cs : ctxt_frame # v sem_env list, res1 : (v, v) result and bv : α state # (v, v) result, with one shared state type α, and states the biconditional between evaluate_ctxts ck s1 (f::cs) res1 bv and a four-way disjunction. Lean evaluateCtxtsCons keeps the exact binder order and shared state type σ, renders f/cs as SmallCtxt/List SmallCtxt, Result tags as .val/.err/.raise/.abort, evaluate_ctxt/evaluate_ctxts as EvaluateCtxt/EvaluateCtxts, evaluate_match as BigStepEvaluateMatch, can_pmatch_all as canPmatchAll = true, MAP FST as pes.map Prod.fst, and the Chandle frame as .chandle () pes with its opposite inequality. The HOL existentials v' : β (first and third disjunct), v' : δ and res2 : ε (fourth disjunct) are vacuous (they occur in no premise or conclusion) and are omitted, with the omission documented beside the declaration; no guard, hypothesis or conclusion depends on them. The proof cases the five EvaluateCtxts constructors in both directions. Proof-length note: HOL's proof is 5 lines; this port is 27 lines (about 5.4x), because the five context constructors and both directions of the disjunction are written out explicitly. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the statement mentions EvaluateCtxts, EvaluateCtxt and BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_app_cons",
+  "hol_line": 851,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateStateAppCons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_app_cons_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:851-899: HOL states evaluate_state ck (env, s, Exp e, (Capp op [] () es, env) :: c) bv ⇒ evaluate_state ck (env, s, Exp (App op (REVERSE es ++ [e])), c) bv with free-variable first-occurrence order ck env s e op es c bv and one shared state type α. Lean evaluateStateAppCons keeps that binder order and shared state type σ, renders Exp/App as .exp/.app, Capp as .capp, REVERSE es ++ [e] as List.reverse es ++ [e], and evaluate_state as EvaluateState. The proof inverts the EvaluateState premise to its expression constructor, splits the continuation with evaluateCtxtsCons, and for each capp EvaluateCtxt constructor combines the head expression evaluation with the evaluated argument list through BigStepEvaluateList.consVal or consTailErr, rebuilding the matching BigStepEvaluate application clause (including the application, simple, force bad/evaluated/timeout/error/update, bad-operator and argument-error cases) and finishing with EvaluateState.exp. Proof-length note: HOL's proof is 44 lines; this port is 209 lines (about 4.8x), because every application context constructor is linked explicitly to its big-step application clause and each combines the head expression evaluation with the evaluated argument list. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the statement mentions EvaluateState, EvaluateCtxt and BigStepEvaluate under SOUNDNESS item 8."
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",

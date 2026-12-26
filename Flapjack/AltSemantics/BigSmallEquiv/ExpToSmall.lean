@@ -1,6 +1,6 @@
 module
 
-public import Flapjack.AltSemantics.BigSmallEquiv
+public import Flapjack.AltSemantics.BigSmallEquiv.Basic
 public import Flapjack.AltSemantics.BigSmallInvariants
 public import Flapjack.AltSemantics.BigStepProps
 public import Flapjack.AltSemantics.SmallStepProps
