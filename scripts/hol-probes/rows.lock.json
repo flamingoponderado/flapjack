@@ -680,6 +680,7 @@
     {"bytes": 2996, "out": "inline_cake_bvi_probe.out", "rows": 1, "sha256": "4198b99e8942d88b585762b10d051f969efc110d9f671fe39c49265db7cd7ac2"},
     {"bytes": 1863, "out": "install_xor_word_probe.out", "rows": 1, "sha256": "fca19185336edbff3cc63bc09bcf2ef6469bf5ebac03dd2af17e8b973a1750a9"},
     {"bytes": 466, "out": "integer_division_probe.out", "rows": 2, "sha256": "559d33a09125041769b844746750d5a1e7e80319164e82b77d3d6faa59af7da7"},
+    {"bytes": 17087, "out": "interp_typed_probe.out", "rows": 19, "sha256": "71bfa9031e637ffc6988088f8021906f313816da8ea6164fd53d72ebfc7d3dc4"},
     {"bytes": 24199, "out": "itree_div_typed_probe.out", "rows": 101, "sha256": "de7b5b0daad79b6244c154e45aacbfe18bbf0090d7712d8ebcf77add3c4871b9"},
     {"bytes": 45561, "out": "itree_semantics_equiv_typed_probe.out", "rows": 53, "sha256": "3887f1441573673fff73e90da6eb163145d45caa58c1f126a6905257585f9bd6"},
     {"bytes": 52580, "out": "itree_semantics_props_typed_probe.out", "rows": 81, "sha256": "9ab7810adbb314f46a1fe0c111f01b729b7b26d23cbbb9bdfb59c62fcb1665fc"},

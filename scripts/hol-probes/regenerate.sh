@@ -2507,6 +2507,16 @@ run_probe big_clock_typed_probeScript.sml big_clock_typed_probe.out \
   big_clocked_decs_total_typed big_dec_unclocked_no_timeout_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigClockScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe interp_typed_probeScript.sml interp_typed_probe.out \
+  run_eval_spec_lem_typed run_eval_spec_typed evaluate_run_eval_typed \
+  evaluate_run_eval_list_typed evaluate_run_eval_match_typed \
+  result_bind_def_typed result_return_def_typed result_raise_def_typed \
+  get_store_def_typed set_store_def_typed dec_clock_def_typed \
+  remove_lambda_pair_typed fst_lem_typed getOpClass_opClass_typed \
+  run_eval_def_typed run_eval_dec_def_typed run_eval_decs_spec_typed \
+  evaluate_dec_run_eval_dec_typed evaluate_decs_run_eval_decs_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/interpScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \
   big_small_invariants_typed_probe.out \
   evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \

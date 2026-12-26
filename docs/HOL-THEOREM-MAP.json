@@ -177641,5 +177641,141 @@
   "lean_name": "bigDecUnclockedNoTimeout",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture big_dec_unclocked_no_timeout_typed in big_clock_typed_probe.out for bigClockScript.sml:1173-1182: HOL states two conjuncts for evaluate_dec and evaluate_decs over ck env s d/ds r with shared state type 'ffi, reading evaluate ... ⇒ ¬ck ⇒ SND r ≠ Rerr (Rabort Rtimeout_error). Lean bigDecUnclockedNoTimeout keeps binder order ck, env, s, d/ds, r, renders ¬ck as ¬ (ck = true), SND as .2 and the error tags as .err/.abort/.timeoutError, and uses the relations literal. The proof splits ck (true branch contradicts the premise, false branch uses private false no-timeout helpers for Dec and Decs), where expression premises use bigUnclockedUnchanged and the combined tail result uses combineDecResult_ne_timeout. Proof-length note: HOL's proof is 3 lines; this port is about 34.3x that with the three private helpers counted (9 own lines and 94 helper lines), because the two declaration recursors are discharged separately and the combined-result argument is split by cases. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and bigUnclockedUnchanged under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_spec_lem",
+  "hol_line": 15,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalSpecLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture run_eval_spec_lem_typed in interp_typed_probe.out: HOL existentially quantifies run_eval : v sem_env -> exp -> 'ffi state -> 'ffi state # (v, v) result, run_eval_list : v sem_env -> exp list -> 'ffi state -> 'ffi state # (v list, v) result and run_eval_match : v sem_env -> v -> (pat # exp) list -> v -> 'ffi state -> 'ffi state # (v, v) result, then conjoins the three evaluate/evaluate_list/evaluate_match witnesses with binder orders env e st, env es st and env v pes err_v st. Lean runEvalSpecLem keeps one shared state type σ, the same three existential functions and conjunct order, the same explicit binder orders and relations, and renders Result as the pair carrier. The proof supplies the Classical.choose definitions and their specifications. No quantifier, premise or carrier change; the statement mentions State, SemEnv, BigStepEvaluate, BigStepEvaluateList and BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_spec",
+  "hol_line": 49,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalSpec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture run_eval_spec_typed in interp_typed_probe.out: HOL's new_specification yields the conjunction of the evaluate, evaluate_list and evaluate_match statements over the chosen run_eval, run_eval_list and run_eval_match functions, with the same three binder orders env e st, env es st and env v pes err_v st and one shared state type 'ffi. Lean runEvalSpec keeps the same three conjuncts, binders and witnesses with a shared σ. No quantifier, premise or carrier change; relation names mention BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "evaluate_run_eval",
+  "hol_line": 53,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "evaluateRunEval",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_run_eval_typed in interp_typed_probe.out: HOL states forall env e r st, evaluate T env st e r ⇔ run_eval env e st = r, with r : α state # (v, v) result and st : α state sharing the same state type. Lean evaluateRunEval keeps binder order env e r st, the same ↔ and shared σ, and renders evaluate as BigStepEvaluate. Proof-length note: HOL's proof is 1 line; this port is about 10x that with the private runEval_spec_single and evalResultExists helpers counted (7 own lines and 3 helper lines), because the biconditional is proved from the chosen-witness specification and determinism in two explicit directions. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and bigExpDeterm under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "evaluate_run_eval_list",
+  "hol_line": 62,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "evaluateRunEvalList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_run_eval_list_typed in interp_typed_probe.out: HOL states forall env es r st, evaluate_list T env st es r ⇔ run_eval_list env es st = r, with r : α state # (v list, v) result and st : α state sharing the state type and binder order env es r st. Lean evaluateRunEvalList keeps those binders, the same ↔ and shared σ, and renders evaluate_list as BigStepEvaluateList. The proof uses the private runEvalList_spec_single witness and bigExpDeterm. No quantifier, premise or carrier change; relation names mention BigStepEvaluateList and bigExpDeterm under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "evaluate_run_eval_match",
+  "hol_line": 71,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "evaluateRunEvalMatch",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_run_eval_match_typed in interp_typed_probe.out: HOL states forall env v pes r err_v st, evaluate_match T env st v pes err_v r ⇔ run_eval_match env v pes err_v st = r, with r : α state # (v, v) result and st : α state. Lean evaluateRunEvalMatch keeps binder order env v pes r err_v st, the same ↔ and shared σ, and renders evaluate_match as BigStepEvaluateMatch. Proof-length note: HOL's proof is 1 line; this port is about 32x that with the private runEvalMatch_spec_single and evalMatchResultExists helpers counted (8 own lines and 24 helper lines), because the match-list witness is constructed by induction over the patterns and the biconditional is then proved in two explicit directions. No quantifier, premise or carrier change; relation names mention BigStepEvaluateMatch and bigExpDeterm under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "result_bind_def",
+  "hol_line": 82,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "resultBind",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_bind_def_typed in interp_typed_probe.out: HOL defines result_bind x f = λs. case x s of (s, Rval v) => f v s | (s, Rerr err) => (s, Rerr err) for x : 'ffi state -> 'ffi state # (α, v) result and f : α -> 'ffi state -> 'ffi state # (β, v) result. Lean resultBind keeps x and f in order with independent value types α and β, one shared state type σ, the result value/error carriers Result α Value and Result β Value, and the same two case equations. No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "result_return_def",
+  "hol_line": 90,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "resultReturn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_return_def_typed in interp_typed_probe.out: HOL states forall x : β, result_return x = λs : α. (s, Rval x) with result type (β, γ) result, so state, value and error types are independent. Lean resultReturn binds x after the independent σ, α and β carriers and returns fun s => (s, .val x), matching the source equation and independence. No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "result_raise_def",
+  "hol_line": 94,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "resultRaise",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_raise_def_typed in interp_typed_probe.out: HOL states forall err : γ error_result, result_raise err = λs : α. (s, Rerr err) with result type (α, γ) result. Lean resultRaise keeps err as ErrorResult β, independent state σ and value α carriers, and returns fun s => (s, .err err). No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "get_store_def",
+  "hol_line": 98,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "getStore",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture get_store_def_typed in interp_typed_probe.out: HOL defines get_store : 'ffi state -> 'ffi state # ('ffi state, v) result as λs. (s, Rval s). Lean getStore : State σ -> State σ × Result (State σ) Value returns fun s => (s, .val s). No clause or carrier change; the statement mentions State under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "set_store_def",
+  "hol_line": 102,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "setStore",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture set_store_def_typed in interp_typed_probe.out: HOL states forall s, set_store s = λs'. (s, Rval ()) with the state argument shared and result type (unit, v) result. Lean setStore s returns fun _ => (s, .val ()) over State σ and Result Unit Value, matching the ignored state argument and result. No clause or carrier change; the statement mentions State under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "dec_clock_def",
+  "hol_line": 106,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "decClock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dec_clock_def_typed in interp_typed_probe.out: HOL defines dec_clock : 'ffi state -> 'ffi state # (unit, v) result as λs. if s.clock = 0 then (s, Rerr (Rabort Rtimeout_error)) else (s with clock := s.clock - 1, Rval ()). Lean decClock keeps the same zero-clock abort branch, the record clock update with s.clock - 1, and Result Unit Value. No clause or carrier change; the statement mentions State and Result under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "remove_lambda_pair",
+  "hol_line": 122,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "removeLambdaPair",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture remove_lambda_pair_typed in interp_typed_probe.out: HOL states (λ((x : β), (y : γ)). (f : β -> γ -> α) x y) (z : β # γ) = f (FST z) (SND z), with free order f then z and independent result β and component γ and α carriers. Lean removeLambdaPair keeps f and z in that order, the same function application and FST/SND rendering Prod.fst/Prod.snd, and the same pair carrier. The proof destructs z. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "fst_lem",
+  "hol_line": 129,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "fstTriple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fst_lem_typed in interp_typed_probe.out: HOL states (FST : α # β # γ -> α) = λ((x : α), (y : β), (z : γ)). x, with the right-associated pair carrier and independent component types. Lean fstTriple states (Prod.fst : (α × β × γ) -> α) = fun ((x : α), (y : β), (z : γ)) => x. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "getOpClass_opClass",
+  "hol_line": 139,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "getOpClassOpClass",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture getOpClass_opClass_typed in interp_typed_probe.out: HOL states the three biconditionals getOpClass op = FunApp ⇔ opClass op FunApp, getOpClass op = Simple ⇔ opClass op Simple and getOpClass op = Force ⇔ opClass op Force for op : op. Lean getOpClassOpClass keeps the three conjuncts and biconditionals in order and renders FunApp/Simple/Force as .funApp/.simple/.force and opClass as BigStepOpClass. The proof cases op and closes with grind [BigStepOpClass]. No quantifier, premise or carrier change; relation names mention BigStepOpClass under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/interpScript.sml",
+  "hol_name": "run_eval_def",
+  "hol_line": 147,
+  "lean_path": "Flapjack/AltSemantics/Interp.lean",
+  "lean_name": "runEvalDef",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture run_eval_def_typed in interp_typed_probe.out for interpScript.sml:147-411: HOL conjoins the eighteen run_eval, run_eval_list and run_eval_match equations. Its shared 'ffi state type occurs in the vacuous st binders of the Lit and Raise equations and in the RHS state of Handle, App, Mat and the final match-cons equation because those equations use ^st; the other equations have independent state types α, β, γ, δ, ε, ζ, η, θ, ι, κ, 'k, μ, ν, ξ, ο and π, and App also has vacuous e1 : ζ and e2 : η. Lean runEvalDef binds σ₀ for the shared HOL 'ffi state type and fresh independent σ₁ through σ₁₆ for those sixteen types, including σ₆ and σ₇ for App's vacuous e1 and e2; the vacuous st in Lit/Raise and e1/e2 in App retain HOL's names with the unused-variable linter disabled for this declaration. The eighteen conjuncts keep HOL's binder order and literal equations (Lit, Raise, Handle, Con, Var, Fun, App with EvalOp/FunApp/Force/Simple branches, Log, If, Mat, Let, Letrec, Tannot, Lannot, list nil/cons and match nil/cons), Result tags, record updates and reverse/nsAppend calls. The proof discharges each conjunct with the private equation lemmas and the chosen-witness specifications. Inherits reals_as_rational_cuts through doApp/doLog/doIf and the related primitive operations (SOUNDNESS item 8). No quantifier, premise or carrier change; relation and state names appear under SOUNDNESS item 8."
 }
 ]

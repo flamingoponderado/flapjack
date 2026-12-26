@@ -32,6 +32,7 @@ import Flapjack.AltSemantics.BigClock.Decs
 import Flapjack.AltSemantics.BigSmallInvariants
 import Flapjack.AltSemantics.BigSmallEquiv
 import Flapjack.AltSemantics.Determ
+import Flapjack.AltSemantics.Interp
 import Flapjack.AltSemantics.ItreeSemantics
 import Flapjack.AltSemantics.ItreeSemanticsProps
 import Flapjack.AltSemantics.ItreeSemanticsEquiv
