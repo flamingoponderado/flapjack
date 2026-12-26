@@ -22,11 +22,12 @@ open Flapjack Flapjack.AstHOL SemanticPrimitivesHOL NamespaceHOL
 open Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
 open Flapjack.EvaluateProps
 
-/-- HOL `list_result_INJ` (`funBigStepEquivScript.sml:40-45`).
+/-- HOL `list_result_INJ` (`funBigStepEquivScript.sml:40-45`), tagged
+    `[simp]` as in HOL.
     Proof-length note: HOL's proof is 1 line; this port is about 14x that
     (14 own lines), because Lean splits both result constructors explicitly
     instead of using the HOL cases tactic. -/
-@[hol "cakeml/semantics/alt_semantics/proofs/funBigStepEquivScript.sml"
+@[simp, hol "cakeml/semantics/alt_semantics/proofs/funBigStepEquivScript.sml"
   "list_result_INJ" 40]
 theorem listResult_INJ {α β : Type} (x y : Result α β) :
     EvaluateHOL.listResult x = EvaluateHOL.listResult y ↔ x = y := by
@@ -72,11 +73,56 @@ private theorem runEvalList_single_map {σ : Type} (env : SemEnv Value)
     | val v => simp [Prod.map, EvaluateHOL.listResult]
     | err err => simp [Prod.map, EvaluateHOL.listResult]
 
+private theorem runEvalEvalState {σ : Type} (env : SemEnv Value)
+    (e : AstHOL.Exp) (s st : State σ) (r : Result Value Value)
+    (h : runEval env e s = (st, r)) (hnone : s.evalState = none) :
+    st.evalState = none := by
+  have hspec := runEvalSpec.1 env e s
+  rw [h] at hspec
+  have hpres := (evaluateNoNewTypesExns (σ := σ)).1 true env s e (st, r) hspec
+  exact hpres.2.2.symm.trans hnone
+
+private theorem runEvalListEvalState {σ : Type} (env : SemEnv Value)
+    (es : List AstHOL.Exp) (s st : State σ)
+    (r : Result (List Value) Value)
+    (h : runEvalList env es s = (st, r)) (hnone : s.evalState = none) :
+    st.evalState = none := by
+  have hspec := runEvalSpec.2.1 env es s
+  rw [h] at hspec
+  have hpres := (evaluateNoNewTypesExns (σ := σ)).2.1 true env s es (st, r) hspec
+  exact hpres.2.2.symm.trans hnone
+
+private theorem runEvalMatchEvalState {σ : Type} (env : SemEnv Value)
+    (v : Value) (pes : List (Pat × AstHOL.Exp)) (err_v : Value)
+    (s st : State σ) (r : Result Value Value)
+    (h : runEvalMatch env v pes err_v s = (st, r))
+    (hnone : s.evalState = none) : st.evalState = none := by
+  have hspec := runEvalSpec.2.2 env v pes err_v s
+  rw [h] at hspec
+  have hpres := (evaluateNoNewTypesExns (σ := σ)).2.2 true env s v pes err_v
+    (st, r) hspec
+  exact hpres.2.2.symm.trans hnone
+
+private theorem evalSingleVal {σ : Type} (env : SemEnv Value)
+    (e : AstHOL.Exp) (s st : State σ) (v : Value)
+    (hEq : EvaluateHOL.evaluate s env [e] = runEvalList env [e] s)
+    (hre : runEval env e s = (st, .val v)) :
+    EvaluateHOL.evaluate s env [e] = (st, .val [v]) := by
+  rw [hEq, runEvalList_single_eq env e s, hre]
+
+private theorem evalSingleErr {σ : Type} (env : SemEnv Value)
+    (e : AstHOL.Exp) (s st : State σ) (err : ErrorResult Value)
+    (hEq : EvaluateHOL.evaluate s env [e] = runEvalList env [e] s)
+    (hre : runEval env e s = (st, .err err)) :
+    EvaluateHOL.evaluate s env [e] = (st, .err err) := by
+  rw [hEq, runEvalList_single_eq env e s, hre]
+
 /-- HOL `evaluate_eq_run_eval_list` (`funBigStepEquivScript.sml:47-76`).
-    Proof-length note: HOL's proof is 20 lines; this port is about 29.4x that
-    with the private single-list helpers counted (570 own lines and 17 helper
-    lines), because the HOL automation `prove_tac` is expanded into explicit
-    constructor, error, clock, thunk and dynamic-Eval cases in Lean. -/
+    Proof-length note: HOL's proof is 20 lines; this port is about 24.6x that
+    with the private single-run and state-preservation helpers counted (465 own
+    lines and 27 helper lines), because the HOL automation `prove_tac` is
+    expanded into explicit constructor, error, clock, thunk and dynamic-Eval
+    cases in Lean. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/funBigStepEquivScript.sml"
   "evaluate_eq_run_eval_list" 47]
 theorem evaluateEqRunEvalList {σ : Type} :
@@ -111,128 +157,92 @@ theorem evaluateEqRunEvalList {σ : Type} :
     · intro s env first second rest ih hnone
       obtain ⟨ihTail, ihHead⟩ := ih
       rw [EvaluateHOL.evaluate,
-        (EvaluateHOL.fixClockEvaluate s env [first] []).1]
-      rw [hCons env first (second :: rest)]
-      cases hrun : EvaluateHOL.evaluate s env [first] with
-      | mk middle res =>
-        have hrunList : runEvalList env [first] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env first s] at hrunList
-        cases hre : runEval env first s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | err err =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind]
-          | val v =>
-            injection hrunList with hmid hres
-            have hrun' : EvaluateHOL.evaluate s env [first] =
-                (stv, .val [v]) := by
-              rw [hrun, ← hmid, ← hres]
-            have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-              [first] stv (.val [v]) ⟨hrun', hnone, by simp⟩
-            have hTail : EvaluateHOL.evaluate stv env (second :: rest) =
-                runEvalList env (second :: rest) stv :=
-              ihTail stv (.val [v]) [v] ⟨hrun', rfl⟩ safe.1
-            rw [← hmid, ← hres]
-            cases htail : runEvalList env (second :: rest) stv with
-            | mk s2 r2 =>
-              cases r2 with
-              | val tail =>
-                simp [hre, resultBind, resultReturn, hTail, htail,
-                  EvaluateHOL.headValue, holHd]
-              | err err =>
-                simp [hre, resultBind, resultReturn, hTail, htail]
+        (EvaluateHOL.fixClockEvaluate s env [first] []).1,
+        hCons env first (second :: rest),
+        ihHead hnone, runEvalList_single_eq env first s]
+      cases hre : runEval env first s with
+      | mk stv rv =>
+        cases rv with
+        | err err =>
+          simp [hre, resultBind]
+        | val v =>
+          have hrun' := evalSingleVal env first s stv v (ihHead hnone) hre
+          have hnone' := runEvalEvalState env first s stv (.val v) hre hnone
+          have hTail := ihTail stv (.val [v]) [v] ⟨hrun', rfl⟩ hnone'
+          cases htail : runEvalList env (second :: rest) stv with
+          | mk s2 r2 =>
+            cases r2 with
+            | val tail =>
+              simp [hre, resultBind, resultReturn, hTail, htail,
+                EvaluateHOL.headValue, holHd]
+            | err err =>
+              simp [hre, resultBind, resultReturn, hTail, htail]
     · intro s env lit hnone
       rw [EvaluateHOL.evaluate]
       rw [runEvalList_single_eq env (.lit lit) s]
       simp [hLit s env lit, hNil env, resultBind, resultReturn]
     · intro s env expr ih hnone
       rw [EvaluateHOL.evaluate, runEvalList_single_eq env (.raise expr) s,
-        hRaise s env expr]
-      rw [ih hnone, runEvalList_single_eq env expr s]
+        hRaise s env expr, ih hnone, runEvalList_single_eq env expr s]
       cases hre : runEval env expr s with
       | mk st rv =>
-        cases rv with
-        | val v =>
+        cases rv
+        all_goals
           simp [hre, resultBind, resultRaise, resultReturn,
             EvaluateHOL.headValue, holHd]
-        | err err =>
-          simp [hre, resultBind, resultRaise, resultReturn]
     · intro s env expr rows ih hnone
       obtain ⟨ihMatch, ihHead⟩ := ih
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env [expr] []).1,
         runEvalList_single_eq env (.handle expr rows) s,
-        hHandle env expr rows]
-      cases hrun : EvaluateHOL.evaluate s env [expr] with
-      | mk middle res =>
-        have hrunList : runEvalList env [expr] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env expr s] at hrunList
-        cases hre : runEval env expr s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | val v =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind, resultReturn]
-          | err err =>
-            cases err with
-            | abort a =>
-              injection hrunList with hmid hres
-              rw [← hmid, ← hres]
-              simp [hre, resultBind]
-            | raise v =>
-              injection hrunList with hmid hres
-              have hrun' : EvaluateHOL.evaluate s env [expr] =
-                  (stv, .err (.raise v)) := by
-                rw [hrun, ← hmid, ← hres]
-              have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-                [expr] stv (.err (.raise v))
-                ⟨hrun', hnone, by simp⟩
-              rw [← hmid, ← hres]
-              by_cases hcan : canPmatchAll env.c stv.refs
-                  (rows.map Prod.fst) v = true
-              · simp only [hcan, ↓reduceIte]
-                have hMatch := ihMatch stv (.err (.raise v)) (.raise v) v
-                  ⟨hrun', rfl, rfl, hcan⟩ safe.1
-                have hMatch' : EvaluateHOL.evaluateMatch stv env v rows v =
-                    Prod.map id EvaluateHOL.listResult
-                      (runEvalMatch env v rows v stv) := hMatch
-                rw [hMatch']
-                cases hrm : runEvalMatch env v rows v stv with
-                | mk s2 r2 =>
-                  cases r2 <;>
-                    simp [hre, hcan, hrm, resultBind, resultReturn,
-                      Prod.map, EvaluateHOL.listResult]
-              · have hcan' : canPmatchAll env.c stv.refs
-                    (rows.map Prod.fst) v = false := by
-                  cases hb : canPmatchAll env.c stv.refs
-                      (rows.map Prod.fst) v <;> simp_all
-                simp [hre, hcan', resultBind, resultRaise,
-                  EvaluateHOL.typeError, Prod.map, EvaluateHOL.listResult]
+        hHandle env expr rows,
+        ihHead hnone, runEvalList_single_eq env expr s]
+      cases hre : runEval env expr s with
+      | mk stv rv =>
+        cases rv with
+        | val v =>
+          simp [hre, resultBind, resultReturn]
+        | err err =>
+          cases err with
+          | abort a =>
+            simp [hre, resultBind]
+          | raise v =>
+            by_cases hcan : canPmatchAll env.c stv.refs
+                (rows.map Prod.fst) v = true
+            · simp only [hcan, ↓reduceIte]
+              have hrun' := evalSingleErr env expr s stv (.raise v)
+                (ihHead hnone) hre
+              have hnone' := runEvalEvalState env expr s stv (.err (.raise v))
+                hre hnone
+              have hMatch := ihMatch stv (.err (.raise v)) (.raise v) v
+                ⟨hrun', rfl, rfl, hcan⟩ hnone'
+              rw [hMatch]
+              cases hrm : runEvalMatch env v rows v stv with
+              | mk s2 r2 =>
+                cases r2
+                all_goals
+                  simp [hre, hcan, hrm, resultBind, resultReturn,
+                    Prod.map, EvaluateHOL.listResult]
+            · have hcan' : canPmatchAll env.c stv.refs
+                  (rows.map Prod.fst) v = false := by
+                cases hb : canPmatchAll env.c stv.refs
+                    (rows.map Prod.fst) v
+                all_goals simp_all
+              simp [hre, hcan', resultBind, resultRaise,
+                EvaluateHOL.typeError, Prod.map, EvaluateHOL.listResult]
     · intro s env name args ih hnone
       cases name with
       | none =>
         rw [EvaluateHOL.evaluate,
           runEvalList_single_eq env (.con none args) s,
-          hCon env none args]
-        simp only [doConCheck, ↓reduceIte]
-        cases hrun : EvaluateHOL.evaluate s env args.reverse with
+          hCon env none args, ih (by simp [doConCheck]) hnone]
+        simp only [doConCheck, ↓reduceIte, resultBind, resultReturn]
+        cases runEvalList env args.reverse s with
         | mk stv res =>
-          have hrunList : runEvalList env args.reverse s = (stv, res) := by
-            rw [← ih (by simp [doConCheck]) hnone, hrun]
-          cases res with
-          | err err =>
-            simp [hrunList, hrun, resultBind, resultReturn,
-              EvaluateHOL.listResult, Prod.map, EvaluateHOL.typeError]
-          | val vs =>
-            simp [hrunList, hrun, resultBind, resultReturn,
-              buildConv, EvaluateHOL.listResult, Prod.map]
+          cases res
+          all_goals
+            simp [buildConv, EvaluateHOL.listResult, Prod.map,
+              EvaluateHOL.typeError]
       | some n =>
         rw [EvaluateHOL.evaluate,
           runEvalList_single_eq env (.con (some n) args) s,
@@ -247,20 +257,14 @@ theorem evaluateEqRunEvalList {σ : Type} :
           by_cases hlen : l = args.length
           · have hcheck : doConCheck env.c (some n) args.length = true := by
               simp [doConCheck, hl, hlen]
-            rw [ite_eq_left hcheck]
-            cases hrun : EvaluateHOL.evaluate s env args.reverse with
+            rw [ite_eq_left hcheck, ite_eq_left hlen, ih hcheck hnone]
+            simp only [resultBind, resultReturn]
+            cases runEvalList env args.reverse s with
             | mk stv res =>
-              have hrunList : runEvalList env args.reverse s = (stv, res) := by
-                rw [← ih hcheck hnone, hrun]
-              cases res with
-              | err err =>
-                rw [ite_eq_left hlen]
-                simp [hrunList, hrun, resultBind, resultReturn,
-                  EvaluateHOL.listResult, Prod.map, EvaluateHOL.typeError]
-              | val vs =>
-                rw [ite_eq_left hlen]
-                simp [hrunList, hrun, resultBind, resultReturn, hl,
-                  buildConv, EvaluateHOL.listResult, Prod.map]
+              cases res
+              all_goals
+                simp [hl, buildConv, EvaluateHOL.listResult, Prod.map,
+                  EvaluateHOL.typeError]
           · have hcheck : doConCheck env.c (some n) args.length = false := by
               have hne : args.length ≠ l := fun h => hlen h.symm
               simp [doConCheck, hl, hne]
@@ -283,36 +287,26 @@ theorem evaluateEqRunEvalList {σ : Type} :
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env args.reverse []).1,
         runEvalList_single_eq env (.app op args) s,
-        hApp env op () () args]
-      cases hrun : EvaluateHOL.evaluate s env args.reverse with
+        hApp env op () () args, ihArgs hnone]
+      cases hlist : runEvalList env args.reverse s with
       | mk middle res =>
-        have hrunList : runEvalList env args.reverse s = (middle, res) := by
-          rw [← ihArgs hnone, hrun]
         cases res with
         | err err =>
-          have hrunErr : EvaluateHOL.evaluate s env args.reverse =
-              (middle, .err err) := hrun
-          have hlistErr : runEvalList env args.reverse s = (middle, .err err) := by
-            rw [hrunList]
-          simp [hrunErr, hlistErr, resultBind, resultReturn,
+          simp [hlist, resultBind, resultReturn,
             EvaluateHOL.listResult, Prod.map]
         | val reversed =>
           have hrunVal : EvaluateHOL.evaluate s env args.reverse =
-              (middle, .val reversed) := hrun
-          have hlistVal : runEvalList env args.reverse s =
               (middle, .val reversed) := by
-            rw [hrunList]
-          have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-            args.reverse middle (.val reversed)
-            ⟨hrunVal, hnone, by simp⟩
-          dsimp only
-          simp only [hrunVal, hlistVal, resultBind, getStore]
+            rw [ihArgs hnone, hlist]
+          have hnone' := runEvalListEvalState env args.reverse s middle
+            (.val reversed) hlist hnone
+          simp only [hlist, resultBind, getStore]
           cases hclass : getOpClass op with
           | evalOp =>
             have hdo : EvaluateHOL.doEvalRes
                   (β := Value) reversed.reverse middle =
                 (middle, .err (.abort .typeError)) := by
-              simp [EvaluateHOL.doEvalRes, doEval, safe.1]
+              simp [EvaluateHOL.doEvalRes, doEval, hnone']
             simp [hclass, hdo, EvaluateHOL.fixClock, EvaluateHOL.typeError,
               resultRaise, EvaluateHOL.listResult, Prod.map]
           | funApp =>
@@ -332,7 +326,7 @@ theorem evaluateEqRunEvalList {σ : Type} :
                 have hbody := ihCall middle (.val reversed) reversed
                   (callEnv, body) callEnv body
                   ⟨hrunVal, rfl, hclass, hdo, rfl, hzero⟩
-                  (by simp [EvaluateHOL.decClock, safe.1])
+                  (by simp [EvaluateHOL.decClock, hnone'])
                 have hdec : ({ middle with clock := middle.clock - 1 } : State σ) =
                     EvaluateHOL.decClock middle := rfl
                 rw [hbody, runEvalList_single_eq callEnv body
@@ -340,7 +334,8 @@ theorem evaluateEqRunEvalList {σ : Type} :
                 cases hrunBody : runEval callEnv body
                     (EvaluateHOL.decClock middle) with
                 | mk s2 r2 =>
-                  cases r2 <;>
+                  cases r2
+                  all_goals
                     simp [hclass, hdo, hzero, hrunBody, hdec, decClock,
                       resultBind, resultReturn,
                       EvaluateHOL.listResult, Prod.map]
@@ -376,7 +371,7 @@ theorem evaluateEqRunEvalList {σ : Type} :
                       .notEvaluated thunk (callEnv, body) callEnv body
                       ⟨hrunVal, rfl, hclass, hthunk, rfl, hdo, rfl,
                         hzero⟩
-                      (by simp [EvaluateHOL.decClock, safe.1])
+                      (by simp [EvaluateHOL.decClock, hnone'])
                     have hdec : ({ middle with clock := middle.clock - 1 } : State σ) =
                         EvaluateHOL.decClock middle := rfl
                     rw [hbody, runEvalList_single_eq callEnv body
@@ -423,187 +418,142 @@ theorem evaluateEqRunEvalList {σ : Type} :
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env [first] []).1,
         runEvalList_single_eq env (.log op first second) s,
-        hLog env op first second]
-      cases hrun : EvaluateHOL.evaluate s env [first] with
-      | mk middle res =>
-        have hrunList : runEvalList env [first] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env first s] at hrunList
-        cases hre : runEval env first s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | err err =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind]
-          | val v =>
-            injection hrunList with hmid hres
-            have hrun' : EvaluateHOL.evaluate s env [first] =
-                (stv, .val [v]) := by
-              rw [hrun, ← hmid, ← hres]
-            have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-              [first] stv (.val [v]) ⟨hrun', hnone, by simp⟩
-            rw [← hmid, ← hres]
-            dsimp only
-            simp only [EvaluateHOL.headValue, holHd]
-            cases hlog : doLog op v second with
-            | none =>
-              simp [hre, hlog, resultBind, resultRaise,
-                EvaluateHOL.typeError, EvaluateHOL.listResult, Prod.map]
-            | some selection =>
-              cases selection with
-              | val w =>
-                simp [hre, hlog, resultBind, resultReturn,
-                  EvaluateHOL.listResult, Prod.map]
-              | exp branch =>
-                have hBody := ihBody stv (.val [v]) [v] (.exp branch) branch
-                  ⟨hrun', rfl, hlog, rfl⟩ safe.1
-                simp only [hlog]
-                rw [hBody, runEvalList_single_map]
-                cases hrunb : runEval env branch stv with
-                | mk s2 r2 =>
-                  cases r2 <;>
-                    simp [hre, hlog, hrunb, resultBind, resultReturn,
-                      Prod.map, EvaluateHOL.listResult]
+        hLog env op first second,
+        ihHead hnone, runEvalList_single_eq env first s]
+      cases hre : runEval env first s with
+      | mk stv rv =>
+        cases rv with
+        | err err =>
+          simp [hre, resultBind]
+        | val v =>
+          have hrun' := evalSingleVal env first s stv v (ihHead hnone) hre
+          have hnone' := runEvalEvalState env first s stv (.val v) hre hnone
+          dsimp only
+          simp only [EvaluateHOL.headValue, holHd]
+          cases hlog : doLog op v second with
+          | none =>
+            simp [hre, hlog, resultBind, resultRaise,
+              EvaluateHOL.typeError, EvaluateHOL.listResult, Prod.map]
+          | some selection =>
+            cases selection with
+            | val w =>
+              simp [hre, hlog, resultBind, resultReturn,
+                EvaluateHOL.listResult, Prod.map]
+            | exp branch =>
+              have hBody := ihBody stv (.val [v]) [v] (.exp branch) branch
+                ⟨hrun', rfl, hlog, rfl⟩ hnone'
+              simp only [hlog]
+              rw [hBody, runEvalList_single_map]
+              cases hrunb : runEval env branch stv with
+              | mk s2 r2 =>
+                cases r2
+                all_goals
+                  simp [hre, hlog, hrunb, resultBind, resultReturn,
+                    Prod.map, EvaluateHOL.listResult]
     · intro s env cond yes no ih hnone
       obtain ⟨ihBody, ihHead⟩ := ih
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env [cond] []).1,
         runEvalList_single_eq env (.if_ cond yes no) s,
-        hIf env cond yes no]
-      cases hrun : EvaluateHOL.evaluate s env [cond] with
-      | mk middle res =>
-        have hrunList : runEvalList env [cond] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env cond s] at hrunList
-        cases hre : runEval env cond s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | err err =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind]
-          | val v =>
-            injection hrunList with hmid hres
-            have hrun' : EvaluateHOL.evaluate s env [cond] =
-                (stv, .val [v]) := by
-              rw [hrun, ← hmid, ← hres]
-            have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-              [cond] stv (.val [v]) ⟨hrun', hnone, by simp⟩
-            rw [← hmid, ← hres]
-            dsimp only
-            simp only [EvaluateHOL.headValue, holHd]
-            cases hif : doIf v yes no with
-            | none =>
-              simp [hre, hif, resultBind, resultRaise,
-                EvaluateHOL.typeError, EvaluateHOL.listResult, Prod.map]
-            | some branch =>
-              have hBody := ihBody stv (.val [v]) [v] branch
-                ⟨hrun', rfl, hif⟩ safe.1
-              simp only [hif]
-              rw [hBody, runEvalList_single_map]
-              cases hrunb : runEval env branch stv with
-              | mk s2 r2 =>
-                cases r2 <;>
-                  simp [hre, hif, hrunb, resultBind, resultReturn,
-                    Prod.map, EvaluateHOL.listResult]
+        hIf env cond yes no,
+        ihHead hnone, runEvalList_single_eq env cond s]
+      cases hre : runEval env cond s with
+      | mk stv rv =>
+        cases rv with
+        | err err =>
+          simp [hre, resultBind]
+        | val v =>
+          have hrun' := evalSingleVal env cond s stv v (ihHead hnone) hre
+          have hnone' := runEvalEvalState env cond s stv (.val v) hre hnone
+          dsimp only
+          simp only [EvaluateHOL.headValue, holHd]
+          cases hif : doIf v yes no with
+          | none =>
+            simp [hre, hif, resultBind, resultRaise,
+              EvaluateHOL.typeError, EvaluateHOL.listResult, Prod.map]
+          | some branch =>
+            have hBody := ihBody stv (.val [v]) [v] branch
+              ⟨hrun', rfl, hif⟩ hnone'
+            simp only [hif]
+            rw [hBody, runEvalList_single_map]
+            cases hrunb : runEval env branch stv with
+            | mk s2 r2 =>
+              cases r2
+              all_goals
+                simp [hre, hif, hrunb, resultBind, resultReturn,
+                  Prod.map, EvaluateHOL.listResult]
     · intro s env expr rows ih hnone
       obtain ⟨ihMatch, ihHead⟩ := ih
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env [expr] []).1,
         runEvalList_single_eq env (.mat expr rows) s,
-        hMat env expr rows]
-      cases hrun : EvaluateHOL.evaluate s env [expr] with
-      | mk middle res =>
-        have hrunList : runEvalList env [expr] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env expr s] at hrunList
-        cases hre : runEval env expr s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | err err =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind]
-          | val v =>
-            injection hrunList with hmid hres
-            have hrun' : EvaluateHOL.evaluate s env [expr] =
-                (stv, .val [v]) := by
-              rw [hrun, ← hmid, ← hres]
-            have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-              [expr] stv (.val [v]) ⟨hrun', hnone, by simp⟩
-            rw [← hmid, ← hres]
-            dsimp only
-            simp only [EvaluateHOL.headValue, holHd]
-            by_cases hcan : canPmatchAll env.c stv.refs
-                (rows.map Prod.fst) v = true
-            · simp only [hcan, ↓reduceIte]
-              have hMatch := ihMatch stv (.val [v]) [v]
-                ⟨hrun', rfl,
-                  by simpa [EvaluateHOL.headValue, holHd] using hcan⟩ safe.1
-              have hMatch' : EvaluateHOL.evaluateMatch stv env v rows bindExnV =
-                  Prod.map id EvaluateHOL.listResult
-                    (runEvalMatch env v rows bindExnV stv) := hMatch
-              rw [hMatch']
-              cases hrm : runEvalMatch env v rows bindExnV stv with
-              | mk s2 r2 =>
-                cases r2 <;>
-                  simp [hre, hcan, hrm, resultBind, getStore,
-                    resultReturn, Prod.map, EvaluateHOL.listResult]
-            · have hcan' : canPmatchAll env.c stv.refs
-                  (rows.map Prod.fst) v = false := by
-                cases hb : canPmatchAll env.c stv.refs
-                    (rows.map Prod.fst) v <;> simp_all
-              simp [hre, hcan', resultBind, getStore, resultRaise,
-                EvaluateHOL.typeError, Prod.map, EvaluateHOL.listResult]
+        hMat env expr rows,
+        ihHead hnone, runEvalList_single_eq env expr s]
+      cases hre : runEval env expr s with
+      | mk stv rv =>
+        cases rv with
+        | err err =>
+          simp [hre, resultBind, getStore]
+        | val v =>
+          have hrun' := evalSingleVal env expr s stv v (ihHead hnone) hre
+          have hnone' := runEvalEvalState env expr s stv (.val v) hre hnone
+          dsimp only
+          simp only [EvaluateHOL.headValue, holHd]
+          by_cases hcan : canPmatchAll env.c stv.refs
+              (rows.map Prod.fst) v = true
+          · simp only [hcan, ↓reduceIte]
+            have hMatch := ihMatch stv (.val [v]) [v]
+              ⟨hrun', rfl,
+                by simpa [EvaluateHOL.headValue, holHd] using hcan⟩ hnone'
+            have hMatch' : EvaluateHOL.evaluateMatch stv env v rows bindExnV =
+                Prod.map id EvaluateHOL.listResult
+                  (runEvalMatch env v rows bindExnV stv) := hMatch
+            rw [hMatch']
+            cases hrm : runEvalMatch env v rows bindExnV stv with
+            | mk s2 r2 =>
+              cases r2
+              all_goals
+                simp [hre, hcan, hrm, resultBind, getStore,
+                  resultReturn, Prod.map, EvaluateHOL.listResult]
+          · have hcan' : canPmatchAll env.c stv.refs
+                (rows.map Prod.fst) v = false := by
+              cases hb : canPmatchAll env.c stv.refs
+                  (rows.map Prod.fst) v
+              all_goals simp_all
+            simp [hre, hcan', resultBind, getStore, resultRaise,
+              EvaluateHOL.typeError, Prod.map, EvaluateHOL.listResult]
     · intro s env name bound body ih hnone
       obtain ⟨ihTail, ihHead⟩ := ih
       rw [EvaluateHOL.evaluate,
         (EvaluateHOL.fixClockEvaluate s env [bound] []).1,
         runEvalList_single_eq env (.let_ name bound body) s,
-        hLet env name bound body]
-      cases hrun : EvaluateHOL.evaluate s env [bound] with
-      | mk middle res =>
-        have hrunList : runEvalList env [bound] s = (middle, res) := by
-          rw [← ihHead hnone, hrun]
-        rw [runEvalList_single_eq env bound s] at hrunList
-        cases hre : runEval env bound s with
-        | mk stv rv =>
-          rw [hre] at hrunList
-          cases rv with
-          | err err =>
-            injection hrunList with hmid hres
-            rw [← hmid, ← hres]
-            simp [hre, resultBind]
-          | val v =>
-            injection hrunList with hmid hres
-            have hrun' : EvaluateHOL.evaluate s env [bound] =
-                (stv, .val [v]) := by
-              rw [hrun, ← hmid, ← hres]
-            have safe := (eval_no_eval_simulation (F := σ) none).1 s env
-              [bound] stv (.val [v]) ⟨hrun', hnone, by simp⟩
-            let env' : SemEnv Value :=
-              { env with v := nsOptBind name v env.v }
-            have hTail : EvaluateHOL.evaluate stv env' [body] =
-                runEvalList env' [body] stv := by
-              simpa [env', EvaluateHOL.headValue, holHd] using
-                (ihTail stv (.val [v]) [v] ⟨hrun', rfl⟩ safe.1)
-            rw [← hmid, ← hres]
-            dsimp only
-            simp only [EvaluateHOL.headValue, holHd]
-            change EvaluateHOL.evaluate stv env' [body] = _
-            rw [hTail, runEvalList_single_eq env' body stv]
-            cases hrun2 : runEval env' body stv with
-            | mk s2 r2 =>
-              cases r2 with
-              | val w =>
-                simp [hrun2, env', hre, resultBind, resultReturn,
-                  EvaluateHOL.headValue, holHd]
-              | err err =>
-                simp [hrun2, env', hre, resultBind, resultReturn]
+        hLet env name bound body,
+        ihHead hnone, runEvalList_single_eq env bound s]
+      cases hre : runEval env bound s with
+      | mk stv rv =>
+        cases rv with
+        | err err =>
+          simp [hre, resultBind]
+        | val v =>
+          have hrun' := evalSingleVal env bound s stv v (ihHead hnone) hre
+          have hnone' := runEvalEvalState env bound s stv (.val v) hre hnone
+          let env' : SemEnv Value := { env with v := nsOptBind name v env.v }
+          have hTail : EvaluateHOL.evaluate stv env' [body] =
+              runEvalList env' [body] stv := by
+            simpa [env', EvaluateHOL.headValue, holHd] using
+              (ihTail stv (.val [v]) [v] ⟨hrun', rfl⟩ hnone')
+          dsimp only
+          simp only [EvaluateHOL.headValue, holHd]
+          change EvaluateHOL.evaluate stv env' [body] = _
+          rw [hTail, runEvalList_single_eq env' body stv]
+          cases hrun2 : runEval env' body stv with
+          | mk s2 r2 =>
+            cases r2 with
+            | val w =>
+              simp [hrun2, env', hre, resultBind, resultReturn,
+                EvaluateHOL.headValue, holHd]
+            | err err =>
+              simp [hrun2, env', hre, resultBind, resultReturn]
     · intro s env funs body ih hnone
       rw [EvaluateHOL.evaluate,
         runEvalList_single_eq env (.letrec funs body) s,
@@ -647,16 +597,7 @@ theorem evaluateEqRunEvalList {σ : Type} :
       · simp only [hdist, ↓reduceIte, EvaluateHOL.typeError, resultRaise,
           EvaluateHOL.listResult, Prod.map]
         rfl
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2]
-    · simp [P2])
+    all_goals simp [P2])
   exact ⟨fun s env es => hP0 s env es, fun s env v rows err => hP1 s env v rows err⟩
 
 private theorem prodMapListResult_pair {σ : Type} {st st' : State σ}
