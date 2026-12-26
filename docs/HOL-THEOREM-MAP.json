@@ -177465,6 +177465,51 @@
   "reviewer": "Source comparison with the typed capture small_big_decs_equiv_diverge_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1670-1704: HOL states forall env : v sem_env, st : 'ffi state, ds : dec list, decs_diverges env st ds ⇔ small_decl_diverges env (st, Decl (Dlocal [] ds), []), with one shared state type 'ffi. Lean smallBigDecsEquivDiverge keeps the binder order env st ds and the same biconditional, rendering decs_diverges as BigStepDecsDiverges and Decl (Dlocal [] ds) as .decl (.dlocal [] ds). The forward direction uses the private smallDeclDivergesDlocalNilOfDecsDiverges helper with the two local-context steps; the reverse direction obtains a false-clock evaluation from untypedSafetyDecs.2 and converts it through smallEvalDecDlocalNilOfSmallEvalDecs before contradicting smallDeclTotal. Proof-length note: HOL's proof is 24 lines; this port is 43 lines with the private declaration helpers counted (13 own lines and 30 helper lines, about 1.8x), because Lean states the two-step reduction and the total contradiction explicitly. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln (SOUNDNESS item 8). No quantifier, premise or carrier change."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "combine_dec_result_alt",
+  "hol_line": 2068,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "combineDecResultAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay combine_dec_result_alt_typed in big_small_equiv_typed_probe.out for the [local] HOL theorem at bigSmallEquivScript.sml:2068-2074: HOL states combine_dec_result env (Rval env') = Rval (env' +++ env) and combine_dec_result env (Rerr e) = Rerr e, with env : v sem_env shared by both conjuncts, env' : v sem_env, e : β error_result, and independent result error-payload types α in the first conjunct and β in the second. Lean combineDecResultAlt uses independent {α β : Type}, binds env env' e in HOL first-occurrence order, renders Rval/Rerr as .val/.err, combine_dec_result as combineDecResult and env' +++ env as extendDecEnv env' env (the left-associative extend_dec_env application), and keeps both equations. The proof splits the two result constructors and unfolds the environment extension. Proof-length note: HOL's proof is 1 line; this port is 4 lines (about 4x), because Lean unfolds the two constructors and the environment extension separately. No quantifier, premise or carrier change; names mention Result and SemEnv under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_no_ctxt_alt",
+  "hol_line": 2075,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateStateNoCtxtAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_state_no_ctxt_alt_typed in big_small_equiv_typed_probe.out for the [local] HOL theorem at bigSmallEquivScript.sml:2075-2082: HOL states evaluate_state ck (env,s,Exp e,[]) r ⇔ ∃ clk : num, evaluate ck env (s with clock := clk) e r, with ck : bool, env : v sem_env, shared α state type for s and r, e : exp and r : α state # (v, v) result. Lean evaluateStateNoCtxtAlt binds ck env s e r in HOL first-occurrence order, keeps one shared σ for s and r, renders Exp e as .exp e, evaluate_state as EvaluateState, evaluate as BigStepEvaluate, and the clock update as s with clock := clk. The proof cases the EvaluateState expression constructor, its empty continuation, and constructs the forward witness from clk. Proof-length note: HOL's proof is 2 lines; this port is 11 lines (about 5.5x), because Lean cases the state and continuation constructors explicitly. No quantifier, premise or carrier change; names mention EvaluateState and BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_val_no_ctxt_alt",
+  "hol_line": 2083,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateStateValNoCtxtAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_state_val_no_ctxt_alt_typed in big_small_equiv_typed_probe.out for the [local] HOL theorem at bigSmallEquivScript.sml:2083-2089: HOL states evaluate_state ck (env,s,Val e,[]) r ⇔ ∃ clk : num, r = (s with clock := clk, Rval e), with ck : bool, env : v sem_env, shared α state type for s and r, e : v and r : α state # (v, v) result. Lean evaluateStateValNoCtxtAlt binds ck env s e r in first-occurrence order, keeps shared σ, renders Val e as .val e, evaluate_state as EvaluateState, Rval e as .val e and the clock update as s with clock := clk. The proof cases the EvaluateState value constructor, its empty continuation, and constructs the reverse witness directly. Proof-length note: HOL's proof is 1 line; this port is 13 lines (about 13x), because Lean cases the value-state and empty-continuation constructors explicitly. No quantifier, premise or carrier change; names mention EvaluateState under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_ctxts_Rerr",
+  "hol_line": 2090,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecCtxtsRerr",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_dec_ctxts_Rerr_typed in big_small_equiv_typed_probe.out for the [simp] HOL theorem at bigSmallEquivScript.sml:2090-2095: HOL states evaluate_dec_ctxts ck benv s dcs (Rerr err) r ⇔ r = (s, Rerr err), with ck : bool, benv : v sem_env, shared α state type for s and r, dcs : decl_ctxt_frame list, err : v error_result and r : α state # (v sem_env, v) result. Lean evaluateDecCtxtsRerr binds ck benv s dcs err r in HOL order, keeps shared σ, renders evaluate_dec_ctxts as EvaluateDecCtxts, Rerr as .err and the pair as (s, .err err), and carries HOL's [simp] attribute as @[simp]. The proof cases the empty and error EvaluateDecCtxts constructors and constructs the error constructor in reverse. Proof-length note: HOL's proof is 1 line; this port is 9 lines (about 9x), because Lean cases the empty and error continuation constructors explicitly. No quantifier, premise or carrier change; names mention EvaluateDecCtxts under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "combine_dec_result_simps",
+  "hol_line": 2096,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "combineDecResultSimps",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay combine_dec_result_simps_typed in big_small_equiv_typed_probe.out for the [simp] HOL theorem at bigSmallEquivScript.sml:2096-2105: HOL states four conjuncts: combine_dec_result empty_dec_env r = r; combine_dec_result env r = Rerr err ⇔ r = Rerr err; Rerr err = combine_dec_result env r ⇔ r = Rerr err; and combine_dec_result env (Rerr err) = Rerr err, with r : (v sem_env, α) result, env : v sem_env, err : α error_result and one shared error-payload type α. Lean combineDecResultSimps binds r env err in HOL first-occurrence order (r in the first conjunct, env then err in the second), keeps α shared across r and err, renders empty_dec_env as emptyDecEnv, Rerr as .err, and combine_dec_result as combineDecResult, and carries HOL's [simp] attribute as @[simp]. The proof splits r into value and error cases and proves both directions of the two symmetric error equalities. Proof-length note: HOL's proof is 2 lines; this port is 31 lines (about 15.5x), because Lean separates the value and error cases and proves each direction of the two error equalities explicitly. No quantifier, premise or carrier change; names mention Result and SemEnv under SOUNDNESS item 8."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,
