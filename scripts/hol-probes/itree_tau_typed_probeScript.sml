@@ -36,6 +36,85 @@ val _ = List.app Parse.overload_on
    ("Tau", tauc), ("Vis", visc), ("path_ok", pathokc),
    ("itree_rep_ok", repokc), ("itree_unfold_path", unfoldpathc)];
 
+val _ = Parse.temp_thytype_abbrev
+  ({Thy = "itreeTau", Name = "itree_rep"},
+   ``:('a option) list -> ('e,'r) itree_el``, false);
+
+val source_hol = case OS.Process.getEnv "FLAPJACK_HOL_PROBE_DIR" of
+    SOME p => OS.Path.concat (OS.Path.dir (OS.Path.dir p), "HOL")
+  | NONE => (case OS.Process.getEnv "HOL4" of
+      SOME p => p
+    | NONE => raise Fail ("FLAPJACK_HOL_PROBE_DIR or HOL4 is required"));
+
+fun source_text_of relpath =
+  let
+    val stream = TextIO.openIn (OS.Path.concat (source_hol, relpath))
+    val text = TextIO.inputAll stream
+    val _ = TextIO.closeIn stream
+  in text end;
+
+val source_text = source_text_of "src/coalgebras/itreeTauScript.sml";
+val source_lines = String.fields (fn c => c = #"\n") source_text;
+
+fun strip_leading s =
+  Substring.string (Substring.dropl (fn c => c = #" " orelse c = #"\t")
+    (Substring.full s));
+
+fun decl_head line name kw =
+  let
+    val line' = strip_leading line
+  in
+    if not (String.isPrefix kw line') then NONE
+    else
+      let
+        val rest = strip_leading (String.extract (line', String.size kw, NONE))
+      in
+        if String.isPrefix name rest andalso
+           (String.size rest = String.size name orelse
+            let val c = String.sub (rest, String.size name) in
+              not (Char.isAlphaNum c) andalso c <> #"_"
+            end)
+        then SOME rest
+        else NONE
+      end
+  end;
+
+fun statement_of name =
+  let
+    fun scan [] = raise Fail ("missing declaration " ^ name)
+      | scan (l :: rest) =
+          (case decl_head l name "Theorem" of
+             SOME _ => ("Proof", rest)
+           | NONE => (case decl_head l name "Definition" of
+                        SOME _ => ("End", rest)
+                      | NONE => scan rest))
+    val (stop, body) = scan source_lines
+    fun take [] = []
+      | take (l :: rest) =
+          let val l' = strip_leading l in
+            if String.isPrefix stop l' orelse
+               (stop = "End" andalso String.isPrefix "Termination" l')
+            then []
+            else l :: take rest
+          end
+    val stmt = String.concatWith "\n" (take body)
+  in
+    if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
+    else stmt
+  end;
+
+fun expand_antiquot s =
+  let
+    fun go [] = []
+      | go (#"^" :: #"f" :: rest) = #"f" :: go rest
+      | go (c :: rest) = c :: go rest
+  in String.implode (go (String.explode s)) end;
+
+fun replay_source label name =
+  (print (label ^ "=");
+   print_term (Parse.Term [QUOTE (expand_antiquot (statement_of name))]);
+   print "\n");
+
 (* replay a source definition that is not exported from the theory DB *)
 fun replay label text =
   (print (label ^ "=");
@@ -238,120 +317,27 @@ fun emitDatatype label ty =
 val _ = emitDatatype "itree_el_typed" ``:('e,'r) itreeTau$itree_el``;
 val _ = emitDatatype "itree_next_typed" ``:('a,'e,'r,'seed) itreeTau$itree_next``;
 
-fun showTerm label tm = (print (label ^ "="); print_term tm; print "\n");
-
 (* Local rep-level declarations are not exported to the theory DB; replay
-   their source statements with show_types on. *)
-val _ = showTerm "type_inhabited_typed"
-  ``?(f :('a option list) -> ('e,'r) itree_el). itree_rep_ok f``;
-val _ = showTerm "itree_rep_ok_itree_rep_typed"
-  ``!(t :('a,'e,'r) itree). itree_rep_ok (itree_rep t)``;
-val _ = showTerm "itree_abs_11_typed"
-  ``itree_rep_ok (r1 :('a option list) -> ('e,'r) itree_el) /\
-     itree_rep_ok (r2 :('a option list) -> ('e,'r) itree_el) ==>
-     (itree_abs r1 = itree_abs r2 <=> r1 = r2)``;
-val _ = showTerm "itree_rep_11_typed"
-  ``(itree_rep (t1 :('a,'e,'r) itree) = itree_rep (t2 :('a,'e,'r) itree)) =
-     (t1 = t2)``;
-val _ = showTerm "itree_rep_ok_Ret_typed"
-  ``!(x :'r). itree_rep_ok (Ret_rep x : ('a option list) -> ('e,'r) itree_el)``;
-val _ = showTerm "itree_rep_ok_Tau_typed"
-  ``!(f :('a option list) -> ('e,'r) itree_el).
-     itree_rep_ok f ==> itree_rep_ok (Tau_rep f)``;
-val _ = showTerm "itree_rep_ok_Vis_typed"
-  ``!(a :'a) (g :'a -> 'a option list -> ('e,'r) itree_el).
-     (!(a :'a). itree_rep_ok (g a)) ==>
-     itree_rep_ok (Vis_rep (e :'e) g)``;
-val _ = showTerm "Ret_rep_11_typed"
-  ``!(x :'r) (y :'r). Ret_rep x = Ret_rep y <=> x = y``;
-val _ = showTerm "Tau_rep_11_typed"
-  ``!(x :('a option list) -> ('e,'r) itree_el)
-     (y :('a option list) -> ('e,'r) itree_el).
-     Tau_rep x = Tau_rep y <=> x = y``;
-val _ = showTerm "Vis_rep_11_typed"
-  ``!(x :'e) (y :'e)
-     (g :'a -> 'a option list -> ('e,'r) itree_el)
-     (g' :'a -> 'a option list -> ('e,'r) itree_el).
-     Vis_rep x g = Vis_rep y g' <=> x = y /\ g = g'``;
-val _ = showTerm "itree_distinct_lemma_typed"
-  ``ALL_DISTINCT [Ret (x :'r) :('a,'e,'r) itree;
-     Tau (t :('a,'e,'r) itree);
-     Vis (e :'e) (g :'a -> ('a,'e,'r) itree) :('a,'e,'r) itree]``;
-val _ = showTerm "rep_exists_typed"
-  ``itree_rep_ok (f :('a option list) -> ('e,'r) itree_el) ==>
-     (? (x :'r). f = Ret_rep x) \/
-     (? (u :('a option list) -> ('e,'r) itree_el).
-        f = Tau_rep u /\ itree_rep_ok u) \/
-     ? (a :'e) (g :'a -> 'a option list -> ('e,'r) itree_el).
-       f = Vis_rep a g /\ ! (v :'a). itree_rep_ok (g v)``;
-val _ = showTerm "itree_rep_abs_itree_unfold_path_typed"
-  ``itree_rep (itree_abs (itree_unfold_path
-     (f :'seed -> ('a,'e,'r,'seed) itree_next) (s :'seed))) =
-     itree_unfold_path f s``;
-val _ = showTerm "itree_unfold_bind_INR_typed"
-  ``itree_unfold
-     (\(x :('a,'e,'d) itree + ('a,'e,'q) itree).
-       case x of
-         INL (Ret (r :'d)) =>
-           itree_CASE ((k :'d -> ('a,'e,'q) itree) r) (\ (s :'q). Ret' s)
-             (\ (t :('a,'e,'q) itree). Tau' (INR t))
-             (\ (e :'e) (g :'a -> ('a,'e,'q) itree). Vis' e (INR o g))
-       | INL (Tau (t :('a,'e,'d) itree)) => Tau' (INL t)
-       | INL (Vis (e :'e) (g :'a -> ('a,'e,'d) itree)) =>
-           Vis' e (INL o g)
-       | INR (Ret (r' :'q)) => Ret' r'
-       | INR (Tau (t' :('a,'e,'q) itree)) => Tau' (INR t')
-       | INR (Vis (e' :'e) (g' :'a -> ('a,'e,'q) itree)) =>
-           Vis' e' (INR o g'))
-     (INR (u :('a,'e,'q) itree)) = u``;
-val _ = showTerm "itree_wbisim_coind_upto_equiv_typed"
-  ``!(R :('a,'e,'r) itree -> ('a,'e,'r) itree -> bool)
-     (t :('a,'e,'r) itree) (t' :('a,'e,'r) itree).
-     itree_wbisim t t' ==>
-     (? (t2 :('a,'e,'r) itree) (t3 :('a,'e,'r) itree).
-        t = Tau t2 /\ t' = Tau t3 /\ (R t2 t3 \/ itree_wbisim t2 t3)) \/
-     (? (e :'e) (k :'a -> ('a,'e,'r) itree)
-           (k' :'a -> ('a,'e,'r) itree).
-        strip_tau t (Vis e k) /\ strip_tau t' (Vis e k') /\
-        ! (r :'a). R (k r) (k' r) \/ itree_wbisim (k r) (k' r)) \/
-     ? (r :'r). strip_tau t (Ret r) /\ strip_tau t' (Ret r)``;
-val _ = showTerm "itree_wbisim_tau_eqn0_typed"
-  ``!(t :('a,'e,'r) itree) (t' :('a,'e,'r) itree).
-     (? (t0 :('a,'e,'r) itree). t = Tau t0 /\ itree_wbisim t0 t') ==>
-     itree_wbisim t t'``;
-val _ = showTerm "itree_bind_vis_tau_wbisim_typed"
-  ``itree_wbisim (Vis (a :'e) (g :'a -> ('a,'e,'d) itree))
-     (Tau (u :('a,'e,'d) itree)) ==>
-     ? (e :'e) (k' :'a -> ('a,'e,'q) itree)
-         (k'' :'a -> ('a,'e,'q) itree).
-       strip_tau (itree_bind (Vis a g) (k :'d -> ('a,'e,'q) itree))
-         (Vis e k') /\
-       strip_tau (itree_bind (Tau u) k) (Vis e k'') /\
-       ! (r :'a). (? (t1 :('a,'e,'d) itree) (t2 :('a,'e,'d) itree).
-           itree_wbisim t1 t2 /\ k' r = itree_bind t1 k /\
-           k'' r = itree_bind t2 k) \/
-         itree_wbisim (k' r) (k'' r)``;
-val _ = showTerm "itree_iter_ret_tau_wbisim_typed"
-  ``itcb1 = (\(x :'x + 'y). case x of INL a =>
-       Tau (itree_iter (k1 :'x -> ('a,'e,'x + 'y) itree) a) | INR b => Ret b) /\
-     itcb2 = (\(x :'x + 'y). case x of INL a =>
-       Tau (itree_iter (k2 :'x -> ('a,'e,'x + 'y) itree) a) | INR b => Ret b) /\
-     itree_wbisim (Ret (x :'x + 'y)) (Tau (u :('a,'e,'x + 'y) itree)) /\
-     (!(r :'x). itree_wbisim (k1 r) (k2 r)) ==>
-     (? (t2 :('a,'e,'y) itree) (t3 :('a,'e,'y) itree).
-        itree_bind (Ret x) (itcb1 :('x + 'y) -> ('a,'e,'y) itree) = Tau t2 /\
-        itree_bind (Tau u) (itcb2 :('x + 'y) -> ('a,'e,'y) itree) = Tau t3 /\
-        ((? (sa :('a,'e,'x + 'y) itree) (sb :('a,'e,'x + 'y) itree).
-            itree_wbisim sa sb /\
-            t2 = itree_bind sa itcb1 /\ t3 = itree_bind sb itcb2) \/
-          itree_wbisim t2 t3)) \/
-     (? (e :'e) (k :'a -> ('a,'e,'y) itree)
-           (k' :'a -> ('a,'e,'y) itree).
-        strip_tau (itree_bind (Ret x) itcb1) (Vis e k) /\
-        strip_tau (itree_bind (Tau u) itcb2) (Vis e k') /\
-        ! (r :'a). (? (sa :('a,'e,'x + 'y) itree) (sb :('a,'e,'x + 'y) itree).
-            itree_wbisim sa sb /\
-            k r = itree_bind sa itcb1 /\ k' r = itree_bind sb itcb2) \/
-          itree_wbisim (k r) (k' r)) \/
-     ? (r :'y). strip_tau (itree_bind (Ret x) itcb1) (Ret r) /\
-       strip_tau (itree_bind (Tau u) itcb2) (Ret r)``
+   their source statements verbatim with show_types on. *)
+val _ = replay_source "type_inhabited_typed" "type_inhabited";
+val _ = replay_source "itree_rep_ok_itree_rep_typed" "itree_rep_ok_itree_rep";
+val _ = replay_source "itree_abs_11_typed" "itree_abs_11";
+val _ = replay_source "itree_rep_11_typed" "itree_rep_11";
+val _ = replay_source "itree_rep_ok_Ret_typed" "itree_rep_ok_Ret";
+val _ = replay_source "itree_rep_ok_Tau_typed" "itree_rep_ok_Tau";
+val _ = replay_source "itree_rep_ok_Vis_typed" "itree_rep_ok_Vis";
+val _ = replay_source "Ret_rep_11_typed" "Ret_rep_11";
+val _ = replay_source "Tau_rep_11_typed" "Tau_rep_11";
+val _ = replay_source "Vis_rep_11_typed" "Vis_rep_11";
+val _ = replay_source "itree_distinct_lemma_typed" "itree_distinct_lemma";
+val _ = replay_source "rep_exists_typed" "rep_exists";
+val _ = replay_source "itree_rep_abs_itree_unfold_path_typed"
+  "itree_rep_abs_itree_unfold_path";
+val _ = replay_source "itree_unfold_bind_INR_typed" "itree_unfold_bind_INR";
+val _ = replay_source "itree_wbisim_coind_upto_equiv_typed"
+  "itree_wbisim_coind_upto_equiv";
+val _ = replay_source "itree_wbisim_tau_eqn0_typed" "itree_wbisim_tau_eqn0";
+val _ = replay_source "itree_bind_vis_tau_wbisim_typed"
+  "itree_bind_vis_tau_wbisim";
+val _ = replay_source "itree_iter_ret_tau_wbisim_typed"
+  "itree_iter_ret_tau_wbisim"
