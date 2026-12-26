@@ -2721,6 +2721,10 @@ run_probe itree_semantics_props_typed_probeScript.sml itree_semantics_props_type
   trace_prefix_interp_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe alt_semantics_typed_probeScript.sml alt_semantics_typed_probe.out \
+  big_step_semantics_typed small_step_semantics_typed itree_semantics_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/alt_semanticsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_semantics_equiv_typed_probeScript.sml \
   itree_semantics_equiv_typed_probe.out \
   small_eval_decs_type_typed small_eval_decs_rules_typed \
@@ -13575,7 +13579,8 @@ run_probe lprefix_lub_typed_probeScript.sml lprefix_lub_typed_probe.out \
   llist_shorter_lnth_typed build_lprefix_lub_lem_typed lprefix_chain_def_typed \
   lprefix_chain_nth_def_typed lprefix_chain_nth_none_mono_typed \
   lprefix_chain_LNTHs_agree_typed lprefix_lub_def_typed lprefix_rel_def_typed \
-  lprefix_lub_equiv_chain2_typed lprefix_lub_is_chain_typed lprefix_lub_nth_typed \
+  lprefix_lub_equiv_chain_typed lprefix_lub_equiv_chain2_typed \
+  lprefix_lub_is_chain_typed lprefix_lub_nth_typed \
   lprefix_rel_lnth_typed not_exists_lprefix_chain_nth_typed prefix_chain_def_typed \
   prefix_chain_FILTER_typed prefix_chain_lprefix_chain_typed unique_lprefix_lub_typed \
   "$repo_dir/hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" \

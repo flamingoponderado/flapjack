@@ -40,6 +40,7 @@ import Flapjack.AltSemantics.FunBigStepEquiv
 import Flapjack.AltSemantics.ItreeSemantics
 import Flapjack.AltSemantics.ItreeSemanticsProps
 import Flapjack.AltSemantics.ItreeSemanticsEquiv
+import Flapjack.AltSemantics.AltSemantics
 import Flapjack.SemanticPrimitivesHOL.EvalState
 import Flapjack.SemanticPrimitivesHOL.Concrete
 import Flapjack.SemanticPrimitivesHOL.Eval

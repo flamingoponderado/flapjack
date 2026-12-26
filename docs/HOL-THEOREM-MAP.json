@@ -75897,6 +75897,14 @@
   },
 {
     "hol_path": "hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml",
+    "hol_name": "lprefix_lub_equiv_chain",
+    "lean_path": "Flapjack/Misc/LprefixLub.lean",
+    "lean_name": "lprefix_lub_equiv_chain_conj",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed capture lprefix_lub_equiv_chain_typed with lprefix_lubScript.sml:458-469: captured `∀(ls1 :α llist -> bool) (ls2 :α llist -> bool) (ll :α llist). lprefix_chain ls1 ∧ lprefix_chain ls2 ∧ equiv_lprefix_chain ls1 ls2 ⇒ (lprefix_lub ls1 ll ⇔ lprefix_lub ls2 ll)`. Lean lprefix_lub_equiv_chain_conj keeps the same three ordered binders (ls1, ls2, ll) and the single type variable α over the same HolLList α carrier, states HOL's one conjunction premise, and concludes the same iff between the two lprefixLub applications. The curried lprefix_lub_equiv_chain serves Lean callers; no statement or carrier difference. The proof rewrites both sides with lprefix_lub_nth using the two chain premises and transports with the nth equality from equivLprefixChain."
+  },
+{
+    "hol_path": "hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml",
     "hol_name": "lprefix_lub_equiv_chain2",
     "lean_path": "Flapjack/Misc/LprefixLub.lean",
     "lean_name": "lprefix_lub_equiv_chain2_conj",
@@ -178387,5 +178395,35 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture functional_evaluate_typed in fun_big_step_equiv_typed_probe.out: HOL states for s : α state, s.eval_state = NONE ⇒ (evaluate T env s e (s', r) ⇔ evaluate s env [e] = (s', list_result r)), with free order s env e s' r and r : (v, v) result. Lean functionalEvaluate keeps that binder order, shared σ, premise and biconditional order, rendering the big-step relation as BigStepEvaluate true, the functional call as EvaluateHOL.evaluate, and list_result as EvaluateHOL.listResult. The proof rewrites through evaluateEqRunEvalList, the single-expression runEvalList image, and evaluateRunEval. Proof-length note: HOL's proof is 3 lines; this port is about 10.3x that with the private list-result and single-run helpers counted (5 own lines and 26 helper lines), because Lean rewrites the singleton evaluation to the paired chosen result explicitly. Inherits reals_as_rational_cuts through EvaluateHOL.evaluate (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/alt_semanticsScript.sml",
+  "hol_name": "big_step_semantics",
+  "hol_line": 13,
+  "lean_path": "Flapjack/AltSemantics/AltSemantics.lean",
+  "lean_name": "bigStepSemantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared the typed capture big_step_semantics_typed in alt_semantics_typed_probe.out with alt_semanticsScript.sml:13-78. Variable by variable the capture has st : α semanticPrimitives$state, env : v sem_env, prog : dec list, outcome : outcome, io_list : io_event list and io_trace : io_event llist, all free and in first-occurrence order, with one shared state type α on st and st'. Lean bigStepSemantics binds st env prog outcome ioList ioTrace in that order with a single state type σ for α, keeps the premise st.evalState = none, and renders the reviewed semantics_prog set as the predicate semanticsProg applied to .terminate outcome ioList, .diverge ioTrace and .fail. evaluate_decs F/T become BigStepEvaluateDecs false/true; Rval env', Rerr (Rraise ex), Rerr (Rabort (Rffi_error f)), Rtimeout_error and Rtype_error become .val env', .err (.raise ex), .err (.abort (.ffiError f)), .timeoutError and .typeError; st with clock := k is the clock update. The termination existential keeps st', res, ex and env' in HOL order, with ex and env' present even on the else branch, and keeps if outcome = Success as an if with .success on the then side. The divergence set { fromList s.ffi.io_events | ∃k r. evaluate_decs T env (st with clock := k) prog (s,r) } is rendered equality-first with all of s inside the predicate, matching lprefix_lub_big_small. The proof uses functionalEvaluateDecs, evaluateDecsClockedToUnclocked, evaluateDecsUnclockedToClocked and withSameClock through private helpers for the clock/termination split and the divergence family equality. Proof-length note: HOL's proof is 43 lines; this port is 111 own lines plus 154 private-helper lines (265 total, about 6.2x), because the outcome/result split, evaluateProgWithClock decoding, clock conversion and divergence-set equality are written explicitly. Inherits reals_as_rational_cuts through semanticsProg/EvalHOL.evaluateDecs/BigStepEvaluateDecs (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/alt_semanticsScript.sml",
+  "hol_name": "small_step_semantics",
+  "hol_line": 80,
+  "lean_path": "Flapjack/AltSemantics/AltSemantics.lean",
+  "lean_name": "smallStepSemantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared the typed capture small_step_semantics_typed in alt_semantics_typed_probe.out with alt_semanticsScript.sml:80-104. The capture has free variables st : α semanticPrimitives$state, env : v sem_env, prog : dec list, outcome : outcome, io_list : io_event list and io_trace : io_event llist in first-occurrence order, with shared state type α on st and st'. Lean smallStepSemantics keeps that order and shared σ, the premise st.evalState = none, and the three semanticsProg iff clauses. The termination existential keeps st', res, ex, env' in HOL order and renders small_eval_decs as SmallEvalDecs. The divergence conjunct renders small_decl_diverges env (st, Decl (Dlocal [] prog), []) as smallDeclDiverges env (st, .decl (.dlocal [] prog), []), the set { fromList (FST s).ffi.io_events | (decl_step_reln env)^* (st, Decl (Dlocal [] prog), []) s } as ∃ s : SmallDeclState σ, l = HolLList.fromList s.1.ffi.ioEvents ∧ Relation.ReflTransGen (smallDeclStepReln env) (st, .decl (.dlocal [] prog), []) s, and Rerr (Rabort Rtype_error) as .err (.abort .typeError). The proof rewrites through the tagged bigStepSemantics, smallBigDecsEquiv (at the vacuous Unit/() instance), decsDivergesBigClocked, smallBigDecsEquivDiverge and lprefixLubBigSmall. Proof-length note: HOL's proof is 4 lines; this port is 33 lines (about 8.2x), because the three equivalences and the divergence cases are split explicitly. Inherits reals_as_rational_cuts through semanticsProg and the small-step declaration relation (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/alt_semanticsScript.sml",
+  "hol_name": "itree_semantics",
+  "hol_line": 106,
+  "lean_path": "Flapjack/AltSemantics/AltSemantics.lean",
+  "lean_name": "itreeSemantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared the typed capture itree_semantics_typed in alt_semantics_typed_probe.out with alt_semanticsScript.sml:106-202. The capture has free variables st : α semanticPrimitives$state, env : v sem_env, prog : dec list, outcome : outcome, io_list : io_event list and io_trace : io_event llist in first-occurrence order, with shared state type α. Lean itreeSemantics keeps that order and shared σ, the premise st.evalState = none, semanticsProg applied to the three behaviours, itree_ffi st as itreeFfi st and itree_of st env prog as holItreeOf st env prog. trace_prefix is tracePrefix; the answer carrier result becomes ItreeResult with Termination as .termination, Error as .error and FinalFFI (s,conf,ws) f as .finalFFI (s, conf, ws) f; the FFI carriers ffiname, word8 list and ffi_outcome become HolFfiName, List (BitVec 8) and HolFfiOutcome, and Final_event s conf ws f is HolFinalEvent.mk s conf ws f. The divergence set { fromList (st.ffi.io_events ++ io) | io | ∃n res. trace_prefix n (itree_ffi st) (itree_of st env prog) = (io,res) } binds only io as the set element; Lean writes fun l => ∃ io, l = HolLList.fromList (st.ffi.ioEvents ++ io) ∧ ∃ n res, tracePrefix n (itreeFfi st) (holItreeOf st env prog) = (io, res), with res : Option ItreeResult. The proof uses smallStepSemantics, the tagged holSmallEvalDecsTracePrefix* and holTracePrefixSmallEvalDecs* lemmas, the private smallDeclDivergesEqTracePrefix equality, lprefixChainRTCDeclStepReln, holLprefixChainTracePrefix, HolLList.IMP_equiv_lprefix_chain and HolLList.lprefix_lub_equiv_chain. Proof-length note: HOL's proof is 76 lines; this port is 152 own lines plus 99 private-helper lines (251 total, about 3.3x), because the small-step termination, divergence and type-error branches, the trace-prefix divergence equality and the lprefix relation directions are written explicitly. Inherits reals_as_rational_cuts through semanticsProg and the small-step/itree evaluator relations (SOUNDNESS item 8). No quantifier, premise or carrier change."
 }
 ]

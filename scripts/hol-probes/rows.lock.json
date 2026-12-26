@@ -3,6 +3,7 @@
   "records": [
     {"bytes": 1837, "out": "afindi_probe.out", "rows": 20, "sha256": "410d0db64e6dd5f2f45d7e3b63fa5b19053e0721b389c835726e185391ed6ac6"},
     {"bytes": 308, "out": "alignment_align_probe.out", "rows": 12, "sha256": "bf38467ceac1ec6a2a3a350fe87d12306a11e06a3d74073602e6abef89d44d60"},
+    {"bytes": 3935, "out": "alt_semantics_typed_probe.out", "rows": 3, "sha256": "a6e48eb89615b8233b684a219dd1a10e9282cd793a3fedd047806fd624db4ff2"},
     {"bytes": 3730, "out": "any_arith_word_probe.out", "rows": 1, "sha256": "1c3c5f0cc959a8ebbcc0f0cf821bdad929e52aa7ac081585954cc0c3fd263d18"},
     {"bytes": 1944, "out": "append_word_probe.out", "rows": 1, "sha256": "bb1b8e851e110c498ab81ba1642fbf9d53fc91c7a9a490bf73f4e06040480125"},
     {"bytes": 472, "out": "apply_colour_probe.out", "rows": 9, "sha256": "ab8776ab329fb206a0cec270aef4dc224b347d2c73730bf25758a84e699fcce5"},
@@ -1089,7 +1090,7 @@
     {"bytes": 806, "out": "lprefix_lub_finite_prefix_chain_probe.out", "rows": 12, "sha256": "b2584be9ceece417d80184d5a2fc47de435088c2df4712e632dc3da2d34b343d"},
     {"bytes": 126, "out": "lprefix_lub_less_opt_typed_probe.out", "rows": 1, "sha256": "f4334269f15010dfd736daa9d9aba6673bf9ed6fdaed0d14e8c36d42605a2eb9"},
     {"bytes": 222, "out": "lprefix_lub_llist_shorter_probe.out", "rows": 8, "sha256": "f7c8595e8c099d319bbfa5e72bb8c6ddc69f578d59f63e98115a1559b94b4d9e"},
-    {"bytes": 5382, "out": "lprefix_lub_typed_probe.out", "rows": 29, "sha256": "6a1fb085f29455268208765cd8d3f1d0da1051268554414acce17e5598fc1237"},
+    {"bytes": 5599, "out": "lprefix_lub_typed_probe.out", "rows": 30, "sha256": "a7553413d039bd6d7e61974c445e80e316ee3a366bf895e2e332bbcba021f13b"},
     {"bytes": 2691, "out": "machine_ieee_cross_format_probe.out", "rows": 15, "sha256": "c0585b0d50b653c8679d294166770b1284e6509271b9015fecc6891c90c92129"},
     {"bytes": 5748, "out": "machine_ieee_fp64_arith_nan_probe.out", "rows": 13, "sha256": "fa4a1225c3281eb0db3be1fbc170333bb649ab5ecce34d33c9521539f4473b0e"},
     {"bytes": 574, "out": "machine_ieee_fp64_arith_round_probe.out", "rows": 20, "sha256": "7e16838acb2c787153f222e4e7d0988c5f2360d452ef73040288dda939b52a3a"},
