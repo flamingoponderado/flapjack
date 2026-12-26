@@ -126,9 +126,11 @@ theorem bigUnclockedUnchanged {σ : Type} :
   "lemma" 44]
 theorem stateUpdateClockRefsFfi {σ τ : Type} (s : State σ) (c : Nat)
     (r : Store Value) (io : HolFfiState τ) :
-    ({ clock := c, refs := r, ffi := io,
-        nextTypeStamp := s.nextTypeStamp, nextExnStamp := s.nextExnStamp,
-        evalState := s.evalState } : State τ) =
+    ({ clock := ({ s with clock := c } : State σ).clock,
+        refs := r, ffi := io,
+        nextTypeStamp := ({ s with clock := c } : State σ).nextTypeStamp,
+        nextExnStamp := ({ s with clock := c } : State σ).nextExnStamp,
+        evalState := ({ s with clock := c } : State σ).evalState } : State τ) =
       { clock := c, refs := r, ffi := io,
         nextTypeStamp := s.nextTypeStamp, nextExnStamp := s.nextExnStamp,
         evalState := s.evalState } := by

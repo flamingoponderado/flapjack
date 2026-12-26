@@ -177244,7 +177244,7 @@
   "lean_path": "Flapjack/AltSemantics/BigClock.lean",
   "lean_name": "stateUpdateClockRefsFfi",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed replay lemma_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:44-49: HOL's free variables in first-occurrence order s, c, r, io give ((s with clock := c) with <| refs := r; ffi := io |>) = s with <| clock := c; refs := r; ffi := io |>, with s : β state, c : num, r : v store_v list and io : α ffi_state, so the state's original FFI host type and io's FFI host type are independent (HOL's ffi field update changes the state type parameter). Lean stateUpdateClockRefsFfi binds s, c, r, io in that order with independent {σ τ : Type} (s : State σ) and io : HolFfiState τ, and realizes the update as the same explicit State τ record literal copying s's unchanged nextTypeStamp, nextExnStamp and evalState fields; proof is rfl. No quantifier or premise change; the statement mentions State/HolFfiState under SOUNDNESS item 8."
+  "reviewer": "Source comparison with the typed replay lemma_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:44-49: HOL's free variables in first-occurrence order s, c, r, io give ((s with clock := c) with <| refs := r; ffi := io |>) = s with <| clock := c; refs := r; ffi := io |>, with s : β state, c : num, r : v store_v list and io : α ffi_state, so the state's original FFI host type and io's FFI host type are independent (HOL's ffi field update changes the state type parameter). Lean stateUpdateClockRefsFfi binds s, c, r, io in that order with independent {σ τ : Type} (s : State σ) and io : HolFfiState τ; the left side keeps the nested clock update visible by reading clock, nextTypeStamp, nextExnStamp and evalState from { s with clock := c } while the right side uses HOL's s-based fields, with refs/ffi/clock matching; proof is rfl. No quantifier or premise change; the statement mentions State/HolFfiState under SOUNDNESS item 8."
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
@@ -177497,5 +177497,41 @@
   "lean_name": "bigClockedToUnclockedList",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with big_clocked_to_unclocked_list_typed in big_clock_typed_probe.out at bigClockScript.sml:859-871: HOL binds env s e r explicitly with e : exp list and r : state # (v list,v) result and states one conjunction premise evaluate_list T env s e r ∧ SND r ≠ Rerr (Rabort Rtimeout_error) implying evaluate_list F env s e (FST r with clock := s.clock, SND r). Lean bigClockedToUnclockedList keeps binder order env s e r, the single conjunction premise and both projections, and renders T/F and error tags as in the other ports. The proof uses clockedMinCounterList and the reverse direction of bigClockedUnclockedEquivList. Proof-length note: HOL's proof is 6 lines; this port is 9 own lines (1.5x), within twice HOL's proof. No quantifier, premise or carrier change; relation names mention BigStepEvaluate and BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "evaluate_decs_clocked_to_unclocked_lemma",
+  "hol_line": 873,
+  "lean_path": "Flapjack/AltSemantics/BigClock/Decs.lean",
+  "lean_name": "evaluateDecsClockedToUnclockedLemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_decs_clocked_to_unclocked_lemma_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:873-911: HOL states two conjuncts, one for evaluate_dec and one for evaluate_decs, each over ck env st d/ds res with shared state type 'ffi, reading evaluate ... ⇒ ck ∧ SND res ≠ Rerr (Rabort Rtimeout_error) ⇒ ∀c. evaluate F env (st with clock := c) d/ds (FST res with clock := c, SND res). This is the curried evaluation premise followed by the single conjunction hypothesis ck ∧ result-not-timeout and then forall c. Lean evaluateDecsClockedToUnclockedLemma keeps the binder order ck, env, st, d/ds, res, renders ck as ck = true, F as false, SND/FST as .2/.1, error tags as .err/.abort/.timeoutError, and the relations as BigStepEvaluateDec/BigStepEvaluateDecs, keeping the conjunction premise as one hypothesis and the forall c with literal clock updates. The proof uses private bigStepEvaluateDecClockedToUnclocked and bigStepEvaluateDecsClockedToUnclocked helpers, transforming expression premises with bigUnclockedIgnore. Proof-length note: HOL's proof is 26 lines; this port is about 6.7x that with the two private helpers counted (2 own lines), because the declaration relation constructors and expression clock-ignore step are discharged explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and bigUnclockedIgnore under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "evaluate_decs_clocked_to_unclocked",
+  "hol_line": 913,
+  "lean_path": "Flapjack/AltSemantics/BigClock/Decs.lean",
+  "lean_name": "evaluateDecsClockedToUnclocked",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_decs_clocked_to_unclocked_typed in big_clock_typed_probe.out for bigClockScript.sml:913-916: HOL derives the theorem from the lemma by CONJUNCTS, Q.SPEC T and SIMP_RULE with FORALL_PROD and AND_IMP_INTRO, so the two conjuncts bind p_1 p_2 in place of res and state evaluate_dec/evaluate_decs T ... (p_1,p_2) ∧ p_2 ≠ Rerr (Rabort Rtimeout_error) ⇒ ∀c. evaluate_dec/evaluate_decs F ... (p_1 with clock := c, p_2). Lean evaluateDecsClockedToUnclocked keeps binder order env, st, d/ds, p_1, p_2, the single conjunction premise, literal clock update and result, renders T/F as true/false and the relations as BigStepEvaluateDec/BigStepEvaluateDecs, and proves both conjuncts from evaluateDecsClockedToUnclockedLemma at ck = true. The HOL declaration has no separate proof, so no proof-length ratio applies. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "evaluate_decs_add_to_clock_lemma",
+  "hol_line": 918,
+  "lean_path": "Flapjack/AltSemantics/BigClock/Decs.lean",
+  "lean_name": "evaluateDecsAddToClockLemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_decs_add_to_clock_lemma_typed in big_clock_typed_probe.out for the [local] HOL theorem at bigClockScript.sml:918-950: HOL states two conjuncts for evaluate_dec and evaluate_decs over shared state type 'ffi, reading evaluate ... ⇒ ck ∧ SND res ≠ Rerr (Rabort Rtimeout_error) ⇒ ∀extra. evaluate T env (st with clock := st.clock + extra) d/ds (FST res with clock := (FST res).clock + extra, SND res). Lean evaluateDecsAddToClockLemma keeps the binder order ck, env, st, d/ds, res then extra after the two curried premises, renders ck as ck = true, SND/FST as .2/.1 and the error tags, keeps the conjunction premise as one hypothesis, and keeps the nested clock updates literal. The proof uses private bigStepEvaluateDecAddToClock and bigStepEvaluateDecsAddToClock helpers, transforming expression premises with addToCounter and the decs result tail with combineDecResult. Proof-length note: HOL's proof is 22 lines; this port is about 9x that with the two private helpers counted (1 own line), because the declaration relation constructors and expression add-to-counter step are discharged explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs and addToCounter under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
+  "hol_name": "evaluate_decs_add_to_clock",
+  "hol_line": 952,
+  "lean_path": "Flapjack/AltSemantics/BigClock/Decs.lean",
+  "lean_name": "evaluateDecsAddToClock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_decs_add_to_clock_typed in big_clock_typed_probe.out for bigClockScript.sml:952-955: HOL derives the theorem from the lemma by CONJUNCTS, Q.SPEC T and SIMP_RULE with FORALL_PROD and AND_IMP_INTRO, so the conjuncts bind p_1 p_2 and state evaluate_dec/evaluate_decs T ... (p_1,p_2) ∧ p_2 ≠ Rerr (Rabort Rtimeout_error) ⇒ ∀extra. evaluate_dec/evaluate_decs T env (st with clock := st.clock + extra) ... (p_1 with clock := p_1.clock + extra, p_2). Lean evaluateDecsAddToClock keeps binder order env, st, d/ds, p_1, p_2 then extra, the single conjunction premise, literal T updates and same relations, and proves both conjuncts from evaluateDecsAddToClockLemma at ck = true. The HOL declaration has no separate proof, so no proof-length ratio applies. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec/BigStepEvaluateDecs under SOUNDNESS item 8."
 }
 ]
