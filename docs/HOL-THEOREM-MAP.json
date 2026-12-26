@@ -177466,6 +177466,56 @@
 },
 {
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_exp_to_small_exp_timeout_lemma",
+  "hol_line": 1707,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Timeout.lean",
+  "lean_name": "bigExpToSmallExpTimeoutLemma",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_exp_to_small_exp_timeout_lemma_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1707-1930: HOL states the conjunction of three timeout implications over one shared 'ffi state type, with binder orders ck env s e r, ck env s es r, and ck env s v pes err_v r, each quantifying s' after the relation implication and using the single conjunction premise r = (s', Rerr (Rabort Rtimeout_error)) ∧ ck. The first conjunct concludes exists env' ev cs with RTC e_step_reln from (env, to_small_st s, Exp e, []) to (env', to_small_st s', ev, cs); the second exists left mid right sl vs env' ev cs with es = left ++ [mid] ++ right, small_eval_list env (to_small_st s) left (sl, Rval vs), and the same RTC from (env, sl, Exp mid, []); the third concludes e_step_to_match env (to_small_st s) v pes (to_small_st s'). Lean bigExpToSmallExpTimeoutLemma keeps one shared state type σ, the exact three conjuncts and binder orders, the inner forall s' and conjunction premise shape, and renders evaluate/evaluate_list/evaluate_match as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch, to_small_st as toSmallSt, Exp/Rval/Rerr/Rabort/Rtimeout_error as .exp/.val/.err/.abort/.timeoutError, small_eval_list as SmallEvalList (with the shared Store Value × HolFfiState σ state), e_step_reln RTC as Relation.ReflTransGen smallEStepReln, and e_step_to_match as EStepToMatch. The proof uses a mutual BigStepEvaluate.rec induction in private bigExpToSmallExpTimeoutExpr plus private list and match recursors, sharing private frame, application, force and match-context helpers rather than repeating context steps. Proof-length note: HOL's proof is 206 lines; this port is 748 lines with the private helpers counted (7 own lines and 741 helper lines, about 3.6x), because the mutual induction and each constructor's timeout decomposition are written out explicitly. Inherits reals_as_rational_cuts through smallEStepReln/smallEval and BigStepEvaluate (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_exp_to_small_exp_timeout",
+  "hol_line": 1932,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Timeout.lean",
+  "lean_name": "bigExpToSmallExpTimeout",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_exp_to_small_exp_timeout_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1932-1941: HOL states forall env : v sem_env, s : 'ffi state, e : exp, s' : 'ffi state, evaluate T env s e (s', Rerr (Rabort Rtimeout_error)) ⇒ exists env' ev cs with RTC e_step_reln (env, to_small_st s, Exp e, []) (env', to_small_st s', ev, cs), with s and s' sharing 'ffi. Lean bigExpToSmallExpTimeout keeps binder order env s e s', the shared σ, renders T as true, evaluate as BigStepEvaluate, to_small_st as toSmallSt, Exp as .exp, and the result as .err (.abort .timeoutError), and derives the result from conjunct 1 of bigExpToSmallExpTimeoutLemma. The HOL theorem is obtained by rewriting with the lemma, so no proof-length ratio applies. Inherits reals_as_rational_cuts through smallEStepReln and BigStepEvaluate (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_dec_to_small_dec_timeout_lemma",
+  "hol_line": 1943,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Timeout.lean",
+  "lean_name": "bigDecToSmallDecTimeoutLemma",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_dec_to_small_dec_timeout_lemma_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1943-2039: HOL states two conjuncts over one shared 'ffi state type. The first is forall ck : bool, env : v sem_env, s : 'ffi state, d : dec, r : 'ffi state # (v sem_env, v) result, evaluate_dec ck env s d r ⇒ forall s' : 'ffi state, r = (s', Rerr (Rabort Rtimeout_error)) ∧ ck ⇒ exists dev : decl_eval, dcs : decl_ctxt_frame list with RTC (decl_step_reln env) (s with clock := s'.clock, Decl d, []) (s', dev, dcs). The second is forall ck env s ds r, evaluate_decs ck env s ds r ⇒ forall s', r = timeout ∧ ck ⇒ exists left mid right sl : 'ffi state, envl : v sem_env, dev, dcs with ds = left ++ [mid] ++ right, small_eval_decs env (s with clock := s'.clock) left (sl with clock := s'.clock, Rval envl), and RTC (decl_step_reln (envl +++ env)) (sl with clock := s'.clock, Decl mid, []) (s', dev, dcs). Lean bigDecToSmallDecTimeoutLemma keeps both conjuncts, the binder orders ck env s d r and ck env s ds r, the shared σ, the inner forall s' and conjunction premise, the existential order left mid right sl envl dev dcs, the clock updates s with clock := s'.clock and sl with clock := s'.clock, and renders evaluate_dec/evaluate_decs as BigStepEvaluateDec/BigStepEvaluateDecs, Decl/Dlocal as .decl/.dlocal, Rval/Rerr/Rabort/Rtimeout_error as .val/.err/.abort/.timeoutError, small_eval_decs as SmallEvalDecs, decl_step_reln as smallDeclStepReln, and envl +++ env as extendDecEnv envl env. The proof uses the mutual BigStepEvaluateDec/BigStepEvaluateDecs recursors in private bigDecToSmallDecTimeoutDec and bigDecToSmallDecTimeoutDecs, applying the tagged expression timeout theorem for Dlet, the SmallStepProps declaration-context conversion and weakening lemmas for Dmod and Dlocal, and clock conversion plus bigDecToSmallDec for successful prefix declarations. Proof-length note: HOL's proof is 79 lines; this port is 349 lines with the private helpers counted (5 own lines and 344 helper lines, about 4.4x), because the mutual declaration induction, each declaration constructor, and the list cases are written out explicitly. The sweep's A flag is expected because the whole theorem is a conjunction of two quantified statements, not a merged premise. Inherits reals_as_rational_cuts through smallEvalDec/SmallEvalDecs/smallDeclStepReln/smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_dec_to_small_dec_timeout",
+  "hol_line": 2041,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Timeout.lean",
+  "lean_name": "bigDecToSmallDecTimeout",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_dec_to_small_dec_timeout_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:2041-2049: HOL states forall env : v sem_env, s : 'ffi state, d : dec, s' : 'ffi state, evaluate_dec T env s d (s', Rerr (Rabort Rtimeout_error)) ⇒ exists dev : decl_eval, dcs : decl_ctxt_frame list with RTC (decl_step_reln env) (s with clock := s'.clock, Decl d, []) (s', dev, dcs). Lean bigDecToSmallDecTimeout keeps binder order env s d s', the shared σ, renders T as true, evaluate_dec as BigStepEvaluateDec, Decl as .decl, the clock update as s with clock := s'.clock, and the result as .err (.abort .timeoutError), and derives the statement from conjunct 1 of bigDecToSmallDecTimeoutLemma. The HOL theorem is obtained by rewriting with the lemma, so no proof-length ratio applies. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_decs_to_small_decs_timeout",
+  "hol_line": 2051,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Timeout.lean",
+  "lean_name": "bigDecsToSmallDecsTimeout",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_decs_to_small_decs_timeout_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:2051-2066: HOL states forall env : v sem_env, s : 'ffi state, ds : dec list, s' : 'ffi state, evaluate_decs T env s ds (s', Rerr (Rabort Rtimeout_error)) ⇒ exists dev : decl_eval, dcs : decl_ctxt_frame list with RTC (decl_step_reln env) (s with clock := s'.clock, Decl (Dlocal [] ds), []) (s', dev, dcs). Lean bigDecsToSmallDecsTimeout keeps binder order env s ds s', the shared σ, renders T as true, evaluate_decs as BigStepEvaluateDecs, Dlocal [] ds as .dlocal [] ds, the clock update as s with clock := s'.clock, and the result as .err (.abort .timeoutError). The proof applies conjunct 2 of bigDecToSmallDecTimeoutLemma to decompose ds, opens the local declaration context with the two local frame steps, advances through the evaluated prefix with declStepToDlocalGlobal, and weakens the recursive mid-declaration closure through rtcDeclStepRelnCtxtWeaken. Proof-length note: HOL's proof is 8 lines; this port is 44 lines (about 5.5x), because Lean spells out the local-context opening steps, the context weakening, and the state clock equalities explicitly. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
   "hol_name": "combine_dec_result_alt",
   "hol_line": 2068,
   "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",

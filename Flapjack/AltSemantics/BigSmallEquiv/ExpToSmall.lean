@@ -250,7 +250,7 @@ private theorem smallEvalListAppRTC {σ : Type} (env : SemEnv Value)
             simp [List.cons_append]
           · simpa [List.reverse_cons, List.append_assoc] using hrtc
 
-private theorem smallEvalListAppValRTC {σ : Type} (env : SemEnv Value)
+theorem smallEvalListAppValRTC {σ : Type} (env : SemEnv Value)
     (s : Store Value × HolFfiState σ) (op : Op) (es : List AstHOL.Exp)
     (sm : Store Value × HolFfiState σ) (vs : List Value)
     (h : SmallEvalList env s es.reverse (sm, .val vs)) :
@@ -493,7 +493,7 @@ private theorem smallApplication_force_evaluated {σ : Type} (op : Op)
   rcases destThunk_isThunk_eq_loc h with ⟨n, rfl⟩
   simp [smallApplication, hget, h]
 
-private theorem smallApplication_force_notEvaluated {σ : Type} (op : Op)
+theorem smallApplication_force_notEvaluated {σ : Type} (op : Op)
     (env : SemEnv Value) (s : Store Value × HolFfiState σ) (values : List Value)
     (f : Value) (hget : getOpClass op = .force)
     (h : destThunk values s.1 = .isThunk .notEvaluated f) :
