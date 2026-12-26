@@ -1,4 +1,4 @@
-result_cases_typed=∀(r :α state # (v, v) result). (∃(s :α state) (v :v). r = (s,(Rval v :(v, v) result))) ∨ (∃(s :α state) (v :v). r = (s,(Rerr (Rraise v) :(v, v) result))) ∨ ∃(s :α state) (a :abort). r = (s,(Rerr (Rabort a :v error_result) :(v, v) result))
+result_cases_typed=∀(r :α # (β, γ) result). (∃(s :α) (v :β). r = (s,(Rval v :(β, γ) result))) ∨ (∃(s :α) (v :γ). r = (s,(Rerr (Rraise v) :(β, γ) result))) ∨ ∃(s :α) (a :abort). r = (s,(Rerr (Rabort a :γ error_result) :(β, γ) result))
 to_small_st_def_typed=∀(s :α state). to_small_st s = (s.refs,s.ffi)
 to_small_st_with_clock_typed=to_small_st ((s :α state) with clock := (ck :num)) = to_small_st s
 to_small_res_def_typed=∀(r :α state # β). to_small_res r = (to_small_st (FST r),SND r)

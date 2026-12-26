@@ -21,10 +21,10 @@ fun replay label text =
    print "\n");
 
 val _ = replay "result_cases_typed"
-  "!(r :'a state # (v, v) result). \
-   \ (?s v. r = (s, Rval v :(v, v) result)) \\/ \
-   \ (?s v. r = (s, Rerr (Rraise v) :(v, v) result)) \\/ \
-   \ (?s a. r = (s, Rerr (Rabort a) :(v, v) result))";
+  "!r. \
+   \   (?s v. r = (s, Rval v)) ∨ \
+   \   (?s v. r = (s, Rerr (Rraise v))) ∨ \
+   \   (?s a. r = (s, Rerr (Rabort a)))";
 val _ = emit "to_small_st_def_typed" "to_small_st_def";
 val _ = emit "to_small_st_with_clock_typed" "to_small_st_with_clock";
 val _ = emit "to_small_res_def_typed" "to_small_res_def";
