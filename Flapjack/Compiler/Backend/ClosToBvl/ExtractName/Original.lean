@@ -50,6 +50,13 @@ theorem extractNameSource_eq_extractName (xs : List Exp) :
         split <;> simp_all
         exact (h _ rfl).elim
 
+/-- Kernel-checked compiler replacement for the noncomputable source
+`extractNameSource` definition. -/
+@[csimp] theorem extractNameSource_eq_executable :
+    @extractNameSource = @extractName := by
+  funext xs
+  exact extractNameSource_eq_extractName xs
+
 /-- The source choice reduces to the original pattern match on the first
 expression, preserving a singleton entry constant. -/
 @[hol "cakeml/compiler/backend/clos_to_bvlScript.sml" "extract_name_pmatch"]

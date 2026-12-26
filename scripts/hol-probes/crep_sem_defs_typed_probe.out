@@ -3,3 +3,4 @@ crep_primop_def_typed=∀(args :α word_lab list). crep_primop AddCarry args = i
 clock_eq_simp_typed=(set_var (v :num) (w :α word_lab) (s :(α, β) state)).clock = s.clock ∧ (empty_locals s).clock = s.clock ∧ (set_globals (gv :word5) w s).clock = s.clock
 sh_mem_op_clock_typed=(sh_mem_op (op :memop) (v :num) (addr :β word) (s :(β, γ) state) :α result option # (β, γ) state) = ((r :α result option),(s' :(β, γ) state)) ⇒ s'.clock = s.clock
 evaluate_clock_typed=∀(prog :α crepLang$prog) (s :(α, β) state) (r :α result option) (s' :(α, β) state). (evaluate (prog,s) :α result option # (α, β) state) = (r,s') ⇒ s'.clock ≤ s.clock
+fix_clock_evaluate_typed=fix_clock (s :(α, β) state) (evaluate ((prog :α crepLang$prog),s) :α result option # (α, β) state) = (evaluate (prog,s) :α result option # (α, β) state)

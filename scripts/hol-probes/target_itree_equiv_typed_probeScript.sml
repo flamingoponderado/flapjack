@@ -50,3 +50,32 @@ val _ = emit "evaluate_trace_prefix_io_events_typed" "evaluate'_trace_prefix_io_
 val _ = emit "evaluate_trace_prefix_diverge_typed" "evaluate'_trace_prefix_diverge";
 val _ = emit "lprefix_chain_evaluate_typed" "lprefix_chain_evaluate'";
 val _ = emit "itree_machine_semantics_typed" "itree_machine_semantics";
+
+fun showTerm label tm = (print (label ^ "="); print_term tm; print "\n");
+
+val _ = showTerm "halt_rel_alt_def_typed"
+  ``!(h :target_itreeSem$result).
+      halt_rel h Success = (h = Termination) /\
+      halt_rel h Resource_limit_hit = (h = OutOfMemory) /\
+      halt_rel h (FFI_outcome _) = F``;
+
+val _ = showTerm "halt_rel_imps_typed"
+  ``halt_rel (r :target_itreeSem$result) (h :outcome) ==>
+      (r <> Error /\ !(p :ffiname # word8 list # word8 list)
+        (out :ffi_outcome). r <> FinalFFI p out)``;
+
+val _ = showTerm "mk_ffi_I_typed"
+  ``!(ffi :'ffi ffi_state).
+      (ffi with <| oracle := ffi.oracle; ffi_state := ffi.ffi_state |>) = ffi``;
+
+val _ = show "trace_prefix_machine_halt_alt_typed"
+  (Q.INST [`oracle` |-> `ffi.oracle`, `ffi_st` |-> `ffi.ffi_state`]
+    target_itreeEquivTheory.trace_prefix_machine_halt |> SRULE []);
+
+val _ = show "trace_prefix_machine_error_alt_typed"
+  (Q.INST [`oracle` |-> `ffi.oracle`, `ffi_st` |-> `ffi.ffi_state`]
+    target_itreeEquivTheory.trace_prefix_machine_error |> SRULE []);
+
+val _ = show "trace_prefix_machine_ffi_error_alt_typed"
+  (Q.INST [`oracle` |-> `ffi.oracle`, `ffi_st` |-> `ffi.ffi_state`]
+    target_itreeEquivTheory.trace_prefix_machine_ffi_error |> SRULE []);

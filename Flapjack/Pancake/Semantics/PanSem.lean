@@ -30,11 +30,9 @@ namespace Flapjack
     HOL `panSem$empty_locals` (`panSemScript.sml:436-438`) instead updates the
     finite `mlstring`-keyed map field to `FEMPTY`. This production state uses
     String-keyed unrestricted lookup functions and `PanValue`; it is not the
-    HOL state carrier. The more faithful `emptyLocalsHOLExact` helper in
-    `PanSem/StateExact.lean` uses `MlString`/`ValueHOL`, but the other map fields
-    remain unrestricted and admit infinite support. Keep this declaration
-    untagged until the exact finite-map carrier bridge lands
-    (`flapjack-pxn.18.3.7.1.3.1.1.2`). -/
+    HOL state carrier. The faithful finite-map HOL declaration is already
+    tagged as `emptyLocalsHOLFinite` in `PanSem/StateExactFiniteMap.lean`; this
+    production declaration remains untagged support and is not a second port. -/
 def panEmptyLocals (state : PanSemState α ffi) : PanSemState α ffi :=
   { state with locals := fun _ => none }
 

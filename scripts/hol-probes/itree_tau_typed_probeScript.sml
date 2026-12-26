@@ -36,6 +36,85 @@ val _ = List.app Parse.overload_on
    ("Tau", tauc), ("Vis", visc), ("path_ok", pathokc),
    ("itree_rep_ok", repokc), ("itree_unfold_path", unfoldpathc)];
 
+val _ = Parse.temp_thytype_abbrev
+  ({Thy = "itreeTau", Name = "itree_rep"},
+   ``:('a option) list -> ('e,'r) itree_el``, false);
+
+val source_hol = case OS.Process.getEnv "FLAPJACK_HOL_PROBE_DIR" of
+    SOME p => OS.Path.concat (OS.Path.dir (OS.Path.dir p), "HOL")
+  | NONE => (case OS.Process.getEnv "HOL4" of
+      SOME p => p
+    | NONE => raise Fail ("FLAPJACK_HOL_PROBE_DIR or HOL4 is required"));
+
+fun source_text_of relpath =
+  let
+    val stream = TextIO.openIn (OS.Path.concat (source_hol, relpath))
+    val text = TextIO.inputAll stream
+    val _ = TextIO.closeIn stream
+  in text end;
+
+val source_text = source_text_of "src/coalgebras/itreeTauScript.sml";
+val source_lines = String.fields (fn c => c = #"\n") source_text;
+
+fun strip_leading s =
+  Substring.string (Substring.dropl (fn c => c = #" " orelse c = #"\t")
+    (Substring.full s));
+
+fun decl_head line name kw =
+  let
+    val line' = strip_leading line
+  in
+    if not (String.isPrefix kw line') then NONE
+    else
+      let
+        val rest = strip_leading (String.extract (line', String.size kw, NONE))
+      in
+        if String.isPrefix name rest andalso
+           (String.size rest = String.size name orelse
+            let val c = String.sub (rest, String.size name) in
+              not (Char.isAlphaNum c) andalso c <> #"_"
+            end)
+        then SOME rest
+        else NONE
+      end
+  end;
+
+fun statement_of name =
+  let
+    fun scan [] = raise Fail ("missing declaration " ^ name)
+      | scan (l :: rest) =
+          (case decl_head l name "Theorem" of
+             SOME _ => ("Proof", rest)
+           | NONE => (case decl_head l name "Definition" of
+                        SOME _ => ("End", rest)
+                      | NONE => scan rest))
+    val (stop, body) = scan source_lines
+    fun take [] = []
+      | take (l :: rest) =
+          let val l' = strip_leading l in
+            if String.isPrefix stop l' orelse
+               (stop = "End" andalso String.isPrefix "Termination" l')
+            then []
+            else l :: take rest
+          end
+    val stmt = String.concatWith "\n" (take body)
+  in
+    if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
+    else stmt
+  end;
+
+fun expand_antiquot s =
+  let
+    fun go [] = []
+      | go (#"^" :: #"f" :: rest) = #"f" :: go rest
+      | go (c :: rest) = c :: go rest
+  in String.implode (go (String.explode s)) end;
+
+fun replay_source label name =
+  (print (label ^ "=");
+   print_term (Parse.Term [QUOTE (expand_antiquot (statement_of name))]);
+   print "\n");
+
 (* replay a source definition that is not exported from the theory DB *)
 fun replay label text =
   (print (label ^ "=");
@@ -53,7 +132,7 @@ val _ = replay "itree_rep_ok_def_typed"
    \ itree_rep_ok f <=> !path. ~path_ok path f ==> f path = Silence";
 
 val _ = replay "Ret_rep_def_typed"
-  "!(x :'r). Ret_rep x = \(path :'a option list). if path = [] then Return x else Silence";
+  "!(x :'r). Ret_rep x = \(path :'a list). if path = [] then Return x else Silence";
 
 val _ = replay "Tau_rep_def_typed"
   "!(f :('a option list) -> ('e,'r) itree_el). \
@@ -222,3 +301,43 @@ val _ = emit "cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed"
   itreeTauTheory.cyclic_weak_bisim_upfrom_abs_weak_upfrom;
 val _ = emit "itree_wbisim_weak_bisim_upfrom_abs_typed"
   itreeTauTheory.itree_wbisim_weak_bisim_upfrom_abs;
+
+fun emitDatatype label ty =
+  let
+    val cs = TypeBase.constructors_of ty
+    val parts = List.map (fn c =>
+      let val (n, t) = dest_const c
+      in n ^ ":" ^ type_to_string t end) cs
+  in
+    print (label ^ "=");
+    print (String.concatWith "; " parts);
+    print "\n"
+  end;
+
+val _ = emitDatatype "itree_el_typed" ``:('e,'r) itreeTau$itree_el``;
+val _ = emitDatatype "itree_next_typed" ``:('a,'e,'r,'seed) itreeTau$itree_next``;
+
+(* Local rep-level declarations are not exported to the theory DB; replay
+   their source statements verbatim with show_types on. *)
+val _ = replay_source "type_inhabited_typed" "type_inhabited";
+val _ = replay_source "itree_rep_ok_itree_rep_typed" "itree_rep_ok_itree_rep";
+val _ = replay_source "itree_abs_11_typed" "itree_abs_11";
+val _ = replay_source "itree_rep_11_typed" "itree_rep_11";
+val _ = replay_source "itree_rep_ok_Ret_typed" "itree_rep_ok_Ret";
+val _ = replay_source "itree_rep_ok_Tau_typed" "itree_rep_ok_Tau";
+val _ = replay_source "itree_rep_ok_Vis_typed" "itree_rep_ok_Vis";
+val _ = replay_source "Ret_rep_11_typed" "Ret_rep_11";
+val _ = replay_source "Tau_rep_11_typed" "Tau_rep_11";
+val _ = replay_source "Vis_rep_11_typed" "Vis_rep_11";
+val _ = replay_source "itree_distinct_lemma_typed" "itree_distinct_lemma";
+val _ = replay_source "rep_exists_typed" "rep_exists";
+val _ = replay_source "itree_rep_abs_itree_unfold_path_typed"
+  "itree_rep_abs_itree_unfold_path";
+val _ = replay_source "itree_unfold_bind_INR_typed" "itree_unfold_bind_INR";
+val _ = replay_source "itree_wbisim_coind_upto_equiv_typed"
+  "itree_wbisim_coind_upto_equiv";
+val _ = replay_source "itree_wbisim_tau_eqn0_typed" "itree_wbisim_tau_eqn0";
+val _ = replay_source "itree_bind_vis_tau_wbisim_typed"
+  "itree_bind_vis_tau_wbisim";
+val _ = replay_source "itree_iter_ret_tau_wbisim_typed"
+  "itree_iter_ret_tau_wbisim"

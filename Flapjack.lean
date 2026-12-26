@@ -25,6 +25,11 @@ import Flapjack.EvaluateHOL.ClockFull
 import Flapjack.SemanticsHOL
 import Flapjack.AltSemantics.SmallStep
 import Flapjack.AltSemantics.SmallStepProps
+import Flapjack.AltSemantics.BigStep
+import Flapjack.AltSemantics.BigStepProps
+import Flapjack.AltSemantics.BigSmallInvariants
+import Flapjack.AltSemantics.BigSmallEquiv
+import Flapjack.AltSemantics.Determ
 import Flapjack.AltSemantics.ItreeSemantics
 import Flapjack.AltSemantics.ItreeSemanticsProps
 import Flapjack.AltSemantics.ItreeSemanticsEquiv
@@ -3670,6 +3675,7 @@ import Flapjack.Pancake.Semantics.PanProps.SemanticsWrapper
 import Flapjack.Pancake.Semantics.PanProps.SemanticsWrapperEquality
 import Flapjack.Pancake.Semantics.PanProps.PanSemIsWrapper
 import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
+import Flapjack.Pancake.Semantics.PanCommonProps.ZipFiniteMapExact
 import Flapjack.Pancake.Proofs.PanStructs.SemanticsEq
 import Flapjack.Pancake.Proofs.PanStructs.CompileTopSemanticsDeclsExact
 import Flapjack.Pancake.Proofs.PanStructs.FupdateElim2
@@ -4266,6 +4272,7 @@ import Flapjack.Compiler.Inference.Unify.Substitution
 import Flapjack.Compiler.Inference.Unify.Substitution.Submap
 import Flapjack.Compiler.Inference.Unify.Walk
 import Flapjack.Compiler.Inference.Unify.Walk.Term
+import Flapjack.Compiler.Inference.Unify.Walk.TermDef
 import Flapjack.Compiler.Inference.Unify.Walkstar
 import Flapjack.Compiler.Inference.EnvRel.Walkstar
 import Flapjack.Compiler.Inference.EnvRel.NamedSubst
@@ -5213,6 +5220,9 @@ import Flapjack.Misc.Sptree.EvenDomain
 import Flapjack.Compiler.Backend.JsonLang
 import Flapjack.Compiler.Backend.LabToTarget.ByteWords
 import Flapjack.Misc.SetToList
+import Flapjack.Pancake.PanPasses
+import Flapjack.Pancake.PanPasses.Display
+import Flapjack.Pancake.PanPasses.TargetAll
 /-!
 # Flapjack in Lean
 

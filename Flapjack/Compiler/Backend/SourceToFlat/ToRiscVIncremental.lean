@@ -27,7 +27,7 @@ def compileCakeIncToRiscVFuel (fuel : Nat) (config : Backend.Config)
     compileCakeIncToWord64Fuel fuel (config.sourceConf, config.closConf, config.bvlConf)
       data envId declarations
   let registers := asm.regCount - (5 + asm.avoidRegs.length)
-  let program := program.map fun p => WordToWord.fullCompileSingleWith RegAlloc.regAllocExecutable
+  let program := program.map fun p => WordToWord.fullCompileSingle
     asm.twoRegArith registers config.wordToWordConf.regAlg asm (p, none)
   let (stack, _, bitmaps) := WordToStack.Native.compileWordToStackNative asm config.stackConf.perfCalls
     registers program (.nil, config.wordConf.bitmapsLength)

@@ -1076,7 +1076,11 @@ theorem compileExpHOL_not_mem_loadGlob
 /-! Cake's `genlist_vmax_distinct_lists_compiled_exps`
     (`pan_to_crepProofScript.sml:3094`): compiler temporaries allocated strictly
     above `maxVar` cannot occur in the variables of compiled source arguments.
-    `List.range` is the Lean counterpart of Cake's `GENLIST`. -/
+    `List.range` is the Lean counterpart of Cake's `GENLIST`. The faithful
+    finite-map/word-indexed HOL port is the tagged
+    `genlistVmaxDistinctListsCompiledExpsHOL` in
+    `PanToCrep/CompileExpVmaxBound.lean`; this generic production-carrier
+    theorem is untagged support. -/
 theorem genlist_vmax_distinct_lists_compiled_exps
     [BEq α] [OfNat α 0] [Add α]
     (context : CompileContext α) (n : Nat) (argexps : List (Exp α))

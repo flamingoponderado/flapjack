@@ -8,15 +8,14 @@ public import Flapjack.Compiler.Backend.LinearScan.ProductionTopLevel
 
 /-! Allocator-parametric executable word-to-word compilation.
 
-A `@[csimp]` replacement only rewrites code compiled in modules that import it. The compiled
-`select_reg_alloc` (`WordAlloc/SelectRegAlloc.lean`) cannot import a faster allocator
-proved equal to `RegAlloc.regAlloc` (that proof imports it), so its compiled code keeps
-calling `regAlloc`. These literal mirrors of `selectRegAlloc`, `wordAlloc` and the
-executable word-to-word composition take the graph-colouring allocator as an argument
-instead; each equals its reviewed counterpart when the argument is `regAlloc`, so an
-executable allocator with a kernel equality to `regAlloc` can be supplied without changing
-any result, including the colouring-oracle table. Flapjack computation infrastructure; no
-HOL declaration. -/
+The executed compiler calls the tagged `WordToWord.compile` definition directly; its
+`select_reg_alloc` module imports the reviewed array-backed allocator and linear-scan
+replacements. These literal mirrors of `selectRegAlloc`, `wordAlloc` and the executable
+word-to-word composition remain the allocator-parametric API: they take the
+graph-colouring allocator as an argument and each equals its reviewed counterpart when
+the argument is `regAlloc`, so an executable allocator with a kernel equality to
+`regAlloc` can be supplied without changing any result, including the colouring-oracle
+table. Flapjack computation infrastructure; no HOL declaration. -/
 
 namespace Flapjack.Compiler.Backend.WordToWord
 open Flapjack Flapjack.RegAlloc Flapjack.Compiler.Encoders.Asm
@@ -57,7 +56,7 @@ def compileSingleWith (ra : RegAllocFn) {width : Nat} [NeZero width] (twoRegArit
   let ((nameNum, argCount, prog), colOpt) := p
   let prog := WordSimp.compileExp prog
   let maxv := maxVarHOL prog + 1
-  let instProg := WordInst.instSelectExecutable c maxv prog
+  let instProg := WordInst.instSelect c maxv prog
   let ssaProg := WordAlloc.fullSsaCcTrans argCount instProg
   let rmSsaProg := WordAlloc.removeDeadProg ssaProg
   let cseProg := WordCse.wordCommonSubexpElim rmSsaProg

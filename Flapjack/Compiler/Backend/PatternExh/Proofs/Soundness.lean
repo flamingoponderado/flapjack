@@ -371,21 +371,21 @@ theorem destVal_length (refs : HolFiniteMapExact Nat Term) (value : Term)
       rcases found with ⟨rfl, rfl⟩
       rfl
 
-/-- Duplicate removal preserves membership for every element type. -/
+/-- Duplicate removal preserves membership for every element type. HOL equality
+is rendered through `DecidableEq`. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "MEM_ctor_nub"]
-theorem mem_ctorNub {α : Type} (constructors : List α) (constructor : α) :
+theorem mem_ctorNub {α : Type} [DecidableEq α] (constructors : List α) (constructor : α) :
     constructor ∈ ctorNubHOL constructors ↔ constructor ∈ constructors := by
-  classical
   induction constructors with
   | nil => simp [ctorNubHOL]
   | cons first rest ih =>
     by_cases member : first ∈ rest <;> simp_all [ctorNubHOL]
 
-/-- The source filter retains exactly the elements in both lists. -/
+/-- The source filter retains exactly the elements in both lists. HOL equality
+is rendered through `DecidableEq`. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "MEM_ctor_keep"]
-theorem mem_ctorKeep {α : Type} (left right : List α) (constructor : α) :
+theorem mem_ctorKeep {α : Type} [DecidableEq α] (left right : List α) (constructor : α) :
     constructor ∈ ctorKeepHOL left right ↔ constructor ∈ left ∧ constructor ∈ right := by
-  classical
   induction left with
   | nil => simp [ctorKeepHOL]
   | cons first rest ih =>
@@ -533,14 +533,14 @@ theorem ctorsOf_sound (pattern : Pat) (constructors : List Ctor)
           | none => simp [pmatch] at safe
           | some actual =>
             refine ⟨.tagC actual fields.length, fields, rfl, ?_⟩
-            rw [ctorNub_eq_HOL, mem_ctorNub]
+            rw [mem_ctorNub]
             simp only [List.mem_cons, Ctor.tagC.injEq, mem_tagCtors]
             by_cases same : tag = actual ∧ patterns.length = fields.length
             · exact Or.inl ⟨same.1.symm, same.2.symm⟩
             · right
-              have sibling : isSibling (actual, fields.length) (some siblings) = true := by
+              have sibling : isSiblingHOL (actual, fields.length) (some siblings) = true := by
                 simpa [pmatch, same] using safe
-              simpa [isSibling] using sibling
+              simpa [isSiblingHOL] using sibling
 
 /-- If a column provides constructor information and its rows are safe,
 the current value has a constructor in that information. -/
@@ -568,18 +568,20 @@ theorem colCtors_sound (matrix : List (List Pat)) (constructors : List Ctor)
           apply rowSafe
           simp [bad] : pmatch refs pattern value ≠ .typeFailure)
       cases headInfo : ctorsOf pattern with
-      | none => exact ih constructors (by simpa [colCtors, headInfo, ctorInter] using known) tailSafe
+      | none =>
+        exact ih constructors (by simpa [colCtors, headInfo, ctorInterHOL] using known) tailSafe
       | some headCtors =>
         obtain ⟨headCtor, headFields, headFound, headMember⟩ :=
           ctorsOf_sound pattern headCtors refs value ⟨headInfo, headSafe⟩
         cases tailInfo : colCtors rest with
         | none =>
-          have equality : headCtors = constructors := by simpa [colCtors, headInfo, tailInfo, ctorInter] using known
+          have equality : headCtors = constructors := by
+            simpa [colCtors, headInfo, tailInfo, ctorInterHOL] using known
           subst constructors
           exact ⟨headCtor, headFields, headFound, headMember⟩
         | some tailCtors =>
           have equality : ctorKeep headCtors tailCtors = constructors := by
-            simpa [colCtors, headInfo, tailInfo, ctorInter] using known
+            simpa [colCtors, headInfo, tailInfo, ctorInterHOL, ctorKeep] using known
           obtain ⟨tailCtor, tailFields, tailFound, tailMember⟩ := ih tailCtors tailInfo tailSafe
           have same : (headCtor, headFields) = (tailCtor, tailFields) := Option.some.inj (headFound.symm.trans tailFound)
           have ctorSame : headCtor = tailCtor := congrArg Prod.fst same

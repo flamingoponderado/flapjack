@@ -9,10 +9,29 @@ public import Flapjack.HOL.Unification.UnifProps.Soundness
 namespace Flapjack.Compiler.Inference.Unify
 open Flapjack.HOL.Unification
 
-/-- Full soundness of the inference unifier model: a successful result is
-    well formed, extends the input, and normalizes both inputs equally. This
-    is not tagged as HOL t_unify_unifier until the optional finite-map result
-    and the selected source unifier have a reviewed representation. -/
+/-- Canonical map roundtrip for the input substitution of `t_unify_unifier`. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyModelSound_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Canonical map roundtrip for the result substitution of `t_unify_unifier`. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyModelSound_sx
+    (sx : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad sx)).lookup key = sx.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad sx)).finiteSupport = sx.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad sx) = sx :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst sx key
+
+/-- Exact HOL `t_unify_unifier` (`unifyScript.sml:2659-2707`): a successful
+model unification result is well formed, extends the input substitution and
+normalizes both input types equally. The canonical map carriers cover the
+input and result substitutions; the selected first-order unifier is only
+identified with HOL under `tWfs`. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_unifier"
+  (fmap_as_finite_support_parameters := [s, sx])]
 theorem tUnifyModelSound (s : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
     (sx : HolFiniteMapExact Nat InferT) (h : tWfs s ∧ tUnifyModel s t1 t2 = some sx) :
     tWfs sx ∧ s.submap sx ∧ tWalkstar sx t1 = tWalkstar sx t2 := by
@@ -35,5 +54,30 @@ theorem tUnifyModelSound (s : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
       simpa [decodeLeftInverse.1] using same
   · unfold tWalkstar
     exact congrArg decodeInferT sound.2.2
+
+/-- Canonical map roundtrip for the input substitution of `t_unify_wfs`. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyWfs_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport = s1.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s1 key
+
+/-- Canonical map roundtrip for the result substitution of `t_unify_wfs`. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyWfs_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport = s2.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s2 key
+
+/-- Exact HOL `t_unify_wfs` (`unifyScript.sml:2893-2902`): a successful model
+unification result is a well-formed substitution. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_wfs"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem tUnifyWfs (s1 : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
+    (s2 : HolFiniteMapExact Nat InferT)
+    (h : tWfs s1 ∧ tUnifyModel s1 t1 t2 = some s2) : tWfs s2 :=
+  (tUnifyModelSound s1 t1 t2 s2 h).1
 
 end Flapjack.Compiler.Inference.Unify

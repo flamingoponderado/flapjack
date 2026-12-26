@@ -4595,12 +4595,19 @@ theorem evalCrepSemHOLProg_clock_le {width : Nat} [NeZero width] {σ : Type}
       exact inner (sizeOf program) program (by omega) state hclk memDec shMemDec
   exact hmain state.clock state (by omega) memDec shMemDec program
 
-/-- HOL `fix_clock_evaluate` (`cakeml/pancake/semantics/crepSemScript.sml:432-437`) over the
-exact no-decider evaluator: `fixClockCrepSemHOL` is the identity on any result of
+/-- Exact HOL `fix_clock_evaluate` (`cakeml/pancake/semantics/crepSemScript.sml:432-437`)
+over the exact no-decider evaluator: `fixClockCrepSemHOL` is the identity on any result of
 `evalCrepSemHOLProgExact`, because the run never raises the clock
-(`evalCrepSemHOLProg_clock_le`, HOL `evaluate_clock`, crepSemScript.sml:420-430). This is the
-Flapjack-side statement behind HOL `fix_clock_evaluate`; it carries no `@[hol]` tag (the
-exact-evaluator line-443 tag is the assembled `evalCrepSemHOLProgExact_eq_evaluate_def`). -/
+(`evalCrepSemHOLProg_clock_le`, HOL `evaluate_clock`, crepSemScript.sml:420-430). The
+finite-map fields of `CrepSemHOLState` and the positive-width word carrier are recorded by
+the two qualifiers; the exact-evaluator line-443 tag remains the assembled
+`evalCrepSemHOLProgExact_eq_evaluate_def`. Proof-length note: HOL's proof is
+2 lines, and this port is about 6.5x that, because Lean proves the clock bound
+through the exact evaluator, cases on its result, and rewrites `fixClock` with
+that bound. -/
+@[hol "cakeml/pancake/semantics/crepSemScript.sml" "fix_clock_evaluate"
+  (fmap_as_finite_support := [locals, globals, code])
+  (words_as_type_indexed_bitvec)]
 theorem fixClockCrepSemHOL_evalCrepSemHOLProgExact {width : Nat} [NeZero width] {σ : Type}
     (state : CrepSemHOLState width σ) (program : CrepProgHOL width) :
     fixClockCrepSemHOL state (evalCrepSemHOLProgExact state program) =

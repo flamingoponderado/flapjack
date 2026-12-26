@@ -39,4 +39,12 @@ theorem cunifyUnifierModel (s : Spt InferT) (t1 t2 : InferT) (sx : Spt InferT)
   · unfold cwalkstarModel
     exact sound.2.2
 
+/-- Exact HOL `cunify_preserves_cwfs`
+    (`unifyScript.sml:620-642`): a successful model unifier result is
+    well formed. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "cunify_preserves_cwfs"]
+theorem cunifyPreservesCwfs (s0 : Spt InferT) (t1 t2 : InferT)
+    (s : Spt InferT) (h : cwfs s0 ∧ cunifyModel s0 t1 t2 = some s) : cwfs s :=
+  (cunifyUnifierModel s0 t1 t2 s h).1
+
 end Flapjack.Compiler.Inference.Unify

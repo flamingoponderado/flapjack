@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.PanToWord
+public import Flapjack.Pancake.Proofs.PanToTarget.CompileProgMax
 public import Flapjack.Compiler.Backend.WordToWord.FastCompile
 public import Flapjack.Compiler.Backend.RegAlloc.Executable
 public import Flapjack.Compiler.Backend.WordToStack.NativeTopCompile
@@ -17,7 +18,8 @@ public import Flapjack.Compiler.Backend.Backend
 /-! Callable compiler definitions without the end-to-end correctness imports.
 The ordinary artifact API deliberately performs no stack-depth analysis. Its relation
 to the full logical compiler is proved in `ExecutableCompileProgMaxAsmWith`.
-These are Flapjack interfaces, with no independently named HOL originals. -/
+`compileProgMaxAsmExecutable` calls the tagged `compileProgMax` directly; the
+remaining artifact-only interfaces have no independently named HOL originals. -/
 namespace Flapjack.Pancake.Proofs.PanToTarget
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Pancake.PanLang
@@ -38,6 +40,20 @@ def compileProgNames {width : Nat} [NeZero width] (prog1 : List (DeclHOL width))
   sptUnion (sptFromAList
     (WordToStack.stubNames () ++ StackAlloc.stubNames () ++ StackRemove.stubNames ())) names
 
+private theorem regAllocExecutable_fn_eq :
+    (Flapjack.RegAlloc.regAllocExecutable : WordToWord.RegAllocFn) =
+      Flapjack.RegAlloc.regAlloc := by
+  funext algorithm costs limit moves tree forced stackOnly
+  exact Flapjack.RegAlloc.regAllocExecutable_eq algorithm costs limit moves tree forced stackOnly
+
+private theorem compileWith_regAllocExecutable_eq {width : Nat} [NeZero width]
+    (config : WordToWord.Config) (asmConf : AsmConfigExact width)
+    (program : List (Nat × Nat × WordLangProgHOL (BitVec width))) :
+    WordToWord.compileWith Flapjack.RegAlloc.regAllocExecutable config asmConf program =
+      WordToWord.compile config asmConf program :=
+  WordToWord.compileWith_eq_compile Flapjack.RegAlloc.regAllocExecutable
+    regAllocExecutable_fn_eq config asmConf program
+
 /-- Full compiler and logical maximum-stack bound using only the assembler configuration.
 The bound is computed from the lowered Word program and returned frame sizes. -/
 def compileProgMaxAsmExecutable {width : Nat} [NeZero width]
@@ -45,15 +61,32 @@ def compileProgMaxAsmExecutable {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     Option (List (BitVec 8) × List (BitVec width) ×
       Flapjack.Compiler.Backend.Backend.Config) × Option Nat :=
-  let program := panToWordCompileProgHOL asmConf.isa program
-  let (_coloring, wordProgram) :=
-    WordToWord.compileExecutable config.wordToWordConf asmConf program
-  let (bitmaps, wordConfig, _frames, stackProgram) :=
-    WordToStack.Native.compileNative asmConf false wordProgram
-  let maximum := WordDepth.maxDepth wordConfig.stackFrameSize
-    (WordDepth.fullCallGraph BvlToBvi.initGlobalsLocation (sptFromAList wordProgram))
-  (Flapjack.Compiler.Backend.Backend.fromStack asmConf config .ln stackProgram bitmaps,
-    maximum)
+  let machine : MachineConfig width Unit Unit :=
+    { progAddresses := fun _ => False
+      sharedAddresses := fun _ => False
+      ffiEntryPcs := []
+      ffiNames := []
+      ptrReg := 0
+      lenReg := 0
+      ptr2Reg := 0
+      len2Reg := 0
+      ffiInterfer := fun _ _ => ()
+      calleeSavedRegs := []
+      nextInterfer := fun _ _ => ()
+      haltPc := 0
+      ccachePc := 0
+      ccacheInterfer := fun _ _ => ()
+      target :=
+        { config := asmConf
+          next := fun _ => ()
+          getPc := fun _ => 0
+          getReg := fun _ _ => 0
+          getFpReg := fun _ _ => 0
+          getByte := fun _ _ => 0
+          stateOk := fun _ => true
+          proj := fun _ _ => () }
+      mmioInfo := [] }
+  compileProgMax config machine program
 
 /-- Full compiler and logical bound with an explicitly supplied allocator. -/
 def compileProgMaxAsmWith (ra : WordToWord.RegAllocFn) {width : Nat} [NeZero width]
@@ -78,7 +111,7 @@ def compileProgMaxAsmFast {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     Option (List (BitVec 8) × List (BitVec width) ×
       Flapjack.Compiler.Backend.Backend.Config) × Option Nat :=
-  compileProgMaxAsmWith Flapjack.RegAlloc.regAllocExecutable config asmConf program
+  compileProgMaxAsmExecutable config asmConf program
 
 /-- Allocator-parametric artifact-only compilation. The Word-to-Stack outputs feed
 `fromStack` directly, without constructing a call graph or computing depth.  The
@@ -103,7 +136,29 @@ def compileProgAsmFast {width : Nat} [NeZero width]
     (config : Backend.Config) (asmConf : AsmConfigExact width)
     (program : List (DeclHOL width)) :
     Option (List (BitVec 8) × List (BitVec width) × Backend.Config) :=
-  compileProgAsmWith Flapjack.RegAlloc.regAllocExecutable config asmConf program
+  let prog1 := program
+  let program := panToWordCompileProgHOL asmConf.isa program
+  let (_coloring, wordProgram) :=
+    WordToWord.compile config.wordToWordConf asmConf program
+  let (bitmaps, _wordConfig, _frames, stackProgram) :=
+    WordToStack.Native.compileNative asmConf false wordProgram
+  Flapjack.Compiler.Backend.Backend.fromStack asmConf config
+    (compileProgNames prog1 (program.map Prod.fst)) stackProgram bitmaps
+
+theorem compileProgMaxAsmFast_eq_compileProgMaxAsmWith {width : Nat} [NeZero width]
+    (config : Flapjack.Compiler.Backend.Backend.Config) (asmConf : AsmConfigExact width)
+    (program : List (DeclHOL width)) :
+    compileProgMaxAsmFast config asmConf program =
+      compileProgMaxAsmWith Flapjack.RegAlloc.regAllocExecutable config asmConf program := by
+  simp [compileProgMaxAsmFast, compileProgMaxAsmExecutable, compileProgMaxAsmWith,
+    compileProgMax, compileWith_regAllocExecutable_eq]
+
+theorem compileProgAsmFast_eq_compileProgAsmWith {width : Nat} [NeZero width]
+    (config : Backend.Config) (asmConf : AsmConfigExact width)
+    (program : List (DeclHOL width)) :
+    compileProgAsmFast config asmConf program =
+      compileProgAsmWith Flapjack.RegAlloc.regAllocExecutable config asmConf program := by
+  simp [compileProgAsmFast, compileProgAsmWith, compileWith_regAllocExecutable_eq]
 
 /-- The symbol table `attach_bitmaps` records for a names table: each computed
 section name looked up in the table, defaulting to `NOTFOUND`. -/
@@ -233,15 +288,32 @@ def compileProgAsmFastWithReason {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     Except Flapjack.Compiler.Backend.LabToTarget.LabLoweringFailure
       (List (BitVec 8) × List (BitVec width) × Backend.Config) :=
-  compileProgAsmWithReason Flapjack.RegAlloc.regAllocExecutable config asmConf program
+  let prog1 := program
+  let program := panToWordCompileProgHOL asmConf.isa program
+  let (_coloring, wordProgram) :=
+    WordToWord.compile config.wordToWordConf asmConf program
+  let (bitmaps, _wordConfig, _frames, stackProgram) :=
+    WordToStack.Native.compileNative asmConf false wordProgram
+  Flapjack.Compiler.Backend.Backend.fromStackWithReason asmConf config
+    (compileProgNames prog1 (program.map Prod.fst)) stackProgram bitmaps
+
+private theorem compileProgAsmFastWithReason_eq_with {width : Nat} [NeZero width]
+    (config : Backend.Config) (asmConf : AsmConfigExact width)
+    (program : List (DeclHOL width)) :
+    compileProgAsmFastWithReason config asmConf program =
+      compileProgAsmWithReason Flapjack.RegAlloc.regAllocExecutable config asmConf program := by
+  simp [compileProgAsmFastWithReason, compileProgAsmWithReason,
+    compileWith_regAllocExecutable_eq]
 
 /-- The located sibling agrees with `compileProgAsmFast` on success and failure. -/
 theorem compileProgAsmFastWithReason_toOption {width : Nat} [NeZero width]
     (config : Backend.Config) (asmConf : AsmConfigExact width)
     (program : List (DeclHOL width)) :
     (compileProgAsmFastWithReason config asmConf program).toOption
-      = compileProgAsmFast config asmConf program :=
-  compileProgAsmWithReason_toOption Flapjack.RegAlloc.regAllocExecutable config asmConf program
+      = compileProgAsmFast config asmConf program := by
+  rw [compileProgAsmFastWithReason_eq_with, compileProgAsmFast_eq_compileProgAsmWith]
+  exact compileProgAsmWithReason_toOption Flapjack.RegAlloc.regAllocExecutable
+    config asmConf program
 
 /-- A driver-side failure of the checked native backend route.  The two guards
 are Flapjack-only; `labToTarget` carries the reviewed-stage failure unchanged. -/
@@ -309,8 +381,26 @@ def compileProgAsmFastChecked {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     Except NativeBackendFailure
       (List (BitVec 8) × List (BitVec width) × Backend.Config) :=
-  compileProgAsmWithChecked unsupported Flapjack.RegAlloc.regAllocExecutable config asmConf
-    program
+  let prog1 := program
+  let program := panToWordCompileProgHOL asmConf.isa program
+  let (_coloring, wordProgram) :=
+    WordToWord.compile config.wordToWordConf asmConf program
+  match WordToStack.firstUncompilable wordProgram with
+  | some failure => .error (.wordToStack failure)
+  | none =>
+      let (bitmaps, _wordConfig, _frames, stackProgram) :=
+        WordToStack.Native.compileNative asmConf false wordProgram
+      fromStackChecked unsupported asmConf config
+        (compileProgNames prog1 (program.map Prod.fst)) stackProgram bitmaps
+
+private theorem compileProgAsmFastChecked_eq_with {width : Nat} [NeZero width]
+    (unsupported : HolAsm width → Option UnsupportedReason)
+    (config : Backend.Config) (asmConf : AsmConfigExact width)
+    (program : List (DeclHOL width)) :
+    compileProgAsmFastChecked unsupported config asmConf program =
+      compileProgAsmWithChecked unsupported Flapjack.RegAlloc.regAllocExecutable
+        config asmConf program := by
+  simp [compileProgAsmFastChecked, compileProgAsmWithChecked, compileWith_regAllocExecutable_eq]
 
 /-- The checked `from_stack` sibling returns exactly the reviewed tuple on
 success; proved from the definitions, so the guards never change the bytes of a
@@ -358,8 +448,10 @@ theorem compileProgAsmFastChecked_ok_agrees {width : Nat} [NeZero width]
     (config : Backend.Config) (asmConf : AsmConfigExact width)
     (program : List (DeclHOL width)) {r}
     (h : compileProgAsmFastChecked unsupported config asmConf program = .ok r) :
-    compileProgAsmFast config asmConf program = some r :=
-  compileProgAsmWithChecked_ok_agrees unsupported Flapjack.RegAlloc.regAllocExecutable config
-    asmConf program h
+    compileProgAsmFast config asmConf program = some r := by
+  rw [compileProgAsmFastChecked_eq_with] at h
+  rw [compileProgAsmFast_eq_compileProgAsmWith]
+  exact compileProgAsmWithChecked_ok_agrees unsupported Flapjack.RegAlloc.regAllocExecutable
+    config asmConf program h
 
 end Flapjack.Pancake.Proofs.PanToTarget

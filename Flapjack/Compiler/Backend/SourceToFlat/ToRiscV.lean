@@ -30,7 +30,7 @@ def compileCakeToRiscVConfiguredFuel (fuel : Nat) (config : Backend.Config)
   let dataConf := Backend.ensureFpConfOk asmConf config.dataConf
   let (source, closure, bvlConfig, program, names) ←
     compileCakeToWord64ConfiguredFuel fuel config.sourceConf config.closConf config.bvlConf dataConf decls
-  let (col, program) := WordToWord.compileWith RegAlloc.regAllocExecutable config.wordToWordConf asmConf program
+  let (col, program) := WordToWord.compile config.wordToWordConf asmConf program
   let config := { config with sourceConf := source, closConf := closure, bvlConf := bvlConfig }
   let config := { config with wordToWordConf := { config.wordToWordConf with colOracle := col } }
   Backend.fromWord asmConf config (backendNames names) program

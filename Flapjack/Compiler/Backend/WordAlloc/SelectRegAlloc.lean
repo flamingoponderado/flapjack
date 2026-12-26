@@ -2,7 +2,9 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Compiler.Backend.RegAlloc.Allocator
+public import Flapjack.Compiler.Backend.RegAlloc.Executable
 public import Flapjack.Compiler.Backend.LinearScan.TopLevel
+public import Flapjack.Compiler.Backend.LinearScan.ProductionTopLevel
 
 @[expose] public section
 
@@ -11,8 +13,9 @@ public import Flapjack.Compiler.Backend.LinearScan.TopLevel
 
 Literal port of `word_allocScript.sml:1697-1703`, `select_reg_alloc`: algorithms
 from 4 on run the linear-scan allocator, lower algorithms the graph-colouring
-allocator (`Simple` for 0 and 1, `IRC` otherwise). Proof-side port; the
-executed compiler's allocator routing remains separate work.
+allocator (`Simple` for 0 and 1, `IRC` otherwise). The executed compiler calls
+this tagged definition; compiled code uses the reviewed array-backed allocator
+replacements imported below.
 -/
 
 namespace Flapjack.WordAlloc

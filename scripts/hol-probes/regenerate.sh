@@ -2473,6 +2473,103 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
   div_no_trace_LNIL_typed bounded_trace_eq_typed evaluate_behaviour_def_typed \
   itree_behaviour_def_typed evaluate_to_itree_typed \
   "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
+run_probe big_step_typed_probeScript.sml big_step_typed_probe.out \
+  opClass_rules_typed evaluate_rules_typed evaluate_dec_rules_typed \
+  dec_diverges_rules_typed evaluate_dec_cases_typed \
+  "$cake_dir/semantics/alt_semantics/bigStepScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
+run_probe big_step_props_typed_probeScript.sml \
+  big_step_props_typed_probe.out \
+  evaluate_no_new_types_exns_typed opClass_11_typed \
+  evaluate_ignores_types_exns_eval_typed evaluate_dec_eval_state_typed \
+  big_evaluate_io_events_mono_typed evaluate_dec_io_events_mono_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigStepPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
+run_probe big_small_invariants_typed_probeScript.sml \
+  big_small_invariants_typed_probe.out \
+  evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \
+  evaluate_ctxts_type_typed evaluate_ctxts_rules_typed \
+  evaluate_state_type_typed evaluate_state_rules_typed \
+  lift_dec_result_def_typed evaluate_dec_ctxt_type_typed \
+  evaluate_dec_ctxt_rules_typed evaluate_dec_ctxts_type_typed \
+  evaluate_dec_ctxts_rules_typed evaluate_dec_state_type_typed \
+  evaluate_dec_state_rules_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigSmallInvariantsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe big_small_equiv_typed_probeScript.sml \
+  big_small_equiv_typed_probe.out \
+  result_cases_typed to_small_st_def_typed to_small_st_with_clock_typed \
+  to_small_res_def_typed do_opapp_too_many_typed opClass_op_Force_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigSmallEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe determ_typed_probeScript.sml determ_typed_probe.out \
+  big_exp_determ_typed decs_determ_typed \
+  TC_functional_confluence_typed TC_functional_deterministic_typed \
+  RTC_functional_confluence_typed RTC_functional_deterministic_typed \
+  decl_step_reln_functional_typed RTC_decl_step_confl_typed \
+  RTC_decl_step_determ_typed Rerr_to_decl_step_result_def_typed \
+  small_eval_dec_def_typed small_eval_dec_cases_typed \
+  small_eval_dec_determ_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/determScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe small_step_props_typed_probeScript.sml \
+  small_step_props_typed_probe.out \
+  application_thm_typed list_end_case_typed small_eval_prefix_typed \
+  e_single_step_add_ctxt_typed e_single_error_add_ctxt_typed \
+  e_single_error_add_ctxt_optimise_typed e_step_add_ctxt_help_typed \
+  e_step_add_ctxt_typed e_step_raise_lemma_typed \
+  small_eval_err_add_ctxt_typed \
+  small_eval_err_add_ctxt_original_typed small_eval_raise_typed \
+  small_eval_handle_typed small_eval_con_typed small_eval_app_typed \
+  small_eval_log_typed small_eval_if_typed small_eval_match_typed \
+  small_eval_let_typed small_eval_letrec_typed small_eval_tannot_typed \
+  small_eval_lannot_typed small_eval_list_type_typed \
+  small_eval_list_rules_typed small_eval_list_cases_typed \
+  small_eval_list_length_typed small_eval_list_step_typed \
+  small_eval_list_err_typed small_eval_list_terr_typed \
+  small_eval_match_ind_type_typed small_eval_match_rules_typed \
+  small_eval_match_cases_typed alt_small_eval_def_typed \
+  small_eval_match_thm_typed small_eval_opapp_err_typed \
+  small_eval_app_err_typed small_eval_app_err_more_typed \
+  step_e_not_timeout_typed small_eval_list_not_timeout_typed \
+  small_eval_list_app_type_error_typed small_eval_list_app_error_typed \
+  e_step_to_match_type_typed e_step_to_match_rules_typed \
+  e_step_to_match_cases_typed e_step_to_match_Cmat_typed \
+  e_step_to_Con_typed e_step_to_App_mid_typed \
+  small_eval_list_Rval_APPEND_typed e_step_over_App_Opapp_typed \
+  untyped_safety_exp_step_typed small_exp_safety1_typed \
+  small_exp_safety2_typed untyped_safety_exp_typed \
+  small_eval_decs_determ_typed small_decl_total_typed \
+  extend_dec_env_empty_dec_env_typed collapse_env_def_typed \
+  collapse_env_APPEND_typed extend_collapse_env_typed \
+  collapse_env_unchanged_typed collapse_env_split_typed \
+  collapse_env_APPEND_alt_typed small_eval_dec_prefix_typed \
+  decl_step_ctxt_weaken_Dstep_typed decl_step_ctxt_weaken_Dabort_typed \
+  decl_step_ctxt_weaken_Draise_typed decl_step_ctxt_weaken_err_typed \
+  RTC_decl_step_reln_ctxt_weaken_typed decl_step_to_Draise_typed \
+  e_step_reln_decl_step_reln_typed \
+  small_eval_decs_Rval_Dmod_lemma_typed small_eval_decs_Rval_Dmod_typed \
+  small_eval_decs_Rerr_Dmod_lemma_typed small_eval_decs_Rerr_Dmod_typed \
+  small_eval_decs_Rval_Dlocal_lemma_1_typed \
+  small_eval_decs_Rval_Dlocal_lemma_2_typed \
+  small_eval_decs_Rval_Dlocal_typed \
+  small_eval_decs_Rerr_Dlocal_lemma_1_typed \
+  small_eval_decs_Rerr_Dlocal_lemma_2_typed \
+  small_eval_decs_Rerr_Dlocal_typed small_decl_diverges_prefix_typed \
+  small_decl_diverges_suffix_typed \
+  small_decl_diverges_ExpVal_lemma_typed \
+  small_decl_diverges_ExpVal_typed decl_step_to_Dmod_typed \
+  decl_step_to_Dlocal_global_typed decl_step_to_Dlocal_local_typed \
+  decl_step_ignore_clock_typed RTC_decl_step_reln_ignore_clock_typed \
+  io_events_mono_e_step_typed RTC_e_step_reln_io_events_mono_typed \
+  RTC_decl_step_reln_io_events_mono_typed \
+  lprefix_chain_RTC_decl_step_reln_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/smallStepPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
+run_probe evaluate_decs_nil_typed_probeScript.sml \
+  evaluate_decs_nil_typed_probe.out evaluate_decs_NIL_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
 run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Div_rep_def_typed Vis_rep_def_typed Ret_def_typed Div_def_typed \
@@ -2500,7 +2597,12 @@ run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   ievery_rules_typed ievery_coind_typed ievery_cases_typed ievery_thm_typed \
   iexists_rules_typed iexists_ind_typed iexists_cases_typed \
   iexists_thm_typed not_ievery_exists_typed ievery_set_typed \
-  iexists_set_typed \
+  iexists_set_typed type_inhabited_typed itree_rep_ok_itree_rep_typed \
+  itree_abs_11_typed itree_rep_11_typed itree_rep_ok_Ret_typed \
+  itree_rep_ok_Div_typed itree_rep_ok_Vis_typed Ret_rep_11_typed \
+  Vis_rep_11_typed itree_all_distinct_typed rep_exists_typed \
+  itree_rep_abs_itree_unfold_path_typed \
+  itree_rep_abs_itree_unfold_err_path_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
 run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
   exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
@@ -2584,6 +2686,7 @@ run_probe itree_semantics_equiv_typed_probeScript.sml \
   decl_step_trace_prefix_io_events_typed \
   trace_prefix_decl_step_io_events_typed start_dstate_typed start_env_typed \
   prim_sem_env_change_ffi_typed itree_semantics_itree_of_typed \
+  FST_THM_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
@@ -2646,6 +2749,14 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_wbisim_weak_upfrom_abs_typed weak_bisim_upfrom_weak_abs_typed \
   cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed \
   itree_wbisim_weak_bisim_upfrom_abs_typed \
+  itree_el_typed itree_next_typed \
+  type_inhabited_typed itree_rep_ok_itree_rep_typed itree_abs_11_typed \
+  itree_rep_11_typed itree_rep_ok_Ret_typed itree_rep_ok_Tau_typed \
+  itree_rep_ok_Vis_typed Ret_rep_11_typed Tau_rep_11_typed \
+  Vis_rep_11_typed itree_distinct_lemma_typed rep_exists_typed \
+  itree_rep_abs_itree_unfold_path_typed itree_unfold_bind_INR_typed \
+  itree_wbisim_coind_upto_equiv_typed itree_wbisim_tau_eqn0_typed \
+  itree_bind_vis_tau_wbisim_typed itree_iter_ret_tau_wbisim_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
@@ -4073,6 +4184,7 @@ run_probe pan_common_props_finite_map_probeScript.sml pan_common_props_finite_ma
   ctxt_max_def_typed ctxt_max_def_hypotheses no_overlap_def_typed no_overlap_def_hypotheses update_eq_zip_flookup_typed update_eq_zip_flookup_hypotheses \
   opt_mmap_some_eq_zip_flookup_typed opt_mmap_some_eq_zip_flookup_hypotheses opt_mmap_disj_zip_flookup_typed opt_mmap_disj_zip_flookup_hypotheses \
   fm_empty_zip_alist_typed fm_empty_zip_alist_hypotheses fm_empty_zip_flookup_typed fm_empty_zip_flookup_hypotheses \
+  FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed \
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
@@ -11650,8 +11762,29 @@ run_probe pan_props_local_typed_probeScript.sml pan_props_local_typed_probe.out 
   evaluate_structs_invariant_typed list_rel_length_shape_of_flatten_better_typed is_wf_shape_nil_typed \
   fdoms_eq_flookup_some_none_typed read_write_bytearray_lemma_typed \
   write_bytearray_update_byte_typed is_wf_shape_v_nil_typed \
+  evaluate_io_events_lprefix_chain_typed \
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
+
+run_probe backend_passes_typed_probeScript.sml backend_passes_typed_probe.out \
+  any_prog_typed word_internal_all_def_typed from_lab_all_def_typed \
+  from_lab_thm_typed from_stack_all_def_typed from_stack_thm_typed \
+  from_word_all_def_typed from_word_thm_typed from_word_0_all_def_typed \
+  from_word_0_thm_typed any_prog_pp_def_typed pp_with_title_def_typed \
+  "$cake_dir/compiler/backend/backend_passesScript.sml" "$cake_dir/compiler/backend"
+run_probe pan_passes_local_typed_probeScript.sml pan_passes_local_typed_probe.out \
+  MAP2_MAP_typed MAP_MAP2_typed make_funcs_MAP_typed \
+  pan_to_target_all_def_typed compile_prog_eq_pan_to_target_all_typed \
+  opsize_to_display_def_typed insert_es_def_typed varkind_to_str_def_typed \
+  primop_to_display_def_typed pan_exp_to_display_def_typed dest_annot_def_typed \
+  pan_seqs_def_typed MEM_append_pan_seqs_typed pan_prog_to_display_def_typed \
+  pan_fun_to_display_def_typed pan_to_strs_def_typed crep_exp_to_display_def_typed \
+  crep_seqs_def_typed MEM_append_crep_seqs_typed crep_prog_to_display_def_typed \
+  crep_fun_to_display_def_typed crep_to_strs_def_typed loop_exp_to_display_def_typed \
+  loop_seqs_def_typed MEM_append_loop_seqs_typed loop_prog_to_display_def_typed \
+  loop_fun_to_display_def_typed loop_to_strs_def_typed any_pan_prog_pp_def_typed \
+  pan_compile_tap_def_typed compile_alt_typed any_pan_prog_typed \
+  "$cake_dir/pancake/pan_passesScript.sml" "$cake_dir/pancake"
 
 run_probe flat_elim_local_typed_probeScript.sml flat_elim_local_typed_probe.out \
   find_v_globalsL_EL_trans_typed not_v_has_Eval_EVERY_EL_typed v_has_Eval_Unitv_typed not_LE_LESS_IMP_typed \
@@ -12116,6 +12249,9 @@ run_probe target_itree_equiv_typed_probeScript.sml target_itree_equiv_typed_prob
   trace_prefix_machine_ffi_error_typed trace_prefix_evaluate_io_events_typed \
   evaluate_trace_prefix_io_events_typed evaluate_trace_prefix_diverge_typed \
   lprefix_chain_evaluate_typed itree_machine_semantics_typed \
+  halt_rel_alt_def_typed halt_rel_imps_typed mk_ffi_I_typed \
+  trace_prefix_machine_halt_alt_typed trace_prefix_machine_error_alt_typed \
+  trace_prefix_machine_ffi_error_alt_typed \
   "$cake_dir/compiler/backend/semantics/target_itreeEquivScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
@@ -12694,7 +12830,7 @@ run_probe pancake_loop_to_word_proof_typed_probeScript.sml \
   "$cake_dir/pancake/proofs"
 run_probe pancake_pan_globals_proof_typed_probeScript.sml \
   pancake_pan_globals_proof_typed_probe.out \
-  ALL_DISTINCT_compile_top_typed v_neq_v_prime_typed \
+  ALL_DISTINCT_compile_top_typed ALOOKUP_MAP3_typed ALOOKUP_MAP4_typed v_neq_v_prime_typed \
   "$cake_dir/pancake/proofs/pan_globalsProofScript.sml" \
   "$cake_dir/pancake/proofs"
 run_probe pancake_crep_to_loop_proof_typed_probeScript.sml \
@@ -13772,7 +13908,7 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
 
 run_probe crep_sem_defs_typed_probeScript.sml crep_sem_defs_typed_probe.out \
   crep_op_def_typed crep_primop_def_typed clock_eq_simp_typed sh_mem_op_clock_typed \
-  evaluate_clock_typed \
+  evaluate_clock_typed fix_clock_evaluate_typed \
   "$cake_dir/pancake/semantics/crepSemScript.sml" "$cake_dir/pancake/semantics"
 
 run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \

@@ -970,10 +970,10 @@ theorem crepToLoopMakeFuncsHOL_lookup_eq_exact
 /-! ## Association-list lookup
 
 `crep_to_loopProofScript.sml`'s `mem_lookup_fromalist_some` (`:3813`) concludes
-`lookup n (fromAList xs) = SOME x` for an HOL sptree. The helper below instead
-concludes `List.lookup n xs = some x`. Although that is useful for association
-lists, it is not the HOL theorem: `fromAList` has not yet been ported. The exact
-sptree statement is tracked by bead `flapjack-b0s`. -/
+`lookup n (fromAList xs) = SOME x` for an HOL sptree. The faithful HOL
+declaration is tagged as `memLookupFromAListSomeExact` above; the helper below
+instead concludes `List.lookup n xs = some x` and is untagged association-list
+support, not a second port. -/
 
 /-- Flapjack-only association-list lemma. It is not HOL's
     `mem_lookup_fromalist_some`, whose conclusion uses sptree `fromAList`. -/
@@ -984,8 +984,9 @@ theorem memLookupFromAListSome {β : Type} [BEq Nat] [LawfulBEq Nat]
   list_lookup_of_mem_of_nodup hnodup hmem
 
 
-/-! The HOL `alookup_el_pair_eq_el` remains to be ported without the extra
-    Boolean equality assumptions of its former analogue. -/
+/-! The faithful HOL `alookup_el_pair_eq_el` is tagged as `alookupElPairEqEl`
+    in `Flapjack/Pancake/Semantics/LoopProps/NestedSeqSyntaxExact.lean`; the
+    former Boolean-equality analogue here remains untagged support. -/
 
 /-! ## Distinctness of `rt_vars` over a distinct map
 
@@ -1323,7 +1324,7 @@ theorem crepToLoopCompileProgDistinctParamsHOLExact {width : Nat} [NeZero width]
   intro _
   unfold compileProgHOLExact
   let fnums := (List.range prog.length).map (fun n => n + firstLoopName)
-  let comp := compFuncHOLExact (width := width) target (crepToLoopMakeFuncsExactExecutable prog)
+  let comp := compFuncHOLExact (width := width) target (crepToLoopMakeFuncsExactHOL prog)
   have hzip : ∀ (ns : List Nat) (entries : List (MlS × List Nat × CrepProgHOL width)),
       (List.zipWith
         (fun n entry =>

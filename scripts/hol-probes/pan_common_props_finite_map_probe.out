@@ -33,3 +33,5 @@ fm_empty_zip_flookup_typed=∀(xs :α list) (ys :β list) (x :α) (y :β).
   FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (xs,ys)) x = SOME y ⇒
   ∃(n :num). n < LENGTH xs ∧ (ZIP (xs,ys))❲n❳ = (x,y)
 fm_empty_zip_flookup_hypotheses=0
+FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed=∀(l1 :α list) (l2 :β list) (f :α |-> β) (k :α).
+  LENGTH l1 = LENGTH l2 ∧ ¬MEM k l1 ⇒ (f |++ ZIP (l1,l2))⟨k⟩ = f⟨k⟩

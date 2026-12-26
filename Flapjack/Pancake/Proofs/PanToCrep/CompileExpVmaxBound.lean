@@ -247,4 +247,34 @@ theorem memCompileExpVmaxHOL {width ctxtWidth : Nat} [NeZero width] [NeZero ctxt
   rintro ctxt exp n e ⟨hmax, hvars, hmem⟩
   exact compileExpExactHOLW_vars_below ctxt hmax exp n e hvars hmem
 
+/-- Exact port of HOL `genlist_vmax_distinct_lists_compiled_exps`
+    (`cakeml/pancake/proofs/pan_to_crepProofScript.sml:3094`). The typed
+    capture `genlist_vmax_distinct_lists_compiled_exps_typed`
+    (`scripts/hol-probes/pan_to_crep_proof_typed_probe.out:63`) binds
+    `ctxt n argexps` with independent context and expression word dimensions,
+    `ctxt_max ctxt.vmax ctxt.vars` as the single premise, and concludes
+    `distinct_lists (GENLIST (λx. SUC x + ctxt.vmax) n)
+    (FLAT (MAP var_cexp (FLAT (MAP FST (MAP (compile_exp ctxt) argexps)))))`.
+    `GENLIST` is `List.range`/`List.map`, `distinct_lists` is `ListDisjoint`,
+    `compile_exp` is `compileExpExactHOLW`, and `var_cexp` is
+    `crepExpVarsHOL`. -/
+@[hol "cakeml/pancake/proofs/pan_to_crepProofScript.sml"
+  "genlist_vmax_distinct_lists_compiled_exps"
+  (fmap_as_finite_support_relation := [PanToCrepContextExact.vars])
+  (words_as_type_indexed_bitvec)]
+theorem genlistVmaxDistinctListsCompiledExpsHOL
+    {width ctxtWidth : Nat} [NeZero width] [NeZero ctxtWidth]
+    (ctxt : PanToCrepContextExact ctxtWidth) (n : Nat)
+    (argexps : List (ExpHOL width))
+    (hmax : ctxtMaxFiniteExact ctxt.vmax ctxt.vars) :
+    ListDisjoint ((List.range n).map (fun i => i + 1 + ctxt.vmax))
+      (((argexps.map (compileExpExactHOLW ctxt)).flatMap Prod.fst).flatMap
+        crepExpVarsHOL) := by
+  apply genlistDistinctMaxHOL n ctxt.vmax _
+  intro varName hvar
+  rcases List.mem_flatMap.mp hvar with ⟨e, he, hvars⟩
+  rcases List.mem_flatMap.mp he with ⟨pair, hpair, hePair⟩
+  rcases List.mem_map.mp hpair with ⟨exp, hexp, rfl⟩
+  exact memCompileExpVmaxHOL ctxt exp varName e ⟨hmax, hvars, hePair⟩
+
 end Flapjack

@@ -22,8 +22,8 @@ These definitions are useful function-backed renderings over
 finite maps. Although the pointwise update behavior agrees on represented
 finite maps (including `|++`'s later-duplicate-wins behavior), these declarations
 quantify over arbitrary functions and therefore are not exact HOL ports. Their
-`@[hol]` tags are withheld pending a state carrier whose fields enforce finite
-support.
+exact finite-map twins are tagged in `StateExactFiniteMap.lean`; the raw
+helpers here are not second ports.
 
 `upd_locals` is already ported exactly as `updLocalsHOLFinite`
 (`StateExactFiniteMap.lean`). The function-backed `updLocalsHOLExact` that used
@@ -66,9 +66,9 @@ def setGlobalHOLExact {width : Nat} {σ : Type} [NeZero width]
 
 /-- Function-backed analogue of HOL `panSem$res_var` (`panSemScript.sml:505-508`).
     Its delete/update behavior is pointwise, but its function-map input is not
-    the finite-map carrier quantified by HOL, so it is untagged. Exact
-    finite-support replacement tracked by `flapjack-pxn.18.3.7.1.3.1.1.2.5`
-    (parent `.2.3`). -/
+    the finite-map carrier quantified by HOL, so it is untagged. The faithful
+    finite-map port is the tagged `resVarHOLFinite` in
+    `StateExactFiniteMap.lean`; this raw helper is not a second port. -/
 def resVarHOLExact {width : Nat} [NeZero width]
     (locals : MlS → Option (ValueHOL width))
     (entry : MlS × Option (ValueHOL width)) : MlS → Option (ValueHOL width) :=

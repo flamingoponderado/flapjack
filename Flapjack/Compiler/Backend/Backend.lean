@@ -223,7 +223,7 @@ transformed program to fromWord. This source-shaped definition is proof-side;
 executed pipeline routing and machine-semantics correctness remain separate. -/
 @[hol "cakeml/compiler/backend/backendScript.sml" "from_word_0_def"
   (words_as_type_indexed_bitvec)]
-noncomputable def fromWord0 {width : Nat} [NeZero width]
+def fromWord0 {width : Nat} [NeZero width]
     (asmConf : AsmConfigExact width) (config : Flapjack.Compiler.Backend.Backend.Config)
     (names : Spt MlString) (program : List (Nat × Nat × WordLangProgHOL (BitVec width))) :
     Option (List (BitVec 8) × List (BitVec width) × Flapjack.Compiler.Backend.Backend.Config) :=

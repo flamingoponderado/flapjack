@@ -110,7 +110,7 @@ theorem matWeight_specMat_lt (c : Ctor) (rows : List (List Pat))
       | cons p rest =>
           cases hp : ctorsOf p with
           | none =>
-              have htail : colCtors rows = some cs := by simpa [colCtors, hp, ctorInter] using h
+              have htail : colCtors rows = some cs := by simpa [colCtors, hp, ctorInterHOL] using h
               have hs := ih cs htail
               have hr := matWeight_specRow_le c (p :: rest)
               simp only [specMat, matWeight_append, matWeight]

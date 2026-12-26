@@ -141,7 +141,9 @@ theorem compileExp_succeeds (maxApp : Nat) (expression : ClosLang.Exp)
         simp only [List.length_map, List.length_cons, List.map_cons] at hfinished
         exact ⟨_, by simp [compileExp?, hf, hb, hfinished]; rfl⟩
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Checked list conversion succeeds for arbitrary expressions and auxiliary
 tables. -/
@@ -155,7 +157,9 @@ theorem compileExpList_succeeds (maxApp : Nat) (expressions : List ClosLang.Exp)
     obtain ⟨⟨xs', aux2⟩, hxs⟩ := compileExpList_succeeds maxApp xs aux1
     exact ⟨_, by simp [compileExpList?, hx, hxs]; rfl⟩
 termination_by sizeOf expressions
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Checked recursive-function conversion succeeds for arbitrary bodies. -/
 theorem compileExpFuns_succeeds (maxApp : Nat) (functions : List (Nat × ClosLang.Exp))
@@ -169,7 +173,9 @@ theorem compileExpFuns_succeeds (maxApp : Nat) (functions : List (Nat × ClosLan
     obtain ⟨⟨rest', aux2⟩, hrest⟩ := compileExpFuns_succeeds maxApp rest aux1
     exact ⟨_, by simp [compileExpFuns?, hx, hrest]; rfl⟩
 termination_by sizeOf functions
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 end
 
 end Flapjack.Compiler.Backend.ClosToBvl

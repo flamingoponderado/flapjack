@@ -190,9 +190,11 @@ mutual
               panShapeListMatches_eq leftTail rightTail htail]
 end
 
-/-! The exact HOL theorems `res_var_commutes'`, `MEM_compile_exp_vmax`,
-    and `genlist_vmax_distinct_lists_compiled_exps` remain to be ported over
-    the faithful finite-map and expression carriers. -/
+/-! The exact HOL theorems `res_var_commutes'`, `MEM_compile_exp_vmax`, and
+    `genlist_vmax_distinct_lists_compiled_exps` are the tagged
+    `resVarCommutesHOL` in this module, `memCompileExpVmaxHOL` and
+    `genlistVmaxDistinctListsCompiledExpsHOL` in
+    `PanToCrep/CompileExpVmaxBound.lean`. -/
 
 /-- Flapjack-only optional-indexing support for HOL `load_shape_el_rel`.
     HOL's `EL` is stated without an Option because its index premise gives
@@ -305,12 +307,11 @@ theorem shapeOfHOLExact_val_alt {width : Nat} [NeZero width] (x : HolWordLab wid
     tagged `cexpHeadsSimpHOL` rendering, and `DecidableEq α` encodes HOL
     equality for the `MEM []` guard.
 
-    This theorem states HOL `cexp_heads_eq`, but its `[Nonempty α]` instance
-    reaches `holHd` only through the tagged `cexpHeadsSimpHOL` definition, and
-    the `total_function_inhabitants` checker does not yet accept that route
-    (its only transitive route is the hard-wired `joinEnv` list in
-    `scripts/check-hol-refs.py`). It is therefore left untagged; re-tagging
-    waits on a maintainer decision to extend that route. -/
+    The `[Nonempty α]` instance renders HOL's total `HD` through the tagged
+    producer `cexpHeadsSimpHOL` and is recorded with `total_function_inhabitants
+    := [α]` and the manifest's `inherited_from` field. -/
+@[hol "cakeml/pancake/proofs/pan_to_crepProofScript.sml" "cexp_heads_eq"
+  (total_function_inhabitants := [α])]
 theorem cexpHeads_eq_cexpHeadsSimpHOL {α : Type} [DecidableEq α] [Nonempty α]
     (es : List (List α)) :
     cexpHeads es = cexpHeadsSimpHOL es := by
@@ -1103,7 +1104,9 @@ def codeRel [BEq α] [OfNat α 0] [OfNat α 1] [Add α]
         (names, compileCodeRelProg nextContext program)
 
 /-! The exact HOL lemmas `compile_exp_not_mem_load_glob` and
-    `rewritten_context_unassigned` remain to be ported over the faithful carriers. -/
+    `rewritten_context_unassigned` are the tagged `compileExpNotMemLoadGlobHOL`
+    in `PanToCrep/CompileExpLoadGlob.lean` and `rewrittenContextUnassignedHOL`
+    in `PanToCrep/NotMemContextAssignedMemGt.lean`. -/
 
 /-- Exact-carrier port of HOL `first_compile_to_crep_all_distinct`
     (`cakeml/pancake/proofs/pan_to_crepProofScript.sml:4566-4573`). The input

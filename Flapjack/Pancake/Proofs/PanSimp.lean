@@ -47,9 +47,9 @@ theorem collectPanValueStructs_cons (declaration : Decl α) (declarations : List
     preserves the struct-name context collected from a declaration list.  This
     statement reads the production String-keyed `Prog`/`Decl` carriers, whereas
     HOL `cakeml/pancake/proofs/pan_simpProofScript.sml` states it over the exact
-    `mlstring`-keyed panLang syntax; the HOL tag was therefore withdrawn (bead
-    flapjack-4ac.8) and the exact port is tracked by flapjack-4ac.8 (blocked by
-    the exact-transformation prerequisite flapjack-4ac.8.1). -/
+    `mlstring`-keyed panLang syntax. The faithful HOL declaration is already
+    tagged as `decsStcnamesHOLExact_panSimpDeclsHOL_eq` in this module; this
+    production declaration remains untagged support and is not a second port. -/
 theorem collectPanValueStructs_panSimpDecls (declarations : List (Decl α))
     (context : StructContext) :
     collectPanValueStructs (panSimpDecls declarations) context =

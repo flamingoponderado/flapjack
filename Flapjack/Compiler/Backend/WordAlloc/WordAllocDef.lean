@@ -26,8 +26,9 @@ open Flapjack Flapjack.RegAlloc Flapjack.Compiler.Encoders.Asm
 `case` and the allocator result `case` are literal, including the `M_failure _ => prog`
 fallback. The sole carrier translation is HOL's type-indexed `'a word` and
 `'a asm_config` to `BitVec width` and `AsmConfigExact width`, with HOL's positive dimension
-discharged by `[NeZero width]`. This proof-side port does not replace the executed RISC-V
-word allocator yet. -/
+discharged by `[NeZero width]`. The executed compiler calls this tagged definition;
+its compiled code runs the reviewed `select_reg_alloc` and `reg_alloc` through
+their kernel-checked executable replacements. -/
 @[hol "cakeml/compiler/backend/word_allocScript.sml" "word_alloc_def"
   (words_as_type_indexed_bitvec)]
 def wordAlloc {width : Nat} [NeZero width] (fc : Nat) (c : AsmConfigExact width) (alg k : Nat)

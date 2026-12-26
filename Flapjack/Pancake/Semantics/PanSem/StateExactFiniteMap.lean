@@ -1786,9 +1786,10 @@ private theorem updateList_nil {α β : Type} [BEq α] [LawfulBEq α]
 /-- FLAPJACK-SPECIFIC provisional rendering (no `@[hol]` tag): HOL
     `panProps$evaluate_decls_functions` (`panPropsScript.sml:1518-1526`) is a
     PanProps declaration, so its HOL port belongs in the PanProps counterpart
-    module, not this PanSem module (coordinator HOLD 2026-09-26T16:46Z). The tag
-    was withdrawn pending relocation to a PanProps submodule that owns the state
-    carrier and its canonical witness. The Lean fact still holds: a successful
+    module, not this PanSem module (coordinator HOLD 2026-09-26T16:46Z). The
+    faithful port is the tagged `evaluateDeclsFunctionsHOLFinite` in
+    `Flapjack/Pancake/Semantics/PanProps/EvalInvariant.lean`; this PanSem fact
+    remains untagged support. The Lean fact still holds: a successful
     `evaluateDeclsHOLFinite` records exactly the function entries of the program
     in `code` (`updateList` is the canonical finite-map `|++`). -/
 theorem evaluateDeclsHOLFinite_functions {width : Nat} {σ : Type} [NeZero width] :

@@ -14,6 +14,23 @@ open Flapjack.HOL.Unification
 def tOc (s : HolFiniteMapExact Nat InferT) (t : InferT) (v : Nat) : Prop :=
   Oc (s.map2 (fun p => encodeInferT p.2)) (encodeInferT t) v
 
+/-- Canonical substitution parameter roundtrip for `t_oc_def`. -/
+theorem holFmapAsFiniteSupportParamWitness_tOcDef_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Flapjack infrastructure for HOL's `t_oc_def` (`unifyScript.sml:2092-2096`)
+over the reviewed inference-type encoding and occurrence relation. The
+occurrence relation is the source-shaped model whose off-well-formedness choice
+is only identified with HOL under `tWfs`, so no unconditional port is claimed
+and the declaration is untagged. -/
+theorem tOcDef (s : HolFiniteMapExact Nat InferT) (t : InferT) (v : Nat) :
+    tOc s t v ↔ Oc (s.map2 (fun p => encodeInferT p.2)) (encodeInferT t) v := by
+  rfl
+
 private theorem encodedListOc (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
     (ts : List InferT) (v : Nat) :
     Oc (s.map2 (fun p => encodeInferT p.2)) (encodeInferTs ts) v ↔

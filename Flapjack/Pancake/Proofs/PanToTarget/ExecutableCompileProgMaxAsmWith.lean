@@ -42,10 +42,7 @@ bytes, bitmaps, updated configuration and stack bound, with no premise (Flapjack
 infrastructure). -/
 theorem compileProgMaxAsmFast_eq {width : Nat} [NeZero width] :
     compileProgMaxAsmFast (width := width) = compileProgMaxAsmExecutable := by
-  funext config asmConf program
-  exact congrFun (congrFun (congrFun
-    (compileProgMaxAsmWith_eq _ regAllocExecutable_fun_eq (width := width)) config) asmConf)
-    program
+  rfl
 
 /-- Unconditional artifact agreement. The `compile_prog_max` mirror differs from the
 named driver artifact only in the recorded symbol table (`from_stack` takes it from
@@ -58,8 +55,8 @@ theorem compileProgAsmFast_eq_fst {width : Nat} [NeZero width]
     (compileProgMaxAsmExecutable config asmConf program).1 =
       (compileProgAsmFast config asmConf program).map fun (bytes, bms, c) =>
         (bytes, bms, { c with symbols := notFoundSymbols c }) := by
-  rw [← compileProgMaxAsmFast_eq]
-  unfold compileProgAsmFast compileProgMaxAsmFast
+  rw [compileProgAsmFast_eq_compileProgAsmWith, ← compileProgMaxAsmFast_eq,
+    compileProgMaxAsmFast_eq_compileProgMaxAsmWith]
   exact compileProgAsmWith_fst_names_eq Flapjack.RegAlloc.regAllocExecutable config asmConf program
 
 /-- The named driver artifact is the `compile_prog_max` mirror with the real
@@ -70,8 +67,8 @@ theorem compileProgAsmFast_symbols_eq_fst {width : Nat} [NeZero width]
     compileProgAsmFast config asmConf program =
       (compileProgMaxAsmExecutable config asmConf program).1.map fun (bytes, bms, c) =>
         (bytes, bms, { c with symbols := compileProgSymbols asmConf program c }) := by
-  rw [← compileProgMaxAsmFast_eq]
-  unfold compileProgAsmFast compileProgMaxAsmFast
+  rw [compileProgAsmFast_eq_compileProgAsmWith, ← compileProgMaxAsmFast_eq,
+    compileProgMaxAsmFast_eq_compileProgMaxAsmWith]
   exact compileProgAsmWith_names_eq_fst Flapjack.RegAlloc.regAllocExecutable config asmConf program
 
 end Flapjack.Pancake.Proofs.PanToTarget

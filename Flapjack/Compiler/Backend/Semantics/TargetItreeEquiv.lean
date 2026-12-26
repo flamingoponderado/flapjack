@@ -123,6 +123,36 @@ def holHaltRel : TargetItreeResult → HolOutcome → Prop
   | .error, _ => False
   | .finalFFI _ _, _ => False
 
+/-- HOL `halt_rel_alt_def` (`target_itreeEquivScript.sml:374`, `[local]`): the
+    alternative presentation of `halt_rel`, with the FFI outcome wildcard as
+    the universally quantified `_0` of the typed capture. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "halt_rel_alt_def" 374]
+theorem holHaltRel_alt_def (h : TargetItreeResult) (_0 : HolFinalEvent) :
+    (holHaltRel h .success ↔ h = .termination) ∧
+      (holHaltRel h .resourceLimitHit ↔ h = .outOfMemory) ∧
+      (holHaltRel h (.ffiOutcome _0) ↔ False) := by
+  cases h with
+  | termination => simp [holHaltRel]
+  | outOfMemory => simp [holHaltRel]
+  | error => simp [holHaltRel]
+  | finalFFI e o => simp [holHaltRel]
+
+/-- HOL `halt_rel_imps` (`target_itreeEquivScript.sml:382`, `[local]`): a
+    halted relation never relates `Error` or `FinalFFI`. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "halt_rel_imps" 382]
+theorem holHaltRel_imps (r : TargetItreeResult) (h : HolOutcome)
+    (hrel : holHaltRel r h) :
+    r ≠ .error ∧
+      ∀ (p : HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (out : HolFfiOutcome), r ≠ .finalFFI p out := by
+  cases r with
+  | termination => simp
+  | outOfMemory => simp
+  | error => simp [holHaltRel] at hrel
+  | finalFFI p o => simp [holHaltRel] at hrel
+
 
 private theorem listAll3_iff {α : Type} (p : α → Bool) (a b c : α) :
     ([a, b, c].all p = true) ↔ (p a = true ∧ p b = true ∧ p c = true) := by
@@ -2732,9 +2762,11 @@ private theorem list_prefix_append_left_cancel {α : Type}
       rw [List.cons_append, List.cons_append, List.prefix_cons_inj] at h
       exact ih h
 
-/-- Flapjack-only helper for `mk_ffi` with the state's own oracle; no standalone
-    HOL declaration. -/
-private theorem targetMkFfi_self {σ : Type} (ffi : HolFfiState σ) :
+/-- HOL `mk_ffi_I` (`target_itreeEquivScript.sml:609`, `[local]`): HOL's local
+    `mk_ffi` overload with the state's own oracle is the identity. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "mk_ffi_I" 609]
+theorem holMkFfi_I {σ : Type} (ffi : HolFfiState σ) :
     { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } = ffi := rfl
 
 /-- Flapjack-only list-append helper; no standalone HOL declaration. -/
@@ -3409,6 +3441,72 @@ theorem holTracePrefix_machine_ffiError {width : Nat} [NeZero width]
     rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
     exact holTracePrefix_machine_reverse k mc ms ffi oracle ffiSt io
       (.finalFFI (s, conf, ws) out) mc' ms' ffi' hEval hEvents
+
+/-- HOL `trace_prefix_machine_error_alt`
+    (`target_itreeEquivScript.sml:1026`, `[local]`): the specialized
+    `trace_prefix_machine_error` with the FFI state's own oracle and state. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_error_alt" 1026 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_error_alt {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (ffi : HolFfiState σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent) :
+    (∃ n, tracePrefix n (ffi.oracle, ffi.ffiState)
+        (holMachineSemItree (mc, ms)) = (io, some .error)) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc
+            { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } k ms =
+          (.error, mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io :=
+  holTracePrefix_machine_error ffi.oracle ffi.ffiState mc ms io ffi
+
+/-- HOL `trace_prefix_machine_halt_alt`
+    (`target_itreeEquivScript.sml:1022`, `[local]`): the specialized
+    `trace_prefix_machine_halt` with the FFI state's own oracle and state. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_halt_alt" 1022 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_halt_alt {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (r : TargetItreeResult) (h : HolOutcome) (ffi : HolFfiState σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent) (hrel : holHaltRel r h) :
+    (∃ n, tracePrefix n (ffi.oracle, ffi.ffiState)
+        (holMachineSemItree (mc, ms)) = (io, some r)) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc
+            { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } k ms =
+          (.halt h, mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io :=
+  holTracePrefix_machine_halt r h ffi.oracle ffi.ffiState mc ms io ffi hrel
+
+/-- HOL `trace_prefix_machine_ffi_error_alt`
+    (`target_itreeEquivScript.sml:1030`, `[local]`): the specialized
+    `trace_prefix_machine_ffi_error` with the FFI state's own oracle and
+    state. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_ffi_error_alt" 1030 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_ffiError_alt {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (ffi : HolFfiState σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent)
+    (s : HolFfiName) (conf ws : List (BitVec 8)) (out : HolFfiOutcome) :
+    (∃ n, tracePrefix n (ffi.oracle, ffi.ffiState)
+        (holMachineSemItree (mc, ms)) =
+          (io, some (.finalFFI (s, conf, ws) out))) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc
+            { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } k ms =
+          (.halt (.ffiOutcome
+            { name := s, configuration := conf, bytes := ws, outcome := out }),
+            mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io :=
+  holTracePrefix_machine_ffiError ffi.oracle ffi.ffiState mc ms io
+    s conf ws out ffi
 
 /-- HOL `trace_prefix_evaluate'_io_events`
     (`target_itreeEquivScript.sml:883-935`).  The proof spells out the silent

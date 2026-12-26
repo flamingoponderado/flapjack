@@ -51,3 +51,27 @@ val _ = (print "fm_empty_zip_flookup_typed=";
   print "\n");
 val _ = (print "fm_empty_zip_flookup_hypotheses=";
   print (Int.toString (length (hyp fm_empty_zip_flookup))); print "\n");
+
+val source_cake = case OS.Process.getEnv "CAKEML" of
+    SOME p => p
+  | NONE => (case OS.Process.getEnv "FLAPJACK_HOL_PROBE_DIR" of
+      SOME p => OS.Path.concat (OS.Path.dir (OS.Path.dir p), "cakeml")
+    | NONE => raise Fail "CAKEML or FLAPJACK_HOL_PROBE_DIR is required");
+val source_stream = TextIO.openIn
+  (OS.Path.concat (source_cake,
+    "pancake/semantics/pan_commonPropsScript.sml"));
+val source_text = TextIO.inputAll source_stream;
+val _ = TextIO.closeIn source_stream;
+
+fun after_prefix pre s =
+  case Substring.position pre (Substring.full s) of
+    (_, rest) => if Substring.isEmpty rest then raise Fail ("missing " ^ pre)
+                 else Substring.string (Substring.triml (String.size pre) rest);
+
+val local_rest =
+  after_prefix "Theorem FUPDATE_LIST_APPLY_NOT_MEM_ZIP[local]:\n" source_text;
+val (local_stmt, _) = Substring.position "\nProof" (Substring.full local_rest);
+val local_tm = Parse.Term [QUOTE (Substring.string local_stmt)];
+val _ = (print "FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed=";
+  Lib.with_flag (Globals.show_types, true) print_term local_tm;
+  print "\n");

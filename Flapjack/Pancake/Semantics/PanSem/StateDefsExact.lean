@@ -33,10 +33,10 @@ Theorem kvar_defs = LIST_CONJ [set_var_def,set_global_def,set_kvar_def,
 The Lean rendering below is the five-way conjunction of those equations over
 the `mlstring`-keyed, function-backed `PanSemStateExact`. These equations remain
 useful for Lean reduction, but HOL state fields are finite maps and this carrier
-admits non-finite-support functions. The theorem is therefore untagged pending
-the finite-map carrier prerequisite tracked by
-`flapjack-pxn.18.3.7.1.3.1.1.2`. HOL Boolean shape equality is rendered as
-`shapeEqHOL`, with bridge `shapeEqHOL_eq_true`.
+admits non-finite-support functions. The faithful finite-map port is the
+tagged `kvarDefsHOLFinite` in `StateExactFiniteMap.lean`; this raw helper is
+not a second port. HOL Boolean shape equality is rendered as `shapeEqHOL`,
+with bridge `shapeEqHOL_eq_true`.
 
 Scope: this is the conjunction of `Definition`s bundled by `LIST_CONJ`, not a
 statement about the recursive evaluator, so it is self-contained over the exact
@@ -52,8 +52,8 @@ open Flapjack.Pancake.PanLang (MlS)
 /-- Function-backed rendering of HOL `kvar_defs` (`panSemScript.sml:502-503`):
     the five accessor-definition equations as a conjunction; untagged because
     its map fields are unrestricted functions rather than HOL finite maps.
-    Exact finite-support replacement tracked by
-    `flapjack-pxn.18.3.7.1.3.1.1.2.5` (parent `.2.3`). -/
+    The faithful finite-map port is the tagged `kvarDefsHOLFinite` in
+    `StateExactFiniteMap.lean`; this raw helper is not a second port. -/
 theorem kvar_defs {width : Nat} {σ : Type} [NeZero width] :
     (∀ (name : MlS) (value : ValueHOL width) (state : PanSemStateExact width σ),
         setVarHOLExact name value state =

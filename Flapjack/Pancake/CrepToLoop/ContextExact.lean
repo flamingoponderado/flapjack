@@ -579,6 +579,26 @@ theorem crepToLoopMakeFuncsExactExecutable_lookup_eq_HOL
     HolFiniteMapExact.lookup_updateList, HolFiniteMapExact.lookup_updateListEq,
     FUPDATE_LIST_HOL_eq_FUPDATE_LIST]
 
+/-- The lawful-equality executable companion is equal as a canonical
+finite-support map to the generic tagged HOL definition, not only pointwise at
+lookup. -/
+theorem crepToLoopMakeFuncsExactExecutable_eq_HOL
+    [BEq α] [LawfulBEq α] {β γ : Type}
+    (prog : List (α × List β × γ)) :
+    crepToLoopMakeFuncsExactExecutable prog = crepToLoopMakeFuncsExactHOL prog := by
+  have hlook : ∀ key, (crepToLoopMakeFuncsExactExecutable prog).lookup key =
+      (crepToLoopMakeFuncsExactHOL prog).lookup key := fun key =>
+    crepToLoopMakeFuncsExactExecutable_lookup_eq_HOL prog key
+  cases hE : crepToLoopMakeFuncsExactExecutable prog with
+  | mk executableLookup executableSupport =>
+    cases hH : crepToLoopMakeFuncsExactHOL prog with
+    | mk genericLookup genericSupport =>
+      have hl : executableLookup = genericLookup := by
+        funext key
+        simpa [hE, hH] using hlook key
+      cases hl
+      rfl
+
 /-- Exact HOL `compile_prog_def` (`cakeml/pancake/crep_to_loopScript.sml:257-265`)
 over the exact `MlString`/`CrepProgHOL width`/`HolLoopProg width` carriers.
 Clause-by-clause source review against the HOL text:
@@ -589,10 +609,10 @@ Clause-by-clause source review against the HOL text:
 * `let fnums = GENLIST (λn. n + first_name) (LENGTH prog)` is
   `(List.range prog.length).map (fun n => n + firstLoopName)`;
 * `comp = comp_func target (make_funcs prog)` uses
-  `compFuncHOLExact target (crepToLoopMakeFuncsExactExecutable prog)`. This
-  concrete-carrier executable companion has a proved lookup equality to the
-  generic, finite-support tagged `make_funcs_def` port above, and `comp_func`
-  is the exact tagged `comp_func_def`;
+  `compFuncHOLExact target (crepToLoopMakeFuncsExactHOL prog)`, the generic
+  finite-support tagged `make_funcs_def` port above, and `comp_func` is the
+  exact tagged `comp_func_def`; the lawful-equality executable companion is a
+  kernel-checked `@[csimp]` replacement for the compiled path;
 * `MAP2 (λn (name, params, body). (n, (GENLIST I o LENGTH) params,
   loop_live$optimise (comp params (crep_arith$simp_prog body)))) fnums prog`
   is `List.zipWith (fun n entry => (n, List.range entry.2.1.length,
@@ -614,7 +634,20 @@ calls it directly, over `CrepProgHOL`/`HolLoopProg` (there is no production
 `CrepProg`/`LoopProg` decoding in the executed path). -/
 @[hol "cakeml/pancake/crep_to_loopScript.sml" "compile_prog_def"
   (words_as_type_indexed_bitvec)]
-def compileProgHOLExact {width : Nat} [NeZero width] (target : AsmArchitecture)
+noncomputable def compileProgHOLExact {width : Nat} [NeZero width] (target : AsmArchitecture)
+    (prog : List (MlString × List Nat × CrepProgHOL width)) :
+    List (Nat × List Nat × HolLoopProg width) :=
+  let fnums := (List.range prog.length).map (fun n => n + firstLoopName)
+  let comp := compFuncHOLExact target (crepToLoopMakeFuncsExactHOL prog)
+  List.zipWith
+    (fun n entry =>
+      (n, List.range entry.2.1.length,
+        optimiseHOL (comp entry.2.1 (crepSimpProgHOL entry.2.2))))
+    fnums prog
+
+/-- Executable compiled counterpart of `compileProgHOLExact`: the same source
+clauses over the lawful-equality finite-map companion. -/
+def compileProgHOLExactExecutable {width : Nat} [NeZero width] (target : AsmArchitecture)
     (prog : List (MlString × List Nat × CrepProgHOL width)) :
     List (Nat × List Nat × HolLoopProg width) :=
   let fnums := (List.range prog.length).map (fun n => n + firstLoopName)
@@ -624,6 +657,21 @@ def compileProgHOLExact {width : Nat} [NeZero width] (target : AsmArchitecture)
       (n, List.range entry.2.1.length,
         optimiseHOL (comp entry.2.1 (crepSimpProgHOL entry.2.2))))
     fnums prog
+
+/-- The executable compiled counterpart equals the tagged HOL-shaped
+definition through the finite-map equality of the executable companion. -/
+theorem compileProgHOLExactExecutable_eq {width : Nat} [NeZero width]
+    (target : AsmArchitecture) (prog : List (MlString × List Nat × CrepProgHOL width)) :
+    compileProgHOLExactExecutable target prog = compileProgHOLExact target prog := by
+  unfold compileProgHOLExactExecutable compileProgHOLExact
+  rw [crepToLoopMakeFuncsExactExecutable_eq_HOL prog]
+
+/-- Kernel-checked compiler replacement for the noncomputable tagged
+`compileProgHOLExact` definition. -/
+@[csimp] theorem compileProgHOLExact_eq_executable :
+    @compileProgHOLExact = @compileProgHOLExactExecutable := by
+  funext width inst target prog
+  exact (@compileProgHOLExactExecutable_eq width inst target prog).symm
 /-- Exact HOL `ocompile_def` (`crep_to_loopScript.sml:216-219`):
 `ocompile ctxt l p = (loop_live$optimise o compile ctxt l) p`.  Composes the
 reviewed exact `compileHOLExact` (`compile_def`) with the reviewed exact

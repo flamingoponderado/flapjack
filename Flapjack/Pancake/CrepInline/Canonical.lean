@@ -707,14 +707,27 @@ noncomputable def compileInlProgHOLExact {α : Type}
     `FILTER (fun (x, y) => MEM x inl_fname) prog`), turn it into the canonical
     finite-support map via `alistToFmapHOLExact` (HOL `alist_to_fmap`,
     first-occurrence-wins), then run the inline pass.  Two arguments, matching
-    HOL exactly (`inl_fname`, `prog`); the inline map is a local intermediate and
-    does not occur in the signature, and the finite support is derived from the
-    filtered alist's keys. The word-indexed representation is recorded by the
-    qualifier; source membership, alist first-binding behavior, and recursive
-    inlining are checked by `canonicalOracleGuard`. -/
+    HOL exactly (`inl_fname`, `prog`); the inline map is a local intermediate,
+    and the tagged body calls the tagged `compileInlProgHOLExact`. The
+    kernel-checked `@[csimp]` replacement `compileInlTopHOLExactExecutable`
+    derives the finite support from the filtered alist's keys. The word-indexed
+    representation is recorded by the qualifier, with source membership, alist
+    first-binding behavior, and recursive inlining checked by
+    `canonicalOracleGuard`. -/
 @[hol "cakeml/pancake/crep_inlineScript.sml" "compile_inl_top_def"
   (words_as_type_indexed_bitvec)]
-def compileInlTopHOLExact
+noncomputable def compileInlTopHOLExact
+    (inl_fname : List CrepInlineMapHOLName)
+    (prog : List (CrepInlineMapHOLName × List Nat × CrepProgHOL width)) :
+    List (CrepInlineMapHOLName × List Nat × CrepProgHOL width) :=
+  let entries := prog.filter fun triple => inl_fname.contains triple.1
+  let inl_fs := alistToFmapHOLExact entries
+  compileInlProgHOLExact inl_fs prog
+
+/-- Executable compiled counterpart of `compileInlTopHOLExact`: the same source
+clauses threading the filtered alist's keys as the explicit finite-support
+certificate. -/
+def compileInlTopHOLExactExecutable
     (inl_fname : List CrepInlineMapHOLName)
     (prog : List (CrepInlineMapHOLName × List Nat × CrepProgHOL width)) :
     List (CrepInlineMapHOLName × List Nat × CrepProgHOL width) :=
@@ -773,31 +786,6 @@ theorem domsub_preserves_g :
   have hfg : (ofString "f" == ofString "g") = false := by decide
   simp only [HolFiniteMapExact.erase, FDOMSUB, hfg, Bool.false_eq_true, ite_false,
     alist_other_row]
-
-/-! ### Executability regression for `compile_inl_top`
-
-The support certificate is derived from the filtered alist, not from
-`Classical.choose`, so `compileInlTopHOLExact` really evaluates. This mirrors the
-production `compileInlTopOracle` in `Flapjack/Test/CompileProgParity.lean`
-(inline `first` calling `second`, whose body is a constant return). -/
-
-private def inlTopProbeProg :
-    List (CrepInlineMapHOLName × List Nat × CrepProgHOL 8) :=
-  [(ofString "first", ([], (.call none (ofString "second") [] : CrepProgHOL 8))),
-   (ofString "second", ([], (.return [.const 9] : CrepProgHOL 8)))]
-
-private def inlTopProbeOracle : Bool :=
-  match compileInlTopHOLExact [ofString "first", ofString "second"] inlTopProbeProg with
-  | [first, second] =>
-      (match first.2.2 with
-       | .seq .tick (.return [.const 9]) => true
-       | _ => false) &&
-      (match second.2.2 with
-       | .return [.const 9] => true
-       | _ => false)
-  | _ => false
-
-#guard inlTopProbeOracle
 
 /-! ### Direct canonical-core replay of the `inline_prog` HOL probe rows
 
@@ -1001,8 +989,54 @@ theorem compileInlTopHOLExact_eq_compileInlProgHOLExact
     compileInlTopHOLExact inl_fname prog =
       compileInlProgHOLExact
         (alistToFmapHOLExact (prog.filter fun triple => inl_fname.contains triple.1)) prog := by
-  unfold compileInlTopHOLExact
-  exact compileInlProgHOLExactWithSupport_eq_compileInlProgHOLExact _ _ _ _
+  rfl
+
+/-- The executable compiled counterpart equals the tagged HOL-shaped
+`compileInlTopHOLExact` through the finite-support independence theorem. -/
+theorem compileInlTopHOLExactExecutable_eq
+    (inl_fname : List CrepInlineMapHOLName)
+    (prog : List (CrepInlineMapHOLName × List Nat × CrepProgHOL width)) :
+    compileInlTopHOLExactExecutable inl_fname prog =
+      compileInlTopHOLExact inl_fname prog := by
+  unfold compileInlTopHOLExactExecutable compileInlTopHOLExact
+  dsimp only
+  exact compileInlProgHOLExactWithSupport_eq_compileInlProgHOLExact
+    (alistToFmapHOLExact (prog.filter fun triple => inl_fname.contains triple.1))
+    ((prog.filter fun triple => inl_fname.contains triple.1).map Prod.fst)
+    (supportKeys_alistToFmapHOLExact _) prog
+
+/-- Kernel-checked compiler replacement for the noncomputable tagged
+`compileInlTopHOLExact` definition. -/
+@[csimp] theorem compileInlTopHOLExact_eq_executable :
+    @compileInlTopHOLExact = @compileInlTopHOLExactExecutable := by
+  funext width inst inl_fname prog
+  exact (@compileInlTopHOLExactExecutable_eq width inst inl_fname prog).symm
+
+/-! ### Executability regression for `compile_inl_top`
+
+The support certificate is derived from the filtered alist, not from
+`Classical.choose`, so `compileInlTopHOLExact` really evaluates through its
+kernel-checked executable replacement. This mirrors the production
+`compileInlTopOracle` in `Flapjack/Test/CompileProgParity.lean`
+(inline `first` calling `second`, whose body is a constant return). -/
+
+private def inlTopProbeProg :
+    List (CrepInlineMapHOLName × List Nat × CrepProgHOL 8) :=
+  [(ofString "first", ([], (.call none (ofString "second") [] : CrepProgHOL 8))),
+   (ofString "second", ([], (.return [.const 9] : CrepProgHOL 8)))]
+
+private def inlTopProbeOracle : Bool :=
+  match compileInlTopHOLExact [ofString "first", ofString "second"] inlTopProbeProg with
+  | [first, second] =>
+      (match first.2.2 with
+       | .seq .tick (.return [.const 9]) => true
+       | _ => false) &&
+      (match second.2.2 with
+       | .return [.const 9] => true
+       | _ => false)
+  | _ => false
+
+#guard inlTopProbeOracle
 
 end CrepInlineCanonical
 

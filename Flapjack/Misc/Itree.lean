@@ -35,6 +35,7 @@ namespace Flapjack
 
 /-- HOL `itree_el` (`itreeTauScript.sml:30-32`): a visible event, a return, or
     a silent step. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_el" 32]
 inductive HolItreeEl (ε ρ : Type) where
   | event (e : ε)
   | ret (r : ρ)
@@ -64,9 +65,84 @@ structure HolItree (α ε ρ : Type) where
   rep : List (Option α) → HolItreeEl ε ρ
   ok : HolItreeRepOk rep
 
-/-- HOL `Ret_rep_def` (`itreeTauScript.sml:96-99`). -/
+/-- Structure equality from rep equality (HOL `itree_rep_11`, right-to-left):
+    the invariant is a `Prop`, so proof irrelevance applies. -/
+theorem ext_rep {α ε ρ : Type} {t u : HolItree α ε ρ} (h : t.rep = u.rep) : t = u := by
+  cases t with
+  | mk rep ok =>
+    cases u with
+    | mk rep' ok' =>
+      exact (HolItree.mk.injEq rep ok rep' ok').mpr (by simpa using h)
+
+/-- HOL's generated `itree_abs` (`itreeTauScript.sml:62-65`,
+    `define_new_type_bijections`): makes an itree from a rep. HOL's
+    abstraction is total; on reps violating `itree_rep_ok` the Lean helper
+    returns the all-silent tree. -/
+noncomputable def holItreeAbs {α ε ρ : Type}
+    (f : List (Option α) → HolItreeEl ε ρ) : HolItree α ε ρ := by
+  classical
+  exact if h : HolItreeRepOk f then ⟨f, h⟩
+    else
+      ⟨fun _ => .silence, by
+        intro path hbad
+        rfl⟩
+
+private theorem holItreeAbs_rep_of_ok {α ε ρ : Type}
+    (f : List (Option α) → HolItreeEl ε ρ) (h : HolItreeRepOk f) :
+    (holItreeAbs f).rep = f := by
+  unfold holItreeAbs
+  rw [dite_eq_left h]
+
+/-- HOL `type_inhabited` (`itreeTauScript.sml:54`, `[local]`), the witness
+    used by HOL's `new_type_definition` for `itree`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "type_inhabited" 54]
+theorem holItree_type_inhabited {α ε ρ : Type} :
+    ∃ f : List (Option α) → HolItreeEl ε ρ, HolItreeRepOk f := by
+  refine ⟨fun _ => .silence, ?_⟩
+  intro path hpath
+  rfl
+
+/-- HOL `itree_rep_ok_itree_rep` (`itreeTauScript.sml:74`, `[local]`): the
+    invariant holds for the representative of every tree. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_ok_itree_rep" 74]
+theorem holItree_rep_ok_itree_rep {α ε ρ : Type} (t : HolItree α ε ρ) :
+    HolItreeRepOk t.rep :=
+  t.ok
+
+/-- HOL `itree_abs_11` (`itreeTauScript.sml:80`, `[local]`): abstraction is
+    injective on representatives satisfying the invariant. Proof length: HOL 1
+    line; Lean 8 proof lines plus the 2-line private `holItreeAbs_rep_of_ok`
+    helper (10 lines total, about 10x), because the generated abstraction is
+    modelled explicitly (disclosed here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_abs_11" 80]
+theorem holItree_abs_11 {α ε ρ : Type}
+    (r1 r2 : List (Option α) → HolItreeEl ε ρ)
+    (h : HolItreeRepOk r1 ∧ HolItreeRepOk r2) :
+    holItreeAbs r1 = holItreeAbs r2 ↔ r1 = r2 := by
+  rcases h with ⟨h1, h2⟩
+  constructor
+  · intro hEq
+    have hrep := congrArg HolItree.rep hEq
+    rw [holItreeAbs_rep_of_ok r1 h1, holItreeAbs_rep_of_ok r2 h2] at hrep
+    exact hrep
+  · rintro rfl
+    rfl
+
+/-- HOL `itree_rep_11` (`itreeTauScript.sml:87`, `[local]`): representative
+    equality is tree equality. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_11" 87]
+theorem holItree_rep_11 {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
+    (t1.rep = t2.rep) ↔ (t1 = t2) := by
+  constructor
+  · exact ext_rep
+  · rintro rfl
+    rfl
+
+/-- HOL `Ret_rep_def` (`itreeTauScript.sml:96-99`). HOL's `Ret_rep` constant
+    leaves the path element type unconstrained, so its path type is a general
+    list; uses through `itree_rep` instantiate that element type to `Option α`. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_rep_def" 96]
-def holRetRep {α ε ρ : Type} (x : ρ) : List (Option α) → HolItreeEl ε ρ
+def holRetRep {α ε ρ : Type} (x : ρ) : List α → HolItreeEl ε ρ
   | [] => .ret x
   | _ :: _ => .silence
 
@@ -86,7 +162,13 @@ def holVisRep {α ε ρ : Type} (e : ε) (g : α → List (Option α) → HolItr
   | none :: _ => .silence
   | some a :: rest => g a rest
 
-theorem holRetRep_ok {α ε ρ : Type} (x : ρ) : HolItreeRepOk (holRetRep (α := α) (ε := ε) x) := by
+/-- HOL `itree_rep_ok_Ret` (`itreeTauScript.sml:128`, `[local]`).
+    Proof length: HOL 2 lines; Lean 11 body lines (about 5.5x), because the
+    nil-path contradiction is unfolded explicitly (disclosed here and in the
+    manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_ok_Ret" 128]
+theorem holRetRep_ok {α ε ρ : Type} (x : ρ) :
+    HolItreeRepOk (holRetRep (α := Option α) (ε := ε) x) := by
   intro path h
   cases path with
   | nil =>
@@ -98,7 +180,12 @@ theorem holRetRep_ok {α ε ρ : Type} (x : ρ) : HolItreeRepOk (holRetRep (α :
     | none => rfl
     | some _ => rfl
 
-theorem holTauRep_ok {α ε ρ : Type} {f : List (Option α) → HolItreeEl ε ρ}
+/-- HOL `itree_rep_ok_Tau` (`itreeTauScript.sml:135`, `[local]`): prepending
+    a silent step preserves the representative invariant. Proof length: HOL 11
+    lines; Lean 22 body lines (2x) (disclosed here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_ok_Tau" 135]
+theorem holTauRep_ok {α ε ρ : Type}
+    (f : List (Option α) → HolItreeEl ε ρ)
     (hf : HolItreeRepOk f) : HolItreeRepOk (holTauRep f) := by
   intro path h
   cases path with
@@ -123,8 +210,16 @@ theorem holTauRep_ok {α ε ρ : Type} {f : List (Option α) → HolItreeEl ε �
         exact hok xs' y' ys hrest
     | some a => rfl
 
-theorem holVisRep_ok {α ε ρ : Type} (e : ε)
-    {g : α → List (Option α) → HolItreeEl ε ρ}
+/-- HOL `itree_rep_ok_Vis` (`itreeTauScript.sml:151`, `[local]`): an event
+    step whose continuations satisfy the invariant does too. HOL's outer binder
+    `a` is vacuous (shadowed by the inner `∀a` and absent from the conclusion);
+    it is omitted here after source review, with the remaining binder order
+    `g`, then the free variable `e`, matching the capture. Proof length: HOL 11
+    lines; Lean 26 body lines (about 2.4x), because the continuation case is
+    expanded explicitly (disclosed here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_ok_Vis" 151]
+theorem holVisRep_ok {α ε ρ : Type}
+    (g : α → List (Option α) → HolItreeEl ε ρ) (e : ε)
     (hg : ∀ a, HolItreeRepOk (g a)) : HolItreeRepOk (holVisRep e g) := by
   intro path h
   cases path with
@@ -153,6 +248,54 @@ theorem holVisRep_ok {α ε ρ : Type} (e : ε)
         subst hz
         exact hok xs' y' ys hrest
 
+/-- HOL `Ret_rep_11` (`itreeTauScript.sml:170`, `[local]`): `Ret_rep` is
+    injective in its return value. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_rep_11" 170]
+theorem holRetRep_11 {α ε ρ : Type} (x y : ρ) :
+    holRetRep (α := α) (ε := ε) x = holRetRep (α := α) (ε := ε) y ↔
+      x = y := by
+  constructor
+  · intro h
+    have hnil := congrArg (fun f : List α → HolItreeEl ε ρ => f []) h
+    simpa [holRetRep] using hnil
+  · rintro rfl
+    rfl
+
+/-- HOL `Tau_rep_11` (`itreeTauScript.sml:185`, `[local]`): `Tau_rep` is
+    injective. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_rep_11" 185]
+theorem holTauRep_11 {α ε ρ : Type}
+    (x y : List (Option α) → HolItreeEl ε ρ) :
+    holTauRep x = holTauRep y ↔ x = y := by
+  constructor
+  · intro h
+    funext path
+    have hpath := congrArg
+      (fun f : List (Option α) → HolItreeEl ε ρ => f (none :: path)) h
+    simpa [holTauRep] using hpath
+  · rintro rfl
+    rfl
+
+/-- HOL `Vis_rep_11` (`itreeTauScript.sml:206`, `[local]`): `Vis_rep` is
+    injective in both its event and continuation. Proof length: HOL 6 lines;
+    Lean 12 body lines (2x) (disclosed here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Vis_rep_11" 206]
+theorem holVisRep_11 {α ε ρ : Type} (x y : ε)
+    (g g' : α → List (Option α) → HolItreeEl ε ρ) :
+    holVisRep x g = holVisRep y g' ↔ x = y ∧ g = g' := by
+  constructor
+  · intro h
+    have hevent := congrArg
+      (fun f : List (Option α) → HolItreeEl ε ρ => f []) h
+    simp [holVisRep, HolItreeEl.event.injEq] at hevent
+    refine ⟨hevent, ?_⟩
+    funext a path
+    have hpath := congrArg
+      (fun f : List (Option α) → HolItreeEl ε ρ => f (some a :: path)) h
+    simpa [holVisRep] using hpath
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
 /-- HOL `Ret_def` (`itreeTauScript.sml:116-118`): `Ret x` is `itree_abs` of
     `Ret_rep x`; with the structure carrier that is the subtype element. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_def" 116]
@@ -163,29 +306,21 @@ def ret {α ε ρ : Type} (x : ρ) : HolItree α ε ρ :=
     `Tau_rep` applied to the representative. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_def" 120]
 def tau {α ε ρ : Type} (t : HolItree α ε ρ) : HolItree α ε ρ :=
-  ⟨holTauRep t.rep, holTauRep_ok t.ok⟩
+  ⟨holTauRep t.rep, holTauRep_ok t.rep t.ok⟩
 
 /-- HOL `Vis_def` (`itreeTauScript.sml:124-126`): `itree_abs` of
     `Vis_rep` composed with the representative of each continuation. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "Vis_def" 124]
 def vis {α ε ρ : Type} (e : ε) (g : α → HolItree α ε ρ) : HolItree α ε ρ :=
-  ⟨holVisRep e (fun a => (g a).rep), holVisRep_ok e (fun a => (g a).ok)⟩
-
-/-- Structure equality from rep equality (HOL `itree_rep_11`, right-to-left):
-    the invariant is a `Prop`, so proof irrelevance applies. -/
-theorem ext_rep {α ε ρ : Type} {t u : HolItree α ε ρ} (h : t.rep = u.rep) : t = u := by
-  cases t with
-  | mk rep ok =>
-    cases u with
-    | mk rep' ok' =>
-      exact (HolItree.mk.injEq rep ok rep' ok').mpr (by simpa using h)
+  ⟨holVisRep e (fun a => (g a).rep),
+    holVisRep_ok (fun a => (g a).rep) e (fun a => (g a).ok)⟩
 
 @[simp] theorem holRetRep_nil {α ε ρ : Type} (x : ρ) :
-    holRetRep (α := α) (ε := ε) x [] = .ret x := rfl
+    holRetRep (α := Option α) (ε := ε) x [] = .ret x := rfl
 
 @[simp] theorem holRetRep_cons {α ε ρ : Type} (x : ρ) (y : Option α)
     (rest : List (Option α)) :
-    holRetRep (α := α) (ε := ε) x (y :: rest) = .silence := rfl
+    holRetRep (α := Option α) (ε := ε) x (y :: rest) = .silence := rfl
 
 @[simp] theorem holTauRep_nil {α ε ρ : Type}
     (f : List (Option α) → HolItreeEl ε ρ) : holTauRep f [] = .silence := rfl
@@ -353,6 +488,25 @@ theorem itree_distinct {α ε ρ : Type} :
     have := congrArg (fun u : HolItree α ε ρ => u.rep []) h
     simp at this
 
+/-- HOL `itree_distinct_lemma` (`itreeTauScript.sml:234`, `[local]`): the
+    three constructors form a distinct list. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_distinct_lemma" 234]
+theorem holItree_distinct_lemma {α ε ρ : Type} (x : ρ)
+    (t : HolItree α ε ρ) (e : ε) (g : α → HolItree α ε ρ) :
+    List.Nodup [ret x, tau t, vis e g] := by
+  rw [List.nodup_cons]
+  refine ⟨?_, ?_⟩
+  · intro hmem
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hmem
+    rcases hmem with h1 | h2
+    · exact itree_distinct.1 x t h1
+    · exact itree_distinct.2.1 x e g h2
+  rw [List.nodup_cons]
+  refine ⟨?_, by simp⟩
+  intro hmem
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hmem
+  exact itree_distinct.2.2 t e g hmem
+
 /-- Original `itree_cases`: every itree is a `Ret`, a `Tau` or a `Vis`.  The
     continuations are rebuilt from the rep at `none :: path` / `some a :: path`,
     as in HOL's `rep_exists`. -/
@@ -405,6 +559,34 @@ theorem itree_cases {α ε ρ : Type} (t : HolItree α ε ρ) :
           exact absurd h (by simp)
         exact t.ok (none :: rest) hbad
       | some b => rfl
+
+/-- HOL `rep_exists` (`itreeTauScript.sml:258`, `[local]`): a valid
+    representative is a `Ret_rep`, a `Tau_rep` of a valid representative, or
+    a `Vis_rep` with valid continuations. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "rep_exists" 258]
+theorem holItree_rep_exists {α ε ρ : Type}
+    (f : List (Option α) → HolItreeEl ε ρ) (hf : HolItreeRepOk f) :
+    (∃ x : ρ, f = holRetRep (α := Option α) (ε := ε) x) ∨
+    (∃ u : List (Option α) → HolItreeEl ε ρ,
+      f = holTauRep u ∧ HolItreeRepOk u) ∨
+    ∃ (a : ε) (g : α → List (Option α) → HolItreeEl ε ρ),
+      f = holVisRep a g ∧ ∀ v : α, HolItreeRepOk (g v) := by
+  let tree : HolItree α ε ρ := ⟨f, hf⟩
+  rcases itree_cases tree with ⟨x, hx⟩ | ⟨u, hu⟩ | ⟨a, g, ha⟩
+  · left
+    refine ⟨x, ?_⟩
+    have hrep := congrArg HolItree.rep hx
+    simpa [tree, ret] using hrep
+  · right
+    left
+    refine ⟨u.rep, ?_, u.ok⟩
+    have hrep := congrArg HolItree.rep hu
+    simpa [tree, tau] using hrep
+  · right
+    right
+    refine ⟨a, fun v => (g v).rep, ?_, fun v => (g v).ok⟩
+    have hrep := congrArg HolItree.rep ha
+    simpa [tree, vis] using hrep
 
 /-- Original `itree_bisimulation`: equality is the greatest bisimulation.  A
     relation satisfying the three clauses is contained in equality, and
@@ -477,6 +659,7 @@ theorem itree_bisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
 
 /-- HOL `itree_next` (`itreeTauScript.sml:375-381`): the one-step
     observation of a corecursive itree. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_next" 380]
 inductive HolItreeNext (α ε ρ seed : Type) where
   | ret (r : ρ)
   | tau (s : seed)
@@ -503,8 +686,9 @@ def holUnfoldPath {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ see
     | .tau _ => .silence
     | .vis _ g => holUnfoldPath f (g n) rest
 
-/-- HOL `itree_rep_abs_itree_unfold_path` (`itreeTauScript.sml:407-427`): the
-    corecursion rep satisfies `itree_rep_ok`. -/
+/-- Flapjack infrastructure for the rep invariant of `holUnfoldPath`; the
+    tagged HOL `itree_rep_abs_itree_unfold_path` theorem below states the
+    original representative equation. -/
 theorem holUnfoldPath_ok {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed)
     (seed : seed) : HolItreeRepOk (holUnfoldPath f seed) := by
   intro path h
@@ -559,6 +743,19 @@ theorem holUnfoldPath_ok {α ε ρ seed : Type} (f : seed → HolItreeNext α ε
           subst hz
           simp only [holUnfoldPath, hf]
           exact hok xs' y' ys hrest
+
+/-- HOL `itree_rep_abs_itree_unfold_path` (`itreeTauScript.sml:407`, `[local]`):
+    the corecursion representative agrees with `itree_unfold_path`. Proof
+    length: HOL 17 lines; Lean 2 proof lines plus the 52-line untagged
+    `holUnfoldPath_ok` helper (about 3.2x total), because the invariant is
+    proved separately on every path (disclosed here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "itree_rep_abs_itree_unfold_path" 407]
+theorem holItree_rep_abs_itree_unfold_path {α ε ρ seed : Type}
+    (f : seed → HolItreeNext α ε ρ seed) (s : seed) :
+    (holItreeAbs (holUnfoldPath f s)).rep = holUnfoldPath f s := by
+  unfold holItreeAbs
+  rw [dite_eq_left (holUnfoldPath_ok f s)]
 
 /-- HOL `itree_unfold` (`itreeTauScript.sml:403-405`): the corecursive itree
     built from a one-step function. -/
@@ -852,11 +1049,20 @@ theorem holUnfoldPath_bindNext_inr {α ε ρ δ : Type} (k : δ → HolItree α 
         simp [holUnfoldPath, holBindNext, holFirstStep, hr]
         exact (rep_silence_of_silence_nil hr a rest).symm
 
-theorem holUnfold_bindNext_inr {α ε ρ δ : Type} (k : δ → HolItree α ε ρ)
+/-- HOL `itree_unfold_bind_INR` (`itreeTauScript.sml:579`, `[local]`): the
+    bind corecursion at an `INR` seed returns that seed tree. The statement
+    uses the reviewed `holBindNext` step function for HOL's inline lambda.
+    Proof length: HOL 18 lines; Lean 4 proof lines plus the 30-line private
+    `holUnfoldPath_bindNext_inr` helper (34 lines, about 1.9x), because the rep
+    equality is proved at every path by path induction (recorded here and in
+    the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_unfold_bind_INR" 579]
+theorem holUnfold_bindNext_inr {α ε δ ρ : Type} (k : δ → HolItree α ε ρ)
     (u : HolItree α ε ρ) : holUnfold (holBindNext k) (.inr u) = u := by
   apply ext_rep
   funext path
-  exact holUnfoldPath_bindNext_inr k u path
+  exact holUnfoldPath_bindNext_inr (α := α) (ε := ε) (ρ := ρ) (δ := δ)
+    k u path
 
 theorem holFirstStep_ret {α ε ρ : Type} (r : ρ) :
     holFirstStep (ret r : HolItree α ε ρ) = .ret r := by
@@ -1508,6 +1714,29 @@ theorem holWbisim_cases {α ε ρ : Type} {t t' : HolItree α ε ρ}
     have h2 : t' = tau t3 := congrArg Prod.snd he
     exact Or.inr (Or.inr ⟨t2, t3, h1, h2, h3⟩)
 
+/-- HOL `itree_wbisim_coind_upto_equiv` (`itreeTauScript.sml:838`, `[local]`):
+    the case shape of weak bisimilarity with an arbitrary relation admitted in
+    every recursive position. The proof is 6 Lean body lines against HOL's 1
+    line, below the 10-line disclosure threshold; the three `holWbisim_cases`
+    disjuncts are reordered to HOL's Tau/Vis/Ret order. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "itree_wbisim_coind_upto_equiv" 838]
+theorem holWbisim_coind_upto_equiv {α ε ρ : Type}
+    (R : HolItree α ε ρ → HolItree α ε ρ → Prop)
+    (t t' : HolItree α ε ρ) (h : HolWbisim t t') :
+    (∃ t2 t3 : HolItree α ε ρ,
+      t = tau t2 ∧ t' = tau t3 ∧ (R t2 t3 ∨ HolWbisim t2 t3)) ∨
+    (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+      HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
+        ∀ r, R (k r) (k' r) ∨ HolWbisim (k r) (k' r)) ∨
+    ∃ r : ρ, HolStripTau t (ret r) ∧ HolStripTau t' (ret r) := by
+  rcases holWbisim_cases h with ⟨r, hr1, hr2⟩ |
+    ⟨e, k, k', hk1, hk2, hk3⟩ | ⟨t2, t3, ht, ht', hrel⟩
+  · exact Or.inr (Or.inr ⟨r, hr1, hr2⟩)
+  · exact Or.inr (Or.inl ⟨e, k, k', hk1, hk2,
+      fun r => Or.inr (hk3 r)⟩)
+  · exact Or.inl ⟨t2, t3, ht, ht', Or.inr hrel⟩
+
 /-- Original `itree_wbisim_refl`: weak bisimilarity is reflexive. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_refl" 787]
 theorem holWbisim_refl {α ε ρ : Type} (t : HolItree α ε ρ) : HolWbisim t t := by
@@ -2113,6 +2342,15 @@ private theorem holWbisim_tau_left {α ε ρ : Type} {t t' : HolItree α ε ρ}
     (h : HolWbisim t t') : HolWbisim (tau t) t' :=
   holWbisim_trans (tau t) t t' ⟨holWbisim_tau_eq t, h⟩
 
+/-- HOL `itree_wbisim_tau_eqn0` (`itreeTauScript.sml:915`, `[local]`): a
+    leading `Tau` on the left can be dropped under weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_tau_eqn0" 915]
+theorem holWbisim_tau_eqn0 {α ε ρ : Type} (t t' : HolItree α ε ρ)
+    (h : ∃ t0 : HolItree α ε ρ, t = tau t0 ∧ HolWbisim t0 t') :
+    HolWbisim t t' := by
+  rcases h with ⟨t0, rfl, ht0⟩
+  exact holWbisim_tau_left ht0
+
 /-- Original `itree_wbisim_tau_eqn`: a leading `Tau` can be dropped on either
     side of weak bisimilarity. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_tau_eqn" 923]
@@ -2185,6 +2423,43 @@ theorem holBind_vis_strip_tau {α ε ρ δ : Type} (u : HolItree α ε ρ)
       intro k e k' he
       exact absurd he (itree_distinct.2.1 v0 e k')
   exact aux h k e k' rfl
+
+/-- HOL `itree_bind_vis_tau_wbisim` (`itreeTauScript.sml:1012`, `[local]`):
+    a visible tree weakly bisimilar to a `Tau` binds to a common visible
+    stripped observation with related continuations. Proof length: HOL 6
+    lines; Lean 20 body lines (about 3.3x), because the `holWbisim_cases`
+    disjuncts, stripping inversion and bind equations are explicit (disclosed
+    here and in the manifest). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_vis_tau_wbisim" 1012]
+theorem holBind_vis_tau_wbisim {α ε δ ρ : Type}
+    (a : ε) (g : α → HolItree α ε δ) (u : HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) (h : HolWbisim (vis a g) (tau u)) :
+    ∃ (e : ε) (k' k'' : α → HolItree α ε ρ),
+      HolStripTau (holBind (vis a g) k) (vis e k') ∧
+      HolStripTau (holBind (tau u) k) (vis e k'') ∧
+      ∀ r : α, (∃ t1 t2 : HolItree α ε δ,
+        HolWbisim t1 t2 ∧ k' r = holBind t1 k ∧ k'' r = holBind t2 k) ∨
+        HolWbisim (k' r) (k'' r) := by
+  rcases holWbisim_cases h with ⟨r, hr1, _⟩ |
+    ⟨e, k1, k2, hvis, htau, hrel⟩ | ⟨t2, t3, ht, _, _⟩
+  · exact absurd hr1 (holStripTau_vis_ret r a g)
+  · have hvisEq : vis e k1 = vis a g := holStripTau_vis_inv hvis rfl
+    obtain ⟨hea, hkg⟩ := (vis_inj e k1 a g).mp hvisEq
+    subst e
+    subst k1
+    have hu : HolStripTau u (vis a k2) := holStripTau_tau_inv htau rfl
+    have hbind1 : HolStripTau (holBind (vis a g) k)
+        (vis a (fun x => holBind (g x) k)) :=
+      holBind_vis_strip_tau (vis a g) k g a hvis
+    have hbind2 : HolStripTau (holBind (tau u) k)
+        (vis a (fun x => holBind (k2 x) k)) := by
+      rw [holBind_tau]
+      exact HolStripTau.tau (holBind_vis_strip_tau u k k2 a hu)
+    refine ⟨a, (fun x => holBind (g x) k),
+      (fun x => holBind (k2 x) k), hbind1, hbind2, ?_⟩
+    intro r
+    exact Or.inl ⟨g r, k2 r, hrel r, rfl, rfl⟩
+  · exact absurd ht (itree_distinct.2.2 t2 a g).symm
 
 /-- Original `itree_bind_resp_k_wbisim`: binding respects weak bisimilar
     continuations. -/
@@ -2977,6 +3252,94 @@ theorem holIter_resp_wbisim {α β γ δ : Type}
   · refine ⟨k1 t, k2 t, h t, ?_, ?_⟩
     · exact holIter_eq_bind k1 t
     · exact holIter_eq_bind k2 t
+
+/-- HOL `itree_iter_ret_tau_wbisim` (`itreeTauScript.sml:1081`, `[local]`):
+    the `Ret`-versus-`Tau` iteration compatibility case with arbitrary
+    continuation equalities. Proof length: HOL 27 lines; Lean 53 body lines
+    (about 2x), because the sum case split and stripping-to-return argument
+    are written explicitly. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_iter_ret_tau_wbisim" 1081]
+theorem holIter_ret_tau_wbisim {α ε δ γ : Type}
+    (itcb1 : (δ ⊕ γ) → HolItree α ε γ)
+    (k1 : δ → HolItree α ε (δ ⊕ γ))
+    (itcb2 : (δ ⊕ γ) → HolItree α ε γ)
+    (k2 : δ → HolItree α ε (δ ⊕ γ))
+    (x : δ ⊕ γ) (u : HolItree α ε (δ ⊕ γ))
+    (h : itcb1 = (fun z : δ ⊕ γ => match z with
+        | .inl a => tau (holIter k1 a)
+        | .inr b => ret b) ∧
+      itcb2 = (fun z : δ ⊕ γ => match z with
+        | .inl a => tau (holIter k2 a)
+        | .inr b => ret b) ∧
+      HolWbisim (ret x) (tau u) ∧
+      (∀ r : δ, HolWbisim (k1 r) (k2 r))) :
+    (∃ t2 t3 : HolItree α ε γ,
+      holBind (ret x) itcb1 = tau t2 ∧
+      holBind (tau u) itcb2 = tau t3 ∧
+      ((∃ sa sb : HolItree α ε (δ ⊕ γ),
+        HolWbisim sa sb ∧ t2 = holBind sa itcb1 ∧
+          t3 = holBind sb itcb2) ∨ HolWbisim t2 t3)) ∨
+    (∃ (e : ε) (k k' : α → HolItree α ε γ),
+      HolStripTau (holBind (ret x) itcb1) (vis e k) ∧
+      HolStripTau (holBind (tau u) itcb2) (vis e k') ∧
+      ∀ r : α, (∃ sa sb : HolItree α ε (δ ⊕ γ),
+        HolWbisim sa sb ∧ k r = holBind sa itcb1 ∧
+          k' r = holBind sb itcb2) ∨ HolWbisim (k r) (k' r)) ∨
+    ∃ r : γ, HolStripTau (holBind (ret x) itcb1) (ret r) ∧
+      HolStripTau (holBind (tau u) itcb2) (ret r) := by
+  rcases h with ⟨hitcb1, hitcb2, hw, hk⟩
+  have hstrip : HolStripTau u (ret x) := by
+    rcases holWbisim_cases hw with ⟨r, hr1, hr2⟩ | ⟨e, k, k', h1, _, _⟩ |
+      ⟨t2, t3, h1, _, _⟩
+    · have hrx : r = x := ((holStripTau_simps2 x r).mp hr1).symm
+      subst hrx
+      exact holStripTau_tau_inv hr2 rfl
+    · exact absurd h1 (holStripTau_ret_vis x e k)
+    · exact absurd h1 (itree_distinct.1 x t2)
+  cases x with
+  | inl a =>
+    left
+    refine ⟨holIter k1 a, holBind u itcb2, ?_, ?_, ?_⟩
+    · rw [holBind_ret, hitcb1]
+    · rw [holBind_tau]
+    · right
+      have hwb1 : HolWbisim (holBind u itcb2)
+          (holBind (ret (.inl a)) itcb2) :=
+        holBind_strip_tau_wbisim u (ret (.inl a)) itcb2 hstrip
+      have hK2 : holBind (ret (.inl a)) itcb2 =
+          tau (holIter k2 a) := by
+        rw [holBind_ret, hitcb2]
+      have hwb2 : HolWbisim (holBind u itcb2) (tau (holIter k2 a)) := by
+        simpa [hK2] using hwb1
+      have hwb3 : HolWbisim (holBind u itcb2) (holIter k2 a) :=
+        (holWbisim_tau_eqn (holBind u itcb2) (holIter k2 a)).2.mp hwb2
+      have hiter : HolWbisim (holIter k1 a) (holIter k2 a) :=
+        holIter_resp_wbisim a k1 k2 hk
+      exact holWbisim_trans (holIter k1 a) (holIter k2 a)
+        (holBind u itcb2) ⟨hiter, holWbisim_sym _ _ hwb3⟩
+  | inr b =>
+    right
+    right
+    refine ⟨b, ?_, ?_⟩
+    · rw [holBind_ret, hitcb1]
+      exact HolStripTau.ret b
+    · have hwb : HolWbisim (holBind u itcb2)
+          (holBind (ret (.inr b)) itcb2) :=
+        holBind_strip_tau_wbisim u (ret (.inr b)) itcb2 hstrip
+      have hK2 : holBind (ret (.inr b)) itcb2 = ret b := by
+        rw [holBind_ret, hitcb2]
+      have hwbind : HolWbisim (holBind u itcb2) (ret b) := by
+        simpa [hK2] using hwb
+      obtain ⟨n, hn⟩ := holWbisim_ret_funpow (holBind u itcb2) b hwbind
+      have hcancel : HolStripTau ((tau^[n]) (ret b : HolItree α ε γ))
+          (ret b : HolItree α ε γ) :=
+        holStripTau_funpow_cancel (ret b : HolItree α ε γ) n
+          (fun z hz => itree_distinct.1 b z hz)
+      have hstripBind : HolStripTau (holBind u itcb2) (ret b) := by
+        rw [hn]
+        exact hcancel
+      rw [holBind_tau]
+      exact HolStripTau.tau hstripBind
 
 /-- Original `itree_iter_body_seed_wbisim`: weakly bisimilar seeds and
     pointwise weakly bisimilar bodies give weakly bisimilar iterations. -/

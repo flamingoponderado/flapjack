@@ -57,7 +57,7 @@ production pipeline. Its delivery does not establish production routing or
 the final machine-semantics compiler theorem. -/
 @[hol "cakeml/pancake/pan_to_targetScript.sml" "compile_prog_def"
   (words_as_type_indexed_bitvec)]
-noncomputable def compileProgHOL {width : Nat} [NeZero width]
+def compileProgHOL {width : Nat} [NeZero width]
     (asmConf : AsmConfigExact width) (config : Backend.Config)
     (program : List (DeclHOL width)) :
     Option (List (BitVec 8) × List (BitVec width) × Backend.Config) :=

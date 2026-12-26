@@ -400,20 +400,7 @@ DOCUMENTED_MISMATCHES = {
         "StructContextExact; the induction principle sizeOfShapeWithContextHOL.induct is stated "
         "over that carrier."
     ),
-    ("Flapjack/Compiler/Backend/ClosFvs/Source.lean", "compile"): ("cakeml/compiler/backend/clos_fvsScript.sml", "compile_def", "The executable uses removeList; compileSource is the source-shaped definition and compileSource_eq_compile proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosFvs/Source.lean", "compileInc"): ("cakeml/compiler/backend/clos_fvsScript.sml", "compile_inc_def", "The executable uses compile; compileIncSource is the source-shaped definition and compileIncSource_eq_compileInc proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosKnown/Compile.lean", "knownCompileInc"): ("cakeml/compiler/backend/clos_knownScript.sml", "known_compile_inc_def", "The executable uses the total traversals; knownCompileIncSource is the source-shaped definition and knownCompileIncSource_eq proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosLetop/Source.lean", "compileInc"): ("cakeml/compiler/backend/clos_letopScript.sml", "compile_inc_def", "The executable uses compileList; compileIncSource is the source-shaped definition and compileIncSource_eq_compileInc proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosTicks/Source.lean", "compileInc"): ("cakeml/compiler/backend/clos_ticksScript.sml", "compile_inc_def", "The executable uses removeList; compileIncSource is the source-shaped definition and compileIncSource_eq_compileInc proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosKnown/Compile.lean", "compile"): ("cakeml/compiler/backend/clos_knownScript.sml", "compile_def", "The executable uses singleton-derived traversals; compileSource is the source-shaped definition and compileSource_eq_compile proves agreement."),
-    ("Flapjack/Compiler/Backend/ClosToBvl/ExtractName.lean", "extractName"): ("cakeml/compiler/backend/clos_to_bvlScript.sml", "extract_name_def", "The executable pattern match follows extract_name_pmatch; HOL's original definition uses option choice and agrees by extractNameSource_eq_extractName."),
-    ("Flapjack/Compiler/Backend/ClosAnnotate/Shift.lean", "compile"): ("cakeml/compiler/backend/clos_annotateScript.sml", "compile_def", "The executable uses annotateSing, whereas HOL's original definition takes the head of the separate list-shaped annotate. The source definition agrees by compileSource_eq_compile."),
-    ("Flapjack/Compiler/Backend/ClosAnnotate/Shift.lean", "compileInc"): ("cakeml/compiler/backend/clos_annotateScript.sml", "compile_inc_def", "The executable uses annotateList and optimized compile, whereas HOL uses its separate source annotate and compile. The source definition agrees by compileIncSource_eq_compileInc."),
     ("Flapjack/Misc/Sptree.lean", "sptDomain"): ("hol4/src/finite_maps/sptreeScript.sml", "domain_def", "HOL defines domain with recursive set clauses; the Lean lookup predicate is extensionally characterized by its membership lemmas, but is not the source definition. The source-shaped definition and set representation remain open."),
-    ("Flapjack/Compiler/Backend/PatternSemantics/Semantics.lean", "isSibling"): ("cakeml/compiler/backend/pattern_matching/pattern_semanticsScript.sml", "is_sibling_def", "The executed operation specializes HOL's polymorphic element type to Nat pairs. isSiblingHOL is the unrestricted port, and isSibling_eq_HOL checks agreement at this specialization."),
-    ('Flapjack/Compiler/Backend/PatternExh/Matrix.lean', 'ctorInter'): ('cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml', 'ctor_inter_def', 'HOL infers an arbitrary element type; the executed ctorInter specializes it to Ctor and is not tagged as the generic source declaration. ctorInterHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation.'),
-    ('Flapjack/Compiler/Backend/PatternExh/Matrix.lean', 'ctorKeep'): ('cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml', 'ctor_keep_def', 'HOL infers an arbitrary element type; the executed ctorKeep specializes it to Ctor and is not tagged as the generic source declaration. ctorKeepHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation.'),
-    ('Flapjack/Compiler/Backend/PatternExh/Matrix.lean', 'ctorNub'): ('cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml', 'ctor_nub_def', 'HOL infers an arbitrary element type; the executed ctorNub specializes it to Ctor and is not tagged as the generic source declaration. ctorNubHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation.'),
     ('Flapjack/Pancake/Semantics/PanSem/ValueHOL.lean', 'shapeOfHOLExact'): ('cakeml/pancake/semantics/panSemScript.sml', 'shape_of_def', 'HOL-shaped word-indexed definition retained for faithful proofs; the required word qualifier is blocked until the checker supports the nested ValueHOL to HolWordLab to BitVec carrier.'),
     ('Flapjack/Pancake/CrepToLoop.lean', 'rtVars'): ('cakeml/pancake/crep_to_loopScript.sml', 'rt_vars_def', 'Raw function map admits infinite support, unlike HOL finite maps; retained for faithful finite-map lookup proofs.'),
     ('Flapjack/Pancake/CrepToLoop/StateRel.lean', 'makeVmapHOL'): ('cakeml/pancake/crep_to_loopScript.sml', 'make_vmap_def', 'Raw function map admits infinite support, unlike HOL finite maps; retained for faithful finite-map lookup proofs.'),
@@ -1034,6 +1021,41 @@ INFRASTRUCTURE_THEOREMS = {
         "compiler: the checked function returns exactly the reviewed "
         "compileProgAsmFast tuple on success. No separately named HOL "
         "declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'regAllocExecutable_fn_eq'):
+        "Flapjack-only function equality: the executable register allocator "
+        "equals the tagged reg_alloc function, inherited from the pointwise "
+        "kernel theorem regAllocExecutable_eq. No separately named HOL "
+        "declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileWith_regAllocExecutable_eq'):
+        "Flapjack-only routing equality: allocator-parametric "
+        "WordToWord.compileWith with regAllocExecutable equals the tagged "
+        "WordToWord.compile on every configuration and program. No separately "
+        "named HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgMaxAsmFast_eq_compileProgMaxAsmWith'):
+        "Flapjack-only routing equality: the fast bound-computing artifact "
+        "pipeline using tagged WordToWord.compile equals the "
+        "allocator-parametric pipeline instantiated at regAllocExecutable. No "
+        "separately named HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFast_eq_compileProgAsmWith'):
+        "Flapjack-only routing equality: the fast artifact pipeline using "
+        "tagged WordToWord.compile equals the allocator-parametric pipeline "
+        "instantiated at regAllocExecutable. No separately named HOL "
+        "declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFastWithReason_eq_with'):
+        "Flapjack-only routing equality: the located-failure fast pipeline "
+        "using tagged WordToWord.compile equals the allocator-parametric "
+        "located-failure pipeline at regAllocExecutable. No separately named "
+        "HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFastChecked_eq_with'):
+        "Flapjack-only routing equality: the checked fast pipeline using "
+        "tagged WordToWord.compile equals the checked allocator-parametric "
+        "pipeline at regAllocExecutable. No separately named HOL declaration.",
     ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
      'fromStack_names_eq'):
         "Flapjack-only names-table agreement for from_stack: the named call "

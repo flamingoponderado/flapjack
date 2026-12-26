@@ -59,4 +59,18 @@ theorem compileIncSource_eq_compileInc {α : Type} (p : List Exp × List (α × 
   cases p with
   | mk e aux => simpa [compileInc, compileSource_eq_compile] using compileIncSource_eq e aux
 
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileSource` definition. -/
+@[csimp] theorem compileSource_eq_executable :
+    @compileSource = @compile := by
+  funext α prog
+  exact compileSource_eq_compile (α := α) prog
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileIncSource` definition. -/
+@[csimp] theorem compileIncSource_eq_executable :
+    @compileIncSource = @compileInc := by
+  funext α p
+  exact compileIncSource_eq_compileInc (α := α) p
+
 end Flapjack.Compiler.Backend.ClosAnnotate

@@ -122,7 +122,9 @@ theorem compileExp_auxSuffix (maxApp : Nat) (expression : ClosLang.Exp) (aux : A
               simp only [nextAux, entries, List.length_cons] at hb
               simpa [compileExpHOL, hf, hb, nextAux, entries] using p
 termination_by sizeOf expression
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- List compilation preserves the input auxiliary-code suffix. -/
 theorem compileExpList_auxSuffix (maxApp : Nat) (expressions : List ClosLang.Exp) (aux : Aux) :
@@ -140,7 +142,9 @@ theorem compileExpList_auxSuffix (maxApp : Nat) (expressions : List ClosLang.Exp
           rw [hs] at p2
           simpa [compileExpListHOL, hx, hs] using p1.trans p2
 termination_by sizeOf expressions
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Compiling the bodies of a recursive group also preserves the suffix. -/
 theorem compileExpFuns_auxSuffix (maxApp : Nat) (functions : List (Nat × ClosLang.Exp)) (aux : Aux) :
@@ -159,7 +163,9 @@ theorem compileExpFuns_auxSuffix (maxApp : Nat) (functions : List (Nat × ClosLa
           rw [hs] at p2
           simpa [compileExpFunsHOL, hx, hs] using p1.trans p2
 termination_by sizeOf functions
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 end
 
 /-- The reformulated list compiler emits exactly one expression per input. -/

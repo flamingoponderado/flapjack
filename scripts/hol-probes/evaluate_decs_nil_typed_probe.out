@@ -1,0 +1,1 @@
+evaluate_decs_NIL_typed=∀(ck :bool) (env :v sem_env) (st :α state) (res :α state # (v sem_env, v) result). evaluate_decs ck env st ([] :dec list) res ⇔ res = (st,(Rval (empty_dec_env :v sem_env) :(v sem_env, v) result))

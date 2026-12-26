@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Flapjack.Pancake.PanGlobals
 public import Flapjack.Pancake.PanLang.Decl
 public import Flapjack.Pancake.Semantics.PanSem
@@ -293,8 +294,55 @@ theorem FILTER_decs_fperm_decsHOL {width : Nat} [NeZero width] (f g : MlS)
 
 
 
-/-! HOL `ALOOKUP_MAP3` and `ALOOKUP_MAP4` remain to be ported without the
-    additional Boolean equality assumptions of their former analogues. -/
+/-- Original `ALOOKUP_MAP3` (`pan_globalsProofScript.sml:2841`): mapping the
+    third component of each triple-valued association list commutes with HOL
+    `ALOOKUP`, with `OPTION_MAP (I ## f) ∘ ALOOKUP al` rendered as a pointwise
+    `Option.map` over `β × δ`. The typed capture `ALOOKUP_MAP3_typed` in
+    `pancake_pan_globals_proof_typed_probe.out` gives the same free-variable
+    order f, al and independent types α, β, δ, γ. -/
+@[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "ALOOKUP_MAP3"]
+theorem holALookup_map3 {α β δ γ : Type}
+    (f : δ → γ) (al : List (α × β × δ)) :
+    holALookup (al.map (fun entry : α × β × δ =>
+        (entry.1, (entry.2.1, f entry.2.2)))) =
+      (fun key : α =>
+        (holALookup (K := α) (V := β × δ) al key).map
+          (fun value : β × δ => (value.1, f value.2))) := by
+  funext key
+  induction al with
+  | nil => rfl
+  | cons entry rest ih =>
+      obtain ⟨x, y, z⟩ := entry
+      by_cases hk : key = x
+      · simp [holALookup, hk]
+      · simp [holALookup, hk, ih]
+
+/-- Original `ALOOKUP_MAP4` (`pan_globalsProofScript.sml:2851`): mapping the
+    third component of each quadruple-valued association list commutes with
+    HOL `ALOOKUP`, with `OPTION_MAP (I ## f ## I) ∘ ALOOKUP al` rendered as a
+    pointwise `Option.map` over `β × ε × δ`. The typed capture
+    `ALOOKUP_MAP4_typed` in `pancake_pan_globals_proof_typed_probe.out` gives
+    the same free-variable order f, al and independent types α, β, ε, δ, γ.
+    Proof-length note: HOL's proof is 5 lines; this port is about 2.2x that
+    (11 own lines), because Lean proves the pointwise equality by funext and
+    induction over al. -/
+@[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "ALOOKUP_MAP4"]
+theorem holALookup_map4 {α β ε δ γ : Type}
+    (f : ε → γ) (al : List (α × β × ε × δ)) :
+    holALookup (al.map (fun entry : α × β × ε × δ =>
+        (entry.1, (entry.2.1, (f entry.2.2.1, entry.2.2.2))))) =
+      (fun key : α =>
+        (holALookup (K := α) (V := β × ε × δ) al key).map
+          (fun value : β × ε × δ =>
+            (value.1, (f value.2.1, value.2.2)))) := by
+  funext key
+  induction al with
+  | nil => rfl
+  | cons entry rest ih =>
+      obtain ⟨x, y, z, t⟩ := entry
+      by_cases hk : key = x
+      · simp [holALookup, hk]
+      · simp [holALookup, hk, ih]
 
 /-! ## Exact ports of `pan_globals` declaration resorting
 
