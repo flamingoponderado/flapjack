@@ -177560,6 +177560,152 @@
   "reviewer": "Source comparison with the typed replay combine_dec_result_simps_typed in big_small_equiv_typed_probe.out for the [simp] HOL theorem at bigSmallEquivScript.sml:2096-2105: HOL states four conjuncts: combine_dec_result empty_dec_env r = r; combine_dec_result env r = Rerr err ⇔ r = Rerr err; Rerr err = combine_dec_result env r ⇔ r = Rerr err; and combine_dec_result env (Rerr err) = Rerr err, with r : (v sem_env, α) result, env : v sem_env, err : α error_result and one shared error-payload type α. Lean combineDecResultSimps binds r env err in HOL first-occurrence order (r in the first conjunct, env then err in the second), keeps α shared across r and err, renders empty_dec_env as emptyDecEnv, Rerr as .err, and combine_dec_result as combineDecResult, and carries HOL's [simp] attribute as @[simp]. The proof splits r into value and error cases and proves both directions of the two symmetric error equalities. Proof-length note: HOL's proof is 2 lines; this port is 31 lines (about 15.5x), because Lean separates the value and error cases and proves each direction of the two error equalities explicitly. No quantifier, premise or carrier change; names mention Result and SemEnv under SOUNDNESS item 8."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "one_step_backward_dec",
+  "hol_line": 2106,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "oneStepBackwardDec",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture one_step_backward_dec_typed in big_small_equiv_typed_probe.out for one_step_backward_dec (bigSmallEquivScript.sml:2106-2204): the capture gives free variables in first-occurrence order benv : v sem_env, st : α state, dev : decl_eval, dcs : decl_ctxt_frame list, st' : α state, dev' : decl_eval, dcs' : decl_ctxt_frame list, ck : bool and res : α state # (v sem_env, v) result, with one shared state type α on st, st' and res and no other type variables. Lean oneStepBackwardDec keeps that exact binder order, the shared σ, the single conjunction premise smallDeclStep benv (st,dev,dcs) = .dstep (st',dev',dcs') ∧ EvaluateDecState ck benv (st',dev',dcs') res, and the conclusion EvaluateDecState ck benv (st,dev,dcs) res; decl_step is smallDeclStep, Dstep is .dstep, evaluate_dec_state is EvaluateDecState and decl_eval/decl_ctxt_frame are DeclEval/DeclCtxt. The proof destructs dev and declarations in HOL order, uses evaluateStateNoCtxtAlt and oneStepBackward for expression steps, and rebuilds each declaration and declaration-context constructor explicitly. Proof-length note: HOL's proof is 93 lines; this port is 803 lines with the private combineDecResultVal, combineDecResultEmpty, combineDecResultCombine and expValStepBackward helpers counted (about 8.6x), because each declaration, expression-state and continuation-context case is expanded explicitly. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_dec_to_big_dec",
+  "hol_line": 2206,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "smallDecToBigDec",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_dec_to_big_dec_typed in big_small_equiv_typed_probe.out for small_dec_to_big_dec (bigSmallEquivScript.sml:2206-2214): the capture binds ∀ env : v sem_env, st : α state, dev : decl_eval, dcs : decl_ctxt_frame list, st' : α state, dev' : decl_eval, dcs' : decl_ctxt_frame list, ck : bool, then free r : α state # (v sem_env, v) result, with one shared state type α on st, st' and r and no other type variables occur. Lean smallDecToBigDec keeps that binder order and shared σ, renders RTC (decl_step_reln env) as Relation.ReflTransGen (smallDeclStepReln env) and evaluate_dec_state as EvaluateDecState, and keeps the premise-then-conclusion order. The proof inducts on the reflexive transitive closure, applying oneStepBackwardDec to each tail step. Proof-length note: HOL's proof is 2 lines; this port is 22 lines (about 11x), because closure induction and the one-step backward application are written explicitly. Inherits reals_as_rational_cuts through smallDeclStepReln/smallDeclStep/smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_state_no_ctxt",
+  "hol_line": 2216,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecStateNoCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_state_no_ctxt_typed in big_small_equiv_typed_probe.out for evaluate_dec_state_no_ctxt (bigSmallEquivScript.sml:2216-2224): the capture gives free variables in first-occurrence order ck : bool, env : v sem_env, st : α state, d : dec and r : α state # (v sem_env, v) result, with one shared state type α on st and r and no other type variables. Lean evaluateDecStateNoCtxt keeps that binder order and shared σ, renders evaluate_dec_state as EvaluateDecState, Decl d as .decl d, evaluate_dec as BigStepEvaluateDec and the clock update as st with clock := clk, and keeps the biconditional and existential clk. The proof splits the empty continuation and declaration constructors via the private evaluateDecCtxtsNil helper and constructs the clocked witness on the reverse direction. Proof-length note: HOL's proof is 4 lines; this port is 17 lines with the private evaluateDecCtxtsNil helper counted (about 4.2x), because the empty-context and declaration constructors are expanded explicitly. The declaration mentions EvaluateDecState/BigStepEvaluateDec under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_match_T_total",
+  "hol_line": 2226,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateMatchTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_match_T_total_typed in big_small_equiv_typed_probe.out for evaluate_match_T_total (bigSmallEquivScript.sml:2226-2233): the capture binds ∀ pes : (pat # exp) list, env : v sem_env, s : α state, v : v and err : v, then exists r : α state # (v, v) result, with one shared state type α on s and r and all value/pattern payload types v. Lean evaluateMatchTTotal keeps that binder order and shared σ, renders evaluate_match T as BigStepEvaluateMatch true, pattern pairs as Pat × AstHOL.Exp and the result as State σ × Result Value Value; v and err keep the value carrier Value. The proof inducts on pes, splits the distinctness and pmatch cases, and uses bigClockedTotal for the matched branch. Proof-length note: HOL's proof is 4 lines; this port is 26 lines (about 6.5x), because each match-list constructor and pattern-check case is written explicitly. The statement mentions BigStepEvaluateMatch under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxt_T_total",
+  "hol_line": 2235,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateCtxtTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxt_T_total_typed in big_small_equiv_typed_probe.out for evaluate_ctxt_T_total (bigSmallEquivScript.sml:2235-2293): the capture binds ∀ env : v sem_env, s : α state, c : ctxt_frame and v : v, then exists r : α state # (v, v) result, with one shared state type α on s and r and no other type variables. Lean evaluateCtxtTTotal keeps that binder order and shared σ, renders evaluate_ctxt T as EvaluateCtxt true, ctxt_frame as SmallCtxtFrame and the result carrier as State σ × Result Value Value. The proof cases the 30 context-frame constructors and builds each total witness with bigClockedTotal, bigClockedListTotal, opClass11, doConCheck_buildConv and the matching EvaluateCtxt constructor. Proof-length note: HOL's proof is 55 lines; this port is 204 lines (about 3.7x), because each context-frame constructor and its total result witness are written out explicitly. The statement mentions EvaluateCtxt/BigStepEvaluate under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxts_T_total",
+  "hol_line": 2295,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateCtxtsTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxts_T_total_typed in big_small_equiv_typed_probe.out for evaluate_ctxts_T_total (bigSmallEquivScript.sml:2295-2305): the capture binds ∀ cs : (ctxt_frame # v sem_env) list, s : α state and res : (v, v) result, then exists r : α state # (v, v) result, with one shared state type α on s and r and all context-pair environment/result types v. Lean evaluateCtxtsTTotal keeps that binder order and shared σ, renders evaluate_ctxts T as EvaluateCtxts true and the context list as List SmallCtxt. The proof inducts on cs, handles the empty list and the value and error result constructors, and composes the head context with the tail induction hypothesis. Proof-length note: HOL's proof is 7 lines; this port is 40 lines (about 5.7x), because the empty list, value and error result cases are written out separately. The statement mentions EvaluateCtxts/EvaluateCtxt/BigStepEvaluate under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_T_total",
+  "hol_line": 2307,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateStateTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_T_total_typed in big_small_equiv_typed_probe.out for evaluate_state_T_total (bigSmallEquivScript.sml:2307-2313): the capture binds ∀ env : v sem_env, s : α state, ev : exp_val_exn and cs : (ctxt_frame # v sem_env) list, then exists r : α state # (v, v) result, with one shared state type α on s and r. Lean evaluateStateTTotal keeps that binder order and shared σ, renders evaluate_state T as EvaluateState true and exp_val_exn as ExpValExn. The proof cases ev into expression, value and exception states, using bigClockedTotal, evaluateCtxtsTTotal and withSameClock for the expression-clock update. Proof-length note: HOL's proof is 3 lines; this port is 19 lines (about 6.3x), because the expression, value and exception cases construct the total witnesses explicitly. The statement mentions EvaluateState/EvaluateCtxts/BigStepEvaluate under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_ctxt_T_total",
+  "hol_line": 2315,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecCtxtTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_ctxt_T_total_typed in big_small_equiv_typed_probe.out for evaluate_dec_ctxt_T_total (bigSmallEquivScript.sml:2315-2321): the capture binds ∀ env : v sem_env, st : α state, dc : decl_ctxt_frame and env' : v sem_env, then exists r : α state # (v sem_env, v) result, with one shared state type α on st and r. Lean evaluateDecCtxtTTotal keeps that binder order and shared σ, renders evaluate_dec_ctxt T as EvaluateDecCtxt true and decl_ctxt_frame as DeclCtxtFrame. The proof cases the three declaration-context frames, uses bigClockedDecsTotal for the nested declaration lists, and handles the local success/error outcomes explicitly. Proof-length note: HOL's proof is 3 lines; this port is 31 lines (about 10.3x), because the three declaration-context frames and their nested success/error cases are written out explicitly. The statement mentions EvaluateDecCtxt/BigStepEvaluateDecs under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_ctxts_T_total",
+  "hol_line": 2323,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecCtxtsTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_ctxts_T_total_typed in big_small_equiv_typed_probe.out for evaluate_dec_ctxts_T_total (bigSmallEquivScript.sml:2323-2331): the capture binds ∀ dcs : decl_ctxt_frame list, env : v sem_env, st : α state and res : (v sem_env, v) result, then exists r : α state # (v sem_env, v) result, with one shared state type α on st and r. Lean evaluateDecCtxtsTTotal keeps that binder order and shared σ, renders evaluate_dec_ctxts T as EvaluateDecCtxts true and the declaration context list as List DeclCtxtFrame. The proof inducts on dcs, handles the empty list and value/error result constructors, and composes the head context with the tail induction hypothesis. Proof-length note: HOL's proof is 5 lines; this port is 18 lines (about 3.6x), because the list induction and the value/error constructors are written explicitly. The statement mentions EvaluateDecCtxts/EvaluateDecCtxt/BigStepEvaluateDecs under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_state_T_total",
+  "hol_line": 2333,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecStateTTotal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_state_T_total_typed in big_small_equiv_typed_probe.out for evaluate_dec_state_T_total (bigSmallEquivScript.sml:2333-2351): the capture binds ∀ env : v sem_env and s : α state # decl_eval # decl_ctxt_frame list, then exists r : α state # (v sem_env, v) result, with one shared state type α across s and r and all declaration/value types v. Lean evaluateDecStateTTotal keeps that binder order and shared σ, uses the same nested tuple carrier State σ × DeclEval × List DeclCtxtFrame, and renders evaluate_dec_state T as EvaluateDecState true. The proof cases the declaration-evaluation constructors, uses bigClockedDecTotal, evaluateStateTTotal, evaluateDecCtxtsTTotal, withSameClock and the pmatch outcomes for the value-expression case. Proof-length note: HOL's proof is 15 lines; this port is 45 lines (about 3x), because each declaration-evaluation constructor and pattern-match outcome is written out explicitly. The statement mentions EvaluateDecState/EvaluateState/BigStepEvaluateDec under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxt_io_events_mono",
+  "hol_line": 2353,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateCtxtIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxt_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_ctxt_io_events_mono (bigSmallEquivScript.sml:2353-2362): the capture binds ∀ ck : bool, env : v sem_env, s : 'ffi state, c : ctxt_frame, v : v and r : 'ffi state # (v, v) result, with one shared state type 'ffi on s and r, and concludes evaluate_ctxt ck env s c v r ⇒ io_events_mono s.ffi (FST r).ffi. Lean evaluateCtxtIoEventsMono keeps that binder order with a single shared σ, renders ctxt_frame as SmallCtxtFrame, evaluate_ctxt as EvaluateCtxt and io_events_mono as ioEventsMonoHOL s.ffi r.1.ffi. The proof cases the 30 EvaluateCtxt constructors explicitly, combining the subrelation monotonicity facts with ioEventsMonoHOL_trans and local clock/state projection wrappers. Proof-length note: HOL's proof is 4 lines; this port is 87 lines with the private bigEvalIoMono, bigEvalIoMonoClock, bigEvalIoMonoClockR, bigListIoMono, bigListIoMonoPair, bigMatchIoMono and stateClockDecFfi helpers counted (about 21.8x), because each of the 30 context constructors is written out explicitly. The statement mentions EvaluateCtxt/BigStepEvaluate under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxts_io_events_mono",
+  "hol_line": 2364,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateCtxtsIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxts_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_ctxts_io_events_mono (bigSmallEquivScript.sml:2364-2373): the capture binds ∀ ck : bool, s : 'ffi state, cs : (ctxt_frame # v sem_env) list, v : (v, v) result and r : 'ffi state # (v, v) result, with one shared state type 'ffi on s and r, and concludes evaluate_ctxts ck s cs v r ⇒ io_events_mono s.ffi (FST r).ffi. Lean evaluateCtxtsIoEventsMono keeps that binder order with a single shared σ, renders the context list as List SmallCtxt and evaluate_ctxts as EvaluateCtxts. The proof inducts on the EvaluateCtxt/EvalCtxts constructors, composing head and tail monotonicity with ioEventsMonoHOL_trans and the private wrappers. Proof-length note: HOL's proof is 4 lines; this port is 21 lines with the private bigMatchIoMono, bigMatchIoMonoPair and evaluateCtxtIoMonoPair helpers counted (about 5.2x), because the context-list cases and transitive composition are explicit. The statement mentions EvaluateCtxts/BigStepEvaluateMatch under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_io_events_mono",
+  "hol_line": 2375,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateStateIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_state_io_events_mono (bigSmallEquivScript.sml:2375-2384): the capture binds ∀ ck : bool, env : v sem_env, st : α state, ev : exp_val_exn, cs : (ctxt_frame # v sem_env) list and r : α state # (v, v) result, with one shared state type α on st and r, and concludes evaluate_state ck (env,st,ev,cs) r ⇒ io_events_mono st.ffi (FST r).ffi. Lean evaluateStateIoEventsMono keeps that binder order and shared σ, renders evaluate_state as EvaluateState and io_events_mono as ioEventsMonoHOL st.ffi r.1.ffi. The proof cases the expression, value and exception constructors, using the clocked big-evaluation and context-monotonicity wrappers with ioEventsMonoHOL_trans. Proof-length note: HOL's proof is 4 lines; this port is 21 lines with the private bigEvalIoMono, bigEvalIoMonoClockParam, bigEvalIoMonoPair, evaluateCtxtsIoMonoClock and stateClockUpdateFfi helpers counted (about 5.2x), because the three state constructors and transitions are explicit. The statement mentions EvaluateState/EvaluateCtxts/BigStepEvaluate under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_ctxt_io_events_mono",
+  "hol_line": 2386,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecCtxtIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_ctxt_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_dec_ctxt_io_events_mono (bigSmallEquivScript.sml:2386-2394): the capture binds ∀ ck : bool, env : v sem_env, s : 'ffi state, c : decl_ctxt_frame, v : v sem_env and r : 'ffi state # (v sem_env, v) result, with one shared state type 'ffi on s and r, and concludes evaluate_dec_ctxt ck env s c v r ⇒ io_events_mono s.ffi (FST r).ffi. Lean evaluateDecCtxtIoEventsMono keeps that binder order and shared σ, renders evaluate_dec_ctxt as EvaluateDecCtxt and io_events_mono as ioEventsMonoHOL s.ffi r.1.ffi. The proof cases the four declaration-context constructors, using the declaration-evaluation monotonicity wrapper and ioEventsMonoHOL_trans. Proof-length note: HOL's proof is 3 lines; this port is 24 lines with the private decsIoMono and decsIoMonoPair helpers counted (about 8x), because the four declaration-context constructors and transitive composition are explicit. The statement mentions EvaluateDecCtxt/BigStepEvaluateDecs under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_ctxts_io_events_mono",
+  "hol_line": 2396,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecCtxtsIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_ctxts_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_dec_ctxts_io_events_mono (bigSmallEquivScript.sml:2396-2404): the capture binds ∀ ck : bool, env : v sem_env, s : 'ffi state, cs : decl_ctxt_frame list, v : (v sem_env, v) result and r : 'ffi state # (v sem_env, v) result, with one shared state type 'ffi on s and r, and concludes evaluate_dec_ctxts ck env s cs v r ⇒ io_events_mono s.ffi (FST r).ffi. Lean evaluateDecCtxtsIoEventsMono keeps that binder order and shared σ, renders evaluate_dec_ctxts as EvaluateDecCtxts and io_events_mono as ioEventsMonoHOL s.ffi r.1.ffi. The proof inducts on the declaration context list, closing the empty and error cases and composing the head context with the tail induction hypothesis through ioEventsMonoHOL_trans. Proof-length note: HOL's proof is 3 lines; this port is 11 lines with the private evaluateDecCtxtIoMonoPair helper counted (about 3.7x), because the list induction and transitive composition are explicit. The statement mentions EvaluateDecCtxts/EvaluateDecCtxt/BigStepEvaluateDecs under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_dec_state_io_events_mono",
+  "hol_line": 2406,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/DecProps.lean",
+  "lean_name": "evaluateDecStateIoEventsMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_dec_state_io_events_mono_typed in big_small_equiv_typed_probe.out for evaluate_dec_state_io_events_mono (bigSmallEquivScript.sml:2406-2417): the capture binds ∀ ck : bool, env : v sem_env, s : α state # decl_eval # decl_ctxt_frame list and r : α state # (v sem_env, v) result, with one shared state type α across s and r, and concludes evaluate_dec_state ck env s r ⇒ io_events_mono (FST s).ffi (FST r).ffi. Lean evaluateDecStateIoEventsMono keeps that binder order and shared σ, uses the same nested tuple carrier for s and renders evaluate_dec_state as EvaluateDecState with ioEventsMonoHOL s.1.ffi r.1.ffi. The proof cases the six declaration-state constructors, combining the clocked declaration and context monotonicity wrappers with ioEventsMonoHOL_trans. Proof-length note: HOL's proof is 6 lines; this port is 37 lines with the private decIoMono, decIoMonoClockParam, decIoMonoPair, evaluateDecCtxtsIoMonoClock, evaluateStateIoMonoPair and stateClockUpdateFfi helpers counted (about 6.2x), because each declaration-state constructor and clock update is explicit. The statement mentions EvaluateDecState/EvaluateDecCtxts/EvaluateState under SOUNDNESS item 8. No quantifier, premise or carrier change."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,
