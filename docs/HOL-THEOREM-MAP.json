@@ -177350,6 +177350,16 @@
   "reviewer": "Source comparison with the typed replay evaluate_change_state_typed in big_small_equiv_typed_probe.out for the local HOL theorem at bigSmallEquivScript.sml:1173-1176, stated via Q.prove and GEN_ALL: evaluate a b c d (e,f) ∧ c = c' ∧ e = e' ⇒ evaluate a b c' d (e',f), with a : bool, b : v sem_env, shared state type α for c, e, c', e' and f : (v, v) result. Lean evaluateChangeState binds a b c d e f c' e' in HOL first-occurrence order, keeps shared σ and the conjunction of the evaluation and the two state equalities, renders evaluate as BigStepEvaluate and the pair argument as (e, f) and (e', f). The proof substitutes the two state equalities and returns the evaluation. HOL states this as a = Q.prove theorem without a separate Proof/QED, so no proof-length ratio applies. No quantifier, premise or carrier change; the statement mentions BigStepEvaluate under SOUNDNESS item 8."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_big_exp_equiv",
+  "hol_line": 1178,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "smallBigExpEquiv",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_big_exp_equiv_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1178-1223: HOL states forall env : v sem_env, s : α state, e : exp, s' : α state, r : (v, v) result, the conjunction small_eval env (to_small_st s) e [] (to_small_st s', r) ∧ s.clock = s'.clock ∧ s.next_type_stamp = s'.next_type_stamp ∧ s.next_exn_stamp = s'.next_exn_stamp ∧ s.eval_state = s'.eval_state ⇔ evaluate F env s e (s', r). Lean smallBigExpEquiv keeps the exact binder order env s e s' r, one shared state type σ on s and s', the five-conjunct left side and the biconditional, rendering small_eval as smallEval, to_small_st as toSmallSt, the state projections as s.clock/s.nextTypeStamp/s.nextExnStamp/s.evalState, evaluate F as BigStepEvaluate false and the result as (s', r). The forward direction splits r into val, raise and abort: value and raise use smallExpToBigExp with the endpoint state reconstructed by the private stateClockRefsEq helpers and evaluateStateValNoCtxt/EvaluateState.exn; abort uses oneStepBackwardTypeError and smallExpToBigExp; evaluateStateNoCtxt converts back to BigStepEvaluate. The reverse direction uses bigExpToSmallExp, bigUnclocked and evaluateNoNewTypesExns. Proof-length note: HOL's proof is 36 lines; this port is 84 lines with the private state helpers counted (73 own lines and 11 helper lines, about 2.3x), because Lean spells out each result and abort case and the state-update equalities explicitly. Inherits reals_as_rational_cuts through smallEval and smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,

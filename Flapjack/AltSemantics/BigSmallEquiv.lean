@@ -2503,4 +2503,127 @@ theorem evaluateStateValRaiseCtxt {σ : Type} (env : SemEnv Value)
       (EvaluateCtxts.cons false env' st st (.craise ()) v [] (.err (.raise v))
         (st, .err (.raise v)) hctxt hrest)
 
+private theorem stateClockRefsEq {σ : Type} {s s' : State σ}
+    (hclock : s.clock = s'.clock)
+    (htype : s.nextTypeStamp = s'.nextTypeStamp)
+    (hexn : s.nextExnStamp = s'.nextExnStamp)
+    (hevst : s.evalState = s'.evalState) :
+    ({ { s' with refs := s.refs, ffi := s.ffi } with
+        clock := s'.clock } : State σ) = s := by
+  cases s
+  cases s'
+  simp_all
+
+private theorem stateClockRefsEq' {σ : Type} {s s' : State σ}
+    (hclock : s.clock = s'.clock)
+    (htype : s.nextTypeStamp = s'.nextTypeStamp)
+    (hexn : s.nextExnStamp = s'.nextExnStamp)
+    (hevst : s.evalState = s'.evalState) :
+    ({ { s with refs := s'.refs, ffi := s'.ffi } with
+        clock := s'.clock } : State σ) = s' := by
+  cases s
+  cases s'
+  simp_all
+
+private theorem stateStartClockEq {σ : Type} {s s' : State σ}
+    (hclock : s.clock = s'.clock) :
+    ({ { s with refs := s.refs, ffi := s.ffi } with
+        clock := s'.clock } : State σ) = s := by
+  cases s
+  simp at hclock
+  simp [hclock]
+
+private theorem stateSelfUpdate {σ : Type} (s : State σ) :
+    ({ s with refs := s.refs, ffi := s.ffi } : State σ) = s := by
+  cases s
+  rfl
+
+/-- HOL `small_big_exp_equiv` (`bigSmallEquivScript.sml:1178-1223`).
+    Proof-length note: HOL's proof is 36 lines; this port is 84 lines with
+    the private state-equality helpers counted (73 own lines and 11 helper
+    lines, about 2.3x), because Lean spells out each result and abort case and
+    the state-update equalities explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
+  "small_big_exp_equiv" 1178]
+theorem smallBigExpEquiv {σ : Type} :
+    ∀ (env : SemEnv Value) (s : State σ) (e : AstHOL.Exp)
+      (s' : State σ) (r : Result Value Value),
+      (smallEval env (toSmallSt s) e [] (toSmallSt s', r) ∧
+        s.clock = s'.clock ∧ s.nextTypeStamp = s'.nextTypeStamp ∧
+        s.nextExnStamp = s'.nextExnStamp ∧ s.evalState = s'.evalState) ↔
+        BigStepEvaluate false env s e (s', r) := by
+  intro env s e s' r
+  constructor
+  · intro h
+    rcases h with ⟨hSmall, hclock, htype, hexn, hevst⟩
+    cases r with
+    | val v =>
+        simp only [smallEval] at hSmall
+        rcases hSmall with ⟨env', hrtc⟩
+        let base : State σ := { s with refs := s'.refs, ffi := s'.ffi }
+        have hs' : ({ base with clock := s'.clock } : State σ) = s' :=
+          stateClockRefsEq' hclock htype hexn hevst
+        have hEnd : EvaluateState false (env', base, .val v, [])
+            (s', .val v) := by
+          apply (evaluateStateValNoCtxt env' base v (s', .val v)).mpr
+          exact ⟨s'.clock, by rw [hs']⟩
+        have hEv := smallExpToBigExp false env s.refs s.ffi (.exp e) []
+          env' s'.refs s'.ffi (.val v) [] hrtc s (s', .val v) hEnd
+        have hstart := stateStartClockEq (s := s) (s' := s') hclock
+        have hbig := (evaluateStateNoCtxt (α := Unit) env
+          { s with refs := s.refs, ffi := s.ffi } e (s', .val v) ()).mp hEv
+        simpa [hstart] using hbig
+    | err err =>
+        cases err with
+        | raise v =>
+            simp only [smallEval] at hSmall
+            rcases hSmall with ⟨env', hrtc⟩
+            let base : State σ := { s with refs := s'.refs, ffi := s'.ffi }
+            have hs' : ({ base with clock := s'.clock } : State σ) = s' :=
+              stateClockRefsEq' hclock htype hexn hevst
+            have hEnd : EvaluateState false (env', base, .exn v, [])
+                (s', .err (.raise v)) := by
+              refine EvaluateState.exn false env' base s'.clock v []
+                (s', .err (.raise v)) ?_
+              rw [hs']
+              exact EvaluateCtxts.nil false s' (.err (.raise v))
+            have hEv := smallExpToBigExp false env s.refs s.ffi (.exp e) []
+              env' s'.refs s'.ffi (.exn v) [] hrtc s (s', .err (.raise v))
+              hEnd
+            have hstart := stateStartClockEq (s := s) (s' := s') hclock
+            have hbig := (evaluateStateNoCtxt (α := Unit) env
+              { s with refs := s.refs, ffi := s.ffi } e
+              (s', .err (.raise v)) ()).mp hEv
+            simpa [hstart] using hbig
+        | abort a =>
+            simp only [smallEval] at hSmall
+            rcases hSmall with ⟨env', e'', c'', hrtc, hstepAbort⟩
+            have hEndStep : EvaluateState false (env', s', e'', c'')
+                (s', .err (.abort a)) :=
+              oneStepBackwardTypeError env' s' e'' c'' a false hstepAbort
+            have hEndSelf :
+                ({ s' with refs := s'.refs, ffi := s'.ffi } : State σ) = s' :=
+              stateSelfUpdate s'
+            have hEnd : EvaluateState false
+                (env', { s' with refs := s'.refs, ffi := s'.ffi },
+                  e'', c'') (s', .err (.abort a)) := by
+              rw [hEndSelf]
+              exact hEndStep
+            have hEv := smallExpToBigExp false env s.refs s.ffi (.exp e) []
+              env' s'.refs s'.ffi e'' c'' hrtc s' (s', .err (.abort a)) hEnd
+            have hstart := stateClockRefsEq (s := s) (s' := s')
+              hclock htype hexn hevst
+            have hbig := (evaluateStateNoCtxt (α := Unit) env
+              { s' with refs := s.refs, ffi := s.ffi } e
+              (s', .err (.abort a)) ()).mp hEv
+            simpa [hstart] using hbig
+  · intro hBig
+    have hsmall : smallEval env (toSmallSt s) e [] (toSmallSt s', r) := by
+      have h := bigExpToSmallExp.1 false env s e (s', r) hBig rfl
+      simpa [toSmallRes] using h
+    have hclock := ((bigUnclocked s env e s' r 0 0).1 hBig).2
+    have hno := (evaluateNoNewTypesExns (σ := σ)).1 false env s e (s', r)
+      hBig
+    exact ⟨hsmall, hclock, hno.1, hno.2.1, hno.2.2⟩
+
 end Flapjack.AltSemantics
