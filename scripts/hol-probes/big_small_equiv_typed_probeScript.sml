@@ -21,16 +21,14 @@ fun replay label text =
    print "\n");
 
 val _ = replay "result_cases_typed"
-  "!(r :'a state # (v, v) result). \
-   \ (?s v. r = (s, Rval v :(v, v) result)) \\/ \
-   \ (?s v. r = (s, Rerr (Rraise v) :(v, v) result)) \\/ \
-   \ (?s a. r = (s, Rerr (Rabort a) :(v, v) result))";
+  "!r. \
+   \   (?s v. r = (s, Rval v)) ∨ \
+   \   (?s v. r = (s, Rerr (Rraise v))) ∨ \
+   \   (?s a. r = (s, Rerr (Rabort a)))";
 val _ = emit "to_small_st_def_typed" "to_small_st_def";
 val _ = emit "to_small_st_with_clock_typed" "to_small_st_with_clock";
 val _ = emit "to_small_res_def_typed" "to_small_res_def";
 val _ = replay "do_opapp_too_many_typed"
-  "!(vs' :v list). \
-   \ do_opapp (REVERSE ((v'' :v)::vs') ++ [(v' :v)] ++ [(v :v)]) = \
-   \ (NONE :(v sem_env # exp) option)";
+  "!vs'. do_opapp (REVERSE (v''::vs') ++ [v'] ++ [v]) = NONE";
 val _ = replay "opClass_op_Force_typed"
-  "!(op :op). opClass op Force <=> op = ThunkOp ForceThunk";
+  "opClass op Force ⇔ op = ThunkOp ForceThunk";

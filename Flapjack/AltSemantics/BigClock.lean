@@ -15,6 +15,9 @@ import Flapjack.Misc.ProofTactics.Cases
 # `bigClockScript`: clocked big-step semantics properties
 
 Counterpart of `cakeml/semantics/alt_semantics/proofs/bigClockScript.sml`.
+The routine-constructor `close_cases`/`grind` pattern closes only the direct
+cases here and cannot synthesize the intermediate clock witnesses, so the
+explicit case macros are retained.
 -/
 
 namespace Flapjack.AltSemantics
@@ -121,10 +124,14 @@ theorem bigUnclockedUnchanged {σ : Type} :
 /-- HOL `lemma` (`bigClockScript.sml:44-49`, `[local]`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
   "lemma" 44]
-theorem stateUpdateClockRefsFfi {σ : Type} (s : State σ) (c : Nat)
-    (r : Store Value) (io : HolFfiState σ) :
-    ({ { s with clock := c } with refs := r, ffi := io } : State σ) =
-      { s with clock := c, refs := r, ffi := io } := by
+theorem stateUpdateClockRefsFfi {σ τ : Type} (s : State σ) (c : Nat)
+    (r : Store Value) (io : HolFfiState τ) :
+    ({ clock := c, refs := r, ffi := io,
+        nextTypeStamp := s.nextTypeStamp, nextExnStamp := s.nextExnStamp,
+        evalState := s.evalState } : State τ) =
+      { clock := c, refs := r, ffi := io,
+        nextTypeStamp := s.nextTypeStamp, nextExnStamp := s.nextExnStamp,
+        evalState := s.evalState } := by
   rfl
 
 /-- HOL `with_clock_refs` (`bigClockScript.sml:51-55`). -/
@@ -1897,9 +1904,9 @@ theorem evalListTotal {σ : Type} :
     the tail bound and clock monotonicity are derived explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
   "eval_list_total_app" 422]
-theorem evalListTotalApp {σ : Type} :
+theorem evalListTotalApp {σ α : Type} :
     ∀ (s : State σ) (env : SemEnv Value) (es : List AstHOL.Exp)
-      (_i : Nat) (count' : Nat) (op : Op),
+      (_i : α) (count' : Nat) (op : Op),
       (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
         p_1 < count' ∨ p_1 = count' ∧
             expSizeHOL p_2 < expSizeHOL (.app op es) →
@@ -1963,9 +1970,9 @@ theorem evalListTotalApp {σ : Type} :
     explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
   "eval_match_total" 451]
-theorem evalMatchTotal {σ : Type} :
+theorem evalMatchTotal {σ α : Type} :
     ∀ (s : State σ) (env : SemEnv Value) (l : List (Pat × AstHOL.Exp))
-      (_i : Nat) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
+      (_i : α) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
       (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
         p_1 < count' ∨ p_1 = count' ∧
             expSizeHOL p_2 < expSizeHOL (.mat e' l) →
@@ -2028,9 +2035,9 @@ theorem evalMatchTotal {σ : Type} :
 /-- HOL `eval_handle_total` (`bigClockScript.sml:489-525`, `[local]`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
   "eval_handle_total" 489]
-theorem evalHandleTotal {σ : Type} :
+theorem evalHandleTotal {σ α : Type} :
     ∀ (env : SemEnv Value) (s : State σ) (l : List (Pat × AstHOL.Exp))
-      (_i : Nat) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
+      (_i : α) (count' : Nat) (v : Value) (err_v : Value) (e' : AstHOL.Exp),
       (∀ (p_1 : Nat) (p_2 : AstHOL.Exp),
         p_1 < count' ∨ p_1 = count' ∧
             expSizeHOL p_2 <
@@ -2060,8 +2067,8 @@ theorem evalHandleTotal {σ : Type} :
     witness are assembled explicitly. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml"
   "evaluate_raise_empty_ctor" 527]
-theorem evaluateRaiseEmptyCtor {σ : Type} :
-    ∀ (ck : Bool) (s : State σ) (env : SemEnv Value) (_x : Value)
+theorem evaluateRaiseEmptyCtor {σ α : Type} :
+    ∀ (ck : Bool) (s : State σ) (env : SemEnv Value) (_x : α)
       (cn : Option (Ident ModN ConN)),
       ∃ err : ErrorResult Value,
         BigStepEvaluate ck env s (.raise (.con cn [])) (s, .err err) := by
@@ -2284,7 +2291,7 @@ theorem bigClockedTotalLem {σ : Type} :
                     rw [expSizeHOL_handle_eq e' pes]
                     exact hsz
                 obtain ⟨s2, r2, hm⟩ :=
-                  evalHandleTotal env s1 pes 0 count v v e' ⟨hprem, hclk⟩
+                  evalHandleTotal env s1 pes () count v v e' ⟨hprem, hclk⟩
                 exact ⟨s2, r2,
                   BigStepEvaluate.handleMatch true env e' pes v
                     { s with clock := count } s1 (s2, r2) he hm hcan⟩
@@ -2349,7 +2356,7 @@ theorem bigClockedTotalLem {σ : Type} :
         · exact Or.inl hlt
         · rw [expSizeHOL_app_reverse op es] at hsz
           exact Or.inr ⟨heq, hsz⟩
-      obtain ⟨s2, r2, hlist⟩ := evalListTotalApp s env es.reverse 0 count op hprem
+      obtain ⟨s2, r2, hlist⟩ := evalListTotalApp s env es.reverse () count op hprem
       cases r2 with
       | err err =>
           exact ⟨s2, .err err,
@@ -2569,7 +2576,7 @@ theorem bigClockedTotalLem {σ : Type} :
               intro p1 p2 hcond s' env'
               exact ihRel p1 p2 hcond env' s'
             obtain ⟨s2, r2, hm⟩ :=
-              evalMatchTotal s1 env pes 0 count v bindExnV e1 ⟨hprem, hclk⟩
+              evalMatchTotal s1 env pes () count v bindExnV e1 ⟨hprem, hclk⟩
             exact ⟨s2, r2,
               BigStepEvaluate.matMatch true env e1 pes v
                 (s2, r2) { s with clock := count } s1 he1 hm hcan⟩

@@ -21,11 +21,11 @@ open Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
 /-- HOL `result_cases` (`bigSmallEquivScript.sml:12-16`, `[local]`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml"
   "result_cases" 12]
-theorem resultCases {α : Type} :
-    ∀ (r : State α × Result Value Value),
-      (∃ (st : State α) (v : Value), r = (st, .val v)) ∨
-      (∃ (st : State α) (v : Value), r = (st, .err (.raise v))) ∨
-      ∃ (st : State α) (a : Abort), r = (st, .err (.abort a)) := by
+theorem resultCases {σ α β : Type} :
+    ∀ (r : σ × Result α β),
+      (∃ (st : σ) (v : α), r = (st, .val v)) ∨
+      (∃ (st : σ) (v : β), r = (st, .err (.raise v))) ∨
+      ∃ (st : σ) (a : Abort), r = (st, .err (.abort a)) := by
   intro r
   rcases r with ⟨st, res⟩
   cases res with

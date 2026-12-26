@@ -28,9 +28,7 @@ val _ = emit "RTC_functional_confluence_typed" "determ"
 val _ = emit "RTC_functional_deterministic_typed" "determ"
   "RTC_functional_deterministic";
 val _ = let
-  val tm = ``!(env :v sem_env) (a :'a state # decl_eval # decl_ctxt)
-      (b1 :'a state # decl_eval # decl_ctxt) (b2 :'a state # decl_eval # decl_ctxt).
-    decl_step_reln env a b1 /\ decl_step_reln env a b2 ==> b1 = b2``
+  val tm = ``∀env a b1 b2. decl_step_reln env a b1 ∧ decl_step_reln env a b2 ⇒ b1 = b2``
   in show "decl_step_reln_functional_typed"
     (prove (tm, rw [smallStepTheory.decl_step_reln_def] >> gvs [])) end;
 val _ = emit "RTC_decl_step_confl_typed" "determ" "RTC_decl_step_confl";
