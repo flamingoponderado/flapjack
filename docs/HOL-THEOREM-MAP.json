@@ -177229,6 +177229,16 @@
   "reviewer": "Source comparison with the typed replay opClass_op_Force_typed in big_small_equiv_typed_probe.out for the [local, simp] HOL theorem at bigSmallEquivScript.sml:46-50: HOL states forall op : op, opClass op Force ⇔ op = ThunkOp ForceThunk. Lean opClassOpForce (op : Op) keeps the same binder, biconditional and both sides, rendering opClass as BigStepOpClass, Force as .force and ThunkOp ForceThunk as .thunkOp .forceThunk. The proof cases op and closes with grind [BigStepOpClass]. No quantifier, premise or carrier change; the elaborated constant closure gives false for reals_as_rational_cuts inheritance, and the declaration mentions BigStepOpClass under SOUNDNESS item 8."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_exp_to_small_exp",
+  "hol_line": 55,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/ExpToSmall.lean",
+  "lean_name": "bigExpToSmallExp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_exp_to_small_exp_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:55-800: HOL states the conjunction of three implications over one shared 'ffi state type, with binder orders ck env s e r, ck env s es r, and ck env s v pes err_v r; the first is evaluate ck env s e r ⇒ (ck = F) ⇒ small_eval env (to_small_st s) e [] (to_small_res r), the second evaluate_list ck env s es r ⇒ (ck = F) ⇒ small_eval_list env (to_small_st s) es (to_small_res r), and the third evaluate_match ck env s v pes err_v r ⇒ (ck = F) ⇒ small_eval_match env (to_small_st s) v pes err_v (to_small_res r), with the result carriers ('ffi state # (v, v) result) and ('ffi state # (v list, v) result). Lean bigExpToSmallExp keeps one shared state type σ, the exact three conjuncts, binder orders and implication order, renders ck = F as ck = false, to_small_st/to_small_res as toSmallSt/toSmallRes, the three relation families as BigStepEvaluate/BigStepEvaluateList/BigStepEvaluateMatch and smallEval/SmallEvalList/SmallEvalMatch, and keeps State σ × Result Value Value and State σ × Result (List Value) Value. The proof proves the three motives with one mutual BigStepEvaluate.rec induction in private bigExpToSmallExpExpr, and derives the list and match projections with private bigExpToSmallExpList and bigExpToSmallExpMatch recursors whose other motives are True, using the already proved expression theorem; the expression cases, including all application classes and thunk force cases, use shared private context and small-application helpers rather than repeating the 37 expression constructors three times. Proof-length note: HOL's proof is 734 lines; this port is 1260 lines with the private helpers counted (7 own lines and 1253 helper lines, about 1.7x), because the mutual induction and every constructor, application, list and thunk case are written out explicitly. Inherits reals_as_rational_cuts through smallEval/smallEStepReln and BigStepEvaluate (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,
