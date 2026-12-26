@@ -177360,6 +177360,111 @@
   "reviewer": "Source comparison with the typed capture small_big_exp_equiv_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1178-1223: HOL states forall env : v sem_env, s : α state, e : exp, s' : α state, r : (v, v) result, the conjunction small_eval env (to_small_st s) e [] (to_small_st s', r) ∧ s.clock = s'.clock ∧ s.next_type_stamp = s'.next_type_stamp ∧ s.next_exn_stamp = s'.next_exn_stamp ∧ s.eval_state = s'.eval_state ⇔ evaluate F env s e (s', r). Lean smallBigExpEquiv keeps the exact binder order env s e s' r, one shared state type σ on s and s', the five-conjunct left side and the biconditional, rendering small_eval as smallEval, to_small_st as toSmallSt, the state projections as s.clock/s.nextTypeStamp/s.nextExnStamp/s.evalState, evaluate F as BigStepEvaluate false and the result as (s', r). The forward direction splits r into val, raise and abort: value and raise use smallExpToBigExp with the endpoint state reconstructed by the private stateClockRefsEq helpers and evaluateStateValNoCtxt/EvaluateState.exn; abort uses oneStepBackwardTypeError and smallExpToBigExp; evaluateStateNoCtxt converts back to BigStepEvaluate. The reverse direction uses bigExpToSmallExp, bigUnclocked and evaluateNoNewTypesExns. Proof-length note: HOL's proof is 36 lines; this port is 84 lines with the private state helpers counted (73 own lines and 11 helper lines, about 2.3x), because Lean spells out each result and abort case and the state-update equalities explicitly. Inherits reals_as_rational_cuts through smallEval and smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "e_diverges_big_clocked",
+  "hol_line": 1224,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "eDivergesBigClocked",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_diverges_big_clocked_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1224-1255: HOL states e_diverges env (to_small_st s) e ⇔ ∀ ck : num, ∃ s' : α state, evaluate T env (s with clock := ck) e (s', Rerr (Rabort Rtimeout_error)), with env : v sem_env, s and s' sharing α, and e : exp. Lean eDivergesBigClocked binds env s e in HOL order with one shared σ for s and s', renders e_diverges as smallEDiverges, to_small_st as toSmallSt, evaluate T as BigStepEvaluate true, the clock update as s with clock := ck, and Rerr/Rabort/Rtimeout_error as .err/.abort/.timeoutError. The proof derives the absence of a false-clock evaluation from untyped_safety_exp and bigExpToSmallExp, transfers the timeout clock with bigClockedUnclockedEquivTimeout and bigClockedTimeout0, and closes the reverse direction with smallBigExpEquiv. Proof-length note: HOL's proof is 20 lines; this port is 40 lines with the private helpers counted (27 own lines and 13 helper lines, about 2x), because Lean spells out the safety and clock-transfer steps explicitly. Inherits reals_as_rational_cuts through smallEDiverges/smallEval (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "untyped_safety_decs",
+  "hol_line": 1257,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "untypedSafetyDecs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture untyped_safety_decs_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1257-1312: HOL states two conjuncts over one shared state type 'ffi: forall d : dec, s : 'ffi state, env : v sem_env, (∃ r : 'ffi state # (v sem_env, v) result, evaluate_dec F env s d r) ⇔ ¬dec_diverges env s d, and forall ds : dec list, s : 'ffi state, env : v sem_env, (∃ r, evaluate_decs F env s ds r) ⇔ ¬decs_diverges env s ds. Lean untypedSafetyDecs keeps the constructor order d s env and ds s env, one shared σ for both worlds, the result carrier State σ × Result (SemEnv Value) Value, F as false, evaluate_dec/evaluate_decs as BigStepEvaluateDec/BigStepEvaluateDecs and dec_diverges/decs_diverges as BigStepDecDiverges/BigStepDecsDiverges. The proof forms the mutual Dec/List Dec induction with Dec.rec, ruling out diverging dlet cases with falseBigEvaluateNotOfSmallEDiverges or the bad-bindings clause, constructing dlet results from untypedSafetyExp and smallBigExpEquiv, handling dmod and dlocal by the induction hypotheses, and proving the list cases through the private decsSafetyCons helper. Proof-length note: HOL's proof is 49 lines; this port is 245 lines with the private declaration-safety helpers counted (190 own lines and 55 helper lines, about 5x), because Lean spells out the mutual declaration induction, every constructor and both directions of the biconditional. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec and BigStepDecDiverges under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "untyped_safety_decs_alt",
+  "hol_line": 1314,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "untypedSafetyDecsAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture untyped_safety_decs_alt_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1314-1321: HOL states two conjuncts over one shared state type 'ffi: forall d, s, env, (∀ r, ¬evaluate_dec F env s d r) ⇔ dec_diverges env s d, and the analogous list conjunct for evaluate_decs F and decs_diverges. Lean untypedSafetyDecsAlt keeps the binder orders d s env and ds s env, the shared σ and the universal-negation-to-divergence biconditionals, rendering evaluate_dec/evaluate_decs and dec_diverges/decs_diverges with the tagged Lean carriers. The proof uses both directions of untypedSafetyDecs and classical contradiction for the forward implication. Proof-length note: HOL's proof is 1 line; this port is 17 lines (about 17x), because Lean states the two directions of the classical negation equivalence explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDec and BigStepDecDiverges under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "dec_diverges_big_clocked",
+  "hol_line": 1323,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "decDivergesBigClocked",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dec_diverges_big_clocked_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1323-1347: HOL states dec_diverges env st d ⇔ ∀ ck : num, ∃ st' : α state, evaluate_dec T env (st with clock := ck) d (st', Rerr (Rabort Rtimeout_error)), with env : v sem_env, st and st' sharing α and d : dec. Lean decDivergesBigClocked keeps the binder order env st d, one shared σ, the clock update and timeout result, rendering dec_diverges as BigStepDecDiverges and evaluate_dec T as BigStepEvaluateDec true. The proof uses bigClockedDecTotal for totality, evaluateDecsClockedToUnclocked for the counterexample to a non-timeout result, untypedSafetyDecsAlt and withClockWithClock/withSameClock for state reconstruction, and evaluateDecsUnclockedToClocked, decsDeterm and bigDecUnclockedNoTimeout in the reverse direction. Proof-length note: HOL's proof is 19 lines; this port is 32 lines (about 1.7x), because Lean writes the total evaluation, timeout, clock-restoring and determinism steps explicitly. No quantifier, premise or carrier change; relation names mention BigStepDecDiverges and BigStepEvaluateDec under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "decs_diverges_big_clocked",
+  "hol_line": 1349,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "decsDivergesBigClocked",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture decs_diverges_big_clocked_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1349-1381: HOL states decs_diverges env st ds ⇔ ∀ ck : num, ∃ st' : α state, evaluate_decs T env (st with clock := ck) ds (st', Rerr (Rabort Rtimeout_error)), with env : v sem_env, st and st' sharing α and ds : dec list. Lean decsDivergesBigClocked keeps the binder order env st ds, one shared σ, the clock update and timeout result, rendering decs_diverges as BigStepDecsDiverges and evaluate_decs T as BigStepEvaluateDecs true. The proof uses bigClockedDecsTotal, evaluateDecsClockedToUnclocked, untypedSafetyDecsAlt and withClockWithClock/withSameClock in the forward direction, and evaluateDecsUnclockedToClocked, decsDeterm and bigDecUnclockedNoTimeout in the reverse direction. Proof-length note: HOL's proof is 19 lines; this port is 32 lines (about 1.7x), because Lean writes the total evaluation, timeout, clock-restoring and determinism steps explicitly. No quantifier, premise or carrier change; relation names mention BigStepDecsDiverges and BigStepEvaluateDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "big_dec_to_small_dec",
+  "hol_line": 1386,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "bigDecToSmallDec",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture big_dec_to_small_dec_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1386-1506: HOL states two conjuncts over one shared state type 'ffi: forall ck : bool, env : v sem_env, st : 'ffi state, d : dec, r : 'ffi state # (v sem_env, v) result, evaluate_dec ck env st d r ⇒ ¬ck ⇒ small_eval_dec env (st, Decl d, []) r, and the analogous list conjunct with evaluate_decs and small_eval_decs. Lean bigDecToSmallDec keeps the binder orders ck env st d r and ck env st ds r, one shared σ, renders ¬ck as ¬ (ck = true), Decl d as .decl d, small_eval_dec as smallEvalDec and small_eval_decs as SmallEvalDecs, and keeps the single declaration-context list []. The proof proves the false-clock statement by the mutual BigStepEvaluateDec.rec induction, builds the dlet expression prefix from BigStepEvaluate and eStepRelnDeclStepReln, uses smallBigExpEquiv and the state reconstruction bigEvaluateFalseStateEq, discharges the dletrec/dtype/denv/dtabbrev/dexn direct steps, and uses the SmallStepProps dmod and dlocal conversion lemmas for the remaining constructors; the list statement follows from the private conversions. Proof-length note: HOL's proof is 110 lines; this port is 222 lines with the private declaration-conversion helpers counted (180 own lines and 42 helper lines, about 2.0x), because Lean spells out each declaration constructor and both error cases explicitly. Inherits reals_as_rational_cuts through smallEvalDec and SmallEvalDecs/smallEval (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "dec_diverges_imp_small_decl_diverges",
+  "hol_line": 1507,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "decDivergesImpSmallDeclDiverges",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dec_diverges_imp_small_decl_diverges_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1507-1595: HOL states a first conjunct forall env : v sem_env, st : 'ffi state, d : dec, dec_diverges env st d ⇒ forall env' : v sem_env, cs : decl_ctxt_frame list, collapse_env env' cs = env ⇒ small_decl_diverges env' (st, Decl d, cs), and a second conjunct forall env st ds, decs_diverges env st ds ⇒ three clauses for Cdmod, CdlocalL and CdlocalG contexts, with binder orders env' cs enva envb mn, env' cs enva envb gds and env' cs enva lenv genv. HOL's left-associative +++ is extend_dec_env, so the first two clauses require (enva +++ envb) +++ collapse_env env' cs = env and the CdlocalG clause requires ((enva +++ genv) +++ lenv) +++ collapse_env env' cs = env. Lean decDivergesImpSmallDeclDiverges keeps the exact binder orders, one shared σ across the whole statement, renders +++ as extendDecEnv with the same left-associative nesting, and renders Decl/Env/Cdmod/CdlocalL/CdlocalG as .decl/.env/.cdmod/.cdlocalL/.cdlocalG. The proof uses the mutual BigStepDecDiverges.rec induction with smallDeclDivergesPrefix, the two-step .decl/.env local-context reduction for dlocalOk, the private declarations-context weakening helpers and rtcDeclStepRelnCtxtWeaken. Proof-length note: HOL's proof is 72 lines; this port is 378 lines with the private conversion helpers counted (351 own lines and 27 helper lines, about 5.2x), because Lean writes each declaration-context frame and the context weakening step explicitly. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_big_dec_equiv",
+  "hol_line": 1597,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "smallBigDecEquiv",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_big_dec_equiv_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1597-1616: HOL states forall env : v sem_env, st : 'ffi state, d : dec, r : 'ffi state # (v sem_env, v) result, evaluate_dec F env st d r ⇔ small_eval_dec env (st, Decl d, []) r, with one shared 'ffi state type. Lean smallBigDecEquiv keeps the binder order env st d r, shared σ, false as F and .decl d in the singleton declaration state. The forward direction uses bigDecToSmallDec; the reverse direction splits on whether any false-clock evaluate_dec result exists, applies smallEvalDecDeterm in the positive branch, and closes the negative branch through untypedSafetyDecsAlt, decDivergesImpSmallDeclDiverges and smallDeclTotal. Proof-length note: HOL's proof is 15 lines; this port is 25 lines with the shared private helper counted (24 own lines and 1 helper line, about 1.7x), because Lean states the existence split, determinism comparison and total contradiction explicitly. Inherits reals_as_rational_cuts through smallEvalDec (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_big_decs_equiv",
+  "hol_line": 1618,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "smallBigDecsEquiv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture small_big_decs_equiv_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1618-1654: HOL states forall env : v sem_env, st : 'ffi state, d : α, r : 'ffi state # (v sem_env, v) result, evaluate_decs F env st (ds : dec list) r ⇔ small_eval_decs env st ds r, with all explicit binders env st d r and ds free. The capture gives the vacuous d the independent type α and gives st and r the shared state type 'ffi. Lean smallBigDecsEquiv binds env st _d r in HOL order and then the free ds after the explicit quantifiers in first-occurrence order, keeps α independent from σ, renders evaluate_decs F as BigStepEvaluateDecs false and small_eval_decs as SmallEvalDecs, and treats _d as the vacuous binder. The proof uses bigDecToSmallDec.2, smallEvalDecsDeterm, untypedSafetyDecsAlt, the private smallEvalDecDlocalNilOfSmallEvalDecs and smallDeclDivergesDlocalNilOfDecsDiverges helpers and smallDeclTotal. Proof-length note: HOL's proof is 32 lines; this port is 54 lines with the private declaration helpers counted (24 own lines and 30 helper lines, about 1.7x), because Lean writes the determinism split, divergence contradiction and local-declaration conversion explicitly. No quantifier, premise or carrier change; relation names mention BigStepEvaluateDecs and SmallEvalDecs under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_big_dec_equiv_diverge",
+  "hol_line": 1656,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "smallBigDecEquivDiverge",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_big_dec_equiv_diverge_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1656-1668: HOL states forall env : v sem_env, st : 'ffi state, d : dec, dec_diverges env st d ⇔ small_decl_diverges env (st, Decl d, []), with one shared state type 'ffi. Lean smallBigDecEquivDiverge keeps the binder order env st d and the same biconditional, rendering dec_diverges as BigStepDecDiverges and the small-step state as (st, .decl d, []). The forward direction uses decDivergesImpSmallDeclDiverges.1; the reverse direction assumes no big divergence, obtains a false-clock evaluation from untypedSafetyDecs, converts it with bigDecToSmallDec.1 and contradicts smallDeclTotal. Proof-length note: HOL's proof is 8 lines; this port is 13 lines with the shared private helper counted (12 own lines and 1 helper line, about 1.6x), because Lean spells out the divergence implication and the total contradiction explicitly. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_big_decs_equiv_diverge",
+  "hol_line": 1670,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv/Decs.lean",
+  "lean_name": "smallBigDecsEquivDiverge",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_big_decs_equiv_diverge_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1670-1704: HOL states forall env : v sem_env, st : 'ffi state, ds : dec list, decs_diverges env st ds ⇔ small_decl_diverges env (st, Decl (Dlocal [] ds), []), with one shared state type 'ffi. Lean smallBigDecsEquivDiverge keeps the binder order env st ds and the same biconditional, rendering decs_diverges as BigStepDecsDiverges and Decl (Dlocal [] ds) as .decl (.dlocal [] ds). The forward direction uses the private smallDeclDivergesDlocalNilOfDecsDiverges helper with the two local-context steps; the reverse direction obtains a false-clock evaluation from untypedSafetyDecs.2 and converts it through smallEvalDecDlocalNilOfSmallEvalDecs before contradicting smallDeclTotal. Proof-length note: HOL's proof is 24 lines; this port is 43 lines with the private declaration helpers counted (13 own lines and 30 helper lines, about 1.8x), because Lean states the two-step reduction and the total contradiction explicitly. Inherits reals_as_rational_cuts through smallDeclDiverges/smallDeclStepReln (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,
