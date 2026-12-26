@@ -177257,6 +177257,99 @@
   "reviewer": "Source comparison with the typed capture evaluate_state_app_cons_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:851-899: HOL states evaluate_state ck (env, s, Exp e, (Capp op [] () es, env) :: c) bv ⇒ evaluate_state ck (env, s, Exp (App op (REVERSE es ++ [e])), c) bv with free-variable first-occurrence order ck env s e op es c bv and one shared state type α. Lean evaluateStateAppCons keeps that binder order and shared state type σ, renders Exp/App as .exp/.app, Capp as .capp, REVERSE es ++ [e] as List.reverse es ++ [e], and evaluate_state as EvaluateState. The proof inverts the EvaluateState premise to its expression constructor, splits the continuation with evaluateCtxtsCons, and for each capp EvaluateCtxt constructor combines the head expression evaluation with the evaluated argument list through BigStepEvaluateList.consVal or consTailErr, rebuilding the matching BigStepEvaluate application clause (including the application, simple, force bad/evaluated/timeout/error/update, bad-operator and argument-error cases) and finishing with EvaluateState.exp. Proof-length note: HOL's proof is 44 lines; this port is 209 lines (about 4.8x), because every application context constructor is linked explicitly to its big-step application clause and each combines the head expression evaluation with the evaluated argument list. The elaborated constant closure gives false for reals_as_rational_cuts inheritance; the statement mentions EvaluateState, EvaluateCtxt and BigStepEvaluate under SOUNDNESS item 8."
 },
 {
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "one_step_backward",
+  "hol_line": 901,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "oneStepBackward",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture one_step_backward_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:901-1015: HOL states forall env : v sem_env, s : α state, e : exp_val_exn, c : (ctxt_frame # v sem_env) list, env' : v sem_env, e' : exp_val_exn, c' : (ctxt_frame # v sem_env) list, ck : bool, bv : α state # (v, v) result, refs : v store_v list, ffi : α ffi_state, refs' : v store_v list, ffi' : α ffi_state, with one shared state type α on s, bv, ffi and ffi', the premise e_step (env,(refs,ffi),e,c) = Estep (env',(refs',ffi'),e',c') ∧ evaluate_state ck (env',s with refs := refs', ffi := ffi', e', c') bv, and conclusion evaluate_state ck (env,s with refs := refs, ffi := ffi, e, c) bv. Lean oneStepBackward keeps the exact binder order, shared σ, both state updates and conjunction premise, rendering e_step as smallEStep, Estep as .estep, evaluate_state as EvaluateState, exp_val_exn as ExpValExn, ctxt as SmallCtxt, store_v list as Store Value and ffi_state as HolFfiState σ. The proof splits the expression, value/exn and continuation cases of smallEStep; for expression steps it builds the matching BigStepEvaluate clause (including con, app and thunk application cases), for value steps it rebuilds the EvaluateCtxts continuation through each frame constructor (craise, chandle, capp, cforce, clog, cif, cmatCheck, cmat, clet, ccon, ctannot, clannot), and for exception steps it rebuilds handleMatch/handleNoMatch or EvaluateCtxts.err. The shared private helpers op_eq_eval_of_getOpClass and evaluateCtxtCappCons are counted. Proof-length note: HOL's proof is 107 lines; this port is 1283 lines with the private helpers counted (1195 own lines and 88 helper lines, about 12.0x), because every small-step constructor and continuation frame is expanded explicitly rather than discharged by HOL's case-simp automation. Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxts_type_error",
+  "hol_line": 1017,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateCtxtsTypeError",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxts_type_error_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1017-1026: HOL states forall a : abort, s : α state, c : (ctxt_frame # v sem_env) list, ck : bool, evaluate_ctxts ck s c (Rerr (Rabort a)) (s, Rerr (Rabort a)), sharing the state type α. Lean evaluateCtxtsTypeError keeps the exact binder order a s c ck and shared state type σ, rendering evaluate_ctxts as EvaluateCtxts, Rerr/Rabort as .err/.abort and result pairs as State σ × Result Value Value. The induction on c has the nil constructor and the cons constructor, where EvaluateCtxts.err applies with the second disjunct because the error is an abort rather than a raise. No quantifier, premise or carrier change; the statement mentions EvaluateCtxts under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_ctxts_type_error_matchable",
+  "hol_line": 1028,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateCtxtsTypeErrorMatchable",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_ctxts_type_error_matchable_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1028-1033: HOL states forall a : abort, s1 : α state, s2 : α state, c : (ctxt_frame # v sem_env) list, ck : bool, s1 = s2 ⇒ evaluate_ctxts ck s1 c (Rerr (Rabort a)) (s2, Rerr (Rabort a)), with both states sharing α. Lean evaluateCtxtsTypeErrorMatchable keeps the binder order a s1 s2 c ck, the equality premise and shared state type σ, and derives the conclusion by rewriting s1 to s2 and applying evaluateCtxtsTypeError. No quantifier, premise or carrier change; the statement mentions EvaluateCtxts under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_list_NIL",
+  "hol_line": 1035,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateListNil",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_list_NIL_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1035-1039: HOL states evaluate_list ck env s1 [] r ⇔ r = (s1, Rval []), with free-variable order ck env s1 r, env : v sem_env, r : α state # (v list, v) result and shared state type α. Lean evaluateListNil takes the same parameters in the order ck env s1 r, renders evaluate_list as BigStepEvaluateList, Rval [] as .val [] and the result pair as State σ × Result (List Value) Value. The proof cases the empty-list evaluation and constructs the nil constructor in the reverse direction. No quantifier, premise or carrier change; the statement mentions BigStepEvaluateList under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "one_step_backward_type_error",
+  "hol_line": 1041,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "oneStepBackwardTypeError",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture one_step_backward_type_error_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1041-1131: HOL explicitly quantifies env : v sem_env, s : α state, e : exp_val_exn, c : (ctxt_frame # v sem_env) list, while a : abort and ck : bool are free variables whose first occurrences are a in the Eabort premise and ck in the evaluate_state conclusion; HOL states e_step (env,to_small_st s,e,c) = Eabort a ⇒ evaluate_state ck (env,s,e,c) (s, Rerr (Rabort a)). Lean oneStepBackwardTypeError binds env s e c first and then a ck, keeping one shared state type σ and rendering e_step as smallEStep, Eabort as .eabort, to_small_st as toSmallSt, evaluate_state as EvaluateState and Rerr/Rabort as .err/.abort. The proof sends each small-step abort case to the corresponding big-step constructor: con check failure, free variable, letrec distinctness and application failure (funApp, force, simple, eval); value aborts are handled by the private helper evaluateCtxtsValAbort over all continuation frames; exception steps can never abort. The abort is always recorded on the same state via the private evaluateStateExpAbort helper. Proof-length note: HOL's proof is 83 lines; this port is 675 lines with the private helpers counted (220 own lines and 455 helper lines, about 8.1x), because every small-step abort case and continuation frame is expanded explicitly. Inherits reals_as_rational_cuts through smallEStep (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "small_exp_to_big_exp",
+  "hol_line": 1132,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "smallExpToBigExp",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_exp_to_big_exp_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1132-1142: HOL states forall ck : bool, env : v sem_env, refs : v store_v list, ffi : α ffi_state, e : exp_val_exn, c : (ctxt_frame # v sem_env) list, env' : v sem_env, refs' : v store_v list, ffi' : α ffi_state, e' : exp_val_exn, c' : (ctxt_frame # v sem_env) list, RTC e_step_reln (env,(refs,ffi),e,c) (env',(refs',ffi'),e',c') ⇒ forall s : α state, r : α state # (v, v) result, evaluate_state ck (env', s with refs := refs', ffi := ffi', e', c') r ⇒ evaluate_state ck (env, s with refs := refs, ffi := ffi, e, c) r. Lean smallExpToBigExp keeps the exact binder order and shared σ on s, ffi, ffi' and r, renders RTC e_step_reln as Relation.ReflTransGen smallEStepReln, and keeps both state updates and the inner forall s r. The proof uses head induction on the transitive closure with one fixed endpoint, applying oneStepBackward to each first step and transporting the EvaluateState along the tail. Proof-length note: HOL's proof is 2 lines; this port is 27 lines (about 13.5x), because Lean spells out the head-induction motive over the step state and the endpoint unpacking explicitly. Inherits reals_as_rational_cuts through smallEStepReln (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_no_ctxt",
+  "hol_line": 1143,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateStateNoCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_no_ctxt_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1143-1153: HOL states forall env : v sem_env, s : α state, e : exp, r : α state # (v, v) result, ck : β, evaluate_state F (env,s,Exp e,[]) r ⇔ evaluate F env (s with clock := (FST r).clock) e r. The capture makes r carry the same state type α as s and gives the vacuous binder ck an independent type β. Lean evaluateStateNoCtxt uses {σ α : Type}, binds env s e r (_ck : α) in that order, renders evaluate_state and evaluate as EvaluateState and BigStepEvaluate false, Exp e as .exp e, F as false, and FST r as r.1. The proof inverts the state relation to its expression constructor and empty-context nil constructor, then transfers the clock with bigUnclockedUnchanged and bigUnclockedIgnore; the reverse direction constructs the expression state directly. Proof-length note: HOL's proof is 4 lines; this port is 16 lines (about 4.0x), because Lean spells out the clock transfer explicitly. No quantifier, premise or carrier change; the statement mentions EvaluateState and BigStepEvaluate under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_val_no_ctxt",
+  "hol_line": 1154,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateStateValNoCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_val_no_ctxt_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1154-1162: HOL explicitly quantifies env : v sem_env, s : α state, e : v while r : α state # (v, v) result is free; it states evaluate_state F (env,s,Val e,[]) r ⇔ exists clk : num, r = (s with clock := clk, Rval e). Lean evaluateStateValNoCtxt takes env s e r in HOL first-occurrence order, keeps one shared state type σ, renders Val e as .val e, evaluate_state as EvaluateState, F as false, Rval as .val and the update as s with clock := clk. The proof cases the value-state constructor and empty-context nil constructor, and constructs them in the reverse direction. Proof-length note: HOL's proof is 2 lines; this port is 11 lines (about 5.5x), because both directions of the biconditional are written out explicitly. No quantifier, premise or carrier change; the statement mentions EvaluateState under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_state_val_raise_ctxt",
+  "hol_line": 1163,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateStateValRaiseCtxt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture evaluate_state_val_raise_ctxt_typed in big_small_equiv_typed_probe.out for bigSmallEquivScript.sml:1163-1172: HOL explicitly quantifies env : v sem_env, s : α state, v : v, env' : v sem_env while r : α state # (v, v) result is free; it states evaluate_state F (env,s,Val v,[(Craise (),env')]) r ⇔ exists clk : num, r = (s with clock := clk, Rerr (Rraise v)). Lean evaluateStateValRaiseCtxt takes env s v env' r in HOL first-occurrence order, keeps shared σ, renders Val as .val, Craise as .craise, evaluate_state as EvaluateState, F as false and Rerr/Rraise as .err/.raise, and uses the singleton context [((.craise ()), env')]. The proof cases the value state and the single context frame, using the craise context rule and nil tail in reverse. Proof-length note: HOL's proof is 3 lines; this port is 22 lines (about 7.3x), because both directions of the biconditional and the two context constructors are written explicitly. No quantifier, premise or carrier change; the statement mentions EvaluateState and EvaluateCtxt under SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/bigSmallEquivScript.sml",
+  "hol_name": "evaluate_change_state",
+  "hol_line": 1173,
+  "lean_path": "Flapjack/AltSemantics/BigSmallEquiv.lean",
+  "lean_name": "evaluateChangeState",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay evaluate_change_state_typed in big_small_equiv_typed_probe.out for the local HOL theorem at bigSmallEquivScript.sml:1173-1176, stated via Q.prove and GEN_ALL: evaluate a b c d (e,f) ∧ c = c' ∧ e = e' ⇒ evaluate a b c' d (e',f), with a : bool, b : v sem_env, shared state type α for c, e, c', e' and f : (v, v) result. Lean evaluateChangeState binds a b c d e f c' e' in HOL first-occurrence order, keeps shared σ and the conjunction of the evaluation and the two state equalities, renders evaluate as BigStepEvaluate and the pair argument as (e, f) and (e', f). The proof substitutes the two state equalities and returns the evaluation. HOL states this as a = Q.prove theorem without a separate Proof/QED, so no proof-length ratio applies. No quantifier, premise or carrier change; the statement mentions BigStepEvaluate under SOUNDNESS item 8."
+},
+{
   "hol_path": "cakeml/semantics/alt_semantics/proofs/bigClockScript.sml",
   "hol_name": "big_unclocked_unchanged",
   "hol_line": 19,
