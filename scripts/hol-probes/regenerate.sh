@@ -2517,6 +2517,14 @@ run_probe interp_typed_probeScript.sml interp_typed_probe.out \
   evaluate_dec_run_eval_dec_typed evaluate_decs_run_eval_decs_typed \
   "$cake_dir/semantics/alt_semantics/proofs/interpScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe fun_big_step_equiv_typed_probeScript.sml \
+  fun_big_step_equiv_typed_probe.out \
+  list_result_INJ_typed evaluate_eq_run_eval_list_typed \
+  functional_evaluate_list_typed functional_evaluate_match_typed \
+  evaluate_decs_eq_run_eval_decs_typed functional_evaluate_decs_typed \
+  functional_evaluate_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/funBigStepEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \
   big_small_invariants_typed_probe.out \
   evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \

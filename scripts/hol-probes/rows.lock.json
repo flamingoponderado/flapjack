@@ -618,6 +618,7 @@
     {"bytes": 84097, "out": "full_inline_cake_word_probe.out", "rows": 1, "sha256": "575cb6c3036d057d671da1b846b8cc83527487ad272f4c8717154e57773b541e"},
     {"bytes": 104007, "out": "full_mti_inline_cake_word_probe.out", "rows": 1, "sha256": "277159aabce9b8adedbc4c379703d98fddc6af7de6c66a30329645294f5fb562"},
     {"bytes": 1324, "out": "full_ssa_cc_trans_correct_probe.out", "rows": 2, "sha256": "04e61139a0a0eb52033a423327f04df3a1b839a3e5bbebea15ea60bd6bd5f092"},
+    {"bytes": 1925, "out": "fun_big_step_equiv_typed_probe.out", "rows": 7, "sha256": "aebc23d4a648437a0477ca0f25129e4e2a8493db9bf6e10327f3be0fca45012c"},
     {"bytes": 985, "out": "fupdate_list_append_commutes_probe.out", "rows": 12, "sha256": "e23fd59730d9ae92b5cb9a373173aa34f617e9200a8f765494a572657636a4ae"},
     {"bytes": 55, "out": "gc_combined_datatype_typed_probe.out", "rows": 1, "sha256": "eb75f77ea4c52c83cd25dd57530d52324ef2a3dcf3950c3c392b66024042cd83"},
     {"bytes": 394, "out": "gc_shared_local_typed_probe.out", "rows": 2, "sha256": "5242e1273b7ab64918d9ced09eaca00cd12aae00efd29b374b1c3713723b998b"},
