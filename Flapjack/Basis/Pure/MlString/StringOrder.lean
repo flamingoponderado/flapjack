@@ -106,7 +106,7 @@ def stringLe (s1 s2 : List HolChar) : Bool := s1 = s2 || stringLt s1 s2
 
 /-- Lexicographic comparison of character lists, matching the `Ordering` walk
 of `compare_aux` step for step. Lean-side workhorse; no HOL counterpart. -/
-private def cmpList : List HolChar → List HolChar → Ordering
+def cmpList : List HolChar → List HolChar → Ordering
   | [], [] => .eq
   | _ :: _, [] => .gt
   | [], _ :: _ => .lt
@@ -1021,5 +1021,19 @@ theorem compareAux_refl (s1 s2 : MlString) (start len : Nat)
       simp [heq]
     · rw [ite_eq_right hlt]
       simp [heq]
+
+/-- Flapjack infrastructure: computable twin of the reviewed HOL `compare`.
+It compares the exploded character lists directly and has no standalone HOL
+declaration; `compare_eq_compareComputable` proves it equals the tagged
+`compare` on every pair of strings. -/
+def compareComputable (s1 s2 : MlString) : Ordering :=
+  cmpList (explode s1) (explode s2)
+
+/-- Flapjack infrastructure: the computable string comparison agrees with the
+reviewed `compare` on all inputs. It has no standalone HOL declaration; HOL
+states the same relation through `compare_def`. -/
+theorem compare_eq_compareComputable (s1 s2 : MlString) :
+    compare s1 s2 = compareComputable s1 s2 :=
+  compare_eq_cmpList s1 s2
 
 end Flapjack.Basis.Pure.MlString.Order

@@ -4211,7 +4211,9 @@ import Flapjack.Pancake.Parser.PanPEG
 import Flapjack.Pancake.Parser.PanPEG.Exec
 import Flapjack.Pancake.Parser.PanPEG.Applied
 import Flapjack.Pancake.Parser.PanPEG.Wellformed
+import Flapjack.Pancake.Parser.PanPEG.Executable
 import Flapjack.Pancake.Parser.PanPtreeConversion
+import Flapjack.Pancake.Parser.PanPtreeConversion.Executable
 import Flapjack.CakeParser.LexerImpl
 import Flapjack.CakeParser.LexerHOL
 import Flapjack.CakeParser.PegChecks
