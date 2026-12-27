@@ -4465,6 +4465,8 @@ import Flapjack.TypeSound.Exp.Seq
 import Flapjack.TypeSound.Exp.Control
 import Flapjack.TypeSound.Exp.Constructor
 import Flapjack.TypeSound.Exp.Letrec
+import Flapjack.TypeSound.Exp.Match
+import Flapjack.TypeSound.Exp.Handle
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv
