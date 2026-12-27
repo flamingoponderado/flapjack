@@ -151106,6 +151106,15 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "build_tdefs_build_tenv",
+  "lean_path": "Flapjack/TypeSound/BuildTdefs.lean",
+  "lean_name": "buildTdefs_buildTenv",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap"],
+  "reviewer": "Source comparison with the typed replay build_tdefs_build_tenv_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds tenvT tds tids next ctMap and keeps the conjunction of EVERY (λ(_,_,ctors). ALL_DISTINCT (MAP FST ctors)) tds and LENGTH tds = LENGTH tids as one premise before nsAll2 (type_ctor (ctMap |++ REVERSE (type_def_to_ctMap tenvT next tds tids))) (build_tdefs next tds) (build_ctor_tenv tenvT tds tids). Lean keeps the binder order, renders EVERY close_dup check as the bounded universal ∀ entry ∈ tds, (entry.2.2.map Prod.fst).Nodup, keeps the conjunction as one hypothesis, spells ctMap with the canonical HolFiniteMapExact carrier type, renders |++ as updateListEq, REVERSE as List.reverse, type_def_to_ctMap as typeDefToCtMap and type_ctor as typeCtor. ctMap is a bare canonical map parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_buildTdefs_buildTenv_ctMap. The proof follows HOL's build_ctor_tenv_ind by induction on tds with tids, next and ctMap generalized: the recursive append is handled by nsAll2NsAppendStd and the IH, and the current constructors by nsAll2_alistToNs with the private helpers lookup_typeDefToCtMap_cur and forall₂_buildConstrs_of_lookup. Proof length is within 2x of HOL's 67-line proof."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "check_ctor_tenv_dups",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "checkCtorTenvDups",
