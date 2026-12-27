@@ -4473,6 +4473,11 @@ import Flapjack.TypeSound.Exp.Sound
 import Flapjack.TypeSound.Decs.Common
 import Flapjack.TypeSound.Decs.Dlet
 import Flapjack.TypeSound.Decs.Dletrec
+import Flapjack.TypeSound.Decs.List
+import Flapjack.TypeSound.Decs.Dtabbrev
+import Flapjack.TypeSound.Decs.Dexn
+import Flapjack.TypeSound.Decs.Dmod
+import Flapjack.TypeSound.Decs.Dlocal
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv

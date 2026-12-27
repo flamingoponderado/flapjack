@@ -204,7 +204,10 @@ theorem mem_typeDefToCtMap_id (tenvT : TenvAbbrev) (next : Nat) (tds : TypeDef)
 theorem extendDecEnv_empty_left (env : SemEnv Value) :
     extendDecEnv ⟨nsEmpty, nsEmpty⟩ env = env := by
   cases env with
-  | mk values constructors => cases values; cases constructors; rfl
+  | mk values constructors =>
+    cases values
+    cases constructors
+    rfl
 
 /-- The empty environment extends an environment on the left unchanged. -/
 theorem extendDecEnv_empty_right (env : SemEnv Value) :
