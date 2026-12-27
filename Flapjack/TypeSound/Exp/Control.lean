@@ -37,7 +37,7 @@ theorem expSound_raise {σ : Type}
         obtain ⟨tenvS1, htypeS1, hext1, hsType1, hsExn1, hmatch1⟩ :=
           ih (.err err) middle tenv tenvE [Texn] 0 tenvS
             ⟨subRun, htenvOk, hEok, hok, hnum, hall, htypeS,
-              by intro hne; exact absurd rfl hne, hExprTypes⟩
+              fun hne => absurd rfl hne, hExprTypes⟩
         dsimp only at hrun
         obtain ⟨rfl, rfl⟩ := hrun
         cases err with
@@ -54,7 +54,7 @@ theorem expSound_raise {σ : Type}
         obtain ⟨tenvS1, htypeS1, hext1, hsType1, hsExn1, hmatch1⟩ :=
           ih (.val values) middle tenv tenvE [Texn] 0 tenvS
             ⟨subRun, htenvOk, hEok, hok, hnum, hall, htypeS,
-              by intro hne; exact absurd rfl hne, hExprTypes⟩
+              fun hne => absurd rfl hne, hExprTypes⟩
         dsimp only at hrun
         obtain ⟨rfl, rfl⟩ := hrun
         obtain ⟨v, hvalues, hv⟩ := forall₂_singleton hmatch1
@@ -136,7 +136,7 @@ theorem expSound_if {σ : Type}
           obtain ⟨tenvS2, htypeS2, hext2, hs2Type, hs2Exn, hmatch2⟩ :=
             hbranch r s' tenv tenvE [tHead] 0 tenvS1
               ⟨hrun, htenvOk, hEok, hok, hnum, hall1, htypeS1,
-                by intro hne; exact absurd rfl hne, hBranchTypes⟩
+                fun hne => absurd rfl hne, hBranchTypes⟩
           have hext := storeTypeExtension_trans tenvS tenvS1 tenvS2 ⟨hext1, hext2⟩
           exact ⟨tenvS2, htypeS2, hext, hs2Type.trans hsType1,
             hs2Exn.trans hsExn1, hmatch2⟩
@@ -153,7 +153,7 @@ theorem expSound_if {σ : Type}
           obtain ⟨tenvS2, htypeS2, hext2, hs2Type, hs2Exn, hmatch2⟩ :=
             hbranch r s' tenv tenvE [tHead] 0 tenvS1
               ⟨hrun, htenvOk, hEok, hok, hnum, hall1, htypeS1,
-                by intro hne; exact absurd rfl hne, hBranchTypes⟩
+                fun hne => absurd rfl hne, hBranchTypes⟩
           have hext := storeTypeExtension_trans tenvS tenvS1 tenvS2 ⟨hext1, hext2⟩
           exact ⟨tenvS2, htypeS2, hext, hs2Type.trans hsType1,
             hs2Exn.trans hsExn1, hmatch2⟩
@@ -235,7 +235,7 @@ theorem expSound_log {σ : Type}
             obtain ⟨tenvS2, htypeS2, hext2, hs2Type, hs2Exn, hmatch2⟩ :=
               hbranch r s' tenv tenvE [Tbool] 0 tenvS1
                 ⟨hrun, htenvOk, hEok, hok, hnum, hall1, htypeS1,
-                  by intro hne; exact absurd rfl hne, hSecondTypes⟩
+                  fun hne => absurd rfl hne, hSecondTypes⟩
             have hext := storeTypeExtension_trans tenvS tenvS1 tenvS2 ⟨hext1, hext2⟩
             exact ⟨tenvS2, htypeS2, hext, hs2Type.trans hsType1,
               hs2Exn.trans hsExn1, hmatch2⟩
@@ -270,7 +270,7 @@ theorem expSound_log {σ : Type}
             obtain ⟨tenvS2, htypeS2, hext2, hs2Type, hs2Exn, hmatch2⟩ :=
               hbranch r s' tenv tenvE [Tbool] 0 tenvS1
                 ⟨hrun, htenvOk, hEok, hok, hnum, hall1, htypeS1,
-                  by intro hne; exact absurd rfl hne, hSecondTypes⟩
+                  fun hne => absurd rfl hne, hSecondTypes⟩
             have hext := storeTypeExtension_trans tenvS tenvS1 tenvS2 ⟨hext1, hext2⟩
             exact ⟨tenvS2, htypeS2, hext, hs2Type.trans hsType1,
               hs2Exn.trans hsExn1, hmatch2⟩
@@ -377,7 +377,7 @@ theorem expSound_let {σ : Type}
         obtain ⟨tenvS2, htypeS2, hext2, hs2Type, hs2Exn, hmatch2⟩ :=
           hbodySound r s' tenv tenvE' [tHead] 0 tenvS1
             ⟨hrun, htenvOk, hEok', hok, hnum', hall', htypeS1,
-              by intro hne; exact absurd rfl hne, hBodyTypes⟩
+              fun hne => absurd rfl hne, hBodyTypes⟩
         have hext := storeTypeExtension_trans tenvS tenvS1 tenvS2 ⟨hext1, hext2⟩
         exact ⟨tenvS2, htypeS2, hext, hs2Type.trans hsType1,
           hs2Exn.trans hsExn1, hmatch2⟩

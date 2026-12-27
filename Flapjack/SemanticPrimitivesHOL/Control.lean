@@ -45,7 +45,15 @@ theorem doLog_boolValue (op : Lop) (b : Bool) (expr : AstHOL.Exp) :
       match op, b with
       | .andalso, true | .orelse, false => some (.exp expr)
       | .andalso, false | .orelse, true => some (.val (boolValue b)) := by
-  cases op <;> cases b <;> rfl
+  cases op with
+  | andalso =>
+    cases b with
+    | true => rfl
+    | false => rfl
+  | orelse =>
+    cases b with
+    | true => rfl
+    | false => rfl
 
 /-- Flapjack infrastructure: successful source conditionals expose the Boolean
 constructor and selected branch. -/

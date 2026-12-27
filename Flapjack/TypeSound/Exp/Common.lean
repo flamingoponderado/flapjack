@@ -97,6 +97,14 @@ theorem expNumTvs_bindTvar (tvs : Nat) (tenvE : TenvValExp)
   | zero => simp [bindTvar, hzero]
   | succ n => simp [bindTvar, numTvs, hzero]
 
+
+/-- The source list value predicate is the Boolean `all isValue` traversal. -/
+theorem isValueList_eq_all (es : List AstHOL.Exp) :
+    isValueList es = es.all isValue := by
+  induction es with
+  | nil => simp [isValueList]
+  | cons e rest ih => simp [isValueList, ih]
+
 /-- A singleton expression that is not a value forces the type-variable counter to zero. -/
 theorem expTvs_zero_of_not_value
     {tvs : Nat} {e : AstHOL.Exp}
