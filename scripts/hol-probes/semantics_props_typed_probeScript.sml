@@ -57,3 +57,4 @@ val _ = emit "implements_IMP_implements_typed" "implements'_IMP_implements";
 val _ = emit "semantics_prog_Terminate_not_Fail_typed" "semantics_prog_Terminate_not_Fail";
 val _ = emit "semantics_prog_Diverge_not_Fail_typed" "semantics_prog_Diverge_not_Fail";
 val _ = emit "state_invariant_def_typed" "state_invariant_def";
+val _ = emit "semantics_deterministic_typed" "semantics_deterministic";

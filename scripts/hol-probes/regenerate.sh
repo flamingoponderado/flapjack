@@ -12483,7 +12483,7 @@ run_probe word_inst_typed_probeScript.sml word_inst_typed_probe.out \
 run_probe semantics_props_typed_probeScript.sml semantics_props_typed_probe.out \
   with_clock_ffi_typed clock_lemmas_typed \
   extend_with_resource_limit_def_typed extend_with_resource_limit_not_fail_typed implements_def_typed implements_trans_typed evaluate_prog_events_determ_typed evaluate_prog_io_events_chain_typed semantics_prog_total_typed semantics_prog_deterministic_typed \
-  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed state_invariant_def_typed \
+  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed state_invariant_def_typed semantics_deterministic_typed \
   "$cake_dir/semantics/proofs/semanticsPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -14076,6 +14076,7 @@ run_probe sem_prims_types_typed_probeScript.sml sem_prims_types_typed_probe.out 
 
 run_probe semantics_defs_typed_probeScript.sml semantics_defs_typed_probe.out \
   evaluate_prog_with_clock_def_typed semantics_prog_def_typed \
+  parse_def_typed semantics_def_typed semantics_init_def_typed \
   "$cake_dir/semantics/semanticsScript.sml" "$cake_dir/semantics"
 
 run_probe tokens_defs_typed_probeScript.sml tokens_defs_typed_probe.out \

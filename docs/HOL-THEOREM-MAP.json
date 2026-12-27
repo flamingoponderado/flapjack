@@ -126245,6 +126245,32 @@
   "reviewer": "Compared all three typed semantics_definition observation clauses: termination preserves the FFI-outcome and timeout distinction, event equality and type-error exclusion; divergence requires timeout at every clock and the lprefix least upper bound of exactly the clock-indexed traces; failure is existence of a type-error clock. The finite-program empty_iff is proved independently in HOL and Lean. The reviewed evaluator inherits the doApp rational-cut assumption. Inherits the reals_as_rational_cuts assumption through its dependencies."
 },
 {
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "parse_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "parse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture parse_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out): `\u2200(toks :(token # locs) list). parse toks = case some(pt :(token, MMLnonT, locs) parsetree). valid_lptree cmlG pt \u2227 ptree_head pt = NN nTopLevelDecs \u2227 real_fringe pt = MAP (TK ## I) toks of NONE => NONE | SOME p => ptree_TopLevelDecs p`. Lean binds the single token-location list toks at List (Token \u00d7 Locs) (fixed CakeML token and locs carriers, no independent type variables), uses reviewed validLptree, treeHead and realFringe with Flapjack.CakeParser.cmlG and the same conjunction in the same order (validity, top-level head as .nt (.inl .nTopLevelDecs), fringe equality via Symbol.tok on each token pair), renders HOL's some binder by the reviewed holOptionSome, and converts the selected tree with the tagged ptreeTopLevelDecsHOL. No finite-map or word carrier appears in the signature."
+},
+{
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "semantics_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "semantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out; also cake_type_env_probe.out): `\u2200(state :\u03b1 state) (prelude :dec list) (input :string). semantics state prelude input = case parse (lexer_fun input) of NONE => CannotParse | SOME prog => if can_type_prog state (prelude ++ prog) then Execute (semantics_prog state.sem_st state.sem_env (prelude ++ prog)) else IllTyped`. Lean keeps the same binder order state, prelude, input with the single state FFI type variable \u03b1 as {\u03c3 : Type}; HOL string is char list, rendered List HolChar (BitVec 8), and lexer_fun is the tagged lexerFunHOL. parse is parse_def, can_type_prog is canTypeProg, semantics_prog is semanticsProg; SourceState fields semSt/semEnv and SourceSemantics constructors cannotParse/illTyped/execute correspond to HOL's sem_st/sem_env and CannotParse/IllTyped/Execute, with the behavior set rendered as a predicate. The if is HOL's classical decision on Prop. No finite map appears in the signature. Inherits reals_as_rational_cuts through semanticsProg/evaluateProgWithClock/evaluateDecs (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "semantics_init_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "semanticsInit",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_init_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out): `\u2200(ffi :\u03b1 ffi_state). semantics_init ffi = semantics <|sem_st := FST (THE (prim_sem_env ffi)); sem_env := SND(THE (prim_sem_env ffi)); tenv := prim_tenv; type_ids := prim_type_ids|>`. Lean keeps the single FFI binder ffi with type variable \u03b1 as {\u03c3 : Type}; semantics_init ffi is the same partial application of semantics (returning List Dec \u2192 List HolChar \u2192 SourceSemantics). THE (prim_sem_env ffi) is the reviewed primSemEnvThe rendering (holThe with the inhabitedness witness built from ffi and the empty declaration environment, the same rendering accepted for prim_type_sound_invariants), FST/SND are the pair projections, and the state record uses the tagged SourceState fields tenv, typeIds, semSt, semEnv with primTenv and primTypeIds. No finite map appears in the signature. Inherits reals_as_rational_cuts through primSemEnvThe/primSemEnv/evaluateDecs (SOUNDNESS item 8)."
+},
+{
     "hol_path": "cakeml/semantics/primTypesScript.sml",
     "hol_name": "add_to_sem_env_def",
     "lean_path": "Flapjack/PrimTypesHOL.lean",
@@ -153141,6 +153167,15 @@
   "statement_status": "reviewed_fmap_as_finite_support_existentials",
   "fmap_as_finite_support_existentials": ["ctors", "store"],
   "reviewer": "Source comparison with the typed capture state_invariant_def_typed (scripts/hol-probes/semantics_props_typed_probe.out): ∀(st :α state). state_invariant st ⇔ ∃(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t). FRANGE (((SND :t list # num -> num) ∘ (SND :mlstring list # t list # num -> t list # num)) o_f ctMap) ⊆ st.type_ids ∧ type_sound_invariant st.sem_st st.sem_env ctMap tenvS (∅ :num -> bool) st.tenv. The state type is the tagged SourceState (semanticsScript `state`), whose field order tenv, typeIds, semSt, semEnv matches the record. HOL's `(SND ∘ SND)` selects the `num` component of each constructor entry, so the composition is `composeFun (fun entry => entry.2.2) ctors`; FRANGE is the tagged `range`, `⊆` compares sets, and `(∅ :num -> bool)` is the empty type-identifier set `(∅ : Set Nat)`. Both ctMap and tenvS are HOL existential binders, rendered as the existential `ctors` and `store` at the canonical HolFiniteMapExact translation, hence fmap_as_finite_support_existentials and the two same-module roundtrip witnesses holFmapAsFiniteSupportExistentialWitness_stateInvariant_ctors/_store."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
+  "hol_name": "semantics_deterministic",
+  "lean_path": "Flapjack/SemanticsProps/Determinism.lean",
+  "lean_name": "semanticsDeterministic",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_deterministic_typed (scripts/hol-probes/semantics_props_typed_probe.out): `state_invariant (st :\u03b1 state) \u21d2 semantics st (prelude :dec list) (inp :string) = Execute (bs :behaviour -> bool) \u21d2 \u2203(b :behaviour). bs = {b} \u2227 b \u2260 Fail`. Lean keeps the free-variable order st, prelude, inp, bs and the two implications as separate hypotheses, with the single state type variable \u03b1 as {\u03c3 : Type}, inp : List HolChar for HOL string, SourceState/SourceSemantics for state/semantics, and HOL's singleton behavior set {b} rendered as the predicate fun behaviour => behaviour = b. The proof follows HOL's argument: unfold state_invariant and semantics, split parse and can_type_prog, obtain b from semantics_prog_total, use semantics_prog_deterministic for the singleton equality, and use semantics_type_sound after re-establishing consistent_ctMap with the fresh type IDs (from the range containment in state_invariant and the disjointness in can_type_prog). Finite maps occur only inside the tagged stateInvariant/typeSoundInvariant definitions, not in the theorem signature. Inherits reals_as_rational_cuts through semantics/semanticsProg (SOUNDNESS item 8)."
 },
 {
   "hol_path": "HOL/src/num/theories/arithmeticScript.sml",
