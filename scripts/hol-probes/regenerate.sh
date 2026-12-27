@@ -10774,6 +10774,8 @@ run_probe type_sys_props_typed_probeScript.sml type_sys_props_typed_probe.out \
   o_f_FRANGE2_typed all_distinct_map_fst_lemma_typed \
   type_e_subst_lem5_typed \
   union_decls_empty_typed \
+  type_e_subst_lem7_typed type_e_subst_lem_typed \
+  fupdate2_union_typed remove_lambda_prod_typed \
   "$cake_dir/semantics/proofs/typeSysPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -13978,6 +13980,12 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   type_sv_weakening_typed type_s_weakening_typed type_all_env_weakening_typed \
   type_d_weakening_typed store_alloc_type_sound_typed opapp_type_sound_typed \
   build_conv_type_sound_typed EVERY_REPLICATE_typed \
+  op_type_sound_typed pat_type_sound_typed lookup_var_sound_typed \
+  exp_type_sound_typed type_e_con_check_typed decs_type_sound_no_check_typed \
+  decs_type_sound_typed semantics_type_sound_typed fst_triple_typed \
+  eq_same_type_typed remove_lambda_prod_type_sound_typed \
+  build_tdefs_build_tenv_typed weak_tenvE_bind_tvar2_typed \
+  type_e_weakening_lem_typed remove_lambda_prod_weakening_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -14079,7 +14087,8 @@ run_probe prim_types_defs_typed_probeScript.sml prim_types_defs_typed_probe.out 
   "$cake_dir/semantics/primTypesScript.sml" "$cake_dir/semantics"
 
 run_probe prim_sem_env_eq_probeScript.sml prim_sem_env_eq_probe.out \
-  prim_sem_env_eq_typed "$cake_dir/semantics/proofs/primSemEnvScript.sml" "$cake_dir/semantics/proofs"
+  prim_sem_env_eq_typed prim_type_sound_invariants_typed \
+  "$cake_dir/semantics/proofs/primSemEnvScript.sml" "$cake_dir/semantics/proofs"
 
 run_probe semantic_primitives_props_local_typed_probeScript.sml \
   semantic_primitives_props_local_typed_probe.out \

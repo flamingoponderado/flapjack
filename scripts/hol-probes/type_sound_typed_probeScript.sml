@@ -22,6 +22,8 @@ fun emit label name =
     NONE => raise Fail (label ^ " is not exported by typeSound")
   | SOME (th,_) => show label th;
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 val _ = emit "list_rel_flat_typed" "list_rel_flat";
 val _ = emit "disjoint_image_typed" "disjoint_image";
 val _ = emit "v_unchanged_typed" "v_unchanged";
@@ -354,3 +356,60 @@ val _ = emit "opapp_type_sound_typed" "opapp_type_sound";
 val _ = emit "build_conv_type_sound_typed" "build_conv_type_sound";
 
 val _ = emit "EVERY_REPLICATE_typed" "EVERY_REPLICATE";
+
+val _ = emit "op_type_sound_typed" "op_type_sound";
+val _ = emit "pat_type_sound_typed" "pat_type_sound";
+val _ = emit "lookup_var_sound_typed" "lookup_var_sound";
+val _ = emit "exp_type_sound_typed" "exp_type_sound";
+val _ = emit "type_e_con_check_typed" "type_e_con_check";
+val _ = emit "decs_type_sound_no_check_typed" "decs_type_sound_no_check";
+val _ = emit "decs_type_sound_typed" "decs_type_sound";
+val _ = emit "semantics_type_sound_typed" "semantics_type_sound";
+
+(* Local typeSound statements replayed verbatim from the source. *)
+val _ = show_term "fst_triple_typed"
+  (Parse.Term `(\ (x,y,z). x) = FST`);
+val _ = show_term "eq_same_type_typed"
+  (Parse.Term `
+    (!v1 v2 tvs ctMap cns tenvS t.
+       ctMap_ok ctMap ∧
+       type_v tvs ctMap tenvS v1 t ∧
+       type_v tvs ctMap tenvS v2 t
+       ⇒
+       do_eq v1 v2 ≠ Eq_type_error) ∧
+    (!vs1 vs2 tvs ctMap cns tenvS ts.
+       ctMap_ok ctMap ∧
+       LIST_REL (type_v tvs ctMap tenvS) vs1 ts ∧
+       LIST_REL (type_v tvs ctMap tenvS) vs2 ts
+       ⇒
+       do_eq_list vs1 vs2 ≠ Eq_type_error)`);
+val _ = show_term "remove_lambda_prod_type_sound_typed"
+  (Parse.Term `(\ (x,y). P x y) = (\xy. P (FST xy) (SND xy))`);
+val _ = show_term "build_tdefs_build_tenv_typed"
+  (Parse.Term `
+    !tenvT (tds : type_def) (tids : type_ident list) next (ctMap : ctMap).
+      EVERY (λ(_, _, ctors). ALL_DISTINCT (MAP FST ctors)) tds ∧
+      LENGTH tds = LENGTH tids ⇒
+      nsAll2
+        (type_ctor (ctMap |++ REVERSE (type_def_to_ctMap tenvT next tds tids)))
+        (build_tdefs next tds : env_ctor)
+        (build_ctor_tenv tenvT tds tids)`);
+
+(* Local weakening statements replayed verbatim from the source. *)
+val _ = show_term "weak_tenvE_bind_tvar2_typed"
+  (Parse.Term `
+    !tenv tenv' n tvs t.
+    tenv_val_exp_ok tenv ∧
+    num_tvs tenv = 0 ∧
+    weak_tenvE tenv' tenv ⇒
+    weak_tenvE (bind_tvar tvs tenv') (bind_tvar 0 tenv)`);
+val _ = show_term "type_e_weakening_lem_typed"
+  (Parse.Term `
+    (!tenv tenvE e t. type_e tenv tenvE e t ⇒
+      ∀tenv' tenvE'. weak tenv' tenv ∧ weak_tenvE tenvE' tenvE ⇒ type_e tenv' tenvE' e t) ∧
+   (!tenv tenvE es ts. type_es tenv tenvE es ts ⇒
+      ∀tenv' tenvE'. weak tenv' tenv ∧ weak_tenvE tenvE' tenvE ⇒ type_es tenv' tenvE' es ts) ∧
+   (!tenv tenvE funs bindings. type_funs tenv tenvE funs bindings ⇒
+      ∀tenv' tenvE'. weak tenv' tenv ∧ weak_tenvE tenvE' tenvE ⇒ type_funs tenv' tenvE' funs bindings)`);
+val _ = show_term "remove_lambda_prod_weakening_typed"
+  (Parse.Term `(\(x,y). P x y) = (\xy. P (FST xy) (SND xy))`);

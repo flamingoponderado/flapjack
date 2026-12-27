@@ -180,3 +180,32 @@ val _ = show_term "type_e_subst_lem5_typed"
      MAP (deBruijn_subst (n + inc + n') (MAP (deBruijn_inc 0 (n + inc + n')) targs))
        (MAP (deBruijn_inc n inc) ts))`);
 val _ = emit "union_decls_empty_typed" "union_decls_empty";
+
+(* Local typeSysProps statements replayed verbatim from the source. *)
+val _ = show_term "type_e_subst_lem7_typed"
+  (Parse.Term `
+    (!t sk targs targs' tvs' tvs''.
+    (deBruijn_subst sk (MAP (deBruijn_inc 0 sk) targs') (deBruijn_subst 0 targs t) =
+     deBruijn_subst 0 (MAP (deBruijn_subst sk (MAP (deBruijn_inc 0 sk) targs')) targs)
+       (deBruijn_subst (LENGTH targs + sk) (MAP (deBruijn_inc 0 (LENGTH targs + sk)) targs') t))) ∧
+   (!ts sk targs targs' tvs' tvs''.
+    (MAP (deBruijn_subst sk (MAP (deBruijn_inc 0 sk) targs')) (MAP (deBruijn_subst 0 targs) ts) =
+    (MAP (deBruijn_subst 0 (MAP (deBruijn_subst sk (MAP (deBruijn_inc 0 sk) targs')) targs))
+         (MAP (deBruijn_subst (LENGTH targs + sk) (MAP (deBruijn_inc 0 (LENGTH targs + sk)) targs')) ts))))`);
+val _ = show_term "type_e_subst_lem_typed"
+  (Parse.Term `
+    ∀tenv tenvE e t targs tvs targs'.
+    type_e tenv (Bind_name x 0 t1 (bind_tvar (LENGTH targs) tenvE)) e t ∧
+    num_tvs tenvE = 0 ∧
+    tenv_abbrev_ok tenv.t ∧
+    tenv_ctor_ok tenv.c ∧
+    tenv_val_ok tenv.v ∧
+    tenv_val_exp_ok (bind_tvar (LENGTH targs) tenvE) ∧
+    EVERY (check_freevars tvs []) targs ∧
+    check_freevars (LENGTH targs) [] t1
+    ⇒
+    type_e tenv (Bind_name x 0 (deBruijn_subst 0 targs t1) (bind_tvar tvs tenvE)) e (deBruijn_subst 0 targs t)`);
+val _ = show_term "fupdate2_union_typed"
+  (Parse.Term `!m a1 a2. m |++ a1 |++ a2 = FEMPTY |++ a2 ⊌ (m |++ a1)`);
+val _ = show_term "remove_lambda_prod_typed"
+  (Parse.Term `(\(x,y). P x y) = (\xy. P (FST xy) (SND xy))`);

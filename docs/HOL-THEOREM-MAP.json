@@ -151333,6 +151333,30 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "type_e_weakening_lem",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "type_e_weakening_lem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_weakening_lem_typed (scripts/hol-probes/type_sound_typed_probe.out): the three conjuncts bind tenv, tenvE, then the expression (or expression list, or function list with its bindings) and its type(s), then the derivation, then tenv' and tenvE' with HOL's single conjunction premise (weak tenv' tenv /\\ weak_tenvE tenvE' tenvE) kept as one Lean hypothesis, which is why the signature sweep flags this row under A. The type_env, tenv_val_exp and t carriers have no representation qualifier. HOL's proof is 84 lines; this port is 208 lines (8 own plus 200 private-helper lines, about 2.5x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "weak_tenvE_bind_tvar2",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "weakTenvE_bind_tvar2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture weak_tenvE_bind_tvar2_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds tenv, tenv', n, tvs and t with n and t at the independent type variables 'a and 'b; Lean retains that order with {α β : Type}, (_n : α), (tvs : Nat) and (_t : β), and keeps HOL's three-conjunct premise as one hypothesis (tenv_val_exp_ok tenv /\\ num_tvs tenv = 0 /\\ weak_tenvE tenv' tenv). The conclusion is the same weak_tenvE (bind_tvar tvs tenv') (bind_tvar 0 tenv). HOL's proof is 2 lines; this port is 18 lines (about 9x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "remove_lambda_prod",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "removeLambdaProd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture remove_lambda_prod_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL's P has the three independent type variables 'a, 'b and 'c and the lambda terms have type 'a # 'b -> 'c; Lean keeps independent {α β γ : Type}, P : α -> β -> γ, and the same tuple-destructuring lambda and FST/SND projection equality, proved by rfl."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
   "hol_name": "type_v_weakening",
   "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
   "lean_name": "typeV_weakening",
