@@ -13649,6 +13649,13 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 
+run_probe cml_parse_typed_probeScript.sml cml_parse_typed_probe.out \
+  destResult_def_typed_cml pegresult_bind_def_typed pegresult_choice_def_typed \
+  toks_to_loc_def_typed pegresult_guard_def_typed optlift_def_typed \
+  cmlParseExpr_def_typed parse_prog_def_typed \
+  "$cake_dir/compiler/parsing/cmlParseScript.sml" \
+  "$cake_dir/compiler/parsing"
+
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   grammar_typed ptree_fringe_def_typed real_fringe_def_typed valid_locs_def_typed \
   valid_ptree_def_typed complete_ptree_def_typed valid_lptree_def_typed \

@@ -4249,6 +4249,7 @@ import Flapjack.CakeParser.PtreeConversion.DetuplifyPmatch
 import Flapjack.CakeParser.PtreeConversion.State
 import Flapjack.CakeParser.PtreeConversion.Converters
 import Flapjack.CakeParser.PtreeConversion.Decls
+import Flapjack.CakeParser.CmlParse
 import Flapjack.CakeParser.PtreeConversionProps
 import Flapjack.CakeParser.Frontend
 import Flapjack.CakeParser.Sexp
