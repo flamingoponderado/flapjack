@@ -180,9 +180,10 @@ private theorem primCtMap_ok : ctMapOk primCtMap := by
     have hm1 := primCtMap_lookup_mem hlook1
     have hm2 := primCtMap_lookup_mem hlook2
     rcases hm1 with ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ |
-      ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ <;>
-    rcases hm2 with ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ |
-      ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩
+      ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩ | ⟨rfl, hv1⟩
+    all_goals
+      rcases hm2 with ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ |
+        ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩ | ⟨rfl, hv2⟩
     all_goals simp_all [sameType, bindStamp, divStamp, chrStamp, subscriptStamp,
       boolTypeNum, listTypeNum, TlistNum, TboolNum, TexnNum]
 
@@ -245,7 +246,8 @@ private theorem primTenv_ok : tenvOk primTenv := by
   unfold tenvOk tenvValOk tenvCtorOk tenvAbbrevOk
   refine ⟨?_, ?_, ?_⟩
   · intro id value found
-    cases id <;> simp [primTenv, nsEmpty, nsLookup, List.lookup] at found
+    cases id
+    all_goals simp [primTenv, nsEmpty, nsLookup, List.lookup] at found
   · apply nsAllAlistToNs
     intro entry hmem
     simp at hmem

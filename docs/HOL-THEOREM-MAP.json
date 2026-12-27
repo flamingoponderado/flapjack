@@ -157521,6 +157521,22 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst",
+  "lean_path": "Flapjack/TypeSysProps/ExpressionSubst.lean",
+  "lean_name": "typeESubst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tenv tenvE e t, concludes the implication to tenvE1 targs tvs targs' with one conjunction premise, and shares the free tenvE2 across all three conjuncts (type_e, type_es, type_funs); there are no independent HOL type variables. Lean binds tenvE2 once at the theorem head, keeps the three conjuncts and every explicit binder in HOL order, keeps the conjunction premise as one hypothesis, and renders EVERY as targs.all and MAP as List.map. The three conjuncts are proved by the private typeE_subst_E helper and the TypeEs/TypeFuns recursor helpers. Proof length: HOL's proof is 331 lines; this port is 839 lines including the private helpers counted by proof-length.py (about 2.5x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst_lem",
+  "lean_path": "Flapjack/TypeSysProps/ExpressionSubst.lean",
+  "lean_name": "typeESubstLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_lem_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL quantifies tenv tenvE e t targs tvs targs' (with targs' : α independent and unused) and leaves x : mlstring and t1 : t free; Lean binds the explicit quantifiers in HOL order, then x and t1 in first-occurrence order, keeps the unused α as _targs', and keeps HOL's single conjunction premise as one hypothesis. The conclusion is the substituted Bind_name local environment and deBruijn_subst 0 targs t. Proof length: HOL's proof is 6 lines; this port is 20 lines (about 3.3x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
   "hol_name": "type_p_subst",
   "lean_path": "Flapjack/TypeSysProps/PatternSubst.lean",
   "lean_name": "type_p_subst",
