@@ -2109,4 +2109,167 @@ theorem eqSameType {α β : Type} :
   · intro vs1 vs2 tvs ctMap cns tenvS ts h
     exact hmain.2 vs1 vs2 tvs ctMap tenvS ts h
 
+/-- Canonical-map witness for `type_e_con_check`'s constructor map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeE_conCheck_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Original `type_e_con_check` (`typeSoundScript.sml:2069`): well-typed
+    expressions have every constructor application checked against the runtime
+    constructor namespace. HOL states the three conjuncts with free `ctMap` and
+    `envc`; Lean binds those two first and renders `EVERY` by `List.all = true`.
+    The proof follows the mutual `TypeE`/`TypeEs`/`TypeFuns`/`TypeBranches`
+    induction, with `type_env_conv_thm` and `type_es_length` discharging the
+    constructor arity check. Proof length: HOL's proof is 18 lines; this port is
+    125 lines (about 6.9x); the excess is explicit mutual-induction cases and
+    every-expression traversal lemmas where HOL's `rw[] >> fs[]` automation
+    closes most rules. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_e_con_check"
+  (fmap_as_finite_support_parameters := [ctMap])]
+theorem typeE_conCheck
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (envc : Flapjack.NamespaceHOL.Namespace MlString MlString (Nat × Stamp)) :
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT),
+      TypeE tenv tenvE e t →
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+      everyExp (oneConCheck envc) e = true) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp)
+      (ts : List SemanticT),
+      TypeEs tenv tenvE es ts →
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+      es.all (fun e => everyExp (oneConCheck envc) e) = true) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp)
+      (funs : List (MlString × MlString × AstHOL.Exp))
+      (env : List (MlString × SemanticT)),
+      TypeFuns tenv tenvE funs env →
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+      funs.all (fun entry => everyExp (oneConCheck envc) entry.2.2) = true) := by
+  refine ⟨?_, ?_, ?_⟩
+  all_goals
+    intro tenv tenvE eOrEsOrFuns tOrTsOrEnv typed
+    let P := fun (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT)
+      (_ : TypeE tenv tenvE e t) =>
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+        everyExp (oneConCheck envc) e = true
+    let Ps := fun (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT)
+      (_ : TypeEs tenv tenvE es ts) =>
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+        es.all (fun e => everyExp (oneConCheck envc) e) = true
+    let Pf := fun (tenvE : TenvValExp) (funs : List (MlString × MlString × AstHOL.Exp))
+      (bindings : List (MlString × SemanticT)) (_ : TypeFuns tenv tenvE funs bindings) =>
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+        funs.all (fun entry => everyExp (oneConCheck envc) entry.2.2) = true
+    let Pb := fun (tenvE : TenvValExp) (input output : SemanticT)
+      (clauses : List (AstHOL.Pat × AstHOL.Exp))
+      (_ : TypeBranches tenv tenvE input output clauses) =>
+      Flapjack.NamespaceHOL.nsAll2 (typeCtor ctMap) envc tenv.c →
+        clauses.all (fun clause => everyExp (oneConCheck envc) clause.2) = true
+    first
+    | refine TypeE.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf)
+        (motive_4 := Pb) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+        ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeEs.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf)
+        (motive_4 := Pb) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+        ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeFuns.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf)
+        (motive_4 := Pb) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+        ?_ ?_ ?_ ?_ ?_ typed
+    all_goals dsimp only [P, Ps, Pf, Pb] at *
+    case refine_1 =>
+      intro localEnv n hcons
+      simp [everyExp, oneConCheck]
+    case refine_2 =>
+      intro localEnv c hcons
+      simp [everyExp, oneConCheck]
+    case refine_3 =>
+      intro localEnv s hcons
+      simp [everyExp, oneConCheck]
+    case refine_4 =>
+      intro localEnv w hcons
+      simp [everyExp, oneConCheck]
+    case refine_5 =>
+      intro localEnv w hcons
+      simp [everyExp, oneConCheck]
+    case refine_6 =>
+      intro localEnv w hcons
+      simp [everyExp, oneConCheck]
+    case refine_7 =>
+      intro localEnv e t free h ih hcons
+      simp [everyExp, oneConCheck, ih hcons]
+    case refine_8 =>
+      intro localEnv e clauses t h nonempty hb ih ihb hcons
+      have hbody := ih hcons
+      have hclauses := ihb hcons
+      simp [everyExp, oneConCheck, everyExpClauses_eq_all, hbody, hclauses]
+    case refine_9 =>
+      intro localEnv name es params id args types free arity h lookup ih hcons
+      have htyped := ih hcons
+      have hlook := (typeEnvConv_thm ctMap envc tenv.c name params types () id hcons).1
+        lookup
+      obtain ⟨stamp, hsome, hmap⟩ := hlook
+      have hlen : es.length = types.length := by
+        have hlen' := typeEsLength tenv localEnv es (types.map (fun t =>
+          typeSubst (typeSubstMap (params.zip args)) t)) h
+        simpa using hlen'
+      have hdo : doConCheck envc (some name) es.length = true := by
+        simp [doConCheck, hsome, hlen]
+      simp [everyExp, oneConCheck, everyExpList_eq_all, hdo, htyped]
+    case refine_10 =>
+      intro localEnv es types h ih hcons
+      have htyped := ih hcons
+      simp [everyExp, oneConCheck, doConCheck, everyExpList_eq_all, htyped]
+    case refine_11 =>
+      intro localEnv name t args tvs arity free lookup hcons
+      simp [everyExp, oneConCheck]
+    case refine_12 =>
+      intro localEnv name body t1 t2 free h ih hcons
+      simp [everyExp, oneConCheck, ih hcons]
+    case refine_13 =>
+      intro localEnv op es ts t h operator free ih hcons
+      have htyped := ih hcons
+      simp [everyExp, oneConCheck, everyExpList_eq_all, htyped]
+    case refine_14 =>
+      intro localEnv op e1 e2 h1 h2 ih1 ih2 hcons
+      simp [everyExp, oneConCheck, ih1 hcons, ih2 hcons]
+    case refine_15 =>
+      intro localEnv guard yes no t h1 h2 h3 ih1 ih2 ih3 hcons
+      simp [everyExp, oneConCheck, ih1 hcons, ih2 hcons, ih3 hcons]
+    case refine_16 =>
+      intro localEnv e clauses t1 t2 h nonempty hb ih ihb hcons
+      have hbody := ih hcons
+      have hclauses := ihb hcons
+      simp [everyExp, oneConCheck, everyExpClauses_eq_all, hbody, hclauses]
+    case refine_17 =>
+      intro localEnv name e1 e2 t1 t2 hv hb ihv ihb hcons
+      simp [everyExp, oneConCheck, ihv hcons, ihb hcons]
+    case refine_18 =>
+      intro localEnv funs e t bindings hf hb ihf ihb hcons
+      simp [everyExp, oneConCheck, everyExpFuns_eq_all, ihb hcons, ihf hcons]
+    case refine_19 =>
+      intro localEnv e t free names h ih hcons
+      simp [everyExp, oneConCheck, ih hcons]
+    case refine_20 =>
+      intro localEnv e loc t h ih hcons
+      simp [everyExp, oneConCheck, ih hcons]
+    case refine_21 =>
+      intro localEnv hcons
+      simp
+    case refine_22 =>
+      intro localEnv e es t ts hh ht ihh iht hcons
+      simp [List.all_cons, ihh hcons, iht hcons]
+    case refine_23 =>
+      intro localEnv hcons
+      simp
+    case refine_24 =>
+      intro localEnv name arg body funs bs t1 t2 free h ht unique ih iht hcons
+      simp [List.all_cons, ih hcons, iht hcons]
+    case refine_25 =>
+      intro localEnv input output hcons
+      simp
+    case refine_26 =>
+      intro localEnv input output p body rest bs nd pattern h ht ih iht hcons
+      simp [List.all_cons, ih hcons, iht hcons]
+
 end Flapjack.TypeSound

@@ -151097,6 +151097,15 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "type_e_con_check",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "typeE_conCheck",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap"],
+  "reviewer": "Source comparison with the typed replay type_e_con_check_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins three statements with free ctMap and envc. The first binds tenv tenvE e t and concludes every_exp (one_con_check envc) e from type_e and nsAll2 (type_ctor ctMap) envc tenv.c; the second binds tenv tenvE es ts and concludes EVERY (every_exp (one_con_check envc)) es; the third binds tenv tenvE funs env and concludes EVERY (λ(f,n,e). every_exp (one_con_check envc) e) funs. Lean binds the free ctMap and envc first in first-occurrence order, keeps each conjunct's binder order and curried premises, spells ctMap with the canonical HolFiniteMapExact carrier type, renders type_ctor/one_con_check as typeCtor/oneConCheck, every_exp as everyExp = true and EVERY as List.all = true. ctMap is a bare canonical map parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_typeE_conCheck_ctMap. The proof follows the mutual TypeE/TypeEs/TypeFuns/TypeBranches induction; type_env_conv_thm and type_es_length discharge the constructor arity check, and the everyExp traversal is related to the pointwise lists by Flapjack infrastructure lemmas everyExpList_eq_all/everyExpClauses_eq_all/everyExpFuns_eq_all. Proof length: HOL's proof is 18 lines; this port is 125 lines (about 6.9x); the excess is explicit mutual-induction cases where HOL's rw[] >> fs[] automation closes most rules. The signature sweep A flag is the documented multi-part-conclusion false positive: the top-level ∧ belongs to the three theorem conjuncts, not a premise."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "check_ctor_tenv_dups",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "checkCtorTenvDups",
