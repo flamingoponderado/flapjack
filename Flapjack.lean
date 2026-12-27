@@ -4344,6 +4344,7 @@ import Flapjack.TypeSysProps.CtorTenvMap
 import Flapjack.TypeSysProps.CtMap
 import Flapjack.TypeSysProps.Expression
 import Flapjack.TypeSysProps.ExpressionSubst
+import Flapjack.TypeSysProps.ValueTypingSubst
 import Flapjack.TypeSysProps.SubstInc
 import Flapjack.TypeSysProps.DbSubst
 import Flapjack.Compiler.Inference.TypeDCanon.WellFormed

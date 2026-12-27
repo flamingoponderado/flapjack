@@ -14,6 +14,7 @@ val _ = show "tenv_abbrev_ok_def_typed" typeSoundInvariantsTheory.tenv_abbrev_ok
 val _ = show "tenv_ctor_ok_def_typed" typeSoundInvariantsTheory.tenv_ctor_ok_def;
 val _ = show "tenv_val_ok_def_typed" typeSoundInvariantsTheory.tenv_val_ok_def;
 val _ = show "tenv_ok_def_typed" typeSoundInvariantsTheory.tenv_ok_def;
+val _ = show "type_v_typed" typeSoundInvariantsTheory.type_v_rules;
 (* Replay the proof from repl_typesScript.sml without building that theory in
    the read-only source checkout. *)
 val tenv_ok_prim_tenv_replay = Q.prove(

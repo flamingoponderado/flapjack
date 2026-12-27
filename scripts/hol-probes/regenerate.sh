@@ -10799,7 +10799,7 @@ run_probe env_rel_init_probeScript.sml env_rel_init_probe.out \
   "$cake_dir/compiler/inference"
 
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
-  tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed tenv_ok_prim_tenv_replay_typed \
+  tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \
   "$cake_dir/semantics/proofs"
 

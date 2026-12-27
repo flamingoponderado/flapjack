@@ -20,7 +20,7 @@ open Flapjack Flapjack.TypeSystemHOL Flapjack.AstHOL Flapjack.Basis.Pure.MlStrin
 /-- Flapjack abbreviation for the substituted local environment in
 `type_e_subst`: substituting the outer component and binding the type
 variables of the closed inner component. It has no separate HOL declaration. -/
-abbrev substLocalEnv (tenvE2 : TenvValExp) (targs : List SemanticT) (tvs : Nat)
+private abbrev substLocalEnv (tenvE2 : TenvValExp) (targs : List SemanticT) (tvs : Nat)
     (tenvE1 : TenvValExp) : TenvValExp :=
   dbMerge (deBruijnSubstTenvE targs tenvE1) (bindTvar tvs tenvE2)
 
@@ -970,7 +970,7 @@ theorem typeESubst (tenvE2 : TenvValExp) :
         targs.all (checkFreevars tvs []) = true ∧
         tenvE = dbMerge tenvE1 (bindTvar targs.length tenvE2) ∧
         targs' = targs.map (deBruijnInc 0 (numTvs tenvE1)) →
-        TypeE tenv (substLocalEnv tenvE2 targs tvs tenvE1) e
+        TypeE tenv (dbMerge (deBruijnSubstTenvE targs tenvE1) (bindTvar tvs tenvE2)) e
           (deBruijnSubst (numTvs tenvE1) targs' t)) ∧
     (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp)
         (ts : List SemanticT),
@@ -982,7 +982,7 @@ theorem typeESubst (tenvE2 : TenvValExp) :
         targs.all (checkFreevars tvs []) = true ∧
         tenvE = dbMerge tenvE1 (bindTvar targs.length tenvE2) ∧
         targs' = targs.map (deBruijnInc 0 (numTvs tenvE1)) →
-        TypeEs tenv (substLocalEnv tenvE2 targs tvs tenvE1) es
+        TypeEs tenv (dbMerge (deBruijnSubstTenvE targs tenvE1) (bindTvar tvs tenvE2)) es
           (ts.map (deBruijnSubst (numTvs tenvE1) targs'))) ∧
     ∀ (tenv : TypeEnv) (tenvE : TenvValExp)
       (funs : List (MlString × MlString × AstHOL.Exp))
@@ -995,7 +995,7 @@ theorem typeESubst (tenvE2 : TenvValExp) :
         targs.all (checkFreevars tvs []) = true ∧
         tenvE = dbMerge tenvE1 (bindTvar targs.length tenvE2) ∧
         targs' = targs.map (deBruijnInc 0 (numTvs tenvE1)) →
-        TypeFuns tenv (substLocalEnv tenvE2 targs tvs tenvE1) funs
+        TypeFuns tenv (dbMerge (deBruijnSubstTenvE targs tenvE1) (bindTvar tvs tenvE2)) funs
           (env.map fun (x, t) =>
             (x, deBruijnSubst (numTvs tenvE1) targs' t)) := by
   refine ⟨?_, ?_, ?_⟩
