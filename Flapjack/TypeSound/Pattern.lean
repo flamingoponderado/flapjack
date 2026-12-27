@@ -503,7 +503,9 @@ theorem pat_type_sound :
             ⟨hctLookup, lookupV⟩
           have hEqStamp : expected = actual :=
             of_decide_eq_true (by simpa [sameCtor] using hsameCtor)
-          have hStampEq : stampP = actual := by rw [hExpectedEq] at hEqStamp; exact hEqStamp
+          have hStampEq : stampP = actual := by
+            rw [hExpectedEq] at hEqStamp
+            exact hEqStamp
           rw [hStampEq] at hctLookup
           rw [lookupV] at hctLookup
           simp only [Option.some.injEq, Prod.mk.injEq] at hctLookup
@@ -534,7 +536,9 @@ theorem pat_type_sound :
           obtain ⟨hArityEq, hExpectedEq⟩ := hcLookup
           have hEqStamp : expected = actual :=
             of_decide_eq_true (by simpa [sameCtor] using hsameCtor)
-          have hStampEq : stampP = actual := by rw [hExpectedEq] at hEqStamp; exact hEqStamp
+          have hStampEq : stampP = actual := by
+            rw [hExpectedEq] at hEqStamp
+            exact hEqStamp
           rw [hStampEq] at hctLookup
           rw [lookupV] at hctLookup
           simp only [Option.some.injEq, Prod.mk.injEq] at hctLookup

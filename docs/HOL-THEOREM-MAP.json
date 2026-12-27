@@ -151473,6 +151473,17 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "op_type_sound",
+  "lean_path": "Flapjack/TypeSound/Op.lean",
+  "lean_name": "op_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "fmap_as_finite_support_existentials": ["tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture op_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, vs, op, ts, t, store and ffi are bound in that order; the single free HOL type variable 'ffi is Lean {σ : Type} and the FFI carrier is HolFfiState σ. The six-conjunct premise is kept as one hypothesis: good_ctMap ctMap ∧ op ≠ Opapp ∧ type_s ctMap store tenvS ∧ type_op op ts t ∧ check_freevars 0 [] t ∧ LIST_REL (type_v 0 ctMap tenvS) vs (REVERSE ts). The conclusion has the same existentials tenvS' (alpha-renamed tenvSImpl), store', ffi' and r in that order, then store_type_extension tenvS tenvS', type_s ctMap store' tenvS', do_app (store,ffi) op (REVERSE vs) = SOME ((store',ffi'),r), and the HOL result case branches in order: Rval v => type_v 0 ctMap tenvS' v t, Rraise v => type_v 0 ctMap tenvS' v Texn, Rabort Rtype_error => F, Rabort Rtimeout_error => F, Rabort (Rffi_error _) => T. The two parameter maps and the existential map use the canonical HolFiniteMapExact carrier, hence the parameter and existential qualifiers with their codec witnesses. The declaration inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through the definition closure of doApp, whose doArith and doTest branches carry the reviewed floating-point real rendering. All operator cases are untagged Flapjack helper lemmas in TypeSound/Op.lean and TypeSound/Op/*.lean; the proof follows HOL's type_op_cases and operator case split, with do_app_cases and prim_canonical_values_thm replaced by explicit case evaluation and canonical-value shape lemmas. Length note: HOL's proof has 361 nonblank lines; the Lean statement, proof and untagged helper modules total 2456 nonblank lines (about 6.8x), the excess being the explicit 43-constructor dispatch and per-operator store, copy and conversion lemmas that HOL's rewriting tactics collapse."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "build_conv_type_sound",
   "lean_path": "Flapjack/TypeSound/BuildConv.lean",
   "lean_name": "buildConv_type_sound",
