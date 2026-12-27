@@ -167857,7 +167857,7 @@
   "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
   "lean_name": "readWhile_thm",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with read_while_thm_typed: HOL states forall P input s s' rest, read_while P input s = (s', rest) => STRLEN rest <= STRLEN input. Lean readWhile_thm keeps the same binder order P, input, s, s', rest, the same pair equation premise, and List.length in place of STRLEN over List HolChar. No type variables occur."
+  "reviewer": "Source comparison with read_while_thm_typed: HOL states forall P input s s' rest, read_while P input s = (s', rest) => STRLEN rest <= STRLEN input. Lean readWhile_thm keeps the same binder order P, input, s, s', rest, the same pair equation premise, and List.length in place of STRLEN over List HolChar. No type variables occur. Q27 disclosure: HOL's 2-line proof is 16 Lean lines (about 8x), with no private helper; noted beside the declaration."
 },
 {
   "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
@@ -167929,7 +167929,7 @@
   "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
   "lean_name": "nextAtom_less",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with next_atom_LESS_typed: HOL states forall input l s l' rest, next_atom input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextAtom_less keeps the same binder order input, l, s, l', rest and the same equation premise and strict length inequality over List HolChar and the reviewed Atom/Locn/Locs carriers. No type variables occur."
+  "reviewer": "Source comparison with next_atom_LESS_typed: HOL states forall input l s l' rest, next_atom input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextAtom_less keeps the same binder order input, l, s, l', rest and the same equation premise and strict length inequality over List HolChar and the reviewed Atom/Locn/Locs carriers. No type variables occur. Q27 disclosure: HOL's 8-line proof is 162 Lean lines plus the 1-line private helper readWhile_snd_le (163 total, about 20x); noted beside the declaration."
 },
 {
   "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
@@ -167945,7 +167945,7 @@
   "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
   "lean_name": "nextToken_less",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with next_token_LESS_typed: HOL states forall s l l' rest input, next_token input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextToken_less keeps the same binder order s, l, l', rest, input and the same equation premise and strict length inequality. No type variables occur."
+  "reviewer": "Source comparison with next_token_LESS_typed: HOL states forall s l l' rest input, next_token input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextToken_less keeps the same binder order s, l, l', rest, input and the same equation premise and strict length inequality. No type variables occur. Q27 disclosure: HOL's 1-line proof is 11 Lean lines (about 11x), with no private helper; noted beside the declaration."
 },
 {
   "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
@@ -167978,6 +167978,206 @@
   "lean_name": "safePancakeLex",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with safe_pancake_lex_def_typed: Lean safePancakeLex binds output := pancakeLex input, filters with isLexErrorT on the first component, returns .inl output for the empty list and otherwise .inr of the mapped error list; the map uses miscThe (ofString empty) of destLexErrorT for the mlstring and keeps the Locn pair component, matching HOL MAP (((the empty) o destLexErrorT) ## I) and the Sum carrier (token # locs) list + (mlstring # locs) list. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancakeNT",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "PancakeNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancakeNT_typed (scripts/hol-probes/pan_peg_typed_probe.out): HOL pancakeNT has 62 nullary constructors in source order TopDecListNT through ExnDecNT; Lean PancakeNT has the same 62 constructors in the same order with the original HOL constructor names and no payloads. The Lean type name capitalizes the HOL datatype name; no type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mknt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mknt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mknt_def_typed: HOL has free α β γ with mknt ntsym : (α, pancakeNT, β, γ) pegsym equal to nt (INL ntsym : pancakeNT + num) (I : β -> β); Lean mknt {α β γ} keeps all three independent type variables in that order, fixes the grammar nonterminal to PancakeNT, renders INL as Sum.inl, I as id and pegsym as PegSym α PancakeNT β γ. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mkleaf_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mkleaf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mkleaf_def_typed: HOL has free α β γ (γ the location type) and mkleaf t : (α, β, γ) parsetree list = [Lf ((TOK (FST t)), SND t)]; Lean mkleaf {α β loc} keeps the three type variables, takes the pair α x loc, and returns [.leaf (.tok t.1, t.2)] at Grammar.ParseTree. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mknode_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mknode",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mknode_def_typed: HOL has free α β with x : β and ts : (α, β, locs) parsetree list, and mknode x ts = Nd ((INL x : β + num), ptree_list_loc ts) ts; Lean mknode {α β} fixes the location type to the reviewed Locs carrier, renders INL as .inl and ptree_list_loc as treeListLoc, and returns .node (.inl x, treeListLoc ts) ts. Both type variables and both binders are kept."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mksubtree_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mksubtree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mksubtree_def_typed: HOL has free α β with x : β and ts : (α, β, locs) parsetree list, and mksubtree x ts = [mknode x ts]; Lean mksubtree {α β} keeps both type variables, both binders, the Locs carrier and the singleton mknode list. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "consume_tok_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "consumeTok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with consume_tok_def_typed: HOL has free α β γ δ with t : α and consume_tok t : (α, β, γ list, δ) pegsym = tok ((=) t) (λ(t : α # locs). ([] : γ list)); Lean consumeTok {α β γ δ} keeps the same four independent type variables, the semantic List γ and error δ carriers, and the action returning []. HOL's total equality on α is rendered by the standard [DecidableEq α] instance with decide (x = t), the documented total-equality rendering; no guard, payload or type variable is dropped."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_tok_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepTok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_tok_def_typed: HOL has free α β γ δ with t : α and keep_tok t : (α, β, (α, γ, locs) parsetree list, δ) pegsym = tok ((=) t) (mkleaf : α # locs -> (α, γ, locs) parsetree list); Lean keepTok {α β γ δ} keeps all four type variables (parse-tree nonterminal γ, location fixed to Locs), uses mkleaf at loc Locs, and renders HOL's total equality on α by the standard [DecidableEq α] instance with decide (x = t). No guard or payload is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "consume_kw_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "consumeKw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with consume_kw_def_typed: HOL has k : keyword and consume_kw k : (token, α, β list, γ) pegsym = consume_tok (KeywordT k); Lean consumeKw {α β γ} keeps the three type variables in that order, fixes the terminal to the reviewed Token carrier, renders KeywordT as .keywordT, and calls consumeTok at the same Token carrier (whose canonical DecidableEq supplies token equality). No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_kw_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepKw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_kw_def_typed: HOL has k : keyword and keep_kw k : (token, α, (token, β, locs) parsetree list, γ) pegsym = keep_tok (KeywordT k); Lean keepKw {α β γ} keeps the three type variables, fixes the terminal to Token, renders KeywordT as .keywordT and calls keepTok with parse-tree nonterminal β and Locs locations. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_ident_def_typed: HOL keep_ident : (token, α, (token, β, locs) parsetree list, γ) pegsym matches token constructor IdentT _ as T and every other constructor as F, keeping mkleaf; Lean keepIdent {α β γ} keeps the same type variables, the same Token predicate matching .identT and the same mkleaf at Locs, with no binders or hypotheses added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_annot_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepAnnot",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_annot_def_typed: HOL keep_annot : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only AnnotCommentT _ and keeps mkleaf; Lean keepAnnot {α β γ} keeps the same type variables, Token carrier, .annotCommentT predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_ffi_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepFfiIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_ffi_ident_def_typed: HOL keep_ffi_ident : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only ForeignIdent _ and keeps mkleaf; Lean keepFfiIdent {α β γ} keeps the same type variables, Token carrier, .foreignIdent predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_int_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepInt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_int_def_typed: HOL keep_int : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only IntT _ and keeps mkleaf; Lean keepInt {α β γ} keeps the same type variables, Token carrier, .intT predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_nat_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepNat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_nat_def_typed: HOL keep_nat : (token, α, (token, β, locs) parsetree list, γ) pegsym matches IntT n as T exactly when n >= (0 : int) and every other token as F, keeping mkleaf; Lean keepNat {α β γ} keeps the same type variables, Token carrier, .intT n with decide ((0 : Int) <= n), and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "extract_sum_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "extractSum",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with extract_sum_def_typed: HOL has free α and the two conjuncts extract_sum (INL x : α + α) = x and extract_sum (INR x : α + α) = x; Lean extractSum {α} has exactly the two clauses .inl x => x and .inr x => x on the Sum α α carrier. The type variable and both clauses match."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "choicel_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "choicel",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with choicel_def_typed: HOL has free α β γ δ with choicel ([] : (α, β, γ list, δ) pegsym list) = not (empty ([] : γ list)) ([] : γ list) and choicel (h :: t) = choice h (choicel t) (extract_sum : γ list + γ list -> γ list); Lean choicel {α β γ δ} keeps the same four type variables, both clauses and the same constructors, with extractSum in place of HOL extract_sum. No guard, payload or hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pegf_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "pegf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pegf_def_typed: HOL has free α β γ δ with s : (α, β, γ list, δ) pegsym and f : γ list -> γ list, and pegf s f = seq s (empty ([] : γ list)) (λl1 l2. f l1); Lean pegf {α β γ δ} keeps all four type variables and both binders, writes .seq s (.empty ([] : List γ)) (fun l1 _ => f l1), and keeps the exact same result carrier. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "seql_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "seql",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with seql_def_typed: HOL has free α β γ δ, l : (α, β, γ list, δ) pegsym list and f : γ list -> γ list, with seql l f = pegf (FOLDR (λp acc. seq p acc (++)) (empty ([] : γ list)) l) f; Lean seql {α β γ δ} keeps all four type variables and both binders, renders FOLDR by List.foldr with the same accumulating .seq and append action and the same (.empty ([] : List γ)) seed, then applies f through pegf. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryPeg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_def_typed: HOL has free α β γ δ with s : (α, β, γ list, δ) pegsym and try s = choicel [s; empty ([] : γ list)]; Lean tryPeg {α β γ δ} keeps all four type variables and the s binder, and returns choicel [s, .empty ([] : List γ)]. The Lean name avoids the reserved word try; the statement and body are unchanged."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_default_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryDefault",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_default_def_typed: HOL has free α β γ δ ε with s : (α, β, (γ, δ, locs) parsetree list, ε) pegsym and t : γ, and try_default s t = choicel [s; empty (mkleaf (t, unknown_loc) : (γ, δ, locs) parsetree list)]; Lean tryDefault {α β γ δ} {ε} keeps all five independent type variables (α terminal, β grammar nonterminal, γ tree token, δ tree nonterminal, ε error), both binders s then t, and the same choicel of s and .empty (mkleaf (t, unknownLoc)) at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_ProgNT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryProgNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_ProgNT_def_typed: HOL has free error type α and try_ProgNT : (token, pancakeNT, (token, pancakeNT, locs) parsetree list, α) pegsym = choicel [seql [consume_tok RCurT; empty (mkleaf (KeywordT SkipK, unknown_loc))] (mksubtree ProgNT); mknt ProgNT]; Lean tryProgNT {α} keeps that same error type variable named α, fixes token and pancakeNT, and keeps both alternatives, the consumeTok RCurT, the empty mkleaf KeywordT SkipK at unknownLoc, mksubtree ProgNT and mknt ProgNT. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "pancakePeg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_def_typed: HOL has no type variables; pancake_peg : (token, pancakeNT, (token, pancakeNT, locs) parsetree list, string) peg with start = mknt TopDecListNT, the four error strings, and rules = FEMPTY |++ [all 62 (INL c, rule) entries in source order]. Lean pancakePeg keeps the same carrier with error type List HolChar (HOL string is char list), the same start and all four error strings written as (ofString ...).explode, and the same 62 rules in the same order. Renderings: FEMPTY |++ l is HolFiniteMapExact.empty.updateListEq l on the already reviewed canonical finite-map field Peg.rules; keys are Sum.inl; FLAT is List.flatten; I is id; HOL's any (K v) is fun _ => v; HOL's flip K action is fun _ b => b; token and keyword constructors are the reviewed PanLexer carriers. The record fields are set by name; the Lean Peg structure lists start first. No rule, guard, string or payload differs."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "FDOM_pancake_peg",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "FDOM_pancake_peg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with FDOM_pancake_peg_typed: HOL has FDOM pancake_peg.rules equal to the set of the 62 keys INL c : pancakeNT + num; Lean FDOM_pancake_peg states pancakePeg.rules.dom equals the same 62-key set. Renderings: FDOM is the reviewed HolFiniteMapExact.dom, INL is Sum.inl and the set literal is written in the rules table's insertion order (HOL's SIMP_CONV capture emits the reverse membership order; the set is identical). No type variables occur and every constructor key is present once."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "parse_statement_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "parseStatement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_statement_def_typed: HOL parse_statement s (s : (token # locs) list) runs peg_exec pancake_peg (mknt ProgNT) s [] NONE [] done failed and returns SOME e only for Result (Success [] [e] _), returning NONE for every other evalcase/success/failure/Looped case; Lean parseStatement keeps the same argument carrier and runs Flapjack.CakeParser.pegExec pancakePeg (mknt ProgNT) s [] none [] .done .failed, matching only .result (.success [] [e] _) to some e and returning none otherwise. Result (Success ...) is .success, the value [e] is the singleton List (ParseTree Token PancakeNT Locs), and no hypothesis is added; no type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "parse_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "parse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_def_typed: HOL parse s (s : (token # locs) list) runs peg_exec pancake_peg (mknt TopDecListNT) s [] NONE [] done failed, returning INL e for Result (Success [] [e] _), INR with the mlstring Parser could not consume all tokens at unknown_loc for the other Success shapes, INR [(implode msg, loc)] for Failure loc msg, the looped message for Looped, and the unknown-error message for EV/AP. Lean parse keeps the same carrier and Sum (ParseTree Token PancakeNT Locs) (List (MlString x Locs)) result, runs pegExec on mknt TopDecListNT, renders implode as MlString.implode over HOL string = List HolChar, uses ofString for the three mlstring messages, and keeps the same pattern order and unknownLoc. No type variables occur and no branch is dropped."
 },
 {
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",

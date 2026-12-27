@@ -303,7 +303,9 @@ def readWhile (P : HolChar → Bool) : List HolChar → List HolChar →
   | [], s => (s.reverse, [])
   | c :: cs, s => if P c then readWhile P cs (c :: s) else (s.reverse, c :: cs)
 
-/-- Original `read_while_thm`. -/
+/-- Original `read_while_thm`. Q27 disclosure: HOL proves this in 2 proof lines
+    with `Induct_on`/`rw`/`gvs`/`metis_tac`; the Lean structural induction writes
+    the two cases out in 16 lines (about 8x), with no private helper. -/
 @[hol "cakeml/pancake/parser/panLexerScript.sml" "read_while_thm"]
 theorem readWhile_thm (P : HolChar → Bool) (input s s' rest : List HolChar)
     (h : readWhile P input s = (s', rest)) :
@@ -430,7 +432,11 @@ decreasing_by
   all_goals simp_wf
   all_goals omega
 
-/-- Original `next_atom_LESS`. -/
+/-- Original `next_atom_LESS`. Q27 disclosure: HOL proves this in 8 proof lines
+    by `recInduct` with `imp_res_tac read_while_thm` and `EVERY_CASE_TAC`; Lean
+    writes one case per `nextAtom` branch in 162 lines plus the 1-line private
+    helper `readWhile_snd_le` (163 total, about 20x), as required to keep every
+    branch explicit and computable. -/
 @[hol "cakeml/pancake/parser/panLexerScript.sml" "next_atom_LESS"]
 theorem nextAtom_less :
     ∀ (input : List HolChar) (l : Locn) (s : Atom) (l' : Locs)
@@ -607,7 +613,9 @@ def nextToken (input : List HolChar) (loc : Locn) :
   | none => none
   | some (atom, locs, rest) => some (tokenOfAtom atom, locs, rest)
 
-/-- Original `next_token_LESS`. -/
+/-- Original `next_token_LESS`. Q27 disclosure: HOL proves this in 1 proof line;
+    the Lean case split on `nextAtom` is 11 lines (about 11x), with no private
+    helper. -/
 @[hol "cakeml/pancake/parser/panLexerScript.sml" "next_token_LESS"]
 theorem nextToken_less :
     ∀ (s : Token) (l : Locn) (l' : Locs) (rest input : List HolChar),

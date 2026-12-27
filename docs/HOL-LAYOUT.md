@@ -89,6 +89,7 @@ the cited name occurs in one of the two syntactic forms.
 | `pancake/proofs/pan_to_targetProofScript.sml` | `Flapjack/Pancake/Proofs/PanToTarget.lean` and its `PanToTarget/` submodules |
 | `panLangScript.sml` | `Flapjack/Pancake/PanLang.lean` (exact `mlstring`-named syntax over the faithful carriers in `Flapjack/Pancake/PanLang/Shape.lean`, `Flapjack/Pancake/PanLang/Exp.lean` and `Flapjack/Pancake/PanLang/Prog.lean` and `Flapjack/Pancake/PanLang/Decl.lean` (`fun_decl`, `decl`, `struct_info`, byte-ranged production roundtrips and the MlString-keyed struct-context pass-boundary bridge), and follow-ups) |
 | `pancake/parser/panLexerScript.sml` | `Flapjack/Pancake/Parser/PanLexer.lean` (faithful `keyword`, `token`, `atom` carriers over `List HolChar` and `MlString`; all definitions and `read_while_thm`, `next_atom_LESS`, `next_token_LESS` ports) |
+| `pancake/parser/panPEGScript.sml` | `Flapjack/Pancake/Parser/PanPEG.lean` and submodules under `Flapjack/Pancake/Parser/PanPEG/` (`pancakeNT`, all grammar helpers, `pancake_peg_def`, `FDOM_pancake_peg`, `parse_statement_def`, `parse_def`, `pancake_exec_thm`, `peg0_*` and wellformedness) |
 | `compiler/backend/word_simpScript.sml` | `Flapjack/Compiler/Backend/WordSimp.lean` |
 | `compiler/backend/proofs/word_simpProofScript.sml` | `Flapjack/Compiler/Backend/WordSimp/Proofs/` (`GcWordConst.lean` `is_gc_word_const`) |
 | `compiler/backend/proofs/wordConvsProofScript.sml` | `Flapjack/Pancake/Proofs/WordConvs/` |

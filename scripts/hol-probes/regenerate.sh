@@ -4123,6 +4123,19 @@ run_probe pan_lexer_typed_probeScript.sml pan_lexer_typed_probe.out \
   next_token_def_typed next_token_LESS_typed init_loc_def_typed \
   pancake_lex_aux_def_typed pancake_lex_def_typed safe_pancake_lex_def_typed \
   "$cake_dir/pancake/parser/panLexerScript.sml" "$cake_dir/pancake/parser"
+# Typed captures for panPEGScript.sml declarations.
+run_probe pan_peg_typed_probeScript.sml pan_peg_typed_probe.out \
+  pancakeNT_typed mknt_def_typed mkleaf_def_typed mknode_def_typed mksubtree_def_typed \
+  consume_tok_def_typed keep_tok_def_typed consume_kw_def_typed keep_kw_def_typed \
+  keep_ident_def_typed keep_annot_def_typed keep_ffi_ident_def_typed keep_int_def_typed \
+  keep_nat_def_typed extract_sum_def_typed choicel_def_typed pegf_def_typed seql_def_typed \
+  try_def_typed try_default_def_typed try_ProgNT_def_typed pancake_peg_def_typed \
+  FDOM_pancake_peg_typed pancake_exec_thm_typed parse_statement_def_typed parse_def_typed \
+  peg0_pegf_typed peg0_seql_typed peg0_keep_tok_typed \
+  peg0_consume_tok_typed peg0_keep_kw_typed peg0_consume_kw_typed peg0_keep_int_typed \
+  peg0_keep_nat_typed peg0_keep_ident_typed peg0_keep_ffi_ident_typed peg0_choicel_typed \
+  pancake_wfpeg_thm_typed pancake_wfpeg_FunNT_thm_typed PEG_wellformed_typed \
+  "$cake_dir/pancake/parser/panPEGScript.sml" "$cake_dir/pancake/parser"
 # Direct HOL EVAL rows for the original pancake_lex and safe_pancake_lex entrypoints.
 run_probe pan_lexer_hol_parity_probeScript.sml pan_lexer_hol_parity_probe.out \
   hol_lex_simple hol_lex_line_comment hol_lex_block_comment hol_lex_annot \
