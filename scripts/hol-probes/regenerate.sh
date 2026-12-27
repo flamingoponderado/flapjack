@@ -2485,6 +2485,46 @@ run_probe big_step_props_typed_probeScript.sml \
   big_evaluate_io_events_mono_typed evaluate_dec_io_events_mono_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigStepPropsScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe big_clock_typed_probeScript.sml big_clock_typed_probe.out \
+  big_unclocked_unchanged_typed lemma_typed with_clock_refs_typed \
+  big_unclocked_ignore_typed with_clock_with_clock_typed \
+  big_unclocked_typed add_to_counter_typed with_clock_clock_typed \
+  add_clock_typed clock_monotone_typed with_same_clock_typed \
+  big_clocked_unclocked_equiv_typed big_clocked_unclocked_equiv_list_typed \
+  wf_lem_typed ind_typed eval_list_total_typed eval_list_total_app_typed \
+  eval_match_total_typed eval_handle_total_typed evaluate_raise_empty_ctor_typed \
+  big_clocked_total_lem_typed big_clocked_total_typed big_clocked_list_total_typed \
+  big_clocked_timeout_0_typed big_clocked_unclocked_equiv_timeout_typed \
+  sub_from_counter_typed clocked_min_counter_typed clocked_min_counter_list_typed \
+  big_clocked_to_unclocked_typed big_clocked_to_unclocked_list_typed \
+  evaluate_decs_clocked_to_unclocked_lemma_typed \
+  evaluate_decs_clocked_to_unclocked_typed evaluate_decs_add_to_clock_lemma_typed \
+  evaluate_decs_add_to_clock_typed evaluate_decs_clock_mono_lemma_typed \
+  evaluate_decs_clock_mono_typed evaluate_decs_min_clock_lemma_typed \
+  evaluate_decs_min_clock_typed evaluate_decs_unclocked_to_clocked_lemma_typed \
+  evaluate_decs_unclocked_to_clocked_typed wf_dec_lem_typed dec_ind_typed \
+  evaluate_decs_total_lemma_typed big_clocked_dec_total_typed \
+  big_clocked_decs_total_typed big_dec_unclocked_no_timeout_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/bigClockScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe interp_typed_probeScript.sml interp_typed_probe.out \
+  run_eval_spec_lem_typed run_eval_spec_typed evaluate_run_eval_typed \
+  evaluate_run_eval_list_typed evaluate_run_eval_match_typed \
+  result_bind_def_typed result_return_def_typed result_raise_def_typed \
+  get_store_def_typed set_store_def_typed dec_clock_def_typed \
+  remove_lambda_pair_typed fst_lem_typed getOpClass_opClass_typed \
+  run_eval_def_typed run_eval_dec_def_typed run_eval_decs_spec_typed \
+  evaluate_dec_run_eval_dec_typed evaluate_decs_run_eval_decs_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/interpScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe fun_big_step_equiv_typed_probeScript.sml \
+  fun_big_step_equiv_typed_probe.out \
+  list_result_INJ_typed evaluate_eq_run_eval_list_typed \
+  functional_evaluate_list_typed functional_evaluate_match_typed \
+  evaluate_decs_eq_run_eval_decs_typed functional_evaluate_decs_typed \
+  functional_evaluate_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/funBigStepEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe big_small_invariants_typed_probeScript.sml \
   big_small_invariants_typed_probe.out \
   evaluate_ctxt_type_typed evaluate_ctxt_rules_typed \
@@ -2500,6 +2540,34 @@ run_probe big_small_equiv_typed_probeScript.sml \
   big_small_equiv_typed_probe.out \
   result_cases_typed to_small_st_def_typed to_small_st_with_clock_typed \
   to_small_res_def_typed do_opapp_too_many_typed opClass_op_Force_typed \
+  big_exp_to_small_exp_typed evaluate_ctxts_cons_typed \
+  evaluate_state_app_cons_typed one_step_backward_typed \
+  evaluate_ctxts_type_error_typed evaluate_ctxts_type_error_matchable_typed \
+  evaluate_list_NIL_typed one_step_backward_type_error_typed \
+  small_exp_to_big_exp_typed evaluate_state_no_ctxt_typed \
+  evaluate_state_val_no_ctxt_typed evaluate_state_val_raise_ctxt_typed \
+  evaluate_change_state_typed small_big_exp_equiv_typed \
+  e_diverges_big_clocked_typed untyped_safety_decs_typed \
+  untyped_safety_decs_alt_typed dec_diverges_big_clocked_typed \
+  decs_diverges_big_clocked_typed big_dec_to_small_dec_typed \
+  dec_diverges_imp_small_decl_diverges_typed small_big_dec_equiv_typed \
+  small_big_decs_equiv_typed small_big_dec_equiv_diverge_typed \
+  small_big_decs_equiv_diverge_typed big_exp_to_small_exp_timeout_lemma_typed \
+  big_exp_to_small_exp_timeout_typed big_dec_to_small_dec_timeout_lemma_typed \
+  big_dec_to_small_dec_timeout_typed big_decs_to_small_decs_timeout_typed \
+  combine_dec_result_alt_typed evaluate_state_no_ctxt_alt_typed \
+  evaluate_state_val_no_ctxt_alt_typed evaluate_dec_ctxts_Rerr_typed \
+  combine_dec_result_simps_typed one_step_backward_dec_typed \
+  small_dec_to_big_dec_typed evaluate_dec_state_no_ctxt_typed \
+  evaluate_match_T_total_typed evaluate_ctxt_T_total_typed \
+  evaluate_ctxts_T_total_typed evaluate_state_T_total_typed \
+  evaluate_dec_ctxt_T_total_typed evaluate_dec_ctxts_T_total_typed \
+  evaluate_dec_state_T_total_typed evaluate_ctxt_io_events_mono_typed \
+  evaluate_ctxts_io_events_mono_typed evaluate_state_io_events_mono_typed \
+  evaluate_dec_ctxt_io_events_mono_typed \
+  evaluate_dec_ctxts_io_events_mono_typed \
+  evaluate_dec_state_io_events_mono_typed \
+  lprefix_chain_evaluate_decs_typed lprefix_lub_big_small_typed \
   "$cake_dir/semantics/alt_semantics/proofs/bigSmallEquivScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe determ_typed_probeScript.sml determ_typed_probe.out \
@@ -2652,6 +2720,10 @@ run_probe itree_semantics_props_typed_probeScript.sml itree_semantics_props_type
   step_until_halt_take_step_typed cml_itree_unfold_err_typed interp_typed \
   trace_prefix_interp_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe alt_semantics_typed_probeScript.sml alt_semantics_typed_probe.out \
+  big_step_semantics_typed small_step_semantics_typed itree_semantics_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/alt_semanticsScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_semantics_equiv_typed_probeScript.sml \
   itree_semantics_equiv_typed_probe.out \
@@ -9448,7 +9520,9 @@ run_probe prim_types_program_probeScript.sml prim_types_program_probe.out \
 run_probe ast_syntax_probeScript.sml ast_syntax_probe.out \
   ast_t_datatype_typed pat_datatype_typed exp_datatype_typed dec_datatype_typed type_def_abbrev \
   pat_bindings_def_typed pat_size_def_typed ast_t_size_def_typed id_size_def_typed \
-  ast_pat1_size_typed \
+  ast_pat1_size_typed exp_size_def_typed dec_size_def_typed lop_size_def_typed \
+  locs_size_def_typed locn_size_def_typed exp_size_lit_typed exp_size_let_typed \
+  exp_size_con2_typed dec_size_dlet_typed exp_size_force_char_typed \
   "$cake_dir/semantics/astScript.sml" "$cake_dir/semantics"
 
 run_probe ast_lit_op_probeScript.sml ast_lit_op_probe.out \
@@ -13505,7 +13579,8 @@ run_probe lprefix_lub_typed_probeScript.sml lprefix_lub_typed_probe.out \
   llist_shorter_lnth_typed build_lprefix_lub_lem_typed lprefix_chain_def_typed \
   lprefix_chain_nth_def_typed lprefix_chain_nth_none_mono_typed \
   lprefix_chain_LNTHs_agree_typed lprefix_lub_def_typed lprefix_rel_def_typed \
-  lprefix_lub_equiv_chain2_typed lprefix_lub_is_chain_typed lprefix_lub_nth_typed \
+  lprefix_lub_equiv_chain_typed lprefix_lub_equiv_chain2_typed \
+  lprefix_lub_is_chain_typed lprefix_lub_nth_typed \
   lprefix_rel_lnth_typed not_exists_lprefix_chain_nth_typed prefix_chain_def_typed \
   prefix_chain_FILTER_typed prefix_chain_lprefix_chain_typed unique_lprefix_lub_typed \
   "$repo_dir/hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" \

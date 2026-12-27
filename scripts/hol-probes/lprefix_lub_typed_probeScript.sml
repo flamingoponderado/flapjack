@@ -351,6 +351,7 @@ val _ = emit_exported "lprefix_chain_nth_none_mono_typed" "lprefix_chain_nth_non
 val _ = emit_exported "lprefix_chain_LNTHs_agree_typed" "lprefix_chain_LNTHs_agree";
 val _ = emit_exported "lprefix_lub_def_typed" "lprefix_lub_def";
 val _ = emit_exported "lprefix_rel_def_typed" "lprefix_rel_def";
+val _ = emit_exported "lprefix_lub_equiv_chain_typed" "lprefix_lub_equiv_chain";
 val _ = emit_exported "lprefix_lub_equiv_chain2_typed" "lprefix_lub_equiv_chain2";
 val _ = emit_exported "lprefix_lub_is_chain_typed" "lprefix_lub_is_chain";
 val _ = emit_exported "lprefix_lub_nth_typed" "lprefix_lub_nth";

@@ -618,6 +618,28 @@ theorem IMP_equiv_lprefix_chain_conj {ls1 ls2 : HolLList α → Prop}
     equivLprefixChain ls1 ls2 :=
   IMP_equiv_lprefix_chain h.1 h.2.1 h.2.2.1 h.2.2.2
 
+/-- HOL `lprefix_lub_equiv_chain` (`lprefix_lubScript.sml:458-469`). -/
+theorem lprefix_lub_equiv_chain {ls1 ls2 : HolLList α → Prop} {ll : HolLList α}
+    (h1 : lprefixChain ls1) (h2 : lprefixChain ls2)
+    (heq : equivLprefixChain ls1 ls2) :
+    (lprefixLub ls1 ll ↔ lprefixLub ls2 ll) := by
+  rw [lprefix_lub_nth h1, lprefix_lub_nth h2]
+  constructor
+  · intro h n
+    rw [← heq n]
+    exact h n
+  · intro h n
+    rw [heq n]
+    exact h n
+
+/-- HOL `lprefix_lub_equiv_chain` (`lprefix_lubScript.sml:458-469`), with the
+    source's conjunction premise. The curried form above serves Lean callers. -/
+@[hol "hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" "lprefix_lub_equiv_chain"]
+theorem lprefix_lub_equiv_chain_conj {ls1 ls2 : HolLList α → Prop} {ll : HolLList α}
+    (h : lprefixChain ls1 ∧ lprefixChain ls2 ∧ equivLprefixChain ls1 ls2) :
+    (lprefixLub ls1 ll ↔ lprefixLub ls2 ll) :=
+  lprefix_lub_equiv_chain h.1 h.2.1 h.2.2
+
 /-- HOL `lprefix_lub_equiv_chain2` (`lprefix_lubScript.sml:471-484`). -/
 theorem lprefix_lub_equiv_chain2 {ls1 ls2 : HolLList α → Prop} {ll1 ll2 : HolLList α}
     (h1 : lprefixLub ls1 ll1) (h2 : lprefixLub ls2 ll2) :

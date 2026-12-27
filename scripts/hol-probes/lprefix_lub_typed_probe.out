@@ -18,6 +18,7 @@ lprefix_chain_nth_none_mono_typed=∀(m :num) (n :num) (ls :α llist -> bool). l
 lprefix_chain_LNTHs_agree_typed=lprefix_chain (ls :α llist -> bool) ∧ (l1 :α llist) ∈ ls ∧ (l2 :α llist) ∈ ls ∧ LNTH (n :num) l1 = SOME (x1 :α) ∧ LNTH n l2 = SOME (x2 :α) ⇒ x1 = x2
 lprefix_lub_def_typed=∀(ls :α llist -> bool) (lub :α llist). lprefix_lub ls lub ⇔ (∀(ll :α llist). ll ∈ ls ⇒ LPREFIX ll lub) ∧ ∀(ub :α llist). (∀(ll :α llist). ll ∈ ls ⇒ LPREFIX ll ub) ⇒ LPREFIX lub ub
 lprefix_rel_def_typed=∀(s1 :α llist -> bool) (s2 :α llist -> bool). lprefix_rel s1 s2 ⇔ ∀(l1 :α llist). l1 ∈ s1 ⇒ ∃(l2 :α llist). l2 ∈ s2 ∧ LPREFIX l1 l2
+lprefix_lub_equiv_chain_typed=∀(ls1 :α llist -> bool) (ls2 :α llist -> bool) (ll :α llist). lprefix_chain ls1 ∧ lprefix_chain ls2 ∧ equiv_lprefix_chain ls1 ls2 ⇒ (lprefix_lub ls1 ll ⇔ lprefix_lub ls2 ll)
 lprefix_lub_equiv_chain2_typed=∀(ls1 :α llist -> bool) (ls2 :α llist -> bool) (ll1 :α llist) (ll2 :α llist). lprefix_lub ls1 ll1 ∧ lprefix_lub ls2 ll2 ⇒ (ll1 = ll2 ⇔ equiv_lprefix_chain ls1 ls2)
 lprefix_lub_is_chain_typed=∀(ls :α llist -> bool) (ll :α llist). lprefix_lub ls ll ⇒ lprefix_chain ls
 lprefix_lub_nth_typed=∀(ls :α llist -> bool) (lub :α llist). lprefix_chain ls ⇒ (lprefix_lub ls lub ⇔ ∀(n :num). LNTH n lub = lprefix_chain_nth n ls)

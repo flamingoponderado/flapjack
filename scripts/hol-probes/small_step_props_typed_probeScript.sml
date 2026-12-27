@@ -27,27 +27,27 @@ fun replay label text =
 
 val _ = emit "application_thm_typed" "application_thm";
 val _ = replay "list_end_case_typed"
-  "!(l :'a list). l = ([] :'a list) \\/ ?x (l':'a list). l = l' ++ [x]";
+  "!l. l = [] ∨ ?x l'. l = l' ++ [x]";
 val _ = emit "small_eval_prefix_typed" "small_eval_prefix";
 val _ = emit "e_single_step_add_ctxt_typed" "e_single_step_add_ctxt";
 val _ = emit "e_single_error_add_ctxt_typed" "e_single_error_add_ctxt";
 val _ = emit "e_single_error_add_ctxt_optimise_typed"
   "e_single_error_add_ctxt_optimise";
 val _ = replay "e_step_add_ctxt_help_typed"
-  "!(st1 :v sem_env # (v store_v list # 'ffi ffi_state) # exp_val_exn # (ctxt) list) \
-   \ (st2 :v sem_env # (v store_v list # 'ffi ffi_state) # exp_val_exn # (ctxt) list). \
-   \ e_step_reln^* st1 st2 ==> \
-   \ !s1 env1 e1 c1 s2 env2 e2 c2 c'. \
-   \   (st1 = (env1,s1,e1,c1)) /\\ (st2 = (env2,s2,e2,c2)) ==> \
-   \   e_step_reln^* (env1,s1,e1,c1++c') (env2,s2,e2,c2++c')";
+  "!st1 st2. \
+   \   e_step_reln^* st1 st2 ⇒ \
+   \   !s1 env1 e1 c1 s2 env2 e2 c2 c'. \
+   \     (st1 = (env1,s1,e1,c1)) ∧ (st2 = (env2,s2,e2,c2)) \
+   \     ⇒ \
+   \     e_step_reln^* (env1,s1,e1,c1++c') (env2,s2,e2,c2++c')";
 val _ = emit "e_step_add_ctxt_typed" "e_step_add_ctxt";
 val _ = emit "e_step_raise_lemma_typed" "e_step_raise_lemma";
 val _ = emit "small_eval_err_add_ctxt_typed" "small_eval_err_add_ctxt";
 val _ = replay "small_eval_err_add_ctxt_original_typed"
   "!s env e c err c' s'. \
-   \ EVERY (\\c. (¬?pes env. c = (Chandle () pes, env))) c' \
-   \   ==> small_eval env s e c (s', Rerr err) \
-   \   ==> small_eval env s e (c++c') (s', Rerr err)";
+   \   EVERY (\c. (¬?pes env. c = (Chandle () pes, env))) c' \
+   \     ⇒ \
+   \     small_eval env s e c (s', Rerr err) ⇒ small_eval env s e (c++c') (s', Rerr err)";
 val _ = emit "small_eval_raise_typed" "small_eval_raise";
 val _ = emit "small_eval_handle_typed" "small_eval_handle";
 val _ = emit "small_eval_con_typed" "small_eval_con";
@@ -143,11 +143,11 @@ val _ = emit "small_decl_diverges_prefix_typed"
 val _ = emit "small_decl_diverges_suffix_typed"
   "small_decl_diverges_suffix";
 val _ = replay "small_decl_diverges_ExpVal_lemma_typed"
-  "!benv (st :'ffi state) env ev cs locs p dcs b. \
-   \ (decl_step_reln benv)꙳ (st,ExpVal env ev cs locs p,dcs) b /\\ \
-   \ (∀res. (e_step_reln꙳ (env,(st.refs,st.ffi),ev,cs) res ==> \
-   \   ∃res'. e_step_reln res res')) \
-   \ ==> ∃c. decl_step_reln benv b c";
+  "∀benv (st:'ffi state) env ev cs locs p dcs b. \
+   \   (decl_step_reln benv)꙳ (st,ExpVal env ev cs locs p,dcs) b ∧ \
+   \   (∀res. (e_step_reln꙳ (env,(st.refs,st.ffi),ev,cs) res ⇒ \
+   \     ∃res'. e_step_reln res res')) \
+   \   ⇒ ∃c. decl_step_reln benv b c";
 val _ = emit "small_decl_diverges_ExpVal_typed"
   "small_decl_diverges_ExpVal";
 val _ = emit "decl_step_to_Dmod_typed" "decl_step_to_Dmod";

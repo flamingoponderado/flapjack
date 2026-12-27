@@ -10,6 +10,7 @@ public import Flapjack.Misc.GeneratedSize
 namespace Flapjack.AstHOL
 
 open Flapjack.NamespaceHOL
+open Flapjack.Misc.Location
 
 /-- HOL's automatically generated `lit_size` for `ast$lit`. There is no
 separate source declaration to tag; its complete typed equations and concrete
@@ -47,6 +48,20 @@ def testSizeHOL : Test → Nat
 def primTypeSizeHOL : PrimType → Nat
   | .wordT width => 1 + wordSizeSizeHOL width
   | _ => 0
+
+/-- HOL's automatically generated `ast$lop_size`; both `lop` constructors are
+nullary, so the size is the constant `0`. -/
+def lopSizeHOL (_ : Lop) : Nat := 0
+
+/-- HOL's automatically generated `location$locn_size`. -/
+def locnSizeHOL : Locn → Nat
+  | .unknownPt => 0
+  | .eofPt => 0
+  | .posn a0 a1 => 1 + (a0 + a1)
+
+/-- HOL's automatically generated `location$locs_size`. -/
+def locsSizeHOL : Locs → Nat
+  | .locs a0 a1 => 1 + (locnSizeHOL a0 + locnSizeHOL a1)
 
 /-- The automatically generated HOL `ast$op_size`, including its field sizes.
 The datatype-generated equations have no source declaration to tag. -/
@@ -101,6 +116,88 @@ def patSize : Pat → Nat
 def pat1Size : List Pat → Nat
   | [] => 0
   | a :: rest => 1 + (patSize a + pat1Size rest)
+end
+
+mutual
+/-- HOL's automatically generated `ast$exp_size`. Like the other
+    datatype-generated sizes here it has no source declaration to tag; its
+    complete typed equations are captured as `exp_size_def_typed` in
+    `ast_syntax_probe.out`. -/
+def expSizeHOL : Exp → Nat
+  | .raise a => 1 + expSizeHOL a
+  | .handle a0 a1 => 1 + (expSizeHOL a0 + exp3SizeHOL a1)
+  | .lit a => 1 + litSizeHOL a
+  | .con a0 a1 =>
+      1 + (optionSizeHOL (idSizeHOL mlstringSizeHOL mlstringSizeHOL) a0 +
+        exp6SizeHOL a1)
+  | .var a => 1 + idSizeHOL mlstringSizeHOL mlstringSizeHOL a
+  | .fn a0 a1 => 1 + (mlstringSizeHOL a0 + expSizeHOL a1)
+  | .app a0 a1 => 1 + (opSizeHOL a0 + exp6SizeHOL a1)
+  | .log a0 a1 a2 =>
+      1 + (lopSizeHOL a0 + (expSizeHOL a1 + expSizeHOL a2))
+  | .if_ a0 a1 a2 =>
+      1 + (expSizeHOL a0 + (expSizeHOL a1 + expSizeHOL a2))
+  | .mat a0 a1 => 1 + (expSizeHOL a0 + exp3SizeHOL a1)
+  | .let_ a0 a1 a2 =>
+      1 + (optionSizeHOL mlstringSizeHOL a0 +
+        (expSizeHOL a1 + expSizeHOL a2))
+  | .letrec a0 a1 => 1 + (exp1SizeHOL a0 + expSizeHOL a1)
+  | .tannot a0 a1 => 1 + (expSizeHOL a0 + astTSize a1)
+  | .lannot a0 a1 => 1 + (expSizeHOL a0 + locsSizeHOL a1)
+/-- HOL `ast$exp1_size`: the size of the `(varN # varN # exp) list` field of
+    `Letrec`. -/
+def exp1SizeHOL : List (VarN × VarN × Exp) → Nat
+  | [] => 0
+  | a0 :: a1 => 1 + (exp2SizeHOL a0 + exp1SizeHOL a1)
+/-- HOL `ast$exp2_size`: the size of a `(varN # varN # exp)` function entry. -/
+def exp2SizeHOL : VarN × (VarN × Exp) → Nat
+  | (a0, a1) => 1 + (mlstringSizeHOL a0 + exp4SizeHOL a1)
+/-- HOL `ast$exp3_size`: the size of the `(pat # exp) list` match field. -/
+def exp3SizeHOL : List (Pat × Exp) → Nat
+  | [] => 0
+  | a0 :: a1 => 1 + (exp5SizeHOL a0 + exp3SizeHOL a1)
+/-- HOL `ast$exp4_size`: the size of the `(varN # exp)` tail of a function
+    entry. -/
+def exp4SizeHOL : VarN × Exp → Nat
+  | (a0, a1) => 1 + (mlstringSizeHOL a0 + expSizeHOL a1)
+/-- HOL `ast$exp5_size`: the size of a `(pat # exp)` match clause. -/
+def exp5SizeHOL : Pat × Exp → Nat
+  | (a0, a1) => 1 + (patSize a0 + expSizeHOL a1)
+/-- HOL `ast$exp6_size`: the size of an `exp list` field. -/
+def exp6SizeHOL : List Exp → Nat
+  | [] => 0
+  | a0 :: a1 => 1 + (expSizeHOL a0 + exp6SizeHOL a1)
+end
+
+mutual
+/-- HOL's automatically generated `ast$dec_size`. Untagged like the other
+    datatype-generated sizes; captured as `dec_size_def_typed` in
+    `ast_syntax_probe.out`. -/
+def decSizeHOL : Dec → Nat
+  | .dlet a0 a1 a2 =>
+      1 + (locsSizeHOL a0 + (patSize a1 + expSizeHOL a2))
+  | .dletrec a0 a1 =>
+      1 + (locsSizeHOL a0 +
+        listSizeHOL (pairSizeHOL mlstringSizeHOL
+          (pairSizeHOL mlstringSizeHOL expSizeHOL)) a1)
+  | .dtype a0 a1 =>
+      1 + (locsSizeHOL a0 +
+        listSizeHOL (pairSizeHOL (listSizeHOL mlstringSizeHOL)
+          (pairSizeHOL mlstringSizeHOL
+            (listSizeHOL (pairSizeHOL mlstringSizeHOL
+              (listSizeHOL astTSize))))) a1)
+  | .dtabbrev a0 a1 a2 a3 =>
+      1 + (locsSizeHOL a0 + (listSizeHOL mlstringSizeHOL a1 +
+        (mlstringSizeHOL a2 + astTSize a3)))
+  | .dexn a0 a1 a2 =>
+      1 + (locsSizeHOL a0 + (mlstringSizeHOL a1 + listSizeHOL astTSize a2))
+  | .dmod a0 a1 => 1 + (mlstringSizeHOL a0 + dec1SizeHOL a1)
+  | .dlocal a0 a1 => 1 + (dec1SizeHOL a0 + dec1SizeHOL a1)
+  | .denv a => 1 + mlstringSizeHOL a
+/-- HOL `ast$dec1_size`: the size of a `dec list`. -/
+def dec1SizeHOL : List Dec → Nat
+  | [] => 0
+  | a0 :: a1 => 1 + (decSizeHOL a0 + dec1SizeHOL a1)
 end
 
 /-- Exact port of HOL `ast_pat1_size`: the size of a pattern list is its length

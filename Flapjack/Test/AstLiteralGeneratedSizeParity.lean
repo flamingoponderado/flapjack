@@ -9,7 +9,7 @@ public import Flapjack.AstHOL.GeneratedSize
 
 namespace Flapjack.Test.AstLiteralGeneratedSizeParity
 
-open Flapjack.AstHOL
+open Flapjack.AstHOL Flapjack.Misc.Location
 
 example : litSizeHOL (.intLit (-42)) = 1 := by decide
 example : litSizeHOL (.char 255) = 1 := by decide
@@ -27,5 +27,17 @@ example : opSizeHOL (.test (.compare .lt) (.wordT .w64)) = 3 := by decide
 example : opSizeHOL (.thunkOp (.allocThunk .evaluated)) = 2 := by decide
 example : opSizeHOL (.ffi (.implode [65, 0, 255])) = 5 := by decide
 example : opSizeHOL .eval = 0 := by decide
+
+/-! Original HOL `ast$exp_size` and `ast$dec_size` evaluations; see
+`scripts/hol-probes/ast_syntax_probe.out`. -/
+example : expSizeHOL (.lit (.intLit 3)) = 2 := by decide
+example :
+    expSizeHOL (.let_ (some (.implode [120])) (.lit (.intLit 3))
+      (.var (.short (.implode [121])))) = 10 := by decide
+example :
+    expSizeHOL (.con none [.lit (.intLit 1), .lit (.intLit 2)]) = 7 := by decide
+example : decSizeHOL (.dlet unknownLoc .pany (.lit (.intLit 3))) = 4 := by decide
+example :
+    expSizeHOL (.app (.thunkOp .forceThunk) [.lit (.char 97)]) = 5 := by decide
 
 end Flapjack.Test.AstLiteralGeneratedSizeParity
