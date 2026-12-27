@@ -1705,4 +1705,408 @@ theorem storeTypeExtension_trans {α β : Type} (s1 : HolFiniteMapExact α β)
       rw [lookup_union, hs3', hs2']
       exact Or.inl rfl
 
+private theorem forall_of_forall_mem {α : Type} {p : α → Prop} {xs : List α}
+    (h : ∀ x ∈ xs, p x) : List.Forall p xs :=
+  List.forall_iff_forall_mem.mpr h
+
+private theorem typeV_litSameType {tvs : Nat} {ctors : CtorTypes} {store : StoreTypes}
+    {a b : Lit} {t : SemanticT}
+    (h1 : TypeV tvs ctors store (.litv a) t)
+    (h2 : TypeV tvs ctors store (.litv b) t) :
+    litSameType a b = true := by
+  cases h1
+  all_goals cases h2
+  all_goals simp [litSameType]
+
+private theorem typeV_loc_flag {tvs : Nat} {ctors : CtorTypes} {store : StoreTypes}
+    {flag : Bool} {n : Nat} {t : SemanticT}
+    (h : TypeV tvs ctors store (.loc flag n) t) : flag = true := by
+  cases h
+  all_goals rfl
+
+private def valueTag : Value → Nat
+  | .litv _ => 0
+  | .loc _ _ => 1
+  | .conv _ _ => 2
+  | .vectorv _ => 3
+  | .closure _ _ _ => 4
+  | .recclosure _ _ _ => 4
+  | .env _ _ => 5
+
+private def categoryOfType : SemanticT → Nat
+  | .app _ id =>
+      if id = TintNum ∨ id = TcharNum ∨ id = TstringNum ∨ id = Tword8Num ∨
+          id = Tword64Num ∨ id = TdoubleNum then 0
+      else if id = TrefNum ∨ id = Tword8arrayNum ∨ id = TarrayNum then 1
+      else if id = TtupNum then 2
+      else if id = TvectorNum then 3
+      else if id = TfnNum then 4
+      else 2
+  | _ => 5
+
+set_option linter.unusedSimpArgs false in
+private theorem typeV_valueTag {tvs : Nat} {ctors : CtorTypes} {store : StoreTypes}
+    {v : Value} {t : SemanticT} (hok : ctMapOk ctors)
+    (h : TypeV tvs ctors store v t) : valueTag v = categoryOfType t := by
+  cases h with
+  | intLit =>
+    simp [valueTag, categoryOfType, Tint, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | charLit =>
+    simp [valueTag, categoryOfType, Tchar, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | stringLit =>
+    simp [valueTag, categoryOfType, Tstring, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | word8Lit =>
+    simp [valueTag, categoryOfType, Tword8, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | word64Lit =>
+    simp [valueTag, categoryOfType, Tword64, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | float64Lit =>
+    simp [valueTag, categoryOfType, Tdouble, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | constructor _ _ _ _ _ stamp _ types id _ _ _ lookup =>
+    cases stamp with
+    | typeStamp cn n =>
+      have hnot : id ∉ primTypeNums := hok.2.2.1 cn n _ types id lookup
+      simp only [primTypeNums] at hnot
+      simp only [valueTag, categoryOfType]
+      have h1 : ¬(id = TintNum ∨ id = TcharNum ∨ id = TstringNum ∨ id = Tword8Num ∨
+          id = Tword64Num ∨ id = TdoubleNum) := by
+        rintro (h' | h' | h' | h' | h' | h')
+        · exact hnot (by simp [h', TintNum])
+        · exact hnot (by simp [h', TcharNum])
+        · exact hnot (by simp [h', TstringNum])
+        · exact hnot (by simp [h', Tword8Num])
+        · exact hnot (by simp [h', Tword64Num])
+        · exact hnot (by simp [h', TdoubleNum])
+      have h2 : ¬(id = TrefNum ∨ id = Tword8arrayNum ∨ id = TarrayNum) := by
+        rintro (h' | h' | h')
+        · exact hnot (by simp [h', TrefNum])
+        · exact hnot (by simp [h', Tword8arrayNum])
+        · exact hnot (by simp [h', TarrayNum])
+      have h3 : id ≠ TtupNum := fun h' => hnot (by simp [h', TtupNum])
+      have h4 : id ≠ TvectorNum := fun h' => hnot (by simp [h', TvectorNum])
+      have h5 : id ≠ TfnNum := fun h' => hnot (by simp [h', TfnNum])
+      simp [h1, h2, h3, h4, h5]
+    | exnStamp ex =>
+      have hentry := hok.2.1 ex _ types id lookup
+      have hid : id = TexnNum := hentry.2
+      subst hid
+      simp [valueTag, categoryOfType, TexnNum, TintNum, TcharNum, TstringNum,
+        Tword8Num, Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum,
+        TvectorNum, TfnNum]
+  | tuple =>
+    simp [valueTag, categoryOfType, Ttup, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | closure =>
+    simp [valueTag, categoryOfType, Tfn, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | recclosure _ _ _ env funs name _ _ _ bindings _ _ _ _ _ typed lookup _ _ =>
+    obtain ⟨t1, t2, hty, _⟩ := typeFunsTfn _ _ funs bindings _ name ⟨typed, lookup⟩
+    subst hty
+    simp [valueTag, categoryOfType, Tfn, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | reference =>
+    simp [valueTag, categoryOfType, Tref, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | byteArray =>
+    simp [valueTag, categoryOfType, Tword8array, TintNum, TcharNum, TstringNum,
+      Tword8Num, Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum,
+      TvectorNum, TfnNum]
+  | array =>
+    simp [valueTag, categoryOfType, Tarray, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+  | vector =>
+    simp [valueTag, categoryOfType, Tvector, TintNum, TcharNum, TstringNum, Tword8Num,
+      Tword64Num, TdoubleNum, TrefNum, Tword8arrayNum, TarrayNum, TtupNum, TvectorNum,
+      TfnNum]
+
+private theorem typeV_sameTag {tvs : Nat} {ctors : CtorTypes} {store : StoreTypes}
+    {v1 v2 : Value} {t : SemanticT} (hok : ctMapOk ctors)
+    (h1 : TypeV tvs ctors store v1 t) (h2 : TypeV tvs ctors store v2 t) :
+    valueTag v1 = valueTag v2 := by
+  rw [typeV_valueTag hok h1, typeV_valueTag hok h2]
+
+private theorem typeV_conv_lists {tvs : Nat} {ctors : CtorTypes} {store : StoreTypes}
+    {a : Option Stamp} {xs ys : List Value} {t : SemanticT}
+    (h1 : TypeV tvs ctors store (.conv a xs) t)
+    (h2 : TypeV tvs ctors store (.conv a ys) t) :
+    ∃ ts, List.Forall₂ (TypeV tvs ctors store) xs ts ∧
+      List.Forall₂ (TypeV tvs ctors store) ys ts := by
+  cases a with
+  | none =>
+    cases h1 with
+    | tuple _ _ _ vs types values =>
+      cases h2 with
+      | tuple _ _ _ vs2 types2 values2 =>
+        exact ⟨types, (typeVList_iff tvs ctors store xs types).mp values,
+          (typeVList_iff tvs ctors store ys types).mp values2⟩
+  | some stamp =>
+    cases h1 with
+    | constructor _ _ _ vs params _ args types id _ _ values lookup =>
+      cases h2 with
+      | constructor _ _ _ vs2 params2 _ _ types2 _ _ _ values2 lookup2 =>
+        have hEq : (params, types, id) = (params2, types2, id) := by
+          rw [lookup] at lookup2
+          exact Option.some.inj lookup2
+        simp only [Prod.mk.injEq] at hEq
+        obtain ⟨rfl, rfl, _⟩ := hEq
+        exact ⟨types.map (typeSubst (typeSubstMap (params.zip args))),
+          (typeVList_iff tvs ctors store xs _).mp values,
+          (typeVList_iff tvs ctors store ys _).mp values2⟩
+
+private theorem typeV_conv_ctorSameType {tvs : Nat} {ctors : CtorTypes}
+    {store : StoreTypes} {a b : Option Stamp} {xs ys : List Value}
+    {t : SemanticT} (hok : ctMapOk ctors)
+    (h1 : TypeV tvs ctors store (.conv a xs) t)
+    (h2 : TypeV tvs ctors store (.conv b ys) t) :
+    ctorSameType a b = true := by
+  cases a with
+  | none =>
+    cases b with
+    | none => simp [ctorSameType]
+    | some stamp =>
+      cases h1 with
+      | tuple _ _ _ vs types values =>
+        cases h2 with
+        | constructor _ _ _ vs2 params _ _ types2 _ _ _ values2 lookup =>
+          exact (notPrimConstructor hok stamp params types2 TtupNum
+            (by simp [primTypeNums]) (by simp [TtupNum, TexnNum]) lookup).elim
+  | some stamp1 =>
+    cases b with
+    | none =>
+      cases h1 with
+      | constructor _ _ _ vs params _ _ types id _ _ values lookup =>
+        cases h2 with
+        | tuple _ _ _ vs2 types2 values2 =>
+          exact (notPrimConstructor hok stamp1 params types TtupNum
+            (by simp [primTypeNums]) (by simp [TtupNum, TexnNum]) lookup).elim
+    | some stamp2 =>
+      cases h1 with
+      | constructor _ _ _ vs params1 _ _ types1 id1 _ _ values lookup1 =>
+        cases h2 with
+        | constructor _ _ _ vs2 params2 _ _ types2 _ _ _ values2 lookup2 =>
+          have hsame := hok.2.2.2 stamp1 params1 types1 id1 stamp2
+            params2 types2 ⟨lookup1, lookup2⟩
+          simpa [ctorSameType] using hsame
+
+/-- Canonical-map witness for `eq_same_type`'s constructor map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_eqSameType_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for `eq_same_type`'s store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_eqSameType_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+set_option linter.unusedVariables false in
+/-- Original `eq_same_type` (`typeSoundScript.sml:239`, `[local]`): comparing two
+    values typed at the same type never produces `Eq_type_error`. HOL keeps the
+    unused `cns` at two independent type variables; Lean binds those as `{α β : Type}`
+    and keeps the per-conjunct binder order. The shared induction follows HOL's
+    `do_eq_ind` over the mutually recursive comparison, with case lemmas along
+    HOL's value pairs. Proof length: HOL's proof is 59 lines; this port is 313
+    lines (166 own plus 147 private-helper lines counted by proof-length.py,
+    about 5.3x); the excess is explicit TypeV shape classification and case
+    analysis that HOL's `type_v_cases` and `ctMap_ok_def` automation collapses. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "eq_same_type"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem eqSameType {α β : Type} :
+    (∀ (v1 v2 : Value) (tvs : Nat)
+      (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (cns : α) (tenvS : HolFiniteMapExact Nat StoreT) (t : SemanticT),
+      ctMapOk ctMap ∧ TypeV tvs ctMap tenvS v1 t ∧
+        TypeV tvs ctMap tenvS v2 t → doEq v1 v2 ≠ .typeError) ∧
+    (∀ (vs1 vs2 : List Value) (tvs : Nat)
+      (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (cns : β) (tenvS : HolFiniteMapExact Nat StoreT) (ts : List SemanticT),
+      ctMapOk ctMap ∧ List.Forall₂ (TypeV tvs ctMap tenvS) vs1 ts ∧
+        List.Forall₂ (TypeV tvs ctMap tenvS) vs2 ts →
+      doEqList vs1 vs2 ≠ .typeError) := by
+  let P : Value → Value → Prop := fun v1 v2 =>
+    ∀ (tvs : Nat)
+      (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (tenvS : HolFiniteMapExact Nat StoreT) (t : SemanticT),
+      ctMapOk ctMap ∧ TypeV tvs ctMap tenvS v1 t ∧
+        TypeV tvs ctMap tenvS v2 t → doEq v1 v2 ≠ .typeError
+  let Q : List Value → List Value → Prop := fun vs1 vs2 =>
+    ∀ (tvs : Nat)
+      (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (tenvS : HolFiniteMapExact Nat StoreT) (ts : List SemanticT),
+      ctMapOk ctMap ∧ List.Forall₂ (TypeV tvs ctMap tenvS) vs1 ts ∧
+        List.Forall₂ (TypeV tvs ctMap tenvS) vs2 ts →
+      doEqList vs1 vs2 ≠ .typeError
+  have hmain : (∀ a b, P a b) ∧ (∀ xs ys, Q xs ys) := by
+    refine doEq.mutual_induct P Q ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+      ?_ ?_
+    · intro a b hlit tvs ctors store t h
+      simp [doEq, hlit]
+    · intro a b hlit tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      exact (hlit (typeV_litSameType h1 h2)).elim
+    · intro a x b y hflag tvs ctors store t h
+      simp [doEq, hflag]
+    · intro a x b y hflag tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      have ha := typeV_loc_flag h1
+      have hb := typeV_loc_flag h2
+      subst ha
+      subst hb
+      exact (hflag rfl).elim
+    · intro a xs b ys hcond ih tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      obtain ⟨rfl, hlen⟩ := hcond
+      obtain ⟨ts, hxs, hys⟩ := typeV_conv_lists h1 h2
+      have hne := ih tvs ctors store ts ⟨hok, hxs, hys⟩
+      simpa [doEq, hlen] using hne
+    · intro a xs b ys hcond hct tvs ctors store t h
+      simp [doEq, hcond, hct]
+    · intro a xs b ys hcond hct tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      exact (hct (typeV_conv_ctorSameType hok h1 h2)).elim
+    · intro xs ys hlen ih tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      cases h1 with
+      | vector _ _ _ vs t1 _ values =>
+        cases h2 with
+        | vector _ _ _ vs2 _ _ values2 =>
+          have hforall1 := forall_of_forall_mem values
+          have hxs := (everyListRel tvs ctors store t1 xs).mp hforall1
+          have hforall2 := forall_of_forall_mem values2
+          have hys0 := (everyListRel tvs ctors store t1 ys).mp hforall2
+          have hys : List.Forall₂ (TypeV tvs ctors store) ys
+              (List.replicate xs.length t1) := by
+            simpa [hlen] using hys0
+          have hne := ih tvs ctors store (List.replicate xs.length t1)
+            ⟨hok, hxs, hys⟩
+          simpa [doEq, hlen] using hne
+    · intro xs ys hlen tvs ctors store t h
+      simp [doEq, hlen]
+    · intro a a1 a2 a3 a4 a5 tvs ctors store t h
+      simp [doEq]
+    · intro a a1 a2 a3 a4 a5 tvs ctors store t h
+      simp [doEq]
+    · intro a a1 a2 a3 a4 a5 tvs ctors store t h
+      simp [doEq]
+    · intro a a1 a2 a3 a4 a5 tvs ctors store t h
+      simp [doEq]
+    · intro a gen1 id1 b gen2 id2 tvs ctors store t h
+      simp [doEq]
+    · intro first second hlit hloc hconv hvec hcc hcr hrc hrr henv tvs ctors store t h
+      obtain ⟨hok, h1, h2⟩ := h
+      have htag := typeV_sameTag hok h1 h2
+      cases first with
+      | litv a =>
+        cases second with
+        | litv b => exact (hlit a b rfl rfl).elim
+        | loc b y => simp [valueTag] at htag
+        | conv b ys => simp [valueTag] at htag
+        | vectorv ys => simp [valueTag] at htag
+        | closure env n e => simp [valueTag] at htag
+        | recclosure env funs n => simp [valueTag] at htag
+        | env env p => cases h2
+      | loc a x =>
+        cases second with
+        | litv b => simp [valueTag] at htag
+        | loc b y => exact (hloc a x b y rfl rfl).elim
+        | conv b ys => simp [valueTag] at htag
+        | vectorv ys => simp [valueTag] at htag
+        | closure env n e => simp [valueTag] at htag
+        | recclosure env funs n => simp [valueTag] at htag
+        | env env p => cases h2
+      | conv a xs =>
+        cases second with
+        | litv b => simp [valueTag] at htag
+        | loc b y => simp [valueTag] at htag
+        | conv b ys => exact (hconv a xs b ys rfl rfl).elim
+        | vectorv ys => simp [valueTag] at htag
+        | closure env n e => simp [valueTag] at htag
+        | recclosure env funs n => simp [valueTag] at htag
+        | env env p => cases h2
+      | vectorv xs =>
+        cases second with
+        | litv b => simp [valueTag] at htag
+        | loc b y => simp [valueTag] at htag
+        | conv b ys => simp [valueTag] at htag
+        | vectorv ys => exact (hvec xs ys rfl rfl).elim
+        | closure env n e => simp [valueTag] at htag
+        | recclosure env funs n => simp [valueTag] at htag
+        | env env p => cases h2
+      | closure env n e =>
+        cases second with
+        | litv b => simp [valueTag] at htag
+        | loc b y => simp [valueTag] at htag
+        | conv b ys => simp [valueTag] at htag
+        | vectorv ys => simp [valueTag] at htag
+        | closure env2 n2 e2 => exact (hcc env n e env2 n2 e2 rfl rfl).elim
+        | recclosure env2 funs2 n2 =>
+          exact (hcr env n e env2 funs2 n2 rfl rfl).elim
+        | env env2 p => cases h2
+      | recclosure env funs n =>
+        cases second with
+        | litv b => simp [valueTag] at htag
+        | loc b y => simp [valueTag] at htag
+        | conv b ys => simp [valueTag] at htag
+        | vectorv ys => simp [valueTag] at htag
+        | closure env2 n2 e2 => exact (hrc env funs n env2 n2 e2 rfl rfl).elim
+        | recclosure env2 funs2 n2 =>
+          exact (hrr env funs n env2 funs2 n2 rfl rfl).elim
+        | env env2 p => cases h2
+      | env env p => cases h1
+    · intro tvs ctors store ts h
+      simp [doEqList]
+    · intro x xs y ys hfalse ih tvs ctors store ts h
+      simp [doEqList, hfalse]
+    · intro x xs y ys htrue ihP ihQ tvs ctors store ts h
+      obtain ⟨hok, h1, h2⟩ := h
+      cases ts with
+      | nil => cases h1
+      | cons t ts' =>
+        obtain ⟨hx, htailx⟩ := List.forall₂_cons.mp h1
+        obtain ⟨hy, htailey⟩ := List.forall₂_cons.mp h2
+        have htail := ihQ tvs ctors store ts' ⟨hok, htailx, htailey⟩
+        simpa [doEqList, htrue] using htail
+    · intro x xs y ys htyperr ih tvs ctors store ts h
+      obtain ⟨hok, h1, h2⟩ := h
+      cases ts with
+      | nil => cases h1
+      | cons t ts' =>
+        obtain ⟨hx, _⟩ := List.forall₂_cons.mp h1
+        obtain ⟨hy, _⟩ := List.forall₂_cons.mp h2
+        exact (ih tvs ctors store t ⟨hok, hx, hy⟩ htyperr).elim
+    · intro first second hnil hcons tvs ctors store ts h
+      cases first with
+      | nil =>
+        cases second with
+        | nil => exact (hnil rfl rfl).elim
+        | cons y ys => simp [doEqList]
+      | cons x xs =>
+        cases second with
+        | nil => simp [doEqList]
+        | cons y ys => exact (hcons x xs y ys rfl rfl).elim
+  constructor
+  · intro v1 v2 tvs ctMap cns tenvS t h
+    exact hmain.1 v1 v2 tvs ctMap tenvS t h
+  · intro vs1 vs2 tvs ctMap cns tenvS ts h
+    exact hmain.2 vs1 vs2 tvs ctMap tenvS ts h
+
 end Flapjack.TypeSound

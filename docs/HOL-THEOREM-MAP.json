@@ -151088,6 +151088,15 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "eq_same_type",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "eqSameType",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay eq_same_type_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins two statements. The first binds v1 v2 tvs ctMap cns tenvS t, with the unused cns at an independent type variable α; the second binds vs1 vs2 tvs ctMap cns tenvS ts, with the unused cns at an independent type variable β. Lean keeps those binder orders, binds the two independent type variables as implicit α and β for the two cns occurrences, spells ctMap and tenvS with the canonical HolFiniteMapExact carrier types, keeps each HOL conjunction premise as one hypothesis, and renders do_eq ≠ Eq_type_error and do_eq_list ≠ Eq_type_error as doEq ≠ .typeError and doEqList ≠ .typeError. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_eqSameType_ctMap and _tenvS. Proof length: HOL's proof is 59 lines; this port is 313 lines (166 own plus 147 private-helper lines counted by proof-length.py, about 5.3x); the excess is explicit TypeV shape classification and case analysis that HOL's type_v_cases and ctMap_ok_def automation collapses. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premises."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "check_ctor_tenv_dups",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "checkCtorTenvDups",
