@@ -7,6 +7,7 @@ public import Flapjack.TypeSysProps.DbSubst
 public import Flapjack.TypeSysProps.TenvValExp
 public import Flapjack.TypeSysProps.Environment
 public import Flapjack.TypeSysProps.TypingLists
+public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 
 @[expose] public section
 
@@ -301,14 +302,33 @@ private theorem typeV_subst_lem :
   case refine_17 =>
     simp
 
+/-- Canonical-map codec witness for `type_subst`'s constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSubst_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport =
+      ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `type_subst`'s store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSubst_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport =
+      tenvS := by
+  cases tenvS
+  rfl
+
 /-- Original `type_subst` (`typeSysPropsScript.sml:2261`): de Bruijn substitution
 of well-formed type arguments preserves source value typing. The free HOL
 variables `targs` and `tvs'` are bound after the explicit quantifiers in
 first-occurrence order, and the premise keeps HOL's conjunction as one
 hypothesis. Proof length: HOL's proof is 78 lines; this port is 252 lines
 including the private helpers counted by proof-length.py (about 3.2x). -/
-@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst"]
-theorem typeSubst (tvs : Nat) (ctMap : CtorTypes) (tenvS : StoreTypes) (v : Value)
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeSubst (tvs : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (v : Value)
     (t : SemanticT) (targs : List SemanticT) (tvs' : Nat) :
     TypeV tvs ctMap tenvS v t →
       (tvs = targs.length ∧ ctMapOk ctMap ∧

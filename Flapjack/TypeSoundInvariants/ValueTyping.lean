@@ -7,11 +7,14 @@ public import Batteries.Data.List.Basic
 
 /-! Source value typing. The complete HOL `type_v` judgment is represented
 using two finite-support maps and mutually inductive list and namespace premise
-relations. The latter are Flapjack helper encodings proved equivalent below and
-remain untagged; `TypeV` itself is the source inductive `type_v` counterpart.
-The store-value, store, namespace-environment and type-soundness-invariant
-definitions are tagged with `fmap_as_finite_support_relation` over their two
-`HolFiniteMapExact` binders. -/
+relations. The latter are proved equivalent below. The store-value, store,
+namespace-environment and type-soundness-invariant definitions are tagged with
+`fmap_as_finite_support_relation` over their two `HolFiniteMapExact` binders;
+the inductive `TypeV` itself remains untagged because the relation qualifier
+requires a definition or theorem, not an inductive block, and no qualifier
+covers finite-map binders on an inductive block. The typed rules capture
+`type_v_typed` in `scripts/hol-probes/type_sound_typed_probe.out` is the source
+comparison. -/
 namespace Flapjack.TypeSoundInvariants
 open Flapjack Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.TypeSystemHOL
   Flapjack.SemanticPrimitivesHOL Flapjack.Basis.Pure.MlString
@@ -20,7 +23,6 @@ abbrev CtorTypes := HolFiniteMapExact Stamp (List MlString × List SemanticT × 
 abbrev StoreTypes := HolFiniteMapExact Nat StoreT
 
 mutual
-@[hol "cakeml/semantics/proofs/typeSoundInvariantsScript.sml" "type_v"]
 inductive TypeV : Nat → CtorTypes → StoreTypes → Value → SemanticT → Prop where
   | intLit (tvs : Nat) (ctors : CtorTypes) (store : StoreTypes) (n : Int) :
       TypeV tvs ctors store (.litv (.intLit n)) Tint

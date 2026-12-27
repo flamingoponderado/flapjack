@@ -1447,17 +1447,31 @@ theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS2 {α β : Ty
   cases tenvS2
   rfl
 
+/-- Canonical-map witness for the `store_type_extension_def` existential map.
+HOL's existential binder `tenvS'` is renamed `tenvSImpl` because the qualifier
+witness-name check cannot match a prime-suffixed binder; the renaming is
+alpha-equivalent. -/
+theorem holFmapAsFiniteSupportExistentialWitness_storeTypeExtension_tenvSImpl
+    {α β : Type} (tenvSImpl : HolFiniteMapExact α β) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad tenvSImpl)).lookup = tenvSImpl.lookup ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad tenvSImpl)).finiteSupport =
+        tenvSImpl.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad tenvSImpl) = tenvSImpl := by
+  cases tenvSImpl
+  exact ⟨rfl, rfl, rfl⟩
+
 /-- Original `store_type_extension_def` (`typeSoundScript.sml:505`): the store typing
     `tenvS2` extends `tenvS1` when it is a left-biased union with a map whose defined
     keys are disjoint from `tenvS1`'s. HOL's `⊌` is the tagged `union` and `FLOOKUP`
     is the carrier's `lookup`. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_def"
-  (fmap_as_finite_support_parameters := [tenvS1, tenvS2])]
+  (fmap_as_finite_support_parameters := [tenvS1, tenvS2])
+  (fmap_as_finite_support_existentials := [tenvSImpl])]
 def storeTypeExtension {α β : Type} (tenvS1 : HolFiniteMapExact α β)
     (tenvS2 : HolFiniteMapExact α β) : Prop :=
-  ∃ tenvS' : HolFiniteMapExact α β,
-    tenvS2 = union tenvS' tenvS1 ∧
-    ∀ l : α, tenvS'.lookup l = (none : Option β) ∨ tenvS1.lookup l = (none : Option β)
+  ∃ tenvSImpl : HolFiniteMapExact α β,
+    tenvS2 = union tenvSImpl tenvS1 ∧
+    ∀ l : α, tenvSImpl.lookup l = (none : Option β) ∨ tenvS1.lookup l = (none : Option β)
 
 /-- Canonical-map witness for the `store_type_extension_refl` map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_refl_tenvS {α β : Type}

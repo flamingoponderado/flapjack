@@ -150845,14 +150845,6 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml",
-  "hol_name": "type_v",
-  "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean",
-  "lean_name": "TypeV",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with HOL Inductive type_v (typeSoundInvariantsScript.sml:84-149) and the typed rule capture type_v_rules_typed (scripts/hol-probes/env_rel_init_probe.out): all fourteen HOL rules are present in the same order with the same values, constructor stamps, type arguments, lookup and free-variable checks, closure and recursive-closure environments and bodies, store references, byte arrays, arrays and vectors. There are no independent HOL type variables; Lean's mutual inductive TypeV has the corresponding concrete CtorTypes/StoreTypes canonical map carriers and value/type carriers, and its TypeVList/TypeVEnv helpers are proved equivalent to HOL's LIST_REL and nsAll2 premises by typeVList_iff and typeVEnv_iff."
-},
-{
-  "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml",
   "hol_name": "type_sv_def",
   "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean",
   "lean_name": "typeSv",
@@ -150967,9 +150959,10 @@
   "hol_name": "store_type_extension_def",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "storeTypeExtension",
-  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
   "fmap_as_finite_support_parameters": ["tenvS1", "tenvS2"],
-  "reviewer": "Source comparison with the typed capture store_type_extension_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇔ ∃(tenvS' :α |-> β). tenvS2 = tenvS' ⊌ tenvS1 ∧ ∀(l :α). FLOOKUP tenvS' l = (NONE :β option) ∨ FLOOKUP tenvS1 l = (NONE :β option). HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {α β : Type} and the same binder order tenvS1, tenvS2. HOL's ⊌ (FUNION) is the tagged `union` and FLOOKUP is the carrier's `lookup`, with the explicit `(NONE :β option)` ascription written `(none : Option β)`. The existential tenvS' is a canonical HolFiniteMapExact binder of the same type. Both explicit map parameters are bare HolFiniteMapExact binders, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1 and _tenvS2."
+  "fmap_as_finite_support_existentials": ["tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture store_type_extension_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇔ ∃(tenvS' :α |-> β). tenvS2 = tenvS' ⊌ tenvS1 ∧ ∀(l :α). FLOOKUP tenvS' l = (NONE :β option) ∨ FLOOKUP tenvS1 l = (NONE :β option). HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {α β : Type} and the same binder order tenvS1, tenvS2. HOL's ⊌ (FUNION) is the tagged `union` and FLOOKUP is the carrier's `lookup`, with the explicit `(NONE :β option)` ascription written `(none : Option β)`. The existential binder tenvS' is renamed tenvSImpl because the qualifier witness-name check cannot match a prime-suffixed binder; the renaming is alpha-equivalent. Both explicit map parameters and the existential binder are canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters and fmap_as_finite_support_existentials with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1, _tenvS2 and holFmapAsFiniteSupportExistentialWitness_storeTypeExtension_tenvSImpl."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
@@ -157557,8 +157550,9 @@
   "hol_name": "type_subst",
   "lean_path": "Flapjack/TypeSysProps/ValueTypingSubst.lean",
   "lean_name": "typeSubst",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture type_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tvs, ctMap : stamp |-> mlstring list # t list # num, tenvS : num |-> store_t, v and t, then has free targs and tvs' in first-occurrence order; there are no independent HOL type variables. Lean keeps the binder order tvs, ctMap, tenvS, v, t, targs, tvs', renders the two maps by the CtorTypes/StoreTypes canonical translations, keeps TypeV as the source type_v counterpart, renders EVERY as targs.all, and keeps HOL's conjunction after the typing premise as one hypothesis before the substituted conclusion. Proof length: HOL's proof is 78 lines; this port is 252 lines including the private helpers counted by proof-length.py (about 3.2x)."
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed capture type_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tvs, ctMap : stamp |-> mlstring list # t list # num, tenvS : num |-> store_t, v and t, then has free targs and tvs' in first-occurrence order; there are no independent HOL type variables. Lean keeps the binder order tvs, ctMap, tenvS, v, t, targs, tvs', spells the two map parameters with the canonical HolFiniteMapExact carrier types, keeps TypeV as the source type_v counterpart, renders EVERY as targs.all, and keeps HOL's conjunction after the typing premise as one hypothesis before the substituted conclusion. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeSubst_ctMap and _tenvS. Proof length: HOL's proof is 78 lines; this port is 252 lines including the private helpers counted by proof-length.py (about 3.2x)."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
