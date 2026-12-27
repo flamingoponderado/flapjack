@@ -14751,6 +14751,12 @@ run_probe pan_ptree_conversion_typed_probeScript.sml pan_ptree_conversion_typed_
   "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
   "$cake_dir/pancake/parser"
 
+# Oracle EVAL rows of source text to declarations for panPtreeConversion.
+run_probe pan_ptree_conversion_parity_probeScript.sml pan_ptree_conversion_parity_probe.out \
+  pan_parse_var pan_parse_struct_exn pan_parse_fun pan_parse_load32 pan_parse_store32 \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"
+
 # Typed captures for the empty-tree laws of sptreeScript.sml.
 run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_wf_LN_typed sptree_inter_LN_typed sptree_union_LN_typed \

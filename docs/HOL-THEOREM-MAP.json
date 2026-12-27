@@ -168701,6 +168701,96 @@
 },
 {
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_TopDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convTopDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_TopDec_def_typed: HOL quantifies (tree :(token, pancakeNT, locs) parsetree) with only the word dimension α free and returns (α decl) option. Lean convTopDec {width : Nat} [NeZero width] fixes Locs and returns Option (DeclHOL width). For argsNT tree FunNT = some [i;e;sh;n;ps;c], it matches argsNT ps ParamListNT = some args and binds convParams args, convProg c, convIdent n, convInline i, convExport e, convShape sh in HOL order, returning Function with record fields name := n', inline := i', exported := e' (HOL export), params := ps', body := body, returnShape := sh' (HOL return); the typed capture expands every non-six-element FunNT list to the same fallback. Otherwise it tries convGlobalDec (SOME (sh,v,e) -> Decl sh v e), then convStructName (SOME (nm,flds) -> Name nm flds), then convExnDec (SOME (eid,sh) -> ExnDecl eid sh), else none, matching HOL's nested cases. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_TopDecList_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convTopDecList",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_TopDecList_def_typed: HOL quantifies (tree :(token, pancakeNT, locs) parsetree) with only the word dimension α free and returns (α decl list) option. Lean convTopDecList {width : Nat} [NeZero width] fixes Locs and returns Option (List (DeclHOL width)). It matches argsNT tree TopDecListNT with SOME [] => SOME [], SOME [f] => NONE, SOME [f;tree'] => if destAnnotTok f is SOME _ then convTopDecList tree' else if convTopDec f is SOME f' then convTopDecList tree' as SOME fs => SOME (f' :: fs) else NONE, and all other list shapes (including length one and longer) => NONE; this matches the capture's expanded clauses. Termination on the child tree' uses the private helper sizeOf_argsNT_lt and List.sizeOf_lt_of_mem and adds no assumption. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "parse_to_ast_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "parseToAst",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_parse_to_ast_def_typed: HOL quantifies (s :string) (char list) with the word dimension α free and states parse_to_ast s : α prog option = case parse_statement (pancake_lex s) of NONE => NONE | SOME e => conv_Prog e. Lean parseToAst {width : Nat} [NeZero width] (s : List HolChar) : Option (ProgHOL width) keeps the List HolChar rendering of HOL string, the tagged pancakeLex and parseStatement, and the same one-branch match returning convProg e or none. It is noncomputable because parseStatement is noncomputable. The words_as_type_indexed_bitvec qualifier records only the α word/ProgHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "collect_globals_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "collectGlobals",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_collect_globals_def_typed: HOL has collect_globals [] = empty mlstring$compare and collect_globals (d::ds) = case d of Function _ => collect_globals ds | Decl _ v _ => insert (collect_globals ds) v () | ExnDecl _ _ => collect_globals ds | Name _ _ => collect_globals ds, with free word dimension α and result (mlstring, unit) map. Lean collectGlobals {width : Nat} [NeZero width] : List (DeclHOL width) -> Mlmap MlString Unit keeps the empty base using Mlmap.empty MlString.Order.compare, recurses to collectGlobals ds in the non-Decl cases, and uses Mlmap.insert (collectGlobals ds) v () for the Decl shape/name/value pattern .decl _ v _. It is noncomputable because MlString.Order.compare is noncomputable. HOL's (mlstring, unit) map is the reviewed CakeML mlmap wrapper (not a HOL |-> finite map), so no finite-map qualifier applies; the words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseExp",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_exp_def_typed: HOL localise_exp has free word dimension α and independent map value type β, with ls : (mlstring, β) map, and the clauses Var varkind varname (case lookup ls varname of NONE => Var varkind varname | SOME _ => Var Local varname), RStruct exps, RField index exp, NStruct nm flds (MAP over field/exp pairs), NField, Load, LoadByte, Op, Panop, Cmp, Shift, and wildcard e => e whose capture expands Const/Load32/BaseAddr/TopAddr/BytesInWord unchanged. Lean localiseExp {width : Nat} [NeZero width] {β : Type} (ls : Mlmap MlString β) : ExpHOL width -> ExpHOL width keeps the same binder order ls then exp, the β value type independent of width, every clause with map lookup into the reviewed Mlmap wrapper, the field pair order in .nstruct, and the catch-all for the remaining constructors. The localise_exps list clauses are the mutual localiseExps definition; both carry the localise_exp_def HOL reference. HOL (mlstring, β) map is the reviewed CakeML mlmap carrier, not a HOL |-> finite map, so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/ExpHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseExps",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_exp_def_typed list clauses: HOL fixes free word dimension α and map value type β, with ls : (mlstring, β) map, and states localise_exps ls [] = [] and localise_exps ls (e::es) = localise_exp ls e :: localise_exps ls es, result α exp list. Lean localiseExps {width : Nat} [NeZero width] {β : Type} (ls : Mlmap MlString β) : List (ExpHOL width) -> List (ExpHOL width) keeps the same binder order ls then list, both clauses and pointwise localiseExp call, with structural termination on the list. It is the list half of the HOL mutual localise_exp_def, and the map is the reviewed Mlmap wrapper (no finite-map qualifier). The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_prog_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseProg",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_prog_def_typed: HOL has free word dimension α, ls : (mlstring, unit) map and result α prog, with clauses in order Dec varname shape exp prog (localise_exp exp and localise_prog under insert ls varname ()), Assign (case lookup ls varname of NONE => varkind | SOME _ => Local) varname (localise_exp exp), Primitive varname pop (MAP localise_exp exps), Store, StoreByte, Seq, If, While, Call, DecCall (mono DecCall varname shape fname args prog), ExtCall funname four arguments, Raise, Return, ShMemLoad opsize (looked-up var kind) varname exp, ShMemStore opsize exp1 exp2, and wildcard p => p whose capture expands Skip, Store32 v15 v16, Break, Continue, Tick and Annot v49 v50 unchanged. For Call, HOL maps the outer call pair (x,y) by OPTION_MAP over x's varkind/varname pair (lookup ls varname deciding Local vs stored kind) and over y's (x',y',z) triple (localising prog z under insert ls y' ()), then applies MAP localise_exp to exps; Lean keeps the same nested Option/Prod mapping and field order with Mlmap.lookup/insert on the reviewed Mlmap wrapper, the same tup order and MAP localiseExp, and the same remaining clauses; Store32 appears only in the wildcard as in HOL source. Termination uses the private sizeOf_call_handler_lt helper for the handler body and adds no assumption. HOL's (mlstring, unit) map is the reviewed mlmap carrier (not HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/ProgHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_topdec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseTopDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_topdec_def_typed: HOL quantifies ls : (mlstring, unit) map and a decl with free word dimension α, with clauses localise_topdec ls (Decl sh v e) = Decl sh v e, Name nm fld unchanged, ExnDecl nm sh unchanged, and Function fi = Function (fi with body := localise_prog (FOLDL (fun m p => insert m p ()) ls (MAP FST fi.params)) fi.body). Lean localiseTopDec {width : Nat} [NeZero width] (ls : Mlmap MlString Unit) : DeclHOL width -> DeclHOL width keeps the binder order ls then decl, the same four clauses and record update on body, and renders FOLDL with List.foldl, MAP FST with fi.params.map Prod.fst, and insert with Mlmap.insert on the reviewed wrapper; the field returnShape is the HOL return field. HOL's map is the reviewed mlmap carrier (not HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/DeclHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_topdecs_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseTopDecs",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_topdecs_def_typed: HOL quantifies decls : α decl list with free word dimension α and states localise_topdecs decs = MAP (localise_topdec (empty mlstring$compare)) decs. Lean localiseTopDecs {width : Nat} [NeZero width] (decs : List (DeclHOL width)) : List (DeclHOL width) keeps the List.map of localiseTopDec applied to Mlmap.empty MlString.Order.compare. It is noncomputable because MlString.Order.compare is noncomputable. HOL's empty is the reviewed CakeML mlmap wrapper (not a HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/DeclHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "parse_topdecs_to_ast_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "parseTopDecsToAst",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_parse_topdecs_to_ast_def_typed: HOL quantifies (s :string) (char list) with the word dimension α free and returns (α decl list + (mlstring # locs) list); the clauses are case safe_pancake_lex s of INL toks => (case parse toks of INL e => (case conv_TopDecList e of NONE => INR [(«Parse tree conversion failed»,unknown_loc)] | SOME funs => INL (localise_topdecs funs)) | INR err => INR err) | INR err => INR err. Lean parseTopDecsToAst {width : Nat} [NeZero width] (s : List HolChar) : Sum (List (DeclHOL width)) (List (MlString × Locs)) keeps List HolChar for HOL string, the tagged safePancakeLex and parse, the same nested Sum cases, the tagged convTopDecList and localiseTopDecs, the ofString error literal Parse tree conversion failed, and the tagged unknownLoc (HOL unknown_loc). It is noncomputable because parse is noncomputable. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
   "lean_path": "Flapjack/Misc/List/Butlast.lean",
   "statement_status": "reviewed_exact",
   "hol_name": "butlast_def",

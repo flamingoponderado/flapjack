@@ -263,6 +263,7 @@ public import Flapjack.Test.CrepExpHOLParity
 public import Flapjack.Test.CrepProgHOLParity
 public import Flapjack.Test.CrepHolStateParity
 public import Flapjack.Test.PanLexerHOLParity
+public import Flapjack.Test.PanPtreeConversionHOLParity
 public import Flapjack.Test.ParserByteNamesParity
 public import Flapjack.Test.ParserByteRangedParity
 public import Flapjack.Test.ParserKeywordParity

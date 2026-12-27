@@ -7,6 +7,8 @@ public import Flapjack.Misc.Option
 public import Flapjack.Misc.List.Size
 public import Flapjack.Misc.List.Butlast
 public import Flapjack.Misc.ListEl
+public import Flapjack.Basis.Pure.Mlmap
+public import Flapjack.Basis.Pure.MlString.Order
 public import Mathlib.Data.Option.NAry
 
 @[expose] public section
@@ -481,7 +483,10 @@ mutual
         else convConst leaf <|> convVar leaf
   termination_by tree => sizeOf tree
   decreasing_by
-    all_goals first | sizeOf_list_dec | (simp_wf; omega)
+    all_goals first
+      | sizeOf_list_dec
+      | (simp_wf
+         omega)
 
   /-- Original `conv_Exp_def` list clause `conv_binaryExps`
       (`panPtreeConversionScript.sml:351`). -/
@@ -957,7 +962,8 @@ mutual
       | sizeOf_list_dec
       | exact sizeOf_getLast_tail_lt_node
       | exact sizeOf_cons_holButlast_lt_node
-      | (simp_wf; omega)
+      | (simp_wf
+         omega)
 
   /-- Flapjack-only list helper for `MAP conv_Prog` in `conv_Prog_def`; HOL
       has no separately named list declaration. -/
@@ -1014,5 +1020,290 @@ def convStructName :
         | _ => none
       else none
   | .leaf _ => none
+
+/-- Original `conv_TopDec_def` (`panPtreeConversionScript.sml:762`): convert a
+    function node, or fall back to global declaration, struct name or exception
+    declaration. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_TopDec_def"
+  (words_as_type_indexed_bitvec)]
+def convTopDec {width : Nat} [NeZero width] :
+    Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+      Option (DeclHOL width)
+  | tree =>
+      match argsNT tree FunNT with
+      | some [i, e, sh, n, ps, c] =>
+          match argsNT ps ParamListNT with
+          | some args =>
+              (convParams args).bind fun ps' =>
+                (convProg c).bind fun body =>
+                  (convIdent n).bind fun n' =>
+                    (convInline i).bind fun i' =>
+                      (convExport e).bind fun e' =>
+                        (convShape sh).map fun sh' =>
+                          .function
+                            { name := n', inline := i', exported := e',
+                              params := ps', body := body, returnShape := sh' }
+          | _ => none
+      | _ =>
+          match convGlobalDec tree with
+          | some (sh, v, e) => some (.decl sh v e)
+          | none =>
+              match convStructName tree with
+              | some (nm, flds) => some (.name nm flds)
+              | none =>
+                  match convExnDec tree with
+                  | some (eid, sh) => some (.exnDecl eid sh)
+                  | none => none
+
+/-- Original `conv_TopDecList_def` (`panPtreeConversionScript.sml:788`):
+    convert the top-declaration list, skipping annotation-comment nodes. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_TopDecList_def"
+  (words_as_type_indexed_bitvec)]
+def convTopDecList {width : Nat} [NeZero width] :
+    Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+      Option (List (DeclHOL width))
+  | tree =>
+      match _h : argsNT tree TopDecListNT with
+      | some [] => some []
+      | some [_] => none
+      | some [f, tree'] =>
+          match destAnnotTok f with
+          | some _ => convTopDecList tree'
+          | none =>
+              match convTopDec f with
+              | some f' =>
+                  match convTopDecList tree' with
+                  | some fs => some (f' :: fs)
+                  | none => none
+              | none => none
+      | _ => none
+  termination_by tree => sizeOf tree
+  decreasing_by
+    all_goals
+      have hlt := sizeOf_argsNT_lt _h
+      have hmem : tree' ∈ [f, tree'] := by simp
+      have hmemlt := List.sizeOf_lt_of_mem hmem
+      exact Nat.lt_trans hmemlt hlt
+
+/-- Original `parse_to_ast_def` (`panPtreeConversionScript.sml:809`): parse
+    one statement and convert its tree to a program. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "parse_to_ast_def"
+  (words_as_type_indexed_bitvec)]
+noncomputable def parseToAst {width : Nat} [NeZero width] (s : List HolChar) :
+    Option (ProgHOL width) :=
+  match parseStatement (pancakeLex s) with
+  | some e => convProg e
+  | none => none
+
+/-- Original `collect_globals_def` (`panPtreeConversionScript.sml:816`): the
+    reviewed CakeML mlmap (`(mlstring, unit) map`, not a HOL `|->` finite map)
+    of global `Decl` names, ordered by `MlString.Order.compare`. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "collect_globals_def"
+  (words_as_type_indexed_bitvec)]
+noncomputable def collectGlobals {width : Nat} [NeZero width] :
+    List (DeclHOL width) →
+      Flapjack.Basis.Pure.Mlmap.Mlmap MlString Unit
+  | [] => Flapjack.Basis.Pure.Mlmap.empty
+      Flapjack.Basis.Pure.MlString.Order.compare
+  | d :: ds =>
+      match d with
+      | .decl _ v _ =>
+          Flapjack.Basis.Pure.Mlmap.insert (collectGlobals ds) v ()
+      | _ => collectGlobals ds
+
+private theorem sizeOf_exp_nstruct_snd_lt {width : Nat} [NeZero width]
+    {nm : MlString} {flds : List (MlString × ExpHOL width)}
+    {p : MlString × ExpHOL width} (h : p ∈ flds) :
+    sizeOf p.2 < sizeOf (.nstruct nm flds : ExpHOL width) := by
+  have hp := List.sizeOf_lt_of_mem h
+  obtain ⟨a, b⟩ := p
+  simp only [Prod.mk.sizeOf_spec] at hp
+  simp_wf
+  omega
+
+mutual
+  /-- Original `localise_exp_def` (`panPtreeConversionScript.sml:824`):
+      rewrite variable kinds to local when the name is in the reviewed mlmap.
+      HOL's `localise_exp` has no `Load32` clause, so `Load32` falls through
+      the catch-all and stays unlocalised, as in `Flapjack/Parser/Localise.lean`. -/
+  @[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "localise_exp_def"
+    (words_as_type_indexed_bitvec)]
+  def localiseExp {width : Nat} [NeZero width] {β : Type}
+      (ls : Flapjack.Basis.Pure.Mlmap.Mlmap MlString β) :
+      ExpHOL width → ExpHOL width
+    | .var varkind varname =>
+        match Flapjack.Basis.Pure.Mlmap.lookup ls varname with
+        | none => .var varkind varname
+        | some _ => .var .local varname
+    | .rstruct exps => .rstruct (localiseExps ls exps)
+    | .rfield index exp => .rfield index (localiseExp ls exp)
+    | .nstruct nm flds =>
+        .nstruct nm (flds.map fun p => (p.1, localiseExp ls p.2))
+    | .nfield fld exp => .nfield fld (localiseExp ls exp)
+    | .load shape exp => .load shape (localiseExp ls exp)
+    | .loadByte exp => .loadByte (localiseExp ls exp)
+    | .op binop exps => .op binop (localiseExps ls exps)
+    | .panop panop exps => .panop panop (localiseExps ls exps)
+    | .cmp cmp exp1 exp2 =>
+        .cmp cmp (localiseExp ls exp1) (localiseExp ls exp2)
+    | .shift shift exp1 exp2 =>
+        .shift shift (localiseExp ls exp1) (localiseExp ls exp2)
+    | e => e
+  termination_by e => sizeOf e
+  decreasing_by
+    all_goals first
+      | sizeOf_list_dec
+      | (refine sizeOf_exp_nstruct_snd_lt ?_
+         assumption)
+      | decreasing_trivial
+
+  /-- Original `localise_exps` (the list clause of `localise_exp_def`,
+      `panPtreeConversionScript.sml:842`). -/
+  @[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "localise_exp_def"
+    (words_as_type_indexed_bitvec)]
+  def localiseExps {width : Nat} [NeZero width] {β : Type}
+      (ls : Flapjack.Basis.Pure.Mlmap.Mlmap MlString β) :
+      List (ExpHOL width) → List (ExpHOL width)
+    | [] => []
+    | e :: es => localiseExp ls e :: localiseExps ls es
+  termination_by es => sizeOf es
+  decreasing_by
+    all_goals first | sizeOf_list_dec | decreasing_trivial
+end
+
+private theorem sizeOf_call_handler_lt {width : Nat} [NeZero width]
+    {call : Option (Option (VarKind × MlString) ×
+      Option (MlString × MlString × ProgHOL width))}
+    {name : MlString} {exps : List (ExpHOL width)}
+    {h : MlString × MlString × ProgHOL width}
+    (hcall : ∃ p : Option (VarKind × MlString) ×
+      Option (MlString × MlString × ProgHOL width),
+      call = some p ∧ p.2 = some h) :
+    sizeOf h.2.2 < sizeOf (.call call name exps : ProgHOL width) := by
+  obtain ⟨p, hc, hh⟩ := hcall
+  rw [hc]
+  obtain ⟨a, b⟩ := p
+  obtain ⟨x, y, z⟩ := h
+  change sizeOf z < sizeOf (ProgHOL.call (some (a, b)) name exps)
+  change b = some (x, y, z) at hh
+  rw [hh]
+  simp_wf
+  omega
+
+/-- Original `localise_prog_def` (`panPtreeConversionScript.sml:844`): rewrite
+    program variables to local using the reviewed mlmap of bound names. HOL's
+    `localise_prog` has no `Store32` clause, so `Store32` falls through the
+    catch-all and stays unlocalised, as in `Flapjack/Parser/Localise.lean`. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "localise_prog_def"
+  (words_as_type_indexed_bitvec)]
+def localiseProg {width : Nat} [NeZero width]
+    (ls : Flapjack.Basis.Pure.Mlmap.Mlmap MlString Unit) :
+    ProgHOL width → ProgHOL width
+  | .dec varname shape exp prog =>
+      .dec varname shape (localiseExp ls exp)
+        (localiseProg
+          (Flapjack.Basis.Pure.Mlmap.insert ls varname ()) prog)
+  | .assign varkind varname exp =>
+      .assign
+        (match Flapjack.Basis.Pure.Mlmap.lookup ls varname with
+         | none => varkind
+         | some _ => .local)
+        varname (localiseExp ls exp)
+  | .primitive varname pop exps =>
+      .primitive varname pop (exps.map (localiseExp ls))
+  | .store exp1 exp2 =>
+      .store (localiseExp ls exp1) (localiseExp ls exp2)
+  | .storeByte exp1 exp2 =>
+      .storeByte (localiseExp ls exp1) (localiseExp ls exp2)
+  | .seq prog1 prog2 =>
+      .seq (localiseProg ls prog1) (localiseProg ls prog2)
+  | .ite exp prog1 prog2 =>
+      .ite (localiseExp ls exp) (localiseProg ls prog1) (localiseProg ls prog2)
+  | .while exp prog =>
+      .while (localiseExp ls exp) (localiseProg ls prog)
+  | .call call name exps =>
+      .call
+        (call.map fun p =>
+          (p.1.map fun info =>
+              ((match Flapjack.Basis.Pure.Mlmap.lookup ls info.2 with
+                | none => info.1
+                | some _ => .local), info.2),
+           p.2.map fun h =>
+             (h.1, h.2.1,
+               localiseProg (Flapjack.Basis.Pure.Mlmap.insert ls h.2.1 ())
+                 h.2.2)))
+        name (exps.map (localiseExp ls))
+  | .decCall varname shape fname exps prog =>
+      .decCall varname shape fname (exps.map (localiseExp ls))
+        (localiseProg
+          (Flapjack.Basis.Pure.Mlmap.insert ls varname ()) prog)
+  | .extCall funname exp1 exp2 exp3 exp4 =>
+      .extCall funname (localiseExp ls exp1) (localiseExp ls exp2)
+        (localiseExp ls exp3) (localiseExp ls exp4)
+  | .raise eid exp => .raise eid (localiseExp ls exp)
+  | .return exp => .return (localiseExp ls exp)
+  | .shMemLoad opsize varkind varname exp =>
+      .shMemLoad opsize
+        (match Flapjack.Basis.Pure.Mlmap.lookup ls varname with
+         | none => varkind
+         | some _ => .local)
+        varname (localiseExp ls exp)
+  | .shMemStore opsize exp1 exp2 =>
+      .shMemStore opsize (localiseExp ls exp1) (localiseExp ls exp2)
+  | p => p
+termination_by p => sizeOf p
+decreasing_by
+  all_goals first
+    | sizeOf_list_dec
+    | (refine sizeOf_call_handler_lt ?_
+       exact ⟨_, by assumption, by assumption⟩)
+    | (simp_wf
+       omega)
+
+/-- Original `localise_topdec_def` (`panPtreeConversionScript.sml:901`):
+    localise function bodies using their parameter names and the reviewed
+    CakeML mlmap wrapper (not a HOL `|->` finite map). -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "localise_topdec_def"
+  (words_as_type_indexed_bitvec)]
+def localiseTopDec {width : Nat} [NeZero width]
+    (ls : Flapjack.Basis.Pure.Mlmap.Mlmap MlString Unit) :
+    DeclHOL width → DeclHOL width
+  | .decl sh v e => .decl sh v e
+  | .name nm fld => .name nm fld
+  | .exnDecl nm sh => .exnDecl nm sh
+  | .function fi =>
+      .function { fi with
+        body := localiseProg
+          (List.foldl
+            (fun m p => Flapjack.Basis.Pure.Mlmap.insert m p ())
+            ls (fi.params.map Prod.fst)) fi.body }
+
+/-- Original `localise_topdecs_def` (`panPtreeConversionScript.sml:909`): map
+    `localise_topdec` starting from the empty reviewed mlmap with
+    `MlString.Order.compare`. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "localise_topdecs_def"
+  (words_as_type_indexed_bitvec)]
+noncomputable def localiseTopDecs {width : Nat} [NeZero width]
+    (decs : List (DeclHOL width)) : List (DeclHOL width) :=
+  decs.map
+    (localiseTopDec (Flapjack.Basis.Pure.Mlmap.empty
+      Flapjack.Basis.Pure.MlString.Order.compare))
+
+/-- Original `parse_topdecs_to_ast_def` (`panPtreeConversionScript.sml:913`):
+    lex, parse and convert to localised top-level declarations. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml"
+  "parse_topdecs_to_ast_def" (words_as_type_indexed_bitvec)]
+noncomputable def parseTopDecsToAst {width : Nat} [NeZero width]
+    (s : List HolChar) :
+    Sum (List (DeclHOL width)) (List (MlString × Locs)) :=
+  match safePancakeLex s with
+  | .inl toks =>
+      match parse toks with
+      | .inl e =>
+          match convTopDecList e with
+          | some funs => .inl (localiseTopDecs funs)
+          | none => .inr [(ofString "Parse tree conversion failed", unknownLoc)]
+      | .inr err => .inr err
+  | .inr err => .inr err
 
 end Flapjack.Pancake.Parser
