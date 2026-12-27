@@ -41,9 +41,9 @@ def ExpSound {σ : Type}
       match r with
       | .val vs => List.Forall₂ (TypeV tvs ctMap tenvSImpl) vs ts
       | .err (.raise v) => TypeV 0 ctMap tenvSImpl v Texn
-      | .err (.abort .typeError) => False
       | .err (.abort .timeoutError) => True
       | .err (.abort (.ffiError _)) => True
+      | .err (.abort .typeError) => False
 
 /-- The source `evaluate_match` type-preservation conclusion for pattern rows. -/
 def MatchSound {σ : Type}
@@ -65,9 +65,9 @@ def MatchSound {σ : Type}
       match r with
       | .val vs => TypeV tvs ctMap tenvSImpl (headValue vs) t2
       | .err (.raise v) => TypeV 0 ctMap tenvSImpl v Texn
-      | .err (.abort .typeError) => False
       | .err (.abort .timeoutError) => True
       | .err (.abort (.ffiError _)) => True
+      | .err (.abort .typeError) => False
 
 /-- Whole-environment typing is monotone in an extension of the store typing. -/
 theorem expTypeAllEnv_extension
