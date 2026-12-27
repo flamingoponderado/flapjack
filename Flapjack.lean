@@ -4459,6 +4459,10 @@ import Flapjack.TypeSound.BuildConv
 import Flapjack.TypeSound.BuildTdefs
 import Flapjack.TypeSound.Pattern
 import Flapjack.TypeSound.Op
+import Flapjack.TypeSound.Exp.Common
+import Flapjack.TypeSound.Exp.Simple
+import Flapjack.TypeSound.Exp.Seq
+import Flapjack.TypeSound.Exp.Control
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv
