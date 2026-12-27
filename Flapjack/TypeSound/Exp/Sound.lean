@@ -60,11 +60,11 @@ theorem holFmapAsFiniteSupportExistentialWitness_exp_type_sound_tenvSImpl2
 /-- Original `exp_type_sound` (`typeSoundScript.sml:1323`): source expression
 and pattern-match-row evaluation preserve source typing. Both HOL existential
 store typings are alpha-renamed `tenvSImpl` and `tenvSImpl2`. The constructor
-map and store typing are shared by both conjuncts. Proof length: HOL's proof has 595 nonblank
-lines, and the Lean proof and untagged helper modules in `TypeSound/Exp*.lean`
-total 1692 nonblank lines (about 2.8x), the excess being one explicit case
-lemma per source expression constructor and the pattern-match-row lemmas
-replacing HOL's tactic automation. -/
+map and store typing are shared by both conjuncts. Proof length: HOL's proof has
+548 nonblank lines, and the Lean proof and untagged helper modules in
+`TypeSound/Exp*.lean` total 1692 nonblank lines (about 3.1x), the excess being
+one explicit case lemma per source expression constructor and the
+pattern-match-row lemmas replacing HOL's tactic automation. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "exp_type_sound"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])
   (fmap_as_finite_support_existentials := [tenvSImpl, tenvSImpl2])]

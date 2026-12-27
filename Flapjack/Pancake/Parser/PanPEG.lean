@@ -441,39 +441,44 @@ def pancakePeg :
 
 /-- Original `FDOM_pancake_peg` (`panPEGScript.sml:413`): the grammar's rule
     keys, computed from the `FEMPTY |++ [...]` table. HOL's `FDOM` is the
-    reviewed `HolFiniteMapExact.dom`; the literal lists the keys in the table's
-    insertion order (HOL's `SIMP_CONV` emits the reverse order; the set is
-    the same). -/
+    reviewed `HolFiniteMapExact.dom`; the literal lists the 62 keys in the
+    typed capture order. -/
 @[hol "cakeml/pancake/parser/panPEGScript.sml" "FDOM_pancake_peg"]
 theorem FDOM_pancake_peg :
     pancakePeg.rules.dom =
-      {Sum.inl TopDecListNT, Sum.inl StructNameNT, Sum.inl FieldNameListNT,
-        Sum.inl FunNT, Sum.inl ParamListNT, Sum.inl ProgNT, Sum.inl BlockNT,
-        Sum.inl StmtNT, Sum.inl DecCallNT, Sum.inl DecNT,
-        Sum.inl GlobalDecNT, Sum.inl ExnDecNT, Sum.inl AssignNT,
-        Sum.inl StoreNT, Sum.inl StoreByteNT, Sum.inl Store32NT,
-        Sum.inl IfNT, Sum.inl WhileNT, Sum.inl CallNT, Sum.inl RetNT,
-        Sum.inl HandleNT, Sum.inl ExtCallNT, Sum.inl ThrowNT,
-        Sum.inl RetCallNT, Sum.inl ReturnNT, Sum.inl ArgListNT,
-        Sum.inl ExpNT, Sum.inl EBoolAndNT, Sum.inl EEqNT, Sum.inl ECmpNT,
-        Sum.inl ELoadNT, Sum.inl ELoadByteNT, Sum.inl ELoad32NT,
-        Sum.inl EOrNT, Sum.inl EXorNT, Sum.inl EAndNT, Sum.inl EShiftNT,
-        Sum.inl EAddNT, Sum.inl EMulNT, Sum.inl ENotNT, Sum.inl EFieldNT,
-        Sum.inl EBaseNT, Sum.inl RawStructNT, Sum.inl NmdStructNT,
-        Sum.inl NmdFieldListNT, Sum.inl NmdFieldNT, Sum.inl ShapedIdentNT,
-        Sum.inl ShapeNT, Sum.inl ShapeCombNT, Sum.inl EqOpsNT,
-        Sum.inl CmpOpsNT, Sum.inl ShiftOpsNT, Sum.inl AddOpsNT,
-        Sum.inl MulOpsNT, Sum.inl SharedLoadNT, Sum.inl SharedLoadByteNT,
-        Sum.inl SharedLoad16NT, Sum.inl SharedLoad32NT,
-        Sum.inl SharedStoreNT, Sum.inl SharedStoreByteNT,
-        Sum.inl SharedStore16NT, Sum.inl SharedStore32NT} := by
+      {Sum.inl SharedStore32NT, Sum.inl SharedStore16NT,
+        Sum.inl SharedStoreByteNT, Sum.inl SharedStoreNT,
+        Sum.inl SharedLoad32NT, Sum.inl SharedLoad16NT,
+        Sum.inl SharedLoadByteNT, Sum.inl SharedLoadNT,
+        Sum.inl MulOpsNT, Sum.inl AddOpsNT, Sum.inl ShiftOpsNT,
+        Sum.inl CmpOpsNT, Sum.inl EqOpsNT, Sum.inl ShapeCombNT,
+        Sum.inl ShapeNT, Sum.inl ShapedIdentNT, Sum.inl NmdFieldNT,
+        Sum.inl NmdFieldListNT, Sum.inl NmdStructNT, Sum.inl RawStructNT,
+        Sum.inl EBaseNT, Sum.inl EFieldNT, Sum.inl ENotNT,
+        Sum.inl EMulNT, Sum.inl EAddNT, Sum.inl EShiftNT,
+        Sum.inl EAndNT, Sum.inl EXorNT, Sum.inl EOrNT,
+        Sum.inl ELoad32NT, Sum.inl ELoadByteNT, Sum.inl ELoadNT,
+        Sum.inl ECmpNT, Sum.inl EEqNT, Sum.inl EBoolAndNT,
+        Sum.inl ExpNT, Sum.inl ArgListNT, Sum.inl ReturnNT,
+        Sum.inl RetCallNT, Sum.inl ThrowNT, Sum.inl ExtCallNT,
+        Sum.inl HandleNT, Sum.inl RetNT, Sum.inl CallNT,
+        Sum.inl WhileNT, Sum.inl IfNT, Sum.inl Store32NT,
+        Sum.inl StoreByteNT, Sum.inl StoreNT, Sum.inl AssignNT,
+        Sum.inl ExnDecNT, Sum.inl GlobalDecNT, Sum.inl DecNT,
+        Sum.inl DecCallNT, Sum.inl StmtNT, Sum.inl BlockNT,
+        Sum.inl ProgNT, Sum.inl ParamListNT, Sum.inl FunNT,
+        Sum.inl FieldNameListNT, Sum.inl StructNameNT,
+        Sum.inl TopDecListNT} := by
   simp only [pancakePeg, dom_updateListEq]
   ext key
   simp only [HolFiniteMapExact.dom, HolFiniteMapExact.empty,
     List.map_cons, List.map_nil, Set.mem_union, Set.mem_insert_iff,
     Set.mem_ofPred_eq, ne_eq, List.mem_cons, List.not_mem_nil, not_true,
     false_or]
-  simp
+  rcases key with x | n
+  · cases x
+    all_goals simp
+  · simp
 
 /-- Original `parse_statement_def` (`panPEGScript.sml:475`): parse one
     statement and keep the single tree when all input was consumed. -/

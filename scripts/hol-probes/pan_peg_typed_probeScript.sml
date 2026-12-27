@@ -14,6 +14,8 @@ fun emit label name =
     SOME (th, _) => show label th
   | NONE => raise Fail ("missing panPEG declaration " ^ name);
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun dt_label label name =
   let
     fun try n =
@@ -70,3 +72,9 @@ val _ = emit "peg0_choicel_typed" "peg0_choicel";
 val _ = emit "pancake_wfpeg_thm_typed" "pancake_wfpeg_thm";
 val _ = emit "pancake_wfpeg_FunNT_thm_typed" "pancake_wfpeg_FunNT_thm";
 val _ = emit "PEG_wellformed_typed" "PEG_wellformed";
+
+(* Local panPEG statements replayed verbatim from the source. *)
+val _ = show_term "frange_image_typed"
+  (Parse.Term `FRANGE fm = IMAGE (FAPPLY fm) (FDOM fm)`);
+val _ = show_term "subexprs_mknt_typed"
+  (Parse.Term `subexprs (mknt n) = {mknt n}`);

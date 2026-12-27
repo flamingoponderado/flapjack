@@ -1225,11 +1225,13 @@ theorem weakTenvE_bind_tvar2 {α β : Type} (tenv tenv' : TenvValExp) (_n : α) 
 
 /-- Original `remove_lambda_prod` (`weakeningScript.sml:423`, local): the
 tuple-destructuring lambda and its projection form are the same function. The
-three independent HOL type variables `'a`, `'b`, `'c` of `P` become Lean
-`{α β γ : Type}`. In Lean both sides are definitionally equal, so the proof is
-`rfl`. -/
+left side is written with the pattern lambda `fun ((x : α), (y : β)) => P x y`
+as in HOL, and the three independent HOL type variables `'a`, `'b`, `'c` of `P`
+become Lean `{α β γ : Type}`. Both sides are definitionally equal, so the proof
+is `rfl`. -/
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "remove_lambda_prod"]
 theorem removeLambdaProd {α β γ : Type} (P : α → β → γ) :
-    (fun x : α × β => P x.1 x.2) = fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
+    (fun ((x : α), (y : β)) => P x y) =
+      fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
 
 end Flapjack.TypeSysProps

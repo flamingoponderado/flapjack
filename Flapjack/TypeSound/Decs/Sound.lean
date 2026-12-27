@@ -68,9 +68,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_decs_type_sound_no_check_tenvSI
 /-- Original `decs_type_sound_no_check` (`typeSoundScript.sml:2103`): source
 declaration-list evaluation without uniqueness checks preserves source typing.
 The two HOL existentials are alpha-renamed `ctMapImpl` and `tenvSImpl`.
-Proof length: HOL's proof has 525 nonblank lines; this proof and the untagged
+Proof length: HOL's proof has 502 nonblank lines; this proof and the untagged
 case/helper modules under `TypeSound/Decs` total 1964 nonblank lines (about
-3.7x), the excess being one case lemma per declaration constructor and helper
+3.9x), the excess being one case lemma per declaration constructor and helper
 lemmas for type-definition map disjointness and `goodCtMap` union. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "decs_type_sound_no_check"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])

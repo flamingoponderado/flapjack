@@ -4136,6 +4136,7 @@ run_probe pan_peg_typed_probeScript.sml pan_peg_typed_probe.out \
   peg0_consume_tok_typed peg0_keep_kw_typed peg0_consume_kw_typed peg0_keep_int_typed \
   peg0_keep_nat_typed peg0_keep_ident_typed peg0_keep_ffi_ident_typed peg0_choicel_typed \
   pancake_wfpeg_thm_typed pancake_wfpeg_FunNT_thm_typed PEG_wellformed_typed \
+  frange_image_typed subexprs_mknt_typed \
   "$cake_dir/pancake/parser/panPEGScript.sml" "$cake_dir/pancake/parser"
 # Direct HOL EVAL rows for the original pancake_lex and safe_pancake_lex entrypoints.
 run_probe pan_lexer_hol_parity_probeScript.sml pan_lexer_hol_parity_probe.out \

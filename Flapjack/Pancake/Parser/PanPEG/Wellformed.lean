@@ -77,7 +77,8 @@ theorem peg0_pegf {α β γ δ : Type} (G : Peg α β (List γ) δ)
   rw [pegf, Flapjack.Misc.Peg.peg0_seq]
   exact ⟨fun h => h.1, fun h => ⟨h, Flapjack.Misc.Peg.peg0_empty G []⟩⟩
 
-/-- Original `peg0_seql` (`panPEGScript.sml:635`). -/
+/-- Original `peg0_seql` (`panPEGScript.sml:635`). Proof length: HOL's proof is
+1 line; this port is 6 lines (6x). -/
 @[hol "cakeml/pancake/parser/panPEGScript.sml" "peg0_seql"]
 theorem peg0_seql {α β γ δ : Type} (G : Peg α β (List γ) δ)
     (f : List γ → List γ) (h : PegSym α β (List γ) δ)
@@ -149,7 +150,8 @@ theorem peg0_keep_ffi_ident {α β γ : Type}
     Peg0 G keepFfiIdent ↔ False := by
   rw [keepFfiIdent, peg0_tok_iff]
 
-/-- Original `peg0_choicel` (`panPEGScript.sml:690`). -/
+/-- Original `peg0_choicel` (`panPEGScript.sml:690`). Proof length: HOL's proof
+is 1 line; this port is 5 lines (5x). -/
 @[hol "cakeml/pancake/parser/panPEGScript.sml" "peg0_choicel"]
 theorem peg0_choicel {α β γ δ : Type} (G : Peg α β (List γ) δ)
     (h : PegSym α β (List γ) δ) (t : List (PegSym α β (List γ) δ)) :
@@ -775,8 +777,32 @@ attribute [local simp] allWf_empty allWf_tok allWf_any allWf_error
   allWf_not_iff allWf_seq_iff allWf_choice_iff allWf_rpt_iff allWf_nt_iff
   allWf_mknt tryProgNT
 
-private theorem frange_image {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) :
-    holFrange f = Set.image (holFapply f) f.domain := rfl
+/-- Original `frange_image` (`panPEGScript.sml:494`, local): the range of a
+    finite map is the image of its domain under FAPPLY. -/
+@[hol "cakeml/pancake/parser/panPEGScript.sml" "frange_image"
+  (fmap_as_finite_support_parameters := [fm])
+  (total_function_inhabitants := [α])]
+theorem frange_image {α β : Type} [Nonempty α] (fm : HolFiniteMapExact β α) :
+    holFrange fm = Set.image (holFapply fm) fm.domain := rfl
+
+/-- Canonical-map codec witness for `frange_image`'s map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_frange_image_fm {α β : Type}
+    (fm : HolFiniteMapExact β α) (key : β) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad fm)).lookup key = fm.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad fm)).finiteSupport =
+        fm.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad fm) = fm := by
+  cases fm
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `subexprs_mknt` (`panPEGScript.sml:765`, local): the
+    sub-expression set of a nonterminal reference is the singleton of itself. -/
+@[hol "cakeml/pancake/parser/panPEGScript.sml" "subexprs_mknt"]
+theorem subexprs_mknt {α β γ : Type} (n : PancakeNT) :
+    subexprs (mknt (α := α) (β := β) (γ := γ) n) =
+      ({mknt (α := α) (β := β) (γ := γ) n} :
+        Set (PegSym α PancakeNT β γ)) := by
+  rfl
 
 private theorem allWf_range
     (g : PegSym Token PancakeNT

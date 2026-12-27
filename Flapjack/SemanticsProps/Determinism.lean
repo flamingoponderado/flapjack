@@ -158,7 +158,9 @@ theorem semanticsProg_sing {σ : Type} (st : State σ) (env : SemEnv Value)
 
 /-- Original `semantics_deterministic` (`semanticsPropsScript.sml:180`): an
 invariant source state gives a singleton, non-failing behavior set for any
-`Execute` result. HOL's `{b}` is the predicate `fun behaviour => behaviour = b`. -/
+`Execute` result. HOL's `{b}` is the predicate `fun behaviour => behaviour = b`.
+Proof length: HOL's proof is 17 lines; this port is 50 lines (about 2.9x),
+with the parse/canTypeProg/type-sound case split written explicitly. -/
 @[hol "cakeml/semantics/proofs/semanticsPropsScript.sml" "semantics_deterministic"]
 theorem semanticsDeterministic {σ : Type}
     (st : SourceState σ) (prelude : List Dec) (inp : List HolChar)

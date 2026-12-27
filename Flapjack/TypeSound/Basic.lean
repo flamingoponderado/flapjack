@@ -87,6 +87,18 @@ theorem fstTriple {α β γ : Type} :
     (fun ((x : α), (y : β), (z : γ)) => x) =
       (Prod.fst : (α × β × γ) → α) := rfl
 
+/-- Original `remove_lambda_prod` (`typeSoundScript.sml:431`, `[local]`): the
+tuple-destructuring lambda and its projection form are the same function. The
+left side is written with the pattern lambda `fun ((x : α), (y : β)) => P x y`
+as in HOL, and the three independent HOL type variables `'a`, `'b`, `'c` of `P`
+become Lean `{α β γ : Type}`. Both sides are definitionally equal, so the proof
+is `rfl`. The evidence is the literal typed replay
+`remove_lambda_prod_type_sound_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "remove_lambda_prod"]
+theorem removeLambdaProdTypeSound {α β γ : Type} (P : α → β → γ) :
+    (fun ((x : α), (y : β)) => P x y) =
+      fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
+
 /-- Original `same_type_refl` (`typeSoundScript.sml:232`, `[local]`): the stamp type
     relation is reflexive. HOL cases the stamp; Lean does the same on the Lean
     `Stamp` constructors. The evidence is the literal typed replay

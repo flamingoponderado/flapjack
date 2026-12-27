@@ -51,9 +51,7 @@ theorem holFmapAsFiniteSupportExistentialWitness_decs_type_sound_tenvSImpl
 /-- Original `decs_type_sound` (`typeSoundScript.sml:2629`): source
 declaration-list evaluation under either uniqueness setting preserves source
 typing. The HOL existentials are alpha-renamed `ctMapImpl` and `tenvSImpl`.
-Proof length: HOL's proof has 7 nonblank lines; this port is 16 nonblank lines
-(about 2.3x), the excess being the delegation through `type_d_check_uniq` and
-`decs_type_sound_no_check`. -/
+The proof applies `type_d_check_uniq` and `decs_type_sound_no_check`. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "decs_type_sound"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])
   (fmap_as_finite_support_existentials := [ctMapImpl, tenvSImpl])]
