@@ -4478,6 +4478,9 @@ import Flapjack.TypeSound.Decs.Dtabbrev
 import Flapjack.TypeSound.Decs.Dexn
 import Flapjack.TypeSound.Decs.Dmod
 import Flapjack.TypeSound.Decs.Dlocal
+import Flapjack.TypeSound.Decs.Dtype
+import Flapjack.TypeSound.Decs.Sound
+import Flapjack.TypeSound.Decs.Final
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv
