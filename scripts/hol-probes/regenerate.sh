@@ -14729,6 +14729,28 @@ run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.
   "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
   "$cake_dir/pancake/parser"
 
+# Typed captures for the panPtreeConversionScript.sml definitions and theorems.
+run_probe pan_ptree_conversion_typed_probeScript.sml pan_ptree_conversion_typed_probe.out \
+  ptree_destLf_def_typed ptree_destTOK_def_typed ptree_tokcheck_def_typed \
+  ptree_dest_annot_tok_def_typed ptree_kw_def_typed ptree_isNT_def_typed \
+  ptree_argsNT_def_typed ptree_is_add_with_carry_def_typed ptree_conv_int_def_typed \
+  ptree_conv_nat_def_typed ptree_conv_const_def_typed ptree_conv_ident_def_typed \
+  ptree_conv_ffi_ident_def_typed ptree_conv_var_def_typed ptree_binaryExps_def_typed \
+  ptree_panExps_def_typed ptree_isSubOp_def_typed ptree_conv_binop_def_typed \
+  ptree_conv_panop_def_typed ptree_conv_shift_def_typed ptree_conv_cmp_def_typed \
+  ptree_conv_default_shape_def_typed ptree_conv_Shape_def_typed ptree_conv_params_def_typed \
+  ptree_conv_Exp_def_typed ptree_conv_NonRecStmt_def_typed ptree_parsetree_locs_def_typed \
+  ptree_posn_string_def_typed ptree_locs_comment_def_typed ptree_add_locs_annot_def_typed \
+  ptree_conv_Dec_def_typed ptree_conv_GlobalDec_def_typed ptree_conv_ExnDec_def_typed \
+  ptree_conv_DecCall_def_typed ptree_conv_Ret_def_typed ptree_conv_Prog_def_typed \
+  ptree_conv_inline_def_typed ptree_conv_export_def_typed ptree_conv_FieldNameList_def_typed \
+  ptree_conv_StructName_def_typed ptree_conv_TopDec_def_typed ptree_conv_TopDecList_def_typed \
+  ptree_parse_to_ast_def_typed ptree_collect_globals_def_typed ptree_localise_exp_def_typed \
+  ptree_localise_prog_def_typed ptree_localise_topdec_def_typed \
+  ptree_localise_topdecs_def_typed ptree_parse_topdecs_to_ast_def_typed \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"
+
 # Typed captures for the empty-tree laws of sptreeScript.sml.
 run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_wf_LN_typed sptree_inter_LN_typed sptree_union_LN_typed \
