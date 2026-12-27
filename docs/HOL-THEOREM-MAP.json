@@ -168580,7 +168580,7 @@
   "lean_name": "convNonRecStmt",
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with ptree_conv_NonRecStmt_def_typed: HOL defines conv_NonRecStmt on Nd nodeNT args and a leaf with free word dimension α and location β (tree type (token, pancakeNT, β) parsetree, result α prog option). Lean convNonRecStmt {width : Nat} [NeZero width] {loc : Type} keeps the node clause order AssignNT, StoreNT, StoreByteNT, Store32NT, SharedLoadNT, SharedLoadByteNT, SharedLoad16NT, SharedLoad32NT, SharedStoreNT, SharedStoreByteNT, SharedStore16NT, SharedStore32NT, ExtCallNT, ThrowNT, ReturnNT, else none, with each two-argument case guarding [dst;src] or [v;e] and lifting through optionMap2 consistent with HOL OPTION_MAP2 (Assign Global, Store, StoreByte, Store32, ShMemLoad OpW/Op8/Op16/Op32 Global, ShMemStore OpW/Op8/Op16/Op32), ExtCallNT binding convFfiIdent then the four convExp arguments in name/ptr/clen/array/alen order, ThrowNT convIdent then convExp to Raise, ReturnNT convExp to Return, and the leaf clause checking kw SkipK, BrK, ContK, TicK in order then destAnnotTok c to Annot @ (implode c). The word dimension α is Lean width with [NeZero width] and the ProgHOL/ExpHOL width carriers, recorded by words_as_type_indexed_bitvec; HOL β maps to loc and no other premise or carrier difference."
+  "reviewer": "Source comparison with ptree_conv_NonRecStmt_def_typed: HOL defines conv_NonRecStmt on Nd nodeNT args and a leaf with free word dimension α and location β (tree type (token, pancakeNT, β) parsetree, result α prog option). Lean convNonRecStmt {width : Nat} [NeZero width] {loc : Type} keeps the node clause order AssignNT, StoreNT, StoreByteNT, Store32NT, SharedLoadNT, SharedLoadByteNT, SharedLoad16NT, SharedLoad32NT, SharedStoreNT, SharedStoreByteNT, SharedStore16NT, SharedStore32NT, ExtCallNT, ThrowNT, ReturnNT, else none, with each two-argument case guarding [dst;src] or [v;e] and lifting through Option.map₂ consistent with HOL OPTION_MAP2 (Assign Global, Store, StoreByte, Store32, ShMemLoad OpW/Op8/Op16/Op32 Global, ShMemStore OpW/Op8/Op16/Op32), ExtCallNT binding convFfiIdent then the four convExp arguments in name/ptr/clen/array/alen order, ThrowNT convIdent then convExp to Raise, ReturnNT convExp to Return, and the leaf clause checking kw SkipK, BrK, ContK, TicK in order then destAnnotTok c to Annot @ (implode c). The word dimension α is Lean width with [NeZero width] and the ProgHOL/ExpHOL width carriers, recorded by words_as_type_indexed_bitvec; HOL β maps to loc and no other premise or carrier difference."
 },
 {
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
@@ -168614,6 +168614,90 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with ptree_add_locs_annot_def_typed: HOL quantifies (ptree :(β, γ, locs) parsetree) then (prog :α prog) with three independent type variables α (word dimension), β (terminal), γ (nonterminal) and states add_locs_annot ptree prog = Seq (Annot strlit location (locs_comment (parsetree_locs ptree))) prog, result α prog. Lean addLocsAnnot {width : Nat} [NeZero width] {α β : Type} (ptree : ParseTree α β Locs) (prog : ProgHOL width) : ProgHOL width keeps the ptree then prog binder order; HOL α maps to width with [NeZero width] and ProgHOL width, HOL β to Lean α, HOL γ to Lean β, and the body is .seq (.annot (ofString location) (locsComment (parsetreeLocs ptree))) prog. The words_as_type_indexed_bitvec qualifier records only the word translation and no extra premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Dec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Dec_def_typed: the script's local Nd overload fixes the location type to locs, so HOL conv_Dec has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # α exp) option, with the word dimension α free. Lean convDec {width : Nat} [NeZero width] has no location parameter, fixes the tree to ParseTree Token PancakeNT Locs and returns Option (ShapeHOL × MlString × ExpHOL width) (right-nested triple matching HOL # right associativity). The node clause checks isNT nodeNT DecNT, matches [sh;id;e], binds convShape sh then convIdent id then convExp e and returns (sh',v,e'); every other list length and the leaf fallback return none, matching the typed capture's expanded NONE clauses. The words_as_type_indexed_bitvec qualifier records only the α word/ExpHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_GlobalDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convGlobalDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_GlobalDec_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_GlobalDec has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # α exp) option, with the word dimension α free. Lean convGlobalDec {width : Nat} [NeZero width] fixes the location to Locs with no free location parameter and returns Option (ShapeHOL × MlString × ExpHOL width). The node clause checks isNT nodeNT GlobalDecNT, matches [sh;id;e], binds convShape sh then convIdent id then convExp e and returns (sh',v,e'); all other list lengths and the leaf return none. The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_ExnDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convExnDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_ExnDec_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α (terminal token and nonterminal pancakeNT fixed) and states conv_ExnDec tree = case argsNT tree ExnDecNT of NONE => NONE | SOME [] => NONE | SOME [id] => NONE | SOME [id;sh] => OPTION_BIND (conv_ident id) eid => OPTION_BIND (conv_Shape sh) sh' => SOME (eid,sh') | SOME (id::sh::v12::v13) => NONE, result (mlstring # shape) option. Lean convExnDec {loc : Type} (tree : ParseTree Token PancakeNT loc) : Option (MlString × ShapeHOL) keeps the generic loc binder, matches argsNT tree ExnDecNT only at some [id, sh], binds convIdent then convShape and returns (eid, sh'); all other cases give none. No word carrier or other premise occurs."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_DecCall_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convDecCall",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_DecCall_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_DecCall has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # mlstring # α exp list) option, with the word dimension α free. Lean convDecCall {width : Nat} [NeZero width] fixes Locs and returns Option (ShapeHOL × MlString × MlString × List (ExpHOL width)). The node clause checks isNT nodeNT DecCallNT and matches s::i::e::ts (with [] / [s] / [s;i] falling into none), binds convShape s, convIdent i, convIdent e, then chooses SOME [] for empty ts or convArgList for the first tree arg in a nonempty ts, and returns (s',i',e',args'); leaf returns none. The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Ret_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convRet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_Ret_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α and states conv_Ret tree = if tokcheck tree (kw RetK) then SOME NONE else if tokcheck tree NotT then SOME (SOME NONE) else case argsNT tree RetNT of NONE => NONE | SOME [] => NONE | SOME [id] => OPTION_BIND (conv_ident id) var => SOME (SOME (SOME (Global,var))) | SOME (id::v8::v9) => NONE, result ((varkind # mlstring) option option) option. Lean convRet {loc : Type} ... : Option (Option (Option (VarKind × MlString))) keeps the generic loc binder and the exact three-way if and argsNT cases, matching the nested Option levels and (Global,var) pair for the singleton id case; none of the other cases. No word carrier, exact carrier mapping, and no premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Prog_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convProg",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Prog_def_typed and the original conv_Prog_def clauses: the local Nd overload fixes the location type to locs, so HOL conv_Prog has tree type (token, pancakeNT, locs) parsetree and result α prog option, with only the word dimension α free. Lean convProg {width : Nat} [NeZero width] fixes Locs and returns Option (ProgHOL width). It keeps the node clause order DecNT ([d;p] convDec triple then convProg p then add_locs_annot nd (Dec v sh e' p')), IfNT ([e;p1;p2] convExp then convProg p1 then convProg p2 then If), WhileNT ([e;p] convExp then convProg then While), DecCallNT ([dec;p] convDecCall quadruple then convProg p then if is_add_with_carry e' then add_locs_annot nd (Dec i' s' (shape_val s') (Seq (Primitive i' AddCarry args') p')) else DecCall i' s' e' args' p'), HandleNT ([ret;f;ts;eid;id;p] convRet then inner bind then convIdent f/convArgList ts/convIdent eid/convIdent id/convProg p then Call with SOME(r'', SOME(ename,evar,prog)) fname args), CallNT ([r;e;args] convRet then convIdent then convArgList then add-with-carry SOME(SOME(_,vn)) -> Primitive vn AddCarry args' else Call (OPTION_MAP (x,NONE) r') e' args'), and ProgNT. For ProgNT the nonempty branch ts ≠ [] is rendered by matching args as [] / [t] / t::u::us: nonempty ts = u::us is followed by holButlast (u::us) and convProgList for MAP conv_Prog (t :: butlast ts), with HOL LAST ts under the nonempty guard rendered by the computable List.getLast of u::us (selecting the last element of the nonempty list), and List.foldr Option.map₂ Seq for HOL FOLDR; empty args return none and singleton args return convProg t. The final fallback and leaf use convNonRecStmt then addLocsAnnot, with let nd inlined as the same ParseTree node/leaf. The ExpHOL/ProgHOL width and BitVec width translation with [NeZero width] is the only recorded carrier difference; HOL has no location type variable here. Private termination helpers sizeOf_holButlast_le, sizeOf_getLast_lt, sizeOf_getLast_tail_lt_node and sizeOf_cons_holButlast_lt_node support the well-founded recursion and introduce no statements or assumptions."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_inline_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convInline",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_inline_def_typed: HOL quantifies (tree :(token, α, β) parsetree) with independent nonterminal type α and location type β and matches OPTION_BIND (destLf tree) destTOK with SOME (KeywordT InlineK) => SOME T | SOME NoinlineT => SOME F | _ => NONE, result bool option. Lean convInline {α β : Type} (tree : ParseTree Token α β) : Option Bool uses the same destLf/destTOK bind, matches keywordT inlineK => some true and noinlineT => some false, and returns none otherwise; the two type variables match and no premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_export_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convExport",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_export_def_typed: HOL quantifies (tree :(token, α, β) parsetree) with independent nonterminal type α and location type β and matches OPTION_BIND (destLf tree) destTOK with SOME (KeywordT ExportK) => SOME T | SOME StaticT => SOME F | _ => NONE, result bool option. Lean convExport {α β : Type} (tree : ParseTree Token α β) : Option Bool uses the same bind, matches keywordT exportK => some true and staticT => some false, and returns none otherwise; the two type variables match and no premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_FieldNameList_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convFieldNameList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_FieldNameList_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α (terminal token and nonterminal pancakeNT fixed) and states conv_FieldNameList tree = case argsNT tree FieldNameListNT of NONE => NONE | SOME args => conv_params args, result (mlstring # shape) list option. Lean convFieldNameList {loc : Type} (tree : ParseTree Token PancakeNT loc) keeps the generic loc binder, matches argsNT tree FieldNameListNT with some args => convParams args and _ => none, and returns Option (List (MlString × ShapeHOL)). No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_StructName_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convStructName",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_StructName_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_StructName has tree type (token, pancakeNT, locs) parsetree and result (mlstring # (mlstring # shape) list) option, with no type variables. Lean convStructName : ParseTree Token PancakeNT Locs -> Option (MlString × List (MlString × ShapeHOL)) fixes Locs, checks isNT nodeNT StructNameNT, matches [id; flds] by binding convIdent id then convFieldNameList flds and returning (nm, flds'), and returns none for all other node arguments and leaves, matching the typed capture's expanded NONE cases. The right-nested result pair matches HOL # right associativity; no word carrier or premise occurs."
 },
 {
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",

@@ -5,6 +5,9 @@ public import Flapjack.Pancake.PanLang.Decl
 public import Flapjack.Basis.Pure.MlInt
 public import Flapjack.Misc.Option
 public import Flapjack.Misc.List.Size
+public import Flapjack.Misc.List.Butlast
+public import Flapjack.Misc.ListEl
+public import Mathlib.Data.Option.NAry
 
 @[expose] public section
 
@@ -571,14 +574,6 @@ mutual
     all_goals first | sizeOf_list_dec | decreasing_trivial
 end
 
-/-- Flapjack-only helper rendering HOL `OPTION_MAP2`: `SOME x` and `SOME y`
-    give `SOME (f x y)`, any `NONE` gives `NONE`; HOL has no separate Lean
-    declaration here beyond this option-theory constant. -/
-def optionMap2 {α β γ : Type} (f : α → β → γ) :
-    Option α → Option β → Option γ
-  | some a, some b => some (f a b)
-  | _, _ => none
-
 /-- Original `conv_NonRecStmt_def` (`panPtreeConversionScript.sml:404`): all
     statements that cannot contain `Prog` nodes as children. -/
 @[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_NonRecStmt_def"
@@ -590,70 +585,70 @@ def convNonRecStmt {width : Nat} [NeZero width] {loc : Type} :
       if isNT nodeNT AssignNT then
         match args with
         | [dst, src] =>
-            optionMap2 (fun name e => .assign .global name e)
+            Option.map₂ (fun name e => .assign .global name e)
               (convIdent dst) (convExp src)
         | _ => none
       else if isNT nodeNT StoreNT then
         match args with
         | [dst, src] =>
-            optionMap2 (fun a b => .store a b) (convExp dst) (convExp src)
+            Option.map₂ (fun a b => .store a b) (convExp dst) (convExp src)
         | _ => none
       else if isNT nodeNT StoreByteNT then
         match args with
         | [dst, src] =>
-            optionMap2 (fun a b => .storeByte a b) (convExp dst) (convExp src)
+            Option.map₂ (fun a b => .storeByte a b) (convExp dst) (convExp src)
         | _ => none
       else if isNT nodeNT Store32NT then
         match args with
         | [dst, src] =>
-            optionMap2 (fun a b => .store32 a b) (convExp dst) (convExp src)
+            Option.map₂ (fun a b => .store32 a b) (convExp dst) (convExp src)
         | _ => none
       else if isNT nodeNT SharedLoadNT then
         match args with
         | [v, e] =>
-            optionMap2 (fun name addr => .shMemLoad .opW .global name addr)
+            Option.map₂ (fun name addr => .shMemLoad .opW .global name addr)
               (convIdent v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedLoadByteNT then
         match args with
         | [v, e] =>
-            optionMap2 (fun name addr => .shMemLoad .op8 .global name addr)
+            Option.map₂ (fun name addr => .shMemLoad .op8 .global name addr)
               (convIdent v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedLoad16NT then
         match args with
         | [v, e] =>
-            optionMap2 (fun name addr => .shMemLoad .op16 .global name addr)
+            Option.map₂ (fun name addr => .shMemLoad .op16 .global name addr)
               (convIdent v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedLoad32NT then
         match args with
         | [v, e] =>
-            optionMap2 (fun name addr => .shMemLoad .op32 .global name addr)
+            Option.map₂ (fun name addr => .shMemLoad .op32 .global name addr)
               (convIdent v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedStoreNT then
         match args with
         | [v, e] =>
-            optionMap2 (fun a b => .shMemStore .opW a b)
+            Option.map₂ (fun a b => .shMemStore .opW a b)
               (convExp v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedStoreByteNT then
         match args with
         | [v, e] =>
-            optionMap2 (fun a b => .shMemStore .op8 a b)
+            Option.map₂ (fun a b => .shMemStore .op8 a b)
               (convExp v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedStore16NT then
         match args with
         | [v, e] =>
-            optionMap2 (fun a b => .shMemStore .op16 a b)
+            Option.map₂ (fun a b => .shMemStore .op16 a b)
               (convExp v) (convExp e)
         | _ => none
       else if isNT nodeNT SharedStore32NT then
         match args with
         | [v, e] =>
-            optionMap2 (fun a b => .shMemStore .op32 a b)
+            Option.map₂ (fun a b => .shMemStore .op32 a b)
               (convExp v) (convExp e)
         | _ => none
       else if isNT nodeNT ExtCallNT then
@@ -723,5 +718,301 @@ def locsComment : Locn × Locn → MlString
 def addLocsAnnot {width : Nat} [NeZero width] {α β : Type}
     (ptree : ParseTree α β Locs) (prog : ProgHOL width) : ProgHOL width :=
   .seq (.annot (ofString "location") (locsComment (parsetreeLocs ptree))) prog
+
+/-- Original `conv_Dec_def` (`panPtreeConversionScript.sml:555`): a `DecNT`
+    node with shape, identifier and expression payloads. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_Dec_def"
+  (words_as_type_indexed_bitvec)]
+def convDec {width : Nat} [NeZero width] :
+    Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+      Option (ShapeHOL × MlString × ExpHOL width)
+  | .node nodeNT args =>
+      if isNT nodeNT DecNT then
+        match args with
+        | [sh, id, e] =>
+            (convShape sh).bind fun sh' =>
+              (convIdent id).bind fun v =>
+                (convExp e).map fun e' => (sh', v, e')
+        | _ => none
+      else none
+  | .leaf _ => none
+
+/-- Original `conv_GlobalDec_def` (`panPtreeConversionScript.sml:571`): a
+    `GlobalDecNT` node with shape, identifier and expression payloads. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_GlobalDec_def"
+  (words_as_type_indexed_bitvec)]
+def convGlobalDec {width : Nat} [NeZero width] :
+    Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+      Option (ShapeHOL × MlString × ExpHOL width)
+  | .node nodeNT args =>
+      if isNT nodeNT GlobalDecNT then
+        match args with
+        | [sh, id, e] =>
+            (convShape sh).bind fun sh' =>
+              (convIdent id).bind fun v =>
+                (convExp e).map fun e' => (sh', v, e')
+        | _ => none
+      else none
+  | .leaf _ => none
+
+/-- Original `conv_ExnDec_def` (`panPtreeConversionScript.sml:587`): an
+    `ExnDecNT` node's identifier and shape. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_ExnDec_def"]
+def convExnDec {loc : Type} (tree : ParseTree Token PancakeNT loc) :
+    Option (MlString × ShapeHOL) :=
+  match argsNT tree ExnDecNT with
+  | some [id, sh] =>
+      (convIdent id).bind fun eid =>
+        (convShape sh).map fun sh' => (eid, sh')
+  | _ => none
+
+/-- Original `conv_DecCall_def` (`panPtreeConversionScript.sml:598`): a
+    `DecCallNT` node with shape, identifiers and optional argument list. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_DecCall_def"
+  (words_as_type_indexed_bitvec)]
+def convDecCall {width : Nat} [NeZero width] :
+    Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+      Option (ShapeHOL × MlString × MlString × List (ExpHOL width))
+  | .node nodeNT args =>
+      if isNT nodeNT DecCallNT then
+        match args with
+        | s :: i :: e :: ts =>
+            (convShape s).bind fun s' =>
+              (convIdent i).bind fun i' =>
+                (convIdent e).bind fun e' =>
+                  (match ts with
+                   | [] => some []
+                   | arg :: _ => convArgList arg).bind fun args' =>
+                    some (s', i', e', args')
+        | _ => none
+      else none
+  | .leaf _ => none
+
+/-- Original `conv_Ret_def` (`panPtreeConversionScript.sml:615`): the return
+    marker, wildcard return and identifier return forms. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_Ret_def"]
+def convRet {loc : Type} (tree : ParseTree Token PancakeNT loc) :
+    Option (Option (Option (VarKind × MlString))) :=
+  if tokcheck tree (kw .retK) then
+    some none
+  else if tokcheck tree .notT then
+    some (some none)
+  else
+    match argsNT tree RetNT with
+    | some [id] =>
+        (convIdent id).map fun var => some (some (.global, var))
+    | _ => none
+
+private theorem sizeOf_holButlast_le {α : Type} [SizeOf α] :
+    ∀ (xs : List α), sizeOf (holButlast xs) ≤ sizeOf xs
+  | [] => by simp [holButlast]
+  | [x] => by simp [holButlast]
+  | x :: y :: ys => by
+      have h1 : holButlast (x :: y :: ys) = x :: holButlast (y :: ys) := by
+        simp only [holButlast, List.cons_ne_nil, ite_false]
+      have ih := sizeOf_holButlast_le (α := α) (y :: ys)
+      rw [h1]
+      simp only [List.cons.sizeOf_spec] at ih ⊢
+      omega
+
+private theorem sizeOf_getLast_lt {α : Type} [SizeOf α] {l : List α}
+    (h : l ≠ []) : sizeOf (l.getLast h) < sizeOf l :=
+  List.sizeOf_lt_of_mem (List.getLast_mem h)
+
+private theorem sizeOf_getLast_tail_lt_node {α β γ : Type}
+    [SizeOf α] [SizeOf β] [SizeOf γ]
+    {nodeNT : Sum β Nat × γ} {t : ParseTree α β γ}
+    {l : List (ParseTree α β γ)} {h : l ≠ []} :
+    sizeOf (l.getLast h) <
+      sizeOf (.node nodeNT (t :: l) : ParseTree α β γ) := by
+  have hlt := sizeOf_getLast_lt (l := l) h
+  simp_wf
+  omega
+
+private theorem sizeOf_cons_holButlast_lt_node {α β γ : Type}
+    [SizeOf α] [SizeOf β] [SizeOf γ]
+    {nodeNT : Sum β Nat × γ} {t u : ParseTree α β γ}
+    {us : List (ParseTree α β γ)} :
+    sizeOf (t :: holButlast (u :: us)) <
+      sizeOf (.node nodeNT (t :: u :: us) : ParseTree α β γ) := by
+  have hle := sizeOf_holButlast_le (α := ParseTree α β γ) (u :: us)
+  simp only [List.cons.sizeOf_spec] at hle
+  simp_wf
+  omega
+
+mutual
+  /-- Original `conv_Prog_def` (`panPtreeConversionScript.sml:629`). HOL's
+      `LAST ts` under the `ts ≠ []` guard is rendered by the computable
+      `List.getLast` at the nonempty pattern `u :: us`; HOL's
+      `MAP conv_Prog (t :: butlast ts)` is `convProgList (t :: holButlast
+      (u :: us))`, with `List.getLast` selecting the last element on the
+      guarded nonempty argument. -/
+  @[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_Prog_def"
+    (words_as_type_indexed_bitvec)]
+  def convProg {width : Nat} [NeZero width] :
+      Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token PancakeNT Locs →
+        Option (ProgHOL width)
+    | .node nodeNT args =>
+        if isNT nodeNT DecNT then
+          match args with
+          | [d, p] =>
+              (convDec d).bind fun triple =>
+                let sh := triple.1
+                let v := triple.2.1
+                let e' := triple.2.2
+                (convProg p).map fun p' =>
+                  addLocsAnnot (α := Token) (β := PancakeNT)
+                    (.node nodeNT [d, p]) (.dec v sh e' p')
+          | _ => none
+        else if isNT nodeNT IfNT then
+          match args with
+          | [e, p1, p2] =>
+              (convExp e).bind fun e' =>
+                (convProg p1).bind fun p1' =>
+                  (convProg p2).map fun p2' =>
+                    addLocsAnnot (α := Token) (β := PancakeNT)
+                      (.node nodeNT [e, p1, p2]) (.ite e' p1' p2')
+          | _ => none
+        else if isNT nodeNT WhileNT then
+          match args with
+          | [e, p] =>
+              (convExp e).bind fun e' =>
+                (convProg p).map fun p' =>
+                  addLocsAnnot (α := Token) (β := PancakeNT)
+                    (.node nodeNT [e, p]) (.while e' p')
+          | _ => none
+        else if isNT nodeNT DecCallNT then
+          match args with
+          | [dec, p] =>
+              (convDecCall dec).bind fun quad =>
+                let s' := quad.1
+                let i' := quad.2.1
+                let e' := quad.2.2.1
+                let args' := quad.2.2.2
+                (convProg p).map fun p' =>
+                  if isAddWithCarry e' then
+                    addLocsAnnot (α := Token) (β := PancakeNT)
+                      (.node nodeNT [dec, p])
+                      (.dec i' s' (shapeValHOL s')
+                        (.seq (.primitive i' .addCarry args') p'))
+                  else
+                    addLocsAnnot (α := Token) (β := PancakeNT)
+                      (.node nodeNT [dec, p])
+                      (.decCall i' s' e' args' p')
+          | _ => none
+        else if isNT nodeNT HandleNT then
+          match args with
+          | [ret, f, ts, eid, id, p] =>
+              (convRet ret).bind fun r' =>
+                r'.bind fun r'' =>
+                  (convIdent f).bind fun fname =>
+                    (convArgList ts).bind fun args' =>
+                      (convIdent eid).bind fun ename =>
+                        (convIdent id).bind fun evar =>
+                          (convProg p).map fun prog =>
+                            addLocsAnnot (α := Token) (β := PancakeNT)
+                              (.node nodeNT [ret, f, ts, eid, id, p])
+                              (.call (some (r'', some (ename, evar, prog)))
+                                fname args')
+          | _ => none
+        else if isNT nodeNT CallNT then
+          match args with
+          | [r, e, args] =>
+              (convRet r).bind fun r' =>
+                (convIdent e).bind fun e' =>
+                  (convArgList args).bind fun args' =>
+                    if isAddWithCarry e' then
+                      match r' with
+                      | some (some (_, vn)) =>
+                          some (addLocsAnnot (α := Token) (β := PancakeNT)
+                            (.node nodeNT [r, e, args])
+                            (.primitive vn .addCarry args'))
+                      | _ => none
+                    else
+                      some (addLocsAnnot (α := Token) (β := PancakeNT)
+                        (.node nodeNT [r, e, args])
+                        (.call ((r').map fun x => (x, none)) e' args'))
+          | _ => none
+        else if isNT nodeNT ProgNT then
+          match args with
+          | [] => none
+          | [t] => convProg t
+          | t :: u :: us =>
+              List.foldr
+                (fun (t' : Option (ProgHOL width))
+                  (p : Option (ProgHOL width)) =>
+                  Option.map₂ (fun a b => .seq a b) t' p)
+                (convProg ((u :: us).getLast (by simp)))
+                (convProgList (t :: holButlast (u :: us)))
+        else
+          (convNonRecStmt (.node nodeNT args)).map fun p =>
+            addLocsAnnot (α := Token) (β := PancakeNT)
+              (.node nodeNT args) p
+    | .leaf (sym, l) =>
+        (convNonRecStmt (.leaf (sym, l))).map fun p =>
+          addLocsAnnot (α := Token) (β := PancakeNT) (.leaf (sym, l)) p
+  termination_by tree => sizeOf tree
+  decreasing_by
+    all_goals first
+      | sizeOf_list_dec
+      | exact sizeOf_getLast_tail_lt_node
+      | exact sizeOf_cons_holButlast_lt_node
+      | (simp_wf; omega)
+
+  /-- Flapjack-only list helper for `MAP conv_Prog` in `conv_Prog_def`; HOL
+      has no separately named list declaration. -/
+  def convProgList {width : Nat} [NeZero width] :
+      List (Flapjack.Misc.Grammar.ParseTree Flapjack.Pancake.Parser.Token
+        PancakeNT Locs) →
+        List (Option (ProgHOL width))
+    | [] => []
+    | t :: ts => convProg t :: convProgList ts
+  termination_by ts => sizeOf ts
+  decreasing_by
+    all_goals first | sizeOf_list_dec | decreasing_trivial
+end
+
+/-- Original `conv_inline_def` (`panPtreeConversionScript.sml:724`): the
+    `inline` keyword and `NoinlineT` marker map to `Bool`. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_inline_def"]
+def convInline {α β : Type} (tree : ParseTree Token α β) : Option Bool :=
+  match (destLf tree).bind destTOK with
+  | some (.keywordT .inlineK) => some true
+  | some .noinlineT => some false
+  | _ => none
+
+/-- Original `conv_export_def` (`panPtreeConversionScript.sml:732`): the
+    `export` keyword and `StaticT` marker map to `Bool`. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_export_def"]
+def convExport {α β : Type} (tree : ParseTree Token α β) : Option Bool :=
+  match (destLf tree).bind destTOK with
+  | some (.keywordT .exportK) => some true
+  | some .staticT => some false
+  | _ => none
+
+/-- Original `conv_FieldNameList_def` (`panPtreeConversionScript.sml:740`):
+    convert a `FieldNameListNT` node's children as shape/name parameters. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_FieldNameList_def"]
+def convFieldNameList {loc : Type} (tree : ParseTree Token PancakeNT loc) :
+    Option (List (MlString × ShapeHOL)) :=
+  match argsNT tree FieldNameListNT with
+  | some args => convParams args
+  | _ => none
+
+/-- Original `conv_StructName_def` (`panPtreeConversionScript.sml:747`): the
+    struct name and field list of a `StructNameNT` node. -/
+@[hol "cakeml/pancake/parser/panPtreeConversionScript.sml" "conv_StructName_def"]
+def convStructName :
+    ParseTree Token PancakeNT Locs →
+      Option (MlString × List (MlString × ShapeHOL))
+  | .node nodeNT args =>
+      if isNT nodeNT StructNameNT then
+        match args with
+        | [id, flds] =>
+            (convIdent id).bind fun nm =>
+              (convFieldNameList flds).map fun flds' => (nm, flds')
+        | _ => none
+      else none
+  | .leaf _ => none
 
 end Flapjack.Pancake.Parser
