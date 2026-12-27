@@ -151124,6 +151124,15 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "pat_type_sound",
+  "lean_path": "Flapjack/TypeSound/Pattern.lean",
+  "lean_name": "pat_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay pat_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins two statements. The first binds cenv st p v bindings tenv ctMap tbindings t new_tbindings tenvS tvs and the second binds cenv st ps vs bindings tenv ctMap tbindings new_tbindings ts tenvS tvs, each with its six-conjunct premise kept as one hypothesis: ctMap_ok ctMap ∧ nsAll2 (type_ctor ctMap) cenv tenv.c ∧ value/list typing ∧ type_p/type_ps ∧ type_s ctMap st tenvS ∧ the pointwise LIST_REL binding relation. Lean keeps both binder orders, renders LIST_REL as List.Forall₂ with the same λ(x,v)(x',t). x = x' ∧ type_v tvs ctMap tenvS v t, maps ctMap and tenvS to the canonical HolFiniteMapExact carriers, keeps the No_match/Match disjunction and Match bindings with the appended new_tbindings ++ tbindings list relation, and spells the six-conjunct premise as one hypothesis. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_pat_type_sound_ctMap and _tenvS. The proof follows the 23-case pmatch/pmatchList mutual induction along HOL's pat_type_sound cases; private helpers typeCategory/valueShape and the typeP/typeV shape lemmas discharge the wildcard incompatibility cases, and type_env_conv_thm/type_same_type facts discharge the constructor cases. Proof length: HOL's proof is 103 lines; this port is 628 lines (409 own plus 219 private-helper lines counted by proof-length.py, about 6.1x); the excess is the explicit 23-case induction and shape helpers where HOL's pat_sound_tac automation works. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premises."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "check_ctor_tenv_dups",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "checkCtorTenvDups",
