@@ -27,6 +27,13 @@ theorem holFmapAsFiniteSupportParamWitness_exp_type_sound_ctMap
   cases ctMap
   rfl
 
+/-- Canonical-map witness for `exp_type_sound`'s store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_exp_type_sound_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
 /-- Canonical-map codec witness for `exp_type_sound`'s first extended store
 typing. -/
 theorem holFmapAsFiniteSupportExistentialWitness_exp_type_sound_tenvSImpl
@@ -53,13 +60,13 @@ theorem holFmapAsFiniteSupportExistentialWitness_exp_type_sound_tenvSImpl2
 /-- Original `exp_type_sound` (`typeSoundScript.sml:1323`): source expression
 and pattern-match-row evaluation preserve source typing. Both HOL existential
 store typings are alpha-renamed `tenvSImpl` and `tenvSImpl2`. The constructor
-map is shared by both conjuncts. Proof length: HOL's proof has 595 nonblank
+map and store typing are shared by both conjuncts. Proof length: HOL's proof has 595 nonblank
 lines, and the Lean proof and untagged helper modules in `TypeSound/Exp*.lean`
 total 1692 nonblank lines (about 2.8x), the excess being one explicit case
 lemma per source expression constructor and the pattern-match-row lemmas
 replacing HOL's tactic automation. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "exp_type_sound"
-  (fmap_as_finite_support_parameters := [ctMap])
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])
   (fmap_as_finite_support_existentials := [tenvSImpl, tenvSImpl2])]
 theorem exp_type_sound {σ : Type}
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :

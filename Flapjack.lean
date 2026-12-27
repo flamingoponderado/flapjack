@@ -4470,6 +4470,9 @@ import Flapjack.TypeSound.Exp.Handle
 import Flapjack.TypeSound.Exp.Mat
 import Flapjack.TypeSound.Exp.App
 import Flapjack.TypeSound.Exp.Sound
+import Flapjack.TypeSound.Decs.Common
+import Flapjack.TypeSound.Decs.Dlet
+import Flapjack.TypeSound.Decs.Dletrec
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv
