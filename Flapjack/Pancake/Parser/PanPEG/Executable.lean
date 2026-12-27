@@ -1,13 +1,14 @@
 module
 
 public import Flapjack.Pancake.Parser.PanPEG.Wellformed
+public import Flapjack.Pancake.Parser.PanPEG.Rule
 public import Flapjack.CakeParser.PegExecCorrect
 
 @[expose] public section
 
-/-! Flapjack infrastructure: a computable fuel-bounded runner for the Pancake
-PEG. It has no standalone HOL original; the agreement theorems below relate it
-to the tagged `pegExec` and `parse` definitions using `PEG_wellformed`. -/
+/-! Flapjack infrastructure: a computable fuel-free runner for the Pancake PEG.
+It has no standalone HOL original; the agreement theorems below relate it to the
+tagged `pegExec` and `parse` definitions using `PEG_wellformed`. -/
 
 namespace Flapjack.Pancake.Parser
 
@@ -16,7 +17,7 @@ open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
 open Flapjack.Misc.Grammar
 open Flapjack.CakeParser (HolKont HolEvalCase coreStep coreloop pegExec
-  coreloopTotal coreloop_result coreloop_ev_step coreloop_ap_step holPoplistval)
+  coreloopTotal holPoplistval)
 open PancakeNT
 
 attribute [local instance] Classical.propDecidable
@@ -90,8 +91,11 @@ private theorem ite_locsLe_eq {α : Type} (l1 l2 : Locs) (x y : α) :
     simp [h, hb]
 
 /-- Computable copy of the PEG machine step function, replacing the classical
-`maxErr`/`locsLe` decisions by their computable twins. -/
-def coreStepComputable {α β γ ε : Type} (G : Peg α β γ ε) :
+`maxErr`/`locsLe` decisions by their computable twins. The nonterminal rule is
+supplied by a separate lookup function so the executable runner can use the
+direct dispatch `pancakeRuleSym` without changing the tagged grammar. -/
+def coreStepComputableWith {α β γ ε : Type} (G : Peg α β γ ε)
+    (ruleLookup : Sum β Nat → Option (PegSym α β γ ε)) :
     HolEvalCase α β γ ε → HolEvalCase α β γ ε
   | .ev (.empty v) i r eo errs k _ => .ap k i (some v :: r) eo errs
   | .ev (.any tf) i r eo errs k fk =>
@@ -111,7 +115,7 @@ def coreStepComputable {α β γ ε : Type} (G : Peg α β γ ε) :
         let err := (sloc i, G.tokFalse)
         .ap fk i r (optmax maxErrComputable eo (some err)) (err :: errs)
   | .ev (.nt n tf3) i r eo errs k fk =>
-    match G.rules.lookup n with
+    match ruleLookup n with
     | some rule => .ev rule i r eo errs (.appf1 tf3 k) fk
     | none => .looped
   | .ev (.seq e1 e2 f) i r eo errs k fk =>
@@ -162,8 +166,10 @@ def coreStepComputable {α β γ ε : Type} (G : Peg α β γ ε) :
   | .result r => .result r
   | .looped => .looped
 
-private theorem coreStepComputable_eq {α β γ ε : Type} (G : Peg α β γ ε) :
-    coreStepComputable G = coreStep G := by
+private theorem coreStepComputableWith_eq {α β γ ε : Type} (G : Peg α β γ ε)
+    (ruleLookup : Sum β Nat → Option (PegSym α β γ ε))
+    (hrule : ruleLookup = fun n => G.rules.lookup n) :
+    coreStepComputableWith G ruleLookup = coreStep G := by
   funext st
   cases st with
   | ev e i r eo errs k fk =>
@@ -172,26 +178,25 @@ private theorem coreStepComputable_eq {α β γ ε : Type} (G : Peg α β γ ε)
       | any tf =>
           cases i with
           | nil =>
-              simp [coreStepComputable, coreStep, optmax_maxErrComputable]
+              simp [coreStepComputableWith, coreStep, optmax_maxErrComputable]
           | cons h t => rfl
       | tok P tf2 =>
           cases i with
           | nil =>
-              simp [coreStepComputable, coreStep, optmax_maxErrComputable]
+              simp [coreStepComputableWith, coreStep, optmax_maxErrComputable]
           | cons h t =>
               by_cases hp : P h.1 = true
-              · simp [coreStepComputable, coreStep, hp]
-              · simp [coreStepComputable, coreStep, hp, optmax_maxErrComputable]
+              · simp [coreStepComputableWith, coreStep, hp]
+              · simp [coreStepComputableWith, coreStep, hp, optmax_maxErrComputable]
       | nt n tf3 =>
-          cases hrule : G.rules.lookup n with
-          | some rule => rfl
-          | none => rfl
+          simp [coreStepComputableWith, coreStep, hrule]
+          rfl
       | seq e1 e2 f => rfl
       | choice e1 e2 cf => rfl
       | rpt e lf => rfl
       | not e v => rfl
       | error err =>
-          simp [coreStepComputable, coreStep, optmax_maxErrComputable]
+          simp [coreStepComputableWith, coreStep, optmax_maxErrComputable]
   | ap k0 i r eo errs =>
       cases k0 with
       | done =>
@@ -212,7 +217,7 @@ private theorem coreStepComputable_eq {α β γ ε : Type} (G : Peg α β γ ε)
           | nil => rfl
           | cons e es => rfl
       | addErr l e k =>
-          simp [coreStepComputable, coreStep, optmax_maxErrComputable]
+          simp [coreStepComputableWith, coreStep, optmax_maxErrComputable]
       | cmpErrs k =>
           cases errs with
           | nil => rfl
@@ -224,14 +229,14 @@ private theorem coreStepComputable_eq {α β γ ε : Type} (G : Peg α β γ ε)
                   | mk l2 er2 =>
                       cases e2 with
                       | mk l1 er1 =>
-                          simp [coreStepComputable, coreStep, ite_locsLe_eq]
+                          simp [coreStepComputableWith, coreStep, ite_locsLe_eq]
       | cmpEO eo1 k =>
           cases errs with
           | nil => rfl
           | cons e rest =>
               cases e with
               | mk l err =>
-                  simp [coreStepComputable, coreStep, optmax_maxErrComputable]
+                  simp [coreStepComputableWith, coreStep, optmax_maxErrComputable]
       | ksym e k fk => rfl
       | appf1 f1 k =>
           cases r with
@@ -260,157 +265,97 @@ private theorem coreStepComputable_eq {α β γ ε : Type} (G : Peg α β γ ε)
           cases errs with
           | nil => rfl
           | cons e errs' =>
-              simp [coreStepComputable, coreStep, holPoplistval]
+              simp [coreStepComputableWith, coreStep, holPoplistval]
   | result r => rfl
   | looped => rfl
 
-/-- Run the Pancake PEG machine for at most `fuel` steps. -/
-def runCoreFuel {α β γ ε : Type} (G : Peg α β γ ε) :
-    Nat → HolEvalCase α β γ ε → HolEvalCase α β γ ε
-  | 0, _ => .looped
-  | n + 1, st =>
-      match st with
-      | .result _ => st
-      | .looped => .looped
-      | _ => runCoreFuel G n (coreStepComputable G st)
+/-- Computable Pancake PEG step using the direct rule dispatch. -/
+def coreStepPancake :
+    HolEvalCase Token PancakeNT (List (ParseTree Token PancakeNT Locs))
+      (List HolChar) →
+    HolEvalCase Token PancakeNT (List (ParseTree Token PancakeNT Locs))
+      (List HolChar) :=
+  coreStepComputableWith pancakePeg pancakeRuleSym
 
-private theorem iterate_coreStepComputable_result {α β γ ε : Type}
-    (G : Peg α β γ ε) (r : PegResult (List (α × Locs)) γ ε) (n : Nat) :
-    (coreStepComputable G)^[n] (.result r) = .result r := by
+private theorem coreStepPancake_eq :
+    coreStepPancake = coreStep pancakePeg := by
+  unfold coreStepPancake
+  exact coreStepComputableWith_eq pancakePeg pancakeRuleSym pancakeRuleSym_eq
+
+/-- Whether a machine state is a finished parse result. -/
+def isResult {α β γ ε : Type} : HolEvalCase α β γ ε → Bool
+  | .result _ => true
+  | _ => false
+
+theorem exists_iterate_step {α β γ ε : Type}
+    (step : HolEvalCase α β γ ε → HolEvalCase α β γ ε)
+    (st : HolEvalCase α β γ ε)
+    (h : ∃ n, isResult ((step)^[n] st) = true)
+    (hst : isResult st = false) :
+    ∃ n, isResult ((step)^[n] (step st)) = true := by
+  obtain ⟨n, hn⟩ := h
+  cases n with
+  | zero =>
+      simp only [Function.iterate_zero, id_eq] at hn
+      rw [hst] at hn
+      exact Bool.noConfusion hn
+  | succ n =>
+      refine ⟨n, ?_⟩
+      simpa only [Function.iterate_succ_apply] using hn
+
+theorem find_step_lt {α β γ ε : Type}
+    (step : HolEvalCase α β γ ε → HolEvalCase α β γ ε)
+    (st : HolEvalCase α β γ ε)
+    (h : ∃ n, isResult ((step)^[n] st) = true)
+    (hst : isResult st = false) :
+    Nat.find (exists_iterate_step step st h hst) < Nat.find h := by
+  let hq := exists_iterate_step step st h hst
+  have hp0 : ¬ isResult ((step)^[0] st) = true := by
+    simp only [Function.iterate_zero, id_eq]
+    intro htrue
+    rw [hst] at htrue
+    exact Bool.noConfusion htrue
+  have hpos : 0 < Nat.find h := (Nat.find_pos h).2 hp0
+  have hqk : isResult ((step)^[Nat.find h - 1] (step st)) = true := by
+    have hp := Nat.find_spec h
+    have hiter : (step)^[Nat.find h - 1] (step st) =
+        (step)^[Nat.find h] st := by
+      rw [← Function.iterate_succ_apply]
+      have hm : (Nat.find h - 1).succ = Nat.find h := by omega
+      rw [hm]
+    rw [hiter]
+    exact hp
+  have hle : Nat.find hq ≤ Nat.find h - 1 := Nat.find_min' hq hqk
+  change Nat.find hq < Nat.find h
+  omega
+
+/-- Run the Pancake PEG machine until it reaches a result, where the erased
+proof argument supplies termination without a fuel bound. -/
+def runCoreUntil {α β γ ε : Type}
+    (step : HolEvalCase α β γ ε → HolEvalCase α β γ ε) :
+    (st : HolEvalCase α β γ ε) →
+      (h : ∃ n, isResult ((step)^[n] st) = true) →
+      HolEvalCase α β γ ε
+  | .result r, _ => .result r
+  | .looped, _ => .looped
+  | .ev e i r eo errs k fk, h =>
+      runCoreUntil step (step (.ev e i r eo errs k fk))
+        (exists_iterate_step step (.ev e i r eo errs k fk) h rfl)
+  | .ap k i r eo errs, h =>
+      runCoreUntil step (step (.ap k i r eo errs))
+        (exists_iterate_step step (.ap k i r eo errs) h rfl)
+  termination_by st h => Nat.find h
+  decreasing_by
+    all_goals apply find_step_lt
+    all_goals rfl
+
+private theorem iterate_fixed {α : Type} {f : α → α} {x : α}
+    (hx : f x = x) (n : Nat) : (f)^[n] x = x := by
   induction n with
   | zero => rfl
   | succ n ih =>
-      rw [Function.iterate_succ_apply]
-      simp only [coreStepComputable]
+      rw [Function.iterate_succ_apply, hx]
       exact ih
-
-private theorem iterate_coreStepComputable_looped {α β γ ε : Type}
-    (G : Peg α β γ ε) (n : Nat) :
-    (coreStepComputable G)^[n] .looped = .looped := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [Function.iterate_succ_apply]
-      simp only [coreStepComputable]
-      exact ih
-
-private theorem runCoreFuel_eq_of_iterate {α β γ ε : Type} (G : Peg α β γ ε)
-    (res : PegResult (List (α × Locs)) γ ε) (n : Nat) :
-    ∀ s : HolEvalCase α β γ ε,
-      (coreStepComputable G)^[n] s = .result res →
-      runCoreFuel G (n + 1) s = .result res := by
-  induction n with
-  | zero =>
-      intro s h
-      simp only [Function.iterate_zero, id_eq] at h
-      cases h
-      rfl
-  | succ n ih =>
-      intro s h
-      rw [Function.iterate_succ_apply] at h
-      cases s with
-      | result r =>
-          simp only [coreStepComputable] at h
-          rw [iterate_coreStepComputable_result] at h
-          cases h
-          simp [runCoreFuel]
-      | looped =>
-          simp only [coreStepComputable] at h
-          rw [iterate_coreStepComputable_looped] at h
-          cases h
-      | ev e i r eo errs k fk =>
-          simp only [runCoreFuel]
-          exact ih _ h
-      | ap k i r eo errs =>
-          simp only [runCoreFuel]
-          exact ih _ h
-
-private theorem runCoreFuel_mono {α β γ ε : Type} (G : Peg α β γ ε)
-    (res : PegResult (List (α × Locs)) γ ε) :
-    ∀ (m m' : Nat) (s : HolEvalCase α β γ ε),
-      runCoreFuel G m s = .result res → m ≤ m' →
-        runCoreFuel G m' s = .result res := by
-  intro m
-  induction m with
-  | zero =>
-      intro m' s h _
-      simp [runCoreFuel] at h
-  | succ n ih =>
-      intro m' s h hle
-      cases m' with
-      | zero => omega
-      | succ m' =>
-          have hle' : n ≤ m' := by omega
-          cases s with
-          | result r =>
-              have hr : r = res := by
-                simpa [runCoreFuel] using h
-              subst hr
-              simp [runCoreFuel]
-          | looped =>
-              simp [runCoreFuel] at h
-          | ev e i r eo errs k fk =>
-              simp only [runCoreFuel] at h ⊢
-              exact ih m' _ h hle'
-          | ap k i r eo errs =>
-              simp only [runCoreFuel] at h ⊢
-              exact ih m' _ h hle'
-
-private theorem coreloop_of_runCoreFuel {α β γ ε : Type} (G : Peg α β γ ε)
-    (res : PegResult (List (α × Locs)) γ ε) :
-    ∀ (fuel : Nat) (s : HolEvalCase α β γ ε),
-      0 < fuel → runCoreFuel G fuel s = .result res →
-        coreloop G s = some (.result res) := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro s hpos _
-      omega
-  | succ n ih =>
-      intro s _ h
-      cases s with
-      | result r =>
-          have hr : r = res := by
-            simpa [runCoreFuel] using h
-          subst hr
-          exact coreloop_result G r
-      | looped =>
-          simp [runCoreFuel] at h
-      | ev e i r eo errs k fk =>
-          have hstep : runCoreFuel G n
-              (coreStepComputable G (.ev e i r eo errs k fk)) = .result res := by
-            simpa [runCoreFuel] using h
-          have hn : n ≠ 0 := by
-            intro h0
-            subst h0
-            simp [runCoreFuel] at hstep
-          have hcore := ih _ (Nat.pos_of_ne_zero hn) hstep
-          rw [coreStepComputable_eq G] at hcore
-          rwa [coreloop_ev_step]
-      | ap k i r eo errs =>
-          have hstep : runCoreFuel G n
-              (coreStepComputable G (.ap k i r eo errs)) = .result res := by
-            simpa [runCoreFuel] using h
-          have hn : n ≠ 0 := by
-            intro h0
-            subst h0
-            simp [runCoreFuel] at hstep
-          have hcore := ih _ (Nat.pos_of_ne_zero hn) hstep
-          rw [coreStepComputable_eq G] at hcore
-          rwa [coreloop_ap_step]
-
-private theorem runCoreFuel_of_coreloop {α β γ ε : Type} (G : Peg α β γ ε)
-    (s : HolEvalCase α β γ ε) (res : PegResult (List (α × Locs)) γ ε)
-    (h : coreloop G s = some (.result res)) :
-    ∃ n, runCoreFuel G (n + 1) s = .result res := by
-  unfold coreloop at h
-  unfold holOWHILE at h
-  dsimp only at h
-  rw [Option.map_eq_some_iff] at h
-  obtain ⟨n, _, hres⟩ := h
-  refine ⟨n, ?_⟩
-  apply runCoreFuel_eq_of_iterate G res n s
-  simpa [coreStepComputable_eq G] using hres
 
 /-- Machine state for the top-level declaration-list parse. -/
 def topState (s : List (Token × Locs)) :
@@ -418,10 +363,78 @@ def topState (s : List (Token × Locs)) :
       (List (ParseTree Token PancakeNT Locs)) (List HolChar) :=
   .ev (mknt TopDecListNT) s [] none [] .done .failed
 
-/-- Fuel-bounded executable PEG parse of the top-level declaration list. -/
-def parseFuel (fuel : Nat) (s : List (Token × Locs)) :
+private theorem runCoreUntil_of_iterate_result {α β γ ε : Type}
+    (step : HolEvalCase α β γ ε → HolEvalCase α β γ ε)
+    (hlooped : step .looped = .looped)
+    (hresult : ∀ r, step (.result r) = .result r)
+    (res : PegResult (List (α × Locs)) γ ε) :
+    ∀ (n : Nat) (st : HolEvalCase α β γ ε),
+      (step)^[n] st = .result res →
+      (h : ∃ k, isResult ((step)^[k] st) = true) →
+        runCoreUntil step st h = .result res := by
+  intro n
+  induction n with
+  | zero =>
+      intro st hn h
+      simp only [Function.iterate_zero, id_eq] at hn
+      subst st
+      simp only [runCoreUntil]
+  | succ n ih =>
+      intro st hn h
+      rw [Function.iterate_succ_apply] at hn
+      cases st with
+      | result r =>
+          rw [hresult r] at hn
+          have hfix : (step)^[n] (.result r) = .result r :=
+            iterate_fixed (hresult r) n
+          rw [hfix] at hn
+          injection hn with hpr
+          rw [← hpr]
+          simp only [runCoreUntil]
+      | looped =>
+          rw [hlooped] at hn
+          have hfix : (step)^[n] .looped = .looped := iterate_fixed hlooped n
+          rw [hfix] at hn
+          cases hn
+      | ev e i r eo errs k fk =>
+          simp only [runCoreUntil]
+          exact ih (step (.ev e i r eo errs k fk)) hn
+            (exists_iterate_step step (.ev e i r eo errs k fk) h rfl)
+      | ap k i r eo errs =>
+          simp only [runCoreUntil]
+          exact ih (step (.ap k i r eo errs)) hn
+            (exists_iterate_step step (.ap k i r eo errs) h rfl)
+
+private theorem exists_topState_iterate_result (s : List (Token × Locs)) :
+    ∃ res : PegResult (List (Token × Locs))
+        (List (ParseTree Token PancakeNT Locs)) (List HolChar),
+      ∃ n : Nat,
+        (coreStepPancake)^[n] (topState s) = .result res ∧
+        coreloop pancakePeg (topState s) = some (.result res) := by
+  obtain ⟨res, hcore⟩ := coreloopTotal pancakePeg s PEG_wellformed
+  have hcore' : coreloop pancakePeg (topState s) = some (.result res) := by
+    simpa [topState, pancakePeg] using hcore
+  have hiter := hcore'
+  unfold coreloop at hiter
+  unfold holOWHILE at hiter
+  dsimp only at hiter
+  rw [Option.map_eq_some_iff] at hiter
+  obtain ⟨n, _, hres⟩ := hiter
+  refine ⟨res, n, ?_, hcore'⟩
+  simpa only [coreStepPancake_eq] using hres
+
+theorem exists_topState_isResult (s : List (Token × Locs)) :
+    ∃ n, isResult ((coreStepPancake)^[n] (topState s)) = true := by
+  obtain ⟨res, n, hiter, _⟩ := exists_topState_iterate_result s
+  refine ⟨n, ?_⟩
+  rw [hiter]
+  rfl
+
+/-- Executable PEG parse of the top-level declaration list, stepping until the
+machine reaches a result. -/
+def parseComputable (s : List (Token × Locs)) :
     Sum (ParseTree Token PancakeNT Locs) (List (MlString × Locs)) :=
-  match runCoreFuel pancakePeg fuel (topState s) with
+  match runCoreUntil coreStepPancake (topState s) (exists_topState_isResult s) with
   | .result (.success [] [e] _) => .inl e
   | .result (.success _ _ _) =>
       .inr [(ofString "Parser could not consume all tokens", unknownLoc)]
@@ -429,72 +442,23 @@ def parseFuel (fuel : Nat) (s : List (Token × Locs)) :
   | .looped => .inr [(ofString "PEG execution looped during parsing", unknownLoc)]
   | _ => .inr [(ofString "Unknown error during parsing", unknownLoc)]
 
-/-- Computable test whether a power-of-two fuel reaches a parse result. -/
-def parseFuelOk (s : List (Token × Locs)) (k : Nat) : Bool :=
-  match runCoreFuel pancakePeg (2 ^ k) (topState s) with
-  | .result _ => true
-  | _ => false
-
-/-- Flapjack arithmetic helper: every natural is at most two to its own power. -/
-theorem le_two_pow (n : Nat) : n ≤ 2 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ]
-      have hpos : 0 < 2 ^ n := Nat.two_pow_pos n
-      omega
-
-/-- Every token list has some power-of-two fuel that reaches a parse result. -/
-theorem exists_parseFuelOk (s : List (Token × Locs)) :
-    ∃ k, parseFuelOk s k = true := by
-  obtain ⟨res, hcore⟩ := coreloopTotal pancakePeg s PEG_wellformed
-  have hcore' : coreloop pancakePeg (topState s) = some (.result res) := by
-    simpa [topState, pancakePeg] using hcore
-  obtain ⟨n, hrun⟩ := runCoreFuel_of_coreloop pancakePeg (topState s) res hcore'
-  refine ⟨n + 1, ?_⟩
-  have hbound : n + 1 ≤ 2 ^ (n + 1) := le_two_pow (n + 1)
-  have hmono := runCoreFuel_mono pancakePeg res (n + 1) (2 ^ (n + 1))
-    (topState s) hrun hbound
-  simp [parseFuelOk, hmono]
-
-/-- Least power-of-two exponent whose fuel reaches a parse result. -/
-def parseFuelIndex (s : List (Token × Locs)) : Nat :=
-  Nat.find (p := fun k => parseFuelOk s k = true) (exists_parseFuelOk s)
-
-/-- Executable PEG parse of the top-level declaration list using the least
-power-of-two fuel that reaches a result. -/
-def parseComputable (s : List (Token × Locs)) :
-    Sum (ParseTree Token PancakeNT Locs) (List (MlString × Locs)) :=
-  parseFuel (2 ^ parseFuelIndex s) s
-
 /-- Flapjack infrastructure: the computable top-level parser agrees with the
 tagged `parse` definition on every token list. -/
 theorem parseComputable_eq_parse (s : List (Token × Locs)) :
     parseComputable s = parse s := by
-  let k := parseFuelIndex s
-  have hspec : parseFuelOk s k = true :=
-    Nat.find_spec (p := fun k => parseFuelOk s k = true) (exists_parseFuelOk s)
-  have hres : ∃ res, runCoreFuel pancakePeg (2 ^ k) (topState s) = .result res := by
-    unfold parseFuelOk at hspec
-    cases hrun : runCoreFuel pancakePeg (2 ^ k) (topState s) with
-    | result res => exact ⟨res, rfl⟩
-    | ev e i r eo errs kk fk => simp [hrun] at hspec
-    | ap kk i r eo errs => simp [hrun] at hspec
-    | looped => simp [hrun] at hspec
-  obtain ⟨res, hres⟩ := hres
-  have hcore := coreloop_of_runCoreFuel pancakePeg res (2 ^ k) (topState s)
-    (Nat.two_pow_pos k) hres
-  have hpeg : pegExec pancakePeg (mknt TopDecListNT) s [] none [] .done .failed =
-      .result res := by
+  obtain ⟨res, n, hiter, hcore⟩ := exists_topState_iterate_result s
+  have hrun : runCoreUntil coreStepPancake (topState s)
+      (exists_topState_isResult s) = .result res :=
+    runCoreUntil_of_iterate_result coreStepPancake rfl (fun _ => rfl) res n
+      (topState s) hiter (exists_topState_isResult s)
+  have hpeg : pegExec pancakePeg (mknt TopDecListNT) s [] none [] .done
+      .failed = .result res := by
     unfold pegExec
     have hstate : topState s =
         HolEvalCase.ev (mknt TopDecListNT) s [] none [] .done .failed := rfl
-    rw [← hstate]
-    rw [hcore]
-  have hparseComp : parseComputable s = parseFuel (2 ^ k) s := rfl
-  rw [hparseComp]
-  unfold parseFuel parse
-  rw [hres, hpeg]
+    rw [← hstate, hcore]
+  unfold parseComputable parse
+  rw [hrun, hpeg]
   rfl
 
 end Flapjack.Pancake.Parser

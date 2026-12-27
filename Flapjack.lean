@@ -4210,6 +4210,7 @@ import Flapjack.Pancake.Parser.PanLexer
 import Flapjack.Pancake.Parser.PanPEG
 import Flapjack.Pancake.Parser.PanPEG.Exec
 import Flapjack.Pancake.Parser.PanPEG.Applied
+import Flapjack.Pancake.Parser.PanPEG.Rule
 import Flapjack.Pancake.Parser.PanPEG.Wellformed
 import Flapjack.Pancake.Parser.PanPEG.Executable
 import Flapjack.Pancake.Parser.PanPtreeConversion
