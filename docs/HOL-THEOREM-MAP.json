@@ -168180,6 +168180,142 @@
   "reviewer": "Source comparison with parse_def_typed: HOL parse s (s : (token # locs) list) runs peg_exec pancake_peg (mknt TopDecListNT) s [] NONE [] done failed, returning INL e for Result (Success [] [e] _), INR with the mlstring Parser could not consume all tokens at unknown_loc for the other Success shapes, INR [(implode msg, loc)] for Failure loc msg, the looped message for Looped, and the unknown-error message for EV/AP. Lean parse keeps the same carrier and Sum (ParseTree Token PancakeNT Locs) (List (MlString x Locs)) result, runs pegExec on mknt TopDecListNT, renders implode as MlString.implode over HOL string = List HolChar, uses ofString for the three mlstring messages, and keeps the same pattern order and unknownLoc. No type variables occur and no branch is dropped."
 },
 {
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_exec_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Exec.lean",
+  "lean_name": "pancakeExecThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_exec_thm_typed: HOL is the 62-way LIST_CONJ, one equation per pancakeNT constructor in the TypeBase.constructors_of datatype order from TopDecListNT through ExnDecNT (ExnDecNT last), each `peg_exec pancake_peg (nt (INL c) nfn) i r eo errs k fk = peg_exec pancake_peg (rule c) i r eo errs (appf1 nfn k) fk`, with no explicit quantifiers and free variables nfn i r eo errs k fk in first-occurrence order and no type variables. Lean pancakeExecThm keeps all 62 conjuncts in the same datatype order (verified against the capture order), the same binder order and typed binders (nfn : List (ParseTree Token PancakeNT Locs) -> List (ParseTree Token PancakeNT Locs), i : List (Token x Locs), r : List (Option (List (ParseTree Token PancakeNT Locs))), eo : Option (Locs x List HolChar), errs : List (Locs x List HolChar), k fk : HolKont Token PancakeNT (List (ParseTree Token PancakeNT Locs)) (List HolChar)), and the same left and right expressions with appf1 nfn k on every right side. Renderings: peg_exec is Flapjack.CakeParser.pegExec, nt is .nt, INL is .inl, appf1 is .appf1, PEG error type string is List HolChar, and the expanded right sides use the same reviewed PanLexer token/keyword constructors, choicel/seql/tryPeg/tryDefault/tryProgNT/mknt/mksubtree/consumeTok/keepTok/consumeKw/keepKw/keepIdent/keepAnnot/keepFfiIdent/keepInt/keepNat and .rpt/List.flatten, .empty, id and fun _ b => b renderings as pancake_peg_def. The proof rewrites each nonterminal with peg_nt_thm and computes the lookup in pancakePeg. No rule, continuation, guard or type is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_applied",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Applied.lean",
+  "lean_name": "pancake_peg_applied",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_applied_typed: the HOL script text line `val pancake_peg_applied =` (panPEGScript.sml:440) is accepted by the reference checker, and the saved LIST_CONJ is the 62-way conjunction of `pancake_peg.rules⟨(INL c : pancakeNT + num)⟩ = rule c` for every pancakeNT constructor in datatype order TopDecListNT through ExnDecNT, with no binders, premises or type variables. Lean pancake_peg_applied keeps all 62 conjuncts, their datatype order and their expanded rule right sides, writing HOL FAPPLY `rules ' key` as the reviewed holFapply on the canonical HolFiniteMapExact rules field and INL as Sum.inl. Renderings of the rule right sides are exactly those of pancake_peg_def (the reviewed PanLexer token/keyword constructors, choicel/seql/tryPeg/tryDefault/tryProgNT/mknt/mksubtree/consumeTok/keepTok/consumeKw/keepKw/keepIdent/keepAnnot/keepFfiIdent/keepInt/keepNat, .rpt/List.flatten, .empty, id, fun _ b => b). The proof simplifies holFapply and computes the finite-map lookup. No key, rule expression or conjunction order is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_applied'",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Applied.lean",
+  "lean_name": "pancake_peg_applied'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_applied_fun_typed: the HOL script text line `val pancake_peg_applied' =` (panPEGScript.sml:447) is accepted by the reference checker, and the saved LIST_CONJ is the 62-way conjunction of `(pancake_peg with start := mknt FunNT).rules⟨(INL c : pancakeNT + num)⟩ = rule c` for every pancakeNT constructor in datatype order TopDecListNT through ExnDecNT, with no binders, premises or type variables. Lean pancake_peg_applied' keeps all 62 conjuncts, their datatype order and their expanded rule right sides, writing the HOL record update as the Lean record update `{ pancakePeg with start := mknt FunNT }`, HOL FAPPLY as the reviewed holFapply on the canonical HolFiniteMapExact rules field, and INL as Sum.inl. The rule right sides use exactly the same reviewed renderings as pancake_peg_applied and pancake_peg_def. The proof simplifies holFapply and computes the finite-map lookup. No key, rule expression, start value or conjunction order is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_pegf",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_pegf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_pegf_typed: HOL has free type variables α β γ δ and binders G : (α, β, γ list, δ) peg, s : (α, β, γ list, δ) pegsym, f : γ list -> γ list, concluding peg0 G (pegf s f) ⇔ peg0 G s. Lean peg0_pegf {α β γ δ} keeps the same four type variables and the same binder order G, s, f, uses the panPEG pegf definition (pegf s f = seq s (empty []) ...), and states the same iff. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_seql",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_seql",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_seql_typed: HOL has free type variables α β γ δ and free variables G, f, h, t with the conjunction `(peg0 G (seql [] f) ⇔ T) ∧ (peg0 G (seql (h::t) f) ⇔ peg0 G h ∧ peg0 G (seql t I))`. Lean peg0_seql {α β γ δ} keeps all four type variables and the binder order G, f, h, t (first-occurrence order of the capture), renders T as True and I as id, and states the same two conjuncts ending in `Peg0 G h ∧ Peg0 G (seql t id)`. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_tok",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_tok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_tok_typed: HOL has free type variables α β γ δ with G : (α, β, (α, γ, locs) parsetree list, δ) peg and t : α, concluding peg0 G (keep_tok t) ⇔ F. Lean peg0_keep_tok {α β γ δ} keeps the same four type variables, G then t, the same Token-free generic α carrier and Locs parse-tree carrier, and states Peg0 G (keepTok t) ↔ False. HOL's total equality used inside keep_tok is rendered by the standard [DecidableEq α] instance carried by keepTok; no other binder or guard is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_tok",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_consume_tok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_consume_tok_typed: HOL has free type variables α β γ δ with G : (α, β, γ list, δ) peg and t : α, concluding peg0 G (consume_tok t) ⇔ F. Lean peg0_consume_tok {α β γ δ} keeps the same four type variables, G then t, the semantic List γ carrier, and states Peg0 G (consumeTok t) ↔ False. HOL's total equality used inside consume_tok is rendered by the standard [DecidableEq α] instance carried by consumeTok; no other binder or guard is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_kw",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_kw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_kw_typed: HOL has free type variables α β γ and binders G : (token, α, (token, β, locs) parsetree list, γ) peg and k : keyword, concluding peg0 G (keep_kw k) ⇔ F. Lean peg0_keep_kw {α β γ} keeps the same three type variables, G then k, the reviewed Token/Keyword carriers and the same parse-tree carrier, and states Peg0 G (keepKw k) ↔ False. Token's canonical equality instance is fixed by the Token carrier, so no extra binder is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_kw",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_consume_kw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_consume_kw_typed: HOL has free type variables α β γ and binders G : (token, α, β list, γ) peg and k : keyword, concluding peg0 G (consume_kw k) ⇔ F. Lean peg0_consume_kw {α β γ} keeps the same three type variables, G then k, the reviewed Token/Keyword carriers and the semantic List β carrier, and states Peg0 G (consumeKw k) ↔ False. No extra binder is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_int",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_int",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_int_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_int ⇔ F. Lean peg0_keep_int {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and states Peg0 G keepInt ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_nat",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_nat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_nat_typed: HOL's theorem named peg0_keep_nat has free type variables α β γ, binder G : (token, α, (token, β, locs) parsetree list, γ) peg, and its source statement is `peg0 G keep_int = F` (it uses keep_int, not keep_nat, a source typo present in the script and capture). Lean peg0_keep_nat keeps the same three type variables and G and preserves that statement verbatim as Peg0 G keepInt ↔ False, using the reviewed Token carrier; the proof uses keepInt. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ident",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_ident",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_ident_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_ident ⇔ F. Lean peg0_keep_ident {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and keeps the IdentT predicate, and states Peg0 G keepIdent ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ffi_ident",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_ffi_ident",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_ffi_ident_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_ffi_ident ⇔ F. Lean peg0_keep_ffi_ident {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and keeps the ForeignIdent predicate, and states Peg0 G keepFfiIdent ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_choicel",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_choicel",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_choicel_typed: HOL has free type variables α β γ δ and binders G : (α, β, γ list, δ) peg, h : (α, β, γ list, δ) pegsym, t : (α, β, γ list, δ) pegsym list, stating `(peg0 G (choicel []) ⇔ F) ∧ (peg0 G (choicel (h::t)) ⇔ peg0 G h ∨ pegfail G h ∧ peg0 G (choicel t))`. Lean peg0_choicel {α β γ δ} keeps the same four type variables, G, h, t and both conjuncts with False and PegFail in place of HOL F and pegfail; the conjunction parsing of ∨ over ∧ is the same. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "pancake_wfpeg_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_wfpeg_thm_typed: HOL is the 62-way conjunction `wfpeg pancake_peg (mknt c)` for every pancakeNT constructor, listed in the capture/foldl order TopDecListNT, ProgNT, ExnDecNT, StructNameNT, FieldNameListNT, FunNT, GlobalDecNT, ParamListNT, BlockNT, StmtNT, DecCallNT, DecNT, SharedStoreNT, SharedStore32NT, SharedStore16NT, SharedStoreByteNT, SharedLoadNT, SharedLoad32NT, SharedLoad16NT, SharedLoadByteNT, AssignNT, StoreNT, Store32NT, StoreByteNT, IfNT, WhileNT, CallNT, RetCallNT, RetNT, HandleNT, ExtCallNT, ThrowNT, ReturnNT, ArgListNT, ExpNT, EBoolAndNT, EEqNT, ECmpNT, ELoadNT, ELoadByteNT, ELoad32NT, EOrNT, EXorNT, EAndNT, EShiftNT, EAddNT, EMulNT, ENotNT, EFieldNT, EBaseNT, NmdStructNT, NmdFieldListNT, NmdFieldNT, RawStructNT, ShapedIdentNT, ShapeCombNT, ShapeNT, EqOpsNT, CmpOpsNT, ShiftOpsNT, AddOpsNT, MulOpsNT. Lean pancake_wfpeg_thm keeps the same closed 62-conjunct conjunction in that exact order, rendering wfpeg as Flapjack.Misc.Peg.WfPeg, mknt as the panPEG mknt and pancake_peg as pancakePeg; there are no binders or type variables. The proof mirrors HOL's wfnt fold with untagged private WfPeg and not-Peg0 facts per nonterminal. No statement or carrier is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_FunNT_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "pancake_wfpeg_FunNT_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_wfpeg_FunNT_thm_typed: HOL is the 61-way conjunction `wfpeg (pancake_peg with start := mknt FunNT) (mknt c)` for every constructor except TopDecListNT, listed in the capture order ProgNT, ExnDecNT, StructNameNT, FieldNameListNT, FunNT, GlobalDecNT, ParamListNT, BlockNT, StmtNT, DecCallNT, DecNT, SharedStoreNT, SharedStore32NT, SharedStore16NT, SharedStoreByteNT, SharedLoadNT, SharedLoad32NT, SharedLoad16NT, SharedLoadByteNT, AssignNT, StoreNT, Store32NT, StoreByteNT, IfNT, WhileNT, CallNT, RetCallNT, RetNT, HandleNT, ExtCallNT, ThrowNT, ReturnNT, ArgListNT, ExpNT, EBoolAndNT, EEqNT, ECmpNT, ELoadNT, ELoadByteNT, ELoad32NT, EOrNT, EXorNT, EAndNT, EShiftNT, EAddNT, EMulNT, ENotNT, EFieldNT, EBaseNT, NmdStructNT, NmdFieldListNT, NmdFieldNT, RawStructNT, ShapedIdentNT, ShapeCombNT, ShapeNT, EqOpsNT, CmpOpsNT, ShiftOpsNT, AddOpsNT, MulOpsNT. Lean pancake_wfpeg_FunNT_thm keeps the same closed conjunction and order, renders the record update as Lean `{ pancakePeg with start := mknt FunNT }`, wfpeg as WfPeg and mknt as panPEG mknt; there are no binders or type variables. The proof mirrors HOL's second wfnt fold with untagged private facts on the same record update (pancakePegFun). No statement or carrier is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "PEG_wellformed",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "PEG_wellformed",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with PEG_wellformed_typed: HOL states `wfG pancake_peg` with no binders, premises or type variables. Lean PEG_wellformed states `wfG pancakePeg` over the reviewed PancakeNT/Token/Locs/MlString carriers and the same HolFiniteMapExact grammar rules. The proof mirrors HOL's PEG_wellformed: it enumerates each rule in FDOM_pancake_peg, computes the rule from the table, and discharges WfPeg/AllWf through the 62 private nonterminal facts and the CakeParser AllWf closure lemmas. No hypothesis, carrier or conclusion is changed. Q27 disclosure: HOL proves it in 7 nonblank proof lines; the Lean 12-line proof plus the 29-line private allWf_range helper is 41 lines (about 5.9x), the excess being the explicit 62-key rule enumeration and AllWf closure; noted beside the declaration."
+},
+{
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
   "lean_path": "Flapjack/Misc/List/Butlast.lean",
   "statement_status": "reviewed_exact",

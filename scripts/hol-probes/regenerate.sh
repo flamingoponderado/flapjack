@@ -4130,7 +4130,8 @@ run_probe pan_peg_typed_probeScript.sml pan_peg_typed_probe.out \
   keep_ident_def_typed keep_annot_def_typed keep_ffi_ident_def_typed keep_int_def_typed \
   keep_nat_def_typed extract_sum_def_typed choicel_def_typed pegf_def_typed seql_def_typed \
   try_def_typed try_default_def_typed try_ProgNT_def_typed pancake_peg_def_typed \
-  FDOM_pancake_peg_typed pancake_exec_thm_typed parse_statement_def_typed parse_def_typed \
+  FDOM_pancake_peg_typed pancake_peg_applied_typed pancake_peg_applied_fun_typed \
+  pancake_exec_thm_typed parse_statement_def_typed parse_def_typed \
   peg0_pegf_typed peg0_seql_typed peg0_keep_tok_typed \
   peg0_consume_tok_typed peg0_keep_kw_typed peg0_consume_kw_typed peg0_keep_int_typed \
   peg0_keep_nat_typed peg0_keep_ident_typed peg0_keep_ffi_ident_typed peg0_choicel_typed \
