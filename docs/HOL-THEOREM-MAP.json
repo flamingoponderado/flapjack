@@ -151115,6 +151115,15 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "lookup_var_sound",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "lookupVar_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay lookup_var_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds n tvs tenvE targs t ctMap tenvS env tenv in that order and keeps the six-conjunct premise lookup_var n (bind_tvar tvs tenvE) tenv = SOME (LENGTH targs,t) ∧ ctMap_ok ctMap ∧ tenv_val_exp_ok tenvE ∧ num_tvs tenvE = 0 ∧ EVERY (check_freevars tvs []) targs ∧ type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) as one hypothesis before ∃v. nsLookup env.v n = SOME v ∧ type_v tvs ctMap tenvS v (deBruijn_subst 0 targs t). Lean keeps that binder order and one-hypothesis premise, renders EVERY as targs.all (checkFreevars tvs []) = true, bind_tvar as bindTvar, add_tenvE as addTenvE, type_all_env as typeAllEnv and deBruijn_subst as deBruijnSubst. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_lookupVar_sound_ctMap and _tenvS. The lookup in the extended environment follows HOL through nsLookup_addTenvE1/2/3 with tveLookup_freevars; the semantic binding comes from nsAll2_nsLookup2 and is instantiated by the tagged type_subst and type_v_freevars. Proof length: HOL's proof is 21 lines; this port is 46 lines (about 2.2x), because the lookup cases and bound checks are written explicitly. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premise."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "check_ctor_tenv_dups",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "checkCtorTenvDups",

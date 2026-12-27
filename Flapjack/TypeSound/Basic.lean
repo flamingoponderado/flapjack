@@ -6,6 +6,8 @@ public import Flapjack.TypeSystemHOL.Environments
 public import Flapjack.AstHOL
 public import Flapjack.TypeSoundInvariants.ValueTyping
 public import Flapjack.TypeSysProps.TypingLists
+public import Flapjack.TypeSysProps.Environment
+public import Flapjack.TypeSysProps.ValueTypingSubst
 public import Flapjack.NamespaceProps.AppendStandard
 public import Flapjack.NamespaceProps.Sub
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
@@ -2271,5 +2273,85 @@ theorem typeE_conCheck
     case refine_26 =>
       intro localEnv input output p body rest bs nd pattern h ht ih iht hcons
       simp [List.all_cons, ih hcons, iht hcons]
+
+/-- Canonical-map witness for `lookup_var_sound`'s constructor map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookupVar_sound_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for `lookup_var_sound`'s store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookupVar_sound_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `lookup_var_sound` (`typeSoundScript.sml:1274`): a variable
+    looked up in a well-formed local environment has a runtime binding in the
+    semantic value environment whose type instantiates the looked-up scheme.
+    HOL's six-conjunct premise is kept as one hypothesis; the lookup in the
+    extended environment is discharged by `nsLookup_add_tenvE1/2/3`. Proof
+    length: HOL's proof is 21 lines; this port is 46 lines (about 2.2x),
+    because the lookup cases and bound checks are written out explicitly. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "lookup_var_sound"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem lookupVar_sound (n : NamespaceHOL.Ident MlString MlString)
+    (tvs : Nat) (tenvE : TenvValExp) (targs : List SemanticT) (t : SemanticT)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (env : SemEnv Value) (tenv : TypeEnv)
+    (h : lookupVar n (bindTvar tvs tenvE) tenv = some (targs.length, t) ∧
+      ctMapOk ctMap ∧ tenvValExpOk tenvE ∧ numTvs tenvE = 0 ∧
+      targs.all (checkFreevars tvs []) = true ∧
+      typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v }) :
+    ∃ v, NamespaceHOL.nsLookup env.v n = some v ∧
+      TypeV tvs ctMap tenvS v (deBruijnSubst 0 targs t) := by
+  obtain ⟨hlookup, hok, hokE, hntvs, hfree, hall⟩ := h
+  simp only [lookupVar] at hlookup
+  have hadd : NamespaceHOL.nsLookup (addTenvE tenvE tenv.v) n =
+      some (targs.length, t) := by
+    cases hloc : lookupVarE n (bindTvar tvs tenvE) with
+    | some value =>
+      rw [hloc] at hlookup
+      have hval := Option.some.inj hlookup
+      rw [hval] at hloc
+      cases n with
+      | short x =>
+        simp only [lookupVarE] at hloc
+        have hrebind := bindTvar_rewrites.2.2.2.2.2.1 x 0 tvs tenvE
+        rw [hrebind] at hloc
+        simp only [Nat.zero_add] at hloc
+        have hfreeT := tveLookup_freevars x tvs tenvE targs.length t
+          ⟨hokE, hntvs, hloc⟩
+        exact nsLookup_addTenvE1 tenvE tenv.v x tvs t targs.length ⟨hfreeT, hloc⟩
+      | long mn rest =>
+        simp [lookupVarE] at hloc
+    | none =>
+      rw [hloc] at hlookup
+      cases n with
+      | short x =>
+        simp only [lookupVarE] at hloc
+        have hrebind := bindTvar_rewrites.2.2.2.2.2.1 x 0 tvs tenvE
+        rw [hrebind] at hloc
+        simp only [Nat.zero_add] at hloc
+        exact nsLookup_addTenvE2 tenvE tenv.v x tvs t targs.length ⟨hloc, hlookup⟩
+      | long mn rest =>
+        exact nsLookup_addTenvE3 tenvE tenv.v rest t targs.length mn hlookup
+  have hAllV : NamespaceHOL.nsAll2 (fun (_ : NamespaceHOL.Ident MlString MlString)
+      (v : Value) (entry : Nat × SemanticT) => TypeV entry.1 ctMap tenvS v entry.2)
+      env.v (addTenvE tenvE tenv.v) := by
+    have htype := hall
+    simp only [typeAllEnv] at htype
+    simpa using htype.2
+  obtain ⟨v, hvlook, hvtyped⟩ := NamespaceHOL.nsAll2_nsLookup2
+    (fun (_ : NamespaceHOL.Ident MlString MlString)
+      (v : Value) (entry : Nat × SemanticT) => TypeV entry.1 ctMap tenvS v entry.2)
+    env.v (addTenvE tenvE tenv.v) n (targs.length, t) ⟨hadd, hAllV⟩
+  refine ⟨v, hvlook, ?_⟩
+  have hfreeT : checkFreevars targs.length [] t = true :=
+    typeVFreevars targs.length ctMap tenvS v t hvtyped
+  exact typeSubst targs.length ctMap tenvS v t targs tvs hvtyped
+    ⟨rfl, hok, hfree, hfreeT⟩
 
 end Flapjack.TypeSound
