@@ -2,6 +2,7 @@ module
 
 public import Flapjack.TypeSoundInvariants.CtorMap
 public import Flapjack.FiniteMap.UnionExact
+public import Flapjack.FiniteMap.AlistExact.Union
 public import Flapjack.Misc.Disjoint
 public import Flapjack.Misc.FiniteMapRange
 public import Flapjack.Misc.FmapComp
@@ -24,6 +25,58 @@ already in `FEVERY_ALL_FLOOKUP` lookup form, so the union case analysis uses
 namespace Flapjack.TypeSysProps
 open Flapjack Flapjack.TypeSoundInvariants Flapjack.TypeSystemHOL Flapjack.Basis.Pure.MlString
 open Flapjack.SemanticPrimitivesHOL Flapjack.HolFiniteMapExact
+
+/-- Canonical-map parameter witness for the `fupdate2_union` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_fupdate2_union_m {α β : Type}
+    (m : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad m)).lookup key = m.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad m)).finiteSupport = m.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad m) = m := by
+  cases m
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `fupdate2_union` (`typeSysPropsScript.sml:1807`, local): two
+successive update-list folds equal a left-biased union of the second fold from
+the empty map with the first fold. HOL's `|++` is `updateListEq`, `⊌` is
+`union` and `FEMPTY` is `HolFiniteMapExact.empty`. HOL's proof is 2 lines; this
+port is 30 lines (about 15.0x) because it cases on the reverse association-list
+lookup and the two update-list lookup lemmas. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "fupdate2_union"
+  (fmap_as_finite_support_parameters := [m])]
+theorem fupdate2_union {α β : Type} [DecidableEq α]
+    (m : HolFiniteMapExact α β) (a1 a2 : List (α × β)) :
+    (m.updateListEq a1).updateListEq a2 =
+      (HolFiniteMapExact.empty.updateListEq a2).union (m.updateListEq a1) := by
+  apply HolFiniteMapExact.ext_lookup
+  intro key
+  simp only [HolFiniteMapExact.lookup_union]
+  cases hrev : holALookup a2.reverse key with
+  | some value =>
+    have hleft : ((m.updateListEq a1).updateListEq a2).lookup key = some value :=
+      (HolFiniteMapExact.lookup_updateListEq_some key (m.updateListEq a1) a2 value).2
+        (Or.inl hrev)
+    have hright :
+        (HolFiniteMapExact.empty.updateListEq a2).lookup key = some value :=
+      (HolFiniteMapExact.lookup_updateListEq_some key
+        (HolFiniteMapExact.empty : HolFiniteMapExact α β) a2 value).2 (Or.inl hrev)
+    rw [hleft, hright]
+  | none =>
+    have hnone : holALookup a2 key = none := (holALookup_reverse_none a2 key).mp hrev
+    have hempty :
+        (HolFiniteMapExact.empty.updateListEq a2).lookup key = none :=
+      (HolFiniteMapExact.lookup_updateListEq_none key
+        (HolFiniteMapExact.empty : HolFiniteMapExact α β) a2).2 ⟨rfl, hnone⟩
+    cases h1 : (m.updateListEq a1).lookup key with
+    | none =>
+      have hleft : ((m.updateListEq a1).updateListEq a2).lookup key = none :=
+        (HolFiniteMapExact.lookup_updateListEq_none key (m.updateListEq a1) a2).2
+          ⟨h1, hnone⟩
+      rw [hleft, hempty]
+    | some value =>
+      have hleft : ((m.updateListEq a1).updateListEq a2).lookup key = some value :=
+        (HolFiniteMapExact.lookup_updateListEq_some key (m.updateListEq a1) a2 value).2
+          (Or.inr ⟨hnone, h1⟩)
+      rw [hleft, hempty]
 
 /-- A projected type identifier defined in both maps contradicts the
     disjointness premise over the two projected ranges. -/

@@ -10775,7 +10775,7 @@ run_probe type_sys_props_typed_probeScript.sml type_sys_props_typed_probe.out \
   type_e_subst_lem5_typed \
   union_decls_empty_typed \
   type_e_subst_lem7_typed type_e_subst_lem_typed \
-  fupdate2_union_typed remove_lambda_prod_typed \
+  fupdate2_union_typed remove_lambda_prod_typed type_subst_lem1_typed \
   "$cake_dir/semantics/proofs/typeSysPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 

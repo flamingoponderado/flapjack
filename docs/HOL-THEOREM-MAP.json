@@ -1281,6 +1281,14 @@
   "reviewer": "Independent comparison with prim_sem_env_eq_typed confirms the arbitrary FFI state, all state fields and the complete ordered primitive constructor namespace. The proof evaluates the reviewed source declarations; reals_as_rational_cuts is inherited through the evaluator's dependency closure and documented in SOUNDNESS item 8."
  },
 {
+  "hol_path": "cakeml/semantics/proofs/primSemEnvScript.sml", "hol_name": "prim_type_sound_invariants",
+  "lean_path": "Flapjack/PrimSemEnv.lean", "lean_name": "primTypeSoundInvariants",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_existentials": ["ctMap"],
+  "reviewer": "Source comparison with the typed capture prim_type_sound_invariants_typed (scripts/hol-probes/prim_sem_env_eq_probe.out): HOL quantifies type_ids, sem_st and prim_env explicitly with sem_st at ffi type variable α, and leaves ffi free at the same α; Lean binds typeIds, semSt, primEnv and then ffi with one shared {σ : Type}. The premise is HOL's single conjunction (the THE prim_sem_env equality and DISJOINT type_ids {Tlist_num; Tbool_num; Texn_num}), kept as one Lean hypothesis, which is why the signature sweep flags this row under A; DISJOINT over predicate sets is the reviewed disjointTypeIds with membership predicate id ∈ [TlistNum, TboolNum, TexnNum], and THE (prim_sem_env ffi) is primSemEnvThe, the reviewed holThe with inhabitedness witness built from ffi. The conclusion keeps the existential ctMap at the canonical HolFiniteMapExact carrier, with FEMPTY rendered as HolFiniteMapExact.empty and the constructor-map range subset as range (composeFun (fun entry => entry.2.2) ctMap) ⊆ primTypeIds. The existential map binder ctMap has the same-module roundtrip witness holFmapAsFiniteSupportExistentialWitness_primTypeSoundInvariants_ctMap; no other carrier differs. HOL's proof is 53 lines, this port is 178 lines (12 own plus 166 private-helper lines, about 3.4x). Inherits reals_as_rational_cuts through primSemEnvThe and the primitive evaluator dependency, as documented in SOUNDNESS item 8."
+ },
+{
   "hol_path": "cakeml/semantics/typeSystemScript.sml", "hol_name": "type_e",
   "lean_path": "Flapjack/TypeSystemHOL/Expressions.lean", "lean_name": "TypeE",
   "statement_status": "reviewed_exact",
@@ -157493,6 +157501,39 @@
   "lean_name": "typeDefToCtMap_mem",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison: HOL binds tenvT, next, tds, tids with free k and x, keeps the premise ALOOKUP (...) k = SOME x /\\ LENGTH tds = LENGTH tids as one hypothesis, and concludes MEM (SND (SND x)) tids. Lean keeps that order (tenvT, next, tds, ids, k, x), renders ALOOKUP as List.lookup, SND (SND x) as x.2.2 and MEM as list membership. The proof follows HOL's ALOOKUP_APPEND/every_case_tac/ALOOKUP_MEM script: a successful lookup in the recursive part goes through the induction hypothesis, and one in the constructor part yields the definition's own identifier, which is the head of the identifier list. Round 3 statement update: HOL's conjunction premise is kept as one Lean hypothesis (AGENTS.md B1), destructured in the proof."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "fupdate2_union",
+  "lean_path": "Flapjack/TypeSysProps/CtMapOk.lean",
+  "lean_name": "fupdate2_union",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m"],
+  "reviewer": "Source comparison with the typed capture fupdate2_union_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL quantifies m : α |-> β, a1 a2 : (α # β) list with independent type variables α and β; Lean keeps independent {α β : Type}, binds m, a1, a2 in that order, and the [DecidableEq α] instance renders HOL equality. HOL's |++ is updateListEq, ⊌ is the left-biased union and FEMPTY is the reviewed constant HolFiniteMapExact.empty. The named map parameter m has the same-module lookup/finite-support roundtrip witness holFmapAsFiniteSupportParamWitness_fupdate2_union_m. Proof length: HOL's proof is 2 lines; this port is 30 lines (about 15.0x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst_lem7",
+  "lean_path": "Flapjack/TypeSysProps/DbSubst.lean",
+  "lean_name": "typeESubstLem7",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_lem7_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL's first conjunct binds t sk targs targs' then the independent unused type variables tvs' : α and tvs'' : β, and the second binds ts sk targs targs' then independent types γ and δ; Lean keeps the binder orders and independent {α β γ δ : Type}, and renders deBruijn_subst/deBruijn_inc as deBruijnSubst/deBruijnInc. Proof length: HOL's proof is 7 lines; this port is 77 lines (5 own plus 72 private-helper lines, about 11.0x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_p_subst",
+  "lean_path": "Flapjack/TypeSysProps/PatternSubst.lean",
+  "lean_name": "type_p_subst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_p_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): the first conjunct binds n tenv p t new_bindings, then the TypeP derivation and targs' inc tvs targs; the second binds n tenv ps ts new_bindings, the TypePs derivation and targs' inc targs tvs. Lean keeps both binder orders, keeps HOL's single conjunction premise per conjunct as one hypothesis (which is why the signature sweep flags this row under A), and renders EVERY (check_freevars tvs []) targs as targs.all (checkFreevars tvs []) = true. There are no free HOL type variables. Proof length: HOL's proof is 20 lines; this port is 313 lines (5 own plus 308 private-helper lines, about 15.7x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_subst_lem1",
+  "lean_path": "Flapjack/TypeSysProps/Freevars.lean",
+  "lean_name": "type_subst_lem1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_subst_lem1_typed, regenerated in scripts/hol-probes/type_sys_props_typed_probe.out by replaying the source ML expression (GEN_ALL o SIMP_RULE (srw_ss()++ARITH_ss) [] o Q.SPECL [`[]`, `t`, `0`, `targs`, `tvs`] o SIMP_RULE (srw_ss()) [GSYM RIGHT_FORALL_IMP_THM]) check_freevars_subst. HOL derives ∀(tvs :num) (targs :t list) (t :t). check_freevars (LENGTH targs) [] t ⇒ EVERY (check_freevars tvs []) targs ⇒ check_freevars tvs [] (deBruijn_subst 0 targs t). Lean keeps that binder order and the two curried implications, renders EVERY as targs.all, and has no free type variables."
 },
 {
   "hol_path": "cakeml/misc/miscScript.sml",

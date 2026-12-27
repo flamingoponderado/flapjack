@@ -209,3 +209,10 @@ val _ = show_term "fupdate2_union_typed"
   (Parse.Term `!m a1 a2. m |++ a1 |++ a2 = FEMPTY |++ a2 ⊌ (m |++ a1)`);
 val _ = show_term "remove_lambda_prod_typed"
   (Parse.Term `(\(x,y). P x y) = (\xy. P (FST xy) (SND xy))`);
+val type_subst_lem1 =
+  (GEN_ALL o
+   SIMP_RULE (srw_ss()++ARITH_ss) [] o
+   Q.SPECL [`[]`, `t`, `0`, `targs`, `tvs`] o
+   SIMP_RULE (srw_ss()) [GSYM RIGHT_FORALL_IMP_THM])
+  check_freevars_subst;
+val _ = show "type_subst_lem1_typed" type_subst_lem1;

@@ -4337,6 +4337,7 @@ import Flapjack.TypeSysProps.Constructor
 import Flapjack.TypeSysProps.Abbrev
 import Flapjack.TypeSysProps.Freevars
 import Flapjack.TypeSysProps.Pattern
+import Flapjack.TypeSysProps.PatternSubst
 import Flapjack.TypeSysProps.DeclTyping
 import Flapjack.TypeSysProps.PatternBvl
 import Flapjack.TypeSysProps.CtorTenvMap
