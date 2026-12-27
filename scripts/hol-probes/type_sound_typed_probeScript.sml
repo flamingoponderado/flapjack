@@ -27,6 +27,19 @@ fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
 val _ = emit "list_rel_flat_typed" "list_rel_flat";
 val _ = emit "disjoint_image_typed" "disjoint_image";
 val _ = emit "v_unchanged_typed" "v_unchanged";
+(* Literal source replay of typeSoundScript.sml:411-419, including the
+   SIMP_RULE post-processing of the Q.prove expression. *)
+val type_v_exn = SIMP_RULE (srw_ss()) [] (Q.prove (
+  `!tvs cenv senv.
+      ctMap_has_exns cenv ==>
+    type_v tvs cenv senv (Conv (SOME chr_stamp) []) Texn /\
+    type_v tvs cenv senv (Conv (SOME subscript_stamp) []) Texn /\
+    type_v tvs cenv senv (Conv (SOME bind_stamp) []) Texn /\
+    type_v tvs cenv senv (Conv (SOME div_stamp) []) Texn`,
+  ONCE_REWRITE_TAC [typeSoundInvariantsTheory.type_v_cases] >>
+  srw_tac[][typeSoundInvariantsTheory.ctMap_has_exns_def] >>
+  metis_tac [typeSoundInvariantsTheory.type_v_rules]));
+val _ = show "type_v_exn_typed" type_v_exn;
 val _ = emit "check_dup_ctors_thm_typed" "check_dup_ctors_thm";
 val _ = emit "do_eq_Boolv_typed" "do_eq_Boolv";
 val _ = emit "same_ctor_and_same_tid_typed" "same_ctor_and_same_tid";

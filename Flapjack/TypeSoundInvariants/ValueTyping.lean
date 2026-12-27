@@ -13,7 +13,7 @@ namespace-environment and type-soundness-invariant definitions are tagged with
 the inductive `TypeV` itself remains untagged because the relation qualifier
 requires a definition or theorem, not an inductive block, and no qualifier
 covers finite-map binders on an inductive block. The typed rules capture
-`type_v_typed` in `scripts/hol-probes/type_sound_typed_probe.out` is the source
+`type_v_typed` in `scripts/hol-probes/type_sound_env_probe.out` is the source
 comparison. -/
 namespace Flapjack.TypeSoundInvariants
 open Flapjack Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.TypeSystemHOL

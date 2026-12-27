@@ -76,6 +76,15 @@ theorem disjointImage {α β : Type} (s1 s2 : Set α) (f : α → β) :
 theorem singList {α : Type} (l : List α) : l.length = 1 ↔ ∃ x, l = [x] :=
   List.length_eq_one_iff
 
+set_option linter.unusedVariables false in
+/-- Original `fst_triple` (`typeSoundScript.sml:44`, `[local]`): destructuring a
+    triple to select its first component is first projection. The evidence is the
+    literal typed replay `fst_triple_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "fst_triple"]
+theorem fstTriple {α β γ : Type} :
+    (fun ((x : α), (y : β), (z : γ)) => x) =
+      (Prod.fst : (α × β × γ) → α) := rfl
+
 /-- Original `same_type_refl` (`typeSoundScript.sml:232`, `[local]`): the stamp type
     relation is reflexive. HOL cases the stamp; Lean does the same on the Lean
     `Stamp` constructors. The evidence is the literal typed replay
@@ -349,6 +358,47 @@ theorem typeV_boolValue
   | false =>
     exact TypeV.constructor tvs ctMap tenvS [] [] (.typeStamp (ofString "False") boolTypeNum)
       [] [] TboolNum rfl rfl (TypeVList.nil tvs ctMap tenvS) hbools.2.1
+
+/-- Original `type_v_exn` (`typeSoundScript.sml:411`): the four primitive
+    exception constructors are typed at `Texn` whenever `ctMap_has_exns` holds.
+    HOL's `SIMP_RULE (srw_ss()) []` replay of the `Q.prove` expression is the
+    typed capture `type_v_exn_typed`; the four conjuncts are kept in HOL's order
+    chr, subscript, bind, div, while `ctMap_has_exns` orders bind, chr, div,
+    subscript. Proof length: HOL's proof is 4 lines; this port is 9 lines (about
+    2.3x). -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_exn"
+  (fmap_as_finite_support_parameters := [cenv, senv])]
+theorem typeV_exn (tvs : Nat)
+    (cenv : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (senv : HolFiniteMapExact Nat StoreT) (h : ctMapHasExns cenv) :
+    TypeV tvs cenv senv (.conv (some chrStamp) []) Texn ∧
+    TypeV tvs cenv senv (.conv (some subscriptStamp) []) Texn ∧
+    TypeV tvs cenv senv (.conv (some bindStamp) []) Texn ∧
+    TypeV tvs cenv senv (.conv (some divStamp) []) Texn := by
+  obtain ⟨hbind, hchr, hdiv, hsub⟩ := h
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact TypeV.constructor tvs cenv senv [] [] chrStamp [] [] TexnNum rfl rfl
+      (TypeVList.nil tvs cenv senv) hchr
+  · exact TypeV.constructor tvs cenv senv [] [] subscriptStamp [] [] TexnNum rfl rfl
+      (TypeVList.nil tvs cenv senv) hsub
+  · exact TypeV.constructor tvs cenv senv [] [] bindStamp [] [] TexnNum rfl rfl
+      (TypeVList.nil tvs cenv senv) hbind
+  · exact TypeV.constructor tvs cenv senv [] [] divStamp [] [] TexnNum rfl rfl
+      (TypeVList.nil tvs cenv senv) hdiv
+
+/-- Canonical-map witness for the `type_v_exn` constructor map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_exn_cenv
+    (cenv : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup cenv) cenv.finiteSupport = cenv := by
+  cases cenv
+  rfl
+
+/-- Canonical-map witness for the `type_v_exn` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_exn_senv
+    (senv : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup senv) senv.finiteSupport = senv := by
+  cases senv
+  rfl
 
 /-- Canonical-map witness for the `store_assign_type_sound` constructor map. -/
 theorem holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_ctMap

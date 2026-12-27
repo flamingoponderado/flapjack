@@ -151046,6 +151046,14 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "fst_triple",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "fstTriple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay fst_triple_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records (λ((x :α),(y :β),(z :γ)). x) = (FST :α # β # γ -> α). Lean keeps the three independent type variables α β γ, the right-associated triple carrier α × β × γ, the same destructuring lambda on the left and Prod.fst on the right; the proof is rfl."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "same_type_refl",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "sameType_refl",
@@ -151068,6 +151076,15 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
   "reviewer": "Source comparison with the typed replay type_v_Boolv_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records ctMap_has_bools (ctMap :stamp |-> mlstring list # t list # num) ⇒ type_v (tvs :num) ctMap (tenvS :num |-> store_t) (Boolv (b :bool)) Tbool, whose free variables appear in the order ctMap tvs tenvS b; Lean keeps exactly that binder order. The single premise is the hypothesis hbools. `Boolv b` is the tagged boolValue, and the conclusion is the tagged Tbool abbrev. HOL builds the constructor rule with an empty argument list, discharges the length premise with LENGTH_NIL and looks the stamp up in ctMap_has_bools; Lean uses the same TypeV constructor instance with the empty value list, the empty parameter/type lists and the matching boolean stamp. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap/_tenvS."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "type_v_exn",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "typeV_exn",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["cenv", "senv"],
+  "reviewer": "Source comparison with the typed replay type_v_exn_typed (scripts/hol-probes/type_sound_typed_probe.out), which replays the complete HOL SIMP_RULE (srw_ss()) [] (Q.prove ...) expression including its post-processing: ∀(tvs :num) (cenv :stamp |-> mlstring list # t list # num) (senv :num |-> store_t). ctMap_has_exns cenv ⇒ type_v tvs cenv senv (Conv (SOME chr_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME subscript_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME bind_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME div_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num). Lean keeps the explicit binder order tvs cenv senv, uses the tagged chrStamp/subscriptStamp/bindStamp/divStamp and Texn abbreviations, and keeps the four conjuncts in HOL's order chr, subscript, bind, div while ctMapHasExns lists bind, chr, div, subscript in that order. Both maps are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_exn_cenv and _senv. Proof length: HOL's proof is 4 lines; this port is 9 lines (about 2.3x)."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
