@@ -4111,6 +4111,23 @@ run_probe word_to_stack_copy_ret_probeScript.sml word_to_stack_copy_ret_probe.ou
   "$cake_dir/compiler/backend/word_to_stackScript.sml" \
   "$cake_dir/compiler/backend"
 
+# Typed captures for panLexerScript.sml declarations.
+run_probe pan_lexer_typed_probeScript.sml pan_lexer_typed_probe.out \
+  keyword_typed token_typed atom_typed \
+  isAtom_singleton_def_typed isAtom_begin_group_def_typed isAtom_in_group_def_typed \
+  isAlphaNumOrWild_def_typed isLexErrorT_def_typed dest_lexErrorT_def_typed \
+  get_token_def_typed get_keyword_def_typed token_of_atom_def_typed read_while_def_typed \
+  read_while_thm_typed next_loc_def_typed next_line_def_typed loc_row_def_typed \
+  skip_comment_def_typed skip_block_comment_def_typed unhex_alt_def_typed \
+  num_from_dec_string_alt_def_typed next_atom_def_typed next_atom_LESS_typed \
+  next_token_def_typed next_token_LESS_typed init_loc_def_typed \
+  pancake_lex_aux_def_typed pancake_lex_def_typed safe_pancake_lex_def_typed \
+  "$cake_dir/pancake/parser/panLexerScript.sml" "$cake_dir/pancake/parser"
+# Direct HOL EVAL rows for the original pancake_lex and safe_pancake_lex entrypoints.
+run_probe pan_lexer_hol_parity_probeScript.sml pan_lexer_hol_parity_probe.out \
+  hol_lex_simple hol_lex_line_comment hol_lex_block_comment hol_lex_annot \
+  hol_lex_negative hol_lex_ops hol_lex_keywords hol_safe_ok hol_safe_err \
+  "$cake_dir/pancake/parser/panLexerScript.sml" "$cake_dir/pancake/parser"
 # The panLexer byte probe observes the original lexer's ASCII-only identifier
 # predicates (HOL char is 8-bit; bytes >= 128 are not alpha/digit).
 run_probe pan_lexer_bytes_probeScript.sml pan_lexer_bytes_probe.out \

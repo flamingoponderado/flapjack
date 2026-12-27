@@ -1,0 +1,9 @@
+hol_lex_simple=[(IdentT "x",Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (PlusT,Locs (POSN (1 :num) (3 :num)) (POSN (1 :num) (3 :num))); (IntT (1 :int),Locs (POSN (1 :num) (4 :num)) (POSN (1 :num) (5 :num)))]
+hol_lex_line_comment=[(IntT (1 :int),Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (IntT (3 :int),Locs (POSN (2 :num) (0 :num)) (POSN (2 :num) (1 :num)))]
+hol_lex_block_comment=[(IntT (1 :int),Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (IntT (3 :int),Locs (POSN (1 :num) (13 :num)) (POSN (1 :num) (14 :num)))]
+hol_lex_annot=[(AnnotCommentT " note ",Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (12 :num)))]
+hol_lex_negative=[(IdentT "x",Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (IntT (-(1 :int)),Locs (POSN (1 :num) (2 :num)) (POSN (1 :num) (3 :num)))]
+hol_lex_ops=[(AsrT,Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (LsrT,Locs (POSN (1 :num) (3 :num)) (POSN (1 :num) (5 :num))); (RorT,Locs (POSN (1 :num) (6 :num)) (POSN (1 :num) (8 :num))); (HigheqT,Locs (POSN (1 :num) (9 :num)) (POSN (1 :num) (11 :num)))]
+hol_lex_keywords=[(KeywordT BaseK,Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (6 :num))); (KeywordT BiwK,Locs (POSN (1 :num) (7 :num)) (POSN (1 :num) (11 :num))); (KeywordT BaseK,Locs (POSN (1 :num) (12 :num)) (POSN (1 :num) (16 :num))); (ForeignIdent "write",Locs (POSN (1 :num) (17 :num)) (POSN (1 :num) (23 :num)))]
+hol_safe_ok=(INL [(IntT (1 :int),Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (2 :num))); (PlusT,Locs (POSN (1 :num) (3 :num)) (POSN (1 :num) (3 :num))); (IntT (2 :int),Locs (POSN (1 :num) (4 :num)) (POSN (1 :num) (5 :num)))] :(token # locs) list + (mlstring # locs) list)
+hol_safe_err=(INR [(«Malformed comment»,Locs (POSN (1 :num) (1 :num)) (POSN (1 :num) (3 :num)))] :(token # locs) list + (mlstring # locs) list)

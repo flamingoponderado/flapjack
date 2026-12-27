@@ -1291,6 +1291,8 @@
     {"bytes": 74, "out": "pan_lang_with_shape_probe.out", "rows": 3, "sha256": "d6679e4c8cf16b294c70bd4c9a5736d89ff44a56b7a009825b5467f40465e30f"},
     {"bytes": 122, "out": "pan_lexer_bytes_probe.out", "rows": 6, "sha256": "da5e4d139ad7429299b2a4c4fc6d7dfb3d7c26f6d46b2aa86b88096bb0f3c73b"},
     {"bytes": 913, "out": "pan_lexer_get_keyword_probe.out", "rows": 38, "sha256": "0d0a59e416f2b23c18791c26727fd1b3cf5e4e3dd50e639932a3ba4a50d10c19"},
+    {"bytes": 1823, "out": "pan_lexer_hol_parity_probe.out", "rows": 9, "sha256": "4eb9cf8b61a9d2cfd9ad4c73bb0eeb0e391195c3fe19d7c180ca46e2a511b2ca"},
+    {"bytes": 13962, "out": "pan_lexer_typed_probe.out", "rows": 29, "sha256": "1c0c09a65a4cb92ea7fc1df94161c6785ad879fe155de338803bcd287297160f"},
     {"bytes": 66, "out": "pan_lookup_kvar_probe.out", "rows": 3, "sha256": "b7787446e25b2534365eeefd89fb950505f2afe5f247dc2dd2236e77bf355eea"},
     {"bytes": 448, "out": "pan_mem_load_probe.out", "rows": 9, "sha256": "646becd626ff96e7a035a9009c9aece0eb37bebc3c11edc255d03d09ebebf36d"},
     {"bytes": 87, "out": "pan_mrec_probe.out", "rows": 5, "sha256": "5d18df9d62c662aafed1873bcb669928f2a9b4a83b4ac02522736c0e9c4b3c35"},

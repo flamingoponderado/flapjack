@@ -4206,6 +4206,7 @@ import Flapjack.Pancake.PanStatic
 import Flapjack.Pancake.PanStaticHOL
 import Flapjack.Pancake.PanStaticProg
 import Flapjack.Parser
+import Flapjack.Pancake.Parser.PanLexer
 import Flapjack.CakeParser.LexerImpl
 import Flapjack.CakeParser.LexerHOL
 import Flapjack.CakeParser.PegChecks

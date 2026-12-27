@@ -167748,6 +167748,238 @@
   "reviewer": "Source comparison against monadic_enc_hash_asm_def_typed: HOL hash_asm_def (monadic_encScript.sml:139-153) gives the six asm clauses: Inst i hashes [hash_inst m i] from 50, Jump w and Call w hash [w2n w MOD m] from 51/53, JumpCmp c r ri w hashes [hash_cmp c; r; hash_reg_imm m ri; w2n w MOD m] from 52, JumpReg r hashes [r] 54 and Loc r w hashes [r; w2n w MOD m] 55, over `'a asm`. Lean hashAsm {width} [NeZero width] (m : Nat) : HolAsm width -> Nat keeps all six clauses with the same seeds and payload orders, w2n rendered by BitVec.toNat and MOD by Nat.mod (agreeing at modulus zero); the [NeZero width] binder discharges HOL's dimindex (:a) >= 1 and the carrier is the reviewed exact HolAsm."
 },
 {
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "keyword",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Keyword",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keyword_typed (scripts/hol-probes/pan_lexer_typed_probe.out): HOL keyword has 33 nullary constructors in source order SkipK..ExceptionK; Lean Keyword has the same 33 constructors in the same order with lowercase first letters; there are no type variables or payload fields."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "token",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Token",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_typed: HOL token has 45 constructors in source order AndT..LexErrorT; Lean Token retains the same order and arities, with HOL int as Int, HOL string as List HolChar (identT and foreignIdent and annotCommentT), HOL keyword as Keyword, and HOL mlstring as the faithful MlString carrier for lexErrorT. There are no type variables."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "atom",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Atom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with atom_typed: HOL atom has NumberA int, WordA string, SymA string, ErrA mlstring and AnnotCommentA string in that order; Lean Atom keeps the same five constructors and order with Int, List HolChar for HOL string, and MlString for errA. There are no type variables."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_singleton_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomSingleton",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_singleton_def_typed: forall c : char, HOL isAtom_singleton c iff MEM c over the listed punctuation; Lean isAtomSingleton c is the same membership over (ofString of the same punctuation).explode, with HolChar = BitVec 8. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_begin_group_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomBeginGroup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_begin_group_def_typed: Lean isAtomBeginGroup c is membership in (ofString '#=><!&|').explode for c : HolChar, matching HOL MEM over the same character string. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_in_group_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomInGroup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_in_group_def_typed: Lean isAtomInGroup c is membership in (ofString '=<>|&+').explode for c : HolChar, matching HOL MEM over the same character string. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAlphaNumOrWild_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAlphaNumOrWild",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAlphaNumOrWild_def_typed: HOL isAlphaNumOrWild c iff isAlphaNum c or c = the underscore character; Lean isAlphaNumOrWild c = holIsAlphaNum c || c == 95 for c : HolChar, with the reviewed holIsAlphaNum rendering and underscore code 95. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isLexErrorT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isLexErrorT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isLexErrorT_def_typed: HOL gives the primitive-recursion clauses over all 45 token constructors (LexErrorT true, every other constructor false); Lean isLexErrorT matches every constructor explicitly in the same order returning Bool. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "dest_lexErrorT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "destLexErrorT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with dest_lexErrorT_def_typed: HOL gives all 45 constructor clauses (LexErrorT msg gives SOME msg, every other constructor NONE); Lean destLexErrorT matches every constructor explicitly returning Option MlString with some msg on lexErrorT and none otherwise. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "get_token_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "getToken",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_token_def_typed: Lean getToken keeps the entire if-chain in HOL order (&&, ||, &, |, ^, ==, =>, !=, <, >, >=, <=, <+, >+, >=+, <=+, !, +, -, *, ., <<, >>>, >>, #>>, (, ), ,, ;, :, [, ], {, }, =), comparing the List HolChar argument with (ofString spelling).explode; the final error is LexErrorT (MlString.concat [ofString 'Unrecognised symbolic token: ', MlString.implode s]), matching HOL concat and implode. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "get_keyword_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "getKeyword",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_keyword_def_typed: Lean getKeyword keeps the complete keyword if-chain in HOL order with the deliberate @top -> BaseK entry, the empty-string LexErrorT, the 2 <= LENGTH s and EL 0 s = @ guard, DROP 1 as s.drop 1, and the IdentT fallback; HOL string literals are (ofString ...).explode and LexErrorT messages are MlString.ofString literals. The EL guard is rendered computably as 2 <= s.length and s[0]? = some 64, with the same-module helper holEl_zero_eq_some proving (2 <= s.length and holEl 0 s = c) iff (2 <= s.length and s[0]? = some c); getKeyword is computable so the executed compiler and parity test can call it. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "token_of_atom_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "tokenOfAtom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_of_atom_def_typed: numberA gives intT, wordA gives getKeyword, symA gives getToken, errA gives lexErrorT, annotCommentA gives annotCommentT in the same five-clause order. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "read_while_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "readWhile",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_while_def_typed: Lean readWhile has the same two clauses for [] and c :: cs, with HOL string = char list so EMPTY is [], STRING c cs is c :: cs, IMPLODE (REVERSE s) is s.reverse, and the recursive branch prepends c to the accumulator. The predicate is HolChar -> Bool as in HOL char -> bool. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "read_while_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "readWhile_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_while_thm_typed: HOL states forall P input s s' rest, read_while P input s = (s', rest) => STRLEN rest <= STRLEN input. Lean readWhile_thm keeps the same binder order P, input, s, s', rest, the same pair equation premise, and List.length in place of STRLEN over List HolChar. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_loc_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextLoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_loc_def_typed: for POSN r c the result is POSN r (c + n); the Lean catch-all x => x covers exactly UNKNOWNpt and EOFpt as in the expanded HOL clauses. Locn is the reviewed location carrier. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_line_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextLine",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_line_def_typed: for POSN r c the result is POSN (r + 1) 0; the Lean catch-all x => x covers exactly UNKNOWNpt and EOFpt as in the expanded HOL clauses. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "loc_row_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "locRow",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with loc_row_def_typed: Lean locRow n = Locn.posn n 1, the same POSN n 1 over Nat row and column. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "skip_comment_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "skipComment",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with skip_comment_def_typed: the empty clause returns NONE; on x :: xs, newline (code 10) returns SOME (nextLine loc, i + 1) and every other character recurses on xs with nextLoc 1 loc and i + 1. The result pair is Option (Locn x Nat), matching HOL (locn # num) option. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "skip_block_comment_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "skipBlockComment",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with skip_block_comment_def_typed: the [], singleton and x :: y :: xs clauses match; the closing test is (x = 42 and y = 47) or (x = 64 and y = 47), returning SOME (nextLoc 2 loc, i, i + 2); newline (10) recurses with nextLine loc and i + 1; otherwise nextLoc 1 loc and i + 1. The triple carrier is Option (Locn x Nat x Nat). No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "unhex_alt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "unhexAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with unhex_alt_def_typed: for x : HolChar, unhexAlt x is holUnhex x when holIsHexDigit x and 0 otherwise, matching HOL if isHexDigit x then UNHEX x else 0 using the reviewed holIsHexDigit and holUnhex. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "num_from_dec_string_alt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "numFromDecStringAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_from_dec_string_alt_def_typed: HOL num_from_dec_string_alt = s2n 10 unhex_alt; Lean numFromDecStringAlt : List HolChar -> Nat is holS2n 10 unhexAlt, the tagged s2n rendering over HolChar lists. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_atom_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextAtom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_atom_def_typed: Lean nextAtom keeps both clauses and every branch order (newline 10, isSpace, isDigit, negative sign guarded by cs nonempty and digit, // /* comment skipping, /@ annotation, singleton, begin group, alpha/@/underscore identifier, error fallback). HOL string operations are List HolChar operations: STRING c cs is c :: cs, IMPLODE/REVERSE of read_while output is the returned reversed list, TAKE/DROP are take/drop, TL is tail, toString c : mlstring is chrToStr, concat is MlString.concat, and location constructors are .locs. The guarded HD condition cs ne empty and isDigit (HD cs) is rendered computably as cs.head?.map holIsDigit = some true, with the same-module helper holHd_guard_eq proving the equivalence; nextAtom is computable so the executed compiler and parity test can call it. Number literals use Int.ofNat and Int subtraction as in HOL & and -. The well-founded recursion is by input length; read_while and next_atom termination theorems are ported separately. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_atom_LESS",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextAtom_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_atom_LESS_typed: HOL states forall input l s l' rest, next_atom input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextAtom_less keeps the same binder order input, l, s, l', rest and the same equation premise and strict length inequality over List HolChar and the reviewed Atom/Locn/Locs carriers. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_token_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextToken",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_token_def_typed: Lean nextToken input loc matches nextAtom input loc, returning none for none and some (tokenOfAtom atom, locs, rest) for some (atom, locs, rest), with the same triple carrier Token x Locs x List HolChar option. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_token_LESS",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextToken_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_token_LESS_typed: HOL states forall s l l' rest input, next_token input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextToken_less keeps the same binder order s, l, l', rest, input and the same equation premise and strict length inequality. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "init_loc_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "initLoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with init_loc_def_typed: HOL init_loc = POSN 1 1; Lean initLoc is Locn.posn 1 1. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "pancake_lex_aux_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "pancakeLexAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_lex_aux_def_typed: Lean pancakeLexAux input loc matches nextToken input loc, returning [] for none and (token, locs) :: pancakeLexAux rest locE for some (token, Locs locB locE, rest); the recursion is well founded by input length using the tagged nextToken_less port. The result is List (Token x Locs), matching HOL (token # locs) list. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "pancake_lex_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "pancakeLex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_lex_def_typed: for input : string (List HolChar), HOL pancake_lex input = pancake_lex_aux input init_loc; Lean pancakeLex input = pancakeLexAux input initLoc with the reviewed initLoc. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "safe_pancake_lex_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "safePancakeLex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with safe_pancake_lex_def_typed: Lean safePancakeLex binds output := pancakeLex input, filters with isLexErrorT on the first component, returns .inl output for the empty list and otherwise .inr of the mapped error list; the map uses miscThe (ofString empty) of destLexErrorT for the mlstring and keeps the Locn pair component, matching HOL MAP (((the empty) o destLexErrorT) ## I) and the Sum carrier (token # locs) list + (mlstring # locs) list. No type variables occur."
+},
+{
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
   "lean_path": "Flapjack/Misc/List/Butlast.lean",
   "statement_status": "reviewed_exact",
