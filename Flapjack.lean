@@ -4245,6 +4245,13 @@ import Flapjack.CakeParser.PegComplete.PatternMonoCases
 import Flapjack.CakeParser.PegComplete.PatternMonotone
 import Flapjack.CakeParser.PegComplete.PatternCorollaries
 import Flapjack.CakeParser.PegComplete.CompletenessBasic
+import Flapjack.CakeParser.PegComplete.Completeness.Basic
+import Flapjack.CakeParser.PegComplete.Completeness.Lookups
+import Flapjack.CakeParser.PegComplete.Completeness.Shapes
+import Flapjack.CakeParser.PegComplete.Completeness.Leaves
+import Flapjack.CakeParser.PegComplete.Completeness.TypeCases
+import Flapjack.CakeParser.PegComplete.Completeness.LinfixCases
+import Flapjack.CakeParser.PegComplete.Completeness.SeqShapes
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete

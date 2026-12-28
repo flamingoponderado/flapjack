@@ -322,7 +322,7 @@ theorem firstSet_nTyOp (rest : List (Symbol Token Nonterminal)) :
       exact hq.symm
 
 /-- `nTypeDec` starts with `datatype`, so it is never nullable. -/
-private theorem not_nullable_TypeDec : ¬ nullable cmlG [Symbol.nt (mkNT .nTypeDec)] := by
+theorem not_nullable_TypeDec : ¬ nullable cmlG [Symbol.nt (mkNT .nTypeDec)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_TypeDec, Option.some.injEq] at hlook
@@ -333,7 +333,7 @@ private theorem not_nullable_TypeDec : ¬ nullable cmlG [Symbol.nt (mkNT .nTypeD
   exact nullable_CONS_TOK cmlG .datatypeT [Symbol.nt (mkNT .nDtypeDecls)] hr
 
 /-- `nLetDec` starts with `val` or `fun`, so it is never nullable. -/
-private theorem not_nullable_LetDec : ¬ nullable cmlG [Symbol.nt (mkNT .nLetDec)] := by
+theorem not_nullable_LetDec : ¬ nullable cmlG [Symbol.nt (mkNT .nLetDec)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_LetDec, Option.some.injEq] at hlook
@@ -410,7 +410,7 @@ private theorem cmlG_lookup_SpecLine :
 
 /-- `nSpecLine` is never nullable: its first three productions start with a
     token and its fourth is the non-nullable `nTypeDec`. -/
-private theorem not_nullable_SpecLine : ¬ nullable cmlG [Symbol.nt (mkNT .nSpecLine)] := by
+theorem not_nullable_SpecLine : ¬ nullable cmlG [Symbol.nt (mkNT .nSpecLine)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_SpecLine, Option.some.injEq] at hlook
@@ -537,7 +537,7 @@ private theorem cmlG_lookup_CompOps :
   simp
 
 /-- `nCompOps` has only single-token productions, so it is never nullable. -/
-private theorem not_nullable_CompOps : ¬ nullable cmlG [Symbol.nt (mkNT .nCompOps)] := by
+theorem not_nullable_CompOps : ¬ nullable cmlG [Symbol.nt (mkNT .nCompOps)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_CompOps, Option.some.injEq] at hlook
@@ -586,7 +586,7 @@ private theorem cmlG_lookup_AddOps :
   simp
 
 /-- `nAddOps` has only a token-headed production, so it is never nullable. -/
-private theorem not_nullable_AddOps : ¬ nullable cmlG [Symbol.nt (mkNT .nAddOps)] := by
+theorem not_nullable_AddOps : ¬ nullable cmlG [Symbol.nt (mkNT .nAddOps)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_AddOps, Option.some.injEq] at hlook
@@ -633,7 +633,7 @@ private theorem cmlG_lookup_ListOps :
   simp
 
 /-- `nListOps` has only a token-headed production, so it is never nullable. -/
-private theorem not_nullable_ListOps : ¬ nullable cmlG [Symbol.nt (mkNT .nListOps)] := by
+theorem not_nullable_ListOps : ¬ nullable cmlG [Symbol.nt (mkNT .nListOps)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_ListOps, Option.some.injEq] at hlook
@@ -675,7 +675,7 @@ private theorem cmlG_lookup_RelOps :
   simp
 
 /-- `nRelOps` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_RelOps : ¬ nullable cmlG [Symbol.nt (mkNT .nRelOps)] := by
+theorem not_nullable_RelOps : ¬ nullable cmlG [Symbol.nt (mkNT .nRelOps)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_RelOps, Option.some.injEq] at hlook
@@ -727,7 +727,7 @@ private theorem cmlG_lookup_MultOps :
   simp
 
 /-- `nMultOps` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_MultOps : ¬ nullable cmlG [Symbol.nt (mkNT .nMultOps)] := by
+theorem not_nullable_MultOps : ¬ nullable cmlG [Symbol.nt (mkNT .nMultOps)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_MultOps, Option.some.injEq] at hlook
@@ -876,7 +876,7 @@ private theorem cmlG_lookup_UQConstructorName :
 
 /-- `nUQConstructorName` has only a token-headed production, so it is never
     nullable. -/
-private theorem not_nullable_UQConstructorName :
+theorem not_nullable_UQConstructorName :
     ¬ nullable cmlG [Symbol.nt (mkNT .nUQConstructorName)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
@@ -928,7 +928,7 @@ private theorem cmlG_lookup_V :
   simp
 
 /-- `nV` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_V : ¬ nullable cmlG [Symbol.nt (mkNT .nV)] := by
+theorem not_nullable_V : ¬ nullable cmlG [Symbol.nt (mkNT .nV)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_V, Option.some.injEq] at hlook
@@ -1017,7 +1017,7 @@ private theorem cmlG_lookup_ConstructorName :
 
 /-- `nConstructorName` is never nullable: `nUQConstructorName` is not and the
     longid production is token-headed. -/
-private theorem not_nullable_ConstructorName :
+theorem not_nullable_ConstructorName :
     ¬ nullable cmlG [Symbol.nt (mkNT .nConstructorName)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
@@ -1081,7 +1081,7 @@ private theorem cmlG_lookup_FQV :
 
 /-- `nFQV` is never nullable: `nV` is not and the longid production is
     token-headed. -/
-private theorem not_nullable_FQV : ¬ nullable cmlG [Symbol.nt (mkNT .nFQV)] := by
+theorem not_nullable_FQV : ¬ nullable cmlG [Symbol.nt (mkNT .nFQV)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_FQV, Option.some.injEq] at hlook
@@ -1225,7 +1225,7 @@ theorem firstSet_nEbase :
       simp
 
 /-- `nEtuple` starts with `(`, so it is never nullable. -/
-private theorem not_nullable_Etuple : ¬ nullable cmlG [Symbol.nt (mkNT .nEtuple)] := by
+theorem not_nullable_Etuple : ¬ nullable cmlG [Symbol.nt (mkNT .nEtuple)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Etuple, Option.some.injEq] at hlook
@@ -1236,7 +1236,7 @@ private theorem not_nullable_Etuple : ¬ nullable cmlG [Symbol.nt (mkNT .nEtuple
   exact nullable_CONS_TOK cmlG .lparT _ hr
 
 /-- `nEliteral` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_Eliteral : ¬ nullable cmlG [Symbol.nt (mkNT .nEliteral)] := by
+theorem not_nullable_Eliteral : ¬ nullable cmlG [Symbol.nt (mkNT .nEliteral)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Eliteral, Option.some.injEq] at hlook
@@ -1255,7 +1255,7 @@ private theorem not_nullable_Eliteral : ¬ nullable cmlG [Symbol.nt (mkNT .nElit
   · exact nullable_CONS_TOK cmlG (.ffiT m) [] hr
 
 /-- A word headed by a non-nullable nonterminal is never nullable. -/
-private theorem not_nullable_cons_of {N : Nonterminal}
+theorem not_nullable_cons_of {N : Nonterminal}
     (h : ¬ nullable cmlG [Symbol.nt (mkNT N)])
     (rest : List (Symbol Token Nonterminal)) :
     ¬ nullable cmlG (Symbol.nt (mkNT N) :: rest) := by
@@ -1375,7 +1375,7 @@ private theorem cmlG_lookup_Emult :
   simp
 
 /-- `nEmult` is never nullable. -/
-private theorem not_nullable_Emult : ¬ nullable cmlG [Symbol.nt (mkNT .nEmult)] := by
+theorem not_nullable_Emult : ¬ nullable cmlG [Symbol.nt (mkNT .nEmult)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Emult, Option.some.injEq] at hlook
@@ -1433,7 +1433,7 @@ private theorem cmlG_lookup_Eadd :
   simp
 
 /-- `nEadd` is never nullable. -/
-private theorem not_nullable_Eadd : ¬ nullable cmlG [Symbol.nt (mkNT .nEadd)] := by
+theorem not_nullable_Eadd : ¬ nullable cmlG [Symbol.nt (mkNT .nEadd)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Eadd, Option.some.injEq] at hlook
@@ -1487,7 +1487,7 @@ private theorem cmlG_lookup_Elistop :
   simp
 
 /-- `nElistop` is never nullable. -/
-private theorem not_nullable_Elistop : ¬ nullable cmlG [Symbol.nt (mkNT .nElistop)] := by
+theorem not_nullable_Elistop : ¬ nullable cmlG [Symbol.nt (mkNT .nElistop)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Elistop, Option.some.injEq] at hlook
@@ -1539,7 +1539,7 @@ private theorem cmlG_lookup_Erel :
   simp
 
 /-- `nErel` is never nullable. -/
-private theorem not_nullable_Erel : ¬ nullable cmlG [Symbol.nt (mkNT .nErel)] := by
+theorem not_nullable_Erel : ¬ nullable cmlG [Symbol.nt (mkNT .nErel)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Erel, Option.some.injEq] at hlook
@@ -1599,7 +1599,7 @@ private theorem cmlG_lookup_Ecomp :
   simp
 
 /-- `nEcomp` is never nullable. -/
-private theorem not_nullable_Ecomp : ¬ nullable cmlG [Symbol.nt (mkNT .nEcomp)] := by
+theorem not_nullable_Ecomp : ¬ nullable cmlG [Symbol.nt (mkNT .nEcomp)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Ecomp, Option.some.injEq] at hlook
@@ -1659,7 +1659,7 @@ private theorem cmlG_lookup_Ebefore :
   simp
 
 /-- `nEbefore` is never nullable. -/
-private theorem not_nullable_Ebefore : ¬ nullable cmlG [Symbol.nt (mkNT .nEbefore)] := by
+theorem not_nullable_Ebefore : ¬ nullable cmlG [Symbol.nt (mkNT .nEbefore)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Ebefore, Option.some.injEq] at hlook
@@ -1719,7 +1719,7 @@ private theorem cmlG_lookup_Etyped :
   simp
 
 /-- `nEtyped` is never nullable: both productions are headed by `nEbefore`. -/
-private theorem not_nullable_Etyped : ¬ nullable cmlG [Symbol.nt (mkNT .nEtyped)] := by
+theorem not_nullable_Etyped : ¬ nullable cmlG [Symbol.nt (mkNT .nEtyped)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Etyped, Option.some.injEq] at hlook
@@ -1771,7 +1771,7 @@ private theorem cmlG_lookup_ElogicAND :
   simp
 
 /-- `nElogicAND` is never nullable. -/
-private theorem not_nullable_ElogicAND : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicAND)] := by
+theorem not_nullable_ElogicAND : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicAND)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_ElogicAND, Option.some.injEq] at hlook
@@ -1832,7 +1832,7 @@ private theorem cmlG_lookup_ElogicOR :
   simp
 
 /-- `nElogicOR` is never nullable. -/
-private theorem not_nullable_ElogicOR : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicOR)] := by
+theorem not_nullable_ElogicOR : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicOR)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_ElogicOR, Option.some.injEq] at hlook
@@ -1892,7 +1892,7 @@ private theorem cmlG_lookup_Ehandle :
   simp
 
 /-- `nEhandle` is never nullable: both productions are headed by `nElogicOR`. -/
-private theorem not_nullable_Ehandle : ¬ nullable cmlG [Symbol.nt (mkNT .nEhandle)] := by
+theorem not_nullable_Ehandle : ¬ nullable cmlG [Symbol.nt (mkNT .nEhandle)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Ehandle, Option.some.injEq] at hlook
@@ -1950,7 +1950,7 @@ private theorem cmlG_lookup_E :
 
 /-- `nE` is never nullable: four token-headed productions and the non-nullable
     `nEhandle`. -/
-private theorem not_nullable_E : ¬ nullable cmlG [Symbol.nt (mkNT .nE)] := by
+theorem not_nullable_E : ¬ nullable cmlG [Symbol.nt (mkNT .nE)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_E, Option.some.injEq] at hlook
@@ -2035,7 +2035,7 @@ private theorem cmlG_lookup_Eseq :
   simp
 
 /-- `nEseq` is never nullable: both productions are headed by `nE`. -/
-private theorem not_nullable_Eseq : ¬ nullable cmlG [Symbol.nt (mkNT .nEseq)] := by
+theorem not_nullable_Eseq : ¬ nullable cmlG [Symbol.nt (mkNT .nEseq)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Eseq, Option.some.injEq] at hlook
@@ -2082,7 +2082,7 @@ private theorem cmlG_lookup_Elist1 :
   simp
 
 /-- `nElist1` is never nullable: both productions are headed by `nE`. -/
-private theorem not_nullable_Elist1 : ¬ nullable cmlG [Symbol.nt (mkNT .nElist1)] := by
+theorem not_nullable_Elist1 : ¬ nullable cmlG [Symbol.nt (mkNT .nElist1)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Elist1, Option.some.injEq] at hlook
@@ -2126,7 +2126,7 @@ private theorem cmlG_lookup_Elist2 :
   simp
 
 /-- `nElist2` is never nullable: its only production is headed by `nE`. -/
-private theorem not_nullable_Elist2 : ¬ nullable cmlG [Symbol.nt (mkNT .nElist2)] := by
+theorem not_nullable_Elist2 : ¬ nullable cmlG [Symbol.nt (mkNT .nElist2)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Elist2, Option.some.injEq] at hlook
@@ -2170,7 +2170,7 @@ private theorem cmlG_lookup_Ptuple :
   simp
 
 /-- `nPtuple` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_Ptuple : ¬ nullable cmlG [Symbol.nt (mkNT .nPtuple)] := by
+theorem not_nullable_Ptuple : ¬ nullable cmlG [Symbol.nt (mkNT .nPtuple)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Ptuple, Option.some.injEq] at hlook
@@ -2434,7 +2434,7 @@ private theorem cmlG_lookup_TbaseList :
   simp
 
 /-- `nTbaseList` is nullable through its empty production. -/
-private theorem nullable_TbaseList : nullable cmlG [Symbol.nt (mkNT .nTbaseList)] := by
+theorem nullable_TbaseList : nullable cmlG [Symbol.nt (mkNT .nTbaseList)] := by
   rw [mkNT, nullable_CONS_NT]
   refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_TbaseList⟩,
     ⟨[], ⟨_, cmlG_lookup_TbaseList, by simp⟩, nullable_NIL cmlG⟩⟩
@@ -2477,7 +2477,7 @@ private theorem cmlG_lookup_TyvarN :
   simp
 
 /-- `nTyvarN` is never nullable: its only production is token-headed. -/
-private theorem not_nullable_TyvarN : ¬ nullable cmlG [Symbol.nt (mkNT .nTyvarN)] := by
+theorem not_nullable_TyvarN : ¬ nullable cmlG [Symbol.nt (mkNT .nTyvarN)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_TyvarN, Option.some.injEq] at hlook
@@ -2517,7 +2517,7 @@ private theorem cmlG_lookup_TyVarList :
 
 /-- `nTyVarList` is never nullable: both productions are headed by a
     nonterminal (`nTyVarList` or `nTyvarN`). -/
-private theorem not_nullable_TyVarList : ¬ nullable cmlG [Symbol.nt (mkNT .nTyVarList)] := by
+theorem not_nullable_TyVarList : ¬ nullable cmlG [Symbol.nt (mkNT .nTyVarList)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_TyVarList, Option.some.injEq] at hlook
@@ -2641,7 +2641,7 @@ private theorem cmlG_lookup_Papp :
   simp
 
 /-- `nPapp` is never nullable. -/
-private theorem not_nullable_Papp : ¬ nullable cmlG [Symbol.nt (mkNT .nPapp)] := by
+theorem not_nullable_Papp : ¬ nullable cmlG [Symbol.nt (mkNT .nPapp)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Papp, Option.some.injEq] at hlook
@@ -2691,7 +2691,7 @@ private theorem cmlG_lookup_Pcons :
   simp
 
 /-- `nPcons` is never nullable. -/
-private theorem not_nullable_Pcons : ¬ nullable cmlG [Symbol.nt (mkNT .nPcons)] := by
+theorem not_nullable_Pcons : ¬ nullable cmlG [Symbol.nt (mkNT .nPcons)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Pcons, Option.some.injEq] at hlook
@@ -2747,7 +2747,7 @@ private theorem cmlG_lookup_Pas :
   simp
 
 /-- `nPas` is never nullable. -/
-private theorem not_nullable_Pas : ¬ nullable cmlG [Symbol.nt (mkNT .nPas)] := by
+theorem not_nullable_Pas : ¬ nullable cmlG [Symbol.nt (mkNT .nPas)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Pas, Option.some.injEq] at hlook
@@ -2795,7 +2795,7 @@ private theorem cmlG_lookup_Pattern :
   simp
 
 /-- `nPattern` is never nullable. -/
-private theorem not_nullable_Pattern : ¬ nullable cmlG [Symbol.nt (mkNT .nPattern)] := by
+theorem not_nullable_Pattern : ¬ nullable cmlG [Symbol.nt (mkNT .nPattern)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Pattern, Option.some.injEq] at hlook
@@ -2844,7 +2844,7 @@ private theorem cmlG_lookup_PatternList :
   simp
 
 /-- `nPatternList` is never nullable. -/
-private theorem not_nullable_PatternList : ¬ nullable cmlG [Symbol.nt (mkNT .nPatternList)] := by
+theorem not_nullable_PatternList : ¬ nullable cmlG [Symbol.nt (mkNT .nPatternList)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_PatternList, Option.some.injEq] at hlook
@@ -2949,7 +2949,7 @@ private theorem cmlG_lookup_PEsfx :
   simp
 
 /-- `nPEsfx` is nullable through its empty production. -/
-private theorem nullable_PEsfx : nullable cmlG [Symbol.nt (mkNT .nPEsfx)] := by
+theorem nullable_PEsfx : nullable cmlG [Symbol.nt (mkNT .nPEsfx)] := by
   rw [mkNT, nullable_CONS_NT]
   refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_PEsfx⟩,
     ⟨[], ⟨_, cmlG_lookup_PEsfx, by simp⟩, nullable_NIL cmlG⟩⟩
@@ -2988,7 +2988,7 @@ theorem firstSet_nPEsfx (rest : List (Symbol Token Nonterminal)) :
     · exact Or.inr ht
 
 /-- `nTypeAbbrevDec` is never nullable: its only production is token-headed. -/
-private theorem not_nullable_TypeAbbrevDec :
+theorem not_nullable_TypeAbbrevDec :
     ¬ nullable cmlG [Symbol.nt (mkNT .nTypeAbbrevDec)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
@@ -3001,7 +3001,7 @@ private theorem not_nullable_TypeAbbrevDec :
   exact nullable_CONS_TOK cmlG .typeT _ hr
 
 /-- `nStructure` is never nullable: its only production is token-headed. -/
-private theorem not_nullable_Structure : ¬ nullable cmlG [Symbol.nt (mkNT .nStructure)] := by
+theorem not_nullable_Structure : ¬ nullable cmlG [Symbol.nt (mkNT .nStructure)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Structure, Option.some.injEq] at hlook
@@ -3015,7 +3015,7 @@ private theorem not_nullable_Structure : ¬ nullable cmlG [Symbol.nt (mkNT .nStr
 
 /-- `nDecl` is never nullable: every production is token-headed or headed by a
     non-nullable nonterminal. -/
-private theorem not_nullable_Decl : ¬ nullable cmlG [Symbol.nt (mkNT .nDecl)] := by
+theorem not_nullable_Decl : ¬ nullable cmlG [Symbol.nt (mkNT .nDecl)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Decl, Option.some.injEq] at hlook
@@ -3050,7 +3050,7 @@ private theorem cmlG_lookup_Decls :
   simp
 
 /-- `nDecls` is nullable through its empty production. -/
-private theorem nullable_Decls : nullable cmlG [Symbol.nt (mkNT .nDecls)] := by
+theorem nullable_Decls : nullable cmlG [Symbol.nt (mkNT .nDecls)] := by
   rw [mkNT, nullable_CONS_NT]
   refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_Decls⟩,
     ⟨[], ⟨_, cmlG_lookup_Decls, by simp⟩, nullable_NIL cmlG⟩⟩
@@ -3107,7 +3107,7 @@ private theorem cmlG_lookup_TopLevelDecs :
   simp
 
 /-- `nTopLevelDecs` is nullable through its empty production. -/
-private theorem nullable_TopLevelDecs : nullable cmlG [Symbol.nt (mkNT .nTopLevelDecs)] := by
+theorem nullable_TopLevelDecs : nullable cmlG [Symbol.nt (mkNT .nTopLevelDecs)] := by
   rw [mkNT, nullable_CONS_NT]
   refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_TopLevelDecs⟩,
     ⟨[], ⟨_, cmlG_lookup_TopLevelDecs, by simp⟩, nullable_NIL cmlG⟩⟩
@@ -3123,7 +3123,7 @@ private theorem cmlG_lookup_NonETopLevelDecs :
   simp
 
 /-- `nNonETopLevelDecs` is nullable through its empty production. -/
-private theorem nullable_NonETopLevelDecs :
+theorem nullable_NonETopLevelDecs :
     nullable cmlG [Symbol.nt (mkNT .nNonETopLevelDecs)] := by
   rw [mkNT, nullable_CONS_NT]
   refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_NonETopLevelDecs⟩,
