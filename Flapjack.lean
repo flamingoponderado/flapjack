@@ -4254,6 +4254,9 @@ import Flapjack.CakeParser.PegComplete.Completeness.TypeCases
 import Flapjack.CakeParser.PegComplete.Completeness.LinfixCases
 import Flapjack.CakeParser.PegComplete.Completeness.SeqShapes
 import Flapjack.CakeParser.PegComplete.Completeness.FixedCases
+import Flapjack.CakeParser.PegComplete.Completeness.SpineCases
+import Flapjack.CakeParser.PegComplete.Completeness.OptionalShapes
+import Flapjack.CakeParser.PegComplete.Completeness.OptionalCases
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete
