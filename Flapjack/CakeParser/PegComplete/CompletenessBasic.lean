@@ -114,4 +114,28 @@ theorem leftInsert2Gen_mkNd_DType (bpt : PT) (n : Sum Nonterminal Nat) (sub : PT
       mkNd (mkNT .nDType) [mkNd (mkNT .nDType) [bpt], sub] := by
   simp [leftInsert2Gen, mkNd]
 
+/-- `leftInsert1Gen` distributes over a left fold of `mkNd` nodes. -/
+theorem leftInsert1Gen_foldl (pt : PT) (P : Sum Nonterminal Nat)
+    (acc : PT) (args : List PT) :
+    leftInsert1Gen pt (args.foldl (fun a b => mkNd P [a, b]) acc) =
+      args.foldl (fun a b => mkNd P [a, b]) (leftInsert1Gen pt acc) := by
+  induction args generalizing acc with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.foldl_cons]
+    rw [ih (mkNd P [acc, x])]
+    have hpair : leftInsert1Gen pt (mkNd P [acc, x]) =
+        mkNd P [leftInsert1Gen pt acc, x] := by
+      change leftInsert1Gen pt (.node (P, treeListLoc [acc, x]) [acc, x]) =
+        mkNd P [leftInsert1Gen pt acc, x]
+      rw [leftInsert1Gen_node_cons]
+    rw [hpair]
+
+/-- Insertion into a single-child `nEapp` node. -/
+theorem leftInsert1Gen_mkNd_single (pt x : PT) (P : Sum Nonterminal Nat) :
+    leftInsert1Gen pt (mkNd P [x]) = mkNd P [mkNd P [pt], x] := by
+  change leftInsert1Gen pt (.node (P, treeListLoc [x]) [x]) =
+    mkNd P [mkNd P [pt], x]
+  rw [leftInsert1Gen_node_single]
+
 end Flapjack.CakeParser
