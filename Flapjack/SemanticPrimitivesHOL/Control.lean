@@ -38,6 +38,23 @@ theorem doIf_boolValue {α : Type} (b : Bool) (yes no : α) :
     doIf (boolValue b) yes no = some (if b then yes else no) := by
   cases b <;> rfl
 
+/-- Flapjack infrastructure for source short-circuit evaluation: a Boolean
+operand always selects either the right expression or the Boolean value itself. -/
+theorem doLog_boolValue (op : Lop) (b : Bool) (expr : AstHOL.Exp) :
+    doLog op (boolValue b) expr =
+      match op, b with
+      | .andalso, true | .orelse, false => some (.exp expr)
+      | .andalso, false | .orelse, true => some (.val (boolValue b)) := by
+  cases op with
+  | andalso =>
+    cases b with
+    | true => rfl
+    | false => rfl
+  | orelse =>
+    cases b with
+    | true => rfl
+    | false => rfl
+
 /-- Flapjack infrastructure: successful source conditionals expose the Boolean
 constructor and selected branch. -/
 theorem doIf_success_boolean {α : Type} (value : Value) (yes no result : α)

@@ -146,6 +146,27 @@ theorem everyExpFuns_eq_all (predicate : Exp → Bool) (funs : List (VarN × Var
     obtain ⟨name, arg, expr⟩ := head
     simp [everyExpFuns, ih]
 
+/-- The recursive expression-list traversal is the standard pointwise list
+test. This is infrastructure for proofs that inspect `everyExp` on lists. -/
+theorem everyExpList_eq_all (predicate : Exp → Bool) (exprs : List Exp) :
+    everyExpList predicate exprs = exprs.all (everyExp predicate) := by
+  induction exprs with
+  | nil => simp [everyExpList]
+  | cons expr rest ih => simp [everyExpList, ih]
+
+/-- The recursive clause traversal is the standard pointwise list test over
+clause bodies. This is infrastructure for proofs that inspect `everyExp` on
+handle and match clauses. -/
+theorem everyExpClauses_eq_all (predicate : Exp → Bool)
+    (clauses : List (Pat × Exp)) :
+    everyExpClauses predicate clauses =
+      clauses.all (fun clause => everyExp predicate clause.2) := by
+  induction clauses with
+  | nil => simp [everyExpClauses]
+  | cons clause rest ih =>
+    obtain ⟨pat, expr⟩ := clause
+    simp [everyExpClauses, ih]
+
 /-- HOL `Seqs_def` (`astScript.sml:295`): right-nested `Let`s ending in an
     empty constructor. -/
 @[hol "cakeml/semantics/astScript.sml" "Seqs_def"]

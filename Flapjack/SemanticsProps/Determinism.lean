@@ -1,14 +1,17 @@
 module
 
 public import Flapjack.SemanticsProps.Clock
+public import Flapjack.SemanticsProps.StateInvariant
+public import Flapjack.TypeSound.Decs.Final
 
 @[expose] public section
 
-/-! Supporting lemmas for determinism of source-program observations. The
-source evaluator and its carriers remain pending review. -/
+/-! Supporting lemmas for determinism of source-program observations. -/
 namespace Flapjack.SemanticsProps
 open Flapjack.SemanticsHOL Flapjack.EvaluateHOL Flapjack.SemanticPrimitivesHOL
-open Flapjack.EvaluateProps Flapjack.AstHOL
+open Flapjack.EvaluateProps Flapjack.AstHOL Flapjack.HolFiniteMapExact
+open Flapjack.TypeSoundInvariants Flapjack.TypeSound Flapjack.Basis.Pure.MlString
+open Flapjack.TypeSystemHOL
 
 /-- Flapjack helper: two completed evaluations have the same FFI state and
 result, irrespective of their initial clocks. -/
@@ -152,5 +155,68 @@ theorem semanticsProg_sing {σ : Type} (st : State σ) (env : SemEnv Value)
   · exact semanticsProg_deterministic st env prog b x ⟨hb, hx⟩
   · rw [hb]
     exact hx
+
+/-- Original `semantics_deterministic` (`semanticsPropsScript.sml:180`): an
+invariant source state gives a singleton, non-failing behavior set for any
+`Execute` result. HOL's `{b}` is the predicate `fun behaviour => behaviour = b`.
+Proof length: HOL's proof is 17 lines; this port is 50 lines (about 2.9x),
+with the parse/canTypeProg/type-sound case split written explicitly. -/
+@[hol "cakeml/semantics/proofs/semanticsPropsScript.sml" "semantics_deterministic"]
+theorem semanticsDeterministic {σ : Type}
+    (st : SourceState σ) (prelude : List Dec) (inp : List HolChar)
+    (bs : HolBehaviour → Prop)
+    (hInv : stateInvariant st)
+    (hSem : semantics st prelude inp = .execute bs) :
+    ∃ b : HolBehaviour, bs = (fun behaviour => behaviour = b) ∧ b ≠ .fail := by
+  rcases hInv with ⟨ctors, store, hrange, hsound⟩
+  unfold semantics at hSem
+  cases hparse : parse (Flapjack.CakeParser.LexerHOL.lexerFunHOL inp) with
+  | none =>
+      simp only [hparse] at hSem
+      cases hSem
+  | some prog =>
+      simp only [hparse] at hSem
+      by_cases htype : canTypeProg st (prelude ++ prog)
+      · rw [ite_eq_left htype] at hSem
+        have hbs : semanticsProg st.semSt st.semEnv (prelude ++ prog) = bs := by
+          injection hSem
+        obtain ⟨b, hb⟩ := semanticsProg_total st.semSt st.semEnv (prelude ++ prog)
+        refine ⟨b, ?_, ?_⟩
+        · funext behaviour
+          apply propext
+          constructor
+          · intro hmem
+            have hmem' : semanticsProg st.semSt st.semEnv (prelude ++ prog) behaviour := by
+              rw [hbs]
+              exact hmem
+            exact semanticsProg_deterministic st.semSt st.semEnv (prelude ++ prog)
+              behaviour b ⟨hmem', hb⟩
+          · intro hbeq
+            subst behaviour
+            rw [← hbs]
+            exact hb
+        · intro hbfail
+          subst b
+          rcases htype with ⟨newIds, newTenv, hdisj, htypeDs⟩
+          have hnewInv :
+              typeSoundInvariant st.semSt st.semEnv ctors store newIds st.tenv := by
+            unfold typeSoundInvariant at hsound ⊢
+            rcases hsound with ⟨htenvOk, hgood, hcons, hall, htypes⟩
+            refine ⟨htenvOk, hgood, ?_, hall, htypes⟩
+            unfold consistentCtMap at hcons ⊢
+            constructor
+            · intro id hid
+              rintro ⟨stamp, a, b, hlook⟩
+              have hmem : id ∈
+                  (range (composeFun (fun entry : List MlString ×
+                    List SemanticT × TypeIdent => entry.2.2) ctors) : Set Nat) := by
+                refine ⟨stamp, ?_⟩
+                simp [composeFun, composeFunRaw, hlook]
+              exact hdisj id (hrange hmem) hid
+            · exact hcons.2
+          exact (semantics_type_sound st.semSt st.semEnv (prelude ++ prog) .fail true
+            ctors store st.tenv newTenv newIds ⟨hb, htypeDs, hnewInv⟩) rfl
+      · rw [ite_eq_right htype] at hSem
+        cases hSem
 
 end Flapjack.SemanticsProps

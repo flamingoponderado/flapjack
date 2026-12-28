@@ -4111,6 +4111,38 @@ run_probe word_to_stack_copy_ret_probeScript.sml word_to_stack_copy_ret_probe.ou
   "$cake_dir/compiler/backend/word_to_stackScript.sml" \
   "$cake_dir/compiler/backend"
 
+# Typed captures for panLexerScript.sml declarations.
+run_probe pan_lexer_typed_probeScript.sml pan_lexer_typed_probe.out \
+  keyword_typed token_typed atom_typed \
+  isAtom_singleton_def_typed isAtom_begin_group_def_typed isAtom_in_group_def_typed \
+  isAlphaNumOrWild_def_typed isLexErrorT_def_typed dest_lexErrorT_def_typed \
+  get_token_def_typed get_keyword_def_typed token_of_atom_def_typed read_while_def_typed \
+  read_while_thm_typed next_loc_def_typed next_line_def_typed loc_row_def_typed \
+  skip_comment_def_typed skip_block_comment_def_typed unhex_alt_def_typed \
+  num_from_dec_string_alt_def_typed next_atom_def_typed next_atom_LESS_typed \
+  next_token_def_typed next_token_LESS_typed init_loc_def_typed \
+  pancake_lex_aux_def_typed pancake_lex_def_typed safe_pancake_lex_def_typed \
+  "$cake_dir/pancake/parser/panLexerScript.sml" "$cake_dir/pancake/parser"
+# Typed captures for panPEGScript.sml declarations.
+run_probe pan_peg_typed_probeScript.sml pan_peg_typed_probe.out \
+  pancakeNT_typed mknt_def_typed mkleaf_def_typed mknode_def_typed mksubtree_def_typed \
+  consume_tok_def_typed keep_tok_def_typed consume_kw_def_typed keep_kw_def_typed \
+  keep_ident_def_typed keep_annot_def_typed keep_ffi_ident_def_typed keep_int_def_typed \
+  keep_nat_def_typed extract_sum_def_typed choicel_def_typed pegf_def_typed seql_def_typed \
+  try_def_typed try_default_def_typed try_ProgNT_def_typed pancake_peg_def_typed \
+  FDOM_pancake_peg_typed pancake_peg_applied_typed pancake_peg_applied_fun_typed \
+  pancake_exec_thm_typed parse_statement_def_typed parse_def_typed \
+  peg0_pegf_typed peg0_seql_typed peg0_keep_tok_typed \
+  peg0_consume_tok_typed peg0_keep_kw_typed peg0_consume_kw_typed peg0_keep_int_typed \
+  peg0_keep_nat_typed peg0_keep_ident_typed peg0_keep_ffi_ident_typed peg0_choicel_typed \
+  pancake_wfpeg_thm_typed pancake_wfpeg_FunNT_thm_typed PEG_wellformed_typed \
+  frange_image_typed subexprs_mknt_typed \
+  "$cake_dir/pancake/parser/panPEGScript.sml" "$cake_dir/pancake/parser"
+# Direct HOL EVAL rows for the original pancake_lex and safe_pancake_lex entrypoints.
+run_probe pan_lexer_hol_parity_probeScript.sml pan_lexer_hol_parity_probe.out \
+  hol_lex_simple hol_lex_line_comment hol_lex_block_comment hol_lex_annot \
+  hol_lex_negative hol_lex_ops hol_lex_keywords hol_safe_ok hol_safe_err \
+  "$cake_dir/pancake/parser/panLexerScript.sml" "$cake_dir/pancake/parser"
 # The panLexer byte probe observes the original lexer's ASCII-only identifier
 # predicates (HOL char is 8-bit; bytes >= 128 are not alpha/digit).
 run_probe pan_lexer_bytes_probeScript.sml pan_lexer_bytes_probe.out \
@@ -10774,6 +10806,8 @@ run_probe type_sys_props_typed_probeScript.sml type_sys_props_typed_probe.out \
   o_f_FRANGE2_typed all_distinct_map_fst_lemma_typed \
   type_e_subst_lem5_typed \
   union_decls_empty_typed \
+  type_e_subst_lem7_typed type_e_subst_lem_typed \
+  fupdate2_union_typed remove_lambda_prod_typed type_subst_lem1_typed \
   "$cake_dir/semantics/proofs/typeSysPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -10797,7 +10831,7 @@ run_probe env_rel_init_probeScript.sml env_rel_init_probe.out \
   "$cake_dir/compiler/inference"
 
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
-  tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed tenv_ok_prim_tenv_replay_typed \
+  tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -12343,7 +12377,7 @@ run_probe backend_itree_proof_typed_probeScript.sml \
   ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
   extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
   trace_rel_IMP_bisimilar_up_to_oom_typed \
-  oracle_IMP_itree_preservation_typed itree_compile_correct_typed \
+  oracle_IMP_itree_preservation_typed \
   machine_sem_total_typed \
   "$cake_dir/compiler/backend/proofs/backend_itreeProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
@@ -12481,7 +12515,7 @@ run_probe word_inst_typed_probeScript.sml word_inst_typed_probe.out \
 run_probe semantics_props_typed_probeScript.sml semantics_props_typed_probe.out \
   with_clock_ffi_typed clock_lemmas_typed \
   extend_with_resource_limit_def_typed extend_with_resource_limit_not_fail_typed implements_def_typed implements_trans_typed evaluate_prog_events_determ_typed evaluate_prog_io_events_chain_typed semantics_prog_total_typed semantics_prog_deterministic_typed \
-  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed state_invariant_def_typed \
+  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed state_invariant_def_typed semantics_deterministic_typed \
   "$cake_dir/semantics/proofs/semanticsPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -13959,7 +13993,7 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
   "$cake_dir/semantics/proofs"
 
 run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
-  list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
+  list_rel_flat_typed disjoint_image_typed v_unchanged_typed type_v_exn_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
   ctor_canonical_values_thm_typed store_assign_type_sound_typed has_lists_v_to_list_typed \
   weakS_refl_typed weakS_bind_typed weak_tenvE_def_typed weak_tenvE_refl_typed \
   prim_canonical_Boolv_thm_typed prim_canonical_Boolv_cases_typed \
@@ -13978,6 +14012,12 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   type_sv_weakening_typed type_s_weakening_typed type_all_env_weakening_typed \
   type_d_weakening_typed store_alloc_type_sound_typed opapp_type_sound_typed \
   build_conv_type_sound_typed EVERY_REPLICATE_typed \
+  op_type_sound_typed pat_type_sound_typed lookup_var_sound_typed \
+  exp_type_sound_typed type_e_con_check_typed decs_type_sound_no_check_typed \
+  decs_type_sound_typed semantics_type_sound_typed fst_triple_typed \
+  eq_same_type_typed remove_lambda_prod_type_sound_typed \
+  build_tdefs_build_tenv_typed weak_tenvE_bind_tvar2_typed \
+  type_e_weakening_lem_typed remove_lambda_prod_weakening_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -14068,6 +14108,7 @@ run_probe sem_prims_types_typed_probeScript.sml sem_prims_types_typed_probe.out 
 
 run_probe semantics_defs_typed_probeScript.sml semantics_defs_typed_probe.out \
   evaluate_prog_with_clock_def_typed semantics_prog_def_typed \
+  parse_def_typed semantics_def_typed semantics_init_def_typed \
   "$cake_dir/semantics/semanticsScript.sml" "$cake_dir/semantics"
 
 run_probe tokens_defs_typed_probeScript.sml tokens_defs_typed_probe.out \
@@ -14079,7 +14120,8 @@ run_probe prim_types_defs_typed_probeScript.sml prim_types_defs_typed_probe.out 
   "$cake_dir/semantics/primTypesScript.sml" "$cake_dir/semantics"
 
 run_probe prim_sem_env_eq_probeScript.sml prim_sem_env_eq_probe.out \
-  prim_sem_env_eq_typed "$cake_dir/semantics/proofs/primSemEnvScript.sml" "$cake_dir/semantics/proofs"
+  prim_sem_env_eq_typed prim_type_sound_invariants_typed \
+  "$cake_dir/semantics/proofs/primSemEnvScript.sml" "$cake_dir/semantics/proofs"
 
 run_probe semantic_primitives_props_local_typed_probeScript.sml \
   semantic_primitives_props_local_typed_probe.out \
@@ -14685,6 +14727,34 @@ run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.
   panPtreeConversion_butlast_def_typed panPtreeConversion_butlast_length_typed \
   panPtreeConversion_butlast_tl_typed panPtreeConversion_butlast_append_typed \
   panPtreeConversion_list_size_butlast_typed panPtreeConversion_list_size_MEM_typed \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"
+
+# Typed captures for the panPtreeConversionScript.sml definitions and theorems.
+run_probe pan_ptree_conversion_typed_probeScript.sml pan_ptree_conversion_typed_probe.out \
+  ptree_destLf_def_typed ptree_destTOK_def_typed ptree_tokcheck_def_typed \
+  ptree_dest_annot_tok_def_typed ptree_kw_def_typed ptree_isNT_def_typed \
+  ptree_argsNT_def_typed ptree_is_add_with_carry_def_typed ptree_conv_int_def_typed \
+  ptree_conv_nat_def_typed ptree_conv_const_def_typed ptree_conv_ident_def_typed \
+  ptree_conv_ffi_ident_def_typed ptree_conv_var_def_typed ptree_binaryExps_def_typed \
+  ptree_panExps_def_typed ptree_isSubOp_def_typed ptree_conv_binop_def_typed \
+  ptree_conv_panop_def_typed ptree_conv_shift_def_typed ptree_conv_cmp_def_typed \
+  ptree_conv_default_shape_def_typed ptree_conv_Shape_def_typed ptree_conv_params_def_typed \
+  ptree_conv_Exp_def_typed ptree_conv_NonRecStmt_def_typed ptree_parsetree_locs_def_typed \
+  ptree_posn_string_def_typed ptree_locs_comment_def_typed ptree_add_locs_annot_def_typed \
+  ptree_conv_Dec_def_typed ptree_conv_GlobalDec_def_typed ptree_conv_ExnDec_def_typed \
+  ptree_conv_DecCall_def_typed ptree_conv_Ret_def_typed ptree_conv_Prog_def_typed \
+  ptree_conv_inline_def_typed ptree_conv_export_def_typed ptree_conv_FieldNameList_def_typed \
+  ptree_conv_StructName_def_typed ptree_conv_TopDec_def_typed ptree_conv_TopDecList_def_typed \
+  ptree_parse_to_ast_def_typed ptree_collect_globals_def_typed ptree_localise_exp_def_typed \
+  ptree_localise_prog_def_typed ptree_localise_topdec_def_typed \
+  ptree_localise_topdecs_def_typed ptree_parse_topdecs_to_ast_def_typed \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"
+
+# Oracle EVAL rows of source text to declarations for panPtreeConversion.
+run_probe pan_ptree_conversion_parity_probeScript.sml pan_ptree_conversion_parity_probe.out \
+  pan_parse_var pan_parse_struct_exn pan_parse_fun pan_parse_load32 pan_parse_store32 \
   "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
   "$cake_dir/pancake/parser"
 

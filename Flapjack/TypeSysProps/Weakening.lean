@@ -430,15 +430,10 @@ theorem typeP_weakening :
     fun tvs tenv ps ts bindings h tenvImpl tvs' hprem =>
       typeP_weakening_Ps tvs tenv ps ts bindings h tenvImpl tvs' hprem.1 hprem.2⟩
 
-/-- Original `type_e_weakening_lem` (`weakeningScript.sml:222`, local): expression,
-expression-list and function typing are monotone in the constructor environment
-(weaker) and in the local environment (weaker). The source proves this by
-`ho_match_mp_tac type_e_ind`; Lean recurses over the mutual block `TypeE`,
-`TypeEs`, `TypeFuns`, `TypeBranches` with one motive per family. The pattern
-premise of the branch rules is discharged by `typeP_weakening`, and every
-environment-sensitive premise (`checkFreevars`, `lookup_var`, constructor
-lookup) is transported with the ported weakening lemmas. -/
-private theorem typeE_weakening_lem :
+/-- Proof helper for `type_e_weakening_lem`, in curried-premise form. The tagged
+theorem below states the source's conjunction premise; this helper keeps the
+mutual induction reusable inside this module. -/
+private theorem typeE_weakening_lem_aux :
     (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT),
         TypeE tenv tenvE e t →
         ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
@@ -671,11 +666,46 @@ theorem typeE_weakening :
         TypeFuns tenv tenvE funs bindings ∧ weak tenv' tenv ∧ weakTenvE tenvE' tenvE →
           TypeFuns tenv' tenvE' funs bindings) :=
   ⟨fun tenv tenvE e t tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
-      typeE_weakening_lem.1 tenv tenvE e t h tenv' tenvE' hweak hweakE,
+      typeE_weakening_lem_aux.1 tenv tenvE e t h tenv' tenvE' hweak hweakE,
     fun tenv tenvE es ts tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
-      typeE_weakening_lem.2.1 tenv tenvE es ts h tenv' tenvE' hweak hweakE,
+      typeE_weakening_lem_aux.2.1 tenv tenvE es ts h tenv' tenvE' hweak hweakE,
     fun tenv tenvE funs bindings tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
-      typeE_weakening_lem.2.2 tenv tenvE funs bindings h tenv' tenvE' hweak hweakE⟩
+      typeE_weakening_lem_aux.2.2 tenv tenvE funs bindings h tenv' tenvE' hweak hweakE⟩
+
+/-- Original `type_e_weakening_lem` (`weakeningScript.sml:222`, local):
+expression, expression-list and function typing are monotone in the constructor
+environment (weaker) and in the local environment (weaker). The source proves
+this by `ho_match_mp_tac type_e_ind`; Lean recurses over the mutual block
+`TypeE`, `TypeEs`, `TypeFuns`, `TypeBranches` with one motive per family. The
+pattern premise of the branch rules is discharged by `typeP_weakening`, and
+every environment-sensitive premise (`checkFreevars`, `lookup_var`, constructor
+lookup) is transported with the ported weakening lemmas. HOL's proof is 84
+lines; this port is 208 lines (8 own plus 200 private-helper lines from
+`typeE_weakening_lem_aux`, about 2.5x) because the mutual induction keeps one
+explicit case lemma per constructor. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_e_weakening_lem"]
+theorem type_e_weakening_lem :
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT),
+        TypeE tenv tenvE e t →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp),
+          (weak tenv' tenv ∧ weakTenvE tenvE' tenvE) → TypeE tenv' tenvE' e t) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT),
+        TypeEs tenv tenvE es ts →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp),
+          (weak tenv' tenv ∧ weakTenvE tenvE' tenvE) → TypeEs tenv' tenvE' es ts) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp)
+        (funs : List (MlString × MlString × AstHOL.Exp)) (bindings : List (MlString × SemanticT)),
+        TypeFuns tenv tenvE funs bindings →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp),
+          (weak tenv' tenv ∧ weakTenvE tenvE' tenvE) → TypeFuns tenv' tenvE' funs bindings) := by
+  constructor
+  · intro tenv tenvE e t typed tenv' tenvE' hweak
+    exact typeE_weakening_lem_aux.1 tenv tenvE e t typed tenv' tenvE' hweak.1 hweak.2
+  · constructor
+    · intro tenv tenvE es ts typed tenv' tenvE' hweak
+      exact typeE_weakening_lem_aux.2.1 tenv tenvE es ts typed tenv' tenvE' hweak.1 hweak.2
+    · intro tenv tenvE funs bindings typed tenv' tenvE' hweak
+      exact typeE_weakening_lem_aux.2.2 tenv tenvE funs bindings typed tenv' tenvE' hweak.1 hweak.2
 
 /-- Local-environment weakening for a type-variable bind at a larger variable
 count: the source's `weak_tenvE_bind_tvar2` (weakeningScript.sml:113, local) supplies
@@ -1165,11 +1195,16 @@ theorem typeD_weakening :
 /-- Original `weak_tenvE_bind_tvar2` (`weakeningScript.sml:113`, local): in a
 closed, well-formed local environment, binding type variables on the
 implementation side only needs the zero binding on the specification side. The
-source's unused `n` and `t` binders are retained. -/
-private theorem weakTenvE_bind_tvar2 (tenv tenv' : TenvValExp) (_n : MlString) (tvs : Nat)
-    (_t : SemanticT) (hok : tenvValExpOk tenv) (hzero : numTvs tenv = 0)
-    (hweak : weakTenvE tenv' tenv) :
+source's unused `n` and `t` binders are retained with independent type
+variables `'a` and `'b` (Lean `{α β : Type}`). HOL's proof is 2 lines; this
+port is 18 lines (about 9x) because it splits the zero and nonzero `tvs` bind
+cases and rewrites both lookups explicitly. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_bind_tvar2"]
+theorem weakTenvE_bind_tvar2 {α β : Type} (tenv tenv' : TenvValExp) (_n : α) (tvs : Nat)
+    (_t : β)
+    (h : tenvValExpOk tenv ∧ numTvs tenv = 0 ∧ weakTenvE tenv' tenv) :
     weakTenvE (bindTvar tvs tenv') (bindTvar 0 tenv) := by
+  obtain ⟨hok, hzero, hweak⟩ := h
   have hl0 : bindTvar 0 tenv = tenv := by simp [bindTvar]
   refine ⟨?_, ?_⟩
   · rw [hl0, hzero]
@@ -1189,9 +1224,14 @@ private theorem weakTenvE_bind_tvar2 (tenv tenv' : TenvValExp) (_n : MlString) (
           (hweak.2 n (inc + tvs) l t2))
 
 /-- Original `remove_lambda_prod` (`weakeningScript.sml:423`, local): the
-tuple-destructuring lambda and its projection form are the same function. In
-Lean both sides are definitionally equal, so the proof is `rfl`. -/
-private theorem removeLambdaProd {α β : Type} (P : α → β → Prop) :
-    (fun x : α × β => P x.1 x.2) = fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
+tuple-destructuring lambda and its projection form are the same function. The
+left side is written with the pattern lambda `fun ((x : α), (y : β)) => P x y`
+as in HOL, and the three independent HOL type variables `'a`, `'b`, `'c` of `P`
+become Lean `{α β γ : Type}`. Both sides are definitionally equal, so the proof
+is `rfl`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "remove_lambda_prod"]
+theorem removeLambdaProd {α β γ : Type} (P : α → β → γ) :
+    (fun ((x : α), (y : β)) => P x y) =
+      fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
 
 end Flapjack.TypeSysProps

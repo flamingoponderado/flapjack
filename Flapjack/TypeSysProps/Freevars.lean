@@ -679,4 +679,18 @@ theorem typeESubstLem3 (tvs : Nat) (tvs2 : List MlString) (t : SemanticT) :
     simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at hck ⊢
     exact ⟨ih1 hck.1 tvs' targs n hcond, ih2 hck.2 tvs' targs n hcond⟩
 
+/-- Original `type_subst_lem1` (`typeSysPropsScript.sml:2254`, local): the
+specialization of `check_freevars_subst` at an empty variable list and a closed
+source bound. The HOL derived binder order `tvs targs t` and its curried
+implication premises are preserved. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst_lem1"]
+theorem type_subst_lem1 (tvs : Nat) (targs : List SemanticT) (t : SemanticT) :
+    checkFreevars targs.length [] t = true →
+      targs.all (checkFreevars tvs []) = true →
+      checkFreevars tvs [] (deBruijnSubst 0 targs t) = true := by
+  intro hbound hall
+  have h := checkFreevarsSubst targs.length [] t hbound 0 targs tvs
+    ⟨by omega, by simpa using hall⟩
+  simpa using h
+
 end Flapjack.TypeSysProps

@@ -1281,6 +1281,14 @@
   "reviewer": "Independent comparison with prim_sem_env_eq_typed confirms the arbitrary FFI state, all state fields and the complete ordered primitive constructor namespace. The proof evaluates the reviewed source declarations; reals_as_rational_cuts is inherited through the evaluator's dependency closure and documented in SOUNDNESS item 8."
  },
 {
+  "hol_path": "cakeml/semantics/proofs/primSemEnvScript.sml", "hol_name": "prim_type_sound_invariants",
+  "lean_path": "Flapjack/PrimSemEnv.lean", "lean_name": "primTypeSoundInvariants",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_existentials": ["ctMap"],
+  "reviewer": "Source comparison with the typed capture prim_type_sound_invariants_typed (scripts/hol-probes/prim_sem_env_eq_probe.out): HOL quantifies type_ids, sem_st and prim_env explicitly with sem_st at ffi type variable α, and leaves ffi free at the same α; Lean binds typeIds, semSt, primEnv and then ffi with one shared {σ : Type}. The premise is HOL's single conjunction (the THE prim_sem_env equality and DISJOINT type_ids {Tlist_num; Tbool_num; Texn_num}), kept as one Lean hypothesis, which is why the signature sweep flags this row under A; DISJOINT over predicate sets is the reviewed disjointTypeIds with membership predicate id ∈ [TlistNum, TboolNum, TexnNum], and THE (prim_sem_env ffi) is primSemEnvThe, the reviewed holThe with inhabitedness witness built from ffi. The conclusion keeps the existential ctMap at the canonical HolFiniteMapExact carrier, with FEMPTY rendered as HolFiniteMapExact.empty and the constructor-map range subset as range (composeFun (fun entry => entry.2.2) ctMap) ⊆ primTypeIds. The existential map binder ctMap has the same-module roundtrip witness holFmapAsFiniteSupportExistentialWitness_primTypeSoundInvariants_ctMap; no other carrier differs. HOL's proof is 53 lines, this port is 178 lines (12 own plus 166 private-helper lines, about 3.4x). Inherits reals_as_rational_cuts through primSemEnvThe and the primitive evaluator dependency, as documented in SOUNDNESS item 8."
+ },
+{
   "hol_path": "cakeml/semantics/typeSystemScript.sml", "hol_name": "type_e",
   "lean_path": "Flapjack/TypeSystemHOL/Expressions.lean", "lean_name": "TypeE",
   "statement_status": "reviewed_exact",
@@ -126237,6 +126245,32 @@
   "reviewer": "Compared all three typed semantics_definition observation clauses: termination preserves the FFI-outcome and timeout distinction, event equality and type-error exclusion; divergence requires timeout at every clock and the lprefix least upper bound of exactly the clock-indexed traces; failure is existence of a type-error clock. The finite-program empty_iff is proved independently in HOL and Lean. The reviewed evaluator inherits the doApp rational-cut assumption. Inherits the reals_as_rational_cuts assumption through its dependencies."
 },
 {
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "parse_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "parse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture parse_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out): `\u2200(toks :(token # locs) list). parse toks = case some(pt :(token, MMLnonT, locs) parsetree). valid_lptree cmlG pt \u2227 ptree_head pt = NN nTopLevelDecs \u2227 real_fringe pt = MAP (TK ## I) toks of NONE => NONE | SOME p => ptree_TopLevelDecs p`. Lean binds the single token-location list toks at List (Token \u00d7 Locs) (fixed CakeML token and locs carriers, no independent type variables), uses reviewed validLptree, treeHead and realFringe with Flapjack.CakeParser.cmlG and the same conjunction in the same order (validity, top-level head as .nt (.inl .nTopLevelDecs), fringe equality via Symbol.tok on each token pair), renders HOL's some binder by the reviewed holOptionSome, and converts the selected tree with the tagged ptreeTopLevelDecsHOL. No finite-map or word carrier appears in the signature."
+},
+{
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "semantics_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "semantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out; also cake_type_env_probe.out): `\u2200(state :\u03b1 state) (prelude :dec list) (input :string). semantics state prelude input = case parse (lexer_fun input) of NONE => CannotParse | SOME prog => if can_type_prog state (prelude ++ prog) then Execute (semantics_prog state.sem_st state.sem_env (prelude ++ prog)) else IllTyped`. Lean keeps the same binder order state, prelude, input with the single state FFI type variable \u03b1 as {\u03c3 : Type}; HOL string is char list, rendered List HolChar (BitVec 8), and lexer_fun is the tagged lexerFunHOL. parse is parse_def, can_type_prog is canTypeProg, semantics_prog is semanticsProg; SourceState fields semSt/semEnv and SourceSemantics constructors cannotParse/illTyped/execute correspond to HOL's sem_st/sem_env and CannotParse/IllTyped/Execute, with the behavior set rendered as a predicate. The if is HOL's classical decision on Prop. No finite map appears in the signature. Inherits reals_as_rational_cuts through semanticsProg/evaluateProgWithClock/evaluateDecs (SOUNDNESS item 8)."
+},
+{
+  "hol_path": "cakeml/semantics/semanticsScript.sml",
+  "hol_name": "semantics_init_def",
+  "lean_path": "Flapjack/SemanticsHOL/Typed.lean",
+  "lean_name": "semanticsInit",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_init_def_typed (scripts/hol-probes/semantics_defs_typed_probe.out): `\u2200(ffi :\u03b1 ffi_state). semantics_init ffi = semantics <|sem_st := FST (THE (prim_sem_env ffi)); sem_env := SND(THE (prim_sem_env ffi)); tenv := prim_tenv; type_ids := prim_type_ids|>`. Lean keeps the single FFI binder ffi with type variable \u03b1 as {\u03c3 : Type}; semantics_init ffi is the same partial application of semantics (returning List Dec \u2192 List HolChar \u2192 SourceSemantics). THE (prim_sem_env ffi) is the reviewed primSemEnvThe rendering (holThe with the inhabitedness witness built from ffi and the empty declaration environment, the same rendering accepted for prim_type_sound_invariants), FST/SND are the pair projections, and the state record uses the tagged SourceState fields tenv, typeIds, semSt, semEnv with primTenv and primTypeIds. No finite map appears in the signature. Inherits reals_as_rational_cuts through primSemEnvThe/primSemEnv/evaluateDecs (SOUNDNESS item 8)."
+},
+{
     "hol_path": "cakeml/semantics/primTypesScript.sml",
     "hol_name": "add_to_sem_env_def",
     "lean_path": "Flapjack/PrimTypesHOL.lean",
@@ -150951,9 +150985,10 @@
   "hol_name": "store_type_extension_def",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "storeTypeExtension",
-  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
   "fmap_as_finite_support_parameters": ["tenvS1", "tenvS2"],
-  "reviewer": "Source comparison with the typed capture store_type_extension_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇔ ∃(tenvS' :α |-> β). tenvS2 = tenvS' ⊌ tenvS1 ∧ ∀(l :α). FLOOKUP tenvS' l = (NONE :β option) ∨ FLOOKUP tenvS1 l = (NONE :β option). HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {α β : Type} and the same binder order tenvS1, tenvS2. HOL's ⊌ (FUNION) is the tagged `union` and FLOOKUP is the carrier's `lookup`, with the explicit `(NONE :β option)` ascription written `(none : Option β)`. The existential tenvS' is a canonical HolFiniteMapExact binder of the same type. Both explicit map parameters are bare HolFiniteMapExact binders, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1 and _tenvS2."
+  "fmap_as_finite_support_existentials": ["tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture store_type_extension_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇔ ∃(tenvS' :α |-> β). tenvS2 = tenvS' ⊌ tenvS1 ∧ ∀(l :α). FLOOKUP tenvS' l = (NONE :β option) ∨ FLOOKUP tenvS1 l = (NONE :β option). HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {α β : Type} and the same binder order tenvS1, tenvS2. HOL's ⊌ (FUNION) is the tagged `union` and FLOOKUP is the carrier's `lookup`, with the explicit `(NONE :β option)` ascription written `(none : Option β)`. The existential binder tenvS' is renamed tenvSImpl because the qualifier witness-name check cannot match a prime-suffixed binder; the renaming is alpha-equivalent. Both explicit map parameters and the existential binder are canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters and fmap_as_finite_support_existentials with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1, _tenvS2 and holFmapAsFiniteSupportExistentialWitness_storeTypeExtension_tenvSImpl."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
@@ -151037,6 +151072,22 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "fst_triple",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "fstTriple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay fst_triple_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records (λ((x :α),(y :β),(z :γ)). x) = (FST :α # β # γ -> α). Lean keeps the three independent type variables α β γ, the right-associated triple carrier α × β × γ, the same destructuring lambda on the left and Prod.fst on the right; the proof is rfl."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "remove_lambda_prod",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "removeLambdaProdTypeSound",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay remove_lambda_prod_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local] and the replay records (λ((x :α),(y :β)). (P :α -> β -> γ) x y) = (λ(xy :α # β). P (FST xy) (SND xy)). Lean keeps the three independent type variables α β γ, P : α -> β -> γ, writes the left side with the pattern lambda fun ((x : α), (y : β)) => P x y, matching HOL's tuple-destructuring lambda, and states the FST/SND projection equality on the right; the proof is rfl."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "same_type_refl",
   "lean_path": "Flapjack/TypeSound/Basic.lean",
   "lean_name": "sameType_refl",
@@ -151059,6 +151110,60 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
   "reviewer": "Source comparison with the typed replay type_v_Boolv_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records ctMap_has_bools (ctMap :stamp |-> mlstring list # t list # num) ⇒ type_v (tvs :num) ctMap (tenvS :num |-> store_t) (Boolv (b :bool)) Tbool, whose free variables appear in the order ctMap tvs tenvS b; Lean keeps exactly that binder order. The single premise is the hypothesis hbools. `Boolv b` is the tagged boolValue, and the conclusion is the tagged Tbool abbrev. HOL builds the constructor rule with an empty argument list, discharges the length premise with LENGTH_NIL and looks the stamp up in ctMap_has_bools; Lean uses the same TypeV constructor instance with the empty value list, the empty parameter/type lists and the matching boolean stamp. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap/_tenvS."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "type_v_exn",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "typeV_exn",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["cenv", "senv"],
+  "reviewer": "Source comparison with the typed replay type_v_exn_typed (scripts/hol-probes/type_sound_typed_probe.out), which replays the complete HOL SIMP_RULE (srw_ss()) [] (Q.prove ...) expression including its post-processing: ∀(tvs :num) (cenv :stamp |-> mlstring list # t list # num) (senv :num |-> store_t). ctMap_has_exns cenv ⇒ type_v tvs cenv senv (Conv (SOME chr_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME subscript_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME bind_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num) ∧ type_v tvs cenv senv (Conv (SOME div_stamp) ([] :v list)) (Tapp ([] :t list) Texn_num). Lean keeps the explicit binder order tvs cenv senv, uses the tagged chrStamp/subscriptStamp/bindStamp/divStamp and Texn abbreviations, and keeps the four conjuncts in HOL's order chr, subscript, bind, div while ctMapHasExns lists bind, chr, div, subscript in that order. Both maps are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_exn_cenv and _senv. Proof length: HOL's proof is 4 lines; this port is 9 lines (about 2.3x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "eq_same_type",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "eqSameType",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay eq_same_type_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins two statements. The first binds v1 v2 tvs ctMap cns tenvS t, with the unused cns at an independent type variable α; the second binds vs1 vs2 tvs ctMap cns tenvS ts, with the unused cns at an independent type variable β. Lean keeps those binder orders, binds the two independent type variables as implicit α and β for the two cns occurrences, spells ctMap and tenvS with the canonical HolFiniteMapExact carrier types, keeps each HOL conjunction premise as one hypothesis, and renders do_eq ≠ Eq_type_error and do_eq_list ≠ Eq_type_error as doEq ≠ .typeError and doEqList ≠ .typeError. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_eqSameType_ctMap and _tenvS. Proof length: HOL's proof is 59 lines; this port is 313 lines (166 own plus 147 private-helper lines counted by proof-length.py, about 5.3x); the excess is explicit TypeV shape classification and case analysis that HOL's type_v_cases and ctMap_ok_def automation collapses. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premises."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "type_e_con_check",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "typeE_conCheck",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap"],
+  "reviewer": "Source comparison with the typed replay type_e_con_check_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins three statements with free ctMap and envc. The first binds tenv tenvE e t and concludes every_exp (one_con_check envc) e from type_e and nsAll2 (type_ctor ctMap) envc tenv.c; the second binds tenv tenvE es ts and concludes EVERY (every_exp (one_con_check envc)) es; the third binds tenv tenvE funs env and concludes EVERY (λ(f,n,e). every_exp (one_con_check envc) e) funs. Lean binds the free ctMap and envc first in first-occurrence order, keeps each conjunct's binder order and curried premises, spells ctMap with the canonical HolFiniteMapExact carrier type, renders type_ctor/one_con_check as typeCtor/oneConCheck, every_exp as everyExp = true and EVERY as List.all = true. ctMap is a bare canonical map parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_typeE_conCheck_ctMap. The proof follows the mutual TypeE/TypeEs/TypeFuns/TypeBranches induction; type_env_conv_thm and type_es_length discharge the constructor arity check, and the everyExp traversal is related to the pointwise lists by Flapjack infrastructure lemmas everyExpList_eq_all/everyExpClauses_eq_all/everyExpFuns_eq_all. Proof length: HOL's proof is 18 lines; this port is 125 lines (about 6.9x); the excess is explicit mutual-induction cases where HOL's rw[] >> fs[] automation closes most rules. The signature sweep A flag is the documented multi-part-conclusion false positive: the top-level ∧ belongs to the three theorem conjuncts, not a premise."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "build_tdefs_build_tenv",
+  "lean_path": "Flapjack/TypeSound/BuildTdefs.lean",
+  "lean_name": "buildTdefs_buildTenv",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap"],
+  "reviewer": "Source comparison with the typed replay build_tdefs_build_tenv_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds tenvT tds tids next ctMap and keeps the conjunction of EVERY (λ(_,_,ctors). ALL_DISTINCT (MAP FST ctors)) tds and LENGTH tds = LENGTH tids as one premise before nsAll2 (type_ctor (ctMap |++ REVERSE (type_def_to_ctMap tenvT next tds tids))) (build_tdefs next tds) (build_ctor_tenv tenvT tds tids). Lean keeps the binder order, renders EVERY close_dup check as the bounded universal ∀ entry ∈ tds, (entry.2.2.map Prod.fst).Nodup, keeps the conjunction as one hypothesis, spells ctMap with the canonical HolFiniteMapExact carrier type, renders |++ as updateListEq, REVERSE as List.reverse, type_def_to_ctMap as typeDefToCtMap and type_ctor as typeCtor. ctMap is a bare canonical map parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_buildTdefs_buildTenv_ctMap. The proof follows HOL's build_ctor_tenv_ind by induction on tds with tids, next and ctMap generalized: the recursive append is handled by nsAll2NsAppendStd and the IH, and the current constructors by nsAll2_alistToNs with the private helpers lookup_typeDefToCtMap_cur and forall₂_buildConstrs_of_lookup. Proof length is within 2x of HOL's 67-line proof."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "lookup_var_sound",
+  "lean_path": "Flapjack/TypeSound/Basic.lean",
+  "lean_name": "lookupVar_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay lookup_var_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds n tvs tenvE targs t ctMap tenvS env tenv in that order and keeps the six-conjunct premise lookup_var n (bind_tvar tvs tenvE) tenv = SOME (LENGTH targs,t) ∧ ctMap_ok ctMap ∧ tenv_val_exp_ok tenvE ∧ num_tvs tenvE = 0 ∧ EVERY (check_freevars tvs []) targs ∧ type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) as one hypothesis before ∃v. nsLookup env.v n = SOME v ∧ type_v tvs ctMap tenvS v (deBruijn_subst 0 targs t). Lean keeps that binder order and one-hypothesis premise, renders EVERY as targs.all (checkFreevars tvs []) = true, bind_tvar as bindTvar, add_tenvE as addTenvE, type_all_env as typeAllEnv and deBruijn_subst as deBruijnSubst. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_lookupVar_sound_ctMap and _tenvS. The lookup in the extended environment follows HOL through nsLookup_addTenvE1/2/3 with tveLookup_freevars; the semantic binding comes from nsAll2_nsLookup2 and is instantiated by the tagged type_subst and type_v_freevars. Proof length: HOL's proof is 21 lines; this port is 46 lines (about 2.2x), because the lookup cases and bound checks are written explicitly. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premise."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "pat_type_sound",
+  "lean_path": "Flapjack/TypeSound/Pattern.lean",
+  "lean_name": "pat_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed replay pat_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL conjoins two statements. The first binds cenv st p v bindings tenv ctMap tbindings t new_tbindings tenvS tvs and the second binds cenv st ps vs bindings tenv ctMap tbindings new_tbindings ts tenvS tvs, each with its six-conjunct premise kept as one hypothesis: ctMap_ok ctMap ∧ nsAll2 (type_ctor ctMap) cenv tenv.c ∧ value/list typing ∧ type_p/type_ps ∧ type_s ctMap st tenvS ∧ the pointwise LIST_REL binding relation. Lean keeps both binder orders, renders LIST_REL as List.Forall₂ with the same λ(x,v)(x',t). x = x' ∧ type_v tvs ctMap tenvS v t, maps ctMap and tenvS to the canonical HolFiniteMapExact carriers, keeps the No_match/Match disjunction and Match bindings with the appended new_tbindings ++ tbindings list relation, and spells the six-conjunct premise as one hypothesis. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_pat_type_sound_ctMap and _tenvS. The proof follows the 23-case pmatch/pmatchList mutual induction along HOL's pat_type_sound cases; private helpers typeCategory/valueShape and the typeP/typeV shape lemmas discharge the wildcard incompatibility cases, and type_env_conv_thm/type_same_type facts discharge the constructor cases. Proof length: HOL's proof is 103 lines; this port is 628 lines (409 own plus 219 private-helper lines counted by proof-length.py, about 6.1x); the excess is the explicit 23-case induction and shape helpers where HOL's pat_sound_tac automation works. The signature sweep A flag reflects the required one-hypothesis grouping of HOL's conjunction premises."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
@@ -151333,6 +151438,30 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "type_e_weakening_lem",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "type_e_weakening_lem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_weakening_lem_typed (scripts/hol-probes/type_sound_typed_probe.out): the three conjuncts bind tenv, tenvE, then the expression (or expression list, or function list with its bindings) and its type(s), then the derivation, then tenv' and tenvE' with HOL's single conjunction premise (weak tenv' tenv /\\ weak_tenvE tenvE' tenvE) kept as one Lean hypothesis, which is why the signature sweep flags this row under A. The type_env, tenv_val_exp and t carriers have no representation qualifier. HOL's proof is 84 lines; this port is 208 lines (8 own plus 200 private-helper lines, about 2.5x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "weak_tenvE_bind_tvar2",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "weakTenvE_bind_tvar2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture weak_tenvE_bind_tvar2_typed (scripts/hol-probes/type_sound_typed_probe.out): HOL binds tenv, tenv', n, tvs and t with n and t at the independent type variables 'a and 'b; Lean retains that order with {α β : Type}, (_n : α), (tvs : Nat) and (_t : β), and keeps HOL's three-conjunct premise as one hypothesis (tenv_val_exp_ok tenv /\\ num_tvs tenv = 0 /\\ weak_tenvE tenv' tenv). The conclusion is the same weak_tenvE (bind_tvar tvs tenv') (bind_tvar 0 tenv). HOL's proof is 2 lines; this port is 18 lines (about 9x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+  "hol_name": "remove_lambda_prod",
+  "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+  "lean_name": "removeLambdaProd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture remove_lambda_prod_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL's P has the three independent type variables 'a, 'b and 'c and the lambda terms have type 'a # 'b -> 'c; Lean keeps independent {α β γ : Type}, P : α -> β -> γ, writes the left side as the pattern lambda fun ((x : α), (y : β)) => P x y, matching HOL's tuple-destructuring lambda, and states the FST/SND projection equality on the right, proved by rfl."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
   "hol_name": "type_v_weakening",
   "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
   "lean_name": "typeV_weakening",
@@ -151375,6 +151504,17 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
   "reviewer": "Source comparison with the typed capture opapp_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, vs, ts and t are bound in that order; the three-conjunct premise is kept as one conjunction hypothesis; the conclusion is the same four existentials env, e, tenv and tenvE with the same six conjuncts tenv_ok, tenv_val_exp_ok, num_tvs = 0, type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v), type_e and do_opapp vs = SOME (env,e). HOL's type_op Opapp renders as typeOp .opapp, LIST_REL as List.Forall₂ over the tagged TypeV, add_tenvE as addTenvE. The two parameter maps use the canonical HolFiniteMapExact carrier, hence the parameter qualifier with its two codec witnesses. The proof mirrors HOL: type_op_cases then prim_canonical_values_thm, the closure case through nsAll2_nsBind and type_v_freevars, the recursive-closure case through type_funs_find_recfun, type_recfun_lookup, tenv_val_exp_ok_bvl_funs, type_recfun_env, build_rec_env_merge and nsAll2_nsBindList. No other carrier differs. Round 3 statement update: HOL's conjunction premise is kept as one Lean hypothesis (AGENTS.md B1), destructured in the proof."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "op_type_sound",
+  "lean_path": "Flapjack/TypeSound/Op.lean",
+  "lean_name": "op_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "fmap_as_finite_support_existentials": ["tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture op_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, vs, op, ts, t, store and ffi are bound in that order; the single free HOL type variable 'ffi is Lean {σ : Type} and the FFI carrier is HolFfiState σ. The six-conjunct premise is kept as one hypothesis: good_ctMap ctMap ∧ op ≠ Opapp ∧ type_s ctMap store tenvS ∧ type_op op ts t ∧ check_freevars 0 [] t ∧ LIST_REL (type_v 0 ctMap tenvS) vs (REVERSE ts). The conclusion has the same existentials tenvS' (alpha-renamed tenvSImpl), store', ffi' and r in that order, then store_type_extension tenvS tenvS', type_s ctMap store' tenvS', do_app (store,ffi) op (REVERSE vs) = SOME ((store',ffi'),r), and the HOL result case branches in order: Rval v => type_v 0 ctMap tenvS' v t, Rraise v => type_v 0 ctMap tenvS' v Texn, Rabort Rtype_error => F, Rabort Rtimeout_error => F, Rabort (Rffi_error _) => T. The two parameter maps and the existential map use the canonical HolFiniteMapExact carrier, hence the parameter and existential qualifiers with their codec witnesses. The declaration inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through the definition closure of doApp, whose doArith and doTest branches carry the reviewed floating-point real rendering. All operator cases are untagged Flapjack helper lemmas in TypeSound/Op.lean and TypeSound/Op/*.lean; the proof follows HOL's type_op_cases and operator case split, with do_app_cases and prim_canonical_values_thm replaced by explicit case evaluation and canonical-value shape lemmas. Length note: HOL's proof has 361 nonblank lines; the Lean statement, proof and untagged helper modules total 2456 nonblank lines (about 6.8x), the excess being the explicit 43-constructor dispatch and per-operator store, copy and conversion lemmas that HOL's rewriting tactics collapse."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
@@ -153035,6 +153175,15 @@
   "statement_status": "reviewed_fmap_as_finite_support_existentials",
   "fmap_as_finite_support_existentials": ["ctors", "store"],
   "reviewer": "Source comparison with the typed capture state_invariant_def_typed (scripts/hol-probes/semantics_props_typed_probe.out): ∀(st :α state). state_invariant st ⇔ ∃(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t). FRANGE (((SND :t list # num -> num) ∘ (SND :mlstring list # t list # num -> t list # num)) o_f ctMap) ⊆ st.type_ids ∧ type_sound_invariant st.sem_st st.sem_env ctMap tenvS (∅ :num -> bool) st.tenv. The state type is the tagged SourceState (semanticsScript `state`), whose field order tenv, typeIds, semSt, semEnv matches the record. HOL's `(SND ∘ SND)` selects the `num` component of each constructor entry, so the composition is `composeFun (fun entry => entry.2.2) ctors`; FRANGE is the tagged `range`, `⊆` compares sets, and `(∅ :num -> bool)` is the empty type-identifier set `(∅ : Set Nat)`. Both ctMap and tenvS are HOL existential binders, rendered as the existential `ctors` and `store` at the canonical HolFiniteMapExact translation, hence fmap_as_finite_support_existentials and the two same-module roundtrip witnesses holFmapAsFiniteSupportExistentialWitness_stateInvariant_ctors/_store."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
+  "hol_name": "semantics_deterministic",
+  "lean_path": "Flapjack/SemanticsProps/Determinism.lean",
+  "lean_name": "semanticsDeterministic",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture semantics_deterministic_typed (scripts/hol-probes/semantics_props_typed_probe.out): `state_invariant (st :\u03b1 state) \u21d2 semantics st (prelude :dec list) (inp :string) = Execute (bs :behaviour -> bool) \u21d2 \u2203(b :behaviour). bs = {b} \u2227 b \u2260 Fail`. Lean keeps the free-variable order st, prelude, inp, bs and the two implications as separate hypotheses, with the single state type variable \u03b1 as {\u03c3 : Type}, inp : List HolChar for HOL string, SourceState/SourceSemantics for state/semantics, and HOL's singleton behavior set {b} rendered as the predicate fun behaviour => behaviour = b. The proof follows HOL's argument: unfold state_invariant and semantics, split parse and can_type_prog, obtain b from semantics_prog_total, use semantics_prog_deterministic for the singleton equality, and use semantics_type_sound after re-establishing consistent_ctMap with the fresh type IDs (from the range containment in state_invariant and the disjointness in can_type_prog). Finite maps occur only inside the tagged stateInvariant/typeSoundInvariant definitions, not in the theorem signature. Proof length: HOL's proof is 17 nonblank lines; this port is 50 nonblank lines (about 2.9x). Inherits reals_as_rational_cuts through semantics/semanticsProg (SOUNDNESS item 8)."
 },
 {
   "hol_path": "HOL/src/num/theories/arithmeticScript.sml",
@@ -155404,6 +155553,15 @@
   "reviewer": "Source comparison with the typed capture ctMap_ok_merge_imp_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(ctMap1 ctMap2 :stamp |-> mlstring list # t list # num). DISJOINT (FRANGE ((SND ∘ SND) o_f ctMap1)) (FRANGE ((SND ∘ SND) o_f ctMap2)) ∧ ctMap_ok ctMap1 ∧ ctMap_ok ctMap2 ⇒ ctMap_ok (ctMap1 ⊌ ctMap2). Lean ctMapOk_merge_imp keeps the binder order ctMap1, ctMap2 over the canonical HolFiniteMapExact carrier and states HOL's conjunction premise as ONE hypothesis; FRANGE is the tagged holFrange, DISJOINT the tagged holDisjoint, o_f the tagged composeFun, ⊌ the tagged union, and the SND ∘ SND projection of the right-nested entry is the lambda fun p => p.2.2 on List MlString × List SemanticT × TypeIdent. ctMapOk's first conjunct is already in FEVERY_ALL_FLOOKUP lookup form, so the proof follows HOL's FLOOKUP_FUNION case analysis through lookup_union and IN_FRANGE_FLOOKUP rather than fevery_funion. No other statement difference."
 },
 {
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "ctMap_ok_type_defs",
+  "lean_path": "Flapjack/TypeSysProps/CtMapOk.lean",
+  "lean_name": "ctMapOk_typeDefs",
+  "statement_status": "reviewed_fmap_as_finite_support_empty",
+  "fmap_as_finite_support_empty": true,
+  "reviewer": "Source comparison with the typed capture ctMap_ok_type_defs_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tenvT, next, tds, tids with no type variables, keeps ALL_DISTINCT tids, DISJOINT (set tids) (set prim_type_nums), LENGTH tds = LENGTH tids, check_ctor_tenv tenvT tds and tenv_abbrev_ok tenvT as one conjunction premise, and concludes ctMap_ok ((FEMPTY) |++ REVERSE (type_def_to_ctMap tenvT next tds tids)). Lean renders ALL_DISTINCT as tids.Nodup, the predicate-set DISJOINT as holDisjoint over memberships, FEMPTY as the constant HolFiniteMapExact.empty recorded by fmap_as_finite_support_empty, |++ as updateListEq, REVERSE as List.reverse, and the remaining constants by constructor-for-constructor counterparts. The same-module checked witness holFmapAsFiniteSupportEmptyWitness_ctMapOk_typeDefs states the unconditional lookup equality for the empty carrier. Proof length: HOL's proof is 64 lines; this port is 186 lines including the private helpers counted by proof-length.py (about 2.9x)."
+},
+{
   "hol_path": "cakeml/basis/pure/mlstringScript.sml",
   "hol_name": "collate_aux_less_thm",
   "lean_path": "Flapjack/Basis/Pure/MlString/Order.lean",
@@ -157469,6 +157627,64 @@
   "lean_name": "typeDefToCtMap_mem",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison: HOL binds tenvT, next, tds, tids with free k and x, keeps the premise ALOOKUP (...) k = SOME x /\\ LENGTH tds = LENGTH tids as one hypothesis, and concludes MEM (SND (SND x)) tids. Lean keeps that order (tenvT, next, tds, ids, k, x), renders ALOOKUP as List.lookup, SND (SND x) as x.2.2 and MEM as list membership. The proof follows HOL's ALOOKUP_APPEND/every_case_tac/ALOOKUP_MEM script: a successful lookup in the recursive part goes through the induction hypothesis, and one in the constructor part yields the definition's own identifier, which is the head of the identifier list. Round 3 statement update: HOL's conjunction premise is kept as one Lean hypothesis (AGENTS.md B1), destructured in the proof."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "fupdate2_union",
+  "lean_path": "Flapjack/TypeSysProps/CtMapOk.lean",
+  "lean_name": "fupdate2_union",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m"],
+  "reviewer": "Source comparison with the typed capture fupdate2_union_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL quantifies m : α |-> β, a1 a2 : (α # β) list with independent type variables α and β; Lean keeps independent {α β : Type}, binds m, a1, a2 in that order, and the [DecidableEq α] instance renders HOL equality. HOL's |++ is updateListEq, ⊌ is the left-biased union and FEMPTY is the reviewed constant HolFiniteMapExact.empty. The named map parameter m has the same-module lookup/finite-support roundtrip witness holFmapAsFiniteSupportParamWitness_fupdate2_union_m. Proof length: HOL's proof is 2 lines; this port is 30 lines (about 15.0x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst_lem7",
+  "lean_path": "Flapjack/TypeSysProps/DbSubst.lean",
+  "lean_name": "typeESubstLem7",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_lem7_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL's first conjunct binds t sk targs targs' then the independent unused type variables tvs' : α and tvs'' : β, and the second binds ts sk targs targs' then independent types γ and δ; Lean keeps the binder orders and independent {α β γ δ : Type}, and renders deBruijn_subst/deBruijn_inc as deBruijnSubst/deBruijnInc. Proof length: HOL's proof is 7 lines; this port is 77 lines (5 own plus 72 private-helper lines, about 11.0x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst",
+  "lean_path": "Flapjack/TypeSysProps/ExpressionSubst.lean",
+  "lean_name": "typeESubst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tenv tenvE e t, concludes the implication to tenvE1 targs tvs targs' with one conjunction premise, and shares the free tenvE2 across all three conjuncts (type_e, type_es, type_funs); there are no independent HOL type variables. Lean binds tenvE2 once at the theorem head, keeps the three conjuncts and every explicit binder in HOL order, keeps the conjunction premise as one hypothesis, and renders EVERY as targs.all and MAP as List.map. The three conjuncts are proved by the private typeE_subst_E helper and the TypeEs/TypeFuns recursor helpers. Proof length: HOL's proof is 331 lines; this port is 839 lines including the private helpers counted by proof-length.py (about 2.5x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_e_subst_lem",
+  "lean_path": "Flapjack/TypeSysProps/ExpressionSubst.lean",
+  "lean_name": "typeESubstLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_e_subst_lem_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL quantifies tenv tenvE e t targs tvs targs' (with targs' : α independent and unused) and leaves x : mlstring and t1 : t free; Lean binds the explicit quantifiers in HOL order, then x and t1 in first-occurrence order, keeps the unused α as _targs', and keeps HOL's single conjunction premise as one hypothesis. The conclusion is the substituted Bind_name local environment and deBruijn_subst 0 targs t. Proof length: HOL's proof is 6 lines; this port is 20 lines (about 3.3x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_subst",
+  "lean_path": "Flapjack/TypeSysProps/ValueTypingSubst.lean",
+  "lean_name": "typeSubst",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed capture type_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): HOL binds tvs, ctMap : stamp |-> mlstring list # t list # num, tenvS : num |-> store_t, v and t, then has free targs and tvs' in first-occurrence order; there are no independent HOL type variables. Lean keeps the binder order tvs, ctMap, tenvS, v, t, targs, tvs', spells the two map parameters with the canonical HolFiniteMapExact carrier types, keeps TypeV as the source type_v counterpart, renders EVERY as targs.all, and keeps HOL's conjunction after the typing premise as one hypothesis before the substituted conclusion. Both ctMap and tenvS are bare canonical map parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeSubst_ctMap and _tenvS. Proof length: HOL's proof is 78 lines; this port is 252 lines including the private helpers counted by proof-length.py (about 3.2x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_p_subst",
+  "lean_path": "Flapjack/TypeSysProps/PatternSubst.lean",
+  "lean_name": "type_p_subst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_p_subst_typed (scripts/hol-probes/type_sys_props_typed_probe.out): the first conjunct binds n tenv p t new_bindings, then the TypeP derivation and targs' inc tvs targs; the second binds n tenv ps ts new_bindings, the TypePs derivation and targs' inc targs tvs. Lean keeps both binder orders, keeps HOL's single conjunction premise per conjunct as one hypothesis (which is why the signature sweep flags this row under A), and renders EVERY (check_freevars tvs []) targs as targs.all (checkFreevars tvs []) = true. There are no free HOL type variables. Proof length: HOL's proof is 20 lines; this port is 313 lines (5 own plus 308 private-helper lines, about 15.7x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_subst_lem1",
+  "lean_path": "Flapjack/TypeSysProps/Freevars.lean",
+  "lean_name": "type_subst_lem1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture type_subst_lem1_typed, regenerated in scripts/hol-probes/type_sys_props_typed_probe.out by replaying the source ML expression (GEN_ALL o SIMP_RULE (srw_ss()++ARITH_ss) [] o Q.SPECL [`[]`, `t`, `0`, `targs`, `tvs`] o SIMP_RULE (srw_ss()) [GSYM RIGHT_FORALL_IMP_THM]) check_freevars_subst. HOL derives ∀(tvs :num) (targs :t list) (t :t). check_freevars (LENGTH targs) [] t ⇒ EVERY (check_freevars tvs []) targs ⇒ check_freevars tvs [] (deBruijn_subst 0 targs t). Lean keeps that binder order and the two curried implications, renders EVERY as targs.all, and has no free type variables."
 },
 {
   "hol_path": "cakeml/misc/miscScript.sml",
@@ -167540,6 +167756,1066 @@
   "reviewer": "Source comparison against monadic_enc_hash_asm_def_typed: HOL hash_asm_def (monadic_encScript.sml:139-153) gives the six asm clauses: Inst i hashes [hash_inst m i] from 50, Jump w and Call w hash [w2n w MOD m] from 51/53, JumpCmp c r ri w hashes [hash_cmp c; r; hash_reg_imm m ri; w2n w MOD m] from 52, JumpReg r hashes [r] 54 and Loc r w hashes [r; w2n w MOD m] 55, over `'a asm`. Lean hashAsm {width} [NeZero width] (m : Nat) : HolAsm width -> Nat keeps all six clauses with the same seeds and payload orders, w2n rendered by BitVec.toNat and MOD by Nat.mod (agreeing at modulus zero); the [NeZero width] binder discharges HOL's dimindex (:a) >= 1 and the carrier is the reviewed exact HolAsm."
 },
 {
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "keyword",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Keyword",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keyword_typed (scripts/hol-probes/pan_lexer_typed_probe.out): HOL keyword has 33 nullary constructors in source order SkipK..ExceptionK; Lean Keyword has the same 33 constructors in the same order with lowercase first letters; there are no type variables or payload fields."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "token",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Token",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_typed: HOL token has 45 constructors in source order AndT..LexErrorT; Lean Token retains the same order and arities, with HOL int as Int, HOL string as List HolChar (identT and foreignIdent and annotCommentT), HOL keyword as Keyword, and HOL mlstring as the faithful MlString carrier for lexErrorT. There are no type variables."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "atom",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "Atom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with atom_typed: HOL atom has NumberA int, WordA string, SymA string, ErrA mlstring and AnnotCommentA string in that order; Lean Atom keeps the same five constructors and order with Int, List HolChar for HOL string, and MlString for errA. There are no type variables."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_singleton_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomSingleton",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_singleton_def_typed: forall c : char, HOL isAtom_singleton c iff MEM c over the listed punctuation; Lean isAtomSingleton c is the same membership over (ofString of the same punctuation).explode, with HolChar = BitVec 8. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_begin_group_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomBeginGroup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_begin_group_def_typed: Lean isAtomBeginGroup c is membership in (ofString '#=><!&|').explode for c : HolChar, matching HOL MEM over the same character string. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAtom_in_group_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAtomInGroup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAtom_in_group_def_typed: Lean isAtomInGroup c is membership in (ofString '=<>|&+').explode for c : HolChar, matching HOL MEM over the same character string. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isAlphaNumOrWild_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isAlphaNumOrWild",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isAlphaNumOrWild_def_typed: HOL isAlphaNumOrWild c iff isAlphaNum c or c = the underscore character; Lean isAlphaNumOrWild c = holIsAlphaNum c || c == 95 for c : HolChar, with the reviewed holIsAlphaNum rendering and underscore code 95. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "isLexErrorT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "isLexErrorT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isLexErrorT_def_typed: HOL gives the primitive-recursion clauses over all 45 token constructors (LexErrorT true, every other constructor false); Lean isLexErrorT matches every constructor explicitly in the same order returning Bool. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "dest_lexErrorT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "destLexErrorT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with dest_lexErrorT_def_typed: HOL gives all 45 constructor clauses (LexErrorT msg gives SOME msg, every other constructor NONE); Lean destLexErrorT matches every constructor explicitly returning Option MlString with some msg on lexErrorT and none otherwise. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "get_token_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "getToken",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_token_def_typed: Lean getToken keeps the entire if-chain in HOL order (&&, ||, &, |, ^, ==, =>, !=, <, >, >=, <=, <+, >+, >=+, <=+, !, +, -, *, ., <<, >>>, >>, #>>, (, ), ,, ;, :, [, ], {, }, =), comparing the List HolChar argument with (ofString spelling).explode; the final error is LexErrorT (MlString.concat [ofString 'Unrecognised symbolic token: ', MlString.implode s]), matching HOL concat and implode. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "get_keyword_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "getKeyword",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_keyword_def_typed: Lean getKeyword keeps the complete keyword if-chain in HOL order with the deliberate @top -> BaseK entry, the empty-string LexErrorT, the 2 <= LENGTH s and EL 0 s = @ guard, DROP 1 as s.drop 1, and the IdentT fallback; HOL string literals are (ofString ...).explode and LexErrorT messages are MlString.ofString literals. The EL guard is rendered computably as 2 <= s.length and s[0]? = some 64, with the same-module helper holEl_zero_eq_some proving (2 <= s.length and holEl 0 s = c) iff (2 <= s.length and s[0]? = some c); getKeyword is computable so the executed compiler and parity test can call it. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "token_of_atom_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "tokenOfAtom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_of_atom_def_typed: numberA gives intT, wordA gives getKeyword, symA gives getToken, errA gives lexErrorT, annotCommentA gives annotCommentT in the same five-clause order. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "read_while_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "readWhile",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_while_def_typed: Lean readWhile has the same two clauses for [] and c :: cs, with HOL string = char list so EMPTY is [], STRING c cs is c :: cs, IMPLODE (REVERSE s) is s.reverse, and the recursive branch prepends c to the accumulator. The predicate is HolChar -> Bool as in HOL char -> bool. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "read_while_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "readWhile_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_while_thm_typed: HOL states forall P input s s' rest, read_while P input s = (s', rest) => STRLEN rest <= STRLEN input. Lean readWhile_thm keeps the same binder order P, input, s, s', rest, the same pair equation premise, and List.length in place of STRLEN over List HolChar. No type variables occur. Q27 disclosure: HOL's 2-line proof is 16 Lean lines (about 8x), with no private helper; noted beside the declaration."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_loc_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextLoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_loc_def_typed: for POSN r c the result is POSN r (c + n); the Lean catch-all x => x covers exactly UNKNOWNpt and EOFpt as in the expanded HOL clauses. Locn is the reviewed location carrier. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_line_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextLine",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_line_def_typed: for POSN r c the result is POSN (r + 1) 0; the Lean catch-all x => x covers exactly UNKNOWNpt and EOFpt as in the expanded HOL clauses. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "loc_row_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "locRow",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with loc_row_def_typed: Lean locRow n = Locn.posn n 1, the same POSN n 1 over Nat row and column. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "skip_comment_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "skipComment",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with skip_comment_def_typed: the empty clause returns NONE; on x :: xs, newline (code 10) returns SOME (nextLine loc, i + 1) and every other character recurses on xs with nextLoc 1 loc and i + 1. The result pair is Option (Locn x Nat), matching HOL (locn # num) option. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "skip_block_comment_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "skipBlockComment",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with skip_block_comment_def_typed: the [], singleton and x :: y :: xs clauses match; the closing test is (x = 42 and y = 47) or (x = 64 and y = 47), returning SOME (nextLoc 2 loc, i, i + 2); newline (10) recurses with nextLine loc and i + 1; otherwise nextLoc 1 loc and i + 1. The triple carrier is Option (Locn x Nat x Nat). No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "unhex_alt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "unhexAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with unhex_alt_def_typed: for x : HolChar, unhexAlt x is holUnhex x when holIsHexDigit x and 0 otherwise, matching HOL if isHexDigit x then UNHEX x else 0 using the reviewed holIsHexDigit and holUnhex. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "num_from_dec_string_alt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "numFromDecStringAlt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_from_dec_string_alt_def_typed: HOL num_from_dec_string_alt = s2n 10 unhex_alt; Lean numFromDecStringAlt : List HolChar -> Nat is holS2n 10 unhexAlt, the tagged s2n rendering over HolChar lists. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_atom_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextAtom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_atom_def_typed: Lean nextAtom keeps both clauses and every branch order (newline 10, isSpace, isDigit, negative sign guarded by cs nonempty and digit, // /* comment skipping, /@ annotation, singleton, begin group, alpha/@/underscore identifier, error fallback). HOL string operations are List HolChar operations: STRING c cs is c :: cs, IMPLODE/REVERSE of read_while output is the returned reversed list, TAKE/DROP are take/drop, TL is tail, toString c : mlstring is chrToStr, concat is MlString.concat, and location constructors are .locs. The guarded HD condition cs ne empty and isDigit (HD cs) is rendered computably as cs.head?.map holIsDigit = some true, with the same-module helper holHd_guard_eq proving the equivalence; nextAtom is computable so the executed compiler and parity test can call it. Number literals use Int.ofNat and Int subtraction as in HOL & and -. The well-founded recursion is by input length; read_while and next_atom termination theorems are ported separately. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_atom_LESS",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextAtom_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_atom_LESS_typed: HOL states forall input l s l' rest, next_atom input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextAtom_less keeps the same binder order input, l, s, l', rest and the same equation premise and strict length inequality over List HolChar and the reviewed Atom/Locn/Locs carriers. No type variables occur. Q27 disclosure: HOL's 8-line proof is 162 Lean lines plus the 1-line private helper readWhile_snd_le (163 total, about 20x); noted beside the declaration."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_token_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextToken",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_token_def_typed: Lean nextToken input loc matches nextAtom input loc, returning none for none and some (tokenOfAtom atom, locs, rest) for some (atom, locs, rest), with the same triple carrier Token x Locs x List HolChar option. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "next_token_LESS",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "nextToken_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_token_LESS_typed: HOL states forall s l l' rest input, next_token input l = SOME (s, l', rest) => LENGTH rest < LENGTH input. Lean nextToken_less keeps the same binder order s, l, l', rest, input and the same equation premise and strict length inequality. No type variables occur. Q27 disclosure: HOL's 1-line proof is 11 Lean lines (about 11x), with no private helper; noted beside the declaration."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "init_loc_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "initLoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with init_loc_def_typed: HOL init_loc = POSN 1 1; Lean initLoc is Locn.posn 1 1. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "pancake_lex_aux_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "pancakeLexAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_lex_aux_def_typed: Lean pancakeLexAux input loc matches nextToken input loc, returning [] for none and (token, locs) :: pancakeLexAux rest locE for some (token, Locs locB locE, rest); the recursion is well founded by input length using the tagged nextToken_less port. The result is List (Token x Locs), matching HOL (token # locs) list. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "pancake_lex_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "pancakeLex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_lex_def_typed: for input : string (List HolChar), HOL pancake_lex input = pancake_lex_aux input init_loc; Lean pancakeLex input = pancakeLexAux input initLoc with the reviewed initLoc. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panLexerScript.sml",
+  "hol_name": "safe_pancake_lex_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanLexer.lean",
+  "lean_name": "safePancakeLex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with safe_pancake_lex_def_typed: Lean safePancakeLex binds output := pancakeLex input, filters with isLexErrorT on the first component, returns .inl output for the empty list and otherwise .inr of the mapped error list; the map uses miscThe (ofString empty) of destLexErrorT for the mlstring and keeps the Locn pair component, matching HOL MAP (((the empty) o destLexErrorT) ## I) and the Sum carrier (token # locs) list + (mlstring # locs) list. No type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancakeNT",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "PancakeNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancakeNT_typed (scripts/hol-probes/pan_peg_typed_probe.out): HOL pancakeNT has 62 nullary constructors in source order TopDecListNT through ExnDecNT; Lean PancakeNT has the same 62 constructors in the same order with the original HOL constructor names and no payloads. The Lean type name capitalizes the HOL datatype name; no type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mknt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mknt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mknt_def_typed: HOL has free α β γ with mknt ntsym : (α, pancakeNT, β, γ) pegsym equal to nt (INL ntsym : pancakeNT + num) (I : β -> β); Lean mknt {α β γ} keeps all three independent type variables in that order, fixes the grammar nonterminal to PancakeNT, renders INL as Sum.inl, I as id and pegsym as PegSym α PancakeNT β γ. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mkleaf_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mkleaf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mkleaf_def_typed: HOL has free α β γ (γ the location type) and mkleaf t : (α, β, γ) parsetree list = [Lf ((TOK (FST t)), SND t)]; Lean mkleaf {α β loc} keeps the three type variables, takes the pair α x loc, and returns [.leaf (.tok t.1, t.2)] at Grammar.ParseTree. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mknode_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mknode",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mknode_def_typed: HOL has free α β with x : β and ts : (α, β, locs) parsetree list, and mknode x ts = Nd ((INL x : β + num), ptree_list_loc ts) ts; Lean mknode {α β} fixes the location type to the reviewed Locs carrier, renders INL as .inl and ptree_list_loc as treeListLoc, and returns .node (.inl x, treeListLoc ts) ts. Both type variables and both binders are kept."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "mksubtree_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "mksubtree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mksubtree_def_typed: HOL has free α β with x : β and ts : (α, β, locs) parsetree list, and mksubtree x ts = [mknode x ts]; Lean mksubtree {α β} keeps both type variables, both binders, the Locs carrier and the singleton mknode list. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "consume_tok_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "consumeTok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with consume_tok_def_typed: HOL has free α β γ δ with t : α and consume_tok t : (α, β, γ list, δ) pegsym = tok ((=) t) (λ(t : α # locs). ([] : γ list)); Lean consumeTok {α β γ δ} keeps the same four independent type variables, the semantic List γ and error δ carriers, and the action returning []. HOL's total equality on α is rendered by the standard [DecidableEq α] instance with decide (x = t), the documented total-equality rendering; no guard, payload or type variable is dropped."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_tok_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepTok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_tok_def_typed: HOL has free α β γ δ with t : α and keep_tok t : (α, β, (α, γ, locs) parsetree list, δ) pegsym = tok ((=) t) (mkleaf : α # locs -> (α, γ, locs) parsetree list); Lean keepTok {α β γ δ} keeps all four type variables (parse-tree nonterminal γ, location fixed to Locs), uses mkleaf at loc Locs, and renders HOL's total equality on α by the standard [DecidableEq α] instance with decide (x = t). No guard or payload is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "consume_kw_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "consumeKw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with consume_kw_def_typed: HOL has k : keyword and consume_kw k : (token, α, β list, γ) pegsym = consume_tok (KeywordT k); Lean consumeKw {α β γ} keeps the three type variables in that order, fixes the terminal to the reviewed Token carrier, renders KeywordT as .keywordT, and calls consumeTok at the same Token carrier (whose canonical DecidableEq supplies token equality). No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_kw_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepKw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_kw_def_typed: HOL has k : keyword and keep_kw k : (token, α, (token, β, locs) parsetree list, γ) pegsym = keep_tok (KeywordT k); Lean keepKw {α β γ} keeps the three type variables, fixes the terminal to Token, renders KeywordT as .keywordT and calls keepTok with parse-tree nonterminal β and Locs locations. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_ident_def_typed: HOL keep_ident : (token, α, (token, β, locs) parsetree list, γ) pegsym matches token constructor IdentT _ as T and every other constructor as F, keeping mkleaf; Lean keepIdent {α β γ} keeps the same type variables, the same Token predicate matching .identT and the same mkleaf at Locs, with no binders or hypotheses added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_annot_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepAnnot",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_annot_def_typed: HOL keep_annot : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only AnnotCommentT _ and keeps mkleaf; Lean keepAnnot {α β γ} keeps the same type variables, Token carrier, .annotCommentT predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_ffi_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepFfiIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_ffi_ident_def_typed: HOL keep_ffi_ident : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only ForeignIdent _ and keeps mkleaf; Lean keepFfiIdent {α β γ} keeps the same type variables, Token carrier, .foreignIdent predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_int_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepInt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_int_def_typed: HOL keep_int : (token, α, (token, β, locs) parsetree list, γ) pegsym accepts only IntT _ and keeps mkleaf; Lean keepInt {α β γ} keeps the same type variables, Token carrier, .intT predicate and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "keep_nat_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "keepNat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with keep_nat_def_typed: HOL keep_nat : (token, α, (token, β, locs) parsetree list, γ) pegsym matches IntT n as T exactly when n >= (0 : int) and every other token as F, keeping mkleaf; Lean keepNat {α β γ} keeps the same type variables, Token carrier, .intT n with decide ((0 : Int) <= n), and mkleaf at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "extract_sum_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "extractSum",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with extract_sum_def_typed: HOL has free α and the two conjuncts extract_sum (INL x : α + α) = x and extract_sum (INR x : α + α) = x; Lean extractSum {α} has exactly the two clauses .inl x => x and .inr x => x on the Sum α α carrier. The type variable and both clauses match."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "choicel_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "choicel",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with choicel_def_typed: HOL has free α β γ δ with choicel ([] : (α, β, γ list, δ) pegsym list) = not (empty ([] : γ list)) ([] : γ list) and choicel (h :: t) = choice h (choicel t) (extract_sum : γ list + γ list -> γ list); Lean choicel {α β γ δ} keeps the same four type variables, both clauses and the same constructors, with extractSum in place of HOL extract_sum. No guard, payload or hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pegf_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "pegf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pegf_def_typed: HOL has free α β γ δ with s : (α, β, γ list, δ) pegsym and f : γ list -> γ list, and pegf s f = seq s (empty ([] : γ list)) (λl1 l2. f l1); Lean pegf {α β γ δ} keeps all four type variables and both binders, writes .seq s (.empty ([] : List γ)) (fun l1 _ => f l1), and keeps the exact same result carrier. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "seql_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "seql",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with seql_def_typed: HOL has free α β γ δ, l : (α, β, γ list, δ) pegsym list and f : γ list -> γ list, with seql l f = pegf (FOLDR (λp acc. seq p acc (++)) (empty ([] : γ list)) l) f; Lean seql {α β γ δ} keeps all four type variables and both binders, renders FOLDR by List.foldr with the same accumulating .seq and append action and the same (.empty ([] : List γ)) seed, then applies f through pegf. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryPeg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_def_typed: HOL has free α β γ δ with s : (α, β, γ list, δ) pegsym and try s = choicel [s; empty ([] : γ list)]; Lean tryPeg {α β γ δ} keeps all four type variables and the s binder, and returns choicel [s, .empty ([] : List γ)]. The Lean name avoids the reserved word try; the statement and body are unchanged."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_default_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryDefault",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_default_def_typed: HOL has free α β γ δ ε with s : (α, β, (γ, δ, locs) parsetree list, ε) pegsym and t : γ, and try_default s t = choicel [s; empty (mkleaf (t, unknown_loc) : (γ, δ, locs) parsetree list)]; Lean tryDefault {α β γ δ} {ε} keeps all five independent type variables (α terminal, β grammar nonterminal, γ tree token, δ tree nonterminal, ε error), both binders s then t, and the same choicel of s and .empty (mkleaf (t, unknownLoc)) at Locs. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "try_ProgNT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "tryProgNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with try_ProgNT_def_typed: HOL has free error type α and try_ProgNT : (token, pancakeNT, (token, pancakeNT, locs) parsetree list, α) pegsym = choicel [seql [consume_tok RCurT; empty (mkleaf (KeywordT SkipK, unknown_loc))] (mksubtree ProgNT); mknt ProgNT]; Lean tryProgNT {α} keeps that same error type variable named α, fixes token and pancakeNT, and keeps both alternatives, the consumeTok RCurT, the empty mkleaf KeywordT SkipK at unknownLoc, mksubtree ProgNT and mknt ProgNT. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "pancakePeg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_def_typed: HOL has no type variables; pancake_peg : (token, pancakeNT, (token, pancakeNT, locs) parsetree list, string) peg with start = mknt TopDecListNT, the four error strings, and rules = FEMPTY |++ [all 62 (INL c, rule) entries in source order]. Lean pancakePeg keeps the same carrier with error type List HolChar (HOL string is char list), the same start and all four error strings written as (ofString ...).explode, and the same 62 rules in the same order. Renderings: FEMPTY |++ l is HolFiniteMapExact.empty.updateListEq l on the already reviewed canonical finite-map field Peg.rules; keys are Sum.inl; FLAT is List.flatten; I is id; HOL's any (K v) is fun _ => v; HOL's flip K action is fun _ b => b; token and keyword constructors are the reviewed PanLexer carriers. The record fields are set by name; the Lean Peg structure lists start first. No rule, guard, string or payload differs."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "FDOM_pancake_peg",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "FDOM_pancake_peg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with FDOM_pancake_peg_typed: HOL has FDOM pancake_peg.rules equal to the set of the 62 keys INL c : pancakeNT + num; Lean FDOM_pancake_peg states pancakePeg.rules.dom equals the same 62-key set. Renderings: FDOM is the reviewed HolFiniteMapExact.dom, INL is Sum.inl and the set literal lists the 62 keys in the typed capture's order. No type variables occur and every constructor key is present once."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "parse_statement_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "parseStatement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_statement_def_typed: HOL parse_statement s (s : (token # locs) list) runs peg_exec pancake_peg (mknt ProgNT) s [] NONE [] done failed and returns SOME e only for Result (Success [] [e] _), returning NONE for every other evalcase/success/failure/Looped case; Lean parseStatement keeps the same argument carrier and runs Flapjack.CakeParser.pegExec pancakePeg (mknt ProgNT) s [] none [] .done .failed, matching only .result (.success [] [e] _) to some e and returning none otherwise. Result (Success ...) is .success, the value [e] is the singleton List (ParseTree Token PancakeNT Locs), and no hypothesis is added; no type variables occur."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "parse_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG.lean",
+  "lean_name": "parse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_def_typed: HOL parse s (s : (token # locs) list) runs peg_exec pancake_peg (mknt TopDecListNT) s [] NONE [] done failed, returning INL e for Result (Success [] [e] _), INR with the mlstring Parser could not consume all tokens at unknown_loc for the other Success shapes, INR [(implode msg, loc)] for Failure loc msg, the looped message for Looped, and the unknown-error message for EV/AP. Lean parse keeps the same carrier and Sum (ParseTree Token PancakeNT Locs) (List (MlString x Locs)) result, runs pegExec on mknt TopDecListNT, renders implode as MlString.implode over HOL string = List HolChar, uses ofString for the three mlstring messages, and keeps the same pattern order and unknownLoc. No type variables occur and no branch is dropped."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_exec_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Exec.lean",
+  "lean_name": "pancakeExecThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_exec_thm_typed: HOL is the 62-way LIST_CONJ, one equation per pancakeNT constructor in the TypeBase.constructors_of datatype order from TopDecListNT through ExnDecNT (ExnDecNT last), each `peg_exec pancake_peg (nt (INL c) nfn) i r eo errs k fk = peg_exec pancake_peg (rule c) i r eo errs (appf1 nfn k) fk`, with no explicit quantifiers and free variables nfn i r eo errs k fk in first-occurrence order and no type variables. Lean pancakeExecThm keeps all 62 conjuncts in the same datatype order (verified against the capture order), the same binder order and typed binders (nfn : List (ParseTree Token PancakeNT Locs) -> List (ParseTree Token PancakeNT Locs), i : List (Token x Locs), r : List (Option (List (ParseTree Token PancakeNT Locs))), eo : Option (Locs x List HolChar), errs : List (Locs x List HolChar), k fk : HolKont Token PancakeNT (List (ParseTree Token PancakeNT Locs)) (List HolChar)), and the same left and right expressions with appf1 nfn k on every right side. Renderings: peg_exec is Flapjack.CakeParser.pegExec, nt is .nt, INL is .inl, appf1 is .appf1, PEG error type string is List HolChar, and the expanded right sides use the same reviewed PanLexer token/keyword constructors, choicel/seql/tryPeg/tryDefault/tryProgNT/mknt/mksubtree/consumeTok/keepTok/consumeKw/keepKw/keepIdent/keepAnnot/keepFfiIdent/keepInt/keepNat and .rpt/List.flatten, .empty, id and fun _ b => b renderings as pancake_peg_def. The proof rewrites each nonterminal with peg_nt_thm and computes the lookup in pancakePeg. No rule, continuation, guard or type is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_applied",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Applied.lean",
+  "lean_name": "pancake_peg_applied",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_applied_typed: the HOL script text line `val pancake_peg_applied =` (panPEGScript.sml:440) is accepted by the reference checker, and the saved LIST_CONJ is the 62-way conjunction of `pancake_peg.rules⟨(INL c : pancakeNT + num)⟩ = rule c` for every pancakeNT constructor in datatype order TopDecListNT through ExnDecNT, with no binders, premises or type variables. Lean pancake_peg_applied keeps all 62 conjuncts, their datatype order and their expanded rule right sides, writing HOL FAPPLY `rules ' key` as the reviewed holFapply on the canonical HolFiniteMapExact rules field and INL as Sum.inl. Renderings of the rule right sides are exactly those of pancake_peg_def (the reviewed PanLexer token/keyword constructors, choicel/seql/tryPeg/tryDefault/tryProgNT/mknt/mksubtree/consumeTok/keepTok/consumeKw/keepKw/keepIdent/keepAnnot/keepFfiIdent/keepInt/keepNat, .rpt/List.flatten, .empty, id, fun _ b => b). The proof simplifies holFapply and computes the finite-map lookup. No key, rule expression or conjunction order is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_peg_applied'",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Applied.lean",
+  "lean_name": "pancake_peg_applied'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_peg_applied_fun_typed: the HOL script text line `val pancake_peg_applied' =` (panPEGScript.sml:447) is accepted by the reference checker, and the saved LIST_CONJ is the 62-way conjunction of `(pancake_peg with start := mknt FunNT).rules⟨(INL c : pancakeNT + num)⟩ = rule c` for every pancakeNT constructor in datatype order TopDecListNT through ExnDecNT, with no binders, premises or type variables. Lean pancake_peg_applied' keeps all 62 conjuncts, their datatype order and their expanded rule right sides, writing the HOL record update as the Lean record update `{ pancakePeg with start := mknt FunNT }`, HOL FAPPLY as the reviewed holFapply on the canonical HolFiniteMapExact rules field, and INL as Sum.inl. The rule right sides use exactly the same reviewed renderings as pancake_peg_applied and pancake_peg_def. The proof simplifies holFapply and computes the finite-map lookup. No key, rule expression, start value or conjunction order is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_pegf",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_pegf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_pegf_typed: HOL has free type variables α β γ δ and binders G : (α, β, γ list, δ) peg, s : (α, β, γ list, δ) pegsym, f : γ list -> γ list, concluding peg0 G (pegf s f) ⇔ peg0 G s. Lean peg0_pegf {α β γ δ} keeps the same four type variables and the same binder order G, s, f, uses the panPEG pegf definition (pegf s f = seq s (empty []) ...), and states the same iff. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_seql",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_seql",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_seql_typed: HOL has free type variables α β γ δ and free variables G, f, h, t with the conjunction `(peg0 G (seql [] f) ⇔ T) ∧ (peg0 G (seql (h::t) f) ⇔ peg0 G h ∧ peg0 G (seql t I))`. Lean peg0_seql {α β γ δ} keeps all four type variables and the binder order G, f, h, t (first-occurrence order of the capture), renders T as True and I as id, and states the same two conjuncts ending in `Peg0 G h ∧ Peg0 G (seql t id)`. No hypothesis is added. Proof length: HOL's proof is 1 nonblank line; this port is 6 nonblank lines (6x)."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_tok",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_tok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_tok_typed: HOL has free type variables α β γ δ with G : (α, β, (α, γ, locs) parsetree list, δ) peg and t : α, concluding peg0 G (keep_tok t) ⇔ F. Lean peg0_keep_tok {α β γ δ} keeps the same four type variables, G then t, the same Token-free generic α carrier and Locs parse-tree carrier, and states Peg0 G (keepTok t) ↔ False. HOL's total equality used inside keep_tok is rendered by the standard [DecidableEq α] instance carried by keepTok; no other binder or guard is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_tok",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_consume_tok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_consume_tok_typed: HOL has free type variables α β γ δ with G : (α, β, γ list, δ) peg and t : α, concluding peg0 G (consume_tok t) ⇔ F. Lean peg0_consume_tok {α β γ δ} keeps the same four type variables, G then t, the semantic List γ carrier, and states Peg0 G (consumeTok t) ↔ False. HOL's total equality used inside consume_tok is rendered by the standard [DecidableEq α] instance carried by consumeTok; no other binder or guard is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_kw",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_kw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_kw_typed: HOL has free type variables α β γ and binders G : (token, α, (token, β, locs) parsetree list, γ) peg and k : keyword, concluding peg0 G (keep_kw k) ⇔ F. Lean peg0_keep_kw {α β γ} keeps the same three type variables, G then k, the reviewed Token/Keyword carriers and the same parse-tree carrier, and states Peg0 G (keepKw k) ↔ False. Token's canonical equality instance is fixed by the Token carrier, so no extra binder is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_consume_kw",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_consume_kw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_consume_kw_typed: HOL has free type variables α β γ and binders G : (token, α, β list, γ) peg and k : keyword, concluding peg0 G (consume_kw k) ⇔ F. Lean peg0_consume_kw {α β γ} keeps the same three type variables, G then k, the reviewed Token/Keyword carriers and the semantic List β carrier, and states Peg0 G (consumeKw k) ↔ False. No extra binder is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_int",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_int",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_int_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_int ⇔ F. Lean peg0_keep_int {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and states Peg0 G keepInt ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_nat",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_nat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_nat_typed: HOL's theorem named peg0_keep_nat has free type variables α β γ, binder G : (token, α, (token, β, locs) parsetree list, γ) peg, and its source statement is `peg0 G keep_int = F` (it uses keep_int, not keep_nat, a source typo present in the script and capture). Lean peg0_keep_nat keeps the same three type variables and G and preserves that statement verbatim as Peg0 G keepInt ↔ False, using the reviewed Token carrier; the proof uses keepInt. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ident",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_ident",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_ident_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_ident ⇔ F. Lean peg0_keep_ident {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and keeps the IdentT predicate, and states Peg0 G keepIdent ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_keep_ffi_ident",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_keep_ffi_ident",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_keep_ffi_ident_typed: HOL has free type variables α β γ and binder G : (token, α, (token, β, locs) parsetree list, γ) peg, concluding peg0 G keep_ffi_ident ⇔ F. Lean peg0_keep_ffi_ident {α β γ} keeps the same three type variables and G, uses the reviewed Token carrier and keeps the ForeignIdent predicate, and states Peg0 G keepFfiIdent ↔ False. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "peg0_choicel",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "peg0_choicel",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg0_choicel_typed: HOL has free type variables α β γ δ and binders G : (α, β, γ list, δ) peg, h : (α, β, γ list, δ) pegsym, t : (α, β, γ list, δ) pegsym list, stating `(peg0 G (choicel []) ⇔ F) ∧ (peg0 G (choicel (h::t)) ⇔ peg0 G h ∨ pegfail G h ∧ peg0 G (choicel t))`. Lean peg0_choicel {α β γ δ} keeps the same four type variables, G, h, t and both conjuncts with False and PegFail in place of HOL F and pegfail; the conjunction parsing of ∨ over ∧ is the same. No hypothesis is added. Proof length: HOL's proof is 1 nonblank line; this port is 5 nonblank lines (5x)."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "frange_image",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "frange_image",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["fm"],
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with the typed replay frange_image_typed (scripts/hol-probes/pan_peg_typed_probe.out): the source theorem is [local] and the replay records FRANGE (fm :β |-> α) = IMAGE (FAPPLY fm) (FDOM fm). Lean frange_image keeps the key type β and value type α at HolFiniteMapExact β α with fm in that order, and states holFrange fm = Set.image (holFapply fm) fm.domain; FDOM is domain, FAPPLY is holFapply, FRANGE is holFrange and IMAGE is Set.image. The map parameter fm and its roundtrip witness holFmapAsFiniteSupportParamWitness_frange_image_fm record the canonical finite-map translation; total_function_inhabitants records the Nonempty α instance that renders HOL's total FAPPLY. No hypothesis or carrier change."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "pancake_wfpeg_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_wfpeg_thm_typed: HOL is the 62-way conjunction `wfpeg pancake_peg (mknt c)` for every pancakeNT constructor, listed in the capture/foldl order TopDecListNT, ProgNT, ExnDecNT, StructNameNT, FieldNameListNT, FunNT, GlobalDecNT, ParamListNT, BlockNT, StmtNT, DecCallNT, DecNT, SharedStoreNT, SharedStore32NT, SharedStore16NT, SharedStoreByteNT, SharedLoadNT, SharedLoad32NT, SharedLoad16NT, SharedLoadByteNT, AssignNT, StoreNT, Store32NT, StoreByteNT, IfNT, WhileNT, CallNT, RetCallNT, RetNT, HandleNT, ExtCallNT, ThrowNT, ReturnNT, ArgListNT, ExpNT, EBoolAndNT, EEqNT, ECmpNT, ELoadNT, ELoadByteNT, ELoad32NT, EOrNT, EXorNT, EAndNT, EShiftNT, EAddNT, EMulNT, ENotNT, EFieldNT, EBaseNT, NmdStructNT, NmdFieldListNT, NmdFieldNT, RawStructNT, ShapedIdentNT, ShapeCombNT, ShapeNT, EqOpsNT, CmpOpsNT, ShiftOpsNT, AddOpsNT, MulOpsNT. Lean pancake_wfpeg_thm keeps the same closed 62-conjunct conjunction in that exact order, rendering wfpeg as Flapjack.Misc.Peg.WfPeg, mknt as the panPEG mknt and pancake_peg as pancakePeg; there are no binders or type variables. The proof mirrors HOL's wfnt fold with untagged private WfPeg and not-Peg0 facts per nonterminal. No statement or carrier is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "pancake_wfpeg_FunNT_thm",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "pancake_wfpeg_FunNT_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pancake_wfpeg_FunNT_thm_typed: HOL is the 61-way conjunction `wfpeg (pancake_peg with start := mknt FunNT) (mknt c)` for every constructor except TopDecListNT, listed in the capture order ProgNT, ExnDecNT, StructNameNT, FieldNameListNT, FunNT, GlobalDecNT, ParamListNT, BlockNT, StmtNT, DecCallNT, DecNT, SharedStoreNT, SharedStore32NT, SharedStore16NT, SharedStoreByteNT, SharedLoadNT, SharedLoad32NT, SharedLoad16NT, SharedLoadByteNT, AssignNT, StoreNT, Store32NT, StoreByteNT, IfNT, WhileNT, CallNT, RetCallNT, RetNT, HandleNT, ExtCallNT, ThrowNT, ReturnNT, ArgListNT, ExpNT, EBoolAndNT, EEqNT, ECmpNT, ELoadNT, ELoadByteNT, ELoad32NT, EOrNT, EXorNT, EAndNT, EShiftNT, EAddNT, EMulNT, ENotNT, EFieldNT, EBaseNT, NmdStructNT, NmdFieldListNT, NmdFieldNT, RawStructNT, ShapedIdentNT, ShapeCombNT, ShapeNT, EqOpsNT, CmpOpsNT, ShiftOpsNT, AddOpsNT, MulOpsNT. Lean pancake_wfpeg_FunNT_thm keeps the same closed conjunction and order, renders the record update as Lean `{ pancakePeg with start := mknt FunNT }`, wfpeg as WfPeg and mknt as panPEG mknt; there are no binders or type variables. The proof mirrors HOL's second wfnt fold with untagged private facts on the same record update (pancakePegFun). No statement or carrier is changed."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "subexprs_mknt",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "subexprs_mknt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay subexprs_mknt_typed (scripts/hol-probes/pan_peg_typed_probe.out): the source theorem is [local] and the replay records subexprs (mknt (n :pancakeNT) :(α, pancakeNT, β, γ) pegsym) = {(mknt n :(α, pancakeNT, β, γ) pegsym)}. Lean subexprs_mknt keeps the three independent type variables α β γ, binds n : PancakeNT in first-occurrence order, uses the same mknt construction and singleton set equality, and proves it by rfl."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPEGScript.sml",
+  "hol_name": "PEG_wellformed",
+  "lean_path": "Flapjack/Pancake/Parser/PanPEG/Wellformed.lean",
+  "lean_name": "PEG_wellformed",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with PEG_wellformed_typed: HOL states `wfG pancake_peg` with no binders, premises or type variables. Lean PEG_wellformed states `wfG pancakePeg` over the reviewed PancakeNT/Token/Locs/MlString carriers and the same HolFiniteMapExact grammar rules. The proof mirrors HOL's PEG_wellformed: it enumerates each rule in FDOM_pancake_peg, computes the rule from the table, and discharges WfPeg/AllWf through the 62 private nonterminal facts and the CakeParser AllWf closure lemmas. No hypothesis, carrier or conclusion is changed. Q27 disclosure: HOL proves it in 7 nonblank proof lines; the Lean 12-line proof plus the 29-line private allWf_range helper is 41 lines (about 5.9x), the excess being the explicit 62-key rule enumeration and AllWf closure; noted beside the declaration."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "destLf_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "destLf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_destLf_def_typed: HOL destLf (Lf ((x :(α, β) symbol),(v0 :γ))) = SOME x and destLf (Nd (v2 :(β + num) # γ) (v3 :(α, β, γ) parsetree list)) = NONE, with three independent type variables α, β, γ. Lean destLf {α β γ} matches on .leaf (x, _) giving some x and .node _ _ giving none over the reviewed ParseTree and Symbol carriers; the three implicit type binders match HOL's three variables, and the result is Option (Symbol α β). No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "destTOK_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "destTOK",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_destTOK_def_typed: HOL destTOK (TOK (t :α)) = SOME t and destTOK (NT (v1 :β + num)) = NONE with independent type variables α and β. Lean destTOK {α β} matches .tok t => some t and .nt _ => none over Symbol α β, keeping both clauses and the Option α result. No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "tokcheck_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "tokcheck",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_tokcheck_def_typed: HOL quantifies (pt :(α, β, γ) parsetree) then (expected :α) (binder order pt, expected; three independent type variables α, β, γ) and defines tokcheck pt expected by matching OPTION_BIND (destLf pt) destTOK with SOME actual => actual = expected and NONE => F. Lean tokcheck {α β γ} [DecidableEq α] (pt) (expected) binds the same order and type variables, implements the same bind and equality to Bool via decide, and renders HOL's total equality on the generic terminal type by the established [DecidableEq α] instance (as in the reviewed tokcheckHOL). The nonterminal and location types stay generic. No hypothesis is added beyond that equality rendering."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "dest_annot_tok_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "destAnnotTok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_dest_annot_tok_def_typed: HOL dest_annot_tok (pt :(token, α, β) parsetree) matches OPTION_BIND (destLf pt) destTOK with SOME (AnnotCommentT c) => SOME c and _ => NONE, with two independent type variables α, β and result string option (the payload c is a char list). Lean destAnnotTok {α β} (pt : ParseTree Token α β) keeps the bind and the annotCommentT clause returning some c over List HolChar (HOL string) and none otherwise. Binder order and type variables match; no premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "kw_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "kw",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_kw_def_typed: HOL kw (k :keyword) = KeywordT k with no type variables. Lean kw (k : Keyword) : Token := .keywordT k keeps the same binder and constructor mapping over the reviewed Keyword and Token carriers. No premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "isNT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "isNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_isNT_def_typed: HOL quantifies (nodeNT :(α + β) # γ) then (ntm :α) with three independent type variables α, β, γ and states isNT nodeNT ntm iff FST nodeNT = INL ntm. Lean isNT {α β γ} [DecidableEq α] (nodeNT : Sum α β × γ) (ntm : α) binds the same order and variables, matches the sum payload with inl x => decide (x = ntm) and inr _ => false, and returns Bool; this renders HOL's equality on α+β with only the α equality instance, without requiring equality on the unused β. No other hypothesis or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "argsNT_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "argsNT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_argsNT_def_typed: HOL gives argsNT (Lf (v0 :(α, β) symbol # γ)) (v1 :β) = NONE and argsNT (Nd (nodeNT :(β + num) # γ) (args :(α, β, γ) parsetree list)) (ntm :β) = if FST nodeNT = INL ntm then SOME args else NONE, with three independent type variables α, β, γ and binder order tree then ntm. Lean argsNT {α β γ} [DecidableEq β] (tree : ParseTree α β γ) (ntm : β) keeps the two clauses and returns Option (List (ParseTree α β γ)); the generic β equality is rendered by [DecidableEq β] and no other premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "is_add_with_carry_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "isAddWithCarry",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_is_add_with_carry_def_typed: HOL is_add_with_carry (s :mlstring) iff s = strlit __add_with_carry__, with no type variables. Lean isAddWithCarry (s : MlString) : Bool decides s = ofString __add_with_carry__ over the faithful MlString carrier; ofString encodes the ASCII literal with its exact bytes. No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_int_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convInt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_int_def_typed: HOL conv_int (tree :(token, α, β) parsetree) matches OPTION_BIND (destLf tree) destTOK with SOME (IntT n) => SOME n and _ => NONE, with two independent type variables α, β and result int option. Lean convInt {α β} (tree : ParseTree Token α β) keeps the same binder and bind, returns some n on intT and none otherwise, with HOL int rendered by Lean Int. No premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_nat_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convNat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_nat_def_typed: HOL conv_nat (tree :(token, α, β) parsetree) matches conv_int tree with SOME n => if n >= 0 then SOME (Num n) else NONE and NONE => NONE, with two independent type variables α, β and result num option. Lean convNat {α β} (tree : ParseTree Token α β) : Option Nat keeps the same test 0 <= n and returns some n.toNat on the nonnegative branch, which is HOL Num n under that guard, and none otherwise. No premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_const_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convConst",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_const_def_typed: HOL quantifies (t :(token, β, γ) parsetree) with the word dimension α free and states conv_const t : α exp option = OPTION_MAP ((Const : α word -> α exp) compose (i2w : int -> α word)) (conv_int t), with three independent type variables α (word dimension), β (nonterminal), γ (location). Lean convConst {width : Nat} [NeZero width] {β γ : Type} (t : ParseTree Token β γ) : Option (ExpHOL width) maps convInt t through ExpHOL.const of BitVec.ofInt width; HOL i2w is rendered by BitVec.ofInt, HOL's α word by BitVec width with the reviewed ExpHOL width carrier, and Hol's dimindex(:α) >= 1 by [NeZero width]. The β and γ binders match, the binder order t is kept, and no positivity hypothesis or other premise is added; the words_as_type_indexed_bitvec qualifier records exactly the word translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_ident_def_typed: HOL conv_ident (tree :(token, α, β) parsetree) matches OPTION_BIND (destLf tree) destTOK with SOME (IdentT s) => SOME (implode s) and _ => NONE, with two independent type variables α, β and result mlstring option. Lean convIdent {α β} (tree : ParseTree Token α β) : Option MlString keeps the bind, maps identT s to some (MlString.implode s) where HOL string is List HolChar, and returns none otherwise. No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_ffi_ident_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convFfiIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_ffi_ident_def_typed: HOL conv_ffi_ident (tree :(token, α, β) parsetree) matches OPTION_BIND (destLf tree) destTOK with SOME (ForeignIdent s) => SOME (implode s) and _ => NONE, with two independent type variables α, β and result mlstring option. Lean convFfiIdent {α β} (tree : ParseTree Token α β) : Option MlString keeps the bind, maps foreignIdent s to some (MlString.implode s), and returns none otherwise. No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_var_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convVar",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_var_def_typed: HOL quantifies (t :(token, β, γ) parsetree) with word dimension α free and states conv_var t : α exp option = OPTION_MAP (Var Global : mlstring -> α exp) (conv_ident t), with three independent type variables α, β, γ. Lean convVar {width : Nat} [NeZero width] {β γ : Type} (t : ParseTree Token β γ) : Option (ExpHOL width) maps convIdent t through ExpHOL.var .global; the β and γ binders match, the word dimension is BitVec width with [NeZero width] and the reviewed ExpHOL width carrier, and the Var Global constructor and mlstring name carrier are unchanged. No extra premise; the qualifier records only the word translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "binaryExps_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "binaryExps",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_binaryExps_def_typed: HOL binaryExps = [EOrNT; EXorNT; EAndNT; EAddNT] with no type variables. Lean binaryExps : List PancakeNT := [EOrNT, EXorNT, EAndNT, EAddNT] keeps the same four constructors in order. No premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "panExps_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "panExps",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_panExps_def_typed: HOL panExps = [EMulNT] with no type variables. Lean panExps : List PancakeNT := [EMulNT] keeps the same single constructor. No premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "isSubOp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "isSubOp",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_isSubOp_def_typed: HOL isSubOp is the Bool predicate over α exp with the single true clause isSubOp (Op Sub [e1; e2]) = T and isSubOp _ = F for every other constructor, with the word dimension α free. Lean isSubOp {width : Nat} [NeZero width] : ExpHOL width -> Bool has the true clause .op .sub [_, _] and false otherwise over the reviewed ExpHOL width carrier; the words_as_type_indexed_bitvec qualifier records the α word to BitVec width/[NeZero width] translation and no other hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_binop_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convBinop",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_binop_def_typed: HOL defines conv_binop on Nd nodeNT args (if isNT nodeNT AddOpsNT then [] => NONE, [leaf] => conv_binop leaf, longer => NONE else NONE) and on a leaf Lf v (tokcheck PlusT => SOME Add, then MinusT/AndT/OrT/XorT, else NONE), with one location type variable α (nonterminal pancakeNT and terminal token fixed). Lean convBinop {loc : Type} : ParseTree Token PancakeNT loc -> Option BinOp keeps both the node and leaf clauses, the AddOpsNT guard, the [] / [leaf] / longer list cases, and the same token order returning .add/.sub/.and/.or/.xor; the single {loc} binder matches HOL α, and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_panop_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convPanop",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_panop_def_typed: HOL defines conv_panop on Nd nodeNT args (if isNT nodeNT MulOpsNT then [] => NONE, [leaf] => conv_panop leaf, longer => NONE else NONE) and on a leaf (tokcheck StarT => SOME Mul else NONE), with one location type variable α. Lean convPanop {loc : Type} : ParseTree Token PancakeNT loc -> Option PanOp keeps the same clauses, the MulOpsNT guard, and the starT to .mul mapping; the single {loc} binder matches HOL α and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_shift_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convShift",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_shift_def_typed: HOL defines conv_shift on Nd nodeNT args (if isNT nodeNT ShiftOpsNT then [] => NONE, [leaf] => conv_shift leaf, longer => NONE else NONE) and on a leaf (LslT/LsrT/AsrT/RorT in order else NONE), with one location type variable α and result ast$shift option. Lean convShift {loc : Type} : ParseTree Token PancakeNT loc -> Option Shift keeps the same clauses and token order returning .lsl/.lsr/.asr/.ror over the reviewed Shift carrier; the single {loc} binder matches HOL α and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_cmp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_cmp_def_typed: HOL defines conv_cmp on Nd nodeNT args (if isNT nodeNT CmpOpsNT or isNT nodeNT EqOpsNT then [] => NONE, [leaf] => conv_cmp leaf, longer => NONE else NONE) and on a leaf with the ten comparisons EqT, NeqT, LessT, GeqT, GreaterT, LeqT, LowerT, HigherT, HigheqT, LoweqT returning SOME (Equal,F), (NotEqual,F), (Less,F), (NotLess,F), (Less,T), (NotLess,T), (Lower,F), (Lower,T), (NotLower,F), (NotLower,T) in that order, else NONE; result (cmp # bool) option, one location type variable α. Lean convCmp {loc : Type} : ParseTree Token PancakeNT loc -> Option (Cmp × Bool) keeps every clause, both guards, the ten comparisons in order and the same swap flags over the reviewed Cmp carrier; the {loc} binder matches HOL α and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_default_shape_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convDefaultShape",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_default_shape_def_typed: HOL quantifies (tree :(token, α, β) parsetree) with two independent type variables α, β and matches OPTION_BIND (destLf tree) destTOK with SOME DefaultShT => SOME One and every other token or NONE => NONE. Lean convDefaultShape {α β} (tree : ParseTree Token α β) : Option ShapeHOL matches the bind with some .defaultShT => some .one and _ => none; the two type binders match HOL α and β, the wildcard covers all other tokens with none, and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Shape_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convShape",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_Shape_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single location type variable α and defines conv_Shape by conv_default_shape, then conv_int (n < 1 => NONE, n = 1 => SOME One, else SOME (Comb (REPLICATE (Num n) One))), then conv_ident (SOME id => SOME (Named id)), then argsNT tree ShapeCombNT (SOME ts => OPTION_MAP Comb (OPT_MMAP conv_Shape ts), else NONE). Lean convShape {loc : Type} : ParseTree Token PancakeNT loc -> Option ShapeHOL keeps the same priority and every guard, renders REPLICATE (Num n) One by List.replicate n.toNat .one on the branch n >= 1, and renders OPT_MMAP through the same-module convShapeList helper over ts; .comb takes Option.map .comb of the mapped list. The {loc} binder matches HOL α, and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_params_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convParams",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_params_def_typed: HOL quantifies (as :(token, pancakeNT, α) parsetree list) with the single location type variable α and states conv_params [] = SOME [], conv_params [s] = NONE, and conv_params (s::t::ps) = case conv_Shape s of NONE => NONE | SOME sh => case conv_ident t of NONE => NONE | SOME v => OPTION_MAP (CONS (v,sh)) (conv_params ps), result (mlstring # shape) list option. Lean convParams {loc : Type} : List (ParseTree Token PancakeNT loc) -> Option (List (MlString × ShapeHOL)) keeps the [] / [_] / s::t::ps clauses in the same order, the same nested cases, the pair order (v, sh) and the Option.map cons construction; the {loc} binder matches HOL α and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convArgList",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: the HOL mutual block conv_Exp_def has the conv_ArgList clause quantified over (tree :(token, pancakeNT, β) parsetree) with the word dimension α free, giving (conv_ArgList tree : α exp list option) = if tokcheck tree NotT then SOME [] else case argsNT tree ArgListNT of NONE => NONE | SOME [] => NONE | SOME (t::ts) => OPT_MMAP conv_Exp (t::ts). The two independent type variables α (word dimension) and β (location) correspond to Lean {width : Nat} [NeZero width] and {loc : Type}, and the binder tree is kept. Lean convArgList keeps the NotT guard, the argsNT ArgListNT guard, the empty and none failures, and maps the nonempty children through the same-module convExpList helper, which implements OPT_MMAP conv_Exp; the ExpHOL width carrier and [NeZero width] record the word translation under the words_as_type_indexed_bitvec qualifier. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convFieldList",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: HOL conv_FieldList tree is quantified over (tree :(token, pancakeNT, β) parsetree), with word dimension α free, and equals case argsNT tree NmdFieldListNT of NONE => NONE | SOME [] => NONE | SOME (t::ts) => OPT_MMAP conv_Field (t::ts), result (mlstring # α exp) list option. HOL type variables α (word dimension) and β (location) match Lean {width : Nat} [NeZero width] and {loc : Type}; binder tree is kept. Lean convFieldList keeps every case and renders OPT_MMAP conv_Field through the same-module convFields helper; the list element is (MlString × ExpHOL width) with the faithful MlString carrier, and the words_as_type_indexed_bitvec qualifier records only the ExpHOL width/[NeZero width] translation. No extra premise."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convField",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: HOL conv_Field tree is quantified over (tree :(token, pancakeNT, β) parsetree) with word dimension α free and expands to case argsNT tree NmdFieldNT of NONE => NONE | SOME [] => NONE | SOME [t1] => NONE | SOME [t1;t2] => OPTION_BIND (conv_ident t1) fld => OPTION_BIND (conv_Exp t2) exp => SOME (fld,exp) | SOME (t1::t2::v12::v13) => NONE, result (mlstring # α exp) option. HOL type variables α (word dimension) and β (location) match Lean {width : Nat} [NeZero width] and {loc : Type}; binder tree kept. Lean convField matches the singleton-pair case [t1, t2] with convIdent then convExp returning (fld, exp) and returns none for every other list length or guard result; the words qualifier records the ExpHOL width translation. No extra premise."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convExp",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed and the HOL conv_Exp node and leaf clauses: HOL quantifies the node clause over (nodeNT :(pancakeNT + num) # β) and (args :(token, pancakeNT, β) parsetree list) and the leaf clause over a leaf, with word dimension α free; α and β become Lean {width : Nat} [NeZero width] and {loc : Type}. Lean convExp keeps the exact if-chain order for nodeNT: EFieldNT (empty none, singleton convExp, t::v4::v5 FOLDL over convNat RField / convIdent NField from convExp t), RawStructNT ([ts] convArgList then RStruct), NmdStructNT ([t1;t2] convIdent then convFieldList then NStruct), ENotNT ([t] and [_;t] with Cmp Equal (Const 0w)), ELoadByteNT and ELoad32NT singleton maps, ELoadNT pair with convShape and convExp, ECmpNT or EEqNT with [e] and [e1;op;e2] applying convExp e1, convCmp op and convExp e2 with the swap flag b, ExpNT and EBoolAndNT singleton and multi-element convExpList then Cmp NotEqual/Op Or or Op And with mapped Cmp NotEqual (Const 0w), EShiftNT using convShifts on the tail, EXISTS isNT binaryExps and panExps using convBinExps/convPanops on the tail, else none; the leaf clause checks kw BaseK, TopK, BiwK, TrueK, FalseK in order and falls back to the OPTION_CHOICE (rendered by <|>) of convConst and convVar. The FOLDL accumulator is matched before convNat/convIdent, matching HOL lift2 RField/NField with SOME n/i, and the empty-list cases of the raw/match guards return none as in the capture. Only the ExpHOL width/BitVec and [NeZero width] translation is recorded by words_as_type_indexed_bitvec; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convBinExps",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: HOL conv_binaryExps has free word dimension α and location β and the clauses conv_binaryExps [] e = SOME e, conv_binaryExps (t1::t2::ts) res = do op <- conv_binop t1; e <- conv_Exp t2; case res of Op bop es => if bop <> op \\/ isSubOp res then conv_binaryExps ts (Op op [res;e]) else conv_binaryExps ts (Op bop (APPEND es [e])) | e' => conv_binaryExps ts (Op op [e';e]), and conv_binaryExps _ _ = NONE. HOL α and β map to Lean {width : Nat} [NeZero width] and {loc : Type}; the list argument is (token, pancakeNT, loc) parsetree list and res is ExpHOL width. Lean convBinExps keeps the empty, singleton-none and pair-cons clauses, the convBinop then convExp bind order, the Op bop es disjunction with isSubOp res, the [res;e] versus es ++ [e] branches and the non-Op case [e';e]. The words qualifier records the ExpHOL width translation and no other premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convPanops",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: HOL conv_panops has free word dimension α and location β and the clauses conv_panops [] e = SOME e, conv_panops (t1::t2::ts) res = do op <- conv_panop t1; e <- conv_Exp t2; case res of Panop bop es => conv_panops ts (Panop op [res;e]) | e' => conv_panops ts (Panop op [e';e]), and conv_panops _ _ = NONE. HOL α and β map to Lean {width : Nat} [NeZero width] and {loc : Type}. Lean convPanops keeps the empty, singleton-none and pair-cons clauses, the convPanop then convExp bind order, the Panop case returning .panop op [res,e] and the other case returning .panop op [e',e]; the ignored bop/es of the matched Panop constructor are unused in HOL as well. The words qualifier records the ExpHOL width translation and no extra premise."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convShifts",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Exp_def_typed: HOL conv_shifts has free word dimension α and location β and the clauses conv_shifts [] e = SOME e, conv_shifts (t1::t2::ts) res = do op <- conv_shift t1; e <- conv_Exp t2; conv_shifts ts (Shift op res e), and conv_shifts _ _ = NONE. HOL α and β map to Lean {width : Nat} [NeZero width] and {loc : Type}. Lean convShifts keeps the empty, singleton-none and pair-cons clauses, the convShift then convExp bind order and the Shift op res e accumulator; the words qualifier records the ExpHOL width translation and no extra premise."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_NonRecStmt_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convNonRecStmt",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_NonRecStmt_def_typed: HOL defines conv_NonRecStmt on Nd nodeNT args and a leaf with free word dimension α and location β (tree type (token, pancakeNT, β) parsetree, result α prog option). Lean convNonRecStmt {width : Nat} [NeZero width] {loc : Type} keeps the node clause order AssignNT, StoreNT, StoreByteNT, Store32NT, SharedLoadNT, SharedLoadByteNT, SharedLoad16NT, SharedLoad32NT, SharedStoreNT, SharedStoreByteNT, SharedStore16NT, SharedStore32NT, ExtCallNT, ThrowNT, ReturnNT, else none, with each two-argument case guarding [dst;src] or [v;e] and lifting through Option.map₂ consistent with HOL OPTION_MAP2 (Assign Global, Store, StoreByte, Store32, ShMemLoad OpW/Op8/Op16/Op32 Global, ShMemStore OpW/Op8/Op16/Op32), ExtCallNT binding convFfiIdent then the four convExp arguments in name/ptr/clen/array/alen order, ThrowNT convIdent then convExp to Raise, ReturnNT convExp to Return, and the leaf clause checking kw SkipK, BrK, ContK, TicK in order then destAnnotTok c to Annot @ (implode c). The word dimension α is Lean width with [NeZero width] and the ProgHOL/ExpHOL width carriers, recorded by words_as_type_indexed_bitvec; HOL β maps to loc and no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "parsetree_locs_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "parsetreeLocs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_parsetree_locs_def_typed: HOL parsetree_locs (tree :(α, β, locs) parsetree) = case tree of Lf (v3,Locs p1' p2') => (p1',p2') | Nd (v7,Locs p1 p2) v2 => (p1,p2), with independent terminal type α and nonterminal type β and location fixed to locs; result locn # locn. Lean parsetreeLocs {α β} : ParseTree α β Locs -> Locn × Locn matches leaf (.locs p1 p2) and node (.locs p1 p2) returning the position pair; the two type binders match HOL α and β, the Locs carrier is the reviewed Location carrier, and no premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "posn_string_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "posnString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_posn_string_def_typed: HOL posn_string (POSN lnum cnum) = (toString lnum ^ strlit : ^ toString cnum), posn_string EOFpt = strlit EOF and posn_string UNKNOWNpt = strlit UNKNOWN, with lnum and cnum num and no type variables. The toString here is the mlint num_to_str overload returning mlstring, and ^ is left-associative mlstring strcat; Lean posnString matches .posn lnum cnum with strcat (strcat (numToStr lnum) (ofString :)) (numToStr cnum), .eofPt with ofString EOF and .unknownPt with ofString UNKNOWN. numToStr is the tagged MlInt rendering of num_to_str, ofString encodes the exact ASCII literals and Locn carries the three constructors; no premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "locs_comment_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "locsComment",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_locs_comment_def_typed: HOL quantifies (p1 :locn) (p2 :locn) and states locs_comment (p1,p2) = concat [strlit (; posn_string p1; strlit space; posn_string p2; strlit )], returning mlstring, with no type variables. Lean locsComment : Locn × Locn -> MlString matches the pair pattern (p1, p2) and builds the same five-element MlString.concat list with ofString literals and posnString p1/p2. The pair binder, order and carrier match; no premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "add_locs_annot_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "addLocsAnnot",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_add_locs_annot_def_typed: HOL quantifies (ptree :(β, γ, locs) parsetree) then (prog :α prog) with three independent type variables α (word dimension), β (terminal), γ (nonterminal) and states add_locs_annot ptree prog = Seq (Annot strlit location (locs_comment (parsetree_locs ptree))) prog, result α prog. Lean addLocsAnnot {width : Nat} [NeZero width] {α β : Type} (ptree : ParseTree α β Locs) (prog : ProgHOL width) : ProgHOL width keeps the ptree then prog binder order; HOL α maps to width with [NeZero width] and ProgHOL width, HOL β to Lean α, HOL γ to Lean β, and the body is .seq (.annot (ofString location) (locsComment (parsetreeLocs ptree))) prog. The words_as_type_indexed_bitvec qualifier records only the word translation and no extra premise is added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Dec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Dec_def_typed: the script's local Nd overload fixes the location type to locs, so HOL conv_Dec has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # α exp) option, with the word dimension α free. Lean convDec {width : Nat} [NeZero width] has no location parameter, fixes the tree to ParseTree Token PancakeNT Locs and returns Option (ShapeHOL × MlString × ExpHOL width) (right-nested triple matching HOL # right associativity). The node clause checks isNT nodeNT DecNT, matches [sh;id;e], binds convShape sh then convIdent id then convExp e and returns (sh',v,e'); every other list length and the leaf fallback return none, matching the typed capture's expanded NONE clauses. The words_as_type_indexed_bitvec qualifier records only the α word/ExpHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_GlobalDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convGlobalDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_GlobalDec_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_GlobalDec has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # α exp) option, with the word dimension α free. Lean convGlobalDec {width : Nat} [NeZero width] fixes the location to Locs with no free location parameter and returns Option (ShapeHOL × MlString × ExpHOL width). The node clause checks isNT nodeNT GlobalDecNT, matches [sh;id;e], binds convShape sh then convIdent id then convExp e and returns (sh',v,e'); all other list lengths and the leaf return none. The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_ExnDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convExnDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_ExnDec_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α (terminal token and nonterminal pancakeNT fixed) and states conv_ExnDec tree = case argsNT tree ExnDecNT of NONE => NONE | SOME [] => NONE | SOME [id] => NONE | SOME [id;sh] => OPTION_BIND (conv_ident id) eid => OPTION_BIND (conv_Shape sh) sh' => SOME (eid,sh') | SOME (id::sh::v12::v13) => NONE, result (mlstring # shape) option. Lean convExnDec {loc : Type} (tree : ParseTree Token PancakeNT loc) : Option (MlString × ShapeHOL) keeps the generic loc binder, matches argsNT tree ExnDecNT only at some [id, sh], binds convIdent then convShape and returns (eid, sh'); all other cases give none. No word carrier or other premise occurs."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_DecCall_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convDecCall",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_DecCall_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_DecCall has tree type (token, pancakeNT, locs) parsetree and result (shape # mlstring # mlstring # α exp list) option, with the word dimension α free. Lean convDecCall {width : Nat} [NeZero width] fixes Locs and returns Option (ShapeHOL × MlString × MlString × List (ExpHOL width)). The node clause checks isNT nodeNT DecCallNT and matches s::i::e::ts (with [] / [s] / [s;i] falling into none), binds convShape s, convIdent i, convIdent e, then chooses SOME [] for empty ts or convArgList for the first tree arg in a nonempty ts, and returns (s',i',e',args'); leaf returns none. The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Ret_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convRet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_Ret_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α and states conv_Ret tree = if tokcheck tree (kw RetK) then SOME NONE else if tokcheck tree NotT then SOME (SOME NONE) else case argsNT tree RetNT of NONE => NONE | SOME [] => NONE | SOME [id] => OPTION_BIND (conv_ident id) var => SOME (SOME (SOME (Global,var))) | SOME (id::v8::v9) => NONE, result ((varkind # mlstring) option option) option. Lean convRet {loc : Type} ... : Option (Option (Option (VarKind × MlString))) keeps the generic loc binder and the exact three-way if and argsNT cases, matching the nested Option levels and (Global,var) pair for the singleton id case; none of the other cases. No word carrier, exact carrier mapping, and no premise added."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_Prog_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convProg",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_Prog_def_typed and the original conv_Prog_def clauses: the local Nd overload fixes the location type to locs, so HOL conv_Prog has tree type (token, pancakeNT, locs) parsetree and result α prog option, with only the word dimension α free. Lean convProg {width : Nat} [NeZero width] fixes Locs and returns Option (ProgHOL width). It keeps the node clause order DecNT ([d;p] convDec triple then convProg p then add_locs_annot nd (Dec v sh e' p')), IfNT ([e;p1;p2] convExp then convProg p1 then convProg p2 then If), WhileNT ([e;p] convExp then convProg then While), DecCallNT ([dec;p] convDecCall quadruple then convProg p then if is_add_with_carry e' then add_locs_annot nd (Dec i' s' (shape_val s') (Seq (Primitive i' AddCarry args') p')) else DecCall i' s' e' args' p'), HandleNT ([ret;f;ts;eid;id;p] convRet then inner bind then convIdent f/convArgList ts/convIdent eid/convIdent id/convProg p then Call with SOME(r'', SOME(ename,evar,prog)) fname args), CallNT ([r;e;args] convRet then convIdent then convArgList then add-with-carry SOME(SOME(_,vn)) -> Primitive vn AddCarry args' else Call (OPTION_MAP (x,NONE) r') e' args'), and ProgNT. For ProgNT the nonempty branch ts ≠ [] is rendered by matching args as [] / [t] / t::u::us: nonempty ts = u::us is followed by holButlast (u::us) and convProgList for MAP conv_Prog (t :: butlast ts), with HOL LAST ts under the nonempty guard rendered by the computable List.getLast of u::us (selecting the last element of the nonempty list), and List.foldr Option.map₂ Seq for HOL FOLDR; empty args return none and singleton args return convProg t. The final fallback and leaf use convNonRecStmt then addLocsAnnot, with let nd inlined as the same ParseTree node/leaf. The ExpHOL/ProgHOL width and BitVec width translation with [NeZero width] is the only recorded carrier difference; HOL has no location type variable here. Private termination helpers sizeOf_holButlast_le, sizeOf_getLast_lt, sizeOf_getLast_tail_lt_node and sizeOf_cons_holButlast_lt_node support the well-founded recursion and introduce no statements or assumptions."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_inline_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convInline",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_inline_def_typed: HOL quantifies (tree :(token, α, β) parsetree) with independent nonterminal type α and location type β and matches OPTION_BIND (destLf tree) destTOK with SOME (KeywordT InlineK) => SOME T | SOME NoinlineT => SOME F | _ => NONE, result bool option. Lean convInline {α β : Type} (tree : ParseTree Token α β) : Option Bool uses the same destLf/destTOK bind, matches keywordT inlineK => some true and noinlineT => some false, and returns none otherwise; the two type variables match and no premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_export_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convExport",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_export_def_typed: HOL quantifies (tree :(token, α, β) parsetree) with independent nonterminal type α and location type β and matches OPTION_BIND (destLf tree) destTOK with SOME (KeywordT ExportK) => SOME T | SOME StaticT => SOME F | _ => NONE, result bool option. Lean convExport {α β : Type} (tree : ParseTree Token α β) : Option Bool uses the same bind, matches keywordT exportK => some true and staticT => some false, and returns none otherwise; the two type variables match and no premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_FieldNameList_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convFieldNameList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_FieldNameList_def_typed: HOL quantifies (tree :(token, pancakeNT, α) parsetree) with the single generic location type variable α (terminal token and nonterminal pancakeNT fixed) and states conv_FieldNameList tree = case argsNT tree FieldNameListNT of NONE => NONE | SOME args => conv_params args, result (mlstring # shape) list option. Lean convFieldNameList {loc : Type} (tree : ParseTree Token PancakeNT loc) keeps the generic loc binder, matches argsNT tree FieldNameListNT with some args => convParams args and _ => none, and returns Option (List (MlString × ShapeHOL)). No premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_StructName_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convStructName",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_conv_StructName_def_typed: the local Nd overload fixes the location type to locs, so HOL conv_StructName has tree type (token, pancakeNT, locs) parsetree and result (mlstring # (mlstring # shape) list) option, with no type variables. Lean convStructName : ParseTree Token PancakeNT Locs -> Option (MlString × List (MlString × ShapeHOL)) fixes Locs, checks isNT nodeNT StructNameNT, matches [id; flds] by binding convIdent id then convFieldNameList flds and returning (nm, flds'), and returns none for all other node arguments and leaves, matching the typed capture's expanded NONE cases. The right-nested result pair matches HOL # right associativity; no word carrier or premise occurs."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_TopDec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convTopDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_TopDec_def_typed: HOL quantifies (tree :(token, pancakeNT, locs) parsetree) with only the word dimension α free and returns (α decl) option. Lean convTopDec {width : Nat} [NeZero width] fixes Locs and returns Option (DeclHOL width). For argsNT tree FunNT = some [i;e;sh;n;ps;c], it matches argsNT ps ParamListNT = some args and binds convParams args, convProg c, convIdent n, convInline i, convExport e, convShape sh in HOL order, returning Function with record fields name := n', inline := i', exported := e' (HOL export), params := ps', body := body, returnShape := sh' (HOL return); the typed capture expands every non-six-element FunNT list to the same fallback. Otherwise it tries convGlobalDec (SOME (sh,v,e) -> Decl sh v e), then convStructName (SOME (nm,flds) -> Name nm flds), then convExnDec (SOME (eid,sh) -> ExnDecl eid sh), else none, matching HOL's nested cases. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "conv_TopDecList_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "convTopDecList",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_conv_TopDecList_def_typed: HOL quantifies (tree :(token, pancakeNT, locs) parsetree) with only the word dimension α free and returns (α decl list) option. Lean convTopDecList {width : Nat} [NeZero width] fixes Locs and returns Option (List (DeclHOL width)). It matches argsNT tree TopDecListNT with SOME [] => SOME [], SOME [f] => NONE, SOME [f;tree'] => if destAnnotTok f is SOME _ then convTopDecList tree' else if convTopDec f is SOME f' then convTopDecList tree' as SOME fs => SOME (f' :: fs) else NONE, and all other list shapes (including length one and longer) => NONE; this matches the capture's expanded clauses. Termination on the child tree' uses the private helper sizeOf_argsNT_lt and List.sizeOf_lt_of_mem and adds no assumption. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "parse_to_ast_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "parseToAst",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_parse_to_ast_def_typed: HOL quantifies (s :string) (char list) with the word dimension α free and states parse_to_ast s : α prog option = case parse_statement (pancake_lex s) of NONE => NONE | SOME e => conv_Prog e. Lean parseToAst {width : Nat} [NeZero width] (s : List HolChar) : Option (ProgHOL width) keeps the List HolChar rendering of HOL string, the tagged pancakeLex and parseStatement, and the same one-branch match returning convProg e or none. It is noncomputable because parseStatement is noncomputable. The words_as_type_indexed_bitvec qualifier records only the α word/ProgHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "collect_globals_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "collectGlobals",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_collect_globals_def_typed: HOL has collect_globals [] = empty mlstring$compare and collect_globals (d::ds) = case d of Function _ => collect_globals ds | Decl _ v _ => insert (collect_globals ds) v () | ExnDecl _ _ => collect_globals ds | Name _ _ => collect_globals ds, with free word dimension α and result (mlstring, unit) map. Lean collectGlobals {width : Nat} [NeZero width] : List (DeclHOL width) -> Mlmap MlString Unit keeps the empty base using Mlmap.empty MlString.Order.compare, recurses to collectGlobals ds in the non-Decl cases, and uses Mlmap.insert (collectGlobals ds) v () for the Decl shape/name/value pattern .decl _ v _. It is noncomputable because MlString.Order.compare is noncomputable. HOL's (mlstring, unit) map is the reviewed CakeML mlmap wrapper (not a HOL |-> finite map), so no finite-map qualifier applies; the words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseExp",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_exp_def_typed: HOL localise_exp has free word dimension α and independent map value type β, with ls : (mlstring, β) map, and the clauses Var varkind varname (case lookup ls varname of NONE => Var varkind varname | SOME _ => Var Local varname), RStruct exps, RField index exp, NStruct nm flds (MAP over field/exp pairs), NField, Load, LoadByte, Op, Panop, Cmp, Shift, and wildcard e => e whose capture expands Const/Load32/BaseAddr/TopAddr/BytesInWord unchanged. Lean localiseExp {width : Nat} [NeZero width] {β : Type} (ls : Mlmap MlString β) : ExpHOL width -> ExpHOL width keeps the same binder order ls then exp, the β value type independent of width, every clause with map lookup into the reviewed Mlmap wrapper, the field pair order in .nstruct, and the catch-all for the remaining constructors. The localise_exps list clauses are the mutual localiseExps definition; both carry the localise_exp_def HOL reference. HOL (mlstring, β) map is the reviewed CakeML mlmap carrier, not a HOL |-> finite map, so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/ExpHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_exp_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseExps",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_exp_def_typed list clauses: HOL fixes free word dimension α and map value type β, with ls : (mlstring, β) map, and states localise_exps ls [] = [] and localise_exps ls (e::es) = localise_exp ls e :: localise_exps ls es, result α exp list. Lean localiseExps {width : Nat} [NeZero width] {β : Type} (ls : Mlmap MlString β) : List (ExpHOL width) -> List (ExpHOL width) keeps the same binder order ls then list, both clauses and pointwise localiseExp call, with structural termination on the list. It is the list half of the HOL mutual localise_exp_def, and the map is the reviewed Mlmap wrapper (no finite-map qualifier). The words qualifier records only the α word/ExpHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_prog_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseProg",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_prog_def_typed: HOL has free word dimension α, ls : (mlstring, unit) map and result α prog, with clauses in order Dec varname shape exp prog (localise_exp exp and localise_prog under insert ls varname ()), Assign (case lookup ls varname of NONE => varkind | SOME _ => Local) varname (localise_exp exp), Primitive varname pop (MAP localise_exp exps), Store, StoreByte, Seq, If, While, Call, DecCall (mono DecCall varname shape fname args prog), ExtCall funname four arguments, Raise, Return, ShMemLoad opsize (looked-up var kind) varname exp, ShMemStore opsize exp1 exp2, and wildcard p => p whose capture expands Skip, Store32 v15 v16, Break, Continue, Tick and Annot v49 v50 unchanged. For Call, HOL maps the outer call pair (x,y) by OPTION_MAP over x's varkind/varname pair (lookup ls varname deciding Local vs stored kind) and over y's (x',y',z) triple (localising prog z under insert ls y' ()), then applies MAP localise_exp to exps; Lean keeps the same nested Option/Prod mapping and field order with Mlmap.lookup/insert on the reviewed Mlmap wrapper, the same tup order and MAP localiseExp, and the same remaining clauses; Store32 appears only in the wildcard as in HOL source. Termination uses the private sizeOf_call_handler_lt helper for the handler body and adds no assumption. HOL's (mlstring, unit) map is the reviewed mlmap carrier (not HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/ProgHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_topdec_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseTopDec",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_topdec_def_typed: HOL quantifies ls : (mlstring, unit) map and a decl with free word dimension α, with clauses localise_topdec ls (Decl sh v e) = Decl sh v e, Name nm fld unchanged, ExnDecl nm sh unchanged, and Function fi = Function (fi with body := localise_prog (FOLDL (fun m p => insert m p ()) ls (MAP FST fi.params)) fi.body). Lean localiseTopDec {width : Nat} [NeZero width] (ls : Mlmap MlString Unit) : DeclHOL width -> DeclHOL width keeps the binder order ls then decl, the same four clauses and record update on body, and renders FOLDL with List.foldl, MAP FST with fi.params.map Prod.fst, and insert with Mlmap.insert on the reviewed wrapper; the field returnShape is the HOL return field. HOL's map is the reviewed mlmap carrier (not HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/DeclHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "localise_topdecs_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "localiseTopDecs",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_localise_topdecs_def_typed: HOL quantifies decls : α decl list with free word dimension α and states localise_topdecs decs = MAP (localise_topdec (empty mlstring$compare)) decs. Lean localiseTopDecs {width : Nat} [NeZero width] (decs : List (DeclHOL width)) : List (DeclHOL width) keeps the List.map of localiseTopDec applied to Mlmap.empty MlString.Order.compare. It is noncomputable because MlString.Order.compare is noncomputable. HOL's empty is the reviewed CakeML mlmap wrapper (not a HOL |-> finite map), so no finite-map qualifier applies; words_as_type_indexed_bitvec records only the α word/DeclHOL width/[NeZero width] translation. No other premise or carrier difference."
+},
+{
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "hol_name": "parse_topdecs_to_ast_def",
+  "lean_path": "Flapjack/Pancake/Parser/PanPtreeConversion.lean",
+  "lean_name": "parseTopDecsToAst",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with ptree_parse_topdecs_to_ast_def_typed: HOL quantifies (s :string) (char list) with the word dimension α free and returns (α decl list + (mlstring # locs) list); the clauses are case safe_pancake_lex s of INL toks => (case parse toks of INL e => (case conv_TopDecList e of NONE => INR [(«Parse tree conversion failed»,unknown_loc)] | SOME funs => INL (localise_topdecs funs)) | INR err => INR err) | INR err => INR err. Lean parseTopDecsToAst {width : Nat} [NeZero width] (s : List HolChar) : Sum (List (DeclHOL width)) (List (MlString × Locs)) keeps List HolChar for HOL string, the tagged safePancakeLex and parse, the same nested Sum cases, the tagged convTopDecList and localiseTopDecs, the ofString error literal Parse tree conversion failed, and the tagged unknownLoc (HOL unknown_loc). It is noncomputable because parse is noncomputable. The words_as_type_indexed_bitvec qualifier records only the α word/DeclHOL width/[NeZero width] translation; no other premise or carrier difference."
+},
+{
   "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
   "lean_path": "Flapjack/Misc/List/Butlast.lean",
   "statement_status": "reviewed_exact",
@@ -170701,7 +171977,7 @@
   "hol_name": "prune_eq_bisimilar_up_to_oom",
   "hol_line": 84,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture prune_eq_bisimilar_up_to_oom_typed: HOL states bisimilar_up_to_oom exact P a b ⇔ prune P exact a b for the same implicit input and event types, P, exactness flag, and source/target result carriers. Lean holPrune_eq_bisimilar_up_to_oom preserves binder order exact, P, a, b and proves the forward direction by holPrune_coind with R = bisimilarity, using the [] and x::xs cases of holSameUpToOom and holDivVis injectivity, and the reverse by induction on the list with holPrune_cases. The proof is longer than 2x HOL's proof because CoInductive/Vis inversion and list induction are explicit."
+  "reviewer": "Source comparison with the typed capture prune_eq_bisimilar_up_to_oom_typed: HOL states bisimilar_up_to_oom exact P a b ⇔ prune P exact a b for the same implicit input and event types, P, exactness flag, and source/target result carriers. Lean holPrune_eq_bisimilar_up_to_oom preserves binder order exact, P, a, b and proves the forward direction by holPrune_coind with R = bisimilarity, using the [] and x::xs cases of holSameUpToOom and holDivVis injectivity, and the reverse by induction on the list with holPrune_cases. Proof length: HOL 13 lines; Lean 94 lines (65 own + 29 helpers, about 7.2x), because CoInductive/Vis inversion and list induction are explicit."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170746,7 +172022,7 @@
   "hol_name": "trace_rel_CONS",
   "hol_line": 123,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; it is longer than 2x the short HOL proof because indexed constructor inversion is written out (the generated rule bundle is tagged separately as holTraceRel_simps). Proof length: HOL 2 lines; Lean 23 proof lines (about 11.5x)."
+  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; Proof length: HOL 2 lines; Lean 23 proof lines (about 11.5x), because indexed constructor inversion is written out (the generated rule bundle is tagged separately as holTraceRel_simps)."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170756,7 +172032,7 @@
   "hol_line": 131,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
-  "reviewer": "Source comparison with the typed replay ffi_invariant_simps_typed (local theorem, not in the theory DB): for f : α # β # γ list -> ffi_outcome -> δ and x : δ, (ffi_invariant f (Ret x) ⇔ ∀e input. x ≠ f e input) ∧ (ffi_invariant f Div ⇔ T) ∧ (ffi_invariant f (Vis e g) ⇔ (∀outcome. g(INL outcome) = Ret(f e outcome)) ∧ (∀input. LENGTH input ≠ LENGTH (SND (SND e)) ⇒ g(INR input) = Ret(f e FFI_failed)) ∧ (∀input. LENGTH input = LENGTH (SND (SND e)) ⇒ ffi_invariant f (g(INR input)))) with free variables f, x, e, g. Lean HolFfiInvariant_simps maps HOL α, β, γ, ε, δ to A, B, γ, ε, ρ (ρ is HOL's result type δ; HolFfiInvariant's own parameter named δ is instantiated at ε), keeps the free-variable order f, x, e, g by naming the third-conjunct variables eVis/gVis to avoid shadowing the bound e, and renders the itree constructors by holDivTreeRet/holDivDiv/holDivVis and bool equality by ↔. The [Nonempty ρ] instance renders the inhabited HOL result type through the reviewed HolDivItree carrier (holArb on bad paths) and is recorded by total_function_inhabitants := [ρ]; no other hypothesis, quantifier or statement change. The proof uses the existing private HolFfiInvariant ret/div/vis simplifications. Proof length: HOL 1 line; Lean 4 proof lines + 40 helper lines (about 44x)."
+  "reviewer": "Source comparison with the typed replay ffi_invariant_simps_typed (local theorem, not in the theory DB): for f : α # β # γ list -> ffi_outcome -> δ and x : δ, (ffi_invariant f (Ret x) ⇔ ∀e input. x ≠ f e input) ∧ (ffi_invariant f Div ⇔ T) ∧ (ffi_invariant f (Vis e g) ⇔ (∀outcome. g(INL outcome) = Ret(f e outcome)) ∧ (∀input. LENGTH input ≠ LENGTH (SND (SND e)) ⇒ g(INR input) = Ret(f e FFI_failed)) ∧ (∀input. LENGTH input = LENGTH (SND (SND e)) ⇒ ffi_invariant f (g(INR input)))) with free variables f, x, e, g and independent answer types ε, ζ, η for the three itree occurrences. Lean HolFfiInvariant_simps maps HOL α, β, γ to A, B, γ, HOL result type δ to ρ, and HOL answer types ε, ζ, η to independent Lean type variables ε, ζ, η (HolFfiInvariant's own parameter named δ is instantiated at ε, ζ and η respectively), keeps the free-variable order f, x, e, g by naming the third-conjunct variables eVis/gVis to avoid shadowing the bound e, and renders the itree constructors by holDivTreeRet/holDivDiv/holDivVis and bool equality by ↔. The [Nonempty ρ] instance renders the inhabited HOL result type through the reviewed HolDivItree carrier (holArb on bad paths) and is recorded by total_function_inhabitants := [ρ]; no other hypothesis, quantifier or statement change. The proof uses the existing HolFfiInvariant ret/div/vis simplifications. Proof length: HOL 1 line; Lean 22 lines (4 own + 18 helpers, about 22x)."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170766,7 +172042,7 @@
   "hol_line": 146,
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
-  "reviewer": "Source comparison with the typed capture ffi_invariant_itree_of_typed: HOL states ffi_invariant FinalFFI (itree_of st env prog). Lean holFfiInvariant_itreeOf keeps st, env, prog binder order (with st : State σ), uses holItreeOf and HolFfiInvariant ItreeResult.finalFFI, and proves the coinduction condition for the relation t = holInterp env e by unfolding holInterpEq and case-splitting holStepUntilHalt; each Act continuation is matched by the FinalFFI/failed handlers and the recursive R witness. The proof is longer than 2x HOL's short proof because the coinduction relation and step cases are explicit. It observes holItreeOf, whose closure reaches the reviewed reals_as_rational_cuts renderings through holInterp/holStepUntilHalt/holDstep; the row records the inherited assumption (SOUNDNESS item 8) without carrying the qualifier."
+  "reviewer": "Source comparison with the typed capture ffi_invariant_itree_of_typed: HOL states ffi_invariant FinalFFI (itree_of st env prog). Lean holFfiInvariant_itreeOf keeps st, env, prog binder order (with st : State σ), uses holItreeOf and HolFfiInvariant ItreeResult.finalFFI, and proves the coinduction condition for the relation t = holInterp env e by unfolding holInterpEq and case-splitting holStepUntilHalt; each Act continuation is matched by the FinalFFI/failed handlers and the recursive R witness. Proof length: HOL 6 lines; Lean 54 lines (45 own + 9 helpers, about 9x), because the coinduction relation and step cases are explicit. It observes holItreeOf, whose closure reaches the reviewed reals_as_rational_cuts renderings through holInterp/holStepUntilHalt/holDstep; the row records the inherited assumption (SOUNDNESS item 8) without carrying the qualifier."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170776,7 +172052,7 @@
   "hol_line": 157,
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with the typed capture ffi_invariant_machine_sem_itree_typed: HOL states ffi_invariant FinalFFI (machine_sem_itree (mc, ms)) with mc : (α, β, γ) machine_config. Lean holFfiInvariant_machineSemItree keeps explicit mc, ms and implicit width, state, projection with [NeZero width], uses HolFfiInvariant TargetItreeResult.finalFFI and holMachineSemItree, and proves the coinduction condition over the relation t = holMachineSemItree (mc, ms) via holMachineSemItree_expand, case-splitting holEval; the Ret branch excludes FinalFFI using the private holEval_ret_ne_finalFFI helper built from holEval_alt_def and holEvalTo'_Ret_FinalFFI, and the Vis branches cover FinalFFI/failed and recursive machine_sem_itree continuations. The proof is longer than 2x HOL's proof because the coinduction relation, helper, and cases are explicit. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig and TargetItreeSem carriers; no quantifier, premise, or clause changes."
+  "reviewer": "Source comparison with the typed capture ffi_invariant_machine_sem_itree_typed: HOL states ffi_invariant FinalFFI (machine_sem_itree (mc, ms)) with mc : (α, β, γ) machine_config. Lean holFfiInvariant_machineSemItree keeps explicit mc, ms and implicit width, state, projection with [NeZero width], uses HolFfiInvariant TargetItreeResult.finalFFI and holMachineSemItree, and proves the coinduction condition over the relation t = holMachineSemItree (mc, ms) via holMachineSemItree_expand, case-splitting holEval; the Ret branch excludes FinalFFI using the private holEval_ret_ne_finalFFI helper built from holEval_alt_def and holEvalTo'_Ret_FinalFFI, and the Vis branches cover FinalFFI/failed and recursive machine_sem_itree continuations. Proof length: HOL 11 lines; Lean 57 lines (34 own + 23 helpers, about 5.2x), because the coinduction relation, helper, and cases are explicit. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig and TargetItreeSem carriers; no quantifier, premise, or clause changes."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170785,7 +172061,7 @@
   "hol_name": "extend_no_oom",
   "hol_line": 173,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture extend_no_oom_typed: HOL states extend_with_resource_limit' exact behaviours behaviour ∧ (∀ io, behaviour ≠ Terminate Resource_limit_hit io) ⇒ behaviours behaviour. Lean holExtendNoOom keeps binder order exact, behaviours, behaviour, renders the flag as Bool (exact / false) through extendWithResourceLimitPrimeHOL and extendWithResourceLimitHOL, and eliminates the two resource-limit branches by the no-OOM premise. The proof is slightly longer than 2x the short HOL proof because the flag and disjunction cases are explicit."
+  "reviewer": "Source comparison with the typed capture extend_no_oom_typed: HOL states extend_with_resource_limit' exact behaviours behaviour ∧ (∀ io, behaviour ≠ Terminate Resource_limit_hit io) ⇒ behaviours behaviour. Lean holExtendNoOom keeps binder order exact, behaviours, behaviour, renders the flag as Bool (exact / false) through extendWithResourceLimitPrimeHOL and extendWithResourceLimitHOL, and eliminates the two resource-limit branches by the no-OOM premise. Proof length: HOL 2 lines; Lean 11 lines (about 5.5x), because the flag and disjunction cases are explicit."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170794,7 +172070,7 @@
   "hol_name": "safe_itree_trace_prefix_Error",
   "hol_line": 182,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture safe_itree_trace_prefix_Error_typed: HOL states ∀ n P ffi io t, ffi_respects_convention P ffi ∧ safe_itree P t ⇒ trace_prefix n ffi t ≠ (io, SOME Error), with P : ffi_outcome + word8 list -> bool, ffi : (ffiname -> α -> word8 list -> word8 list -> α oracle_result) # α, and t : (ffi_outcome + word8 list, ffiname # word8 list # word8 list, result) itree. Lean holSafeItree_tracePrefix_Error keeps binder order n, P, ffi, io, t, h, uses HolFfiRespectsConvention, HolSafeItree, tracePrefix, and the AltSemantics.FfiEvent alias for the event tuple, with HolOracle σ × σ for ffi. The proof inducts on n, case-splits HolSafeItree into Ret termination/FinalFFI/Div/Vis, unfolds tracePrefix for Vis and splits oracle result; the ret branch uses HolFfiRespectsConvention_cases to get P(.inr ws') and recursive convention and applies the induction hypothesis, while the final branch uses P(.inl outcome). The proof is longer than 2x HOL's proof because the induction, convention case splits, and list-oracle trace equation are explicit."
+  "reviewer": "Source comparison with the typed capture safe_itree_trace_prefix_Error_typed: HOL states ∀ n P ffi io t, ffi_respects_convention P ffi ∧ safe_itree P t ⇒ trace_prefix n ffi t ≠ (io, SOME Error), with P : ffi_outcome + word8 list -> bool, ffi : (ffiname -> α -> word8 list -> word8 list -> α oracle_result) # α, and t : (ffi_outcome + word8 list, ffiname # word8 list # word8 list, result) itree. Lean holSafeItree_tracePrefix_Error keeps binder order n, P, ffi, io, t, h, uses HolFfiRespectsConvention, HolSafeItree, tracePrefix, and the AltSemantics.FfiEvent alias for the event tuple, with HolOracle σ × σ for ffi. The proof inducts on n, case-splits HolSafeItree into Ret termination/FinalFFI/Div/Vis, unfolds tracePrefix for Vis and splits oracle result; the ret branch uses HolFfiRespectsConvention_cases to get P(.inr ws') and recursive convention and applies the induction hypothesis, while the final branch uses P(.inl outcome). Proof length: HOL 15 lines; Lean 44 lines (about 2.9x), because the induction, convention case splits, and list-oracle trace equation are explicit."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
@@ -170803,7 +172079,18 @@
   "hol_name": "trace_rel_IMP_bisimilar_up_to_oom",
   "hol_line": 208,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_rel_IMP_bisimilar_up_to_oom_typed: HOL states ∀ exact ffi_st src trgt, ffi_invariant FinalFFI src ∧ ffi_invariant FinalFFI trgt ∧ EVERY P ffi_st ∧ (∀ n, trace_rel exact (trace_prefix n (list_oracle, ffi_st) src) (trace_prefix n (list_oracle, ffi_st) trgt)) ⇒ same_up_to_oom exact src trgt ffi_st, with P : ffi_outcome + word8 list -> bool free and generalized after the explicit quantifiers. Lean holTraceRel_IMP_bisimilarUpToOom keeps binder order exact, ffiSt, src, trgt, P, h, fixes the source/target result carriers ItreeResult/TargetItreeResult and the finalFFI function for each (the overloaded HOL FinalFFI constructor), renders EVERY P ffi_st as ffiSt.all P = true, and keeps the same conjunction premise as one hypothesis. The proof inducts on ffiSt with src and trgt generalized, splits the target out-of-memory root first, and then case-splits the source and target roots and the list-oracle head and length conditions; trace-prefix equations for the path-function carrier and list oracle are explicit private helpers. The proof is longer than 2x HOL's proof because those path-function trace equations, constructor inversion, and length/zip comparisons are explicit. No type-indexed word carrier occurs; word8 is the fixed BitVec 8 carrier."
+  "reviewer": "Source comparison with the typed capture trace_rel_IMP_bisimilar_up_to_oom_typed: HOL states ∀ exact ffi_st src trgt, ffi_invariant FinalFFI src ∧ ffi_invariant FinalFFI trgt ∧ EVERY P ffi_st ∧ (∀ n, trace_rel exact (trace_prefix n (list_oracle, ffi_st) src) (trace_prefix n (list_oracle, ffi_st) trgt)) ⇒ same_up_to_oom exact src trgt ffi_st, with P : ffi_outcome + word8 list -> bool free and generalized after the explicit quantifiers. Lean holTraceRel_IMP_bisimilarUpToOom keeps binder order exact, ffiSt, src, trgt, P, h, fixes the source/target result carriers ItreeResult/TargetItreeResult and the finalFFI function for each (the overloaded HOL FinalFFI constructor), renders EVERY P ffi_st as ffiSt.all P = true, and keeps the same conjunction premise as one hypothesis. The proof inducts on ffiSt with src and trgt generalized, splits the target out-of-memory root first, and then case-splits the source and target roots and the list-oracle head and length conditions; trace-prefix equations for the path-function carrier and list oracle are explicit private helpers. Proof length: HOL 87 lines; Lean 539 lines (453 own + 86 helpers, about 6.2x), because those path-function trace equations, constructor inversion, and length/zip comparisons are explicit. No type-indexed word carrier occurs; word8 is the fixed BitVec 8 carrier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof/OraclePreservation.lean",
+  "lean_name": "holOracle_IMP_itreePreservation",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "oracle_IMP_itree_preservation",
+  "hol_line": 310,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture oracle_IMP_itree_preservation_typed in scripts/hol-probes/backend_itree_proof_typed_probe.out, replayed verbatim from the source text rather than fetched from backend_itreeProofTheory: HOL states s.eval_state = NONE and, for every f : (((ffi_outcome + word8 list) list) ffi_state), ffi_respects_convention (inr P) (f.oracle, f.ffi_state) implies Fail ∉ semantics_prog (s with ffi := f) env prog ∧ machine_sem mc f ms ⊆ extend_with_resource_limit' safe_for_space (semantics_prog (s with ffi := f) env prog), hence prune (inr P) safe_for_space (itree_of s env prog) (machine_sem_itree (mc, ms)). The capture has free type variables δ (the source state FFI host) and α, β, γ (the machine config width, state and projection), plus free P : word8 list -> bool, env : v sem_env, prog : dec list, ms : β, s : δ state and safe_for_space : bool. Lean holOracle_IMP_itreePreservation keeps binder order s, P, env, prog, mc, ms, safeForSpace and maps δ to σ, α to the positive width, β to state and γ to projection with [NeZero width], keeping all four type variables free. It renders HOL's type-changing record update s with ffi := f by Flapjack.EvaluateProps.stateWithFfi s f (the state carrier's FFI host type changes, so it is an explicit record rebuild), inr P by holInrPredicate P, Fail ∉ semantics_prog by ¬ semanticsProg ... .fail, subset by ∀ b, machineSemHOL mc f ms b → extendWithResourceLimitPrimeHOL safeForSpace (semanticsProg ...) b, prune by holPrune, itree_of by holItreeOf, machine_sem_itree by holMachineSemItree and safe_for_space by safeForSpace, keeping the HOL conjunction premise as one hypothesis. The proof handles divergence, non-resource-limit termination, resource-limit termination prefixes and resource-limit divergence prefixes, with contradictions for Fail and direct source resource-limit termination, using the private trace-prefix closed formulas and all-none induction helpers in the same module. The sweep's B flag is expected: the single Lean hypothesis h is HOL's single conjunction premise, whose second conjunct contains the nested implications under ∀f and ∀b. Proof length: HOL 274 lines; Lean 1103 lines (154 own + 949 helpers, about 4.0x), because those trace-prefix, closed-formula and resource-limit case helpers are explicit. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig carrier; no quantifier, premise or clause changes. Inherits reals_as_rational_cuts through holItreeOf and semanticsProg (SOUNDNESS item 8)."
 },
 {
   "lean_path": "Flapjack/Misc/Sptree.lean",
@@ -178425,5 +179712,48 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared the typed capture itree_semantics_typed in alt_semantics_typed_probe.out with alt_semanticsScript.sml:106-202. The capture has free variables st : α semanticPrimitives$state, env : v sem_env, prog : dec list, outcome : outcome, io_list : io_event list and io_trace : io_event llist in first-occurrence order, with shared state type α. Lean itreeSemantics keeps that order and shared σ, the premise st.evalState = none, semanticsProg applied to the three behaviours, itree_ffi st as itreeFfi st and itree_of st env prog as holItreeOf st env prog. trace_prefix is tracePrefix; the answer carrier result becomes ItreeResult with Termination as .termination, Error as .error and FinalFFI (s,conf,ws) f as .finalFFI (s, conf, ws) f; the FFI carriers ffiname, word8 list and ffi_outcome become HolFfiName, List (BitVec 8) and HolFfiOutcome, and Final_event s conf ws f is HolFinalEvent.mk s conf ws f. The divergence set { fromList (st.ffi.io_events ++ io) | io | ∃n res. trace_prefix n (itree_ffi st) (itree_of st env prog) = (io,res) } binds only io as the set element; Lean writes fun l => ∃ io, l = HolLList.fromList (st.ffi.ioEvents ++ io) ∧ ∃ n res, tracePrefix n (itreeFfi st) (holItreeOf st env prog) = (io, res), with res : Option ItreeResult. The proof uses smallStepSemantics, the tagged holSmallEvalDecsTracePrefix* and holTracePrefixSmallEvalDecs* lemmas, the private smallDeclDivergesEqTracePrefix equality, lprefixChainRTCDeclStepReln, holLprefixChainTracePrefix, HolLList.IMP_equiv_lprefix_chain and HolLList.lprefix_lub_equiv_chain. Proof-length note: HOL's proof is 76 lines; this port is 152 own lines plus 99 private-helper lines (251 total, about 3.3x), because the small-step termination, divergence and type-error branches, the trace-prefix divergence equality and the lprefix relation directions are written explicitly. Inherits reals_as_rational_cuts through semanticsProg and the small-step/itree evaluator relations (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "exp_type_sound",
+  "lean_path": "Flapjack/TypeSound/Exp/Sound.lean",
+  "lean_name": "exp_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "fmap_as_finite_support_existentials": ["tenvSImpl", "tenvSImpl2"],
+  "reviewer": "Source comparison with the typed capture exp_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap is the shared free constructor map of type stamp |-> mlstring list # t list # num, bound once before both conjuncts; the single HOL state type variable 'ffi becomes the shared Lean state type σ on both s and s'. The first conjunct binds s env es r s' tenv tenvE ts tvs tenvS in HOL order; its nine-conjunct premise is kept as one Lean hypothesis, with EVERY is_value es rendered as es.all isValue = true and type_es as TypeEs. The conclusion keeps the four conjuncts type_s, store_type_extension, next_type_stamp and next_exn_stamp followed by the HOL result case branches in HOL order (Rval, Rraise, Rabort Rtimeout_error, Rabort Rffi_error, Rabort Rtype_error), with the existential store typing alpha-renamed tenvSImpl. The second conjunct binds s env v pes err_v r s' tenv tenvE t1 t2 tvs tenvS in HOL order; its ten-conjunct premise is one Lean hypothesis, keeping type_v for the value and error value and type_pes for the rows; the conclusion keeps the same four state conjuncts and the HOL branch order with HD rendered as headValue and the existential store typing alpha-renamed tenvSImpl2. The two shared ctMap/tenvS binders of the source type soundness invariant use the canonical HolFiniteMapExact carriers, hence the parameter and existential qualifiers with their four codec witnesses. The proof applies fullEvaluateInd with P2 True and one case lemma per expression constructor and pattern-match row, following HOL's evaluate_ind cases exactly. Proof length: HOL's proof has 548 nonblank lines; the Lean proof and untagged helper modules in TypeSound/Exp*.lean total 1692 nonblank lines (about 3.1x), the excess being explicit case lemmas and helper shape lemmas replacing HOL's tactic automation. Inherits reals_as_rational_cuts through evaluate/evaluateMatch and doApp (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "decs_type_sound_no_check",
+  "lean_path": "Flapjack/TypeSound/Decs/Sound.lean",
+  "lean_name": "decs_type_sound_no_check",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "fmap_as_finite_support_existentials": ["ctMapImpl", "tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture decs_type_sound_no_check_typed (scripts/hol-probes/type_sound_typed_probe.out): the only free HOL type variable is the state type 'ffi, shared by st and st', which becomes the single Lean type parameter σ; every other carrier is fixed (v sem_env as SemEnv Value, dec list as List Dec, (v sem_env, v) result as Result (SemEnv Value) Value, stamp |-> mlstring list # t list # num as HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent), num |-> store_t as HolFiniteMapExact Nat StoreT, type_env as TypeEnv, num -> bool as TypeIds). The binders st env ds st' r ctMap tenvS tenv tids tenv' are kept in HOL order. HOL's single premise conjunction evaluate_decs st env ds = (st',r) ∧ type_ds F tenv ds tids tenv' ∧ type_sound_invariant st env ctMap tenvS tids tenv is kept as one Lean hypothesis. The conclusion keeps the two existentials in HOL order alpha-renamed ctMapImpl and tenvSImpl under the parameter and existential qualifiers, then weakCT ctMapImpl ctMap, the FRANGE of (SND o SND) o_f projection difference subset tids, store_type_extension tenvS tenvSImpl, and the result branches Rval, Rraise, Rabort Rtype_error, Rabort Rtimeout_error, Rabort (Rffi_error v4) in HOL order; the empty type-id set is the constant-false predicate and the Rval branch extends env and tenv as in HOL. Proof length: HOL's proof has 502 nonblank lines; the Lean proof and untagged case/helper modules under TypeSound/Decs total 1964 nonblank lines (about 3.9x), the excess being one case lemma per declaration constructor and helper lemmas for type-definition map disjointness and goodCtMap union. Inherits reals_as_rational_cuts through evaluateDecs and doApp (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "decs_type_sound",
+  "lean_path": "Flapjack/TypeSound/Decs/Final.lean",
+  "lean_name": "decs_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "fmap_as_finite_support_existentials": ["ctMapImpl", "tenvSImpl"],
+  "reviewer": "Source comparison with the typed capture decs_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): the only free HOL type variable is the state type 'ffi, shared by st and st', which becomes the single Lean type parameter σ; every other carrier is fixed (v sem_env as SemEnv Value, dec list as List Dec, bool as Bool, (v sem_env, v) result as Result (SemEnv Value) Value, stamp |-> mlstring list # t list # num as HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent), num |-> store_t as HolFiniteMapExact Nat StoreT, type_env as TypeEnv, num -> bool as TypeIds). The binders st env ds extra_checks st' r ctMap tenvS tenv tids tenv' are kept in HOL order. HOL's single premise conjunction evaluate_decs st env ds = (st',r) ∧ type_ds extra_checks tenv ds tids tenv' ∧ type_sound_invariant st env ctMap tenvS tids tenv is kept as one Lean hypothesis. The conclusion keeps the two existentials in HOL order alpha-renamed ctMapImpl and tenvSImpl under the parameter and existential qualifiers, then weakCT ctMapImpl ctMap, the FRANGE of (SND o SND) o_f projection difference subset tids, store_type_extension tenvS tenvSImpl, and the result branches Rval, Rraise, Rabort Rtype_error, Rabort Rtimeout_error, Rabort (Rffi_error v4) in HOL order; the empty type-id set is the constant-false predicate and the Rval branch extends env and tenv as in HOL. The proof applies type_d_check_uniq and decs_type_sound_no_check. Inherits reals_as_rational_cuts through evaluateDecs and doApp (SOUNDNESS item 8). No quantifier, premise or carrier change."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+  "hol_name": "semantics_type_sound",
+  "lean_path": "Flapjack/TypeSound/Decs/Final.lean",
+  "lean_name": "semantics_type_sound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "inherits_reals_as_rational_cuts": true,
+  "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+  "reviewer": "Source comparison with the typed capture semantics_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): the only free HOL type variable is the state type 'ffi on st, which becomes the single Lean type parameter σ; every other carrier is fixed (v sem_env as SemEnv Value, dec list as List Dec, behaviour as HolBehaviour, bool as Bool, stamp |-> mlstring list # t list # num as HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent), num |-> store_t as HolFiniteMapExact Nat StoreT, type_env as TypeEnv, num -> bool as TypeIds). The binders st env tops r checks ctMap tenvS tenv new_tenv tids are kept in HOL order, including new_tenv before tids. HOL's single premise conjunction semantics_prog st env tops r ∧ type_ds checks tenv tops tids new_tenv ∧ type_sound_invariant st env ctMap tenvS tids tenv is kept as one Lean hypothesis, and the conclusion is r ≠ .fail. The two map binders ctMap and tenvS of the invariant use the canonical HolFiniteMapExact carriers, hence the parameter qualifier with its two codec witnesses; there are no existential map binders. The proof unfolds the Fail branch of semanticsProg, obtains the clock and the type-error result of evaluateDecs at the clock-updated state, and applies decs_type_sound with the unchanged type-soundness invariant (the clock update does not change the next stamps or refs). Inherits reals_as_rational_cuts through evaluateDecs and doApp (SOUNDNESS item 8). No quantifier, premise or carrier change."
 }
 ]

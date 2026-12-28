@@ -434,3 +434,6 @@ fun capture_val_quote label name =
 
 val _ = emit_exported "evaluate_prog_with_clock_def_typed" "evaluate_prog_with_clock_def";
 val _ = emit_exported "semantics_prog_def_typed" "semantics_prog_def";
+val _ = emit_exported "parse_def_typed" "parse_def";
+val _ = emit_exported "semantics_def_typed" "semantics_def";
+val _ = emit_exported "semantics_init_def_typed" "semantics_init_def";

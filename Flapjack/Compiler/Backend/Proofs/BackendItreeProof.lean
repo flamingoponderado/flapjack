@@ -332,7 +332,9 @@ def HolFfiRespectsConvention {κ μ ν σ : Type}
     (p : (κ → σ → μ → ν → HolOracleResult σ) × σ) : Prop :=
   p ∈ (holFfiRespectsConventionFunctional P).gfp
 
-private theorem HolFfiRespectsConvention_cases {κ μ ν σ : Type}
+/-- Case characterization of `HolFfiRespectsConvention`, a proof helper for the
+    generated coinductive principle, not a separate HOL declaration. -/
+theorem HolFfiRespectsConvention_cases {κ μ ν σ : Type}
     (P : HolFfiOutcome ⊕ List (BitVec 8) → Bool)
     (p : (κ → σ → μ → ν → HolOracleResult σ) × σ) :
     HolFfiRespectsConvention P p ↔
@@ -395,7 +397,9 @@ private theorem holDivRet_ne_vis {α ε ρ : Type} [Nonempty ρ] (r : ρ)
     (holDivTreeRet r : HolDivItree α ε ρ) ≠ holDivVis d f :=
   fun h => (holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 r f d h
 
-private theorem holFfiInvariant_ret {A B γ δ ρ : Type} [Nonempty ρ]
+/-- `Ret` clause of `HolFfiInvariant`, a proof helper for the generated
+    coinductive principle, not a separate HOL declaration. -/
+theorem holFfiInvariant_ret {A B γ δ ρ : Type} [Nonempty ρ]
     (f : (A × B × List γ) → HolFfiOutcome → ρ) (x : ρ) :
     HolFfiInvariant (δ := δ) f
       (holDivTreeRet (α := HolFfiOutcome ⊕ List δ) (ε := A × B × List γ) x) ↔
@@ -417,7 +421,9 @@ private theorem holFfiInvariant_div {A B γ δ ρ : Type} [Nonempty ρ]
   rw [HolFfiInvariant_cases]
   exact Or.inr (Or.inl rfl)
 
-private theorem holFfiInvariant_vis {A B γ δ ρ : Type} [Nonempty ρ]
+/-- `Vis` clause of `HolFfiInvariant`, a proof helper for the generated
+    coinductive principle, not a separate HOL declaration. -/
+theorem holFfiInvariant_vis {A B γ δ ρ : Type} [Nonempty ρ]
     (f : (A × B × List γ) → HolFfiOutcome → ρ)
     (e : A × B × List γ)
     (g : (HolFfiOutcome ⊕ List δ) →
@@ -469,9 +475,9 @@ private theorem list_zip_inj_left {α β : Type} (ws ws' : List α)
               rfl
 
 /-- HOL `prune_eq_bisimilar_up_to_oom`
-    (`backend_itreeProofScript.sml:84-100`).  The proof is longer than 2x HOL's
-    proof because coinduction, Vis inversion, and list induction are explicit
-    (disclosed in the manifest). -/
+    (`backend_itreeProofScript.sml:84-100`).  HOL's proof is 13 lines; this
+    port is 94 lines (65 own + 29 helpers, about 7.2x) because coinduction,
+    Vis inversion, and list induction are explicit (disclosed in the manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "prune_eq_bisimilar_up_to_oom" 84]
 theorem holPrune_eq_bisimilar_up_to_oom {α ε : Type} (exact : Bool)
@@ -587,10 +593,10 @@ theorem holTraceRel_simps {α : Type} :
     fun exact io => HolTraceRel.termination exact io,
     fun e exact io r => HolTraceRel.finalFFI exact io e r⟩
 
-/-- HOL `trace_rel_CONS` (`backend_itreeProofScript.sml:123-129`).  The proof
-    is longer than 2x HOL's proof because the indexed constructors and prefix
-    case are inverted explicitly (disclosed in the manifest). -/
--- Proof length: HOL 2 lines; Lean 23 proof lines (about 11.5x).
+/-- HOL `trace_rel_CONS` (`backend_itreeProofScript.sml:123-129`).  HOL's
+    proof is 2 lines; this port is 23 lines (about 11.5x) because the indexed
+    constructors and prefix case are inverted explicitly (disclosed in the
+    manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "trace_rel_CONS" 123]
 theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
@@ -624,32 +630,34 @@ theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
 
 /-- HOL `ffi_invariant_simps` (`backend_itreeProofScript.sml:131`).  The HOL
     free variables `e` and `g` are named `eVis` and `gVis` to avoid shadowing
-    the bound `e` in the first conjunct; the statement is alpha-equivalent. -/
--- Proof length: HOL 1 line; Lean 4 proof lines + 40 helper lines (about 44x).
+    the bound `e` in the first conjunct; the statement is alpha-equivalent.
+    The three conjuncts keep HOL's independent answer type variables ε, ζ, η.
+    HOL's proof is 1 line; this port is 22 lines (4 own + 18 helpers, about
+    22x) because the generated coinductive cases are expanded through helpers. -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "ffi_invariant_simps" 131 (total_function_inhabitants := [ρ])]
-theorem HolFfiInvariant_simps {A B γ ε ρ : Type} [Nonempty ρ]
+theorem HolFfiInvariant_simps {A B γ ε ζ η ρ : Type} [Nonempty ρ]
     (f : (A × B × List γ) → HolFfiOutcome → ρ) (x : ρ)
     (eVis : A × B × List γ)
-    (gVis : (HolFfiOutcome ⊕ List ε) →
-      HolDivItree (HolFfiOutcome ⊕ List ε) (A × B × List γ) ρ) :
+    (gVis : (HolFfiOutcome ⊕ List η) →
+      HolDivItree (HolFfiOutcome ⊕ List η) (A × B × List γ) ρ) :
     (HolFfiInvariant (δ := ε) f (holDivTreeRet x) ↔
       ∀ (e : A × B × List γ) (input : HolFfiOutcome), x ≠ f e input) ∧
-    (HolFfiInvariant (δ := ε) f holDivDiv ↔ True) ∧
-    (HolFfiInvariant (δ := ε) f (holDivVis eVis gVis) ↔
+    (HolFfiInvariant (δ := ζ) f holDivDiv ↔ True) ∧
+    (HolFfiInvariant (δ := η) f (holDivVis eVis gVis) ↔
       (∀ outcome : HolFfiOutcome,
         gVis (.inl outcome) = holDivTreeRet (f eVis outcome)) ∧
-      (∀ input : List ε, input.length ≠ eVis.2.2.length →
+      (∀ input : List η, input.length ≠ eVis.2.2.length →
         gVis (.inr input) = holDivTreeRet (f eVis .failed)) ∧
-      ∀ input : List ε, input.length = eVis.2.2.length →
+      ∀ input : List η, input.length = eVis.2.2.length →
         HolFfiInvariant f (gVis (.inr input))) := by
   refine ⟨?_, ?_, ?_⟩
   · exact holFfiInvariant_ret f x
-  · simp [holFfiInvariant_div]
+  · simp [holFfiInvariant_div (δ := ζ)]
   · exact holFfiInvariant_vis f eVis gVis
 
-/-- HOL `extend_no_oom` (`backend_itreeProofScript.sml:173-180`).  The proof
-    is slightly longer than 2x HOL's short proof because the flag and
+/-- HOL `extend_no_oom` (`backend_itreeProofScript.sml:173-180`).  HOL's
+    proof is 2 lines; this port is 11 lines (about 5.5x) because the flag and
     disjunction cases are explicit (disclosed in the manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "extend_no_oom" 173]
@@ -692,9 +700,9 @@ private theorem holEval_ret_ne_finalFFI {width : Nat} [NeZero width]
       exact holEvalTo'_Ret_FinalFFI k mc ms p out mc' ms' (by rw [hres, h])
 
 /-- HOL `ffi_invariant_itree_of`
-    (`backend_itreeProofScript.sml:146-155`).  The proof is longer than 2x
-    HOL's proof because the coinduction relation and holInterp step cases are
-    explicit (disclosed in the manifest). -/
+    (`backend_itreeProofScript.sml:146-155`).  HOL's proof is 6 lines; this
+    port is 54 lines (45 own + 9 helpers, about 9x) because the coinduction
+    relation and holInterp step cases are explicit (disclosed in the manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "ffi_invariant_itree_of" 146]
 theorem holFfiInvariant_itreeOf {σ : Type} (st : State σ) (env : SemEnv Value)
@@ -747,9 +755,10 @@ theorem holFfiInvariant_itreeOf {σ : Type} (st : State σ) (env : SemEnv Value)
   exact hinterp env (.dstep (holDstateOf st) (.decl (.dlocal [] prog)) [])
 
 /-- HOL `ffi_invariant_machine_sem_itree`
-    (`backend_itreeProofScript.sml:157-171`).  The proof is longer than 2x
-    HOL's proof because the coinduction relation, holEval helper, and step
-    cases are explicit (disclosed in the manifest). -/
+    (`backend_itreeProofScript.sml:157-171`).  HOL's proof is 11 lines; this
+    port is 57 lines (34 own + 23 helpers, about 5.2x) because the coinduction
+    relation, holEval helper, and step cases are explicit (disclosed in the
+    manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "ffi_invariant_machine_sem_itree" 157 (words_as_type_indexed_bitvec)]
 theorem holFfiInvariant_machineSemItree {width : Nat} [NeZero width]
@@ -791,7 +800,9 @@ theorem holFfiInvariant_machineSemItree {width : Nat} [NeZero width]
         rcases hfi : f input with ⟨mc', ms'⟩
         exact ⟨mc', ms', rfl⟩
 
-private theorem tracePrefix_succ_vis_backend {σ ρ : Type} [Nonempty ρ]
+/-- Successor `tracePrefix` equation for a `Vis` tree, a proof helper, not a
+    separate HOL declaration. -/
+theorem tracePrefix_succ_vis_backend {σ ρ : Type} [Nonempty ρ]
     (n : Nat) (oracle : HolOracle σ) (ffiSt : σ)
     (s : HolFfiName) (conf ws : List (BitVec 8))
     (f : HolFfiOutcome ⊕ List (BitVec 8) →
@@ -808,7 +819,9 @@ private theorem tracePrefix_succ_vis_backend {σ ρ : Type} [Nonempty ρ]
   conv_lhs => unfold tracePrefix
   rfl
 
-private theorem tracePrefix_succ_ret_backend {σ ρ : Type} [Nonempty ρ]
+/-- Successor `tracePrefix` equation for a returned value, a proof helper, not a
+    separate HOL declaration. -/
+theorem tracePrefix_succ_ret_backend {σ ρ : Type} [Nonempty ρ]
     (n : Nat) (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
     tracePrefix (n + 1) (oracle, ffiSt)
       (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
@@ -816,7 +829,9 @@ private theorem tracePrefix_succ_ret_backend {σ ρ : Type} [Nonempty ρ]
   conv_lhs => unfold tracePrefix
   simp [holDivRet_rep_nil]
 
-private theorem tracePrefix_succ_div_backend {σ ρ : Type} [Nonempty ρ]
+/-- Successor `tracePrefix` equation for divergence, a proof helper, not a
+    separate HOL declaration. -/
+theorem tracePrefix_succ_div_backend {σ ρ : Type} [Nonempty ρ]
     (n : Nat) (oracle : HolOracle σ) (ffiSt : σ) :
     tracePrefix (n + 1) (oracle, ffiSt)
       (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
@@ -871,7 +886,9 @@ private theorem tracePrefix_succ_vis_inl {ρ : Type} [Nonempty ρ]
       tracePrefix n (holListOracle, .inl out :: xs) (f (.inl out)) := by
   rw [tracePrefix_listOracle_inl]
 
-private theorem tracePrefix_succ_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
+/-- `tracePrefix` for a list-oracle byte mismatch on `Vis`, a proof helper, not a
+    separate HOL declaration. -/
+theorem tracePrefix_succ_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
     (n : Nat) (ws1 : List (BitVec 8))
     (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
     (e : AltSemantics.FfiEvent)
@@ -883,7 +900,9 @@ private theorem tracePrefix_succ_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
   rw [tracePrefix_listOracle_inr]
   simp only [ite_eq_left hne]
 
-private theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
+/-- `tracePrefix` for a list-oracle byte match on `Vis`, a proof helper, not a
+    separate HOL declaration. -/
+theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
     (n : Nat) (ws1 : List (BitVec 8))
     (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
     (e : AltSemantics.FfiEvent)
@@ -900,7 +919,9 @@ private theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
     simp [hlen]
   simp only [ite_eq_right hnot]
 
-private theorem tracePrefix_one_ret {σ ρ : Type} [Nonempty ρ]
+/-- One-step `tracePrefix` for a returned value, a proof helper, not a separate
+    HOL declaration. -/
+theorem tracePrefix_one_ret {σ ρ : Type} [Nonempty ρ]
     (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
     tracePrefix 1 (oracle, ffiSt)
       (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
@@ -963,7 +984,9 @@ private theorem tracePrefix_one_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
   simpa [tracePrefix, ite_eq_left hne] using
     tracePrefix_listOracle_inr (ρ := ρ) 0 ws1 xs e f
 
-private theorem tracePrefix_one_vis_inr_match {ρ : Type} [Nonempty ρ]
+/-- One-step `tracePrefix` for a matching list-oracle `Vis`, a proof helper, not
+    a separate HOL declaration. -/
+theorem tracePrefix_one_vis_inr_match {ρ : Type} [Nonempty ρ]
     (ws1 : List (BitVec 8))
     (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
     (e : AltSemantics.FfiEvent)
@@ -1116,9 +1139,9 @@ private theorem holSameUpToOom_finalFFI_backend {α : Type} (exact : Bool)
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, r, rfl, rfl⟩))))
 
 /-- HOL `safe_itree_trace_prefix_Error`
-    (`backend_itreeProofScript.sml:182-206`).  The proof is longer than 2x
-    HOL's proof because the induction, convention case splits, and oracle trace
-    equation are explicit (disclosed in the manifest). -/
+    (`backend_itreeProofScript.sml:182-206`).  HOL's proof is 15 lines; this
+    port is 44 lines (about 2.9x) because the induction, convention case
+    splits, and oracle trace equation are explicit (disclosed in the manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "safe_itree_trace_prefix_Error" 182]
 theorem holSafeItree_tracePrefix_Error {σ : Type} (n : Nat)
@@ -1174,10 +1197,10 @@ theorem holSafeItree_tracePrefix_Error {σ : Type} (n : Nat)
               ⟨hconv, hrestSafe⟩
 
 /-- HOL `trace_rel_IMP_bisimilar_up_to_oom`
-    (`backend_itreeProofScript.sml:208-305`).  The proof is longer than 2x
-    HOL's proof because the trace-prefix equations for the path-function
-    carrier and the list-oracle state cases are explicit (disclosed in the
-    manifest). -/
+    (`backend_itreeProofScript.sml:208-305`).  HOL's proof is 87 lines; this
+    port is 539 lines (453 own + 86 helpers, about 6.2x) because the
+    trace-prefix equations for the path-function carrier and the list-oracle
+    state cases are explicit (disclosed in the manifest). -/
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "trace_rel_IMP_bisimilar_up_to_oom" 208]
 theorem holTraceRel_IMP_bisimilarUpToOom (exact : Bool)
