@@ -12,11 +12,11 @@ open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
 
 /-- Original `papp_complete` (`pegCompleteScript.sml:1670`): completeness for
-    the `nPConApp` constructor-application spine.  Length note: HOL proves this
-    in 72 lines; Lean is 221 lines in this file plus the shared
-    CompletenessBasic module (141 lines) and the separate `extend_Pbase_list`
-    helper (44 lines in PatternCorollaries), 406 lines in total, about 5.6x
-    HOL, disclosed per Q27. -/
+    the `nPConApp` constructor-application spine.  Length note: HOL is 72 lines
+    from the Theorem line through QED; Lean is 221 lines in this file plus the
+    shared `CompletenessBasic` module (141 lines) and the separate
+    `extend_Pbase_list` helper (44 lines in PatternCorollaries), 406 lines in
+    total, about 5.6x HOL, disclosed per Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "papp_complete"]
 theorem papp_complete (master : List (Token × Locs))
     (h : (∀ (pt' : PT) (pfx' : List (Token × Locs)) (N : Nonterminal)

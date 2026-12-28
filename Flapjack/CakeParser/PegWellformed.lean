@@ -700,7 +700,9 @@ theorem coreloop_TopLevelDecs_total (i : List (Token × Locs)) :
 
 /-- Original `owhile_TopLevelDecs_total` (`cmlPEGScript.sml:805`): the unfolded
     `OWHILE` form of `coreloop_TopLevelDecs_total`.  HOL derives it by
-    rewriting with `coreloop_def`. -/
+    rewriting with `coreloop_def`.  Length note: HOL is 2 lines as a one-line
+    `SIMP_RULE` theorem (1 proof line); Lean statement and proof are 11 lines
+    (7 proof lines), about 5.5x whole (7x proof against proof). -/
 @[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "owhile_TopLevelDecs_total"]
 theorem owhile_TopLevelDecs_total (i : List (Token × Locs)) :
     ∃ r, holOWHILE (fun s => match s with | .result _ => false | _ => true)

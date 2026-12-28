@@ -172,9 +172,10 @@ theorem pegEvalChoicelNil {α β δ ε : Type} (G : Peg α β (List δ) ε)
     CakeML ordered choice succeeds on the head, or fails on the head and then
     resolves the tail with the merged error position.
 
-    Length note: the Lean proof is about 19 lines against HOL's 5-line proof,
-    because it spells out the two directions of the expanded choice cases
-    instead of HOL's `srw_ss` and `metis_tac`. -/
+    Length note: HOL is 18 lines from the Theorem line through QED (5 proof
+    lines); Lean statement and proof are 34 lines (19 proof lines), about 1.9x
+    whole (3.8x proof against proof), because it spells out the two directions
+    of the expanded choice cases instead of HOL's `srw_ss` and `metis_tac`. -/
 @[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_choicel_CONS"]
 theorem pegEval_choicelCml_CONS {α β δ ε : Type}
     (x : PegResult (List (α × Locs)) (List δ) ε) (G : Peg α β (List δ) ε)

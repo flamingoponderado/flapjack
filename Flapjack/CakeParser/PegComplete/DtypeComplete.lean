@@ -61,9 +61,10 @@ private theorem dtype_parse_parts
     simpa using hres
 
 /-- Original `dtype_complete` (`pegCompleteScript.sml:1769`): completeness for
-    the `nDType` type spine.  Length note: HOL proves this in 129 lines; this
-    file is 400 lines including the `dtype_parse_parts` and `TK_injective`
-    helpers, about 3.1x HOL and disclosed per Q27. -/
+    the `nDType` type spine.  Length note: HOL is 122 lines from the Theorem
+    line through QED; this file is 400 lines including the `dtype_parse_parts`
+    and `TK_injective` helpers, plus the shared `CompletenessBasic` module
+    (141 lines), 541 lines total, about 4.4x HOL and disclosed per Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "dtype_complete"]
 theorem dtype_complete (master : List (Token × Locs))
     (h : (∀ (pt' : PT) (pfx' : List (Token × Locs))

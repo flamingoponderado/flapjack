@@ -131,10 +131,11 @@ private theorem linfixTarget_to_eval
   exact ⟨i1, [cpt0], List.flatten l, eo1, hC, hrpt, by simp [heq]⟩
 
 /-- Original `peg_linfix_complete` (`pegCompleteScript.sml:1898`): completeness
-    for the `peg_linfix` left-associative operator chain.  Length note: HOL
-    proves this in 125 lines; this file is 441 lines including the
-    `sep_failure_of_stop`, `leftInsertGen_mkLinfix`, `LinfixTarget` and
-    conversion helpers, about 3.5x HOL and disclosed per Q27. -/
+    for the `peg_linfix` left-associative operator chain.  Length note: HOL is
+    125 lines from the Theorem line through QED; this file is 441 lines
+    including the `sep_failure_of_stop`, `leftInsertGen_mkLinfix`,
+    `LinfixTarget` and conversion helpers, about 3.5x HOL and disclosed per
+    Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_linfix_complete"]
 theorem peg_linfix_complete
     (SEP : Symbol Token Nonterminal) (C : Symbol Token Nonterminal)

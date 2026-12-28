@@ -96,7 +96,10 @@ theorem peg_respects_firstSets' (eo : Option (Locs × List HolChar))
 /-- Original `peg_eval_TyOp_LparT[local,simp]` (`pegCompleteScript.sml:1131`):
     `nTyOp` cannot succeed on an input starting with `(`. HOL derives it from
     `peg_respects_firstSets'`; the Lean proof is the same argument with the
-    ported `NTS_in_PEG_exprs` membership and `notPeg0_nTyOp`. -/
+    ported `NTS_in_PEG_exprs` membership and `notPeg0_nTyOp`.  Length note:
+    HOL is 5 lines from the Theorem line through QED (1 proof line); Lean
+    statement and proof are 14 lines (8 proof lines), about 2.8x whole (8x
+    proof against proof). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_TyOp_LparT"]
 theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
     (i : List (Token × Locs))

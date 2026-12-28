@@ -317,7 +317,7 @@
     {"bytes": 8538, "out": "clossem_generated_size_probe.out", "rows": 21, "sha256": "14de6cd74b8a953a2a9edfeaf0050589fbc0f625046dde50b64b351fe5fba0ca"},
     {"bytes": 27060, "out": "cml_ntprops_typed_probe.out", "rows": 81, "sha256": "05d268bb2ab964bd073fafaaa4f8d687c5d5803b506bf82fba79f9f7570a2024"},
     {"bytes": 3921, "out": "cml_parse_typed_probe.out", "rows": 8, "sha256": "7cb01ea1d290a686817c4739b3a543019e1282bc8cb01a1cb606b5d1b927ea0c"},
-    {"bytes": 101351, "out": "cml_peg_typed_probe.out", "rows": 43, "sha256": "11f8e769e831aa5b38a49658e4dd0227512a9f1101da8bb4d1d1f062c45991c3"},
+    {"bytes": 101351, "out": "cml_peg_typed_probe.out", "rows": 43, "sha256": "2189a08956f402a1f827fd21fce837cd18a11c81f26881865a98a2d10f4b7552"},
     {"bytes": 19985, "out": "cml_ptree_conversion_props_typed_probe.out", "rows": 50, "sha256": "a90d6b39e427ab2ab2fa33a333921b850ce9f86adacd5cdd3a200ef56237c119"},
     {"bytes": 23161, "out": "cml_ptree_conversion_source_probe.out", "rows": 29, "sha256": "03b318f00dbce3e19ce820bf76dbb75a8f30d51c5eb40113599a81deef880f83"},
     {"bytes": 1359, "out": "code_rel_probe.out", "rows": 12, "sha256": "0559bf17f96c64ae36db4fa489b78498f46371b7283616c9ec61145900840cf0"},

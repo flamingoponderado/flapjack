@@ -15,9 +15,7 @@ fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
 
 (* capture "Type_input_monotone_typed" "Type_input_monotone" *)
 val _ = show_term "Type_input_monotone_typed"
-  (Parse.Term `∀ (N :MMLnonT) (i0 :(token # locs) list) (i :(token # locs) list)
-      (r :(token, MMLnonT, locs) parsetree list) (sfx :(token # locs) list)
-      (eo :(locs # string) option).
+  (Parse.Term `∀N i0 i r sfx eo.
      N ∈ {nTypeList2; nTypeList1; nType; nPType; nDType; nTbase} ∧
      (i ≠ [] ⇒ FST (HD i) ∈ stoppers N) ∧
      (i = [] ∧ sfx ≠ [] ⇒ FST (HD sfx) ∈ stoppers N) ∧

@@ -57,6 +57,6 @@ val _ = emit "owhile_TopLevelDecs_total_typed" cmlPEGTheory.owhile_TopLevelDecs_
 
 fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
 val _ = show_term "frange_image_typed"
-  (Parse.Term `FRANGE (fm :'a |-> 'b) = IMAGE (FAPPLY fm) (FDOM fm)`);
+  (Parse.Term `FRANGE fm = IMAGE (FAPPLY fm) (FDOM fm)`);
 val _ = show_term "subexprs_pnt_typed"
-  (Parse.Term `subexprs (pnt (n :MMLnonT)) = {pnt n}`);
+  (Parse.Term `subexprs (pnt n) = {pnt n}`);

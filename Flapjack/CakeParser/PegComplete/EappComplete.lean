@@ -50,9 +50,10 @@ private theorem eapp_parse_parts
     simpa using hres
 
 /-- Original `eapp_complete` (`pegCompleteScript.sml:907`): completeness for
-    the `nEapp` application spine.  Length note: HOL proves this in 88 lines;
-    this file is 320 lines including the `eapp_parse_parts` helper, about 3.6x
-    HOL and disclosed per Q27. -/
+    the `nEapp` application spine.  Length note: HOL is 88 lines from the
+    Theorem line through QED; this file is 320 lines including the
+    `eapp_parse_parts` helper, plus the shared `CompletenessBasic` module
+    (141 lines), 461 lines total, about 5.2x HOL and disclosed per Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "eapp_complete"]
 theorem eapp_complete (master : List (Token × Locs))
     (h : (∀ (pt' : PT) (pfx' : List (Token × Locs))

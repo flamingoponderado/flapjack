@@ -13,9 +13,9 @@ open Flapjack.Basis.Pure.MlString
 
 /-- Original `Pattern_input_monotone` (`pegCompleteScript.sml:1645`):
     the `FORALL_AND_THM` split of `Pattern_input_monotone0` into its
-    success and list parts.  Length note: HOL proves it in 2 lines; Lean
-    reapplies the two conjuncts of `pattern_input_monotone0` explicitly
-    (9 proof lines, about 4.5x). -/
+    success and list parts.  Length note: HOL is 2 lines from the Theorem
+    line through the `SIMP_RULE` definition; Lean statement and proof are 30
+    lines (9 proof lines), about 15x whole (4.5x proof against proof). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "Pattern_input_monotone"]
 theorem pattern_input_monotone :
@@ -51,8 +51,9 @@ theorem pattern_input_monotone :
 
 /-- Original `extend_Pbase_list` (`pegCompleteScript.sml:1648`): append one
     more successful `nPbase` result to a completed list parse.  Length note:
-    HOL proves it by induction in 18 lines; Lean uses the same induction with
-    `pattern_input_monotone` for the head step (about 35 lines). -/
+    HOL is 21 lines from the Theorem line through QED (12 proof lines); Lean
+    statement and proof are 38 lines (27 proof lines), about 1.8x whole (2.25x
+    proof against proof). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "extend_Pbase_list"]
 theorem extend_Pbase_list

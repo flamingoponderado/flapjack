@@ -76,7 +76,7 @@ theorem localiseTopDecsComputable_eq {width : Nat} [NeZero width]
   unfold localiseTopDecsComputable localiseTopDecs
   simp [empty_compareComputable]
 
-/-- Executable `parse_topdecs_to_ast`: lex, fuel-parse and convert source to
+/-- Executable `parse_topdecs_to_ast`: lex, parse and convert source to
 localised top-level declarations. -/
 def parseTopDecs {width : Nat} [NeZero width] (s : List HolChar) :
     Sum (List (DeclHOL width)) (List (MlString × Locs)) :=
