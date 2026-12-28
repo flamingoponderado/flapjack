@@ -16,6 +16,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 section
 variable {width : Nat} [NeZero width] {C F : Type}
 
@@ -31,17 +33,17 @@ theorem fetchSingle {pc : Nat} {x : LabLineHOL width}
   exact h.1
 
 theorem relClock {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t) :
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t) :
     t.clock = s.clock := rel.2.2.2.2.2.2.2.1
 
 theorem relFfi {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t) :
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t) :
     t.ffi = s.ffi := rel.2.2.2.2.2.2.1
 
 /-- `Halt` case. -/
 theorem flattenCorrectHalt (s1 : StackSemStateFiniteExact width C F) (v : Nat) :
-    FlattenProp (.halt v : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
+    FlattenProp lay (.halt v : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
   rw [StackSemEvaluate.evaluate_halt] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.labAsm .halt 0 [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -67,8 +69,8 @@ theorem flattenCorrectHalt (s1 : StackSemStateFiniteExact width C F) (v : Nat) :
 
 /-- `Inst` case. -/
 theorem flattenCorrectInst (s1 : StackSemStateFiniteExact width C F) (i : HolInst width) :
-    FlattenProp (.inst i : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.inst i : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_inst] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.asmi (.inst i)) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -94,7 +96,7 @@ theorem flattenCorrectInst (s1 : StackSemStateFiniteExact width C F) (i : HolIns
 
 /-- Every installed StackSem procedure has a LabSem entry position. -/
 theorem codeLookupLocToPc {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t) :
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t) :
     ∀ k, (sptLookup k s.code).isSome → (locToPc k 0 t.code).isSome := by
   intro k hk
   obtain ⟨prog, hp⟩ := Option.isSome_iff_exists.mp hk
@@ -103,8 +105,8 @@ theorem codeLookupLocToPc {s : StackSemStateFiniteExact width C F}
 
 /-- `Tick` case. -/
 theorem flattenCorrectTick (s1 : StackSemStateFiniteExact width C F) :
-    FlattenProp (.tick : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.tick : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_tick] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.asmi (.inst .skip)) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -137,7 +139,7 @@ theorem flattenCorrectTick (s1 : StackSemStateFiniteExact width C F) :
 /-- Shared step of `Return` and `Raise`: a register jump to a `Loc`. -/
 theorem jumpRegLoc {s : StackSemStateFiniteExact width C F}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F} {reg l1 l2 : Nat}
-    (rel : stateRel s t1)
+    (rel : stateRel lay s t1)
     (fetch : asmFetchAux t1.pc t1.code = some (.asm (.asmi (.jumpReg reg)) [] 0))
     (hreg : t1.regs reg = .loc l1 l2) :
     ∃ (ck : Nat) (t2 : Flapjack.Compiler.Backend.LabSem.State width C F),
@@ -146,7 +148,7 @@ theorem jumpRegLoc {s : StackSemStateFiniteExact width C F}
       t2.lenReg = t1.lenReg ∧ t2.ptrReg = t1.ptrReg ∧ t2.len2Reg = t1.len2Reg ∧
       t2.ptr2Reg = t1.ptr2Reg ∧ t2.linkReg = t1.linkReg ∧ t1.code <+: t2.code ∧
       (∀ k, (sptLookup k s.code).isSome → (locToPc k 0 t2.code).isSome) ∧
-      ∀ w, locToPc l1 l2 t2.code = some w → w = t2.pc ∧ stateRel s t2 := by
+      ∀ w, locToPc l1 l2 t2.code = some w → w = t2.pc ∧ stateRel lay s t2 := by
   cases hpc : locToPc l1 l2 t1.code with
   | none =>
     refine ⟨1, { t1 with clock := t1.clock + 1 }, fun ck1 => ?_, rfl, rfl, rfl, rfl, rfl,
@@ -168,8 +170,8 @@ theorem jumpRegLoc {s : StackSemStateFiniteExact width C F}
 
 /-- `Return` case. -/
 theorem flattenCorrectRet (s1 : StackSemStateFiniteExact width C F) (v : Nat) :
-    FlattenProp (.ret v : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.ret v : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_ret] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.asmi (.jumpReg v)) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -183,8 +185,8 @@ theorem flattenCorrectRet (s1 : StackSemStateFiniteExact width C F) (v : Nat) :
 
 /-- `Raise` case. -/
 theorem flattenCorrectRaise (s1 : StackSemStateFiniteExact width C F) (v : Nat) :
-    FlattenProp (.raise v : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.raise v : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_raise] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.asmi (.jumpReg v)) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -198,8 +200,8 @@ theorem flattenCorrectRaise (s1 : StackSemStateFiniteExact width C F) (v : Nat) 
 
 /-- `Break` case. -/
 theorem flattenCorrectBreak (s1 : StackSemStateFiniteExact width C F) (k : Nat) :
-    FlattenProp (.break k : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, -, rel, -, inst, labs⟩
+    FlattenProp lay (.break k : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, -, rel, -, inst, -, labs⟩
   rw [StackSemEvaluate.evaluate_break] at ev
   simp only [Prod.mk.injEq] at ev
   obtain ⟨rfl, rfl⟩ := ev
@@ -225,8 +227,8 @@ theorem flattenCorrectBreak (s1 : StackSemStateFiniteExact width C F) (k : Nat) 
 
 /-- `LocValue` case. -/
 theorem flattenCorrectLocValue (s1 : StackSemStateFiniteExact width C F) (reg l1 l2 : Nat) :
-    FlattenProp (.locValue reg l1 l2 : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.locValue reg l1 l2 : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_locValue] at ev
   have fetch : asmFetchAux t1.pc t1.code =
       some (.labAsm (.locValue reg (.lab l1 l2)) 0 [] 0) :=
@@ -249,9 +251,9 @@ theorem flattenCorrectLocValue (s1 : StackSemStateFiniteExact width C F) (reg l1
     exact absurd ev.1.symm nerr
 
 theorem stateRelWithCodeBuffer {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     (cb : WordSemBuffer width 8) :
-    stateRel { s with codeBuffer := cb } { t with codeBuffer := cb } := by
+    stateRel lay { s with codeBuffer := cb } { t with codeBuffer := cb } := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, _, h23, h24, h25, h26, h27, h28, h29⟩ := rel
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
@@ -259,8 +261,8 @@ theorem stateRelWithCodeBuffer {s : StackSemStateFiniteExact width C F}
 
 /-- `CodeBufferWrite` case. -/
 theorem flattenCorrectCodeBufferWrite (s1 : StackSemStateFiniteExact width C F) (r1 r2 : Nat) :
-    FlattenProp (.codeBufferWrite r1 r2 : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.codeBufferWrite r1 r2 : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_codeBufferWrite] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.cbw r1 r2) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appList'] using inst)
@@ -296,8 +298,8 @@ theorem jumpStep {t : Flapjack.Compiler.Backend.LabSem.State width C F} {n L p :
 
 /-- `Continue` case. -/
 theorem flattenCorrectContinue (s1 : StackSemStateFiniteExact width C F) (k : Nat) :
-    FlattenProp (.continue k : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, -, rel, -, inst, -⟩
+    FlattenProp lay (.continue k : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, -, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_continue] at ev
   simp only [Prod.mk.injEq] at ev
   obtain ⟨rfl, rfl⟩ := ev

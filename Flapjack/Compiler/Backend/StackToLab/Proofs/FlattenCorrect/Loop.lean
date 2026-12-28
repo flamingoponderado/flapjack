@@ -16,6 +16,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 section
 variable {width : Nat} [NeZero width] {C F : Type}
 
@@ -23,18 +25,18 @@ variable {width : Nat} [NeZero width] {C F : Type}
 theorem loopReentry {body : HolProg width} {s1' : StackSemStateFiniteExact width C F}
     {res : Option (StackSemResult width)} {n l l1 : Nat} {cs bs : List Nat}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F}
-    {xs : AppList (LabLineHOL width)} {nr : Bool}
-    (h1 : flattenHOL false body n (l + 2) (l :: cs) ((l + 1) :: bs) = (xs, nr, l1))
+    {xs cx : AppList (LabLineHOL width)} {nr : Bool}
+    (h1 : flattenHOL hint false body n (l + 2) (l :: cs) ((l + 1) :: bs) = (xs, nr, l1, cx))
     (fetchJ : asmFetchAux (t1.pc + ((appListAppend xs).filter (fun x => !isLabelHOL x)).length)
       t1.code = some (.labAsm (.jump (.lab n l)) 0 [] 0))
     (hc : StackSemControl.contLoop res = true)
-    (bh : FlattenConcl body false res s1' n (l + 2) (l :: cs) ((l + 1) :: bs) t1) :
+    (bh : FlattenConcl lay hint body false res s1' n (l + 2) (l :: cs) ((l + 1) :: bs) t1) :
     ∃ (ck : Nat) (t2 : Flapjack.Compiler.Backend.LabSem.State width C F),
       (∀ ck1, evaluate { t1 with clock := t1.clock + ck + ck1 } =
         evaluate { t2 with clock := t2.clock + ck1 }) ∧
       t2.lenReg = t1.lenReg ∧ t2.ptrReg = t1.ptrReg ∧ t2.len2Reg = t1.len2Reg ∧
       t2.ptr2Reg = t1.ptr2Reg ∧ t2.linkReg = t1.linkReg ∧ t1.code <+: t2.code ∧
-      stateRel s1' t2 ∧ ∀ p c, locToPc n l t2.code = some p →
+      stateRel lay s1' t2 ∧ ∀ p c, locToPc n l t2.code = some p →
         evaluate { t2 with clock := c + 1 } = evaluate { t2 with pc := p, clock := c } := by
   cases res with
   | none =>
@@ -56,13 +58,13 @@ theorem loopReentry {body : HolProg width} {s1' : StackSemStateFiniteExact width
 
 /-- Results with the same halt view and result view have the same
 conclusion, for any program, label stacks and next label. -/
-theorem flattenConclResult {p p' : HolProg width} {t t' : Bool} {x y : StackSemResult width}
+theorem flattenConclResult {hint' : Nat → Nat} {p p' : HolProg width} {t t' : Bool} {x y : StackSemResult width}
     {s2 : StackSemStateFiniteExact width C F} {n n' l l' : Nat} {cs bs cs' bs' : List Nat}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F}
     (hh : haltView (some x) = haltView (some y))
     (hr : resultView x n cs bs = resultView y n' cs' bs')
-    (h : FlattenConcl p t (some x) s2 n l cs bs t1) :
-    FlattenConcl p' t' (some y) s2 n' l' cs' bs' t1 := by
+    (h : FlattenConcl lay hint p t (some x) s2 n l cs bs t1) :
+    FlattenConcl lay hint' p' t' (some y) s2 n' l' cs' bs' t1 := by
   obtain ⟨ck, t2, h⟩ := h
   refine ⟨ck, t2, ?_⟩
   revert h
@@ -75,23 +77,25 @@ theorem flattenConclResult {p p' : HolProg width} {t t' : Bool} {x y : StackSemR
 
 /-- `Loop` case. -/
 theorem flattenCorrectLoop (s1 : StackSemStateFiniteExact width C F) (body : HolProg width)
-    (ih : FlattenIH (.loop body) s1) : FlattenProp (.loop body) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, labs⟩
+    (ih : FlattenIH lay (.loop body) s1) : FlattenProp lay (.loop body) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, cold, labs⟩
   rw [StackSemEvaluate.evaluate_loop, StackSemEvaluateClock.fixClockEvaluate] at ev
   simp only [StackProps.callArgs] at ca
-  have tf : flattenHOL t (.loop body) n l cs bs = flattenHOL false (.loop body) n l cs bs := by
+  have tf : flattenHOL hint t (.loop body) n l cs bs = flattenHOL hint false (.loop body) n l cs bs := by
     cases t
     · rfl
     · exact flattenTF (by simp [isSeqHOL])
-  rcases h1 : flattenHOL false body n (l + 2) (l :: cs) ((l + 1) :: bs) with ⟨xs, nr1, l1⟩
-  have hflat : appListAppend (flattenHOL t (.loop body) n l cs bs).1 =
+  rcases h1 : flattenHOL hint false body n (l + 2) (l :: cs) ((l + 1) :: bs) with ⟨xs, nr1, l1, cx⟩
+  have hflat : appListAppend (flattenHOL hint t (.loop body) n l cs bs).1 =
       .label n l 0 :: (appListAppend xs ++
         [.labAsm (.jump (.lab n l)) 0 [] 0, .label n (l + 1) 0]) := by
     rw [tf, flattenHOL]; simp [h1, appListAppendAppend, appListAppendList]
-  have total : ((appListAppend (flattenHOL t (.loop body) n l cs bs).1).filter
+  have total : ((appListAppend (flattenHOL hint t (.loop body) n l cs bs).1).filter
       (fun x => !isLabelHOL x)).length =
       ((appListAppend xs).filter (fun x => !isLabelHOL x)).length + 1 := by
     rw [hflat]; simp [List.filter_append, isLabelHOL]
+  have coldX : coldInstalled cx t1.code := by
+    rw [tf, flattenHOL] at cold; simpa [h1] using cold
   have inst0 := inst
   rw [hflat] at inst
   obtain ⟨locL, inst1⟩ := labelAt inst
@@ -116,8 +120,8 @@ theorem flattenCorrectLoop (s1 : StackSemStateFiniteExact width C F) (body : Hol
     rintro rfl
     simp [StackSemControl.contLoop, StackSemControl.exitLoop] at ev
     exact nerr ev.1.symm
-  have bh := ih body s1 lt1 false res s1' n (l + 2) (l :: cs) ((l + 1) :: bs) t1
-    ⟨e1, nerrBody, rel, ca, by rw [h1]; exact instXs, labs'⟩
+  have bh := ih body s1 lt1 hint false res s1' n (l + 2) (l :: cs) ((l + 1) :: bs) t1
+    ⟨e1, nerrBody, rel, ca, by rw [h1]; exact instXs, by rw [h1]; exact coldX, labs'⟩
   by_cases hc : StackSemControl.contLoop res = true
   · rw [ite_eq_left hc] at ev
     obtain ⟨ck, t2, run, f1, f2, f3, f4, f5, pre, rel2, fetch2⟩ := loopReentry h1 fetchJ hc bh
@@ -134,12 +138,12 @@ theorem flattenCorrectLoop (s1 : StackSemStateFiniteExact width C F) (body : Hol
         simp only [StackSemStateOps.decClock]
         omega
       have locL2 := locToPcIsPrefix _ _ _ _ _ ⟨locL, pre⟩
-      have rel3 : stateRel (StackSemStateOps.decClock s1')
+      have rel3 : stateRel lay (StackSemStateOps.decClock s1')
           { t2 with pc := t1.pc, clock := t2.clock - 1 } := StateRel.stateRelDecClock rel2
-      have lh := ih (.loop body) (StackSemStateOps.decClock s1') lt2 t r s2 n l cs bs
+      have lh := ih (.loop body) (StackSemStateOps.decClock s1') lt2 hint t r s2 n l cs bs
         { t2 with pc := t1.pc, clock := t2.clock - 1 }
         ⟨ev, nerr, rel3, by rw [f1, f2, f3, f4, f5]; exact ca,
-          codeInstalledIsPrefix _ _ _ _ ⟨inst0, pre⟩,
+          codeInstalledIsPrefix _ _ _ _ ⟨inst0, pre⟩, coldInstalledPrefix cold pre,
           fun k hk => isSomeLocToPcPrefix ⟨labs k hk, pre⟩⟩
       refine flattenConclCompose (ck := ck) (t2 := { t2 with pc := t1.pc, clock := t2.clock - 1 })
         (fun ck1 => ?_) f1 f2 f3 f4 f5 pre rfl lh

@@ -231,7 +231,7 @@ theorem panToTargetLabStackLink {width : Nat} [NeZero width] {C F : Type}
       goodDimindex width ∧
       t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
       t.compileOracle = (fun n => ((coracle n).1,
-        StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
+        StackToLab.compileNoStubs stackConf.layout stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
       ¬t.failed = true ∧
       StackToLab.Proofs.MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
       StackRemove.maxStackAlloc ≤ maxHeap ∧
@@ -297,7 +297,7 @@ theorem panToTargetFullMakeInitAssumptions {width : Nat} [NeZero width] {S Q F C
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     holByteAligned (t.regs r1) = true ∧ holByteAligned (t.regs r2) = true ∧
     holByteAligned bitmapPtr = true ∧ t.regs r1 ≤ t.regs r2 ∧
@@ -322,14 +322,14 @@ theorem panToTargetFullMakeInitAssumptions {width : Nat} [NeZero width] {S Q F C
       (fun w => heapStackDm w || bitmapsDm w) sdm ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
       panCode col wprog bitmaps c'' fs p hcfg hmc hinit hisa hwtw hwts hnodup
   have hma := panToTargetMemoryAssumption (C := C) good regNames mc ffi t m bitmapPtr bitmapsDm
     (fun a => sdm a && holByteAligned a) ms
     (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
     bytes cbspace
-    (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+    (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
       mc.target.config.addrOffset sp []))
     bitmaps dataSp hpi
   exact ⟨good, rfl, rfl, hnf, hma, hcfg.2.2.2.2.2.2.2.2.2.2.2.1, hl, hpc, hio, hcc, hmd, hsmd,

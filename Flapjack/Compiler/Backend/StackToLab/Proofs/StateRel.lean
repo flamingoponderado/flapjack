@@ -18,6 +18,8 @@ open Flapjack Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabSem
 open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Same-module re-export of the canonical StackSem state roundtrip;
 infrastructure for the relation qualifier. -/
 theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
@@ -35,7 +37,7 @@ t.code)` is pointwise membership equivalence. -/
   (fmap_as_finite_support_relation := [StackSemStateFiniteExact.regs,
     StackSemStateFiniteExact.fpRegs])
   (words_as_type_indexed_bitvec)]
-def stateRel {width : Nat} [NeZero width] {C F : Type}
+def stateRel {width : Nat} [NeZero width] {C F : Type} (lay : Nat → Nat → Nat)
     (s : StackSemStateFiniteExact width C F)
     (t : Flapjack.Compiler.Backend.LabSem.State width C F) : Prop :=
   (∀ n v, s.regs.lookup n = some v → t.regs n = v) ∧
@@ -49,8 +51,10 @@ def stateRel {width : Nat} [NeZero width] {C F : Type}
   (∀ n prog, sptLookup n s.code = some prog →
     StackProps.callArgs prog t.ptrReg t.lenReg t.ptr2Reg t.len2Reg t.linkReg ∧
     ∃ pc, codeInstalled pc
-        (appListAppend (flattenHOL true prog n
+        (appListAppend (flattenHOL (lay n) true prog n
           (Compiler.Backend.StackAlloc.nextLabHOL prog 2) [] []).1) t.code ∧
+      coldInstalled (flattenHOL (lay n) true prog n
+          (Compiler.Backend.StackAlloc.nextLabHOL prog 2) [] []).2.2.2 t.code ∧
       locToPc n 0 t.code = some pc) ∧
   (∀ x, sptDomain s.code x ↔ x ∈ t.code.map (·.sectionId)) ∧
   (∀ sec ∈ t.code, LabProps.secLabelsOk sec) ∧
@@ -63,9 +67,9 @@ def stateRel {width : Nat} [NeZero width] {C F : Type}
   (∀ x : BitVec width, s.mdomain x = true → x.toNat % (width / 8) = 0) ∧
   (∀ x : BitVec width, s.shMdomain x = true → x.toNat % (width / 8) = 0) ∧
   s.codeBuffer = t.codeBuffer ∧
-  s.compile = (fun c p => t.compile c (p.map progToSectionHOL)) ∧
+  s.compile = (fun c p => t.compile c (p.map (progToSectionHOL lay))) ∧
   t.compileOracle = (fun n =>
-    ((s.compileOracle n).1, (s.compileOracle n).2.1.map progToSectionHOL)) ∧
+    ((s.compileOracle n).1, (s.compileOracle n).2.1.map (progToSectionHOL lay))) ∧
   (∀ k, (∀ np ∈ (s.compileOracle k).2.1,
       StackProps.callArgs np.2 t.ptrReg t.lenReg t.ptr2Reg t.len2Reg t.linkReg ∧
       (∀ l ∈ StackPropsCodeLabels.extractLabels np.2, l.1 = np.1 ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧
@@ -84,7 +88,7 @@ def stateRel {width : Nat} [NeZero width] {C F : Type}
 theorem locCheckImpLocToPc {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F} {l1 l2 : Nat} :
-    StackSem.locCheckExact s.code (l1, l2) ∧ stateRel s t1 →
+    StackSem.locCheckExact s.code (l1, l2) ∧ stateRel lay s t1 →
       ∃ v, locToPc l1 l2 t1.code = some v := by
   rintro ⟨check, rel⟩
   have code := rel.2.2.2.2.2.2.2.2.1
@@ -92,10 +96,10 @@ theorem locCheckImpLocToPc {width : Nat} [NeZero width] {C F : Type}
   · simp only at zero mem
     subst zero
     obtain ⟨prog, found⟩ := Option.isSome_iff_exists.mp mem
-    obtain ⟨_, pc, _, entry⟩ := code l1 prog found
+    obtain ⟨_, pc, _, _, entry⟩ := code l1 prog found
     exact ⟨pc, entry⟩
-  · obtain ⟨_, pc, installed, _⟩ := code key prog found
-    exact CodeInstalled.codeInstalledGetLabelsImp _ _ _ _ _ _ pc ⟨installed, labels⟩
+  · obtain ⟨_, pc, installed, ⟨pc', cold⟩, _⟩ := code key prog found
+    exact CodeInstalled.codeInstalledGetLabelsImp _ _ _ _ _ _ pc pc' ⟨installed, cold, labels⟩
 
 /-- Decrementing both clocks preserves the relation. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "state_rel_dec_clock"
@@ -105,7 +109,7 @@ theorem locCheckImpLocToPc {width : Nat} [NeZero width] {C F : Type}
 theorem stateRelDecClock {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} :
-    stateRel s t → stateRel (StackSemStateOps.decClock s) (LabSem.decClock t) := by
+    stateRel lay s t → stateRel lay (StackSemStateOps.decClock s) (LabSem.decClock t) := by
   rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩
   exact ⟨h1, h2, h3, h4, h5, h6, h7, by simp [StackSemStateOps.decClock, LabSem.decClock, h8],
@@ -120,7 +124,7 @@ theorem stateRelDecClock {width : Nat} [NeZero width] {C F : Type}
 theorem stateRelWithPc {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {pc : Nat} :
-    stateRel s t → stateRel s (updPc pc t) := id
+    stateRel lay s t → stateRel lay s (updPc pc t) := id
 
 /-- Setting both clocks to the same value preserves the relation. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "state_rel_with_clock"
@@ -130,7 +134,7 @@ theorem stateRelWithPc {width : Nat} [NeZero width] {C F : Type}
 theorem stateRelWithClock {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {k : Nat} :
-    stateRel s t → stateRel { s with clock := k } { t with clock := k } := by
+    stateRel lay s t → stateRel lay { s with clock := k } { t with clock := k } := by
   rintro ⟨h1, h2, h3, h4, h5, h6, h7, _, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩
   exact ⟨h1, h2, h3, h4, h5, h6, h7, rfl, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
@@ -145,7 +149,7 @@ preserves the relation. -/
 theorem setVarUpdReg {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {a : Nat} {b : WordLocW width} :
-    stateRel s t → stateRel (StackSemStateOps.setVar a b s) (updReg a b t) := by
+    stateRel lay s t → stateRel lay (StackSemStateOps.setVar a b s) (updReg a b t) := by
   rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩
   refine ⟨?_, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
@@ -164,8 +168,8 @@ theorem setVarUpdReg {width : Nat} [NeZero width] {C F : Type}
 theorem setVarWordUpdReg {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {a : Nat} {b : BitVec width} :
-    stateRel s t →
-      stateRel (StackSemStateOps.setVar a (.word b) s) (updReg a (.word b) t) :=
+    stateRel lay s t →
+      stateRel lay (StackSemStateOps.setVar a (.word b) s) (updReg a (.word b) t) :=
   setVarUpdReg
 
 /-- Writing the same value to a source and target FP register preserves the
@@ -177,7 +181,7 @@ relation. -/
 theorem setFpVarUpdFpReg {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {a : Nat} {b : BitVec 64} :
-    stateRel s t → stateRel (StackSemStateOps.setFpVar a b s) (updFpReg a b t) := by
+    stateRel lay s t → stateRel lay (StackSemStateOps.setFpVar a b s) (updFpReg a b t) := by
   rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩
   refine ⟨h1, ?_, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
@@ -198,7 +202,7 @@ theorem memStoreUpdMem {width : Nat} [NeZero width] {C F : Type}
     {s s1 : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {x : BitVec width}
     {y : WordLocW width} :
-    stateRel s t ∧ StackSemStateOps.memStore x y s = some s1 → stateRel s1 (updMem x y t) := by
+    stateRel lay s t ∧ StackSemStateOps.memStore x y s = some s1 → stateRel lay s1 (updMem x y t) := by
   rintro ⟨⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩, store⟩
   unfold StackSemStateOps.memStore at store
@@ -216,7 +220,7 @@ theorem memStoreUpdMem {width : Nat} [NeZero width] {C F : Type}
 theorem stateRelReadRegFlookupRegs {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {x : Nat} {y : WordLocW width} :
-    stateRel s t ∧ s.regs.lookup x = some y → y = t.regs x := by
+    stateRel lay s t ∧ s.regs.lookup x = some y → y = t.regs x := by
   rintro ⟨rel, found⟩
   exact (rel.1 x y found).symm
 
@@ -229,7 +233,7 @@ theorem stateRelReadRegFlookupRegs {width : Nat} [NeZero width] {C F : Type}
 theorem stateRelReadFpRegFlookupFpRegs {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {n : Nat} {x : BitVec 64} :
-    stateRel s t ∧ StackSemStateOps.getFpVar n s = some x → x = readFpReg n t := by
+    stateRel lay s t ∧ StackSemStateOps.getFpVar n s = some x → x = readFpReg n t := by
   rintro ⟨rel, found⟩
   exact (rel.2.1 n x found).symm
 
@@ -245,7 +249,7 @@ theorem stateRelGetVarImm {width : Nat} [NeZero width] {C F : Type}
     {s : StackSemStateFiniteExact width C F}
     {t : Flapjack.Compiler.Backend.LabSem.State width C F} {r : HolRegImm width}
     {x : WordLocW width} :
-    stateRel s t ∧ StackSemStateOps.getVarImm (HolRegImm.toWordRegImm r) s = some x →
+    stateRel lay s t ∧ StackSemStateOps.getVarImm (HolRegImm.toWordRegImm r) s = some x →
       regImm r t = x := by
   rintro ⟨rel, found⟩
   cases r with

@@ -21,6 +21,8 @@ open Flapjack Flapjack.Compiler.Backend.StackLang Flapjack.Compiler.Backend.LabL
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- HOL `MAP_FST_compile_compile` (local). -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "MAP_FST_compile_compile"
   (words_as_type_indexed_bitvec)]
@@ -49,7 +51,7 @@ statement as at line 228). -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "MAP_prog_to_section_FST" 3272
   (words_as_type_indexed_bitvec)]
 theorem mapProgToSectionFst' {width : Nat} [NeZero width] (prog : List (Nat × HolProg width)) :
-    (prog.map progToSectionHOL).map (fun s => s.sectionId) = prog.map Prod.fst :=
+    (prog.map (progToSectionHOL lay)).map (fun s => s.sectionId) = prog.map Prod.fst :=
   mapProgToSectionFst prog
 
 /-- HOL `extract_label_store_list_code` (local). -/

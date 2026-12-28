@@ -18,6 +18,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenCorrect
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Canonical owning-state roundtrip; Flapjack representation infrastructure. -/
 theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
     {width : Nat} [NeZero width] {C F : Type} :
@@ -71,7 +73,7 @@ theorem flattenCallCorrect {width : Nat} [NeZero width] {C F : Type} {start : Na
     {s1 s2 : StackSemStateFiniteExact width C F} {res : Option (StackSemResult width)}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F} :
     StackSemEvaluate.evaluate ((.call none (.inl start) none : HolProg width), s1) = (res, s2) ∧
-    stateRel s1 t1 ∧
+    stateRel lay s1 t1 ∧
     locToPc start 0 t1.code = some t1.pc ∧
     res ≠ some .error ∧
     (res ≠ some .timeOut →
@@ -100,15 +102,15 @@ theorem flattenCallCorrect {width : Nat} [NeZero width] {C F : Type} {start : Na
       ?_, by simp, fun _ => rfl⟩
     · rw [evaluate, ite_eq_left (by simp; omega)]
     · simp [StackSemStateOps.emptyEnv, relFfi rel]
-  obtain ⟨caP, pc', instP, entry⟩ := relCode rel hlook
+  obtain ⟨caP, pc', instP, coldP, entry⟩ := relCode rel hlook
   rw [hpc] at entry
   cases entry
-  have rel' : stateRel (StackSemStateOps.decClock s1) { t1 with clock := t1.clock - 1 } :=
+  have rel' : stateRel lay (StackSemStateOps.decClock s1) { t1 with clock := t1.clock - 1 } :=
     StateRel.stateRelDecClock rel
   have nx : x ≠ .error := fun h => nerr (by rw [h])
-  obtain ⟨ck, t2, h⟩ := flattenPropAll prog (StackSemStateOps.decClock s1) true (some x) s2
+  obtain ⟨ck, t2, h⟩ := flattenPropAll prog (StackSemStateOps.decClock s1) (lay _) true (some x) s2
     start (StackAlloc.nextLabHOL prog 2) [] [] { t1 with clock := t1.clock - 1 }
-    ⟨e2, nerr, rel', caP, instP, by simp [hpc]⟩
+    ⟨e2, nerr, rel', caP, instP, coldP, by simp [hpc]⟩
   rcases x with v | v | k | k | v | _ | f | _
   · -- `Result v`: only `Loc n 0` is allowed, and procedure `n` halts
     obtain ⟨w, hw⟩ | ⟨f, hf⟩ | ⟨n, hn, hh⟩ := hres (by simp)
@@ -131,11 +133,11 @@ theorem flattenCallCorrect {width : Nat} [NeZero width] {C F : Type} {start : Na
     simp only at hlook2
     obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.mp (hcover n (by simp [hlook2]))
     obtain ⟨rfl, rel2⟩ := hw w hw'
-    obtain ⟨caP2, pc2, instP2, entry2⟩ := relCode rel2 hlook2
+    obtain ⟨caP2, pc2, instP2, coldP2, entry2⟩ := relCode rel2 hlook2
     rw [hw'] at entry2
     cases entry2
-    obtain ⟨ck', t3, h3⟩ := flattenPropAll prog2 s2 true (some (.halt (.word 0))) t n
-      (StackAlloc.nextLabHOL prog2 2) [] [] t2 ⟨e3, by simp, rel2, caP2, instP2, by simp [hw']⟩
+    obtain ⟨ck', t3, h3⟩ := flattenPropAll prog2 s2 (lay _) true (some (.halt (.word 0))) t n
+      (StackAlloc.nextLabHOL prog2 2) [] [] t2 ⟨e3, by simp, rel2, caP2, instP2, coldP2, by simp [hw']⟩
     simp only [haltView, haltWordView, ite_true] at h3
     refine ⟨ck + ck', .halt .success, t3, ?_, by simp, by simp, fun _ _ => rfl, ?_, by simp,
       by simp⟩

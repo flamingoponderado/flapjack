@@ -371,7 +371,7 @@ includes the rows above it.
 Same branch, same three theorems with the same statements and axioms after every item.
 
 **Measure:** instructions executed (10^9 = G) by the single-process kernel checker
-`nm-pancake` (`/home/yoichi-bkp/nm-pancake`, commit `2298357`; `build/full/nm.pnk`) on
+`nm-pancake` (commit `2298357`; `build/full/nm.pnk`) on
 the lean-kernel-arena tests `init` and `std`; the verdict lines are compared too
 (identical in every build). The same `.pnk` translated to C and compiled with `gcc -O2`
 needs 20.756 G / 35.389 G. Each row includes the rows above it. The benchmark moves:
@@ -441,6 +441,51 @@ benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
 - **HOL correspondence.** `flattenHOL` deviates from `stack_to_lab$flatten` in these two
   clauses.
 - **Impact:** 27.195 G init / 46.758 G std, −1.0% / −1.1%.
+
+### 15. Layout hints: rarely taken branches go behind the function
+
+- **Files:** `Compiler/Backend/StackToLab/Native.lean` (`flattenHOL`,
+  `progToSectionHOL`), `StackToLab/Compile.lean` (`Config.layout`),
+  `X64Config/BackendConfig.lean` (`pancakeX64BackendConfigCol col lay`),
+  `X64/LayoutHint.lean` and `X64Main.lean` (`--layout FILE`, `--labels OUT`),
+  `scripts/layout-hints.py`.
+- **What.** `flatten` returns two pieces of code, the one in line and the cold one, and
+  a section is the first, then the second, then its final label. A
+  table of hints, by section and label, is asked at every conditional that needs a label of
+  its own. With 1 the `else` branch goes to the cold code, `jcc-not L; then; L': ...
+  L: else; jmp L'`; with 2 the `then` branch does; with any other answer both branches
+  stay in line as before. So the common path runs straight through: an executed branch
+  costs a slot of the fetch unit when it is taken, not when it falls through.
+- **The hint is not trusted.** The theorems hold for every table, as they do for
+  every colouring table (item 5). `layout-hints.py` derives one from the processor's
+  branch records (`perf record -b`): for every conditional it counts how often each side
+  ran and picks the placement with the fewest taken branches. It needs a rebuild of the
+  hints when the program changes; a stale file costs speed only.
+- **Proof.** All in `StackToLab/Proofs`. The simulation theorem of `flatten`
+  (`FlattenProp`) quantifies over the hint and has one more hypothesis: the cold code is
+  installed somewhere (`coldInstalled`). The conclusion is about the code in line, as
+  before; the new case in `If.lean` jumps to the cold branch, runs it by the induction
+  hypothesis at that position and jumps back. The state relation says for every function
+  that both pieces of its section are installed. The lemmas about lines (labels
+  distinct and defined, no `Install`, no shared memory, encodable) are stated for the
+  code in line followed by the cold code. `compileNoStubs` takes the layout too, since
+  the oracle of installed code uses the same sections.
+- **HOL correspondence.** `flattenHOL` and `progToSectionHOL` lose their `@[hol]` tags.
+  Without hints the lines are the same as before up to label numbers (a conditional
+  always takes two labels now, so that label numbers do not depend on the hints), and
+  the assembly is byte for byte the same.
+- **Impact** (`nm-pancake` as of 2026-12-28, one process, hints from branch records of `std` and
+  `cslib`; the two binaries ran side by side, 8 rounds, medians, on a shared machine with a few
+  percent of noise):
+
+  | test | taken branches | instructions | user cycles | user time |
+  |---|---|---|---|---|
+  | `std` | 5.58 G → 3.12 G | 49.71 G → 50.13 G | 29.09 G → 28.64 G | 6.03 s → 5.95 s |
+  | `cslib` | 20.01 G → 11.24 G | 180.1 G → 181.6 G | 133.7 G → 129.1 G | 27.59 s → 26.84 s |
+
+  Reordering the same blocks freely in the assembly text (not verified; also without the `nop`s
+  that pad labels) gives 126.9 G cycles on `cslib`: what is left are unconditional jumps at
+  the end of loops and the padding (3.5% and 3.3% of the instructions).
 
 ### Measured and left alone (third round)
 
@@ -529,4 +574,4 @@ could gain.
 - **`x64main`:** `lake build x64main`, then
   `.lake/build/bin/x64main < prog.pnk > prog.S` (Pancake in, x86-64 assembly
   out). Link with con-panqueque's `pancake/ffi_checker.c`. See item 5 for
-  `--dump`, `--colours` and `--check-colours`.
+  `--dump`, `--colours` and `--check-colours`, item 15 for `--layout` and `--labels`.

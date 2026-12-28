@@ -35,16 +35,16 @@ open Flapjack.Pancake.PanToTarget (mainFirstHOL)
 /-- The logical stack bound of the full compiler on the recorded declarations.
 This proof API is separate from `NativeSource.Output`: ordinary compilation does not
 compute it. Flapjack infrastructure, not a new HOL declaration. -/
-def x64NativeSourceLogicalBound (col : List (Option (Spt Nat)))
+def x64NativeSourceLogicalBound (col : List (Option (Spt Nat))) (lay : Spt (Spt Nat))
     (out : X64.NativeSource.Output) : Option Nat :=
-  (compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config out.declarations).2
+  (compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col lay) x64Config out.declarations).2
 
 /-- The no-depth driver artifact is the first projection of the full logical compiler,
 for every parsed input, including failure (Flapjack infrastructure). -/
-theorem x64NativeSourceCompileDeclarations_eq (col : List (Option (Spt Nat)))
+theorem x64NativeSourceCompileDeclarations_eq (col : List (Option (Spt Nat))) (lay : Spt (Spt Nat))
     (parsed : List (Decl (BitVec 64))) :
-    X64.NativeSource.compileDeclarations col parsed =
-      (compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config
+    X64.NativeSource.compileDeclarations col lay parsed =
+      (compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col lay) x64Config
         (mainFirstHOL (parsed.map declToHOL))).1.map fun (bytes, bms, c) =>
         (bytes, bms, { c with symbols :=
           (compileProgSymbols x64Config (mainFirstHOL (parsed.map declToHOL)) c) }) := by
@@ -54,13 +54,13 @@ theorem x64NativeSourceCompileDeclarations_eq (col : List (Option (Spt Nat)))
 /-- A successful driver run comes from a successful parse and static check, records
 `mainFirstHOL` of the parsed declarations and the native artifact compiler's result on them
 (Flapjack infrastructure). -/
-theorem x64NativeSourceCompile_ok {col : List (Option (Spt Nat))} {source : String}
+theorem x64NativeSourceCompile_ok {col : List (Option (Spt Nat))} {lay : Spt (Spt Nat)} {source : String}
     {out : X64.NativeSource.Output}
-    (compiled : X64.NativeSource.compile col source = .ok out) :
+    (compiled : X64.NativeSource.compile col lay source = .ok out) :
     ∃ parsed : List (Decl (BitVec 64)),
       Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed ∧
       out.declarations = mainFirstHOL (parsed.map declToHOL) ∧
-      out.artifact = X64.NativeSource.compileDeclarations col parsed := by
+      out.artifact = X64.NativeSource.compileDeclarations col lay parsed := by
   unfold X64.NativeSource.compile at compiled
   split at compiled
   · simp at compiled
@@ -74,17 +74,17 @@ theorem x64NativeSourceCompile_ok {col : List (Option (Spt Nat))} {source : Stri
 /-- Every successful artifact has the full logical compiler result with its logical
 bound. This links emitted bytes to the full compiler without evaluating depth in the
 CLI (Flapjack infrastructure). -/
-theorem x64NativeSourceCompile_full_result {col : List (Option (Spt Nat))} {source : String}
+theorem x64NativeSourceCompile_full_result {col : List (Option (Spt Nat))} {lay : Spt (Spt Nat)} {source : String}
     {out : X64.NativeSource.Output}
-    (compiled : X64.NativeSource.compile col source = .ok out) :
-    compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config out.declarations =
+    (compiled : X64.NativeSource.compile col lay source = .ok out) :
+    compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col lay) x64Config out.declarations =
       (out.artifact.map fun (bytes, bms, c) =>
         (bytes, bms, { c with symbols := notFoundSymbols c }),
-       x64NativeSourceLogicalBound col out) := by
+       x64NativeSourceLogicalBound col lay out) := by
   obtain ⟨parsed, _, declsEq, resultEq⟩ := x64NativeSourceCompile_ok compiled
   unfold X64.NativeSource.compileDeclarations at resultEq
-  have h1 := compileProgAsmFast_eq_fst (pancakeX64BackendConfigCol col) x64Config out.declarations
-  have hfast : compileProgAsmFast (pancakeX64BackendConfigCol col) x64Config out.declarations =
+  have h1 := compileProgAsmFast_eq_fst (pancakeX64BackendConfigCol col lay) x64Config out.declarations
+  have hfast : compileProgAsmFast (pancakeX64BackendConfigCol col lay) x64Config out.declarations =
       out.artifact := by
     rw [declsEq, ← resultEq]
   rw [hfast] at h1
@@ -99,10 +99,10 @@ and the original non-configuration
 premises hold of the compiled declarations, then every behaviour of the installed machine
 code relates to the Pancake semantics of the parsed declarations (Flapjack-specific; no HOL
 original). -/
-theorem x64NativeSourceCompile_correct {σ : Type} {col : List (Option (Spt Nat))}
+theorem x64NativeSourceCompile_correct {σ : Type} {col : List (Option (Spt Nat))} {lay : Spt (Spt Nat)}
     {source : String}
     {out : X64.NativeSource.Output} (parsed : List (Decl (BitVec 64)))
-    (compiled : X64.NativeSource.compile col source = .ok out)
+    (compiled : X64.NativeSource.compile col lay source = .ok out)
     (parsedEq : Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed)
     (mc : MachineConfig 64 X64State X64Projection)
     (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
@@ -112,7 +112,7 @@ theorem x64NativeSourceCompile_correct {σ : Type} {col : List (Option (Spt Nat)
     isX64MachineConfig mc →
     (∃ fi : FunDeclHOL 64, .function fi ∈ parsed.map declToHOL ∧ fi.name = ofString "main") →
     out.artifact = some (bytes, bitmaps, c') ∧
-    stack_max = x64NativeSourceLogicalBound col out ∧
+    stack_max = x64NativeSourceLogicalBound col lay out ∧
     pancakeGoodCodeHOL out.declarations = true ∧
     distinctParamsHOL (functionsHOL out.declarations) ∧
     ((functionsHOL out.declarations).map Prod.fst).Nodup ∧
@@ -164,10 +164,10 @@ theorem x64NativeSourceCompile_correct {σ : Type} {col : List (Option (Spt Nat)
   rw [declsEq, hartifact] at hfull
   simp only [Option.map_some] at hfull
   rw [← hbound] at hfull
-  have hcomp : compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col) x64Config
+  have hcomp : compileProgMaxAsmExecutable (pancakeX64BackendConfigCol col lay) x64Config
       (mainFirstHOL (parsed.map declToHOL)) =
       (some (bytes, bitmaps, { c' with symbols := notFoundSymbols c' }), stack_max) := hfull
-  exact panToTargetCompileSemanticsX64Source col mc (parsed.map declToHOL) bytes bitmaps
+  exact panToTargetCompileSemanticsX64Source col lay mc (parsed.map declToHOL) bytes bitmaps
     { c' with symbols := notFoundSymbols c' } stack_max s ms globals_size heap_len
     adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc hasMain ⟨hcomp, rest⟩
 

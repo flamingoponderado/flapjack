@@ -31,7 +31,7 @@ def compileCakeIncToRiscVFuel (fuel : Nat) (config : Backend.Config)
     asm.twoRegArith registers config.wordToWordConf.regAlg asm (p, none)
   let (stack, _, bitmaps) := WordToStack.Native.compileWordToStackNative asm config.stackConf.perfCalls
     registers program (.nil, config.wordConf.bitmapsLength)
-  let lab := StackToLab.compileNoStubs config.stackConf.regNames config.stackConf.jump asm.addrOffset
+  let lab := StackToLab.compileNoStubs config.stackConf.layout config.stackConf.regNames config.stackConf.jump asm.addrOffset
     (asm.regCount - (3 + asm.avoidRegs.length)) stack
   let updatedWord := { config.wordConf with bitmapsLength := bitmaps.2 }
   let updated := { config with sourceConf := source, closConf := closure, bvlConf := bvl, wordConf := updatedWord }

@@ -39,17 +39,17 @@ theorem x64PancakeHeapLimit_lt :
 
 /-- `pan_to_target_compile_semantics` for x86-64 with `pancake_backend_conf
 x64_backend_config` and `is_x64_machine_config mc`, for every table `col` of untrusted
-register colourings (`pancakeX64BackendConfigCol col`; `col = []` is the plain
+register colourings (`pancakeX64BackendConfigCol col lay`; `col = []` is the plain
 configuration). -/
 theorem panToTargetCompileSemanticsX64 {σ : Type}
-    (col : List (Option (Spt Nat)))
+    (col : List (Option (Spt Nat))) (lay : Spt (Spt Nat))
     (mc : MachineConfig 64 X64State X64Projection)
     (pan_code : List (DeclHOL 64)) (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
     (c' : Backend.Config) (stack_max : Option Nat) (s : PanSemStateFiniteExact 64 σ)
     (ms : X64State) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec 64)
     (ffi : HolFfiState σ) (cbspace data_sp : Nat) (start : MlS) :
     isX64MachineConfig mc →
-    compileProgMax (pancakeX64BackendConfigCol col) mc pan_code =
+    compileProgMax (pancakeX64BackendConfigCol col lay) mc pan_code =
       (some (bytes, bitmaps, c'), stack_max) ∧
     pancakeGoodCodeHOL pan_code = true ∧
     distinctParamsHOL (functionsHOL pan_code) ∧
@@ -99,11 +99,11 @@ theorem panToTargetCompileSemanticsX64 {σ : Type}
     hsize, hlt, hbase, halloc, hheapLen, htop, hglobLe, hmemaddrs, halign, hadj2, hadj4, hlo,
     hhi, hheap, hffi, hbe, hinst, hstart, hfail⟩
   have hconfig : mc.target.config = x64Config := by rw [hmc.1]; rfl
-  have hcfg := x64BackendConfigOkCol col
+  have hcfg := x64BackendConfigOkCol col lay
   rw [← hconfig] at hcfg
-  have hinit := x64InitOkCol col mc hmc
+  have hinit := x64InitOkCol col lay mc hmc
   rw [← hconfig] at hinit
-  exact panToTargetCompileSemantics (pancakeX64BackendConfigCol col) mc pan_code bytes bitmaps c' stack_max s ms globals_size
+  exact panToTargetCompileSemantics (pancakeX64BackendConfigCol col lay) mc pan_code bytes bitmaps c' stack_max s ms globals_size
     heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start
     ⟨hcomp, hgood, hparams, hnodup, hcode, hlocals, hglobals, heids, heshapes, hcfg,
       x64MachineConfigOk mc hmc, hinit, by rw [hconfig]; decide, hpos, hsize, hlt, hbase,

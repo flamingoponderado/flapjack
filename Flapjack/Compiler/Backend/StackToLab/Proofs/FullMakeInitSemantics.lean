@@ -24,6 +24,8 @@ open Flapjack Flapjack.Compiler.Backend.StackLang Flapjack.Compiler.Backend.LabL
 open Flapjack.Compiler.Backend.StackToLab.Proofs
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInit
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Canonical owning-state roundtrip; Flapjack representation infrastructure.
 The roundtrip covers all three HOL finite-map fields: registers,
 floating-point registers, and the populated initialization store. -/
@@ -46,7 +48,7 @@ def Assumptions {width : Nat} [NeZero width] {C F : Type}
   goodDimindex width ∧
   t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
   t.compileOracle = (fun n => ((coracle n).1,
-    StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
+    StackToLab.compileNoStubs stackConf.layout stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
   ¬t.failed = true ∧
   MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
   StackRemove.maxStackAlloc ≤ maxHeap ∧
@@ -99,7 +101,7 @@ def coracle3 : Nat → C × List (Nat × HolProg width) × List (BitVec width) :
 
 /-- `s3` of `full_make_init_def`. -/
 noncomputable def s3 : StackSemStateFiniteExact width C F :=
-  MakeInit.makeInit (sptFromAList (StackNames.compileHOL stackConf.regNames
+  MakeInit.makeInit stackConf.layout (sptFromAList (StackNames.compileHOL stackConf.regNames
       (code2 stackConf dataConf maxHeap sp offset code)))
     (coracle3 stackConf sp offset coracle)
     ([2, 3, 4].map (StackNames.findNameSpt stackConf.regNames)) saveRegs t
@@ -190,7 +192,7 @@ theorem labelsOk_tcode
 theorem tcode_eq
     (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
     t.code = (StackNames.compileHOL stackConf.regNames
-      (code2 stackConf dataConf maxHeap sp offset code)).map progToSectionHOL := hA.2.1
+      (code2 stackConf dataConf maxHeap sp offset code)).map (progToSectionHOL stackConf.layout) := hA.2.1
 
 theorem code2_callArgs (h : GoodCode.goodCode sp code) :
     ∀ q ∈ (code2 stackConf dataConf maxHeap sp offset code).map Prod.snd,
@@ -210,7 +212,7 @@ theorem callArgs_names
 
 theorem stateRel_s3
     (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
-    StateRel.stateRel (s3 stackConf dataConf maxHeap sp offset code t saveRegs coracle) t := by
+    StateRel.stateRel stackConf.layout (s3 stackConf dataConf maxHeap sp offset code t saveRegs coracle) t := by
   have hok := labelsOk_tcode hA
   have htc := tcode_eq hA
   obtain ⟨gd, -, horacle, hfailed, -, -, hlink, -, hio, hcc, hmd, hsmd, hgood, hgoodO, -, -,
@@ -221,7 +223,9 @@ theorem stateRel_s3
     rw [sptLookup_sptFromAList, FlattenCorrect.sptAListLookup_eq_holAlookup] at hl
     obtain ⟨pc, hinst, hloc⟩ := CodeInstalled.codeInstalledProgToSection _ n prog
       ⟨by rw [← htc]; exact hok, hl⟩
-    refine ⟨?_, pc, by rw [htc]; exact hinst, by rw [htc]; exact hloc⟩
+    obtain ⟨hhot, hcold⟩ := CodeInstalled.codeInstalledAppendImp _ _ _ _ hinst
+    refine ⟨?_, pc, by rw [htc]; exact hhot, by rw [htc]; exact ⟨_, hcold⟩,
+      by rw [htc]; exact hloc⟩
     have hm := CodeInstalled.holAlookup_mem _ _ _ hl
     simp only [StackNames.compileHOL, List.mem_map, StackNames.progCompEntryHOL,
       Prod.mk.injEq] at hm
@@ -524,7 +528,7 @@ theorem fullMakeInitSemantics {width : Nat} [NeZero width] {C F : Type}
     goodDimindex width ∧
     t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
     t.compileOracle = (fun n => ((coracle n).1,
-      StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
+      StackToLab.compileNoStubs stackConf.layout stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
     ¬t.failed = true ∧
     MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
     StackRemove.maxStackAlloc ≤ maxHeap ∧
@@ -567,7 +571,7 @@ theorem fullMakeInitSemantics' {width : Nat} [NeZero width] {C F : Type}
     goodDimindex width ∧
     t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
     t.compileOracle = (fun n => ((coracle n).1,
-      StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
+      StackToLab.compileNoStubs stackConf.layout stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
     ¬t.failed = true ∧
     MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
     StackRemove.maxStackAlloc ≤ maxHeap ∧

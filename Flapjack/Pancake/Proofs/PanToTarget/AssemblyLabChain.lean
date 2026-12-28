@@ -117,7 +117,7 @@ theorem panToTargetLabSemantics {width : Nat} [NeZero width] {S Q C σ : Type}
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     let sst := (StackToLab.Proofs.FullMakeInit.fullMakeInit c.stackConf c.dataConf maxHeap sp
       mc.target.config.addrOffset bitmaps p labst (fun k => decide (k ∈ mc.calleeSavedRegs))
@@ -179,7 +179,7 @@ theorem panToTargetLabSemantics {width : Nat} [NeZero width] {S Q C σ : Type}
     (fun w => decide (t.regs r1 ≤ w ∧ w < t.regs r2) || bitmapsDm w) sdm ms
     (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
     (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-    (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+    (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
       mc.target.config.addrOffset sp []))
     bytes mc.target.config k (sptFromAList wprog) worac s mc.target.config.isa panCode start
     globalsSize heapLen hA hfm hmc hpm hgi hsdm hbase hlt hlo hhi

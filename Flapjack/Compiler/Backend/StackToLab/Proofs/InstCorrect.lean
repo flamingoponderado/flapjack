@@ -17,6 +17,8 @@ open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open StackSemStateOps StackSemExpressions StackSemIntegerInstructions
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 theorem wordQuot_eq_sdiv {width : Nat} (a b : BitVec width) : wordQuot a b = a.sdiv b := by
   unfold wordQuot BitVec.sdiv
   cases a.msb <;> cases b.msb <;> simp [BitVec.udiv_eq]
@@ -26,17 +28,17 @@ variable {width : Nat} [NeZero width] {C F : Type}
   {s : StackSemStateFiniteExact width C F}
   {t : Flapjack.Compiler.Backend.LabSem.State width C F}
 
-theorem regOfLookup (rel : stateRel s t) {r : Nat} {v : WordLocW width}
+theorem regOfLookup (rel : stateRel lay s t) {r : Nat} {v : WordLocW width}
     (h : s.regs.lookup r = some v) : t.regs r = v := rel.1 r v h
 
-theorem fpRegOfLookup (rel : stateRel s t) {r : Nat} {v : BitVec 64}
+theorem fpRegOfLookup (rel : stateRel lay s t) {r : Nat} {v : BitVec 64}
     (h : s.fpRegs.lookup r = some v) : t.fpRegs r = v := rel.2.1 r v h
 
-theorem notFailed (rel : stateRel s t) : t.failed = false := by
+theorem notFailed (rel : stateRel lay s t) : t.failed = false := by
   have := rel.2.2.2.2.2.2.2.2.2.2.2.1
   simpa using this
 
-theorem stateRelAssertTrue (rel : stateRel s t) : stateRel s (assertState true t) := by
+theorem stateRelAssertTrue (rel : stateRel lay s t) : stateRel lay s (assertState true t) := by
   simpa [Prelude.assertT] using rel
 
 theorem wordOpBinop (bop : Flapjack.BinOp) (a b : BitVec width) :
@@ -60,31 +62,31 @@ theorem wordExpVar {r : Nat} {w : BitVec width} (h : wordExp s (.var r) = some w
   rw [wordExp] at h
   split at h <;> simp_all
 
-theorem regImmOfWordExp (rel : stateRel s t) {ri : HolRegImm width} {w : BitVec width}
+theorem regImmOfWordExp (rel : stateRel lay s t) {ri : HolRegImm width} {w : BitVec width}
     (h : wordExp s (match ri with | .reg r3 => .var r3 | .imm w => .const w) = some w) :
     regImm ri t = .word w := by
   cases ri with
   | reg r3 => simp [regImm, regOfLookup rel (wordExpVar h)]
   | imm v => simp [wordExp] at h; simp [regImm, h]
 
-theorem instCorrectSkip {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
-    (h : StackSemInst.instHOL .skip s = some s2) : stateRel s2 (asmInst .skip t) := by
+theorem instCorrectSkip {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
+    (h : StackSemInst.instHOL .skip s = some s2) : stateRel lay s2 (asmInst .skip t) := by
   simp [StackSemInst.instHOL, instInteger] at h
   subst h
   exact rel
 
-theorem instCorrectConst {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectConst {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r : Nat} {w : BitVec width}
     (h : StackSemInst.instHOL (.const r w) s = some s2) :
-    stateRel s2 (asmInst (.const r w) t) := by
+    stateRel lay s2 (asmInst (.const r w) t) := by
   simp [StackSemInst.instHOL, instInteger, assign, wordExp] at h
   subst h
   exact setVarUpdReg rel
 
-theorem instCorrectBinop {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectBinop {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {bop : Flapjack.BinOp} {r1 r2 : Nat} {ri : HolRegImm width}
     (h : StackSemInst.instHOL (.arith (.binop bop r1 r2 ri)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.binop bop r1 r2 ri)) t) := by
+    stateRel lay s2 (asmInst (.arith (.binop bop r1 r2 ri)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split_ifs at h with guard
   · rw [sameRegisterOr_iff] at guard
@@ -120,10 +122,10 @@ theorem instCorrectBinop {s2 : StackSemStateFiniteExact width C F} (rel : stateR
       rw [step]
       exact setVarUpdReg rel
 
-theorem instCorrectShift {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectShift {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {sh : Flapjack.Shift} {r1 r2 : Nat} {ri : HolRegImm width}
     (h : StackSemInst.instHOL (.arith (.shift sh r1 r2 ri)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.shift sh r1 r2 ri)) t) := by
+    stateRel lay s2 (asmInst (.arith (.shift sh r1 r2 ri)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   unfold assign at h
   split at h
@@ -165,9 +167,9 @@ theorem getVarsSome : ∀ (vs : List Nat) (xs : List (WordLocW width)),
         subst h
         exact .cons hx (ih ys hys)
 
-theorem instCorrectDiv {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectDiv {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 : Nat} (h : StackSemInst.instHOL (.arith (.div r1 r2 r3)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.div r1 r2 r3)) t) := by
+    stateRel lay s2 (asmInst (.arith (.div r1 r2 r3)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i q w2 hv
@@ -185,10 +187,10 @@ theorem instCorrectDiv {s2 : StackSemStateFiniteExact width C F} (rel : stateRel
     exact stateRelAssertTrue (setVarUpdReg rel)
   · simp at h
 
-theorem instCorrectAddCarry {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectAddCarry {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 r4 : Nat}
     (h : StackSemInst.instHOL (.arith (.addCarry r1 r2 r3 r4)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.addCarry r1 r2 r3 r4)) t) := by
+    stateRel lay s2 (asmInst (.arith (.addCarry r1 r2 r3 r4)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i l r c hv
@@ -207,10 +209,10 @@ theorem instCorrectAddCarry {s2 : StackSemStateFiniteExact width C F} (rel : sta
     exact setVarUpdReg (setVarUpdReg rel)
   · simp at h
 
-theorem instCorrectAddOverflow {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectAddOverflow {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 r4 : Nat}
     (h : StackSemInst.instHOL (.arith (.addOverflow r1 r2 r3 r4)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.addOverflow r1 r2 r3 r4)) t) := by
+    stateRel lay s2 (asmInst (.arith (.addOverflow r1 r2 r3 r4)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i a b hv
@@ -226,10 +228,10 @@ theorem instCorrectAddOverflow {s2 : StackSemStateFiniteExact width C F} (rel : 
     exact setVarUpdReg (setVarUpdReg rel)
   · simp at h
 
-theorem instCorrectSubOverflow {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectSubOverflow {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 r4 : Nat}
     (h : StackSemInst.instHOL (.arith (.subOverflow r1 r2 r3 r4)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.subOverflow r1 r2 r3 r4)) t) := by
+    stateRel lay s2 (asmInst (.arith (.subOverflow r1 r2 r3 r4)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i a b hv
@@ -245,10 +247,10 @@ theorem instCorrectSubOverflow {s2 : StackSemStateFiniteExact width C F} (rel : 
     exact setVarUpdReg (setVarUpdReg rel)
   · simp at h
 
-theorem instCorrectLongMul {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectLongMul {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 r4 : Nat}
     (h : StackSemInst.instHOL (.arith (.longMul r1 r2 r3 r4)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.longMul r1 r2 r3 r4)) t) := by
+    stateRel lay s2 (asmInst (.arith (.longMul r1 r2 r3 r4)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i a b hv
@@ -264,10 +266,10 @@ theorem instCorrectLongMul {s2 : StackSemStateFiniteExact width C F} (rel : stat
     exact setVarUpdReg (setVarUpdReg rel)
   · simp at h
 
-theorem instCorrectLongDiv {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectLongDiv {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {r1 r2 r3 r4 r5 : Nat}
     (h : StackSemInst.instHOL (.arith (.longDiv r1 r2 r3 r4 r5)) s = some s2) :
-    stateRel s2 (asmInst (.arith (.longDiv r1 r2 r3 r4 r5)) t) := by
+    stateRel lay s2 (asmInst (.arith (.longDiv r1 r2 r3 r4 r5)) t) := by
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   split at h
   · rename_i a b c hv
@@ -287,19 +289,19 @@ theorem instCorrectLongDiv {s2 : StackSemStateFiniteExact width C F} (rel : stat
     exact stateRelAssertTrue (setVarUpdReg (setVarUpdReg rel))
   · simp at h
 
-theorem relMemory (rel : stateRel s t) : t.memory = s.memory := rel.2.2.1
+theorem relMemory (rel : stateRel lay s t) : t.memory = s.memory := rel.2.2.1
 
-theorem relMemDomain (rel : stateRel s t) : t.memDomain = s.mdomain := rel.2.2.2.1
+theorem relMemDomain (rel : stateRel lay s t) : t.memDomain = s.mdomain := rel.2.2.2.1
 
-theorem relBe (rel : stateRel s t) : t.be = s.be := rel.2.2.2.2.2.1
+theorem relBe (rel : stateRel lay s t) : t.be = s.be := rel.2.2.2.2.2.1
 
-theorem relAligned (rel : stateRel s t) {x : BitVec width} (h : s.mdomain x = true) :
+theorem relAligned (rel : stateRel lay s t) {x : BitVec width} (h : s.mdomain x = true) :
     x.toNat % (width / 8) = 0 := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, align, _⟩ := rel
   exact align x h
 
-theorem stateRelWithMemory (rel : stateRel s t) (m : BitVec width → WordLocW width) :
-    stateRel { s with memory := m } { t with memory := m } := by
+theorem stateRelWithMemory (rel : stateRel lay s t) (m : BitVec width → WordLocW width) :
+    stateRel lay { s with memory := m } { t with memory := m } := by
   obtain ⟨h1, h2, _, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29⟩ := rel
   exact ⟨h1, h2, rfl, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
@@ -307,7 +309,7 @@ theorem stateRelWithMemory (rel : stateRel s t) (m : BitVec width → WordLocW w
 
 /-- The source address expression of a memory instruction is the LabSem
 address of the same base register and offset. -/
-theorem addrOfWordExp (rel : stateRel s t) {a : Nat} {w addr : BitVec width}
+theorem addrOfWordExp (rel : stateRel lay s t) {a : Nat} {w addr : BitVec width}
     (h : wordExp s (.op .add [.var a, .const w]) = some addr) :
     addrValue (.addr a w) t = some addr := by
   obtain ⟨x, y, hx, hy, hop⟩ := wordExpOp2 h
@@ -317,10 +319,10 @@ theorem addrOfWordExp (rel : stateRel s t) {a : Nat} {w addr : BitVec width}
   cases hop
   simp [addrValue, regOfLookup rel (wordExpVar hx)]
 
-theorem instCorrectMem {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectMem {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {op : HolMemop} {r : Nat} {address : HolAddr width}
     (h : StackSemInst.instHOL (.mem op r address) s = some s2) :
-    stateRel s2 (asmInst (.mem op r address) t) := by
+    stateRel lay s2 (asmInst (.mem op r address) t) := by
   obtain ⟨a, w⟩ := address
   simp only [StackSemInst.instHOL, instInteger, Option.join_some] at h
   cases op with
@@ -442,9 +444,9 @@ theorem extractLow (v : BitVec 64) :
   simp [holWordExtract, BitVec.extractLsb']
 
 open StackSemFpRegisterInstructions in
-theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel s t)
+theorem instCorrectFp {s2 : StackSemStateFiniteExact width C F} (rel : stateRel lay s t)
     {op : HolFp} (h : StackSemInst.instHOL (.fp op) s = some s2) :
-    stateRel s2 (asmInst (.fp op) t) := by
+    stateRel lay s2 (asmInst (.fp op) t) := by
   have rd : ∀ {d : Nat} {f : BitVec 64}, getFpVar d s = some f → readFpReg d t = f :=
     fun hf => fpRegOfLookup rel hf
   cases op
@@ -659,7 +661,7 @@ reviewed real-number renderings (SOUNDNESS item 8). -/
 theorem instCorrect {width : Nat} [NeZero width] {C F : Type}
     {i : HolInst width} {s1 s2 : StackSemStateFiniteExact width C F}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F} :
-    StackSemInst.instHOL i s1 = some s2 ∧ stateRel s1 t1 → stateRel s2 (asmInst i t1) := by
+    StackSemInst.instHOL i s1 = some s2 ∧ stateRel lay s1 t1 → stateRel lay s2 (asmInst i t1) := by
   rintro ⟨h, rel⟩
   cases i with
   | skip => exact instCorrectSkip rel h

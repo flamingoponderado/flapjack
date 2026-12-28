@@ -42,6 +42,13 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs
 open Flapjack.Compiler.Backend.StackProps
 open Flapjack.Compiler.Encoders.Asm
 
+/-- `flattenHOL` without a layout hint, without the cold code: the triple of HOL's `flatten`. -/
+private def flattenNoHint {width : Nat} [NeZero width] (tail : Bool) (p : HolProg width)
+    (n m : Nat) (cs bs : List Nat) : AppList (LabLineHOL width) × Bool × Nat :=
+  let r := flattenHOL (fun _ => 0) tail p n m cs bs
+  (r.1, r.2.1, r.2.2.1)
+
+
 private abbrev W := BitVec 8
 
 private def w8 (n : Nat) : W := BitVec.ofNat 8 n
@@ -171,18 +178,18 @@ example : lineOkPreHOL cfg8 (.label 0 1 0 : L) := by
 
 /-- The `flattenHOL` clause for `inst` embeds the instruction unchanged. -/
 example : ∀ line ∈ appListAppend
-    (flattenHOL true (.inst (.skip : HolInst 8)) 0 0 [] []).1,
+    (flattenNoHint true (.inst (.skip : HolInst 8)) 0 0 [] []).1,
     lineOkPreHOL cfg8 line :=
-  flattenLineOkPreHOL true (.inst (.skip : HolInst 8)) 0 0 [] [] _ _ _ cfg8
-    (by decide) (by simp [stackAsmOkExact, asmInstOkExact, asmRegOkExact, cfg8]) rfl
+  fun line h => flattenLineOkPreHOL (hint := fun _ => 0) true (.inst (.skip : HolInst 8)) 0 0 [] [] _ _ _ _ cfg8
+    (by decide) (by simp [stackAsmOkExact, asmInstOkExact, asmRegOkExact, cfg8]) rfl line (List.mem_append_left _ h)
 
 /-- The `flattenHOL` clause for `raise` emits the `JumpReg` line, whose
 validity is exactly `asmRegOkExact`. -/
 example : ∀ line ∈ appListAppend
-    (flattenHOL true (.raise 2) 0 0 [] []).1,
+    (flattenNoHint true (.raise 2) 0 0 [] []).1,
     lineOkPreHOL cfg8 line :=
-  flattenLineOkPreHOL true (.raise 2) 0 0 [] [] _ _ _ cfg8
-    (by decide) (by simp [stackAsmOkExact, cfg8]) rfl
+  fun line h => flattenLineOkPreHOL (hint := fun _ => 0) true (.raise 2) 0 0 [] [] _ _ _ _ cfg8
+    (by decide) (by simp [stackAsmOkExact, cfg8]) rfl line (List.mem_append_left _ h)
 
 /-- The emitted `JumpReg` line's `line_ok_pre` is exactly `asmRegOkExact`,
 as in the legacy `lineOkPreConfig_flattenOps_jumpReg` row. -/
@@ -214,21 +221,21 @@ example : (stackAsmOkExact cfg8
 
 /-- The top-level flat `flatten_line_ok_pre` fires on a concrete program. -/
 example : ∀ line ∈ appListAppend
-    (flattenHOL true (.tick : HolProg 8) 0 0 [] []).1,
+    (flattenNoHint true (.tick : HolProg 8) 0 0 [] []).1,
     lineOkPreHOL cfg8 line :=
-  flattenLineOkPreHOL true (.tick : HolProg 8) 0 0 [] [] _ _ _ cfg8
-    (by decide) (by simp [stackAsmOkExact]) rfl
+  fun line h => flattenLineOkPreHOL (hint := fun _ => 0) true (.tick : HolProg 8) 0 0 [] [] _ _ _ _ cfg8
+    (by decide) (by simp [stackAsmOkExact]) rfl line (List.mem_append_left _ h)
 
 /-- The HOL-exact `append`-form `flatten_line_ok_pre` over `flattenApp` fires. -/
 example : ∀ line ∈ appListAppend
-    (flattenHOL true (.halt 0 : HolProg 8) 0 0 [] []).1,
+    (flattenNoHint true (.halt 0 : HolProg 8) 0 0 [] []).1,
     lineOkPreHOL cfg8 line :=
-  flattenLineOkPreHOL true (.halt 0 : HolProg 8) 0 0 [] [] _ _ _ cfg8
-    (by decide) (by simp [stackAsmOkExact]) rfl
+  fun line h => flattenLineOkPreHOL (hint := fun _ => 0) true (.halt 0 : HolProg 8) 0 0 [] [] _ _ _ _ cfg8
+    (by decide) (by simp [stackAsmOkExact]) rfl line (List.mem_append_left _ h)
 
 /-- The HOL-exact `compile_all_enc_ok_pre` over `progToSectionHOL` fires. -/
 example : allEncOkPreHOL cfg8
-    ([(0, (.tick : HolProg 8))].map progToSectionHOL) :=
+    ([(0, (.tick : HolProg 8))].map (progToSectionHOL fun _ _ => 0)) :=
   compileAllEncOkPreHOL cfg8 [(0, (.tick : HolProg 8))] (by decide)
     (by
       intro entry member

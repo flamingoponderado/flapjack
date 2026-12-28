@@ -1,4 +1,4 @@
-import Flapjack.X64.ColourAlloc
+import Flapjack.X64.LayoutHint
 
 /-! `x64main`: Pancake on stdin, x86-64 assembly on stdout.
 
@@ -11,13 +11,17 @@ import Flapjack.X64.ColourAlloc
   function: its index, then `name colour` pairs). Each colouring is checked by the
   verified `oracleColourOk`; a rejected or missing one falls back to the verified
   allocator. `x64CLIOutput_correct` covers every table.
+* `x64main --layout FILE`: as `x64main`, with the layout hints in `FILE` (lines `section label
+  hint`, `Flapjack/X64/LayoutHint.lean`). `x64CLIOutput_correct` covers every hint.
+* `x64main --labels OUT`: write the conditionals that take a hint to `OUT`.
 * `x64main --check-colours FILE`: report how many colourings of `FILE` are accepted.
 -/
 
 open Flapjack
 
-def compileWith (col : List (Option (Spt Nat))) (source : String) : IO UInt32 := do
-  match Flapjack.X64.NativeCLI.output .assembly col source with
+def compileWith (col : List (Option (Spt Nat))) (source : String)
+    (lay : Flapjack.Spt (Flapjack.Spt Nat) := .ln) : IO UInt32 := do
+  match Flapjack.X64.NativeCLI.output .assembly col lay source with
   | .error message =>
       IO.eprintln s!"x64main: {message}"
       return 1
@@ -41,6 +45,19 @@ def main (args : List String) : IO UInt32 := do
       | some col => IO.FS.writeFile out (X64.ColourAlloc.showTable col); return 0
   | ["--colours", file] =>
       compileWith (X64.ColourOracle.table (← IO.FS.readFile file)) source
+  | ["--layout", file] =>
+      let lay := X64.LayoutHint.read (← IO.FS.readFile file)
+      match X64.ColourAlloc.tableFor source with
+      | none => compileWith [] source lay
+      | some col => compileWith col source lay
+  | ["--labels", out] =>
+      match X64.LayoutHint.dump ((X64.ColourAlloc.tableFor source).getD []) source with
+      | none => IO.eprintln "x64main: parse error"; return 1
+      | some lines =>
+          let h ← IO.FS.Handle.mk out .write
+          for line in lines do
+            h.putStr line
+          return 0
   | ["--dump", out] =>
       match X64.ColourOracle.dump source with
       | none => IO.eprintln "x64main: parse error"; return 1
@@ -57,5 +74,5 @@ def main (args : List String) : IO UInt32 := do
           IO.eprintln s!"{n} functions, {given} colourings, {rejected.length} rejected {rejected}"
           return (if rejected.isEmpty then 0 else 1)
   | _ =>
-      IO.eprintln "usage: x64main [--irc | --emit-colours OUT | --colours FILE | --dump OUT | --check-colours FILE] < prog.pnk"
+      IO.eprintln "usage: x64main [--irc | --emit-colours OUT | --colours FILE | --layout FILE | --labels OUT | --dump OUT | --check-colours FILE] < prog.pnk"
       return 2

@@ -23,6 +23,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenCallCorrect
 open Flapjack.Compiler.Backend.StackToLab.Proofs
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Genuine canonical roundtrip for the imported actual state carrier. -/
 theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C F : Type} :
     (∀ (state : StackSemStateBroad width C F) (h : state.FiniteSupport),
@@ -55,7 +57,7 @@ type. `FEMPTY |++ MAP (λr. (r, read_reg r s)) regs` is `updateListEq` from
 `save_regs` is a Bool predicate, as `ffi_save_regs`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "make_init_def"
   (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
-noncomputable def makeInit {width : Nat} [NeZero width] {C F : Type}
+noncomputable def makeInit {width : Nat} [NeZero width] {C F : Type} (lay : Nat → Nat → Nat)
     (code : Spt (HolProg width))
     (coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width))
     (regs : List Nat) (saveRegs : Nat → Bool)
@@ -70,7 +72,7 @@ noncomputable def makeInit {width : Nat} [NeZero width] {C F : Type}
   mdomain := s.memDomain
   shMdomain := s.sharedMemDomain
   bitmaps := holArb _
-  compile := fun c p => s.compile c (p.map progToSectionHOL)
+  compile := fun c p => s.compile c (p.map (progToSectionHOL lay))
   compileOracle := coracle
   codeBuffer := s.codeBuffer
   dataBuffer := holArb _
@@ -97,10 +99,10 @@ theorem makeInitSemantics {width : Nat} [NeZero width] {C F : Type}
     {regs : List Nat} {saveRegs : Nat → Bool}
     {s : Flapjack.Compiler.Backend.LabSem.State width C F} {start : Nat} :
     haltAssum C F code ∧
-    stateRel (makeInit code coracle regs saveRegs s : StackSemStateFiniteExact width C F) s ∧
+    stateRel lay (makeInit lay code coracle regs saveRegs s : StackSemStateFiniteExact width C F) s ∧
     locToPc start 0 s.code = some s.pc ∧
-    StackSemEvaluate.semantics start (makeInit code coracle regs saveRegs s) ≠ .fail →
-    semantics s = StackSemEvaluate.semantics start (makeInit code coracle regs saveRegs s) :=
+    StackSemEvaluate.semantics start (makeInit lay code coracle regs saveRegs s) ≠ .fail →
+    semantics s = StackSemEvaluate.semantics start (makeInit lay code coracle regs saveRegs s) :=
   fun h => FlattenSemantics.flattenSemantics h
 
 /-- HOL `memory_assumption_def`. `read_reg r t` is the LabSem overload
@@ -200,15 +202,17 @@ theorem stateRelMakeInit {width : Nat} [NeZero width] {C F : Type}
     {coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width)}
     {regs : List Nat} {saveRegs : Nat → Bool}
     {s : Flapjack.Compiler.Backend.LabSem.State width C F} :
-    stateRel (makeInit code coracle regs saveRegs s : StackSemStateFiniteExact width C F) s ↔
+    stateRel lay (makeInit lay code coracle regs saveRegs s : StackSemStateFiniteExact width C F) s ↔
       (∀ n prog, sptLookup n code = some prog →
         StackProps.callArgs prog s.ptrReg s.lenReg s.ptr2Reg s.len2Reg s.linkReg ∧
         ∃ pc, codeInstalled pc
-            (appListAppend (flattenHOL true prog n
+            (appListAppend (flattenHOL (lay n) true prog n
               (Compiler.Backend.StackAlloc.nextLabHOL prog 2) [] []).1) s.code ∧
+          coldInstalled (flattenHOL (lay n) true prog n
+              (Compiler.Backend.StackAlloc.nextLabHOL prog 2) [] []).2.2.2 s.code ∧
           locToPc n 0 s.code = some pc) ∧
       ¬s.failed = true ∧
-      s.compileOracle = (fun n => ((coracle n).1, (coracle n).2.1.map progToSectionHOL)) ∧
+      s.compileOracle = (fun n => ((coracle n).1, (coracle n).2.1.map (progToSectionHOL lay))) ∧
       (∀ k, (∀ np ∈ (coracle k).2.1,
           StackProps.callArgs np.2 s.ptrReg s.lenReg s.ptr2Reg s.len2Reg s.linkReg ∧
           (∀ l ∈ StackPropsCodeLabels.extractLabels np.2, l.1 = np.1 ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧

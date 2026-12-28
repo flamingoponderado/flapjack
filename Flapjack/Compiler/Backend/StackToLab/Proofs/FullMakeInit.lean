@@ -20,6 +20,8 @@ namespace Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInit
 open Flapjack Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Genuine canonical roundtrip for the imported actual state carrier. -/
 theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C F : Type} :
     (∀ (state : StackSemStateBroad width C F) (h : state.FiniteSupport),
@@ -53,7 +55,7 @@ noncomputable def fullMakeInit {width : Nat} [NeZero width] {C F : Type}
     coracle1
   let coracle3 := Prod.map id (Prod.map (StackNames.compileHOL stackConf.regNames) id) ∘
     coracle2
-  let s3 := MakeInit.makeInit code3 coracle3
+  let s3 := MakeInit.makeInit stackConf.layout code3 coracle3
     ([2, 3, 4].map (StackNames.findNameSpt stackConf.regNames)) saveRegs s4
   let s2 := StackNames.makeInit stackConf.regNames (sptFromAList code2) coracle2 s3
   let s1 := StackRemove.Proofs.InitMake.makeInitAny ggc maxHeap bitmaps dataSp coracle1 jump
@@ -120,7 +122,7 @@ theorem fullMakeInitBuffer {width : Nat} [NeZero width] {C F : Type}
         BvlToBvi.initGlobalsLocation (StackAlloc.compile b (StackRawCall.compile g))))
       (Prod.map id (Prod.map (List.map (StackRemove.progComp a.jump e d)) id) ∘
         (Prod.map id (Prod.map (List.map StackAlloc.progComp) id) ∘ k))
-      (MakeInit.makeInit
+      (MakeInit.makeInit a.layout
         (sptFromAList (StackNames.compileHOL a.regNames
           (StackRemove.compileHOL a.jump e (StackToLab.isGenGc b.gcKind) c d
             BvlToBvi.initGlobalsLocation (StackAlloc.compile b (StackRawCall.compile g)))))
@@ -156,7 +158,7 @@ theorem fullMakeInitCompile {width : Nat} [NeZero width] {C F : Type}
     (k : Nat → C × List (Nat × HolProg width) × List (BitVec width)) :
     ((fullMakeInit a b c d e f g h i j k).1 : StackSemStateFiniteExact width C F).compile =
       fun cfg => (fun p => h.compile cfg ((((p.map (StackRemove.progComp a.jump e d)).map
-        (StackNames.progCompEntryHOL a.regNames)).map progToSectionHOL))) ∘
+        (StackNames.progCompEntryHOL a.regNames)).map (progToSectionHOL a.layout)))) ∘
         List.map StackAlloc.progComp := by
   simp only [fullMakeInit, StackAlloc.makeInit, (makeInitAnyFields ..).2.2,
     StackNames.makeInit, MakeInit.makeInit, StackNames.compileHOL]

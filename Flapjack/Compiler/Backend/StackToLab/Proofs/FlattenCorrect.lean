@@ -18,6 +18,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Canonical owning-state roundtrip; Flapjack representation infrastructure. -/
 theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
     {width : Nat} [NeZero width] {C F : Type} :
@@ -43,7 +45,7 @@ theorem measureLtWf {width : Nat} [NeZero width] {C F : Type} :
 /-- Every constructor case, given the induction hypothesis. -/
 theorem flattenPropOfIH {width : Nat} [NeZero width] {C F : Type}
     (prog : HolProg width) (s1 : StackSemStateFiniteExact width C F)
-    (ih : FlattenIH prog s1) : FlattenProp prog s1 := by
+    (ih : FlattenIH lay prog s1) : FlattenProp lay prog s1 := by
   cases prog with
   | skip => exact flattenCorrectSkip s1
   | inst i => exact flattenCorrectInst s1 i
@@ -87,8 +89,8 @@ theorem flattenPropOfIH {width : Nat} [NeZero width] {C F : Type}
 
 /-- `flatten_correct` for every program and initial state. -/
 theorem flattenPropAll {width : Nat} [NeZero width] {C F : Type}
-    (prog : HolProg width) (s1 : StackSemStateFiniteExact width C F) : FlattenProp prog s1 :=
-  (measureLtWf.induction (C := fun a => FlattenProp a.1 a.2) (prog, s1)
+    (prog : HolProg width) (s1 : StackSemStateFiniteExact width C F) : FlattenProp lay prog s1 :=
+  (measureLtWf.induction (C := fun a => FlattenProp lay a.1 a.2) (prog, s1)
     fun a ih => flattenPropOfIH a.1 a.2 fun p' s' h => ih (p', s') h :)
 
 /-- HOL `flatten_correct`: a non-error StackSem evaluation of `prog` is
@@ -102,9 +104,10 @@ theorem flattenCorrect {width : Nat} [NeZero width] {C F : Type} :
       (r : Option (StackSemResult width)) (s2 : StackSemStateFiniteExact width C F)
       (n l : Nat) (cs bs : List Nat) (t1 : Flapjack.Compiler.Backend.LabSem.State width C F),
       StackSemEvaluate.evaluate (prog, s1) = (r, s2) ∧ r ≠ some .error ∧
-      stateRel s1 t1 ∧
+      stateRel lay s1 t1 ∧
       StackProps.callArgs prog t1.ptrReg t1.lenReg t1.ptr2Reg t1.len2Reg t1.linkReg ∧
-      codeInstalled t1.pc (appListAppend (flattenHOL t prog n l cs bs).1) t1.code ∧
+      codeInstalled t1.pc (appListAppend (flattenHOL hint t prog n l cs bs).1) t1.code ∧
+      coldInstalled (flattenHOL hint t prog n l cs bs).2.2.2 t1.code ∧
       (∀ k ∈ cs ++ bs ++ [0], (locToPc n k t1.code).isSome) →
       ∃ (ck : Nat) (t2 : Flapjack.Compiler.Backend.LabSem.State width C F),
       match haltView r with
@@ -121,17 +124,17 @@ theorem flattenCorrect {width : Nat} [NeZero width] {C F : Type} :
         t1.code <+: t2.code ∧
         match r.map (fun w => resultView w n cs bs) with
         | none =>
-          t2.pc = t1.pc + ((appListAppend (flattenHOL t prog n l cs bs).1).filter
+          t2.pc = t1.pc + ((appListAppend (flattenHOL hint t prog n l cs bs).1).filter
             (fun x => !isLabelHOL x)).length ∧
-          stateRel s2 t2
+          stateRel lay s2 t2
         | some (.vloc n1 n2) =>
           (∀ k, (sptLookup k s2.code).isSome → (locToPc k 0 t2.code).isSome) ∧
-            ∀ w, locToPc n1 n2 t2.code = some w → w = t2.pc ∧ stateRel s2 t2
+            ∀ w, locToPc n1 n2 t2.code = some w → w = t2.pc ∧ stateRel lay s2 t2
         | some (.vcont n1 n2) =>
-          stateRel s2 t2 ∧ ∀ p c, locToPc n1 n2 t2.code = some p →
+          stateRel lay s2 t2 ∧ ∀ p c, locToPc n1 n2 t2.code = some p →
           evaluate { t2 with clock := c + 1 } = evaluate { t2 with pc := p, clock := c }
         | some .vtimeout => t2.ffi = s2.ffi ∧ t2.clock = 0
         | some .verr => False :=
-  fun prog s1 t r s2 n l cs bs t1 h => flattenPropAll prog s1 t r s2 n l cs bs t1 h
+  fun prog s1 t r s2 n l cs bs t1 h => flattenPropAll prog s1 hint t r s2 n l cs bs t1 h
 
 end Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenCorrect

@@ -24,6 +24,8 @@ open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenCallCorrect
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Canonical owning-state roundtrip; Flapjack representation infrastructure. -/
 theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
     {width : Nat} [NeZero width] {C F : Type} :
@@ -179,7 +181,7 @@ theorem labSemIsWrapper {width : Nat} [NeZero width] {C F : Type}
 theorem stackRunsSim {width : Nat} [NeZero width] {C F : Type} {start : Nat}
     {s1 : StackSemStateFiniteExact width C F}
     {s2 : Flapjack.Compiler.Backend.LabSem.State width C F}
-    (halt : haltAssum C F s1.code) (rel : stateRel s1 s2)
+    (halt : haltAssum C F s1.code) (rel : stateRel lay s1 s2)
     (hpc : locToPc start 0 s2.code = some s2.pc) :
     ∀ k r ev, stackRuns start s1 k = (r, ev) → r ≠ .RunError →
       ∃ k', labRuns s2 (k + k') = (r, ev) := by
@@ -271,7 +273,7 @@ theorem flattenSemantics {width : Nat} [NeZero width] {C F : Type} {start : Nat}
     {s1 : StackSemStateFiniteExact width C F}
     {s2 : Flapjack.Compiler.Backend.LabSem.State width C F} :
     haltAssum C F s1.code ∧
-    stateRel s1 s2 ∧
+    stateRel lay s1 s2 ∧
     locToPc start 0 s2.code = some s2.pc ∧
     StackSemEvaluate.semantics start s1 ≠ .fail →
     semantics s2 = StackSemEvaluate.semantics start s1 := by

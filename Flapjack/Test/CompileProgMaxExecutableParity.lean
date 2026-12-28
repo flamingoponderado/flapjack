@@ -18,7 +18,7 @@ def backendFixture : Backend.Config where
   dataConf := ⟨0,0,0,0,true,true,false,false,false,false,.none⟩
   wordToWordConf := ⟨0,[]⟩
   wordConf := ⟨0,.ln⟩
-  stackConf := ⟨.ln,false,false⟩
+  stackConf := ⟨.ln,false,false,.ln⟩
   labConf := ⟨.ln,[],0,10,none,[],0⟩
   symbols := []
   tapConf := ⟨false⟩

@@ -50,13 +50,13 @@ theorem panToTargetNoInstallOrNoShareMem {width : Nat} [NeZero width]
 /-- `compiler_oracle_ok` for the constant oracle of the HOL proof (lines 1340-1368):
 every oracle entry is the final lab configuration with the empty
 `compile_no_stubs` program. -/
-theorem panToTargetCompilerOracleOk {width : Nat} [NeZero width]
+theorem panToTargetCompilerOracleOk {width : Nat} [NeZero width] {layout : Nat → Nat → Nat}
     (ac : AsmConfigExact width) (lc ltconf : LabToTarget.Config)
     (lprog : LabSem.LabProgHOL width) (bytes : List (BitVec 8)) (ffis : List HolFfiName)
     (regNames : Spt Nat) (jump : Bool) (off : BitVec width × BitVec width) (sp : Nat)
     (hcompile : LabToTarget.compile ac lc lprog = some (bytes, ltconf))
     (hpos : lc.pos = 0) (hffi : ltconf.ffiNames = some ffis) :
-    compilerOracleOk (fun _ => (ltconf, StackToLab.compileNoStubs regNames jump off sp []))
+    compilerOracleOk (fun _ => (ltconf, StackToLab.compileNoStubs layout regNames jump off sp []))
       ltconf.labels bytes.length ac ffis := by
   have hlen := BackendProof.compileLabLENGTH ac lc _ bytes ltconf hcompile
   rw [hpos, Nat.add_zero] at hlen

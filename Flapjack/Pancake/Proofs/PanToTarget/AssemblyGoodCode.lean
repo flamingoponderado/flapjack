@@ -95,7 +95,7 @@ theorem panToTargetGoodCode {width : Nat} [NeZero width] {S Q β : Type}
       by simp [StackProps.regName]; omega, by simp [StackProps.regName]; omega, by omega⟩
   have hok := StackNames.stackNamesStackAsmOk mc.target.config
     c.stackConf.regNames _ ⟨hremove, hnames, hfixed⟩
-  have henc := StackToLab.Proofs.compileAllEncOkPreHOL mc.target.config _ hbyte hok
+  have henc := StackToLab.Proofs.compileAllEncOkPreHOL (lay := c.stackConf.layout) mc.target.config _ hbyte hok
   have hlabels := pan_to_lab_labels_ok mc panCode _ c col wprog bitmaps wconf fs p
     (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
     (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3)) _

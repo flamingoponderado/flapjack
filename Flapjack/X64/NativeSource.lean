@@ -38,16 +38,18 @@ structure Output where
   warnings : List StatErr
 
 /-- The x86-64 artifact compiler on already parsed declarations, with the colouring
-table `col`. -/
-def compileDeclarations (col : List (Option (Spt Nat)))
+table `col` and the layout hint `lay`. -/
+def compileDeclarations (col : List (Option (Spt Nat))) (lay : Spt (Spt Nat))
     (declarations : List (Decl (BitVec 64))) : Artifact :=
-  compileProgAsmFast (Compiler.Backend.X64Config.pancakeX64BackendConfigCol col) x64Config
+  compileProgAsmFast (Compiler.Backend.X64Config.pancakeX64BackendConfigCol col lay) x64Config
     (Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL))
 
 /-- Parse and static-check the source, then compile it to x86-64. `col` is a table of
 untrusted register colourings (one optional colouring per function, in the order of
-`pan_to_word`'s output); `[]` means the verified allocator is used throughout. -/
-def compile (col : List (Option (Spt Nat))) (source : String) : Except SourceError Output :=
+`pan_to_word`'s output); `[]` means the verified allocator is used throughout. `lay` is an
+untrusted layout hint: for a section and a label of `stack_to_lab`, which branch of that
+conditional goes behind the function. -/
+def compile (col : List (Option (Spt Nat))) (lay : Spt (Spt Nat)) (source : String) : Except SourceError Output :=
   match Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source with
   | .error errors => .error (.parse errors)
   | .ok declarations =>
@@ -57,7 +59,7 @@ def compile (col : List (Option (Spt Nat))) (source : String) : Except SourceErr
       | .ok _ =>
           .ok {
             declarations := Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL)
-            artifact := compileDeclarations col declarations
+            artifact := compileDeclarations col lay declarations
             warnings := checked.2
           }
 

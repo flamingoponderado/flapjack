@@ -30,6 +30,13 @@ structure Config where
   regNames : Spt Nat
   jump : Bool
   perfCalls : Bool
+  /-- The layout hints of `flattenHOL`, by section and label. Flapjack extension; every table is
+  correct. -/
+  layoutTable : Spt (Spt Nat) := .ln
+
+/-- The layout hint for a section and a label; 0 where the table has none. -/
+def Config.layout (config : Config) (sectionId label : Nat) : Nat :=
+  ((sptLookup sectionId config.layoutTable).bind (sptLookup label)).getD 0
 
 /-- HOL `compile_def`. -/
 @[hol "cakeml/compiler/backend/stack_to_labScript.sml" "compile_def"
@@ -42,16 +49,16 @@ def compile {width : Nat} [NeZero width] (stackConf : Config) (dataConf : DataTo
   let prog := StackRemove.compileHOL stackConf.jump offset (isGenGc dataConf.gcKind)
     maxHeap sp BvlToBvi.initGlobalsLocation prog
   let prog := StackNames.compileHOL stackConf.regNames prog
-  prog.map progToSectionHOL
+  prog.map (progToSectionHOL stackConf.layout)
 
 /-- HOL `compile_no_stubs_def`. -/
 @[hol "cakeml/compiler/backend/stack_to_labScript.sml" "compile_no_stubs_def"
   (words_as_type_indexed_bitvec)]
-def compileNoStubs {width : Nat} [NeZero width] (f : Spt Nat) (jump : Bool)
+def compileNoStubs {width : Nat} [NeZero width] (layout : Nat → Nat → Nat) (f : Spt Nat) (jump : Bool)
     (offset : BitVec width × BitVec width) (sp : Nat)
     (prog : List (Nat × HolProg width)) : LabSem.LabProgHOL width :=
   (StackNames.compileHOL f
     ((prog.map StackAlloc.progComp).map (StackRemove.progComp jump offset sp))).map
-    progToSectionHOL
+    (progToSectionHOL layout)
 
 end Flapjack.Compiler.Backend.StackToLab

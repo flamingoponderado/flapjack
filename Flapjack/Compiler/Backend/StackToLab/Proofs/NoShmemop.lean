@@ -22,6 +22,8 @@ open Flapjack Flapjack.Compiler.Backend.StackLang Flapjack.Compiler.Backend.LabL
 open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackProps
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- HOL `stack_rawcall_comp_no_shmemop`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "stack_rawcall_comp_no_shmemop"
   (words_as_type_indexed_bitvec)]
@@ -305,38 +307,46 @@ theorem stackNamesCompileNoShmemop {width : Nat} [NeZero width] {Name : Type} {n
       ∀ ap ∈ StackNames.compileHOL names prog, noShmemop ap.2 = true :=
   stackNamesProgCompNoShmemop prog
 
+private theorem appNil {α : Type} : appListAppend (.nil : AppList α) = [] :=
+  (appListAppend_thm .nil .nil []).2.2
+
 /-- A Lab line that is not a `ShareMem` instruction (Flapjack infrastructure). -/
 def lineNoShareMem {width : Nat} [NeZero width] : LabSem.LabLineHOL width → Bool
   | .asm (.shareMem _ _ _) _ _ => false
   | _ => true
 
+set_option maxHeartbeats 4000000 in
 theorem flattenAllNoShareMem {width : Nat} [NeZero width] :
     ∀ (t : Bool) (p : HolProg width) (n m : Nat) (cs bs : List Nat), noShmemop p = true →
-      (appListAppend (flattenHOL t p n m cs bs).1).all lineNoShareMem = true := by
+      (appListAppend (flattenHOL hint t p n m cs bs).1 ++
+        appListAppend (flattenHOL hint t p n m cs bs).2.2.2).all lineNoShareMem = true := by
   intro t p n m cs bs
-  induction t, p, m, cs, bs using flattenHOL.induct n
+  induction t, p, m, cs, bs using flattenHOL.induct hint n
   all_goals
     intro hns
     rw [flattenHOL]
     try simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;>
-    (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
+    (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend, appNil,
       noShmemop, Bool.and_eq_true, lineNoShareMem, compileJumpHOL, List.all_append,
       List.all_cons, List.all_nil, Bool.and_true, Bool.true_and] at hns ⊢)
   all_goals (repeat' split) <;> (try simp only [FlattenCorrect.appListAppendList,
-      FlattenCorrect.appListAppendAppend,
+      FlattenCorrect.appListAppendAppend, appNil,
       Bool.and_eq_true, lineNoShareMem, List.all_append,
       List.all_cons, List.all_nil, Bool.and_true, Bool.true_and] at hns ⊢)
   all_goals (try obtain ⟨hns1, hns2⟩ := hns)
   all_goals (repeat' constructor) <;> (try solve_by_elim)
-  all_goals rename_i h; split at h <;> simp at h
+  all_goals first
+    | (simp only [List.all_append, Bool.and_eq_true] at *; grind)
+    | (rename_i h; split at h <;> simp at h)
 
 /-- HOL `flatten_no_share_mem_inst`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "flatten_no_share_mem_inst"
   (words_as_type_indexed_bitvec)]
 theorem flattenNoShareMemInst {width : Nat} [NeZero width] :
     ∀ (t : Bool) (p : HolProg width) (n m : Nat) (cs bs : List Nat), noShmemop p = true →
-      ∀ ln ∈ appListAppend (flattenHOL t p n m cs bs).1,
+      ∀ ln ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++
+          appListAppend (flattenHOL hint t p n m cs bs).2.2.2,
         ∀ op re a inst len, ln ≠ .asm (.shareMem op re a) inst len := by
   intro t p n m cs bs h ln hln op re a inst len heq
   have := List.all_eq_true.mp (flattenAllNoShareMem t p n m cs bs h) ln hln
@@ -376,7 +386,7 @@ theorem asmFetchAuxNoShareMemInstCons {width : Nat} [NeZero width] {k : Nat}
   "prog_to_section_no_share_mem_inst" (words_as_type_indexed_bitvec)]
 theorem progToSectionNoShareMemInst {width : Nat} [NeZero width] :
     ∀ prog : List (Nat × HolProg width), (∀ ap ∈ prog, noShmemop ap.2 = true) →
-      LabProps.noShareMemInst (prog.map progToSectionHOL) := by
+      LabProps.noShareMemInst (prog.map (progToSectionHOL lay)) := by
   intro prog h
   induction prog with
   | nil =>
@@ -415,7 +425,7 @@ theorem compileNoStubsNoShareMemInst {width : Nat} [NeZero width] {f : Spt Nat} 
     {offset : BitVec width × BitVec width} {sp : Nat} {prog : List (Nat × HolProg width)}
     {prog' : LabSem.LabProgHOL width} :
     (∀ ap ∈ prog, noShmemop ap.2 = true) ∧
-      StackToLab.compileNoStubs f jump offset sp prog = prog' →
+      StackToLab.compileNoStubs lay f jump offset sp prog = prog' →
     LabProps.noShareMemInst prog' := by
   rintro ⟨h, rfl⟩
   exact progToSectionNoShareMemInst _ (stackNamesCompileNoShmemop

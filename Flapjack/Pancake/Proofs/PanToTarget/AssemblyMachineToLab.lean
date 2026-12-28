@@ -91,7 +91,7 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
       (LabToTarget.compile mc.target.config)
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltconf, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
       (fun b => b = LabSem.semantics labst) := by
@@ -103,7 +103,7 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
   rw [hffi] at hffis
   cases hffis
   obtain ⟨hshm, hmmioI, hbound⟩ := hmmio i hi
-  have horacle := panToTargetCompilerOracleOk mc.target.config c.labConf ltconf _ bytes
+  have horacle := panToTargetCompilerOracleOk (layout := c.stackConf.layout) mc.target.config c.labConf ltconf _ bytes
     mc.ffiNames regNames c.stackConf.jump mc.target.config.addrOffset sp hlab hpos hffi
   have hnis := panToTargetNoInstallOrNoShareMem panCode mc.target.config mc.target.config.isa _
     c.wordToWordConf col wprog bitmaps wconf fs p c.stackConf c.dataConf maxHeap sp
@@ -164,7 +164,7 @@ theorem panToTargetMachineLab {width : Nat} [NeZero width] {S Q σ : Type}
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
       (LabToTarget.compile mc.target.config)
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltconf, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
       (fun b => b = LabSem.semantics labst) :=
@@ -223,7 +223,7 @@ theorem panToTargetMachineLabSource {width : Nat} [NeZero width] {S Q σ : Type}
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
       (LabToTarget.compile mc.target.config)
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltconf, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
       (fun b => b = LabSem.semantics labst) :=

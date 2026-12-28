@@ -10,6 +10,13 @@ open Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabSem
 open Flapjack.Compiler.Backend.StackToLab.ExecutedCodec
 open Flapjack.Compiler.Backend.StackToLab Flapjack.Compiler.Backend.StackLang
 
+/-- `flattenHOL` without a layout hint, without the cold code: the triple of HOL's `flatten`. -/
+private def flattenNoHint {width : Nat} [NeZero width] (tail : Bool) (p : HolProg width)
+    (n m : Nat) (cs bs : List Nat) : AppList (LabLineHOL width) × Bool × Nat :=
+  let r := flattenHOL (fun _ => 0) tail p n m cs bs
+  (r.1, r.2.1, r.2.2.1)
+
+
 example : labAsmToExecuted (.jump (.lab 17 29) :
     AsmWithLab HolCmp (HolRegImm 64) Basis.Pure.MlString.MlString) =
     .jump ⟨17,29⟩ := rfl
@@ -54,28 +61,28 @@ private def supported : List (Section (LabLineHOL 64)) :=
    ⟨17, []⟩,
    ⟨999999, [.asm (.shareMem .store8 2 (.addr 3 255)) [] 7]⟩]
 -- Kernel replays of all nine source-constructor evidence rows.
-example : flattenHOL false (.inst (.arith (.addCarry 1 2 3 4)) : HolProg 64) 7 2 [] [] =
+example : flattenNoHint false (.inst (.arith (.addCarry 1 2 3 4)) : HolProg 64) 7 2 [] [] =
     (.list [.asm (.asmi (.inst (.arith (.addCarry 1 2 3 4)))) [] 0], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL false (.inst (.arith (.addOverflow 1 2 3 4)) : HolProg 64) 7 2 [] [] =
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint false (.inst (.arith (.addOverflow 1 2 3 4)) : HolProg 64) 7 2 [] [] =
     (.list [.asm (.asmi (.inst (.arith (.addOverflow 1 2 3 4)))) [] 0], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL false (.inst (.mem .store8 2 (.addr 3 255)) : HolProg 64) 7 2 [] [] =
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint false (.inst (.mem .store8 2 (.addr 3 255)) : HolProg 64) 7 2 [] [] =
     (.list [.asm (.asmi (.inst (.mem .store8 2 (.addr 3 255)))) [] 0], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL false (.codeBufferWrite 3 4 : HolProg 64) 7 2 [] [] =
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint false (.codeBufferWrite 3 4 : HolProg 64) 7 2 [] [] =
     (.list [.asm (.cbw 3 4) [] 0], false, 2) := by
-  simp [flattenHOL]
+  simp [flattenNoHint, flattenHOL]
 example : Flapjack.Compiler.Backend.LabToTarget.cbwToAsmHOL
     (.cbw 3 4 : AsmOrCbw (HolAsm 64) HolMemop (HolAddr 64)) =
     .inst (.mem .store8 4 (.addr 3 0)) := rfl
 example : byteName.explode.map BitVec.toNat = [0,128,255,65] := rfl
-example : flattenHOL false (.ffi byteName 1 2 3 4 5 : HolProg 64) 7 2 [] [] =
+example : flattenNoHint false (.ffi byteName 1 2 3 4 5 : HolProg 64) 7 2 [] [] =
     (.list [.labAsm (.locValue 5 (.lab 7 2)) 0 [] 0,
       .labAsm (.callFFI byteName) 0 [] 0, .label 7 2 0], false, 3) := by
-  simp [flattenHOL]
-example : flattenHOL false (.inst (.const 999 (BitVec.ofNat 80 (2^79+1))) : HolProg 80) 7 2 [] [] =
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint false (.inst (.const 999 (BitVec.ofNat 80 (2^79+1))) : HolProg 80) 7 2 [] [] =
     (.list [.asm (.asmi (.inst (.const 999 (BitVec.ofNat 80 (2^79+1))))) [] 0], false, 2) := by
-  simp [flattenHOL]
+  simp [flattenNoHint, flattenHOL]
 
 end Flapjack.Test.StackToLabExecutedCodecParity

@@ -18,6 +18,8 @@ open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- The panSem and wordSem renderings of HOL `get_byte` agree. -/
 theorem panGetByte_eq_getByteHOL8 {width : Nat} [NeZero width] (a w : BitVec width) :
     BitVec.ofNat 8 (panGetByteHOL a w false).toNat = getByteHOL8 a w false := by
@@ -50,9 +52,9 @@ variable {width : Nat} [NeZero width] {C F : Type}
 /-- The state relation after a returning shared-memory FFI step, whose
 StackSem side optionally updates a register. -/
 theorem stateRelShMemRet {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     (f : HolFfiState F) (pc : Nat) (upd : Option (Nat × WordLocW width)) :
-    stateRel
+    stateRel lay
       { StackSemStateOps.decClock s with
         regs := match upd with
           | none => s.regs
@@ -102,11 +104,11 @@ theorem evaluateShareMemStep {t : Flapjack.Compiler.Backend.LabSem.State width C
   · rename_i ffi bytes next _ h; rw [hsh] at h; cases h; rfl
 
 theorem relShMdomain {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t) :
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t) :
     t.sharedMemDomain = s.shMdomain := rel.2.2.2.2.1
 
 theorem relShAligned {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     {x : BitVec width} (h : s.shMdomain x = true) : x.toNat % (width / 8) = 0 := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, align, _⟩ := rel
   exact align x h
@@ -122,14 +124,14 @@ theorem shMemLoadSim {s1 : StackSemStateFiniteExact width C F}
     {t1 : Flapjack.Compiler.Backend.LabSem.State width C F} {op : HolMemop} {reg a : Nat}
     {w addr : BitVec width} {k : Nat} {t : Bool} {r : Option (StackSemResult width)}
     {s2 : StackSemStateFiniteExact width C F} {n l : Nat} {cs bs : List Nat}
-    (rel : stateRel s1 t1)
+    (rel : stateRel lay s1 t1)
     (fetch : asmFetchAux t1.pc t1.code = some (.asm (.shareMem op reg (.addr a w)) [] 0))
     (cnz : t1.clock ≠ 0) (haddr : addrValue (.addr a w) t1 = some addr)
     (hop : ∀ c, shareMemOp op reg (.addr a w) { t1 with clock := c } =
       shareMemLoad reg (.addr a w) { t1 with clock := c } k)
     (hdom : (if k = 0 then addr.toNat % (width / 8) == 0 && t1.sharedMemDomain addr
       else t1.sharedMemDomain (riscvByteAlignHOL addr)) = true)
-    (hlen : ((appListAppend (flattenHOL t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
+    (hlen : ((appListAppend (flattenHOL hint t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
       (fun x => !isLabelHOL x)).length = 1)
     (ev : (match callFFIHOL (StackSemStateOps.decClock s1).ffi (.sharedMem .mappedRead)
         [BitVec.ofNat 8 k] (panWordToBytesHOL addr false) with
@@ -138,7 +140,7 @@ theorem shMemLoadSim {s1 : StackSemStateFiniteExact width C F}
           regs := (StackSemStateOps.decClock s1).regs.updateEq
             (reg, .word (panWordOfBytesHOL false 0 newBytes))
           ffi := newFfi })) = (r, s2)) :
-    FlattenConcl (.shMemOp op reg (.addr a w) : HolProg width) t r s2 n l cs bs t1 := by
+    FlattenConcl lay hint (.shMemOp op reg (.addr a w) : HolProg width) t r s2 n l cs bs t1 := by
   have ffiEq := relFfi rel
   have lab : ∀ c, shareMemLoad reg (.addr a w) { t1 with clock := c } k =
       match callFFIHOL t1.ffi (.sharedMem .mappedRead) [BitVec.ofNat 8 k]
@@ -199,7 +201,7 @@ theorem shMemStoreSim {s1 : StackSemStateFiniteExact width C F}
     {w addr v : BitVec width} {k : Nat} {t : Bool} {r : Option (StackSemResult width)}
     {s2 : StackSemStateFiniteExact width C F} {n l : Nat} {cs bs : List Nat}
     {payload : List (BitVec 8)}
-    (rel : stateRel s1 t1)
+    (rel : stateRel lay s1 t1)
     (fetch : asmFetchAux t1.pc t1.code = some (.asm (.shareMem op reg (.addr a w)) [] 0))
     (cnz : t1.clock ≠ 0) (haddr : addrValue (.addr a w) t1 = some addr)
     (hv : t1.regs reg = .word v)
@@ -209,14 +211,14 @@ theorem shMemStoreSim {s1 : StackSemStateFiniteExact width C F}
       else t1.sharedMemDomain (riscvByteAlignHOL addr)) = true)
     (hpay : payload = (if k = 0 then sharedMemoryWordBytes v
       else (sharedMemoryWordBytes v).take k) ++ sharedMemoryWordBytes addr)
-    (hlen : ((appListAppend (flattenHOL t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
+    (hlen : ((appListAppend (flattenHOL hint t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
       (fun x => !isLabelHOL x)).length = 1)
     (ev : (match callFFIHOL (StackSemStateOps.decClock s1).ffi (.sharedMem .mappedWrite)
         [BitVec.ofNat 8 k] payload with
       | .final outcome => (some (.finalFFI outcome), StackSemStateOps.decClock s1)
       | .ret newFfi _ => (none, { StackSemStateOps.decClock s1 with ffi := newFfi })) =
         (r, s2)) :
-    FlattenConcl (.shMemOp op reg (.addr a w) : HolProg width) t r s2 n l cs bs t1 := by
+    FlattenConcl lay hint (.shMemOp op reg (.addr a w) : HolProg width) t r s2 n l cs bs t1 := by
   have ffiEq := relFfi rel
   have lab : ∀ c, shareMemStore reg (.addr a w) { t1 with clock := c } k =
       match callFFIHOL t1.ffi (.sharedMem .mappedWrite) [BitVec.ofNat 8 k] payload with
@@ -268,8 +270,8 @@ theorem shMemStoreSim {s1 : StackSemStateFiniteExact width C F}
 /-- `ShMemOp` case. -/
 theorem flattenCorrectShMemOp (s1 : StackSemStateFiniteExact width C F) (op : HolMemop)
     (reg a : Nat) (w : BitVec width) :
-    FlattenProp (.shMemOp op reg (.addr a w) : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
+    FlattenProp lay (.shMemOp op reg (.addr a w) : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, -, inst, -⟩
   rw [StackSemEvaluate.evaluate_shMemOp] at ev
   have fetch : asmFetchAux t1.pc t1.code = some (.asm (.shareMem op reg (.addr a w)) [] 0) :=
     fetchSingle rfl (by simpa [flattenHOL, appListAppendList] using inst)
@@ -285,7 +287,7 @@ theorem flattenCorrectShMemOp (s1 : StackSemStateFiniteExact width C F) (op : Ho
       · simp [StackSemStateOps.emptyEnv, ffiEq]
       · omega
     · have cnz : t1.clock ≠ 0 := by omega
-      have hlen : ((appListAppend (flattenHOL t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
+      have hlen : ((appListAppend (flattenHOL hint t (.shMemOp op reg (.addr a w)) n l cs bs).1).filter
           (fun x => !isLabelHOL x)).length = 1 := by
         simp [flattenHOL, appListAppendList, isLabelHOL]
       have good : goodDimindex width := by

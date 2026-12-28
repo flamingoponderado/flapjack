@@ -819,11 +819,11 @@ theorem stackToLabStackGoodCodeLabels {width : Nat} [NeZero width] {stackConf : 
 /-- HOL `stack_to_lab_stack_good_code_labels_incr`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml"
   "stack_to_lab_stack_good_code_labels_incr" (words_as_type_indexed_bitvec)]
-theorem stackToLabStackGoodCodeLabelsIncr {width : Nat} [NeZero width] {elabs : Set Nat}
+theorem stackToLabStackGoodCodeLabelsIncr {width : Nat} [NeZero width] {lay : Nat → Nat → Nat} {elabs : Set Nat}
     {f : Spt Nat} {jump : Bool} {offset : BitVec width × BitVec width} {sp : Nat}
     {prog : List (Nat × HolProg width)} {prog' : LabSem.LabProgHOL width} :
     StackRemove.stackErrLab ∈ elabs ∧ gcStubLocation ∈ elabs ∧
-      StackToLab.compileNoStubs f jump offset sp prog = prog' ∧
+      StackToLab.compileNoStubs lay f jump offset sp prog = prog' ∧
       stackGoodCodeLabels prog elabs ∧
       (∀ sec ∈ prog', LabProps.secLabelsOk sec) →
       LabProps.LabelSets.getLabels prog' ⊆ LabProps.LabelSets.getCodeLabels prog' ∪ (fun n => (n, 0)) '' elabs ∪

@@ -10,6 +10,13 @@ open Flapjack.Compiler.Backend.StackLang Flapjack.Compiler.Backend.StackToLab
 open Flapjack.Compiler.Backend.StackToLab.ExecutedInput
 open Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabSem
 
+/-- `flattenHOL` without a layout hint, without the cold code: the triple of HOL's `flatten`. -/
+private def flattenNoHint {width : Nat} [NeZero width] (tail : Bool) (p : HolProg width)
+    (n m : Nat) (cs bs : List Nat) : AppList (LabLineHOL width) × Bool × Nat :=
+  let r := flattenHOL (fun _ => 0) tail p n m cs bs
+  (r.1, r.2.1, r.2.2.1)
+
+
 example : supported (.skip : HolProg 64) = true := by simp [supported, leafSupported]
 example : supported (.inst .skip : HolProg 64) = true := by simp [supported, leafSupported]
 example : supported (.tick : HolProg 64) = true := by simp [supported, leafSupported]
@@ -67,14 +74,14 @@ example : supported (.loop (.get 2 .endOfHeap) : HolProg 64) = false := by
   simp [supported, leafSupported]
 
 -- Four complete original fallback observations; guarded output instead rejects.
-example : flattenHOL true (.get 2 .endOfHeap : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL true (.alloc 17 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL true (.stackStore 17 2 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
-  simp [flattenHOL]
-example : flattenHOL true (.dataBufferWrite 2 3 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
-  simp [flattenHOL]
+example : flattenNoHint true (.get 2 .endOfHeap : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint true (.alloc 17 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint true (.stackStore 17 2 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
+  simp [flattenNoHint, flattenHOL]
+example : flattenNoHint true (.dataBufferWrite 2 3 : HolProg 64) 7 2 [] [] = (.list [], false, 2) := by
+  simp [flattenNoHint, flattenHOL]
 
 -- Overflow is now supported; the residual guard still excludes FP.
 example : supported (.inst (.arith (.addOverflow 1 2 3 4)) : HolProg 64) = true := by

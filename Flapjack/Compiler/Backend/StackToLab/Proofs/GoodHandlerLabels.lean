@@ -15,14 +15,16 @@ open Flapjack.Compiler.Backend.StackProps Flapjack.Compiler.Backend.BackendProps
 open Flapjack.Compiler.Backend.StackToLab.Proofs.LabelSets
 open Flapjack.Compiler.Backend.StackToLab.Proofs.GoodCodeLabels
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- HOL `nonzero_get_labels_MAP_prog_to_section_SUBSET_code_labels`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml"
   "nonzero_get_labels_MAP_prog_to_section_SUBSET_code_labels" (words_as_type_indexed_bitvec)]
 theorem nonzeroGetLabelsMapProgToSectionSubsetCodeLabels {width : Nat} [NeZero width] :
     ∀ p : List (Nat × HolProg width),
-      (∀ sec ∈ p.map progToSectionHOL, LabProps.secLabelsOk sec) ∧ stackGoodHandlerLabels p →
-      restrictNonzero (LabProps.LabelSets.getLabels (p.map progToSectionHOL)) ⊆
-        LabProps.LabelSets.getCodeLabels (p.map progToSectionHOL) := by
+      (∀ sec ∈ p.map (progToSectionHOL lay), LabProps.secLabelsOk sec) ∧ stackGoodHandlerLabels p →
+      restrictNonzero (LabProps.LabelSets.getLabels (p.map (progToSectionHOL lay))) ⊆
+        LabProps.LabelSets.getCodeLabels (p.map (progToSectionHOL lay)) := by
   rintro p ⟨hok, hgood⟩ lab ⟨hlab, hnz⟩
   rcases getLabelsMapProgToSectionSubsetCodeLabelsLemma p hok hlab with h | h
   · exact h
@@ -248,7 +250,7 @@ theorem stackToLabStackGoodHandlerLabels {width : Nat} [NeZero width]
 theorem stackToLabStackGoodHandlerLabelsIncr {width : Nat} [NeZero width] {f : Spt Nat}
     {jump : Bool} {offset : BitVec width × BitVec width} {sp : Nat}
     {prog : List (Nat × HolProg width)} {prog' : LabSem.LabProgHOL width} :
-    StackToLab.compileNoStubs f jump offset sp prog = prog' ∧
+    StackToLab.compileNoStubs lay f jump offset sp prog = prog' ∧
       stackGoodHandlerLabels prog ∧ (∀ sec ∈ prog', LabProps.secLabelsOk sec) →
       restrictNonzero (LabProps.LabelSets.getLabels prog') ⊆
         LabProps.LabelSets.getCodeLabels prog' := by

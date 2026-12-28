@@ -18,7 +18,12 @@ open Flapjack Flapjack.Compiler.Backend.StackLang Flapjack.Compiler.Backend.LabL
 open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.LabProps.LabelSets
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 
-attribute [local simp] FlattenCorrect.appListAppendAppend FlattenCorrect.appListAppendList
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
+theorem appNil {α : Type} : appListAppend (.nil : AppList α) = [] :=
+  (appListAppend_thm .nil .nil []).2.2
+
+attribute [local simp] FlattenCorrect.appListAppendAppend FlattenCorrect.appListAppendList appNil
 
 /-- HOL `complex_get_code_labels_def`. HOL `INSERT` binds looser than
 `UNION`, so the return clause is `(l1,l2) INSERT (labels of r ∪ handler
@@ -141,14 +146,14 @@ theorem compileJump_labels {width : Nat} [NeZero width] (target : Nat ⊕ Nat)
     simp
   | inr r => simp [compileJumpHOL, lineGetLabels] at h
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 8000000 in
 theorem flattenLabelsCore {width : Nat} [NeZero width] :
     ∀ (t : Bool) (p : HolProg width) (n m : Nat) (cs bs : List Nat),
-      ∀ ln ∈ appListAppend (flattenHOL t p n m cs bs).1,
-        lineGetLabels ln ⊆ rhs t p n cs bs (appListAppend (flattenHOL t p n m cs bs).1) := by
+      ∀ ln ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2,
+        lineGetLabels ln ⊆ rhs t p n cs bs (appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2) := by
   intro t p n m cs bs
-  induction t, p, m, cs, bs using flattenHOL.induct n
-  case case28 =>
+  induction t, p, m, cs, bs using flattenHOL.induct hint n
+  case case30 =>
     rw [flattenHOL]
     all_goals (try assumption)
     intro ln hln
@@ -158,16 +163,18 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
     rw [flattenHOL]
     try simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-    (try split) <;> (try split)
+    (try split) <;> (try split) <;> (try split) <;> (try split)
   all_goals intro ln hln
   all_goals (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
-    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln)
-  case case13 =>
-    rcases hln with (rfl | h) | rfl | rfl
+    appNil,    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln)
+  case case15 =>
+    rcases hln with ((rfl | h) | rfl | rfl) | h
     · simp [lineGetLabels]
     · intro x hx
-      refine rhs_lift (fun l hl => by simp [hl]) (fun l hl => ?_)
-        (fun y hy => by simpa [complexGetCodeLabels] using hy) (ih1 _ h hx)
+      refine rhs_lift
+        (fun l hl => by rcases List.mem_append.mp hl with hl | hl <;> simp [hl]) (fun l hl => ?_)
+        (fun y hy => by simpa [complexGetCodeLabels] using hy)
+        (ih1 _ (List.mem_append_left _ h) hx)
       simp only [List.cons_append, List.mem_cons, List.mem_append] at hl
       rcases hl with rfl | hl | rfl | hl
       · exact codeLabel_mem_rhs (s := n) (e := 0) (by simp)
@@ -177,6 +184,17 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
     · simp only [lineGetLabels, labsOf, Set.singleton_subset_iff]
       exact codeLabel_mem_rhs (s := n) (e := 0) (by simp)
     · simp [lineGetLabels]
+    · intro x hx
+      refine rhs_lift
+        (fun l hl => by rcases List.mem_append.mp hl with hl | hl <;> simp [hl]) (fun l hl => ?_)
+        (fun y hy => by simpa [complexGetCodeLabels] using hy)
+        (ih1 _ (List.mem_append_right _ h) hx)
+      simp only [List.cons_append, List.mem_cons, List.mem_append] at hl
+      rcases hl with rfl | hl | rfl | hl
+      · exact codeLabel_mem_rhs (s := n) (e := 0) (by simp)
+      · exact stack_mem_rhs (by simp [hl])
+      · exact codeLabel_mem_rhs (s := n) (e := 0) (by simp)
+      · exact stack_mem_rhs (by simp [hl])
   all_goals intro x hx
   all_goals repeat' (rcases (hln : _ ∨ _) with hln | hln)
   all_goals first
@@ -193,13 +211,21 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
        | (apply codeLabel_mem_rhs (s := n) (e := 0); simp)
        | (apply complex_mem_rhs; simp [complexGetCodeLabels]))
     | (first
-       | (have hI := ih1 _ hln hx
+       | (have hI := ih1 _ (List.mem_append_left _ hln) hx
           refine rhs_lift ?_ (fun l hl => stack_mem_rhs hl) ?_ hI
-          · intro l hl; simp [hl]
+          · intro l hl; rcases List.mem_append.mp hl with hl | hl <;> simp [hl]
           · intro y hy; simp [complexGetCodeLabels, hy])
-       | (have hI := ih2 _ hln hx
+       | (have hI := ih1 _ (List.mem_append_right _ hln) hx
           refine rhs_lift ?_ (fun l hl => stack_mem_rhs hl) ?_ hI
-          · intro l hl; simp [hl]
+          · intro l hl; rcases List.mem_append.mp hl with hl | hl <;> simp [hl]
+          · intro y hy; simp [complexGetCodeLabels, hy])
+       | (have hI := ih2 _ (List.mem_append_left _ hln) hx
+          refine rhs_lift ?_ (fun l hl => stack_mem_rhs hl) ?_ hI
+          · intro l hl; rcases List.mem_append.mp hl with hl | hl <;> simp [hl]
+          · intro y hy; simp [complexGetCodeLabels, hy])
+       | (have hI := ih2 _ (List.mem_append_right _ hln) hx
+          refine rhs_lift ?_ (fun l hl => stack_mem_rhs hl) ?_ hI
+          · intro l hl; rcases List.mem_append.mp hl with hl | hl <;> simp [hl]
           · intro y hy; simp [complexGetCodeLabels, hy]))
 
 open Classical in
@@ -210,11 +236,11 @@ association as in HOL (`INSERT` looser than `UNION`). -/
   (words_as_type_indexed_bitvec)]
 theorem complexFlattenLabels {width : Nat} [NeZero width] :
     ∀ (t : Bool) (p : HolProg width) (n m : Nat) (cs bs : List Nat),
-      ⋃₀ (lineGetLabels '' {ln | ln ∈ appListAppend (flattenHOL t p n m cs bs).1}) ⊆
+      ⋃₀ (lineGetLabels '' {ln | ln ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2}) ⊆
         insert (n, 0) (insert (n, if t = true ∧ ∃ p1 p2, p = .seq p1 p2 then 1 else 0)
           ({x | x ∈ (cs ++ bs).map (fun l => (n, l))} ∪
             (fun n2 => (n, n2)) '' ⋃₀ (lineGetCodeLabels ''
-              {ln | ln ∈ appListAppend (flattenHOL t p n m cs bs).1}) ∪
+              {ln | ln ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2}) ∪
             complexGetCodeLabels p)) := by
   rintro t p n m cs bs x ⟨_, ⟨ln, hln, rfl⟩, hx⟩
   exact flattenLabelsCore t p n m cs bs ln hln hx
@@ -234,47 +260,48 @@ theorem complex_of_jumpLab {width : Nat} [NeZero width] (cs bs : List Nat) (p : 
   · cases h
   · cases h
 
+set_option maxHeartbeats 8000000 in
 /-- Labels of `complexGetCodeLabels` are referenced code labels of the
 program or labels placed in its flattening (Flapjack infrastructure for
 `flatten_labels`). -/
 theorem complexLabelsPlaced {width : Nat} [NeZero width] :
     ∀ (p : HolProg width) (t : Bool) (n m : Nat) (cs bs : List Nat),
       ∀ lab ∈ complexGetCodeLabels p, lab ∈ StackProps.getCodeLabels p ∨
-        ∃ e, Line.label lab.1 lab.2 e ∈ appListAppend (flattenHOL t p n m cs bs).1
+        ∃ e, Line.label lab.1 lab.2 e ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2
   | .seq a b, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
-      rcases ha : flattenHOL false a n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hb : flattenHOL false b n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases ha : flattenHOL hint false a n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hb : flattenHOL hint false b n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hb]
       rcases h with h | h
       · rcases complexLabelsPlaced a false n m cs bs lab h with h' | ⟨e, he⟩
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inl h')
-        · rw [ha] at he; simp only at he; refine .inr ⟨e, ?_⟩; split <;> simp [he]
+        · rw [ha] at he; simp only [List.mem_append] at he; refine .inr ⟨e, ?_⟩; split <;> rcases he with he | he <;> simp [he]
       · rcases complexLabelsPlaced b false n m1 cs bs lab h with h' | ⟨e, he⟩
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inr h')
-        · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; split <;> simp [he]
+        · rw [hb] at he; simp only [List.mem_append] at he; refine .inr ⟨e, ?_⟩; split <;> rcases he with he | he <;> simp [he]
   | .loop body, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
-      rcases hb : flattenHOL false body n (m + 2) (m :: cs) ((m + 1) :: bs) with ⟨xs, nr, m1⟩
+      rcases hb : flattenHOL hint false body n (m + 2) (m :: cs) ((m + 1) :: bs) with ⟨xs, nr, m1, cx⟩
       simp only
       rcases complexLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h with
         h' | ⟨e, he⟩
       · exact .inl (by rw [StackProps.getCodeLabels]; exact h')
-      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [hb, he]
+      · rw [hb] at he; simp only [List.mem_append] at he; refine .inr ⟨e, ?_⟩; rcases he with he | he <;> simp [hb, he]
   | .ite c r ri a b, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
-      rcases ha : flattenHOL false a n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hb : flattenHOL false b n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases ha : flattenHOL hint false a n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hb : flattenHOL hint false b n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hb]
       rcases h with h | h
       · rcases complexLabelsPlaced a false n m cs bs lab h with h' | ⟨e, he⟩
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inl h')
-        · rw [ha] at he; simp only at he; refine .inr ⟨e, ?_⟩
-          split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-            (try split) <;> (try split) <;>
+        · rw [ha] at he; simp only [List.mem_append] at he; refine .inr ⟨e, ?_⟩
+          rcases he with he | he <;> split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+            (try split) <;> (try split) <;> (try split) <;> (try split) <;>
             first
             | (exfalso
                have hj := complex_of_jumpLab _ _ _ (by assumption)
@@ -283,9 +310,9 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
             | simp_all [complex_of_isSkip]
       · rcases complexLabelsPlaced b false n m1 cs bs lab h with h' | ⟨e, he⟩
         · exact .inl (by rw [StackProps.getCodeLabels]; exact .inr h')
-        · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩
-          split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-            (try split) <;> (try split) <;>
+        · rw [hb] at he; simp only [List.mem_append] at he; refine .inr ⟨e, ?_⟩
+          rcases he with he | he <;> split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+            (try split) <;> (try split) <;> (try split) <;> (try split) <;>
             first
             | (exfalso
                have hj := complex_of_jumpLab _ _ _ (by assumption)
@@ -301,31 +328,31 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
       rw [complexGetCodeLabels.eq_def] at h
       simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_empty_iff_false, or_false] at h
       rw [flattenHOL]
-      rcases hr : flattenHOL false rp n m cs bs with ⟨xs, nr1, m1⟩
+      rcases hr : flattenHOL hint false rp n m cs bs with ⟨xs, nr1, m1, cx⟩
       simp only
       rcases h with h | rfl | h
       · left; rw [StackProps.getCodeLabels.eq_def]; cases d <;> simp_all
       · right; exact ⟨0, by simp⟩
       · rcases complexLabelsPlaced rp false n m cs bs lab h with h' | ⟨e, he⟩
         · left; rw [StackProps.getCodeLabels.eq_def]; simp [h']
-        · rw [hr] at he; simp only at he; right; exact ⟨e, by simp [he]⟩
+        · rw [hr] at he; simp only [List.mem_append] at he; right; exact ⟨e, by rcases he with he | he <;> simp [he]⟩
   | .call (some (rp, lr, l1, l2)) d (some (hp, hl1, hl2)), t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels.eq_def] at h
       simp only [Set.mem_union, Set.mem_insert_iff] at h
       rw [flattenHOL]
-      rcases hr : flattenHOL false rp n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hh : flattenHOL false hp n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases hr : flattenHOL hint false rp n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hh : flattenHOL hint false hp n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hh]
       rcases h with h | rfl | h | rfl | h
       · left; rw [StackProps.getCodeLabels.eq_def]; cases d <;> simp_all
       · right; exact ⟨0, by simp⟩
       · rcases complexLabelsPlaced rp false n m cs bs lab h with h' | ⟨e, he⟩
         · left; rw [StackProps.getCodeLabels.eq_def]; simp [h']
-        · rw [hr] at he; simp only at he; right; exact ⟨e, by simp [he]⟩
+        · rw [hr] at he; simp only [List.mem_append] at he; right; exact ⟨e, by rcases he with he | he <;> simp [he]⟩
       · right; exact ⟨0, by simp⟩
       · rcases complexLabelsPlaced hp false n m1 cs bs lab h with h' | ⟨e, he⟩
         · left; rw [StackProps.getCodeLabels.eq_def]; simp [h']
-        · rw [hh] at he; simp only at he; right; exact ⟨e, by simp [he]⟩
+        · rw [hh] at he; simp only [List.mem_append] at he; right; exact ⟨e, by rcases he with he | he <;> simp [he]⟩
   | .locValue _ _ _, _, _, _, _, _, lab, h | .rawCall _, _, _, _, _, _, lab, h
   | .jumpLower _ _ _, _, _, _, _, _, lab, h => by
       left; simpa [complexGetCodeLabels, StackProps.getCodeLabels] using h
@@ -351,17 +378,18 @@ program, `n` the section and `p` the next label. -/
   (words_as_type_indexed_bitvec)]
 theorem flattenLabels {width : Nat} [NeZero width] :
     ∀ (t : Bool) (m : HolProg width) (n p : Nat) (cs bs : List Nat)
-      (l : AppList (LabSem.LabLineHOL width)) (x : Bool) (y : Nat),
-      flattenHOL t m n p cs bs = (l, x, y) ∧
-        (∀ ln ∈ appListAppend l, LabProps.secLabelOk n ln) →
-      ⋃₀ (lineGetLabels '' {ln | ln ∈ appListAppend l}) ⊆
-        {z | z ∈ (cs ++ bs).map (fun l => (n, l))} ∪ secGetCodeLabels ⟨n, appListAppend l⟩ ∪
+      (l : AppList (LabSem.LabLineHOL width)) (x : Bool) (y : Nat)
+      (c : AppList (LabSem.LabLineHOL width)),
+      flattenHOL hint t m n p cs bs = (l, x, y, c) ∧
+        (∀ ln ∈ appListAppend l ++ appListAppend c, LabProps.secLabelOk n ln) →
+      ⋃₀ (lineGetLabels '' {ln | ln ∈ appListAppend l ++ appListAppend c}) ⊆
+        {z | z ∈ (cs ++ bs).map (fun l => (n, l))} ∪ secGetCodeLabels ⟨n, appListAppend l ++ appListAppend c⟩ ∪
           StackProps.getCodeLabels m := by
-  rintro t m n p cs bs l x y ⟨hf, hok⟩ lab ⟨_, ⟨ln, hln, rfl⟩, hx⟩
+  rintro t m n p cs bs l x y c ⟨hf, hok⟩ lab ⟨_, ⟨ln, hln, rfl⟩, hx⟩
   have hcore := flattenLabelsCore t m n p cs bs ln (by rw [hf]; exact hln) hx
   rw [hf] at hcore
-  have mid : ∀ n2, (∃ ln' ∈ appListAppend l, n2 ∈ lineGetCodeLabels ln') →
-      (n, n2) ∈ {z | z ∈ (cs ++ bs).map (fun l => (n, l))} ∪ secGetCodeLabels ⟨n, appListAppend l⟩ ∪
+  have mid : ∀ n2, (∃ ln' ∈ appListAppend l ++ appListAppend c, n2 ∈ lineGetCodeLabels ln') →
+      (n, n2) ∈ {z | z ∈ (cs ++ bs).map (fun l => (n, l))} ∪ secGetCodeLabels ⟨n, appListAppend l ++ appListAppend c⟩ ∪
         StackProps.getCodeLabels m := by
     rintro n2 ⟨ln', hl', hn2⟩
     exact .inl (.inr (.inr ⟨n2, ⟨ln', hl', hn2⟩, rfl⟩))
@@ -404,37 +432,38 @@ theorem handler_of_jumpLab {width : Nat} [NeZero width] (n : Nat) (cs bs : List 
   · cases h
   · cases h
 
+set_option maxHeartbeats 8000000 in
 /-- Owned handler labels have their `Label` line in the flattening
 (Flapjack infrastructure for `flatten_preserves_handler_labels`). -/
 theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
     ∀ (p : HolProg width) (t : Bool) (n m : Nat) (cs bs : List Nat),
       ∀ lab ∈ StackProps.stackGetHandlerLabels n p, lab.1 = n ∧
-        ∃ e, Line.label lab.1 lab.2 e ∈ appListAppend (flattenHOL t p n m cs bs).1
+        ∃ e, Line.label lab.1 lab.2 e ∈ appListAppend (flattenHOL hint t p n m cs bs).1 ++ appListAppend (flattenHOL hint t p n m cs bs).2.2.2
   | .seq a b, t, n, m, cs, bs, lab, h => by
       rw [StackProps.stackGetHandlerLabels] at h
       rw [flattenHOL]
-      rcases ha : flattenHOL false a n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hb : flattenHOL false b n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases ha : flattenHOL hint false a n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hb : flattenHOL hint false b n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hb]
       rcases h with h | h
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced a false n m cs bs lab h
-        rw [ha] at he; simp only at he
-        exact ⟨h1, e, by split <;> simp [he]⟩
+        rw [ha] at he; simp only [List.mem_append] at he
+        exact ⟨h1, e, by split <;> rcases he with he | he <;> simp [he]⟩
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced b false n m1 cs bs lab h
-        rw [hb] at he; simp only at he
-        exact ⟨h1, e, by split <;> simp [he]⟩
+        rw [hb] at he; simp only [List.mem_append] at he
+        exact ⟨h1, e, by split <;> rcases he with he | he <;> simp [he]⟩
   | .ite c r ri a b, t, n, m, cs, bs, lab, h => by
       rw [StackProps.stackGetHandlerLabels] at h
       rw [flattenHOL]
-      rcases ha : flattenHOL false a n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hb : flattenHOL false b n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases ha : flattenHOL hint false a n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hb : flattenHOL hint false b n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hb]
       rcases h with h | h
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced a false n m cs bs lab h
-        rw [ha] at he; simp only at he
+        rw [ha] at he; simp only [List.mem_append] at he
         refine ⟨h1, e, ?_⟩
-        split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-          (try split) <;> (try split) <;>
+        rcases he with he | he <;> split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+          (try split) <;> (try split) <;> (try split) <;> (try split) <;>
           first
           | (exfalso
              have hj := handler_of_jumpLab n _ _ _ (by assumption)
@@ -444,10 +473,10 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
         all_goals (rename_i hs _
                    cases a <;> simp_all [stackIsSkip, StackProps.stackGetHandlerLabels])
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced b false n m1 cs bs lab h
-        rw [hb] at he; simp only at he
+        rw [hb] at he; simp only [List.mem_append] at he
         refine ⟨h1, e, ?_⟩
-        split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
-          (try split) <;> (try split) <;>
+        rcases he with he | he <;> split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;>
+          (try split) <;> (try split) <;> (try split) <;> (try split) <;>
           first
           | (exfalso
              have hj := handler_of_jumpLab n _ _ _ (by assumption)
@@ -458,31 +487,31 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
   | .loop body, t, n, m, cs, bs, lab, h => by
       rw [StackProps.stackGetHandlerLabels] at h
       rw [flattenHOL]
-      rcases hb : flattenHOL false body n (m + 2) (m :: cs) ((m + 1) :: bs) with ⟨xs, nr, m1⟩
+      rcases hb : flattenHOL hint false body n (m + 2) (m :: cs) ((m + 1) :: bs) with ⟨xs, nr, m1, cx⟩
       simp only
       obtain ⟨h1, e, he⟩ := handlerLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h
-      rw [hb] at he; simp only at he
-      exact ⟨h1, e, by simp [hb, he]⟩
+      rw [hb] at he; simp only [List.mem_append] at he
+      exact ⟨h1, e, by rcases he with he | he <;> simp [hb, he]⟩
   | .call none d hd, t, n, m, cs, bs, lab, h => by
       simp [StackProps.stackGetHandlerLabels] at h
   | .call (some (rp, lr, l1, l2)) d none, t, n, m, cs, bs, lab, h => by
       simp only [StackProps.stackGetHandlerLabels, Set.union_empty] at h
       rw [flattenHOL]
-      rcases hr : flattenHOL false rp n m cs bs with ⟨xs, nr1, m1⟩
+      rcases hr : flattenHOL hint false rp n m cs bs with ⟨xs, nr1, m1, cx⟩
       simp only
       obtain ⟨h1, e, he⟩ := handlerLabelsPlaced rp false n m cs bs lab h
-      rw [hr] at he; simp only at he
-      exact ⟨h1, e, by simp [he]⟩
+      rw [hr] at he; simp only [List.mem_append] at he
+      exact ⟨h1, e, by rcases he with he | he <;> simp [he]⟩
   | .call (some (rp, lr, l1, l2)) d (some (hp, hl1, hl2)), t, n, m, cs, bs, lab, h => by
       simp only [StackProps.stackGetHandlerLabels, Set.mem_union] at h
       rw [flattenHOL]
-      rcases hr : flattenHOL false rp n m cs bs with ⟨xs, nr1, m1⟩
-      rcases hh : flattenHOL false hp n m1 cs bs with ⟨ys, nr2, m2⟩
+      rcases hr : flattenHOL hint false rp n m cs bs with ⟨xs, nr1, m1, cx⟩
+      rcases hh : flattenHOL hint false hp n m1 cs bs with ⟨ys, nr2, m2, cy⟩
       simp only [hh]
       rcases h with h | h | h
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced rp false n m cs bs lab h
-        rw [hr] at he; simp only at he
-        exact ⟨h1, e, by simp [he]⟩
+        rw [hr] at he; simp only [List.mem_append] at he
+        exact ⟨h1, e, by rcases he with he | he <;> simp [he]⟩
       · split at h
         · rename_i heq
           simp only [Set.mem_singleton_iff] at h
@@ -490,8 +519,8 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
           exact ⟨heq, 0, by simp⟩
         · simp at h
       · obtain ⟨h1, e, he⟩ := handlerLabelsPlaced hp false n m1 cs bs lab h
-        rw [hh] at he; simp only at he
-        exact ⟨h1, e, by simp [he]⟩
+        rw [hh] at he; simp only [List.mem_append] at he
+        exact ⟨h1, e, by rcases he with he | he <;> simp [he]⟩
   | .locValue _ _ _, _, _, _, _, _, _, h | .rawCall _, _, _, _, _, _, _, h
   | .jumpLower _ _ _, _, _, _, _, _, _, h
   | .skip, _, _, _, _, _, _, h | .inst _, _, _, _, _, _, _, h | .get _ _, _, _, _, _, _, _, h
@@ -517,10 +546,11 @@ termination_by p => sizeOf p
   (words_as_type_indexed_bitvec)]
 theorem flattenPreservesHandlerLabels {width : Nat} [NeZero width] :
     ∀ (t : Bool) (m : HolProg width) (n p : Nat) (cs bs : List Nat)
-      (l : AppList (LabSem.LabLineHOL width)) (x : Bool) (y : Nat),
-      flattenHOL t m n p cs bs = (l, x, y) →
-      StackProps.stackGetHandlerLabels n m ⊆ secGetCodeLabels ⟨n, appListAppend l⟩ := by
-  intro t m n p cs bs l x y hf lab hlab
+      (l : AppList (LabSem.LabLineHOL width)) (x : Bool) (y : Nat)
+      (c : AppList (LabSem.LabLineHOL width)),
+      flattenHOL hint t m n p cs bs = (l, x, y, c) →
+      StackProps.stackGetHandlerLabels n m ⊆ secGetCodeLabels ⟨n, appListAppend l ++ appListAppend c⟩ := by
+  intro t m n p cs bs l x y c hf lab hlab
   obtain ⟨h1, e, he⟩ := handlerLabelsPlaced m t n p cs bs lab hlab
   rw [hf] at he
   obtain ⟨l1, l2⟩ := lab
@@ -546,25 +576,25 @@ theorem mem_getCodeLabels_of {width : Nat} [NeZero width]
   "get_labels_MAP_prog_to_section_SUBSET_code_labels_lemma" (words_as_type_indexed_bitvec)]
 theorem getLabelsMapProgToSectionSubsetCodeLabelsLemma {width : Nat} [NeZero width] :
     ∀ p : List (Nat × HolProg width),
-      (∀ sec ∈ p.map progToSectionHOL, LabProps.secLabelsOk sec) →
-      getLabels (p.map progToSectionHOL) ⊆
-        getCodeLabels (p.map progToSectionHOL) ∪
+      (∀ sec ∈ p.map (progToSectionHOL lay), LabProps.secLabelsOk sec) →
+      getLabels (p.map (progToSectionHOL lay)) ⊆
+        getCodeLabels (p.map (progToSectionHOL lay)) ∪
           ⋃₀ (StackProps.getCodeLabels '' {q | q ∈ p.map Prod.snd}) := by
   intro p hok lab ⟨sec, hsec, ln, hln, hlab⟩
   obtain ⟨⟨n, q⟩, hq, rfl⟩ := List.mem_map.mp hsec
   have hok' := hok _ hsec
   rw [progToSection_eq] at hln hok'
-  rcases hf : flattenHOL true q n (StackAlloc.nextLab q 2) [] [] with ⟨l, x, y⟩
+  rcases hf : flattenHOL (lay n) true q n (StackAlloc.nextLab q 2) [] [] with ⟨l, x, y, c⟩
   rw [hf] at hln hok'
-  simp only [List.mem_append, List.mem_singleton] at hln
+  rw [List.mem_append, List.mem_singleton] at hln
   rcases hln with hln | rfl
-  · have := flattenLabels true q n _ [] [] l x y ⟨hf, fun ln h => hok' ln (by simp [h])⟩
+  · have := flattenLabels true q n _ [] [] l x y c ⟨hf, fun ln h => hok' ln (List.mem_append_left _ h)⟩
       ⟨_, ⟨ln, hln, rfl⟩, hlab⟩
     rcases this with (h | h) | h
     · simp at h
     · refine .inl (mem_getCodeLabels_of hsec ?_)
       rw [progToSection_eq, hf]
-      exact secGetCodeLabels_mono (fun z hz => by simp [hz]) h
+      exact secGetCodeLabels_mono (fun z hz => List.mem_append_left _ hz) h
     · exact .inr ⟨_, ⟨q, List.mem_map.mpr ⟨_, hq, rfl⟩, rfl⟩, h⟩
   · simp [lineGetLabels] at hlab
 
@@ -573,7 +603,7 @@ theorem getLabelsMapProgToSectionSubsetCodeLabelsLemma {width : Nat} [NeZero wid
   "prog_to_section_preserves_MAP_FST" (words_as_type_indexed_bitvec)]
 theorem progToSectionPreservesMapFst {width : Nat} [NeZero width] :
     ∀ p : List (Nat × HolProg width),
-      (fun n => (n, 0)) '' {n | n ∈ p.map Prod.fst} ⊆ getCodeLabels (p.map progToSectionHOL) := by
+      (fun n => (n, 0)) '' {n | n ∈ p.map Prod.fst} ⊆ getCodeLabels (p.map (progToSectionHOL lay)) := by
   rintro p _ ⟨n, hn, rfl⟩
   obtain ⟨⟨n', q⟩, hq, rfl⟩ := List.mem_map.mp hn
   refine mem_getCodeLabels_of (List.mem_map.mpr ⟨_, hq, rfl⟩) ?_
@@ -586,11 +616,11 @@ open Classical in
   (words_as_type_indexed_bitvec)]
 theorem progToSectionLabels {width : Nat} [NeZero width] {n : Nat} {p : HolProg width}
     {pp : Section (LabSem.LabLineHOL width)} :
-    progToSectionHOL (n, p) = pp →
+    progToSectionHOL lay (n, p) = pp →
       secGetLabels pp ⊆ secGetCodeLabels pp ∪ complexGetCodeLabels p := by
   rintro rfl lab ⟨ln, hln, hlab⟩
   rw [progToSection_eq] at hln ⊢
-  simp only [List.mem_append, List.mem_singleton] at hln
+  rw [List.mem_append, List.mem_singleton] at hln
   rcases hln with hln | rfl
   · have := complexFlattenLabels true p n (StackAlloc.nextLab p 2) [] [] ⟨_, ⟨ln, hln, rfl⟩, hlab⟩
     simp only [Set.mem_insert_iff, Set.mem_union, Set.mem_ofPred_eq, List.nil_append,
@@ -606,7 +636,7 @@ theorem progToSectionLabels {width : Nat} [NeZero width] {n : Nat} {p : HolProg 
         simp
       · simp only [true_and, hs, ite_false]
         exact .inl (.inl rfl)
-    · exact .inl (.inr ⟨n2, ⟨ln', by simp [hl'], hn2⟩, rfl⟩)
+    · exact .inl (.inr ⟨n2, ⟨ln', List.mem_append_left _ hl', hn2⟩, rfl⟩)
     · exact .inr h
   · simp [lineGetLabels] at hlab
 
@@ -616,22 +646,22 @@ theorem progToSectionLabels {width : Nat} [NeZero width] {n : Nat} {p : HolProg 
 theorem mapProgToSectionPreservesHandlerLabels {width : Nat} [NeZero width] :
     ∀ p : List (Nat × HolProg width),
       ⋃₀ {s | s ∈ p.map (fun np => StackProps.stackGetHandlerLabels np.1 np.2)} ⊆
-        getCodeLabels (p.map progToSectionHOL) := by
+        getCodeLabels (p.map (progToSectionHOL lay)) := by
   rintro p lab ⟨_, hs, hlab⟩
   obtain ⟨⟨n, q⟩, hq, rfl⟩ := List.mem_map.mp hs
   refine mem_getCodeLabels_of (List.mem_map.mpr ⟨_, hq, rfl⟩) ?_
   simp only at hlab
   rw [progToSection_eq]
-  rcases hf : flattenHOL true q n (StackAlloc.nextLab q 2) [] [] with ⟨l, x, y⟩
-  have := flattenPreservesHandlerLabels true q n _ [] [] l x y hf hlab
+  rcases hf : flattenHOL (lay n) true q n (StackAlloc.nextLab q 2) [] [] with ⟨l, x, y, c⟩
+  have := flattenPreservesHandlerLabels true q n _ [] [] l x y c hf hlab
   simp only
-  exact secGetCodeLabels_mono (fun z hz => by simp [hz]) this
+  exact secGetCodeLabels_mono (fun z hz => List.mem_append_left _ hz) this
 
 /-- HOL `one_prog_section`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "one_prog_section"
   (words_as_type_indexed_bitvec)]
 theorem oneProgSection {width : Nat} [NeZero width] {p : List (Nat × HolProg width)} :
-    (fun n => (n, 1)) '' {n | n ∈ p.map Prod.fst} ⊆ getCodeLabels (p.map progToSectionHOL) := by
+    (fun n => (n, 1)) '' {n | n ∈ p.map Prod.fst} ⊆ getCodeLabels (p.map (progToSectionHOL lay)) := by
   rintro _ ⟨n, hn, rfl⟩
   obtain ⟨⟨n', q⟩, hq, rfl⟩ := List.mem_map.mp hn
   refine mem_getCodeLabels_of (List.mem_map.mpr ⟨_, hq, rfl⟩) ?_
@@ -651,10 +681,10 @@ theorem oneProgSection {width : Nat} [NeZero width] {p : List (Nat × HolProg wi
 theorem getLabelsMapProgToSectionSubsetCodeLabels {width : Nat} [NeZero width]
     {elabs : Set Nat} :
     ∀ p : List (Nat × HolProg width),
-      (∀ sec ∈ p.map progToSectionHOL, LabProps.secLabelsOk sec) ∧
+      (∀ sec ∈ p.map (progToSectionHOL lay), LabProps.secLabelsOk sec) ∧
         StackProps.stackGoodCodeLabels p elabs →
-      getLabels (p.map progToSectionHOL) ⊆
-        getCodeLabels (p.map progToSectionHOL) ∪ (fun n => (n, 0)) '' elabs ∪
+      getLabels (p.map (progToSectionHOL lay)) ⊆
+        getCodeLabels (p.map (progToSectionHOL lay)) ∪ (fun n => (n, 0)) '' elabs ∪
           (fun n => (n, 1)) '' elabs := by
   rintro p ⟨hok, hgood⟩ lab hlab
   rcases getLabelsMapProgToSectionSubsetCodeLabelsLemma p hok hlab with h | h

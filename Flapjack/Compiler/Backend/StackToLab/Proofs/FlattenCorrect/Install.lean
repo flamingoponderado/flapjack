@@ -18,6 +18,8 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 open Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenHelpers
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 section
 variable {width : Nat} [NeZero width] {C F : Type}
 
@@ -61,21 +63,23 @@ theorem holAlookupIsSome_iff {α : Type} (entries : List (Nat × α)) (key : Nat
 old procedures stay installed, new ones are installed in the appended
 sections, the domains agree and every section's labels stay well formed. -/
 theorem installCode {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     {progs : List (Nat × HolProg width)} (hprogs : (s.compileOracle 0).2.1 = progs) :
     (∀ k prog, sptLookup k (sptUnion s.code (sptFromAList progs)) = some prog →
       StackProps.callArgs prog t.ptrReg t.lenReg t.ptr2Reg t.len2Reg t.linkReg ∧
-      ∃ pc, codeInstalled pc (appListAppend (flattenHOL true prog k
-          (StackAlloc.nextLabHOL prog 2) [] []).1) (t.code ++ progs.map progToSectionHOL) ∧
-        locToPc k 0 (t.code ++ progs.map progToSectionHOL) = some pc) ∧
+      ∃ pc, codeInstalled pc (appListAppend (flattenHOL (lay k) true prog k
+          (StackAlloc.nextLabHOL prog 2) [] []).1) (t.code ++ progs.map (progToSectionHOL lay)) ∧
+        coldInstalled (flattenHOL (lay k) true prog k
+          (StackAlloc.nextLabHOL prog 2) [] []).2.2.2 (t.code ++ progs.map (progToSectionHOL lay)) ∧
+        locToPc k 0 (t.code ++ progs.map (progToSectionHOL lay)) = some pc) ∧
     (∀ x, sptDomain (sptUnion s.code (sptFromAList progs)) x ↔
-      x ∈ (t.code ++ progs.map progToSectionHOL).map (·.sectionId)) ∧
-    (∀ sec ∈ t.code ++ progs.map progToSectionHOL, LabProps.secLabelsOk sec) := by
+      x ∈ (t.code ++ progs.map (progToSectionHOL lay)).map (·.sectionId)) ∧
+    (∀ sec ∈ t.code ++ progs.map (progToSectionHOL lay), LabProps.secLabelsOk sec) := by
   obtain ⟨-, -, -, -, -, -, -, -, hcode, hdom, hsec, -, -, -, -, -, -, -, -, -, -, -, -, -,
     horc, -⟩ := rel
   obtain ⟨hk1, hk2⟩ := horc 0
   rw [hprogs] at hk1 hk2
-  have lok : labelsOk (progs.map progToSectionHOL) :=
+  have lok : labelsOk (progs.map (progToSectionHOL lay)) :=
     progToSectionLabelsOk ⟨fun np h => ⟨fun p hp => (hk1 np h).2.1 p hp, (hk1 np h).2.2⟩, hk2⟩
   obtain ⟨secNew, -, -⟩ := labelsOkImp _ lok
   have lookNew : ∀ k, sptLookup k (sptFromAList progs) = holAlookup progs k := fun k => by
@@ -86,8 +90,9 @@ theorem installCode {s : StackSemStateFiniteExact width C F}
     split at h
     · rename_i v hv
       cases h
-      obtain ⟨ca, pc, inst, entry⟩ := hcode k prog hv
-      exact ⟨ca, pc, codeInstalledAppend _ _ _ _ inst, locToPcAppend _ _ _ _ _ entry⟩
+      obtain ⟨ca, pc, inst, cold, entry⟩ := hcode k prog hv
+      exact ⟨ca, pc, codeInstalledAppend _ _ _ _ inst,
+        coldInstalledPrefix cold (List.prefix_append _ _), locToPcAppend _ _ _ _ _ entry⟩
     · rename_i hnone
       rw [lookNew] at h
       have mem := holAlookup_mem _ _ _ h
@@ -97,19 +102,21 @@ theorem installCode {s : StackSemStateFiniteExact width C F}
         intro hm
         have := (hdom k).mpr hm
         simp [sptDomain, hnone] at this
-      have labOk : ∀ line ∈ appListAppend (flattenHOL true prog k
-          (StackAlloc.nextLabHOL prog 2) [] []).1, LabProps.secLabelOk k line := by
+      have labOk : ∀ line ∈ appListAppend (flattenHOL (lay k) true prog k
+          (StackAlloc.nextLabHOL prog 2) [] []).1 ++ appListAppend (flattenHOL (lay k) true prog k
+          (StackAlloc.nextLabHOL prog 2) [] []).2.2.2, LabProps.secLabelOk k line := by
         apply secLabelOkOfLabels
         intro p hp
-        have hsecMem : progToSectionHOL (k, prog) ∈ progs.map progToSectionHOL :=
+        have hsecMem : progToSectionHOL lay (k, prog) ∈ progs.map (progToSectionHOL lay) :=
           List.mem_map_of_mem mem
         have := lok.2 _ hsecMem
         rw [progToSection_eq] at this
         apply this.1 p
         rw [LabProps.LabelSets.extractLabels_append]
         exact List.mem_append_left _ hp
-      refine ⟨ca, codeLength t.code + pc,
-        codeInstalledAppend2 _ _ _ _ k ⟨notMem, hsec, labOk, instN⟩, ?_⟩
+      obtain ⟨instH, instC⟩ := codeInstalledAppendImp _ _ _ _
+        (codeInstalledAppend2 _ _ _ _ k ⟨notMem, hsec, labOk, instN⟩)
+      refine ⟨ca, codeLength t.code + pc, instH, ⟨_, instC⟩, ?_⟩
       rw [locToPcAppend2 k 0 _ _ pc ⟨notMem, hsec, entryN⟩, Nat.add_comm]
   · intro x
     rw [sptDomain_sptUnion]
@@ -123,11 +130,11 @@ theorem installCode {s : StackSemStateFiniteExact width C F}
 
 /-- The state relation after an installation. -/
 theorem stateRelInstall {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     {progs : List (Nat × HolProg width)} (hprogs : (s.compileOracle 0).2.1 = progs)
     (bm : List (BitVec width)) (cb : WordSemBuffer width 8) (db : WordSemBuffer width width)
     (k n l P : Nat) :
-    stateRel
+    stateRel lay
       { s with
         bitmaps := s.bitmaps ++ bm
         codeBuffer := cb
@@ -140,7 +147,7 @@ theorem stateRelInstall {s : StackSemStateFiniteExact width C F}
       { t with
         pc := P
         codeBuffer := cb
-        code := t.code ++ progs.map progToSectionHOL
+        code := t.code ++ progs.map (progToSectionHOL lay)
         ccRegs := holShiftSeq 1 t.ccRegs
         ccFpRegs := holShiftSeq 1 t.ccFpRegs
         regs := fun r => if r = t.ptrReg then .loc k 0 else
@@ -205,8 +212,8 @@ theorem installStep {t : Flapjack.Compiler.Backend.LabSem.State width C F} {w1 w
 
 /-- `Install` case. -/
 theorem flattenCorrectInstall (s1 : StackSemStateFiniteExact width C F)
-    (ptr len dptr dlen ret : Nat) : FlattenProp (.install ptr len dptr dlen ret : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
+    (ptr len dptr dlen ret : Nat) : FlattenProp lay (.install ptr len dptr dlen ret : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
   rw [StackSemEvaluate.evaluate_install] at ev
   simp only [StackProps.callArgs] at ca
   obtain ⟨rfl, rfl, rfl⟩ := ca
@@ -246,20 +253,20 @@ theorem flattenCorrectInstall (s1 : StackSemStateFiniteExact width C F)
   simp only [Prod.mk.injEq] at ev
   obtain ⟨rfl, rfl⟩ := ev
   rw [← hpr]
-  have ho' : t1.compileOracle 0 = (cfg, progs.map progToSectionHOL) := by
+  have ho' : t1.compileOracle 0 = (cfg, progs.map (progToSectionHOL lay)) := by
     rw [h24]; simp [ho]
-  have hc' : t1.compile cfg (progs.map progToSectionHOL) = some (bytes, cfg') := by
+  have hc' : t1.compile cfg (progs.map (progToSectionHOL lay)) = some (bytes, cfg') := by
     have := congrFun (congrFun h23 cfg) progs
     rw [← this, hc, hv.1]
   have hcfg : (t1.compileOracle 1).1 = cfg' := by
     rw [h24]; simpa [holShiftSeq] using hv.2.2
-  have hmap : progs.map progToSectionHOL = ⟨k, (progToSectionHOL (k, p0)).lines⟩ ::
-      rest.map progToSectionHOL := by
+  have hmap : progs.map (progToSectionHOL lay) = ⟨k, (progToSectionHOL lay (k, p0)).lines⟩ ::
+      rest.map (progToSectionHOL lay) := by
     rw [hpr]; simp [progToSection_eq]
   refine ⟨2, { t1 with
       pc := t1.pc + 1 + 1
       codeBuffer := cb
-      code := t1.code ++ progs.map progToSectionHOL
+      code := t1.code ++ progs.map (progToSectionHOL lay)
       ccRegs := holShiftSeq 1 t1.ccRegs
       ccFpRegs := holShiftSeq 1 t1.ccFpRegs
       regs := fun r => if r = t1.ptrReg then .loc k 0 else

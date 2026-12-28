@@ -14,15 +14,17 @@ open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Compiler.Backend.StackToLab.Proofs.StateRel
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 section
 variable {width : Nat} [NeZero width] {C F : Type}
 
 /-- The state relation after a returning external call. -/
 theorem stateRelFfiRet {s : StackSemStateFiniteExact width C F}
-    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel s t)
+    {t : Flapjack.Compiler.Backend.LabSem.State width C F} (rel : stateRel lay s t)
     (f : Basis.Pure.MlString.MlString) (ret : Nat) (hret : ret = t.linkReg) (loc : WordLocW width)
     (m : BitVec width → WordLocW width) (newFfi : HolFfiState F) (pc : Nat) :
-    stateRel
+    stateRel lay
       { s with
         memory := m
         regs := StackSemStateOps.restrictIn s.regs s.ffiSaveRegs
@@ -55,8 +57,8 @@ theorem stateRelFfiRet {s : StackSemStateFiniteExact width C F}
 /-- `FFI` case. -/
 theorem flattenCorrectFfi (s1 : StackSemStateFiniteExact width C F)
     (f : Basis.Pure.MlString.MlString) (ptr len ptr2 len2 ret : Nat) :
-    FlattenProp (.ffi f ptr len ptr2 len2 ret : HolProg width) s1 := by
-  rintro t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
+    FlattenProp lay (.ffi f ptr len ptr2 len2 ret : HolProg width) s1 := by
+  rintro hint t r s2 n l cs bs t1 ⟨ev, nerr, rel, ca, inst, -⟩
   rw [StackSemEvaluate.evaluate_ffi] at ev
   simp only [StackProps.callArgs] at ca
   obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := ca

@@ -22,6 +22,8 @@ open Flapjack Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabSem
 open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Basis.Pure.MlString
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- Complete original installation predicate: labels resolve to the current
 position, other lines are fetched there. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "code_installed_def"
@@ -36,6 +38,11 @@ def codeInstalled {width : Nat} [NeZero width] (n : Nat) :
        | .label l1 l2 _ => locToPc l1 l2 code = some n
        | _ => True) ∧ codeInstalled n xs code
     else asmFetchAux n code = some x ∧ codeInstalled (n + 1) xs code
+
+/-- The cold code of a flattening is installed somewhere. -/
+def coldInstalled {width : Nat} [NeZero width] (cold : AppList (LabLineHOL width))
+    (code : LabProgHOL width) : Prop :=
+  ∃ pc, codeInstalled pc (appListAppend cold) code
 
 /-- The cons equation of `codeInstalled`. -/
 theorem codeInstalled_cons {width : Nat} [NeZero width] (n : Nat) (x : LabLineHOL width)
@@ -190,6 +197,20 @@ theorem codeInstalledAppendImp {width : Nat} [NeZero width] :
       refine ⟨by rw [ite_eq_right lab]; exact ⟨h.1, first⟩, ?_⟩
       simp only [List.filter_cons, lab, Bool.not_false, ite_true, List.length_cons]
       simpa [Nat.add_assoc, Nat.add_comm 1] using rest
+
+theorem coldInstalledAppend {width : Nat} [NeZero width] {a b : AppList (LabLineHOL width)}
+    {code : LabProgHOL width} (h : coldInstalled (.append a b) code) :
+    coldInstalled a code ∧ coldInstalled b code := by
+  obtain ⟨pc, h⟩ := h
+  rw [(appListAppend_thm a b []).1] at h
+  obtain ⟨h1, h2⟩ := codeInstalledAppendImp _ _ _ _ h
+  exact ⟨⟨_, h1⟩, ⟨_, h2⟩⟩
+
+theorem coldInstalledPrefix {width : Nat} [NeZero width] {a : AppList (LabLineHOL width)}
+    {c1 c2 : LabProgHOL width} (h : coldInstalled a c1) (pre : c1 <+: c2) :
+    coldInstalled a c2 := by
+  obtain ⟨pc, h⟩ := h
+  exact ⟨pc, codeInstalledIsPrefix _ _ _ _ ⟨h, pre⟩⟩
 
 /-- Number of non-label lines in a list of sections (HOL
 `LENGTH (FLAT (MAP (FILTER ($~ o is_Label) o Section_lines) code))`). -/
@@ -732,20 +753,21 @@ theorem labelsOkLabsCorrect {width : Nat} [NeZero width] :
             have := ((every s (List.mem_cons_of_mem _ m)).1 p mp).1
             rw [this]; exact sne) recur
 
-/-- The section produced for `(n, p)`: the flattened body followed by the
+/-- The section produced for `(n, p)`: the flattened body in line, its cold code, and the
 final label. Local factoring of the `prog_to_section` lemmas. -/
 theorem progToSection_eq {width : Nat} [NeZero width] (n : Nat) (p : HolProg width) :
-    progToSectionHOL (n, p) =
-      ⟨n, appListAppend (flattenHOL true p n (Compiler.Backend.StackAlloc.nextLab p 2) [] []).1 ++
+    progToSectionHOL lay (n, p) =
+      ⟨n, (appListAppend (flattenHOL (lay n) true p n (Compiler.Backend.StackAlloc.nextLab p 2) [] []).1 ++
+          appListAppend (flattenHOL (lay n) true p n (Compiler.Backend.StackAlloc.nextLab p 2) [] []).2.2.2) ++
         [.label n (if isSeqHOL p then
-          (flattenHOL true p n (Compiler.Backend.StackAlloc.nextLab p 2) [] []).2.2 else 1) 0]⟩ := by
+          (flattenHOL (lay n) true p n (Compiler.Backend.StackAlloc.nextLab p 2) [] []).2.2.1 else 1) 0]⟩ := by
   simp only [progToSectionHOL, (appListAppend_thm _ _ []).1, (appListAppend_thm .nil .nil _).2.1]
 
 /-- Complete original section-name law of the section compiler. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "MAP_prog_to_section_FST" 228
   (words_as_type_indexed_bitvec)]
 theorem mapProgToSectionFst {width : Nat} [NeZero width] (prog : List (Nat × HolProg width)) :
-    (prog.map progToSectionHOL).map (fun s => s.sectionId) = prog.map Prod.fst := by
+    (prog.map (progToSectionHOL lay)).map (fun s => s.sectionId) = prog.map Prod.fst := by
   induction prog with
   | nil => rfl
   | cons e es ih =>
@@ -756,7 +778,7 @@ theorem mapProgToSectionFst {width : Nat} [NeZero width] (prog : List (Nat × Ho
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "MAP_prog_to_section_Section_num"
   (words_as_type_indexed_bitvec)]
 theorem mapProgToSectionSectionNum {width : Nat} [NeZero width] (prog : List (Nat × HolProg width)) :
-    (prog.map progToSectionHOL).map (·.sectionId) = prog.map Prod.fst :=
+    (prog.map (progToSectionHOL lay)).map (·.sectionId) = prog.map Prod.fst :=
   mapProgToSectionFst prog
 
 /-- Complete original installation of a compiled section body (without
@@ -767,9 +789,11 @@ theorem codeInstalledProgToSectionLemma {width : Nat} [NeZero width] :
     ∀ (prog4 : List (Nat × HolProg width)) (n : Nat) (prog3 : HolProg width),
       holAlookup prog4 n = some prog3 →
       ∃ pc, codeInstalled' pc
-          (appListAppend (flattenHOL true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
-            [] []).1) (prog4.map progToSectionHOL) ∧
-        locToPc n 0 (prog4.map progToSectionHOL) = some pc := by
+          (appListAppend (flattenHOL (lay n) true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
+            [] []).1 ++
+            appListAppend (flattenHOL (lay n) true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
+            [] []).2.2.2) (prog4.map (progToSectionHOL lay)) ∧
+        locToPc n 0 (prog4.map (progToSectionHOL lay)) = some pc := by
   intro prog4
   induction prog4 with
   | nil => intro n prog3 h; simp [holAlookup] at h
@@ -801,15 +825,17 @@ from label well-formedness of the compiled program. -/
   "code_installed_prog_to_section" (words_as_type_indexed_bitvec)]
 theorem codeInstalledProgToSection {width : Nat} [NeZero width] :
     ∀ (prog4 : List (Nat × HolProg width)) (n : Nat) (prog3 : HolProg width),
-      labelsOk (prog4.map progToSectionHOL) ∧ holAlookup prog4 n = some prog3 →
+      labelsOk (prog4.map (progToSectionHOL lay)) ∧ holAlookup prog4 n = some prog3 →
       ∃ pc, codeInstalled pc
-          (appListAppend (flattenHOL true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
-            [] []).1) (prog4.map progToSectionHOL) ∧
-        locToPc n 0 (prog4.map progToSectionHOL) = some pc := by
+          (appListAppend (flattenHOL (lay n) true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
+            [] []).1 ++
+            appListAppend (flattenHOL (lay n) true prog3 n (Compiler.Backend.StackAlloc.nextLabHOL prog3 2)
+            [] []).2.2.2) (prog4.map (progToSectionHOL lay)) ∧
+        locToPc n 0 (prog4.map (progToSectionHOL lay)) = some pc := by
   rintro prog4 n prog3 ⟨ok, found⟩
   obtain ⟨pc, installed, entry⟩ := codeInstalledProgToSectionLemma prog4 n prog3 found
   refine ⟨pc, (codeInstalledEq pc _ _).mpr ⟨installed, ?_⟩, entry⟩
-  have member : progToSectionHOL (n, prog3) ∈ prog4.map progToSectionHOL :=
+  have member : progToSectionHOL lay (n, prog3) ∈ prog4.map (progToSectionHOL lay) :=
     List.mem_map_of_mem (holAlookup_mem _ _ _ found)
   have correct := labelsOkLabsCorrect _ ok _ member
   rw [progToSection_eq] at correct
@@ -842,17 +868,20 @@ theorem jumpLabNoLabels {width : Nat} [NeZero width] (conts breaks : List Nat) (
   · cases h
   · cases h
 
+set_option maxHeartbeats 2000000 in
 set_option linter.unusedSimpArgs false in
 /-- Every StackSem label of a program is a label line of its flattening. -/
 private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId : Nat) :
     ∀ (tail : Bool) (e : HolProg width) (next : Nat) (conts breaks : List Nat),
       StackSem.getLabelsExact e (l1, l2) →
       ∃ x, Line.label l1 l2 x ∈
-        appListAppend (flattenHOL tail e sectionId next conts breaks).1 := by
+        appListAppend (flattenHOL hint tail e sectionId next conts breaks).1 ∨
+        Line.label l1 l2 x ∈
+          appListAppend (flattenHOL hint tail e sectionId next conts breaks).2.2.2 := by
   intro tail e next conts breaks
-  induction tail, e, next, conts, breaks using flattenHOL.induct sectionId <;> intro h
+  induction tail, e, next, conts, breaks using flattenHOL.induct hint sectionId <;> intro h
   all_goals (try (simp [StackSem.getLabelsExact] at h; done))
-  case case28 =>
+  case case30 =>
     exfalso
     rw [StackSem.getLabelsExact] at h
     all_goals first | exact h | assumption | skip
@@ -870,8 +899,9 @@ private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId :
       | (exfalso; refine skipNoLabels _ _ ?_ h; simp only [Bool.and_eq_true] at *; tauto)
       | (exfalso; exact jumpLabNoLabels _ _ _ _ (by assumption) h)
       | (simp only [h, forall_const] at *
-         obtain ⟨x, hx⟩ := ‹∃ x, Line.label l1 l2 x ∈ _›
-         exact ⟨x, by simp [appAppend, appList, hx]⟩)
+         obtain ⟨x, hx⟩ := ‹∃ x, Line.label l1 l2 x ∈ _ ∨ Line.label l1 l2 x ∈ _›
+         refine ⟨x, ?_⟩
+         rcases hx with hx | hx <;> simp [appAppend, appList, hx])
       | exact ⟨0, by simp [appAppend, appList]⟩
 
 private theorem codeInstalledLabelMem {width : Nat} [NeZero width] (l1 l2 x : Nat)
@@ -897,12 +927,14 @@ position of the installed LabLang code. -/
   "code_installed_get_labels_IMP" (words_as_type_indexed_bitvec)]
 theorem codeInstalledGetLabelsImp {width : Nat} [NeZero width]
     {c : LabProgHOL width} {l1 l2 : Nat} :
-    ∀ (top : Bool) (e : HolProg width) (n q : Nat) (cs bs : List Nat) (pc : Nat),
-      codeInstalled pc (appListAppend (flattenHOL top e n q cs bs).1) c ∧
+    ∀ (top : Bool) (e : HolProg width) (n q : Nat) (cs bs : List Nat) (pc pc' : Nat),
+      codeInstalled pc (appListAppend (flattenHOL hint top e n q cs bs).1) c ∧
+        codeInstalled pc' (appListAppend (flattenHOL hint top e n q cs bs).2.2.2) c ∧
         StackSem.getLabelsExact e (l1, l2) →
       ∃ v, locToPc l1 l2 c = some v := by
-  rintro top e n q cs bs pc ⟨installed, member⟩
-  obtain ⟨x, mem⟩ := flattenLabelsMem l1 l2 n top e q cs bs member
-  exact codeInstalledLabelMem l1 l2 x c _ pc installed mem
+  rintro top e n q cs bs pc pc' ⟨installed, cold, member⟩
+  obtain ⟨x, mem | mem⟩ := flattenLabelsMem (hint := hint) l1 l2 n top e q cs bs member
+  · exact codeInstalledLabelMem l1 l2 x c _ pc installed mem
+  · exact codeInstalledLabelMem l1 l2 x c _ pc' cold mem
 
 end Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled

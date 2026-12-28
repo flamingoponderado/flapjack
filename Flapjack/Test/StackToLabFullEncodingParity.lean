@@ -15,22 +15,25 @@ open Flapjack.Compiler.Backend.LabSem Flapjack.Compiler.Backend.LabProps
 open Flapjack.Compiler.Encoders.Asm
 open Flapjack.Test.Fixtures.LabToTarget
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
+
 example {width : Nat} [NeZero width]
     (tail : Bool) (program : HolProg width) (sectionId next : Nat)
     (conts breaks : List Nat) (lines : AppList (LabLineHOL width))
-    (done : Bool) (nextAfter : Nat) (config : AsmConfigExact width)
+    (done : Bool) (nextAfter : Nat) (cold : AppList (LabLineHOL width)) (config : AsmConfigExact width)
     (zero : asmByteOffsetOkExact config 0 = true)
     (valid : stackAsmOkExact config program)
-    (result : flattenHOL tail program sectionId next conts breaks =
-      (lines, done, nextAfter)) :
-    ∀ line ∈ appListAppend lines, lineOkPreHOL config line :=
-  flattenLineOkPreHOL tail program sectionId next conts breaks lines done nextAfter config zero valid result
+    (result : flattenHOL hint tail program sectionId next conts breaks =
+      (lines, done, nextAfter, cold)) :
+    ∀ line ∈ appListAppend lines ++ appListAppend cold, lineOkPreHOL config line :=
+  flattenLineOkPreHOL tail program sectionId next conts breaks lines done nextAfter cold config zero valid result
 
 example {width : Nat} [NeZero width]
     (config : AsmConfigExact width) (programs : List (Nat × HolProg width))
     (zero : asmByteOffsetOkExact config 0 = true)
     (valid : ∀ entry ∈ programs, stackAsmOkExact config entry.2) :
-    allEncOkPreHOL config (programs.map progToSectionHOL) :=
+    allEncOkPreHOL config (programs.map (progToSectionHOL lay)) :=
   compileAllEncOkPreHOL config programs zero valid
 
 
@@ -42,13 +45,13 @@ private def programs : List (Nat × HolProg 8) :=
    (9, .ite .less 3 (.reg 4) .tick .skip),
    (10, .call (some (.tick, 3, 8, 9)) (.inr 4) (some (.tick, 10, 11)))]
 
-example : allEncOkPreHOL cfg8 (programs.map progToSectionHOL) := by
+example : allEncOkPreHOL cfg8 (programs.map (progToSectionHOL fun _ _ => 0)) := by
   exact compileAllEncOkPreHOL cfg8 programs
     (by decide +kernel)
     (by simp [programs, stackAsmOkExact, cfg8])
 
 -- Every line, byte cache, length, and label matches full_compile_all_sections.
-example : programs.map progToSectionHOL =
+example : programs.map (progToSectionHOL fun _ _ => 0) =
     [⟨7, [.asm (.cbw 1 2) [] 0, .label 7 1 0,
       .asm (.asmi (.inst .skip)) [] 0, .label 7 2 0]⟩,
      ⟨8, [.label 8 2 0, .labAsm (.jump (.lab 8 3)) 0 [] 0,

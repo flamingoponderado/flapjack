@@ -28,12 +28,14 @@ open Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInit Flapjack.Compiler.
 open Flapjack.Compiler.Backend.WordToStack.Native Flapjack.Compiler.Backend.WordToStack.Native.Initialization
 open Flapjack.Pancake
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- HOL `EVERY_sec_ends_with_label_MAP_prog_to_section`. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml"
   "EVERY_sec_ends_with_label_MAP_prog_to_section" (words_as_type_indexed_bitvec)]
 theorem everySecEndsWithLabelMapProgToSection {width : Nat} [NeZero width] :
     ∀ prog : List (Nat × HolProg width),
-      ∀ sec ∈ prog.map progToSectionHOL, LabProps.secEndsWithLabelNative sec := by
+      ∀ sec ∈ prog.map (progToSectionHOL lay), LabProps.secEndsWithLabelNative sec := by
   intro prog sec hsec
   obtain ⟨⟨n, p⟩, _, rfl⟩ := List.mem_map.mp hsec
   rw [progToSection_eq]

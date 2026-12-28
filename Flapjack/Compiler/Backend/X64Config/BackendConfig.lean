@@ -72,13 +72,17 @@ def pancakeX64BackendConfig : Backend.Config :=
 /-- `pancakeX64BackendConfig` with a table of register colourings, one optional
 colouring per compiled function, in `word_to_word`'s `col_oracle`. The colourings are
 untrusted: `word_alloc` uses one only if the verified check `oracleColourOk` accepts
-it, and otherwise runs the verified allocator. The correctness theorems hold for every
-table (Flapjack-specific; no HOL original). -/
-def pancakeX64BackendConfigCol (col : List (Option (Flapjack.Spt Nat))) : Backend.Config :=
-  { pancakeX64BackendConfig with wordToWordConf := { regAlg := 2, colOracle := col } }
+it, and otherwise runs the verified allocator. `lay` has the layout hints of `flattenHOL`
+(which branch of a conditional goes behind the function), untrusted as well. The correctness
+theorems hold for every table and every hint (Flapjack-specific; no HOL original). -/
+def pancakeX64BackendConfigCol (col : List (Option (Flapjack.Spt Nat)))
+    (lay : Flapjack.Spt (Flapjack.Spt Nat)) : Backend.Config :=
+  { pancakeX64BackendConfig with
+    wordToWordConf := { regAlg := 2, colOracle := col }
+    stackConf := { pancakeX64BackendConfig.stackConf with layoutTable := lay } }
 
-/-- The empty colouring table is the plain configuration. -/
+/-- The empty colouring table and no layout hint are the plain configuration. -/
 theorem pancakeX64BackendConfigCol_nil :
-    pancakeX64BackendConfigCol [] = pancakeX64BackendConfig := rfl
+    pancakeX64BackendConfigCol [] .ln = pancakeX64BackendConfig := rfl
 
 end Flapjack.Compiler.Backend.X64Config

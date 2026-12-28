@@ -135,10 +135,11 @@ def render (format : RiscV.NativeCLI.Format) (declarations : List (DeclHOL 64))
 
 /-- The whole x86-64 CLI run on source text: the warnings and standard output,
 or the error message. Parse and static errors and backend failure are errors. `col` is
-the table of untrusted register colourings passed to `NativeSource.compile`. -/
+the table of untrusted register colourings and `lay` the untrusted layout hint passed to `NativeSource.compile`. -/
 def output (format : RiscV.NativeCLI.Format) (col : List (Option (Spt Nat)))
+    (lay : Spt (Spt Nat))
     (source : String) : Except String (List String × String) :=
-  match NativeSource.compile col source with
+  match NativeSource.compile col lay source with
   | .error error => .error (NativeSource.sourceErrorDescription error)
   | .ok out =>
       match out.artifact with
@@ -151,11 +152,12 @@ def output (format : RiscV.NativeCLI.Format) (col : List (Option (Spt Nat)))
 whose whole tuple is compiled, and its output is that tuple's rendering
 (Flapjack infrastructure). -/
 theorem output_ok {format : RiscV.NativeCLI.Format} {col : List (Option (Spt Nat))}
+    {lay : Spt (Spt Nat)}
     {source : String} {warnings : List String}
-    {text : String} (succeeded : output format col source = .ok (warnings, text)) :
+    {text : String} (succeeded : output format col lay source = .ok (warnings, text)) :
     ∃ (out : NativeSource.Output) (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64))
         (config : Backend.Config),
-      NativeSource.compile col source = .ok out ∧
+      NativeSource.compile col lay source = .ok out ∧
       out.artifact = some (bytes, bitmaps, config) ∧
       text = render format out.declarations bytes bitmaps config := by
   unfold output at succeeded

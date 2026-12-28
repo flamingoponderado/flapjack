@@ -19,15 +19,17 @@ open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.StackLang
 open Flapjack.Compiler.Backend.StackToLab.Proofs.CodeInstalled
 open Flapjack.Basis.Pure.MlString
 
+variable {hint : Nat → Nat} {lay : Nat → Nat → Nat}
+
 /-- `flatten` never decreases the next free label. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "flatten_leq"
   (words_as_type_indexed_bitvec)]
 theorem flattenLeq {width : Nat} [NeZero width] :
     ∀ (t : Bool) (x : HolProg width) (y z : Nat) (cs bs : List Nat),
-      z ≤ (flattenHOL t x y z cs bs).2.2 := by
+      z ≤ (flattenHOL hint t x y z cs bs).2.2.1 := by
   intro t x y z cs bs
-  induction t, x, z, cs, bs using flattenHOL.induct y
-  case case28 =>
+  induction t, x, z, cs, bs using flattenHOL.induct hint y
+  case case30 =>
     rw [flattenHOL]
     all_goals assumption
   all_goals
@@ -90,7 +92,7 @@ theorem nextLabNonZero {width : Nat} [NeZero width] :
   (words_as_type_indexed_bitvec)]
 theorem flattenTF {width : Nat} [NeZero width] {p_2 : HolProg width} {p_1 m : Nat}
     {cs bs : List Nat} :
-    ¬isSeqHOL p_2 = true → flattenHOL true p_2 p_1 m cs bs = flattenHOL false p_2 p_1 m cs bs := by
+    ¬isSeqHOL p_2 = true → flattenHOL hint true p_2 p_1 m cs bs = flattenHOL hint false p_2 p_1 m cs bs := by
   intro h
   cases p_2 with
   | seq => simp [isSeqHOL] at h
@@ -151,12 +153,12 @@ the `code` field remains a literal sptree and is not qualified as a finite map. 
   (words_as_type_indexed_bitvec)]
 theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
     ∀ (t : Bool) (p : HolProg width) (y z : Nat) (cs bs : List Nat),
-      (flattenHOL t p y z cs bs).2.1 = true →
+      (flattenHOL hint t p y z cs bs).2.1 = true →
       ∀ s : StackSemStateFiniteExact width C F, (StackSemEvaluate.evaluate (p, s)).1.isSome := by
   intro t p y z cs bs
-  induction t, p, z, cs, bs using flattenHOL.induct y
+  induction t, p, z, cs, bs using flattenHOL.induct hint y
   all_goals intro hnr s
-  case case28 =>
+  case case30 =>
     rw [flattenHOL] at hnr
     all_goals first | assumption | simp at hnr
   all_goals rw [flattenHOL] at hnr
@@ -164,10 +166,10 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
   all_goals try (simp at hnr; done)
   all_goals try simp at hnr
   case case3 => rw [StackSemEvaluate.evaluate_halt]; split <;> rfl
-  case case14 => rw [StackSemEvaluate.evaluate_raise]; split <;> rfl
-  case case15 => rw [StackSemEvaluate.evaluate_ret]; split <;> rfl
-  case case16 => rw [StackSemEvaluate.evaluate_break]; rfl
-  case case17 => rw [StackSemEvaluate.evaluate_continue]; rfl
+  case case16 => rw [StackSemEvaluate.evaluate_raise]; split <;> rfl
+  case case17 => rw [StackSemEvaluate.evaluate_ret]; split <;> rfl
+  case case18 => rw [StackSemEvaluate.evaluate_break]; rfl
+  case case19 => rw [StackSemEvaluate.evaluate_continue]; rfl
   case case4 =>
     rename_i ihFirst ihSecond
     rw [StackSemEvaluate.evaluate_seq]
@@ -194,29 +196,34 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
     repeat' split
     all_goals first | rfl | exact jumpLabEvalSome _ _ _ (by assumption) _ |
       (apply_assumption <;> assumption)
-  case case10 =>
+  case case8 | case9 =>
+    rename_i ihThen ihElse
+    rw [StackSemEvaluate.evaluate_ite]
+    repeat' split
+    all_goals first | rfl | exact ihThen hnr.1 _ | exact ihElse hnr.2 _
+  case case10 => exfalso; split_ifs at hnr <;> simp at hnr
+  case case12 =>
     rename_i ihThen ihElse
     rw [StackSemEvaluate.evaluate_ite]
     repeat' split
     all_goals first | rfl | exact ihThen trivial _ | exact ihElse hnr _
-  case case18 =>
+  case case20 =>
     rw [StackSemEvaluate.evaluate_rawCall]
     repeat' split
     all_goals first | rfl |
       (rename_i hb; obtain ⟨n, hn⟩ := notBadFunReturnImpSome _ hb; simp [hn])
-  case case19 =>
+  case case21 =>
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
     all_goals first | rfl |
       (rename_i hb; obtain ⟨n, hn⟩ := notBadFunReturnImpSome _ hb; simp [hn])
-  case case8 => split_ifs at hnr
-  case case20 =>
+  case case22 =>
     rename_i ihRet
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
     all_goals first | rfl | exact ihRet hnr _ | (simp_all; done) |
       exact Option.isSome_iff_ne_none.mpr ‹¬_ = none›
-  case case21 =>
+  case case23 =>
     rename_i ihRet ihHandler
     simp only [StackSemEvaluate.evaluate_call]
     repeat' split
@@ -229,6 +236,9 @@ private theorem appAppend {α : Type} (a b : AppList α) :
 
 private theorem appList {α : Type} (l : List α) : appListAppend (.list l) = l :=
   (appListAppend_thm .nil .nil l).2.1
+
+private theorem appNil {α : Type} : appListAppend (.nil : AppList α) = [] :=
+  (appListAppend_thm .nil .nil []).2.2
 
 /-- The label-preservation invariant of `stack_to_lab_lab_pres`, for a
 flattening of a program with labels `E` from `nl` to `nl'` producing labels `L`. -/
@@ -303,6 +313,33 @@ private theorem labPresApp {n nl nl1 nl2 : Nat} {E1 E2 L1 L2 : List (Nat × Nat)
 private theorem labPresFresh' {n k : Nat} (hk : 2 ≤ k) :
     LabPres n k (k + 1) [] [(n, k)] := labPresFresh hk []
 
+/-- Fresh labels from `nl2` on, added to a flattening. -/
+private theorem labPresExt {n nl nl2 nl3 : Nat} {E L : List (Nat × Nat)} (F : List (Nat × Nat))
+    (h : LabPres n nl nl2 E L) (hE : ∀ e ∈ E, e.2 < nl) (two : 2 ≤ nl) (hF : F.Nodup)
+    (hf : ∀ x ∈ F, x.1 = n ∧ nl2 ≤ x.2 ∧ x.2 < nl3) (le : nl2 ≤ nl3) :
+    LabPres n nl nl3 E (L ++ F) := by
+  obtain ⟨g, d, m, o⟩ := h
+  refine ⟨?_, ?_, ?_, by omega⟩
+  · intro l hl
+    rcases List.mem_append.mp hl with hl | hl
+    · exact g l hl
+    · obtain ⟨a, b, c⟩ := hf l hl
+      exact ⟨a, by omega, by omega⟩
+  · rw [List.nodup_append]
+    refine ⟨d, hF, fun x hx y hy hxy => ?_⟩
+    subst hxy
+    obtain ⟨-, b, -⟩ := hf x hy
+    rcases m x hx with e | e
+    · have := hE x e; omega
+    · omega
+  · intro l hl
+    rcases List.mem_append.mp hl with hl | hl
+    · rcases m l hl with e | e
+      · exact .inl e
+      · exact .inr ⟨e.1, by omega⟩
+    · obtain ⟨-, b, c⟩ := hf l hl
+      exact .inr ⟨by omega, c⟩
+
 private theorem labelsBound {width : Nat} [NeZero width] {p : HolProg width} {nl : Nat}
     (h : StackAlloc.nextLabHOL p 2 ≤ nl) :
     ∀ e ∈ StackPropsCodeLabels.extractLabels p, e.2 < nl := fun e he => by
@@ -321,95 +358,88 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
       (∀ l ∈ StackPropsCodeLabels.extractLabels p, l.1 = n ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) →
       (StackPropsCodeLabels.extractLabels p).Nodup →
       StackAlloc.nextLabHOL p 2 ≤ nl →
-      LabPres n nl (flattenHOL false p n nl cs bs).2.2 (StackPropsCodeLabels.extractLabels p)
-        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL false p n nl cs bs).1))
+      LabPres n nl (flattenHOL hint false p n nl cs bs).2.2.1 (StackPropsCodeLabels.extractLabels p)
+        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint false p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint false p n nl cs bs).2.2.2))
   | .seq a b, nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
     have bnd := labelsBound hnl
     rw [StackAlloc.next_lab_thm] at hnl
     dsimp only at hnl
     simp only [StackPropsCodeLabels.extractLabels] at hE hD bnd ⊢
-    rcases h1 : flattenHOL false a n nl cs bs with ⟨ys1, nr1, nl1⟩
+    rcases h1 : flattenHOL hint false a n nl cs bs with ⟨ys1, nr1, nl1, cys1⟩
     have pa := labPresAux n a nl cs bs (fun l h => hE l (List.mem_append_left _ h))
       (nodupLeft hD) (by omega)
     rw [h1] at pa; dsimp only at pa
-    rcases h2 : flattenHOL false b n nl1 cs bs with ⟨ys2, nr2, nl2⟩
+    rcases h2 : flattenHOL hint false b n nl1 cs bs with ⟨ys2, nr2, nl2, cys2⟩
     have pb := labPresAux n b nl1 cs bs (fun l h => hE l (List.mem_append_right _ h))
       (nodupRight hD) (by have := pa.2.2.2; omega)
     rw [h2] at pb; dsimp only at pb
     rw [flattenHOL]
     simp only [h1, h2, Bool.false_eq_true, ite_false, appAppend, LabProps.LabelSets.extractLabels_append]
-    exact labPresApp pa pb hD bnd
+    refine labPresPerm (labPresApp pa pb hD bnd) ?_
+    rw [List.perm_iff_count]; intro x; simp only [List.count_append]; omega
   | .ite c r ri a b, nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
     have bnd := labelsBound hnl
     rw [StackAlloc.next_lab_thm] at hnl
     dsimp only at hnl
     simp only [StackPropsCodeLabels.extractLabels] at hE hD bnd ⊢
-    rcases h1 : flattenHOL false a n nl cs bs with ⟨ys1, nr1, nl1⟩
+    rcases h1 : flattenHOL hint false a n nl cs bs with ⟨ys1, nr1, nl1, cys1⟩
     have pa := labPresAux n a nl cs bs (fun l h => hE l (List.mem_append_left _ h))
       (nodupLeft hD) (by omega)
     rw [h1] at pa; dsimp only at pa
-    rcases h2 : flattenHOL false b n nl1 cs bs with ⟨ys2, nr2, nl2⟩
+    rcases h2 : flattenHOL hint false b n nl1 cs bs with ⟨ys2, nr2, nl2, cys2⟩
     have pb := labPresAux n b nl1 cs bs (fun l h => hE l (List.mem_append_right _ h))
       (nodupRight hD) (by have := pa.2.2.2; omega)
     rw [h2] at pb; dsimp only at pb
     have le1 := pa.2.2.2
     have le2 := pb.2.2.2
-    have fr : LabPres n nl2 (nl2 + 1) [] [(n, nl2)] := labPresFresh' (by omega)
-    have fr2 : LabPres n (nl2 + 1) (nl2 + 1 + 1) [] [(n, nl2 + 1)] := labPresFresh' (by omega)
-    have both := labPresApp pa pb hD bnd
-    have hD' : (StackPropsCodeLabels.extractLabels a ++ StackPropsCodeLabels.extractLabels b ++
-        []).Nodup := by simpa using hD
-    have bnd' : ∀ e ∈ StackPropsCodeLabels.extractLabels a ++ StackPropsCodeLabels.extractLabels b
-        ++ [], e.2 < nl := by simpa using bnd
+    have na := labPresNil' (n := n) (StackPropsCodeLabels.extractLabels a) le1
+    have nb := labPresNil' (n := n) (StackPropsCodeLabels.extractLabels b) le2
+    have ext1 : ∀ {L}, LabPres n nl nl2 (StackPropsCodeLabels.extractLabels a ++
+        StackPropsCodeLabels.extractLabels b) L → LabPres n nl (nl2 + 2)
+          (StackPropsCodeLabels.extractLabels a ++ StackPropsCodeLabels.extractLabels b)
+          (L ++ [(n, nl2)]) := fun h => labPresExt [(n, nl2)] h bnd two (by simp) (by simp)
+            (by omega)
+    have ext2 : ∀ {L}, LabPres n nl nl2 (StackPropsCodeLabels.extractLabels a ++
+        StackPropsCodeLabels.extractLabels b) L → LabPres n nl (nl2 + 2)
+          (StackPropsCodeLabels.extractLabels a ++ StackPropsCodeLabels.extractLabels b)
+          (L ++ [(n, nl2), (n, nl2 + 1)]) := fun h =>
+            labPresExt [(n, nl2), (n, nl2 + 1)] h bnd two (by simp) (by simp) (by omega)
     rw [flattenHOL]
     simp only [h1, h2]
-    split_ifs with s1 j1 j2 s2 s3 s4 s5
-    · simp only [appList, LabProps.LabelSets.extractLabels]
-      exact labPresNil' _ (by omega)
-    · have := labPresApp (labPresNil' (StackPropsCodeLabels.extractLabels a) le1) pb hD bnd
-      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels] using this
-    · have := labPresApp pa (labPresNil' (StackPropsCodeLabels.extractLabels b) le2) hD bnd
-      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels] using this
-    · have := labPresApp (labPresApp (labPresNil' (StackPropsCodeLabels.extractLabels a) le1) pb
-        hD bnd) fr hD' bnd'
-      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels] using this
-    · have := labPresApp (labPresApp pa (labPresNil' (StackPropsCodeLabels.extractLabels b) le2)
-        hD bnd) fr hD' bnd'
-      simpa [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels] using this
-    · have := labPresApp both fr hD' bnd'
-      simp only [List.append_nil] at this
-      simp only [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels, List.nil_append]
-      refine labPresPerm this ?_
+    split_ifs with s1 j1 j2 g1 g2 s2 s3 s4 s5 <;>
+      simp only [appAppend, appList, appNil, LabProps.LabelSets.extractLabels_append,
+        LabProps.LabelSets.extractLabels, List.nil_append, List.append_nil]
+    · exact labPresNil' _ (by omega)
+    · refine labPresPerm (labPresApp na pb hD bnd) ?_
+      rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_nil]; omega
+    · refine labPresPerm (labPresApp pa nb hD bnd) ?_
+      rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_nil]; omega
+    · refine labPresPerm (ext2 (labPresApp pa pb hD bnd)) ?_
+      rw [List.perm_iff_count]; intro x
+      simp only [List.count_append, List.count_cons, List.count_nil]; omega
+    · refine labPresPerm (ext2 (labPresApp pa pb hD bnd)) ?_
+      rw [List.perm_iff_count]; intro x
+      simp only [List.count_append, List.count_cons, List.count_nil]; omega
+    · refine labPresPerm (ext1 (labPresApp na pb hD bnd)) ?_
+      rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_nil]; omega
+    · refine labPresPerm (ext1 (labPresApp pa nb hD bnd)) ?_
+      rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_nil]; omega
+    · refine labPresPerm (ext1 (labPresApp pa pb hD bnd)) ?_
       rw [List.perm_iff_count]; intro x; simp only [List.count_append]; omega
-    · have := labPresApp both fr hD' bnd'
-      simp only [List.append_nil] at this
-      simp only [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels, List.nil_append]
-      refine labPresPerm this ?_
+    · refine labPresPerm (ext1 (labPresApp pa pb hD bnd)) ?_
       rw [List.perm_iff_count]; intro x; simp only [List.count_append]; omega
-    · have hD'' : (StackPropsCodeLabels.extractLabels a ++ StackPropsCodeLabels.extractLabels b ++
-          [] ++ []).Nodup := by simpa using hD
-      have bnd'' : ∀ e ∈ StackPropsCodeLabels.extractLabels a ++
-          StackPropsCodeLabels.extractLabels b ++ [] ++ [], e.2 < nl := by simpa using bnd
-      have := labPresApp (labPresApp both fr hD' bnd') fr2 hD'' bnd''
-      simp only [List.append_nil] at this
-      simp only [appAppend, appList, LabProps.LabelSets.extractLabels_append,
-        LabProps.LabelSets.extractLabels, List.nil_append]
-      refine labPresPerm this ?_
-      rw [List.perm_iff_count]; intro x; simp only [List.count_append]; omega
+    · refine labPresPerm (ext2 (labPresApp pa pb hD bnd)) ?_
+      rw [List.perm_iff_count]; intro x
+      simp only [List.count_append, List.count_cons, List.count_nil]; omega
   | .loop body, nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
     rw [StackAlloc.next_lab_thm] at hnl
     dsimp only at hnl
     simp only [StackPropsCodeLabels.extractLabels] at hE hD ⊢
-    rcases h1 : flattenHOL false body n (nl + 2) (nl :: cs) ((nl + 1) :: bs) with ⟨ys, nr, nl1⟩
+    rcases h1 : flattenHOL hint false body n (nl + 2) (nl :: cs) ((nl + 1) :: bs) with ⟨ys, nr, nl1, cys⟩
     have pb := labPresAux n body (nl + 2) (nl :: cs) ((nl + 1) :: bs) hE hD (by omega)
     rw [h1] at pb; dsimp only at pb
     have f1 : LabPres n nl (nl + 1) [] [(n, nl)] := labPresFresh' two
@@ -424,7 +454,8 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
     rw [List.perm_iff_count]; intro x; simp only [List.count_append, List.count_cons]; omega
   | .call none d h, nl, cs, bs, hE, hD, hnl => by
     rw [flattenHOL]
-    cases d <;> simp only [compileJumpHOL, appList, LabProps.LabelSets.extractLabels] <;>
+    cases d <;> simp only [compileJumpHOL, appList, appNil, LabProps.LabelSets.extractLabels,
+      List.append_nil] <;>
       exact labPresNil' _ le_rfl
   | .call (some (rp, lr, l1, l2)) d none, nl, cs, bs, hE, hD, hnl => by
     have bnd := labelsBound hnl
@@ -433,13 +464,13 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
     simp only [StackPropsCodeLabels.extractLabels] at hE hD bnd ⊢
     have k : LabPres n nl nl [(l1, l2)] [(l1, l2)] :=
       labPresKnown (by simp) (hE (l1, l2) (by simp))
-    rcases h1 : flattenHOL false rp n nl cs bs with ⟨xs, nr, nl1⟩
+    rcases h1 : flattenHOL hint false rp n nl cs bs with ⟨xs, nr, nl1, cxs⟩
     have pr := labPresAux n rp nl cs bs (fun l h => hE l (List.mem_append_right _ h))
       (nodupRight hD) (by omega)
     rw [h1] at pr; dsimp only at pr
     have := labPresApp k pr hD bnd
     rw [flattenHOL]
-    cases d <;> simpa [h1, compileJumpHOL, appAppend, appList,
+    cases d <;> simpa [h1, compileJumpHOL, appAppend, appList, List.append_assoc,
       LabProps.LabelSets.extractLabels_append, LabProps.LabelSets.extractLabels] using this
   | .call (some (rp, lr, l1, l2)) d (some (hp, k1, k2)), nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
@@ -451,11 +482,11 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
       labPresKnown (by simp) (hE (l1, l2) (by simp))
     have kb : LabPres n nl nl [(k1, k2)] [(k1, k2)] :=
       labPresKnown (by simp) (hE (k1, k2) (by simp))
-    rcases h1 : flattenHOL false rp n nl cs bs with ⟨xs, nr1, nl1⟩
+    rcases h1 : flattenHOL hint false rp n nl cs bs with ⟨xs, nr1, nl1, cxs⟩
     have pr := labPresAux n rp nl cs bs (fun l h => hE l (by simp [h]))
       (by have := nodupLeft hD; simp only [List.nodup_append] at this; exact this.2.1) (by omega)
     rw [h1] at pr; dsimp only at pr
-    rcases h2 : flattenHOL false hp n nl1 cs bs with ⟨ys, nr2, nl2⟩
+    rcases h2 : flattenHOL hint false hp n nl1 cs bs with ⟨ys, nr2, nl2, cys⟩
     have ph := labPresAux n hp nl1 cs bs (fun l h => hE l (by simp [h])) (nodupRight hD)
       (by have := pr.2.2.2; omega)
     rw [h2] at ph; dsimp only at ph
@@ -502,12 +533,14 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
   | .ffi f a b c d ret, nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
     rw [flattenHOL]
-    simp only [appList, LabProps.LabelSets.extractLabels, StackPropsCodeLabels.extractLabels]
+    simp only [appList, appNil, LabProps.LabelSets.extractLabels, StackPropsCodeLabels.extractLabels,
+      List.append_nil]
     exact labPresFresh two []
   | .install a b c d ret, nl, cs, bs, hE, hD, hnl => by
     have two : 2 ≤ nl := le_trans (nextLabNonZero _) hnl
     rw [flattenHOL]
-    simp only [appList, LabProps.LabelSets.extractLabels, StackPropsCodeLabels.extractLabels]
+    simp only [appList, appNil, LabProps.LabelSets.extractLabels, StackPropsCodeLabels.extractLabels,
+      List.append_nil]
     exact labPresFresh two []
   | .skip, nl, cs, bs, _, _, _ | .inst _, nl, cs, bs, _, _, _ | .get _ _, nl, cs, bs, _, _, _
   | .set _ _, nl, cs, bs, _, _, _ | .opCurrHeap _ _ _, nl, cs, bs, _, _, _
@@ -523,7 +556,7 @@ private theorem labPresAux {width : Nat} [NeZero width] (n : Nat) :
   | .stackLoadAny _ _, nl, cs, bs, _, _, _ | .stackGetSize _, nl, cs, bs, _, _, _
   | .stackSetSize _, nl, cs, bs, _, _, _ | .bitmapLoad _ _, nl, cs, bs, _, _, _
   | .halt _, nl, cs, bs, _, _, _ => by
-    simp only [flattenHOL, appList, LabProps.LabelSets.extractLabels]
+    simp only [flattenHOL, appList, appNil, LabProps.LabelSets.extractLabels, List.append_nil]
     exact labPresNil' _ le_rfl
 termination_by p => sizeOf p
 
@@ -537,13 +570,16 @@ theorem stackToLabLabPres {width : Nat} [NeZero width] :
       (∀ l ∈ StackPropsCodeLabels.extractLabels p, l.1 = n ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧
         (StackPropsCodeLabels.extractLabels p).Nodup ∧ ¬t = true ∧
         StackAlloc.nextLabHOL p 2 ≤ nl →
-      (∀ l ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1),
+      (∀ l ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2),
           l.1 = n ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧
-        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1)).Nodup ∧
-        (∀ lab ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1),
+        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2)).Nodup ∧
+        (∀ lab ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2),
           lab ∈ StackPropsCodeLabels.extractLabels p ∨
-            (nl ≤ lab.2 ∧ lab.2 < (flattenHOL t p n nl cs bs).2.2)) ∧
-        nl ≤ (flattenHOL t p n nl cs bs).2.2 := by
+            (nl ≤ lab.2 ∧ lab.2 < (flattenHOL hint t p n nl cs bs).2.2.1)) ∧
+        nl ≤ (flattenHOL hint t p n nl cs bs).2.2.1 := by
   rintro t p n nl cs bs ⟨hE, hD, ht, hnl⟩
   simp only [Bool.not_eq_true] at ht
   subst ht
@@ -558,12 +594,15 @@ theorem stackToLabLabPresT {width : Nat} [NeZero width] :
       (∀ l ∈ StackPropsCodeLabels.extractLabels p, l.1 = n ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧
         (StackPropsCodeLabels.extractLabels p).Nodup ∧ t = true ∧
         StackAlloc.nextLabHOL p 2 ≤ nl →
-      (∀ l ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1),
+      (∀ l ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2),
           l.1 = n ∧ l.2 ≠ 0) ∧
-        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1)).Nodup ∧
-        (∀ lab ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL t p n nl cs bs).1),
-          lab ∈ StackPropsCodeLabels.extractLabels p ∨ lab.2 < (flattenHOL t p n nl cs bs).2.2) ∧
-        nl ≤ (flattenHOL t p n nl cs bs).2.2 := by
+        (LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2)).Nodup ∧
+        (∀ lab ∈ LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).1) ++
+          LabProps.LabelSets.extractLabels (appListAppend (flattenHOL hint t p n nl cs bs).2.2.2),
+          lab ∈ StackPropsCodeLabels.extractLabels p ∨ lab.2 < (flattenHOL hint t p n nl cs bs).2.2.1) ∧
+        nl ≤ (flattenHOL hint t p n nl cs bs).2.2.1 := by
   rintro t p n nl cs bs ⟨hE, hD, ht, hnl⟩
   subst ht
   by_cases hs : isSeqHOL p = true
@@ -574,45 +613,43 @@ theorem stackToLabLabPresT {width : Nat} [NeZero width] :
     rw [StackAlloc.next_lab_thm] at hnl
     dsimp only at hnl
     simp only [StackPropsCodeLabels.extractLabels] at hE hD bnd ⊢
-    rcases h1 : flattenHOL false a n nl cs bs with ⟨ys1, nr1, nl1⟩
-    have pa := labPresAux n a nl cs bs (fun l h => hE l (List.mem_append_left _ h))
+    rcases h1 : flattenHOL hint false a n nl cs bs with ⟨ys1, nr1, nl1, cys1⟩
+    have pa := labPresAux (hint := hint) n a nl cs bs (fun l h => hE l (List.mem_append_left _ h))
       (nodupLeft hD) (by omega)
     rw [h1] at pa; dsimp only at pa
-    rcases h2 : flattenHOL false b n nl1 cs bs with ⟨ys2, nr2, nl2⟩
-    have pb := labPresAux n b nl1 cs bs (fun l h => hE l (List.mem_append_right _ h))
+    rcases h2 : flattenHOL hint false b n nl1 cs bs with ⟨ys2, nr2, nl2, cys2⟩
+    have pb := labPresAux (hint := hint) n b nl1 cs bs (fun l h => hE l (List.mem_append_right _ h))
       (nodupRight hD) (by have := pa.2.2.2; omega)
     rw [h2] at pb; dsimp only at pb
     obtain ⟨g, d, m, o⟩ := labPresApp pa pb hD bnd
     rw [flattenHOL]
     simp only [h1, h2, ite_true, appAppend, appList, LabProps.LabelSets.extractLabels_append,
       LabProps.LabelSets.extractLabels]
-    have one : (n, 1) ∉ LabProps.LabelSets.extractLabels (appListAppend ys1) ++
-        LabProps.LabelSets.extractLabels (appListAppend ys2) := fun h => (g _ h).2.2 rfl
+    set M := LabProps.LabelSets.extractLabels (appListAppend ys1) ++
+      LabProps.LabelSets.extractLabels (appListAppend cys1) ++
+        (LabProps.LabelSets.extractLabels (appListAppend ys2) ++
+          LabProps.LabelSets.extractLabels (appListAppend cys2)) with hM
+    have one : (n, 1) ∉ M := fun h => (g _ h).2.2 rfl
+    have perm : (M ++ [(n, 1)]).Perm
+        (LabProps.LabelSets.extractLabels (appListAppend ys1) ++ [(n, 1)] ++
+          LabProps.LabelSets.extractLabels (appListAppend ys2) ++
+          (LabProps.LabelSets.extractLabels (appListAppend cys1) ++
+            LabProps.LabelSets.extractLabels (appListAppend cys2))) := by
+      rw [List.perm_iff_count, hM]; intro x; simp only [List.count_append]; omega
     refine ⟨?_, ?_, ?_, o⟩
     · intro l hl
-      simp only [List.mem_append, List.mem_singleton] at hl
-      rcases hl with (hl | rfl) | hl
-      · exact ⟨(g l (List.mem_append_left _ hl)).1, (g l (List.mem_append_left _ hl)).2.1⟩
-      · exact ⟨rfl, by simp⟩
-      · exact ⟨(g l (List.mem_append_right _ hl)).1, (g l (List.mem_append_right _ hl)).2.1⟩
-    · have : (LabProps.LabelSets.extractLabels (appListAppend ys1) ++
-          LabProps.LabelSets.extractLabels (appListAppend ys2) ++ [(n, 1)]).Nodup := by
-        rw [List.nodup_append]
-        exact ⟨d, by simp, fun x hx y hy hxy => by simp at hy; subst hy; subst hxy; exact one hx⟩
-      refine (List.Perm.nodup_iff ?_).mp this
-      rw [List.perm_iff_count]; intro x; simp only [List.count_append]; omega
+      rcases List.mem_append.mp (perm.mem_iff.mpr hl) with hl | hl
+      · exact ⟨(g l hl).1, (g l hl).2.1⟩
+      · rw [List.mem_singleton] at hl; subst hl; exact ⟨rfl, by simp⟩
+    · refine perm.nodup_iff.mp ?_
+      rw [List.nodup_append]
+      exact ⟨d, by simp, fun x hx y hy hxy => by simp at hy; subst hy; subst hxy; exact one hx⟩
     · intro lab hl
-      simp only [List.mem_append, List.mem_singleton] at hl
-      rcases hl with (hl | rfl) | hl
-      · rcases m lab (List.mem_append_left _ hl) with h | h
-        · exact .inl h
-        · exact .inr h.2
-      · right; simp only; omega
-      · rcases m lab (List.mem_append_right _ hl) with h | h
-        · exact .inl h
-        · exact .inr h.2
-  · rw [flattenTF hs]
-    obtain ⟨g, d, m, o⟩ := labPresAux n p nl cs bs hE hD hnl
+      rcases List.mem_append.mp (perm.mem_iff.mpr hl) with hl | hl
+      · exact (m lab hl).imp id (fun h => h.2)
+      · rw [List.mem_singleton] at hl; subst hl; right; simp only; omega
+  · rw [flattenTF (hint := hint) hs]
+    obtain ⟨g, d, m, o⟩ := labPresAux (hint := hint) n p nl cs bs hE hD hnl
     exact ⟨fun l hl => ⟨(g l hl).1, (g l hl).2.1⟩, d,
       fun lab hl => (m lab hl).imp id (fun h => h.2), o⟩
 
@@ -624,7 +661,7 @@ theorem progToSectionLabelsOk {width : Nat} [NeZero width] {prog : List (Nat × 
     (∀ np ∈ prog, (∀ l ∈ StackPropsCodeLabels.extractLabels np.2,
         l.1 = np.1 ∧ l.2 ≠ 0 ∧ l.2 ≠ 1) ∧ (StackPropsCodeLabels.extractLabels np.2).Nodup) ∧
       (prog.map Prod.fst).Nodup →
-    labelsOk (prog.map progToSectionHOL) := by
+    labelsOk (prog.map (progToSectionHOL lay)) := by
   rintro ⟨hall, hnames⟩
   refine ⟨by rw [mapProgToSectionFst]; exact hnames, ?_⟩
   intro sec hsec
@@ -632,13 +669,15 @@ theorem progToSectionLabelsOk {width : Nat} [NeZero width] {prog : List (Nat × 
   obtain ⟨hE, hD⟩ := hall (n, p) hmem
   rw [progToSection_eq]
   have hnl : StackAlloc.nextLabHOL p 2 ≤ StackAlloc.nextLab p 2 := le_rfl
-  obtain ⟨g, d, m, o⟩ := stackToLabLabPresT true p n (StackAlloc.nextLab p 2) [] []
+  obtain ⟨g, d, m, o⟩ := stackToLabLabPresT (hint := lay n) true p n (StackAlloc.nextLab p 2) [] []
     ⟨hE, hD, rfl, hnl⟩
   have two : 2 ≤ StackAlloc.nextLab p 2 := nextLabNonZero p
   simp only [LabProps.LabelSets.extractLabels_append, LabProps.LabelSets.extractLabels]
   set L := LabProps.LabelSets.extractLabels
-    (appListAppend (flattenHOL true p n (StackAlloc.nextLab p 2) [] []).1) with hL
-  set k := (if isSeqHOL p = true then (flattenHOL true p n (StackAlloc.nextLab p 2) [] []).2.2
+      (appListAppend (flattenHOL (lay n) true p n (StackAlloc.nextLab p 2) [] []).1) ++
+    LabProps.LabelSets.extractLabels
+      (appListAppend (flattenHOL (lay n) true p n (StackAlloc.nextLab p 2) [] []).2.2.2) with hL
+  set k := (if isSeqHOL p = true then (flattenHOL (lay n) true p n (StackAlloc.nextLab p 2) [] []).2.2.1
     else 1) with hk
   have notin : (n, k) ∉ L := by
     intro h
@@ -655,10 +694,11 @@ theorem progToSectionLabelsOk {width : Nat} [NeZero width] {prog : List (Nat × 
       exact this.2.2 hk
   refine ⟨?_, ?_⟩
   · intro l hl
-    simp only [List.mem_append, List.mem_singleton] at hl
-    rcases hl with hl | rfl
+    rcases List.mem_append.mp hl with hl | hl
     · exact g l hl
-    · refine ⟨rfl, ?_⟩
+    · rw [List.mem_singleton] at hl
+      subst hl
+      refine ⟨rfl, ?_⟩
       simp only [hk]
       split_ifs <;> omega
   · rw [List.nodup_append]

@@ -114,7 +114,7 @@ theorem panToTargetLabSemanticsResource {width : Nat} [NeZero width] {S Q C σ :
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+      (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.extendWithResourceLimitPrimeHOL
       (optionLt stackMax (some (BackendProof.readLimits mc.target.config c mc ms).1))
