@@ -262,7 +262,7 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
       rcases complexLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h with
         h' | ⟨e, he⟩
       · exact .inl (by rw [StackProps.getCodeLabels]; exact h')
-      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [he]
+      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [hb, he]
   | .ite c r ri a b, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
@@ -462,7 +462,7 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
       simp only
       obtain ⟨h1, e, he⟩ := handlerLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h
       rw [hb] at he; simp only at he
-      exact ⟨h1, e, by simp [he]⟩
+      exact ⟨h1, e, by simp [hb, he]⟩
   | .call none d hd, t, n, m, cs, bs, lab, h => by
       simp [StackProps.stackGetHandlerLabels] at h
   | .call (some (rp, lr, l1, l2)) d none, t, n, m, cs, bs, lab, h => by

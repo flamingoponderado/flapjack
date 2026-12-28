@@ -277,6 +277,8 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         refine ⟨sptInsert tar (.word x) loc'', ?_,
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
         rw [instSelectExp]
+        rotate_left
+        · exact fun _ h => by cases h
         simp only [isLookupCurrHeap, ite_true]
         rw [evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
@@ -299,7 +301,14 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         obtain ⟨ht, hlow⟩ := instSelPost_temp (temp := temp) hpost
         refine ⟨sptInsert tar (.word x) loc'', ?_,
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
-        rw [instSelectExp, ite_eq_right hA, ite_eq_left hB, evaluate_seq_none _ _ _ _ hev'', hoc]
+        have hsel : instSelectExp c tar temp (.op op [.lookup .currHeap, e2]) =
+            .seq (instSelectExp c temp temp e2) (.opCurrHeap op tar temp) := by
+          by_cases hc : ∃ w0, e2 = .const w0
+          · obtain ⟨w0, rfl⟩ := hc
+            conv_lhs => rw [instSelectExp, ite_eq_right hA, ite_eq_left hB]
+          · rw [instSelectExp, ite_eq_right hA, ite_eq_left hB]
+            exact fun w h => hc ⟨w, h⟩
+        rw [hsel, evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
             some (.word x) := by
           rw [wordExp_op2_congr _ s op _ _ e2 (.lookup .currHeap)
@@ -371,9 +380,9 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
             simp only [inst, assign, hval]
             rfl
       · rw [instSelectExp, ite_eq_right hA, ite_eq_right hB]
+        rotate_left
+        · exact fun w h => hc ⟨w, h⟩
         simp only
-        split
-        · exact absurd ⟨_, rfl⟩ hc
         · have hrel : wordLocalsRel temp s.locals loc'' := fun y hy => (hlow y hy).symm
           have hw2' : wordExp { s with locals := loc'' } e2 = some (.word w2) := by
             rw [locals_rel_word_exp_simp temp loc'' s e2 ⟨hev12.2, hrel⟩]; exact hw2
