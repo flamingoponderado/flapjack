@@ -106,6 +106,21 @@ theorem pegf_tokeq_fail_of_ne (f : List CmlPT → List CmlPT)
   exact ⟨fl, fe, (peg_pegf_failure_iff cmlPEG ((tk, l) :: rest)
     (tokeq t) f fl fe).mpr hf⟩
 
+theorem mem_Gexprs_nUQTyOp : (.nt (mkNT .nUQTyOp) id) ∈ Gexprs cmlPEG := by
+  let rule : CmlRule :=
+    pegfCml (choicelCml [pnt .nUQTyOp, .tok isLongidT mktokLf])
+      (bindNT .nTyOp)
+  have hlook : cmlPEG.rules.lookup (mkNT .nTyOp) = some rule := by
+    simpa [rule, nTyOpRule_unfold] using cmlPEG_rules_nTyOp
+  have hrule : rule ∈ holFrange cmlPEG.rules :=
+    (inFrangeFlookup cmlPEG.rules rule).mpr ⟨mkNT .nTyOp, hlook⟩
+  have hsub : (.nt (mkNT .nUQTyOp) id) ∈ subexprs rule := by
+    simp [rule, subexprs, choicelCml, pegfCml, pnt]
+  rw [Gexprs]
+  exact Set.mem_sUnion.2
+    ⟨subexprs rule, Set.mem_image_of_mem subexprs
+      (Set.mem_insert_of_mem _ hrule), hsub⟩
+
 theorem pnt_fail_of_notin {N : Nonterminal} {tk : Token} {l : Locs}
     {rest : List (Token × Locs)}
     (hnot : tk ∉ firstSet cmlG [.nt (mkNT N)])
