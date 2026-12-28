@@ -18,7 +18,7 @@ open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev MlStr := Flapjack.Basis.Pure.MlString.MlString
+private abbrev MlStr := (List Flapjack.Basis.Pure.MlString.HolChar)
 
 /-- Original `PAIR_MAP_I[local]` (`pegSoundScript.sml:436`): the `PAIR_MAP`
     instance HOL uses in the `Ebase` proof. -/
@@ -125,11 +125,11 @@ private theorem seqlCml_tok_nt_tok (n : Nonterminal) (t1 t2 : Token)
 theorem pegEbaseParen_sound
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : PegEval cmlPEG (i0, pegEbaseParen) (.success i pts eo))
     (hih : ∀ (i0' : List (Token × Locs)) (N : Nonterminal) (i' : List (Token × Locs))
         (pts' : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-        (eo' : Option (Locs × Flapjack.Basis.Pure.MlString.MlString)),
+        (eo' : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar))),
         i0'.length < i0.length →
         PegEval cmlPEG (i0', .nt (mkNT N) id) (.success i' pts' eo') →
         ∃ pt, pts' = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT N) ∧

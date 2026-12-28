@@ -151,15 +151,17 @@ theorem ptPapply0_foldl {α : Type} (l : List (ParseTree α Nonterminal Locs))
 
 /-- Original `cmlPEG_def` (`cmlPEGScript.sml:211`): the CakeML grammar.  HOL's
     `FEMPTY |++ [...]` is `HolFiniteMapExact.updateListEq` on the empty map,
-    `«…»` literals are `ofString`, HOL's `o` composition is a lambda, `FOLDL`
-    is `List.foldl`, `MAP` is `List.map` and `IS_SOME` is `Option.isSome`. -/
+    `«…»` literals are `ofString`, HOL's `string` errors are `List HolChar`
+    literals through `ofString`/`explode`, HOL's `o` composition is a lambda,
+    `FOLDL` is `List.foldl`, `MAP` is `List.map` and `IS_SOME` is
+    `Option.isSome`. -/
 @[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "cmlPEG_def"]
 noncomputable def cmlPEG :
-    Peg Token Nonterminal (List (ParseTree Token Nonterminal Locs)) MlString where
-  anyEof := ofString "Didn't expect an EOF"
-  tokFalse := ofString "Failed to see expected token"
-  tokEof := ofString "Failed to see expected token; saw EOF instead"
-  notFail := ofString "Not combinator failed"
+    Peg Token Nonterminal (List (ParseTree Token Nonterminal Locs)) (List HolChar) where
+  anyEof := (ofString "Didn't expect an EOF").explode
+  tokFalse := (ofString "Failed to see expected token").explode
+  tokEof := (ofString "Failed to see expected token; saw EOF instead").explode
+  notFail := (ofString "Not combinator failed").explode
   start := pnt .nTopLevelDecs
   rules := HolFiniteMapExact.empty.updateListEq [
     (mkNT .nV, pegV),

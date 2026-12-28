@@ -629,7 +629,7 @@ attribute [local simp] wfPeg_nNonETopLevelDecs
 time against `FDOM_cmlPEG` and the `wfPeg_nX` facts. -/
 theorem allWf_range
     (g : PegSym Token Nonterminal
-      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) MlString)
+      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) (List HolChar))
     (hg : g ∈ holFrange cmlPEG.rules) : AllWf cmlPEG g := by
   rw [frange_image] at hg
   obtain ⟨k, hk, rfl⟩ := hg
@@ -675,7 +675,7 @@ theorem PEG_wellformed : wfG cmlPEG := by
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "cmlPEG_total"]
 theorem cmlPEG_total (s : List (Token × Locs))
     (e : PegSym Token Nonterminal
-      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) MlString)
+      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) (List HolChar))
     (he : e ∈ Gexprs cmlPEG) :
     ∃ r, PegEval cmlPEG (s, e) r :=
   peg_eval_total cmlPEG PEG_wellformed s e he

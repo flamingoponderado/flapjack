@@ -27,7 +27,7 @@ open Flapjack.Basis.Pure.MlString
 `cmlPEG` parse of a nonterminal on empty input means the nonterminal is nullable
 and nothing was consumed. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_NIL_NT"]
-theorem pegEvalNilNt (eo : Option (Locs × MlString))
+theorem pegEvalNilNt (eo : Option (Locs × List HolChar))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i : List (Token × Locs)) (N : Sum Nonterminal Nat)
     (h : PegEval cmlPEG ([], .nt N id) (.success i pts eo)) :
@@ -47,7 +47,7 @@ non-nullable nonterminal consumes at most as much input as the tail after the
 first symbol. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "not_nullable_input_CONS"]
-theorem notNullableInputCons (eo : Option (Locs × MlString))
+theorem notNullableInputCons (eo : Option (Locs × List HolChar))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i i0 : List (Token × Locs)) (N : Sum Nonterminal Nat)
     (hnot : ¬ nullableNT cmlG N)
@@ -68,13 +68,13 @@ theorem notNullableInputCons (eo : Option (Locs × MlString))
 the same bound for a `seql` sequence whose head is a non-nullable nonterminal. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "not_nullable_seql_input_CONS"]
-theorem notNullableSeqlInputCons (eo : Option (Locs × MlString))
+theorem notNullableSeqlInputCons (eo : Option (Locs × List HolChar))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
       List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (rest : List (PegSym Token Nonterminal
-      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) MlString))
+      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) (List HolChar)))
     (i0 : List (Token × Locs)) (N : Sum Nonterminal Nat)
     (hnot : ¬ nullableNT cmlG N)
     (h : PegEval cmlPEG (i0, seqlCml (.nt N id :: rest) f) (.success i pts eo)) :

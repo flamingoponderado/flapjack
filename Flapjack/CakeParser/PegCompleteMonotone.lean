@@ -40,7 +40,7 @@ macro "ntsMem" : tactic => `(tactic| (
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nTyOplist_input_monotone"]
 theorem nTyOplist_input_monotone
     (pts : List (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)))
-    (res : Locs × MlString)
+    (res : Locs × List HolChar)
     (i0 i sfx : List (Token × Locs))
     (h1 : PegEvalList cmlPEG (i0, .nt (mkNT .nTyOp) id) (i, pts, res))
     (h2 : i = [] ∧ sfx ≠ [] → (holHd sfx).1 ∈ stoppers .nDType) :
@@ -82,7 +82,7 @@ theorem nTyOplist_input_monotone
     its first set. HOL takes the contrapositive of `peg_respects_firstSets` and
     applies determinism; the Lean proof follows the same route. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_respects_firstSets'"]
-theorem peg_respects_firstSets' (eo : Option (Locs × MlString))
+theorem peg_respects_firstSets' (eo : Option (Locs × List HolChar))
     (res : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (sfx : List (Token × Locs)) (N : Sum Nonterminal Nat) (rest : List (Token × Locs))
     (l : Locs) (t : Token)
@@ -103,7 +103,7 @@ theorem peg_respects_firstSets' (eo : Option (Locs × MlString))
 private theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
     (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) :
+    (eo : Option (Locs × List HolChar)) :
     ¬ PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) := by
   intro h
   have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=

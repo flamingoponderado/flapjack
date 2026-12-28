@@ -1170,7 +1170,7 @@ They are stated over `cmlPEG` and read its rule table with the same
 theorem nUQConstructorName_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString))
+    (eo : Option (Locs × List HolChar))
     (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nUQConstructorName) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQConstructorName) id)
@@ -1178,7 +1178,7 @@ theorem nUQConstructorName_input_monotone
   rw [peg_eval_NT_SOME] at h ⊢
   obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
   have hrule : cmlPEG.rules.lookup (mkNT .nUQConstructorName) =
-      some (pegUQConstructorName (ε := MlString)) := by
+      some (pegUQConstructorName (ε := List HolChar)) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons]
     rfl
@@ -1200,7 +1200,7 @@ theorem nUQConstructorName_input_monotone
     tagged `peg_eval_NT` uses. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_NT_NONE"]
 theorem peg_eval_NT_NONE (i0 : List (Token × Locs)) (n : Nonterminal) (fl : Locs)
-    (fe : MlString) :
+    (fe : List HolChar) :
     PegEval cmlPEG (i0, .nt (mkNT n) id) (.failure fl fe) ↔
       ∃ rule, cmlPEG.rules.lookup (mkNT n) = some rule ∧
         PegEval cmlPEG (i0, rule) (.failure fl fe) := by
@@ -1222,7 +1222,7 @@ theorem peg_eval_NT_NONE (i0 : List (Token × Locs)) (n : Nonterminal) (fl : Loc
 theorem nUQTyOp_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nUQTyOp) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQTyOp) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢
@@ -1254,7 +1254,7 @@ theorem nUQTyOp_input_monotone
     ordered choice: the `nUQTyOp` alternative must keep failing on the extended
     input. -/
 private theorem nUQTyOp_failure_append (h : Token) (l : Locs)
-    (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT .nUQTyOp) id) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT .nUQTyOp) id) (.failure fl fe) := by
@@ -1285,7 +1285,7 @@ private theorem nUQTyOp_failure_append (h : Token) (l : Locs)
 private theorem ntTok_failure_append (n : Nonterminal) (P : Token → Bool)
     (g : Token × Locs → List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (hlook : cmlPEG.rules.lookup (mkNT n) = some (.tok P g))
-    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT n) id) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT n) id) (.failure fl fe) := by
@@ -1311,7 +1311,7 @@ private theorem ntPegfCmlTok_failure_append (n : Nonterminal) (P : Token → Boo
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
       List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (hlook : cmlPEG.rules.lookup (mkNT n) = some (pegfCml (.tok P g) f))
-    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT n) id) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT n) id) (.failure fl fe) := by
@@ -1342,7 +1342,7 @@ private theorem ntPegfCmlNtTok_failure_append (m : Nonterminal) (P : Token → B
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
       List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (hlookM : cmlPEG.rules.lookup (mkNT m) = some (.tok P g))
-    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG ((h, l) :: t, pegfCml (pnt m) f) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), pegfCml (pnt m) f) (.failure fl fe) := by
@@ -1355,7 +1355,7 @@ private theorem ntPegfCmlNtTok_failure_append (m : Nonterminal) (P : Token → B
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
 
 /-- The symbol carrier of `cmlPEG`. -/
-private abbrev PSym := PegSym Token Nonterminal (List PT) MlString
+private abbrev PSym := PegSym Token Nonterminal (List PT) (List HolChar)
 
 /-- The `cmlPEG` symbols whose failure on a non-empty input is decided by its
     head token: a bare token test, `pegf` around one, or `pegf` around a
@@ -1371,7 +1371,7 @@ private inductive HeadTok : PSym → Prop where
 
 /-- A failing token test on a non-empty input fails at its head token. -/
 private theorem tok_failure_facts (P : Token → Bool) (g : Token × Locs → List PT)
-    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (hf : PegEval cmlPEG ((h, l) :: t, .tok P g) (.failure fl fe)) :
     fl = l ∧ fe = cmlPEG.tokFalse ∧ P h = false := by
   rw [peg_eval_tok_NONE] at hf
@@ -1383,7 +1383,7 @@ private theorem tok_failure_facts (P : Token → Bool) (g : Token × Locs → Li
 
 /-- The same facts for every head-token symbol. -/
 private theorem headTok_facts (s : PSym) (hs : HeadTok s) (h : Token) (l : Locs)
-    (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (hf : PegEval cmlPEG ((h, l) :: t, s) (.failure fl fe)) :
     fl = l ∧ fe = cmlPEG.tokFalse := by
   cases hs with
@@ -1439,7 +1439,7 @@ private theorem headTok_failure_append (s : PSym) (hs : HeadTok s) (h : Token)
     error, and the trailing `not (empty []) []` fails at the same `sloc`. -/
 private theorem choicelHeadTok_failure_append (syms : List PSym)
     (hall : ∀ s ∈ syms, HeadTok s) (h : Token) (l : Locs)
-    (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (t : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG ((h, l) :: t, choicelCml syms) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), choicelCml syms) (.failure fl fe) := by
@@ -1472,7 +1472,7 @@ private theorem ntTok_success_append (m : Nonterminal) (P : Token → Bool)
     (g : Token × Locs → List PT)
     (hlookM : cmlPEG.rules.lookup (mkNT m) = some (.tok P g))
     (i0 : List (Token × Locs)) (i : List (Token × Locs)) (r : List PT)
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG (i0, .nt (mkNT m) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT m) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at hf ⊢
@@ -1489,7 +1489,7 @@ private theorem ntTok_success_append (m : Nonterminal) (P : Token → Bool)
     extended input. -/
 private theorem headTok_success_append (s : PSym) (hs : HeadTok s)
     (s0 : List (Token × Locs)) (i : List (Token × Locs)) (r : List PT)
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG (s0, s) (.success i r eo)) :
     PegEval cmlPEG (s0 ++ sfx, s) (.success (i ++ sfx) r eo) := by
   cases hs with
@@ -1523,7 +1523,7 @@ private theorem headTok_success_append (s : PSym) (hs : HeadTok s)
 /-- A successful head-token symbol consumes a non-empty input. -/
 private theorem headTok_success_cons (s : PSym) (hs : HeadTok s)
     (s0 : List (Token × Locs)) (i : List (Token × Locs)) (r : List PT)
-    (eo : Option (Locs × MlString))
+    (eo : Option (Locs × List HolChar))
     (hf : PegEval cmlPEG (s0, s) (.success i r eo)) :
     ∃ h l t, s0 = (h, l) :: t := by
   cases hs with
@@ -1553,7 +1553,7 @@ private theorem headTok_success_cons (s : PSym) (hs : HeadTok s)
     input. -/
 private theorem choicelHeadTok_success_cons (syms : List PSym)
     (hall : ∀ s ∈ syms, HeadTok s) (s0 : List (Token × Locs))
-    (i : List (Token × Locs)) (r : List PT) (eo : Option (Locs × MlString))
+    (i : List (Token × Locs)) (r : List PT) (eo : Option (Locs × List HolChar))
     (hf : PegEval cmlPEG (s0, choicelCml syms) (.success i r eo)) :
     ∃ h l t, s0 = (h, l) :: t := by
   induction syms generalizing s0 i r eo with
@@ -1576,7 +1576,7 @@ private theorem choicelHeadTok_success_cons (syms : List PSym)
     successful parse on the extended input. -/
 private theorem choicelHeadTok_success_append (syms : List PSym)
     (hall : ∀ s ∈ syms, HeadTok s) (s0 : List (Token × Locs))
-    (i : List (Token × Locs)) (r : List PT) (eo : Option (Locs × MlString))
+    (i : List (Token × Locs)) (r : List PT) (eo : Option (Locs × List HolChar))
     (sfx : List (Token × Locs))
     (hf : PegEval cmlPEG (s0, choicelCml syms) (.success i r eo)) :
     PegEval cmlPEG (s0 ++ sfx, choicelCml syms) (.success (i ++ sfx) r eo) := by
@@ -1618,7 +1618,7 @@ private theorem choicelHeadTok_success_append (syms : List PSym)
 theorem nTyOp_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nTyOp) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nTyOp) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢
@@ -1665,7 +1665,7 @@ theorem nTyOp_input_monotone
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nUQTyOp_input_monotone'"]
 theorem nUQTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nUQTyOp) id) (.success i r eo)) :
     ∀ sr', PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQTyOp) id) sr' ↔
       sr' = .success (i ++ sfx) r eo :=
@@ -1676,7 +1676,7 @@ theorem nUQTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × 
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nTyOp_input_monotone'"]
 theorem nTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nTyOp) id) (.success i r eo)) :
     ∀ sr', PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nTyOp) id) sr' ↔
       sr' = .success (i ++ sfx) r eo :=
@@ -1687,7 +1687,7 @@ theorem nTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Lo
     and expands the rule inline; it is factored out here because both
     alternatives of `nTyOp`'s ordered choice are decided by the head token. -/
 theorem nTyOp_failure_append (h : Token) (l : Locs) (t : List (Token × Locs))
-    (sfx : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (sfx : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT .nTyOp) id) (.failure fl fe)) :
     PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT .nTyOp) id) (.failure fl fe) := by
   rw [peg_eval_NT_NONE] at hf ⊢
@@ -1724,7 +1724,7 @@ theorem nTyOp_failure_append (h : Token) (l : Locs) (t : List (Token × Locs))
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "nConstructorName_NONE_input_monotone"]
 theorem nConstructorName_NONE_input_monotone (tk : Token) (l : Locs)
-    (i : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (i : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
     (sfx : List (Token × Locs))
     (h : PegEval cmlPEG ((tk, l) :: i, .nt (mkNT .nConstructorName) id) (.failure fl fe)) :
     PegEval cmlPEG ((tk, l) :: (i ++ sfx), .nt (mkNT .nConstructorName) id)
@@ -1763,7 +1763,7 @@ theorem nConstructorName_NONE_input_monotone (tk : Token) (l : Locs)
     extended. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nV_NONE_input_monotone"]
 theorem nV_NONE_input_monotone (tk : Token) (l : Locs) (i0 : List (Token × Locs))
-    (fl : Locs) (fe : MlString) (sfx : List (Token × Locs))
+    (fl : Locs) (fe : List HolChar) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG ((tk, l) :: i0, .nt (mkNT .nV) id) (.failure fl fe)) :
     PegEval cmlPEG ((tk, l) :: (i0 ++ sfx), .nt (mkNT .nV) id) (.failure fl fe) := by
   rw [peg_eval_NT_NONE] at h ⊢
@@ -1792,7 +1792,7 @@ theorem nV_NONE_input_monotone (tk : Token) (l : Locs) (i0 : List (Token × Locs
 theorem nConstructorName_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nConstructorName) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nConstructorName) id)
       (.success (i ++ sfx) r eo) := by
@@ -1875,7 +1875,7 @@ private def nOpIDRule : List PSym := [
 theorem nV_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nV) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nV) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢
@@ -1900,7 +1900,7 @@ theorem nV_input_monotone
 theorem nOpID_input_monotone
     (i0 : List (Token × Locs)) (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (eo : Option (Locs × List HolChar)) (sfx : List (Token × Locs))
     (h : PegEval cmlPEG (i0, .nt (mkNT .nOpID) id) (.success i r eo)) :
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nOpID) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢

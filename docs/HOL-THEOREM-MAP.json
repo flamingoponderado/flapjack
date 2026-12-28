@@ -161299,7 +161299,7 @@
   "lean_path": "Flapjack/CakeParser/PegCmlGrammar.lean",
   "lean_name": "cmlPEG",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared cmlPEG_def_typed (the record `anyEOF`/`tokFALSE`/`tokEOF`/`notFAIL` error strings, `start = pnt nTopLevelDecs` and `rules = FEMPTY |++ [(mkNT …, …); …]` with all 69 nonterminal rules, at `(token, MMLnonT, (token, MMLnonT, locs) parsetree list, string) pegsym`) with the Lean `cmlPEG`: the same four error strings (as `ofString`), the same start symbol, and the same 69 rules in the same order with the same right-hand sides. Rendering: `FEMPTY |++ l` is `HolFiniteMapExact.empty.updateListEq l` (HOL equality `FUPDATE_LIST`); `mkNT` is the `Sum.inl` abbreviation; `«…»` is `ofString`; HOL's `o` composition is a lambda; `FOLDL` is `List.foldl`, `MAP` is `List.map`, `IS_SOME` is `Option.isSome`, `LENGTH` is `List.length`, `rpt e FLAT` is `.rpt e List.flatten`, `I` is `id`, and HOL's option monad with `assert` is `Option.bind` with `if b then some () else none`. The record field order differs from HOL's (`start` first in the Lean `Peg` structure) but every field is set by name. No rule, guard or payload is changed."
+  "reviewer": "Compared cmlPEG_def_typed (the record `anyEOF`/`tokFALSE`/`tokEOF`/`notFAIL` error strings, `start = pnt nTopLevelDecs` and `rules = FEMPTY |++ [(mkNT …, …); …]` with all 69 nonterminal rules, at `(token, MMLnonT, (token, MMLnonT, locs) parsetree list, string) pegsym`) with the Lean `cmlPEG`: the same four error strings (as `List HolChar`, rendered by `(ofString …).explode`), the same start symbol, and the same 69 rules in the same order with the same right-hand sides. Rendering: `FEMPTY |++ l` is `HolFiniteMapExact.empty.updateListEq l` (HOL equality `FUPDATE_LIST`); `mkNT` is the `Sum.inl` abbreviation; `«…»` is `ofString`; HOL's `o` composition is a lambda; `FOLDL` is `List.foldl`, `MAP` is `List.map`, `IS_SOME` is `Option.isSome`, `LENGTH` is `List.length`, `rpt e FLAT` is `.rpt e List.flatten`, `I` is `id`, and HOL's option monad with `assert` is `Option.bind` with `if b then some () else none`. The record field order differs from HOL's (`start` first in the Lean `Peg` structure) but every field is set by name. No rule, guard or payload is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlParseScript.sml",
@@ -161307,7 +161307,7 @@
   "lean_path": "Flapjack/CakeParser/CmlParse.lean",
   "lean_name": "cmlDestResult",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared the typed capture `destResult_def_typed_cml` with Lean `cmlDestResult`: the machine input is `(γ, δ, β, string) evalcase` and the result is `(α list, β, string) pegresult`, with independent output list element type α and the `MlString` error carrier. The empty-success clause returns `Success [] x eo`, a nonempty success fails at its head pair's location with `ofString \"Expected to be at EOF\"`, a failure is returned unchanged, and all other constructors (`ev`, `ap`, `looped`) fail at `unknownLoc` with `ofString \"Something catastrophic happened\"`. HOL `.result`/`Success`/`Failure` are Lean `HolEvalCase.result`/`PegResult.success`/`PegResult.failure`; the Lean name avoids the pegexecScript `destResult`. No clause or location is changed."
+  "reviewer": "Compared the typed capture `destResult_def_typed_cml` with Lean `cmlDestResult`: the machine input is `(γ, δ, β, string) evalcase` and the result is `(α list, β, string) pegresult`, with independent output list element type α and the `List HolChar` error carrier (HOL `string`). The empty-success clause returns `Success [] x eo`, a nonempty success fails at its head pair's location with `(ofString \"Expected to be at EOF\").explode`, a failure is returned unchanged, and all other constructors (`ev`, `ap`, `looped`) fail at `unknownLoc` with `(ofString \"Something catastrophic happened\").explode`. HOL `.result`/`Success`/`Failure` are Lean `HolEvalCase.result`/`PegResult.success`/`PegResult.failure`; the Lean name avoids the pegexecScript `destResult`. No clause or location is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlParseScript.sml",
@@ -161315,7 +161315,7 @@
   "lean_path": "Flapjack/CakeParser/CmlParse.lean",
   "lean_name": "pegresultBind",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared `pegresult_bind_def_typed` with Lean `pegresultBind`: binders f and g keep HOL order and the parser carrier is `List (Token × Locs) → PegResult (List (Token × Locs)) α MlString`. For a successful `f toks` the continuation `g x toks'` drops HOL's ignored eo (as in the source); a failure is returned unchanged. No guard or payload is changed."
+  "reviewer": "Compared `pegresult_bind_def_typed` with Lean `pegresultBind`: binders f and g keep HOL order and the parser carrier is `List (Token × Locs) → PegResult (List (Token × Locs)) α (List HolChar)`. For a successful `f toks` the continuation `g x toks'` drops HOL's ignored eo (as in the source); a failure is returned unchanged. No guard or payload is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlParseScript.sml",
@@ -161339,7 +161339,7 @@
   "lean_path": "Flapjack/CakeParser/CmlParse.lean",
   "lean_name": "pegresultGuard",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared `pegresult_guard_def_typed` with Lean `pegresultGuard`: for `b : bool` the parser returns `Success toks () NONE` when b is true, otherwise `Failure (toks_to_loc toks) \"Assert failure\"` with unit value and `MlString` error carriers. Lean `Bool`/`Unit` and `ofString` match the typed capture; no clause is changed."
+  "reviewer": "Compared `pegresult_guard_def_typed` with Lean `pegresultGuard`: for `b : bool` the parser returns `Success toks () NONE` when b is true, otherwise `Failure (toks_to_loc toks) \"Assert failure\"` with unit value and `List HolChar` error carriers. Lean `Bool`/`Unit` and `(ofString \"Assert failure\").explode` match the typed capture; no clause is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlParseScript.sml",
@@ -161347,7 +161347,7 @@
   "lean_path": "Flapjack/CakeParser/CmlParse.lean",
   "lean_name": "optlift",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared `optlift_def_typed` with Lean `optlift`: the two HOL equations are `optlift NONE toks = Failure (toks_to_loc toks) \"Option = NONE\"` and `optlift (SOME a) toks = Success toks a NONE`, with polymorphic result α and the fixed token-stream/MlString parser carrier. Lean pattern matches `none`/`some a` and uses `ofString`; no clause is changed."
+  "reviewer": "Compared `optlift_def_typed` with Lean `optlift`: the two HOL equations are `optlift NONE toks = Failure (toks_to_loc toks) \"Option = NONE\"` and `optlift (SOME a) toks = Success toks a NONE`, with polymorphic result α and the fixed token-stream/`List HolChar` parser carrier. Lean pattern matches `none`/`some a` and uses `(ofString \"Option = NONE\").explode`; no clause is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlParseScript.sml",
@@ -161363,7 +161363,7 @@
   "lean_path": "Flapjack/CakeParser/CmlParse.lean",
   "lean_name": "parseProg",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared `parse_prog_def_typed` with Lean `parseProg`: the expanded HOL term binds `destResult ∘ cmlpegexec nTopLevelDecs`, then `optlift (oHD pts)`, then returns `optlift (ptree_TopLevelDecs pt)` for a `dec list` parser. Lean renders the same chain with `cmlPegExec .nTopLevelDecs`, `cmlDestResult`, `Flapjack.oHD`, `ptreeTopLevelDecsHOL` and `Flapjack.AstHOL.Dec`, with the literal `M` carrier `List (Token × Locs) → PegResult (List (Token × Locs)) (List Dec) MlString`. No step or failure behavior is changed."
+  "reviewer": "Compared `parse_prog_def_typed` with Lean `parseProg`: the expanded HOL term binds `destResult ∘ cmlpegexec nTopLevelDecs`, then `optlift (oHD pts)`, then returns `optlift (ptree_TopLevelDecs pt)` for a `dec list` parser. Lean renders the same chain with `cmlPegExec .nTopLevelDecs`, `cmlDestResult`, `Flapjack.oHD`, `ptreeTopLevelDecsHOL` and `Flapjack.AstHOL.Dec`, with the literal `M` carrier `List (Token × Locs) → PegResult (List (Token × Locs)) (List Dec) (List HolChar)`. No step or failure behavior is changed."
 },
 {
   "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",

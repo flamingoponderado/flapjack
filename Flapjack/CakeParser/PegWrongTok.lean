@@ -194,9 +194,10 @@ theorem destLongidT_bind_some (t : Token)
 /-- The `nUQConstructorName` rule body rejects any non-`AlphaT` head. -/
 theorem pegUQConstructorName_fail (tk : Token × Locs) (i : List (Token × Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : ∀ s, tk.1 ≠ Token.alphaT s) :
-    ¬ PegEval cmlPEG (tk :: i, pegUQConstructorName (ε := Flapjack.Basis.Pure.MlString.MlString))
+    ¬ PegEval cmlPEG
+        (tk :: i, pegUQConstructorName (ε := (List Flapjack.Basis.Pure.MlString.HolChar)))
       (.success i' r eo) := by
   intro hpe
   rw [pegUQConstructorName, peg_eval_tok_SOME] at hpe
@@ -213,9 +214,9 @@ theorem pegUQConstructorName_fail (tk : Token × Locs) (i : List (Token × Locs)
 /-- The `nV` rule body rejects heads that are neither `AlphaT` nor `SymbolT`. -/
 theorem pegV_fail (tk : Token × Locs) (i : List (Token × Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h1 : ∀ s, tk.1 ≠ Token.alphaT s) (h2 : ∀ s, tk.1 ≠ Token.symbolT s) :
-    ¬ PegEval cmlPEG (tk :: i, pegV (ε := Flapjack.Basis.Pure.MlString.MlString))
+    ¬ PegEval cmlPEG (tk :: i, pegV (ε := (List Flapjack.Basis.Pure.MlString.HolChar)))
       (.success i' r eo) := by
   intro hpe
   rw [pegV] at hpe
@@ -238,14 +239,14 @@ theorem pegV_fail (tk : Token × Locs) (i : List (Token × Locs))
 /-- The `nUQConstructorName` rule entry of `cmlPEG`. -/
 theorem cmlPEG_rules_nUQConstructorName :
     cmlPEG.rules.lookup (mkNT .nUQConstructorName) =
-      some (pegUQConstructorName (ε := Flapjack.Basis.Pure.MlString.MlString)) := by
+      some (pegUQConstructorName (ε := (List Flapjack.Basis.Pure.MlString.HolChar))) := by
   simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty]
   simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
 
 /-- The `nV` rule entry of `cmlPEG`. -/
 theorem cmlPEG_rules_nV :
     cmlPEG.rules.lookup (mkNT .nV) =
-      some (pegV (ε := Flapjack.Basis.Pure.MlString.MlString)) := by
+      some (pegV (ε := (List Flapjack.Basis.Pure.MlString.HolChar))) := by
   simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty]
   simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
 
@@ -254,7 +255,7 @@ theorem cmlPEG_rules_nUQTyOp :
     cmlPEG.rules.lookup (mkNT .nUQTyOp) =
       some (pegfCml (PegSym.tok isAlphaSym mktokLf) (bindNT (α := Token) .nUQTyOp)
         : PegSym Token Nonterminal (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-            Flapjack.Basis.Pure.MlString.MlString) := by
+            ((List Flapjack.Basis.Pure.MlString.HolChar))) := by
   simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty]
   simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
 
@@ -266,7 +267,7 @@ theorem pegEval_typeDec_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : tk.1 ≠ Token.datatypeT) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nTypeDec) f) (.success i' r eo) := by
   intro hE
@@ -288,7 +289,7 @@ theorem pegEval_typeAbbrevDec_wrongtok (tk : Token × Locs) (i : List (Token × 
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString)) (h : tk.1 ≠ Token.typeT) :
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar))) (h : tk.1 ≠ Token.typeT) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nTypeAbbrevDec) f) (.success i' r eo) := by
   intro hE
   rw [peg_eval_NT] at hE
@@ -307,7 +308,7 @@ theorem pegEval_structure_wrongtok (tk : Token × Locs) (i : List (Token × Locs
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : tk.1 ≠ Token.structureT) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nStructure) f) (.success i' r eo) := by
   intro hE
@@ -327,7 +328,7 @@ theorem pegEval_letDec_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : tk.1 = Token.semicolonT) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nLetDec) f) (.success i' r eo) := by
   intro hE
@@ -354,7 +355,7 @@ theorem pegEval_nUQConstructorName_wrongtok (tk : Token × Locs) (i : List (Toke
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : ∀ s, tk.1 ≠ Token.alphaT s) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nUQConstructorName) f) (.success i' r eo) := by
   intro hE
@@ -373,7 +374,7 @@ theorem pegEval_nConstructorName_wrongtok (tk : Token × Locs) (i : List (Token 
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : (∀ s, tk.1 ≠ Token.alphaT s) ∧ (∀ s1 s2, tk.1 ≠ Token.longidT s1 s2)) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nConstructorName) f) (.success i' r eo) := by
   obtain ⟨h1, h2⟩ := h
@@ -407,7 +408,7 @@ theorem pegEval_nV_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : (∀ s, tk.1 ≠ Token.alphaT s) ∧ (∀ s, tk.1 ≠ Token.symbolT s)) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nV) f) (.success i' r eo) := by
   obtain ⟨h1, h2⟩ := h
@@ -427,7 +428,7 @@ theorem pegEval_nFQV_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : (∀ s, tk.1 ≠ Token.alphaT s) ∧ (∀ s, tk.1 ≠ Token.symbolT s) ∧
       (∀ s1 s2, tk.1 ≠ Token.longidT s1 s2)) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nFQV) f) (.success i' r eo) := by
@@ -465,7 +466,7 @@ theorem pegEval_nTyOp_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
          List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i' : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : tk.1 = Token.lparT) :
     ¬ PegEval cmlPEG (tk :: i, .nt (mkNT .nTyOp) f) (.success i' r eo) := by
   intro hE

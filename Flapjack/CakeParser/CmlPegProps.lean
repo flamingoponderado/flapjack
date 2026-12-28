@@ -8,9 +8,10 @@ namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
+open Flapjack.Basis.Pure.MlString
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev PSym := PegSym Token Nonterminal (List PT) Flapjack.Basis.Pure.MlString.MlString
+private abbrev PSym := PegSym Token Nonterminal (List PT) (List HolChar)
 
 /-- Original `NT_rank_def` (`gramPropsScript.sml:38`): the rank of a
     nonterminal, the well-founded measure of the parser soundness induction.
