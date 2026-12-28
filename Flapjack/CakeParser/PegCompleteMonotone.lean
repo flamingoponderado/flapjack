@@ -100,16 +100,21 @@ theorem peg_respects_firstSets' (eo : Option (Locs × List HolChar))
     `nTyOp` cannot succeed on an input starting with `(`. HOL derives it from
     `peg_respects_firstSets'`; the Lean proof is the same argument with the
     ported `NTS_in_PEG_exprs` membership and `notPeg0_nTyOp`. -/
-private theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_TyOp_LparT"]
+theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
     (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (eo : Option (Locs × List HolChar)) :
-    ¬ PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) := by
-  intro h
-  have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=
-    peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT
-      ⟨h, by ntsMem, notPeg0_nTyOp⟩
-  simp [firstSet_nTyOp] at hmem
+    PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) ↔
+      False := by
+  constructor
+  · intro h
+    have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=
+      peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT
+        ⟨h, by ntsMem, notPeg0_nTyOp⟩
+    simp [firstSet_nTyOp] at hmem
+  · intro h
+    exact False.elim h
 
 /-- A list whose `map` is a concatenation splits into a preimage prefix and
     suffix, matching HOL's `MAP_EQ_APPEND` rewrites. -/

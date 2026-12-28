@@ -17,6 +17,9 @@ namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 
+/-- HOL's `mkNT` overload (`gramScript.sml:234`): `INL : MMLnonT -> NT`. -/
+abbrev mkNT (n : Nonterminal) : Sum Nonterminal Nat := Sum.inl n
+
 /-- Original `sumID_def` (`cmlPEGScript.sml:36`): the identity on a sum. -/
 @[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "sumID_def"]
 def sumID {γ : Type} : Sum γ γ → γ
@@ -55,7 +58,7 @@ def bindNT {α : Type} (ntnm : Nonterminal) (l : List (ParseTree α Nonterminal 
 @[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "bindNT0_lemma"]
 theorem bindNT0_lemma {α : Type} (ntnm : Nonterminal)
     (l : List (ParseTree α Nonterminal Locs)) :
-    bindNT0 ntnm l = mkNd (Sum.inl ntnm) l := rfl
+    bindNT0 ntnm l = mkNd (mkNT ntnm) l := rfl
 
 /-- Original `mk_linfix_def` (`cmlPEGScript.sml:56`): fold the operator/operand
     pairs into left-nested nodes. -/
@@ -167,7 +170,11 @@ theorem pegEvalChoicelNil {α β δ ε : Type} (G : Peg α β (List δ) ε)
 
 /-- Original `peg_eval_choicel_CONS` (`pegSoundScript.sml:47`): a non-empty
     CakeML ordered choice succeeds on the head, or fails on the head and then
-    resolves the tail with the merged error position. -/
+    resolves the tail with the merged error position.
+
+    Length note: the Lean proof is about 19 lines against HOL's 5-line proof,
+    because it spells out the two directions of the expanded choice cases
+    instead of HOL's `srw_ss` and `metis_tac`. -/
 @[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_choicel_CONS"]
 theorem pegEval_choicelCml_CONS {α β δ ε : Type}
     (x : PegResult (List (α × Locs)) (List δ) ε) (G : Peg α β (List δ) ε)

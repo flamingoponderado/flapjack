@@ -17,9 +17,6 @@ namespace Flapjack.CakeParser
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString Flapjack.CakeParser.Grammar
 
-/-- HOL's `mkNT` overload (`gramScript.sml:234`): `INL : MMLnonT -> NT`. -/
-abbrev mkNT (n : Nonterminal) : Sum Nonterminal Nat := Sum.inl n
-
 /-- Original `peg_UQConstructorName_def` (`cmlPEGScript.sml:115`): an uppercase
     alphabetic constructor name; HOL's option monad is `Option.bind` and
     `assert b` is `if b then some () else none`. -/

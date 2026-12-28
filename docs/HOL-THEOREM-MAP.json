@@ -179816,7 +179816,7 @@
   "lean_path": "Flapjack/CakeParser/PegCml.lean",
   "lean_name": "pegEval_choicelCml_CONS",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed replay peg_eval_choicel_CONS_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ∀x. peg_eval G (i0, choicel (h::t)) x ⇔ (∃i r eopt. peg_eval G (i0,h) (Success i r eopt) ∧ x = Success i r eopt) ∨ (∃res2 fl1 fe1 i r eopt fl2 fe2. peg_eval G (i0,h) (Failure fl1 fe1) ∧ peg_eval G (i0,choicel t) res2 ∧ (res2 = Success i r eopt ∧ x = Success i r (optmax MAXerr (SOME (fl1,fe1)) eopt) ∨ res2 = Failure fl2 fe2 ∧ x = UNCURRY Failure (MAXerr (fl1,fe1) (fl2,fe2)))). Lean keeps binder order x G i0 h t and the independent carriers (α, β, γ list, δ) peg with result ((α # locs) list, γ list, δ) pegresult; HOL choicel is choicelCml, Success/Failure are .success/.failure, MAXerr/optmax are maxErr/optmax, UNCURRY Failure is the pair-destructured failure, and the outer existential is expanded into the two disjuncts as in source. No hypothesis, quantifier or conclusion change."
+  "reviewer": "Source comparison with the typed replay peg_eval_choicel_CONS_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ∀x. peg_eval G (i0, choicel (h::t)) x ⇔ (∃i r eopt. peg_eval G (i0,h) (Success i r eopt) ∧ x = Success i r eopt) ∨ (∃res2 fl1 fe1 i r eopt fl2 fe2. peg_eval G (i0,h) (Failure fl1 fe1) ∧ peg_eval G (i0,choicel t) res2 ∧ (res2 = Success i r eopt ∧ x = Success i r (optmax MAXerr (SOME (fl1,fe1)) eopt) ∨ res2 = Failure fl2 fe2 ∧ x = UNCURRY Failure (MAXerr (fl1,fe1) (fl2,fe2)))). The verbatim replay infers G :(α, δ, β list, γ) peg, h/t :(α, δ, β list, γ) pegsym and x :((α # locs) list, β list, γ) pegresult, the same independent token/nonterminal/value-list/error roles as Lean's (α, β, γ list, δ) peg and ((α # locs) list, γ list, δ) pegresult under Lean's PegSym parameter names. Lean keeps binder order x G i0 h t; HOL choicel is choicelCml, Success/Failure are .success/.failure, MAXerr/optmax are maxErr/optmax, UNCURRY Failure is the pair-destructured failure, and the outer existential is expanded into the two disjuncts as in source. Length note: HOL proof 5 lines, Lean proof about 19 (about 3.8x). No hypothesis, quantifier or conclusion change."
 },
 {
   "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
@@ -179840,7 +179840,7 @@
   "lean_path": "Flapjack/CakeParser/PegCml.lean",
   "lean_name": "bindNT0_lemma",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed replay bindNT0_lemma_typed (scripts/hol-probes/peg_sound_helpers_probe.out): bindNT0 (ntnm :MMLnonT) (l :(α, MMLnonT, locs) parsetree list) = mkNd (mkNT ntnm) l. Lean states bindNT0 ntnm l = mkNd (Sum.inl ntnm) l with binder order ntnm l; HOL mkNT is the INL injection Sum.inl, bindNT0/mkNd are the reviewed cmlPEG definitions and the trees use the ParseTree α Nonterminal Locs carrier. No change."
+  "reviewer": "Source comparison with the typed replay bindNT0_lemma_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ∀(ntnm :MMLnonT) (l :(α, MMLnonT, locs) parsetree list). bindNT0 ntnm l = mkNd (mkNT ntnm) l. Lean states bindNT0 ntnm l = mkNd (mkNT ntnm) l with binder order ntnm l; mkNT is the reviewed INL injection abbreviation, bindNT0/mkNd are the reviewed cmlPEG definitions and the trees use the ParseTree α Nonterminal Locs carrier. No change."
 },
 {
   "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
@@ -179883,6 +179883,14 @@
   "lean_name": "owhile_TopLevelDecs_total",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture owhile_TopLevelDecs_total_typed (scripts/hol-probes/cml_peg_typed_probe.out): ∀i. ∃r. OWHILE (λs. case s of EV.. => T | AP.. => T | Result _ => F | Looped => T) (λs. ...) (EV (pnt nTopLevelDecs) i [] NONE [] done failed) = SOME (Result r). Lean keeps the single explicit binder i and existential r, states holOWHILE with the same guard and step function over HolEvalCase Token Nonterminal (List ParseTree) (List HolChar), using the named coreStep cmlPEG for HOL's inline coreloop body and the reviewed .ev/.result/.done/.failed constructors, some and .success/.failure carriers. No quantifier, guard or result change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "peg_eval_TyOp_LparT",
+  "lean_path": "Flapjack/CakeParser/PegCompleteMonotone.lean",
+  "lean_name": "pegEvalTyOpLparT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay peg_eval_TyOp_LparT_typed (scripts/hol-probes/peg_complete_lpar_probe.out): peg_eval cmlPEG (((LparT, loc)::i0), nt (mkNT nTyOp) I) (Success i r eo) ⇔ F. Lean keeps binder order loc i0 i r eo and the complete statement as PegEval ... (.success i r eo) ↔ False, with LparT as .lparT, nt/mkNT/I as the reviewed pnt/mkNT/id and Success as .success. The source declaration is local and the typed replay records the statement. HOL's contrapositive of peg_respects_firstSets' with firstSet_nTyOp is the Lean proof. No change."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",

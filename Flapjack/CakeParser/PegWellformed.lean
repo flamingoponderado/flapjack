@@ -712,6 +712,6 @@ theorem owhile_TopLevelDecs_total (i : List (Token × Locs)) :
   rw [← hr]
   congr 1
   funext s
-  cases s <;> rfl
+  cases s with | ev => rfl | ap => rfl | result => rfl | looped => rfl
 
 end Flapjack.CakeParser
