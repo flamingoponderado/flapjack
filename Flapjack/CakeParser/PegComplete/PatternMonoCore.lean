@@ -2,6 +2,7 @@ module
 
 public import Flapjack.CakeParser.PegCompletePattern
 public import Flapjack.CakeParser.PegComplete.TypeMonoCore
+public import Flapjack.CakeParser.PegExt
 
 @[expose] public section
 
@@ -126,73 +127,6 @@ theorem peg_failure_of_not_firstSet {N : Nonterminal} {tk : Token} {l : Locs}
     (hmem : (.nt (mkNT N) id) ∈ Gexprs cmlPEG) :
     ∃ fl fe, PegEval cmlPEG ((tk, l) :: rest, .nt (mkNT N) id) (.failure fl fe) :=
   peg_respects_firstSets (mkNT N) rest tk l ⟨hnotin, hnot, hmem⟩
-
-theorem nPbase_failure_append
-    (k sfx : List (Token × Locs)) (fl : Locs) (fe : List HolChar)
-    (hfail : PegEval cmlPEG (k, .nt (mkNT .nPbase) id) (.failure fl fe))
-    (hst : k ≠ [] → (holHd k).1 ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)])
-    (hstx : k = [] ∧ sfx ≠ [] →
-      (holHd sfx).1 ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)]) :
-    ∃ fl' fe', PegEval cmlPEG (k ++ sfx, .nt (mkNT .nPbase) id)
-      (.failure fl' fe') := by
-  cases k with
-  | nil =>
-    cases sfx with
-    | nil => exact ⟨fl, fe, by simpa using hfail⟩
-    | cons hd tl =>
-      obtain ⟨tk, l⟩ := hd
-      have hnot : tk ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
-        simpa [holHd] using hstx ⟨rfl, by simp⟩
-      have hmem : (.nt (mkNT .nPbase) id) ∈ Gexprs cmlPEG := by ntsMem
-      exact peg_respects_firstSets (mkNT .nPbase) tl tk l
-        ⟨hnot, notPeg0_nPbase, hmem⟩
-  | cons hd tl =>
-    obtain ⟨tk, l⟩ := hd
-    have hnot : tk ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
-      simpa [holHd] using hst (by simp)
-    have hmem : (.nt (mkNT .nPbase) id) ∈ Gexprs cmlPEG := by ntsMem
-    exact peg_respects_firstSets (mkNT .nPbase) (tl ++ sfx) tk l
-      ⟨hnot, notPeg0_nPbase, hmem⟩
-
-theorem pegEvalList_nPbase_append
-    (sfx : List (Token × Locs))
-    (P : List (Token × Locs) → Prop)
-    (hmono : ∀ (j : List (Token × Locs)), P j →
-      ∀ (k : List (Token × Locs)) (r : List CmlPT)
-        (eo : Option (Locs × List HolChar)),
-        PegEval cmlPEG (j, .nt (mkNT .nPbase) id) (.success k r eo) →
-        PegEval cmlPEG (j ++ sfx, .nt (mkNT .nPbase) id)
-          (.success (k ++ sfx) r eo))
-    (hPres : ∀ (j k : List (Token × Locs)) (r : List CmlPT)
-      (eo : Option (Locs × List HolChar)), P j →
-        PegEval cmlPEG (j, .nt (mkNT .nPbase) id) (.success k r eo) → P k)
-    (j k : List (Token × Locs)) (pts : List (List CmlPT))
-    (err : Locs × List HolChar)
-    (hPj : P j)
-    (hst : k ≠ [] → (holHd k).1 ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)])
-    (hstx : k = [] ∧ sfx ≠ [] →
-      (holHd sfx).1 ∉ firstSet cmlG [Symbol.nt (mkNT .nPbase)])
-    (hlist : PegEvalList cmlPEG (j, .nt (mkNT .nPbase) id) (k, pts, err)) :
-    ∃ err', PegEvalList cmlPEG (j ++ sfx, .nt (mkNT .nPbase) id)
-      (k ++ sfx, pts, err') := by
-  revert j k err hPj hst hstx hlist
-  induction pts with
-  | nil =>
-    intro j k err hPj hst hstx hlist
-    cases hlist with
-    | listNil e s fl fe hfail =>
-      obtain ⟨fl', fe', hfail'⟩ :=
-        nPbase_failure_append j sfx fl fe hfail hst hstx
-      exact ⟨(fl', fe'), PegEvalList.listNil _ (j ++ sfx) fl' fe' hfail'⟩
-  | cons pt pts ih =>
-    intro j k err hPj hst hstx hlist
-    cases hlist with
-    | listCons e eo0 eo s0 s1 s2 c cs hstep hrest =>
-      have hP1 : P s1 := hPres j s1 pt eo0 hPj hstep
-      have hstep_ext := hmono j hPj s1 pt eo0 hstep
-      obtain ⟨err', hrest_ext⟩ := ih s1 k err hP1 hst hstx hrest
-      exact ⟨err', PegEvalList.listCons _ eo0 err' (j ++ sfx) (s1 ++ sfx)
-        (k ++ sfx) pt pts hstep_ext hrest_ext⟩
 
 macro "pattern_side" : tactic => `(tactic| (
   first

@@ -4239,8 +4239,10 @@ import Flapjack.CakeParser.PegFirstSets
 import Flapjack.CakeParser.PegCompleteMonotone
 import Flapjack.CakeParser.PegComplete.TypeMonoCore
 import Flapjack.CakeParser.PegComplete.TypeMonotone
+import Flapjack.CakeParser.PegExt
 import Flapjack.CakeParser.PegComplete.PatternMonoCore
 import Flapjack.CakeParser.PegComplete.PatternMonotone
+import Flapjack.CakeParser.PegComplete.PatternCorollaries
 import Flapjack.CakeParser.PegCompletePattern
 import Flapjack.CakeParser.PegCompleteReassoc
 import Flapjack.CakeParser.GramProps

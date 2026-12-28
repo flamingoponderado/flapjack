@@ -14588,6 +14588,7 @@ run_probe peg_complete_lpar_probeScript.sml peg_complete_lpar_probe.out \
 
 run_probe peg_complete_pattern_probeScript.sml peg_complete_pattern_probe.out \
   Pattern_nV_nCons_typed Pattern_input_monotone0_typed \
+  Pattern_input_monotone_typed extend_Pbase_list_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing"
 

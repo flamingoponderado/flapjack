@@ -23,11 +23,7 @@ val _ = show_term "Pattern_nV_nCons_typed"
 
 (* capture "Pattern_input_monotone0_typed" "Pattern_input_monotone0" *)
 val _ = show_term "Pattern_input_monotone0_typed"
-  (Parse.Term `∀ (N :MMLnonT) (i0 :(token # locs) list)
-      (rlist :(token, MMLnonT, locs) parsetree list list) (b :bool)
-      (i :(token # locs) list) (r :(token, MMLnonT, locs) parsetree list)
-      (l :locs) (sfx :(token # locs) list) (eo :(locs # string) option)
-      (res :string).
+  (Parse.Term `∀N i0 rlist b i r l sfx eo res.
     (N ∈ {nPbase; nPtuple; nPattern; nPapp; nPatternList; nPas; nPcons; nV} ∧ ¬b ∧
      (i ≠ [] ⇒ FST (HD i) ∈ stoppers N) ∧
      (i = [] ∧ sfx ≠ [] ⇒ FST (HD sfx) ∈ stoppers N) ∧
@@ -40,3 +36,30 @@ val _ = show_term "Pattern_input_monotone0_typed"
      ∃res'.
        peg_eval_list cmlPEG (i0 ++ sfx, nt (mkNT N) I)
          (i ++ sfx, rlist, res'))`);
+
+(* capture "Pattern_input_monotone_typed" "Pattern_input_monotone" *)
+val pat0_monotone =
+  Parse.Term `∀N i0 rlist b i r l sfx eo res.
+    (N ∈ {nPbase; nPtuple; nPattern; nPapp; nPatternList; nPas; nPcons; nV} ∧ ¬b ∧
+     (i ≠ [] ⇒ FST (HD i) ∈ stoppers N) ∧
+     (i = [] ∧ sfx ≠ [] ⇒ FST (HD sfx) ∈ stoppers N) ∧
+     peg_eval cmlPEG (i0, nt (mkNT N) I) (Success i r eo) ⇒
+     peg_eval cmlPEG (i0 ++ sfx, nt (mkNT N) I) (Success (i ++ sfx) r eo)) ∧
+    (N = nPbase ∧ b ∧
+     (i ≠ [] ⇒ FST (HD i) ∉ firstSet cmlG [NN nPbase]) ∧
+     (i = [] ∧ sfx ≠ [] ⇒ FST (HD sfx) ∉ firstSet cmlG [NN nPbase]) ∧
+     peg_eval_list cmlPEG (i0, nt (mkNT N) I) (i, rlist, l, res) ⇒
+     ∃res'.
+       peg_eval_list cmlPEG (i0 ++ sfx, nt (mkNT N) I)
+         (i ++ sfx, rlist, res'))`;
+val _ = show_term "Pattern_input_monotone_typed"
+  (concl (SIMP_RULE bool_ss [FORALL_AND_THM] (ASSUME pat0_monotone)));
+
+(* capture "extend_Pbase_list_typed" "extend_Pbase_list" *)
+val _ = show_term "extend_Pbase_list_typed"
+  (Parse.Term `∀results pfx sfx sfx' result e eo.
+    peg_eval_list cmlPEG (pfx, nt (mkNT nPbase) I) ([], results, e) ∧
+    peg_eval cmlPEG (sfx, nt (mkNT nPbase) I) (Success sfx' result eo) ∧
+    (sfx' ≠ [] ⇒ FST (HD sfx') ∉ firstSet cmlG [NN nPbase]) ⇒
+    ∃e'. peg_eval_list cmlPEG (pfx ++ sfx, nt (mkNT nPbase) I)
+      (sfx', results ++ [result], e')`);
