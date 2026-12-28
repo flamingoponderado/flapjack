@@ -4236,6 +4236,7 @@ import Flapjack.CakeParser.CmlPegProps
 import Flapjack.CakeParser.PegWellformed
 import Flapjack.CakeParser.PegFirstSets
 import Flapjack.CakeParser.PegCompleteMonotone
+import Flapjack.CakeParser.PegCompletePattern
 import Flapjack.CakeParser.PegCompleteReassoc
 import Flapjack.CakeParser.GramProps
 import Flapjack.CakeParser.PegSoundMain

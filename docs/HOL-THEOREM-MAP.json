@@ -179893,6 +179893,14 @@
   "reviewer": "Source comparison with the typed replay peg_eval_TyOp_LparT_typed (scripts/hol-probes/peg_complete_lpar_probe.out): peg_eval cmlPEG (((LparT, loc)::i0), nt (mkNT nTyOp) I) (Success i r eo) ⇔ F. Lean keeps binder order loc i0 i r eo and the complete statement as PegEval ... (.success i r eo) ↔ False, with LparT as .lparT, nt/mkNT/I as the reviewed pnt/mkNT/id and Success as .success. The source declaration is local and the typed replay records the statement. HOL's contrapositive of peg_respects_firstSets' with firstSet_nTyOp is the Lean proof. No change."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "Pattern_nV_nCons",
+  "lean_path": "Flapjack/CakeParser/PegCompletePattern.lean",
+  "lean_name": "pattern_nV_nCons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the verbatim typed replay Pattern_nV_nCons_typed (scripts/hol-probes/peg_complete_pattern_probe.out): peg_eval cmlPEG (i, nt (mkNT nV) I) (Success j r eo) ∧ (j ≠ [] ⇒ FST (HD j) ∈ stoppers nPcons) ⇒ ∃r1 eo1. peg_eval cmlPEG (i, nt (mkNT nPcons) I) (Success j r1 eo1). The probe replays the source text with Parse.Term; stoppers is introduced with its source type :MMLnonT -> token -> bool because pegCompleteTheory is not built in the probe tree. Lean keeps binder order i j r eo, the single conjunction premise as one hypothesis, the reviewed HolHd with the module Nonempty Token instance, stoppers : Nonterminal -> Set Token, nt/mkNT/I as pnt/mkNT/id and Success as .success; the HOL string error is List HolChar. The source declaration is local. Length note: HOL proof 47 lines, Lean proof and rule/token helpers about 220 lines (over 2x) because the rule-table lookups and token-disjointness cases that HOL discharges with simp/gvs are explicit. No hypothesis, quantifier or conclusion change."
+},
+{
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "semantics_type_sound",
   "lean_path": "Flapjack/TypeSound/Decs/Final.lean",
