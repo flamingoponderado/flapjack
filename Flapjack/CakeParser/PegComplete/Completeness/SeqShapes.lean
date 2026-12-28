@@ -404,4 +404,93 @@ theorem complete_nt_nt_tok_nt_case {N N1 N2 N3 : Nonterminal} {tok : Token}
     simpa [r1, r2, bindNT, bindNT0, mkNd, mktokLf, List.append_assoc] using hAll
   exact hAll'
 
+/-- Completeness case for an `N1 N2` sequence whose first child stops on any
+    token. -/
+theorem complete_nt_nt_case {N N1 N2 : Nonterminal}
+    (hdom : mkNT N ∈ cmlPEG.rules.dom)
+    (hruleF : holFapply cmlPEG.rules (mkNT N) =
+      seqlCml [pnt N1, pnt N2] (bindNT N))
+    (hdom1 : mkNT N1 ∈ cmlPEG.rules.dom)
+    (hdom2 : mkNT N2 ∈ cmlPEG.rules.dom)
+    (hHeadStop : stoppers N1 = Set.univ)
+    (hsubN2 : stoppers N ⊆ stoppers N2)
+    (hnotNullHead : ¬ nullable cmlG [.nt (mkNT N1)])
+    (hrankHead : ntRank (mkNT N1) < ntRank (mkNT N))
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead = [.nt (mkNT N1), .nt (mkNT N2)]) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT N) id)
+      (.success sfx [mkNd (mkNT N) subs] eo) := by
+  rw [validLptree_mkNd] at hvalid
+  obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
+  rw [realFringe_mkNd] at hfringe
+  obtain ⟨x, xs, rfl, hheadx, hmap1⟩ := children_cons hprod
+  obtain ⟨y, zs, rfl, hheady, hmapzs⟩ := children_cons hmap1
+  have hzs : zs = [] := children_nil hmapzs
+  subst zs
+  have hvalidx : validLptree cmlG x := hchildren x (by simp)
+  have hvalidy : validLptree cmlG y := hchildren y (by simp)
+  have hfringeEq : realFringe x ++ realFringe y = pfx.map CompleteTK := by
+    simpa [List.append_assoc] using hfringe
+  obtain ⟨p1, p2, hp1, hfrx, hfry⟩ :=
+    map_eq_append_split CompleteTK pfx (realFringe x) (realFringe y)
+      hfringeEq.symm
+  have hpfx : pfx = p1 ++ p2 := hp1
+  have hposx : 0 < (realFringe x).length := by
+    exact rfringe_length_not_nullable cmlG (.nt (mkNT N1)) x
+      hnotNullHead (by simpa using hheadx) hvalidx
+  have hxne : realFringe x ≠ [] := by
+    intro h; rw [h] at hposx; simp at hposx
+  let parent : PT := mkNd (mkNT N) [x, y]
+  have hfrParent : realFringe parent =
+      realFringe x ++ realFringe y := by
+    dsimp [parent]
+    simp [realFringe_mkNd]
+  have hrelx : parsingRel x parent := by
+    by_cases hynil : realFringe y = []
+    · apply parsingRel_of_fringe_eq
+      · rw [hfrParent, hynil, List.append_nil]
+      · rw [hheadx]
+        have hpar : treeHead parent = .nt (mkNT N) := treeHead_mkNd _ _
+        rw [hpar]
+        simp [parsingHeadRank, hrankHead]
+    · apply parsingRel_of_extra_right hfrParent
+      exact hynil
+  have hrely : parsingRel y parent := by
+    apply parsingRel_of_extra_left hfrParent
+    intro hnil
+    exact hxne hnil
+  have hstopHead : (p2 ++ sfx) ≠ [] →
+      (holHd (p2 ++ sfx)).1 ∈ stoppers N1 := by
+    intro _
+    rw [hHeadStop]
+    simp
+  have hstopTail : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N2 :=
+    fun hne => hsubN2 (hstop hne)
+  have hxRaw := complete_child_auto parent x ih hrelx N1 hdom1
+    p1 (p2 ++ sfx) hvalidx (by simpa using hheadx) hstopHead hfrx.symm
+  obtain ⟨eoX, hxRaw⟩ := hxRaw
+  have hxEval : PegEval cmlPEG (p1 ++ (p2 ++ sfx), pnt N1)
+      (.success (p2 ++ sfx) [x] eoX) := by
+    simpa [pnt] using hxRaw
+  have hyRaw := complete_child_auto parent y ih hrely N2 hdom2
+    p2 sfx hvalidy (by simpa using hheady) hstopTail hfry.symm
+  obtain ⟨eoY, hyRaw⟩ := hyRaw
+  have hyEval : PegEval cmlPEG (p2 ++ sfx, pnt N2)
+      (.success sfx [y] eoY) := by
+    simpa [pnt] using hyRaw
+  have htailSeq := peg_seql_single_success cmlPEG (pnt N2) id hyEval
+  have hAll := peg_seql_cons_success cmlPEG (pnt N1)
+    [pnt N2] (bindNT N) hxEval htailSeq
+  have hinput : pfx ++ sfx = p1 ++ (p2 ++ sfx) := by
+    rw [hpfx]
+    simp [List.append_assoc]
+  refine ⟨none, ?_⟩
+  apply peg_nt_of_rule (cmlPEG_lookup_of_holFapply hdom hruleF)
+  rw [hinput]
+  simpa [bindNT, bindNT0, mkNd, List.append_assoc] using hAll
+
 end Flapjack.CakeParser

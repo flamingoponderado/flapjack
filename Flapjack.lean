@@ -4260,6 +4260,7 @@ import Flapjack.CakeParser.PegComplete.Completeness.OptionalCases
 import Flapjack.CakeParser.PegComplete.Completeness.ChoiceShapes
 import Flapjack.CakeParser.PegComplete.Completeness.TokenChoiceCases
 import Flapjack.CakeParser.PegComplete.Completeness.TypeChoiceCases
+import Flapjack.CakeParser.PegComplete.Completeness.RemainingFixedCases
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete
