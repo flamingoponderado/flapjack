@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.PegComplete.Completeness.Lookups
+public import Flapjack.CakeParser.PegComplete.Completeness.OperatorFacts
 public import Flapjack.CakeParser.PegExt
 public import Flapjack.CakeParser.PegComplete.LinfixComplete
 
@@ -462,14 +463,6 @@ theorem complete_trySep_case {Head Tail N : Nonterminal} {sep : Token}
         (mkNd (mkNT N) [x, .leaf (.tok sep, l), y]) y ih hrely Tail
         hdomTail p4 sfx hvalidy (by simpa using hheady) hstopTail hfry.symm
       simpa [pnt] using h
-    have hstopTail : sfx ≠ [] → (holHd sfx).1 ∈ stoppers Tail :=
-      fun hne => hsubTail (hstop hne)
-    have hyEval : ∃ eo, PegEval cmlPEG (p4 ++ sfx, pnt Tail)
-        (.success sfx [y] eo) := by
-      have h := complete_child_auto
-        (mkNd (mkNT N) [x, .leaf (.tok sep, l), y]) y ih hrely Tail
-        hdomTail p4 sfx hvalidy (by simpa using hheady) hstopTail hfry.symm
-      simpa [pnt] using h
     have hsepEval : ∃ eo, PegEval cmlPEG
         (((sep, l) :: (p4 ++ sfx)), tokeq sep)
         (.success (p4 ++ sfx) [.leaf (.tok sep, l)] eo) := by
@@ -606,5 +599,101 @@ theorem complete_linfix_case (SEP : Symbol Token Nonterminal) (Cnt N : Nontermin
   refine ⟨eo, ?_⟩
   apply peg_nt_of_rule (cmlPEG_lookup_of_holFapply hdomN hruleF)
   simpa using hres
+
+/-- Completeness case for a left-associative `pegLinfix` rule with a token
+    separator. -/
+theorem complete_linfix_tok_case (sep : Token) (Cnt N : Nonterminal)
+    (hdomN : mkNT N ∈ cmlPEG.rules.dom)
+    (hruleF : holFapply cmlPEG.rules (mkNT N) =
+      pegLinfix (mkNT N) (sym2peg (.nt (mkNT Cnt))) (sym2peg (.tok sep)))
+    (hdomC : mkNT Cnt ∈ cmlPEG.rules.dom)
+    (hsepNot : sep ∉ stoppers N)
+    (hsepMem : sep ∈ stoppers Cnt)
+    (hsub : stoppers N ⊆ stoppers Cnt)
+    (hnotPeg0C : ¬ Peg0 cmlPEG (sym2peg (.nt (mkNT Cnt))))
+    (hnotNullC : ¬ nullable cmlG [.nt (mkNT Cnt)])
+    (hFrule : holFapply cmlG.rules (mkNT N) =
+      (fun rhs : List (Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT N), .tok sep, .nt (mkNT Cnt)] ∨
+          rhs = [.nt (mkNT Cnt)]))
+    (hrankC : ntRank (mkNT Cnt) < ntRank (mkNT N))
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT N) id)
+      (.success sfx [mkNd (mkNT N) subs] eo) := by
+  exact complete_linfix_case (SEP := .tok sep) (Cnt := Cnt) (N := N)
+    (hdomN := hdomN) (hruleF := hruleF)
+    (hSEP := by intro n hn; cases hn)
+    (hdomSEP := by intro n hn; cases hn)
+    (hdomC := hdomC)
+    (hfirst := by
+      intro t ht
+      rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      subst t
+      exact hsepNot)
+    (hCstop := ⟨by
+      intro t ht
+      rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      subst t
+      exact hsepMem, hsub⟩)
+    (hnotPeg0C := hnotPeg0C) (hnotNullC := hnotNullC)
+    (hnotPeg0SEP := by simpa [sym2peg] using (peg0_tokeq cmlPEG sep).mp)
+    (hnotNullSEP := by simpa using nullable_CONS_TOK cmlG sep [])
+    (hFrule := hFrule) (hrankC := hrankC)
+    subs ih hvalid pfx sfx hstop hfringe
+
+/-- Completeness case for a left-associative `pegLinfix` rule with a
+    nonterminal separator. -/
+theorem complete_linfix_nt_case (SepN Cnt N : Nonterminal)
+    (hdomN : mkNT N ∈ cmlPEG.rules.dom)
+    (hruleF : holFapply cmlPEG.rules (mkNT N) =
+      pegLinfix (mkNT N) (sym2peg (.nt (mkNT Cnt)))
+        (sym2peg (.nt (mkNT SepN))))
+    (hdomSep : mkNT SepN ∈ cmlPEG.rules.dom)
+    (hSepMemG : (.nt (mkNT SepN) id) ∈ Gexprs cmlPEG)
+    (hSepStop : stoppers SepN = Set.univ)
+    (hdomC : mkNT Cnt ∈ cmlPEG.rules.dom)
+    (hfirst : ∀ t, t ∈ firstSet cmlG [.nt (mkNT SepN)] → t ∉ stoppers N)
+    (hsepMemC : ∀ t, t ∈ firstSet cmlG [.nt (mkNT SepN)] →
+      t ∈ stoppers Cnt)
+    (hsub : stoppers N ⊆ stoppers Cnt)
+    (hnotPeg0C : ¬ Peg0 cmlPEG (sym2peg (.nt (mkNT Cnt))))
+    (hnotNullC : ¬ nullable cmlG [.nt (mkNT Cnt)])
+    (hnotPeg0Sep : ¬ Peg0 cmlPEG (sym2peg (.nt (mkNT SepN))))
+    (hnotNullSep : ¬ nullable cmlG [.nt (mkNT SepN)])
+    (hFrule : holFapply cmlG.rules (mkNT N) =
+      (fun rhs : List (Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT N), .nt (mkNT SepN), .nt (mkNT Cnt)] ∨
+          rhs = [.nt (mkNT Cnt)]))
+    (hrankC : ntRank (mkNT Cnt) < ntRank (mkNT N))
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT N) id)
+      (.success sfx [mkNd (mkNT N) subs] eo) := by
+  exact complete_linfix_case (SEP := .nt (mkNT SepN)) (Cnt := Cnt) (N := N)
+    (hdomN := hdomN) (hruleF := hruleF)
+    (hSEP := by
+      intro n hn
+      simp only [Symbol.nt.injEq] at hn
+      subst n
+      exact ⟨SepN, rfl, hSepMemG, hSepStop⟩)
+    (hdomSEP := by
+      intro n hn
+      simp only [Symbol.nt.injEq] at hn
+      subst n
+      exact hdomSep)
+    (hdomC := hdomC)
+    (hfirst := hfirst)
+    (hCstop := ⟨hsepMemC, hsub⟩)
+    (hnotPeg0C := hnotPeg0C) (hnotNullC := hnotNullC)
+    (hnotPeg0SEP := hnotPeg0Sep) (hnotNullSEP := hnotNullSep)
+    (hFrule := hFrule) (hrankC := hrankC)
+    subs ih hvalid pfx sfx hstop hfringe
 
 end Flapjack.CakeParser

@@ -4247,6 +4247,7 @@ import Flapjack.CakeParser.PegComplete.PatternCorollaries
 import Flapjack.CakeParser.PegComplete.CompletenessBasic
 import Flapjack.CakeParser.PegComplete.Completeness.Basic
 import Flapjack.CakeParser.PegComplete.Completeness.Lookups
+import Flapjack.CakeParser.PegComplete.Completeness.OperatorFacts
 import Flapjack.CakeParser.PegComplete.Completeness.Shapes
 import Flapjack.CakeParser.PegComplete.Completeness.Leaves
 import Flapjack.CakeParser.PegComplete.Completeness.TypeCases
