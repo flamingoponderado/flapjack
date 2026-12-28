@@ -218,7 +218,7 @@ private theorem cmlG_lookup_UQTyOp :
   simp
 
 /-- `nUQTyOp` has only token-headed productions, so it is never nullable. -/
-private theorem not_nullable_UQTyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nUQTyOp)] := by
+theorem not_nullable_UQTyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nUQTyOp)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_UQTyOp, Option.some.injEq] at hlook
@@ -273,7 +273,7 @@ private theorem cmlG_lookup_TyOp :
 
 /-- `nTyOp` is never nullable: its productions are `nUQTyOp` and a longid
     token, neither of which derives the empty word. -/
-private theorem not_nullable_TyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nTyOp)] := by
+theorem not_nullable_TyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nTyOp)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_TyOp, Option.some.injEq] at hlook
@@ -2224,7 +2224,7 @@ private theorem cmlG_lookup_Pbase :
 
 /-- `nPbase` is never nullable: every production is token-headed or headed by a
     non-nullable nonterminal. -/
-private theorem not_nullable_Pbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPbase)] := by
+theorem not_nullable_Pbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPbase)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Pbase, Option.some.injEq] at hlook
@@ -2380,7 +2380,7 @@ private theorem cmlG_lookup_PTbase :
 
 /-- `nPTbase` is never nullable: every production is token-headed or headed by
     the non-nullable `nTyOp`. -/
-private theorem not_nullable_PTbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPTbase)] := by
+theorem not_nullable_PTbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPTbase)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_PTbase, Option.some.injEq] at hlook
@@ -2583,7 +2583,7 @@ private theorem cmlG_lookup_PConApp :
   simp
 
 /-- `nPConApp` is never nullable. -/
-private theorem not_nullable_PConApp : ¬ nullable cmlG [Symbol.nt (mkNT .nPConApp)] := by
+theorem not_nullable_PConApp : ¬ nullable cmlG [Symbol.nt (mkNT .nPConApp)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_PConApp, Option.some.injEq] at hlook
@@ -2897,7 +2897,7 @@ private theorem cmlG_lookup_PbaseList1 :
   simp
 
 /-- `nPbaseList1` is never nullable. -/
-private theorem not_nullable_PbaseList1 : ¬ nullable cmlG [Symbol.nt (mkNT .nPbaseList1)] := by
+theorem not_nullable_PbaseList1 : ¬ nullable cmlG [Symbol.nt (mkNT .nPbaseList1)] := by
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_PbaseList1, Option.some.injEq] at hlook
