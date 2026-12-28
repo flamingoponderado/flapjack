@@ -487,6 +487,98 @@ theorem pegEval_tokeq_self {β ε : Type}
   (pegEval_tokeq_success G t ((t, l) :: rest) rest (mktokLf (t, l)) none).mpr
     ⟨l, rest, rfl, rfl, rfl, rfl⟩
 
+theorem peg_tok_failure_of_false {α β γ ε : Type} (G : Peg α β γ ε)
+    {tk : α} {l : Locs} {rest : List (α × Locs)} {P : α → Bool}
+    {f : α × Locs → γ} (hP : P tk = false) :
+    PegEval G ((tk, l) :: rest, .tok P f) (.failure l G.tokFalse) := by
+  rw [peg_eval_tok_NONE]
+  exact Or.inl ⟨(tk, l), rest, rfl, rfl, rfl, hP⟩
+
+theorem peg_tokeq_fail_of_stopper {N : Nonterminal} {t : Token}
+    (i sfx : List (Token × Locs))
+    (hst : i ≠ [] → (holHd i).1 ∈ stoppers N)
+    (hstx : i = [] ∧ sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (ht : t ∉ stoppers N) :
+    ∃ fl fe, PegEval cmlPEG (i ++ sfx, tokeq t) (.failure fl fe) := by
+  cases i with
+  | nil =>
+    cases sfx with
+    | nil => exact ⟨eof, cmlPEG.tokEof, pegEval_tokeq_failure_nil cmlPEG t⟩
+    | cons hd tl =>
+      obtain ⟨tk, l⟩ := hd
+      have hmem : tk ∈ stoppers N := by
+        simpa [holHd] using hstx ⟨rfl, by simp⟩
+      have hne : tk ≠ t := by
+        intro heq
+        rw [heq] at hmem
+        exact ht hmem
+      exact ⟨l, cmlPEG.tokFalse, pegEval_tokeq_failure_ne cmlPEG t hne⟩
+  | cons hd tl =>
+    obtain ⟨tk, l⟩ := hd
+    have hmem : tk ∈ stoppers N := by
+      simpa [holHd] using hst (by simp)
+    have hne : tk ≠ t := by
+      intro heq
+      rw [heq] at hmem
+      exact ht hmem
+    refine ⟨l, cmlPEG.tokFalse, ?_⟩
+    simpa [List.cons_append] using
+      pegEval_tokeq_failure_ne (G := cmlPEG) t (tk := tk) (l := l)
+        (rest := tl ++ sfx) hne
+
+theorem peg_seql_tok_fail (t : Token) (rest : List CmlRule)
+    (f : List CmlPT → List CmlPT) {i : List (Token × Locs)}
+    {fl : Locs} {fe : List HolChar}
+    (hf : PegEval cmlPEG (i, tokeq t) (.failure fl fe)) :
+    PegEval cmlPEG (i, seqlCml (tokeq t :: rest) f) (.failure fl fe) :=
+  peg_seql_cons_failure_of_head cmlPEG (tokeq t) rest f hf
+
+theorem peg_seql_tok_fail_of_ne (t : Token) (rest : List CmlRule)
+    (f : List CmlPT → List CmlPT) {tk : Token} {l : Locs}
+    {i : List (Token × Locs)} (hne : tk ≠ t) :
+    PegEval cmlPEG ((tk, l) :: i, seqlCml (tokeq t :: rest) f)
+      (.failure l cmlPEG.tokFalse) :=
+  peg_seql_cons_failure_of_head cmlPEG (tokeq t) rest f
+    (pegEval_tokeq_failure_ne cmlPEG t hne)
+
+theorem peg_choicel_cons_exists_success {α β δ ε : Type}
+    (G : Peg α β (List δ) ε) (a : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) {i0 i : List (α × Locs)}
+    {r : List δ} {eo : Option (Locs × ε)}
+    (ha : PegEval G (i0, a) (.success i r eo)) :
+    ∃ eo', PegEval G (i0, choicelCml (a :: t)) (.success i r eo') :=
+  ⟨eo, (peg_choicel_cons_success_iff G i0 a t i r eo).mpr (Or.inl ha)⟩
+
+theorem peg_choicel_cons_exists_success_of_fail {α β δ ε : Type}
+    (G : Peg α β (List δ) ε) (a : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) {i0 i : List (α × Locs)}
+    {r : List δ} {fl : Locs} {fe : ε}
+    (hf : PegEval G (i0, a) (.failure fl fe))
+    (ht : ∃ eo', PegEval G (i0, choicelCml t) (.success i r eo')) :
+    ∃ eo'', PegEval G (i0, choicelCml (a :: t)) (.success i r eo'') := by
+  obtain ⟨eo, ht⟩ := ht
+  refine ⟨optmax maxErr (some (fl, fe)) eo, ?_⟩
+  exact (peg_choicel_cons_success_iff G i0 a t i r _).mpr
+    (Or.inr ⟨eo, fl, fe, hf, ht, rfl⟩)
+
+theorem peg_choicel_prefix_success {α β δ ε : Type}
+    (G : Peg α β (List δ) ε) (pre : List (PegSym α β (List δ) ε))
+    (a : PegSym α β (List δ) ε) (suffix : List (PegSym α β (List δ) ε))
+    {i0 i : List (α × Locs)} {r : List δ} {eo : Option (Locs × ε)}
+    (hpre : ∀ b ∈ pre, ∃ fl fe, PegEval G (i0, b) (.failure fl fe))
+    (ha : PegEval G (i0, a) (.success i r eo)) :
+    ∃ eo', PegEval G (i0, choicelCml (pre ++ a :: suffix))
+      (.success i r eo') := by
+  induction pre with
+  | nil => simpa using peg_choicel_cons_exists_success G a suffix ha
+  | cons b rest ih =>
+    obtain ⟨fl, fe, hf⟩ := hpre b (by simp)
+    have hpre' : ∀ c ∈ rest, ∃ fl fe, PegEval G (i0, c) (.failure fl fe) :=
+      fun c hc => hpre c (List.mem_cons_of_mem b hc)
+    have ht := ih hpre'
+    simpa [List.cons_append] using
+      peg_choicel_cons_exists_success_of_fail G b (rest ++ a :: suffix) hf ht
+
 theorem peg_det_success {α β γ ε : Type} (G : Peg α β γ ε) {i0 : List (α × Locs)}
     {e : PegSym α β γ ε} {i : List (α × Locs)} {r : γ} {eo : Option (Locs × ε)}
     {sr' : PegResult (List (α × Locs)) γ ε}
@@ -501,9 +593,23 @@ theorem peg_det_failure {α β γ ε : Type} (G : Peg α β γ ε) {i0 : List (�
     sr' = .failure fl fe :=
   ((peg_deterministic G).1 i0 e (.failure fl fe) h sr').mp h'
 
+theorem peg_failure_fields_eq {α β γ ε : Type} (G : Peg α β γ ε)
+    {i0 : List (α × Locs)} {e : PegSym α β γ ε}
+    {fl fl' : Locs} {fe fe' : ε}
+    (h1 : PegEval G (i0, e) (.failure fl fe))
+    (h2 : PegEval G (i0, e) (.failure fl' fe')) :
+    fl' = fl ∧ fe' = fe := by
+  have h := peg_det_failure G h1 h2
+  simp only [PegResult.failure.injEq] at h
+  exact h
+
 macro "peg_unfold" " at " h:ident : tactic => `(tactic| (
-  simp only [peg_nt] at $h:ident
+  try simp only [peg_nt] at $h:ident
   simp [peg_step] at $h:ident))
+
+macro "peg_unfold" : tactic => `(tactic| (
+  try simp only [peg_nt]
+  simp [peg_step]))
 
 /-! ## Token and stop-set helpers -/
 

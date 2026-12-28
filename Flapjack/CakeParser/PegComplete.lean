@@ -34,6 +34,10 @@ open Flapjack.Basis.Pure.MlString
     stand for HOL's total `LAST` on spans. -/
 instance : Nonempty Locs := ⟨.locs .unknownPt .unknownPt⟩
 
+/-- HOL types are always inhabited; this instance lets the reviewed `holHd`
+    stand for HOL's total `HD` on token spans. -/
+instance : Nonempty Token := ⟨.newlineT⟩
+
 /-- Original `ALL_FST_NEQ`: a pair never equals `(x, y)` for any `y` exactly
     when its first component differs from `x`. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ALL_FST_NEQ"]

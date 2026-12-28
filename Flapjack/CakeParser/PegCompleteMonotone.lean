@@ -20,10 +20,6 @@ namespace Flapjack.CakeParser
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
 
-/-- HOL types are always inhabited; this instance lets the reviewed `holHd`
-    stand for HOL's total `HD` on token spans. -/
-instance : Nonempty Token := ⟨.newlineT⟩
-
 /-- Every grammar key's `Gexprs` membership, read off the ported
     `NTS_in_PEG_exprs` conjunction table. -/
 macro "ntsMem" : tactic => `(tactic| (
