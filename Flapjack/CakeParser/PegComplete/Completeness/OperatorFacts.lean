@@ -170,6 +170,52 @@ theorem firstSet_nRelOps_notin_nEbase {t : Token}
     have hinc := validSym_incompatibility (MlString.explode s)
     exact hinc.2.2.2.2.2.1 ⟨hs, hpre⟩
 
+theorem firstSet_nListOps_notin_nEbase {t : Token}
+    (ht : t ∈ firstSet cmlG [.nt (mkNT .nListOps)]) :
+    t ∉ firstSet cmlG [.nt (mkNT .nEbase)] := by
+  intro hb
+  rw [firstSet_nListOps (rest := [])] at ht
+  simp only [Set.mem_ofPred_eq] at ht
+  obtain ⟨s, hsym, hs⟩ := ht
+  rw [hsym] at hb
+  obtain ⟨s', hsym', hpre⟩ := nEbase_mem_symbolT hb
+  have hs' : s = s' := Token.symbolT.inj hsym'
+  subst s'
+  have hinc := validSym_incompatibility (MlString.explode s)
+  exact hinc.2.2.2.2.2.2.2.1 ⟨hs, hpre⟩
+
+theorem firstSet_nListOps_notin_nMultOps {t : Token}
+    (ht : t ∈ firstSet cmlG [.nt (mkNT .nListOps)])
+    (hm : t ∈ firstSet cmlG [.nt (mkNT .nMultOps)]) : False := by
+  rw [firstSet_nListOps (rest := [])] at ht
+  rw [firstSet_nMultOps (rest := [])] at hm
+  simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_insert_iff,
+    Set.mem_singleton_iff, or_assoc] at ht hm
+  obtain ⟨s, hsym, hs⟩ := ht
+  rw [hsym] at hm
+  rcases hm with h | h | h | ⟨s', hsym', hmult⟩
+  · cases h
+  · cases h
+  · cases h
+  · have hs' : s = s' := Token.symbolT.inj hsym'
+    subst s'
+    have hinc := validSym_incompatibility (MlString.explode s)
+    exact hinc.2.2.2.2.2.2.2.2.1 ⟨hs, hmult⟩
+
+theorem firstSet_nListOps_notin_nAddOps {t : Token}
+    (ht : t ∈ firstSet cmlG [.nt (mkNT .nListOps)])
+    (ha : t ∈ firstSet cmlG [.nt (mkNT .nAddOps)]) : False := by
+  rw [firstSet_nListOps (rest := [])] at ht
+  rw [firstSet_nAddOps (rest := [])] at ha
+  simp only [Set.mem_ofPred_eq] at ht ha
+  obtain ⟨s, hsym, hs⟩ := ht
+  obtain ⟨s', hsym', hadd⟩ := ha
+  rw [hsym] at hsym'
+  have hs' : s = s' := Token.symbolT.inj hsym'
+  subst s'
+  have hinc := validSym_incompatibility (MlString.explode s)
+  exact hinc.2.1 ⟨hadd, hs⟩
+
 theorem firstSet_nCompOps_notin_nEbase {t : Token}
     (ht : t ∈ firstSet cmlG [.nt (mkNT .nCompOps)]) :
     t ∉ firstSet cmlG [.nt (mkNT .nEbase)] := by
