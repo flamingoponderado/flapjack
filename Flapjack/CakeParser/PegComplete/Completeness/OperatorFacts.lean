@@ -517,7 +517,19 @@ macro "operator_side" : tactic => `(tactic| (
      try tauto
      done)
   | (intro t ht
-     simp only [stoppers, nestoppers] at ht ⊢
+     simp [stoppers, nestoppers] at ht ⊢
+     tauto
+     done)
+  | (intro t ht
+     simp [stoppers, nestoppers, firstSet_nMultOps, firstSet_nAddOps,
+       firstSet_nRelOps, firstSet_nListOps, firstSet_nCompOps,
+       firstSet_nEbase, firstSet_nFQV, firstSet_nV, firstSet_nEliteral,
+       firstSet_nConstructorName, firstSet_nTyOp, firstSet_nUQTyOp,
+       isUpper_strsub_div, isUpper_strsub_mod, isUpper_strsub_before,
+       isUpper_strsub_o, ofString_o_ne_div, ofString_o_ne_mod,
+       ofString_before_ne_div, ofString_before_ne_mod,
+       ofString_before_ne_o, validPrefix_colon_eq, validAdd_colon_eq,
+       validList_colon_eq, validRel_colon_eq, validMult_colon_eq] at ht ⊢
      tauto
      done)
   | (intro t ht
