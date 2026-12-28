@@ -496,6 +496,17 @@ v4.36 port; they don't change performance.
 - **Smaller fixes:** `LabelSets.rhs` is marked `noncomputable`, and an
   ambiguous `code` pattern in `WordToWord` `CompileSemantics` is renamed.
 
+## Lean 4.37
+
+The branch `codegen-437` is `codegen-verified` under Lean and Mathlib v4.37.0. Only proofs changed.
+Built there: `x64main` and `Flapjack.Pancake.Proofs.PanToTarget.X64NativeCLICorrect` with everything
+below it; the other targets have not been tried. For con-panqueque's new checker, `x64main` of both
+branches writes the same assembly.
+
+What 4.37 asked for: an equation's `let`s stay as `have`s after `rw`, so a `split` needs a `dsimp only`
+before it; an equation for a catch-all pattern leaves the condition that the earlier patterns do not
+match (`InstSelect.lean`); `dsimp only` fails where it has nothing to do.
+
 ## Where the remaining time goes (checker, init)
 
 From a sampled profile, by instruction class:
