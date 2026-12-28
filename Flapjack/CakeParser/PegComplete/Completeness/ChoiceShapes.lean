@@ -121,11 +121,11 @@ theorem mem_Gexprs_nUQTyOp : (.nt (mkNT .nUQTyOp) id) ∈ Gexprs cmlPEG := by
     ⟨subexprs rule, Set.mem_image_of_mem subexprs
       (Set.mem_insert_of_mem _ hrule), hsub⟩
 
-theorem mem_Gexprs_of_lookup_subexprs {N X : Nonterminal}
-    {rule : CmlRule}
+theorem mem_Gexprs_of_lookup_subexprs {N : Nonterminal}
+    {rule e : CmlRule}
     (hlook : cmlPEG.rules.lookup (mkNT N) = some rule)
-    (hsub : (.nt (mkNT X) id) ∈ subexprs rule) :
-    (.nt (mkNT X) id) ∈ Gexprs cmlPEG := by
+    (hsub : e ∈ subexprs rule) :
+    e ∈ Gexprs cmlPEG := by
   have hrule : rule ∈ holFrange cmlPEG.rules :=
     (inFrangeFlookup cmlPEG.rules rule).mpr ⟨mkNT N, hlook⟩
   rw [Gexprs]
@@ -168,6 +168,20 @@ theorem seql_pnt_fail_of_notin {N : Nonterminal} {tk : Token} {l : Locs}
   obtain ⟨fl, fe, hf⟩ := pnt_fail_of_notin (N := N) (l := l) (rest := rest)
     hnot hnotPeg0 hmem
   exact ⟨fl, fe, peg_seql_cons_failure_of_head cmlPEG (pnt N) tl f hf⟩
+
+/-- Wrap a chosen alternative inside an ordered choice under `pegf`. -/
+theorem pegf_choicel_alt_success {N : Nonterminal}
+    {pre suffix : List CmlRule} {a : CmlRule}
+    {i0 i : List (Token × Locs)} {r : List CmlPT}
+    {eo : Option (Locs × List HolChar)}
+    (hpre : ∀ b ∈ pre, ∃ fl fe, PegEval cmlPEG (i0, b) (.failure fl fe))
+    (ha : PegEval cmlPEG (i0, a) (.success i r eo)) :
+    PegEval cmlPEG (i0,
+        pegfCml (choicelCml (pre ++ a :: suffix)) (bindNT N))
+      (.success i [mkNd (mkNT N) r] none) := by
+  obtain ⟨eoC, hC⟩ := peg_choicel_prefix_success cmlPEG pre a suffix hpre ha
+  rw [peg_pegf_success_iff]
+  exact ⟨r, eoC, hC, by simp [bindNT, bindNT0, mkNd, mkNT], rfl⟩
 
 /-- A production starting with a literal token forces the prefix to start with
     that token. -/

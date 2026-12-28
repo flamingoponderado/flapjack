@@ -226,8 +226,10 @@ theorem complete_tok_nt_tok_case {N N1 : Nonterminal} {tok1 tok2 : Token}
   rw [hinput]
   simpa [bindNT, bindNT0, mkNd, mktokLf, r1, List.append_assoc] using hAll
 
-/-- Rule-symbol evaluation for a `tok1 N1` sequence. -/
-theorem eval_tok_nt_alt {N N1 : Nonterminal} {tok1 : Token}
+/-- Rule-symbol evaluation for a `tok1 N1` sequence with an arbitrary final
+    action. -/
+theorem eval_tok_nt_f_alt {N N1 : Nonterminal} {tok1 : Token}
+    (f : List CmlPT → List CmlPT)
     (hdom1 : mkNT N1 ∈ cmlPEG.rules.dom)
     (hsubN1 : stoppers N ⊆ stoppers N1)
     (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
@@ -237,8 +239,8 @@ theorem eval_tok_nt_alt {N N1 : Nonterminal} {tok1 : Token}
     (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
     (hprod : subs.map treeHead = [.tok tok1, .nt (mkNT N1)]) :
     ∃ eo, PegEval cmlPEG (pfx ++ sfx,
-        seqlCml [tokeq tok1, pnt N1] (bindNT N))
-      (.success sfx [mkNd (mkNT N) subs] eo) := by
+        seqlCml [tokeq tok1, pnt N1] f)
+      (.success sfx (f subs) eo) := by
   rw [validLptree_mkNd] at hvalid
   obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
   rw [realFringe_mkNd] at hfringe
@@ -283,13 +285,30 @@ theorem eval_tok_nt_alt {N N1 : Nonterminal} {tok1 : Token}
     pegEval_tokeq_self cmlPEG tok1 l1 (pRest ++ sfx)
   have hXSeq := peg_seql_single_success cmlPEG (pnt N1) id hxEval
   have hAll := peg_seql_cons_success cmlPEG (tokeq tok1)
-    [pnt N1] (bindNT N) hTok1 hXSeq
+    [pnt N1] f hTok1 hXSeq
   refine ⟨none, ?_⟩
   have hinput : pfx ++ sfx = (tok1, l1) :: (pRest ++ sfx) := by
     rw [hpfx]
     simp
   rw [hinput]
-  simpa [bindNT, bindNT0, mkNd, mktokLf, List.append_assoc] using hAll
+  simpa [mktokLf, List.append_assoc] using hAll
+
+/-- Rule-symbol evaluation for a `tok1 N1` sequence. -/
+theorem eval_tok_nt_alt {N N1 : Nonterminal} {tok1 : Token}
+    (hdom1 : mkNT N1 ∈ cmlPEG.rules.dom)
+    (hsubN1 : stoppers N ⊆ stoppers N1)
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead = [.tok tok1, .nt (mkNT N1)]) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx,
+        seqlCml [tokeq tok1, pnt N1] (bindNT N))
+      (.success sfx [mkNd (mkNT N) subs] eo) := by
+  obtain ⟨eo, h⟩ := eval_tok_nt_f_alt (N := N) (N1 := N1) (tok1 := tok1)
+    (f := bindNT N) hdom1 hsubN1 subs ih hvalid pfx sfx hstop hfringe hprod
+  exact ⟨eo, by simpa [bindNT, bindNT0, mkNd, mkNT] using h⟩
 
 /-- Completeness case for a `tok1 N1` sequence. -/
 theorem complete_tok_nt_case {N N1 : Nonterminal} {tok1 : Token}
@@ -958,6 +977,134 @@ theorem eval_tok_nt_tok_nt_tok_nt_alt {N N1 N2 N3 : Nonterminal}
   rw [hinput]
   simpa [bindNT, bindNT0, mkNd, mktokLf, r1, r2, List.append_assoc]
     using hAll
+
+/-- Rule-symbol evaluation for a `tok1 (Inner)? tok2` sequence. -/
+theorem eval_tok_opt_nt_tok_alt {N Inner : Nonterminal} {tok1 tok2 : Token}
+    (f : List CmlPT → List CmlPT)
+    (hdomInner : mkNT Inner ∈ cmlPEG.rules.dom)
+    (hstopTok2 : tok2 ∈ stoppers Inner)
+    (hnotFirst : tok2 ∉ firstSet cmlG [.nt (mkNT Inner)])
+    (hmemInner : (.nt (mkNT Inner) id) ∈ Gexprs cmlPEG)
+    (hnotPeg0Inner : ¬ Peg0 cmlPEG (.nt (mkNT Inner) id))
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead = [.tok tok1, .tok tok2] ∨
+      subs.map treeHead = [.tok tok1, .nt (mkNT Inner), .tok tok2]) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx,
+        seqlCml [tokeq tok1, tryCml (pnt Inner), tokeq tok2] f)
+      (.success sfx (f subs) eo) := by
+  rw [validLptree_mkNd] at hvalid
+  obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
+  rw [realFringe_mkNd] at hfringe
+  rcases hprod with hprod | hprod
+  · obtain ⟨sp1, xs, rfl, hheadsp1, hmap1⟩ := children_cons hprod
+    obtain ⟨sp2, zs, rfl, hheadsp2, hmapzs⟩ := children_cons hmap1
+    have hzs : zs = [] := children_nil hmapzs
+    subst hzs
+    have hfrEq : realFringe sp1 ++ realFringe sp2 = pfx.map CompleteTK := by
+      simpa [List.append_assoc] using hfringe
+    obtain ⟨p1, p2, hp1, hfrsp1, hfrsp2⟩ :=
+      map_eq_append_split CompleteTK pfx (realFringe sp1) (realFringe sp2)
+        hfrEq.symm
+    obtain ⟨l1, rfl, hp1eq⟩ := leaf_of_head_tok hheadsp1 hfrsp1.symm
+    obtain ⟨l2, rfl, hp2eq⟩ := leaf_of_head_tok hheadsp2 hfrsp2.symm
+    have hpfx : pfx = [(tok1, l1), (tok2, l2)] := by
+      rw [hp1, hp1eq, hp2eq]
+      rfl
+    let r1 : List (Token × Locs) := (tok2, l2) :: sfx
+    have hTok1 : PegEval cmlPEG ((tok1, l1) :: r1, tokeq tok1)
+        (.success r1 (mktokLf (tok1, l1)) none) :=
+      pegEval_tokeq_self cmlPEG tok1 l1 r1
+    obtain ⟨fl, fe, hfailNt⟩ := nt_failure_of_notin Inner hnotPeg0Inner
+      hmemInner r1 (by intro _; simpa [r1, holHd] using hnotFirst)
+    have hfail : PegEval cmlPEG (r1, pnt Inner) (.failure fl fe) := by
+      simpa [r1, pnt] using hfailNt
+    have hTry : PegEval cmlPEG (r1, tryCml (pnt Inner))
+        (.success r1 [] (some (fl, fe))) :=
+      peg_try_success_of_fail cmlPEG (pnt Inner) hfail
+    have hTok2 : PegEval cmlPEG (r1, tokeq tok2)
+        (.success sfx (mktokLf (tok2, l2)) none) :=
+      pegEval_tokeq_self cmlPEG tok2 l2 sfx
+    have hTok2Seq := peg_seql_single_success cmlPEG (tokeq tok2) id hTok2
+    have hTrySeq := peg_seql_cons_success cmlPEG (tryCml (pnt Inner))
+      [tokeq tok2] id hTry hTok2Seq
+    have hAll := peg_seql_cons_success cmlPEG (tokeq tok1)
+      [tryCml (pnt Inner), tokeq tok2] f hTok1 hTrySeq
+    refine ⟨none, ?_⟩
+    have hinput : pfx ++ sfx = (tok1, l1) :: r1 := by
+      rw [hpfx]
+      simp [r1, List.cons_append]
+    rw [hinput]
+    simpa [mktokLf, List.append_assoc] using hAll
+  · obtain ⟨sp1, xs, rfl, hheadsp1, hmap1⟩ := children_cons hprod
+    obtain ⟨x, xs2, rfl, hheadx, hmap2⟩ := children_cons hmap1
+    obtain ⟨sp2, zs, rfl, hheadsp2, hmapzs⟩ := children_cons hmap2
+    have hzs : zs = [] := children_nil hmapzs
+    subst hzs
+    have hvalidx : validLptree cmlG x := hchildren x (by simp)
+    have hfrEq : realFringe sp1 ++ realFringe x ++ realFringe sp2 =
+        pfx.map CompleteTK := by
+      simpa [List.append_assoc] using hfringe
+    obtain ⟨q1, qRest, hq1, hfrsp1, hqRest⟩ :=
+      map_eq_append_split CompleteTK pfx (realFringe sp1)
+        (realFringe x ++ realFringe sp2)
+        (by simpa [List.append_assoc] using hfrEq.symm)
+    obtain ⟨l1, rfl, hq1eq⟩ := leaf_of_head_tok hheadsp1 hfrsp1.symm
+    obtain ⟨pX, q2, hqRest2, hfrx, hfrsp2⟩ :=
+      map_eq_append_split CompleteTK qRest (realFringe x) (realFringe sp2)
+        (by simpa [List.append_assoc] using hqRest)
+    obtain ⟨l2, rfl, hq2eq⟩ := leaf_of_head_tok hheadsp2 hfrsp2.symm
+    have hpfx : pfx = (tok1, l1) :: (pX ++ [(tok2, l2)]) := by
+      rw [hq1, hq1eq, hqRest2, hq2eq]
+      simp
+    have hfrEq' : realFringe (.leaf (.tok tok1, l1)) ++ realFringe x ++
+        realFringe (.leaf (.tok tok2, l2)) = pfx.map CompleteTK := by
+      simpa [List.append_assoc] using hfringe
+    let parent : PT := mkNd (mkNT N)
+      [.leaf (.tok tok1, l1), x, .leaf (.tok tok2, l2)]
+    have hfrParent : realFringe parent = pfx.map CompleteTK := by
+      dsimp [parent]
+      rw [realFringe_mkNd]
+      simpa [List.append_assoc] using hfrEq'
+    have hrelx : parsingRel x parent := by
+      apply parsingRel_of_fringe_lt
+      rw [hfrParent, ← hfrEq']
+      simp only [realFringe, List.length_append, List.length_cons,
+        List.length_nil]
+      omega
+    let r1 : List (Token × Locs) := (tok2, l2) :: sfx
+    have hstopInner : r1 ≠ [] → (holHd r1).1 ∈ stoppers Inner := by
+      intro _
+      simpa [r1, holHd] using hstopTok2
+    have hxRaw := complete_child_auto parent x ih hrelx Inner hdomInner
+      pX r1 hvalidx (by simpa using hheadx) hstopInner hfrx.symm
+    obtain ⟨eoX, hxRaw⟩ := hxRaw
+    have hxEval : PegEval cmlPEG (pX ++ r1, pnt Inner)
+        (.success r1 [x] eoX) := by
+      simpa [pnt] using hxRaw
+    have hTok1 : PegEval cmlPEG
+        (((tok1, l1) :: (pX ++ r1)), tokeq tok1)
+        (.success (pX ++ r1) (mktokLf (tok1, l1)) none) :=
+      pegEval_tokeq_self cmlPEG tok1 l1 (pX ++ r1)
+    have hTry : PegEval cmlPEG (pX ++ r1, tryCml (pnt Inner))
+        (.success r1 [x] eoX) :=
+      peg_try_success_of_success cmlPEG (pnt Inner) hxEval
+    have hTok2 : PegEval cmlPEG (r1, tokeq tok2)
+        (.success sfx (mktokLf (tok2, l2)) none) :=
+      pegEval_tokeq_self cmlPEG tok2 l2 sfx
+    have hTok2Seq := peg_seql_single_success cmlPEG (tokeq tok2) id hTok2
+    have hTrySeq := peg_seql_cons_success cmlPEG (tryCml (pnt Inner))
+      [tokeq tok2] id hTry hTok2Seq
+    have hAll := peg_seql_cons_success cmlPEG (tokeq tok1)
+      [tryCml (pnt Inner), tokeq tok2] f hTok1 hTrySeq
+    refine ⟨none, ?_⟩
+    have hinput : pfx ++ sfx = (tok1, l1) :: (pX ++ r1) := by
+      rw [hpfx]
+      simp [r1, List.append_assoc]
+    rw [hinput]
+    simpa [mktokLf, List.append_assoc] using hAll
 
 /-- Complete a single nonterminal child of a parent node. -/
 theorem eval_single_pnt_alt {N N1 : Nonterminal}
