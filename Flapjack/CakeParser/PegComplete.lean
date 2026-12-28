@@ -8,6 +8,7 @@ public import Flapjack.Misc.Peg
 public import Flapjack.Misc.PegLaws
 public import Flapjack.CakeParser.ParseTree
 public import Flapjack.CakeParser.PegCml
+public import Flapjack.CakeParser.PegCmlRules
 public import Flapjack.CakeParser.PegActions
 public import Flapjack.CakeParser.CmlGrammar
 public import Flapjack.Misc.GrammarTheory
@@ -1768,10 +1769,7 @@ theorem nV_NONE_input_monotone (tk : Token) (l : Locs) (i0 : List (Token × Locs
     PegEval cmlPEG ((tk, l) :: (i0 ++ sfx), .nt (mkNT .nV) id) (.failure fl fe) := by
   rw [peg_eval_NT_NONE] at h ⊢
   obtain ⟨rule, hlook, hpe⟩ := h
-  have hrule : cmlPEG.rules.lookup (mkNT .nV) = some pegV := by
-    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
-      FUPDATE_LIST_HOL_cons]
-    rfl
+  have hrule : cmlPEG.rules.lookup (mkNT .nV) = some pegV := cmlPEG_rules_nV
   rw [hrule] at hlook
   obtain rfl := Option.some.inj hlook
   refine ⟨_, hrule, ?_⟩
@@ -1846,29 +1844,6 @@ theorem nConstructorName_input_monotone
         cases hpe'
         simp [isFailure] at his
 
-/-- The `nV` rule's ordered choice (`pegV`). -/
-private noncomputable def pegVRule : List PSym := [
-  .tok (fun t => (destAlphaT t).bind (fun s =>
-      if s ∉ ({ofString "before", ofString "div", ofString "mod", ofString "o"} : Set _) ∧
-          s ≠ ofString "" ∧ !isUpperChar (strsub s 0) then some () else none) = some ())
-    (fun t => bindNT .nV (mktokLf t)),
-  pegfCml (tokSymP (fun s =>
-    Flapjack.CakeParser.Grammar.validPrefixSym (MlString.explode s))) (bindNT .nV)]
-
-/-- The `nOpID` rule's ordered choice. -/
-private def nOpIDRule : List PSym := [
-  .tok (fun t => (destLongidT t).bind (fun p =>
-      if p.2 ≠ ofString "" then some () else none) = some ())
-    (fun t => bindNT .nOpID (mktokLf t)),
-  .tok (fun t => (destSymbolT t).bind (fun s =>
-      if s ≠ ofString "" then some () else none) = some ())
-    (fun t => bindNT .nOpID (mktokLf t)),
-  .tok (fun t => (destAlphaT t).bind (fun s =>
-      if s ≠ ofString "" then some () else none) = some ())
-    (fun t => bindNT .nOpID (mktokLf t)),
-  pegfCml (tokeq .starT) (bindNT .nOpID),
-  pegfCml (tokeq .equalsT) (bindNT .nOpID)]
-
 /-- Original `nV_input_monotone` (`pegCompleteScript.sml:1048`): a successful
     `nV` parse survives appending to the rest of the input. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nV_input_monotone"]
@@ -1880,16 +1855,14 @@ theorem nV_input_monotone
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nV) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢
   obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
-  have hrule : cmlPEG.rules.lookup (mkNT .nV) = some (choicelCml pegVRule) := by
-    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
-      FUPDATE_LIST_HOL_cons, pegV, pegVRule]
-    rfl
+  have hrule : cmlPEG.rules.lookup (mkNT .nV) = some (choicelCml nVRule) :=
+    cmlPEG_rules_nV_choice
   rw [hrule] at hlook
   obtain rfl := Option.some.inj hlook
   refine ⟨r0, _, hr, hrule, ?_⟩
-  exact choicelHeadTok_success_append pegVRule (by
+  exact choicelHeadTok_success_append nVRule (by
       intro s hs
-      simp only [pegVRule, List.mem_cons, List.not_mem_nil, or_false] at hs
+      simp only [nVRule, List.mem_cons, List.not_mem_nil, or_false] at hs
       rcases hs with rfl | rfl
       · exact HeadTok.tok _ _
       · exact HeadTok.pegf _ _ _) i0 i r0 eo sfx hpe
@@ -1905,10 +1878,8 @@ theorem nOpID_input_monotone
     PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nOpID) id) (.success (i ++ sfx) r eo) := by
   rw [peg_eval_NT_SOME] at h ⊢
   obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
-  have hrule : cmlPEG.rules.lookup (mkNT .nOpID) = some (choicelCml nOpIDRule) := by
-    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
-      FUPDATE_LIST_HOL_cons, nOpIDRule]
-    rfl
+  have hrule : cmlPEG.rules.lookup (mkNT .nOpID) = some (choicelCml nOpIDRule) :=
+    cmlPEG_rules_nOpID_choice
   rw [hrule] at hlook
   obtain rfl := Option.some.inj hlook
   refine ⟨r0, _, hr, hrule, ?_⟩

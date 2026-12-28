@@ -1,69 +1,25 @@
 module
 
 public import Flapjack.CakeParser.PegCompleteMonotone
+public import Flapjack.CakeParser.PegCmlRules
 
 @[expose] public section
 
 /-! Counterpart for the pattern nonterminal helpers of the pinned original
 `cakeml/compiler/parsing/proofs/pegCompleteScript.sml`.
 
-The rule-table lookups for `nPbase`, `nPapp` and `nPcons` are private here;
-the main exported result is `pattern_nV_nCons`, which lifts a successful `nV`
-parse to a successful `nPcons` parse when the remaining input starts with a
-token outside `nPcons`'s stop set.  The token-discrimination lemmas spell out
-HOL's `simp`/`gvs` token case splits for `nConstructorName` and
-`nUQConstructorName`. -/
+The rule-table lookups for `nPbase`, `nPapp` and `nPcons` live in the shared
+`PegCmlRules` module; the main exported result is `pattern_nV_nCons`, which
+lifts a successful `nV` parse to a successful `nPcons` parse when the remaining
+input starts with a token outside `nPcons`'s stop set.  The token-discrimination
+lemmas spell out HOL's `simp`/`gvs` token case splits for `nConstructorName`
+and `nUQConstructorName`. -/
 namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev PSym := PegSym Token Nonterminal (List PT) (List HolChar)
-
-private noncomputable def nPbaseRule : PSym :=
-  pegfCml
-    (choicelCml [pnt .nV, pnt .nConstructorName, .tok isInt mktokLf,
-        .tok isString mktokLf, .tok isCharT mktokLf, pnt .nPtuple,
-        tokeq .underbarT,
-        seqlCml [tokeq .lbrackT, tryCml (pnt .nPatternList), tokeq .rbrackT] id,
-        seqlCml [tokeq .opT, pnt .nOpID] id])
-    (bindNT .nPbase)
-
-private theorem cmlPEG_rules_nPbase :
-    cmlPEG.rules.lookup (mkNT .nPbase) = some nPbaseRule := by
-  simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty,
-    nPbaseRule]
-  simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
-
-private noncomputable def nPappFirstAlt : PSym :=
-  seqlCml [pnt .nConstructorName, .rpt (pnt .nPbase) List.flatten]
-    (fun pts => if pts.length = 1 then bindNT .nPapp (bindNT .nPbase pts)
-      else match pts with
-        | [] => []
-        | [_] => []
-        | _ => ptPapply pts)
-
-private noncomputable def nPappRule : PSym :=
-  choicelCml [nPappFirstAlt, pegfCml (pnt .nPbase) (bindNT .nPapp)]
-
-private theorem cmlPEG_rules_nPapp :
-    cmlPEG.rules.lookup (mkNT .nPapp) = some nPappRule := by
-  simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty,
-    nPappRule, nPappFirstAlt]
-  simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
-  rfl
-
-private noncomputable def nPconsRule : PSym :=
-  seqlCml [pnt .nPapp,
-      tryCml (seqlCml [tokeq (.symbolT (ofString "::")), pnt .nPcons] id)]
-    (bindNT .nPcons)
-
-private theorem cmlPEG_rules_nPcons :
-    cmlPEG.rules.lookup (mkNT .nPcons) = some nPconsRule := by
-  simp only [cmlPEG, HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty,
-    nPconsRule]
-  simp [FUPDATE_LIST_HOL_cons, FUPDATE_HOL]
 
 private theorem nV_head_token (i i' : List (Token × Locs)) (r : List PT)
     (eo : Option (Locs × List HolChar))
@@ -161,16 +117,6 @@ private theorem nConstructorName_fail_of_nVHead (tk : Token × Locs)
       simp at hs
     · rw [hσ] at hs
       simp at hs
-
-private theorem pegEval_seqlCml_nil {α β δ ε : Type} (G : Peg α β (List δ) ε)
-    (i : List (α × Locs)) (f : List δ → List δ) :
-    PegEval G (i, seqlCml ([] : List (PegSym α β (List δ) ε)) f)
-      (.success i (f []) none) := by
-  rw [seqlCml_eq_rawSeql]
-  simp only [rawSeql, List.foldr_nil]
-  rw [pegEval_pegfCml_cases]
-  refine ⟨.success i [] none, PegEval.empty i [], Or.inr ⟨i, [], none, rfl, ?_⟩⟩
-  simp
 
 private theorem pegEval_nPbase_of_nV
     (i j : List (Token × Locs)) (r : List PT) (eo : Option (Locs × List HolChar))
@@ -282,7 +228,7 @@ private theorem pegEval_nPcons_of_nV_and_stop
     rw [pegEval_seqlCml_cons]
     refine Or.inr (Or.inr ⟨[], j, j, [],
       optmax maxErr (some (fl, fe)) none, none, h_try, ?_, ?_⟩)
-    · exact pegEval_seqlCml_nil cmlPEG j id
+    · exact (pegEval_seqlCml_nil cmlPEG j j [] none id).mpr ⟨rfl, rfl, rfl⟩
     · simp
   refine ⟨bindNT .nPcons rp, none, ?_⟩
   rw [peg_eval_NT]
