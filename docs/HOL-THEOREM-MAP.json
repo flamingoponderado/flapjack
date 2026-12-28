@@ -179811,6 +179811,80 @@
   "reviewer": "Source comparison with the typed capture decs_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): the only free HOL type variable is the state type 'ffi, shared by st and st', which becomes the single Lean type parameter σ; every other carrier is fixed (v sem_env as SemEnv Value, dec list as List Dec, bool as Bool, (v sem_env, v) result as Result (SemEnv Value) Value, stamp |-> mlstring list # t list # num as HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent), num |-> store_t as HolFiniteMapExact Nat StoreT, type_env as TypeEnv, num -> bool as TypeIds). The binders st env ds extra_checks st' r ctMap tenvS tenv tids tenv' are kept in HOL order. HOL's single premise conjunction evaluate_decs st env ds = (st',r) ∧ type_ds extra_checks tenv ds tids tenv' ∧ type_sound_invariant st env ctMap tenvS tids tenv is kept as one Lean hypothesis. The conclusion keeps the two existentials in HOL order alpha-renamed ctMapImpl and tenvSImpl under the parameter and existential qualifiers, then weakCT ctMapImpl ctMap, the FRANGE of (SND o SND) o_f projection difference subset tids, store_type_extension tenvS tenvSImpl, and the result branches Rval, Rraise, Rabort Rtype_error, Rabort Rtimeout_error, Rabort (Rffi_error v4) in HOL order; the empty type-id set is the constant-false predicate and the Rval branch extends env and tenv as in HOL. The proof applies type_d_check_uniq and decs_type_sound_no_check. Inherits reals_as_rational_cuts through evaluateDecs and doApp (SOUNDNESS item 8). No quantifier, premise or carrier change."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "peg_eval_choicel_CONS",
+  "lean_path": "Flapjack/CakeParser/PegCml.lean",
+  "lean_name": "pegEval_choicelCml_CONS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay peg_eval_choicel_CONS_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ∀x. peg_eval G (i0, choicel (h::t)) x ⇔ (∃i r eopt. peg_eval G (i0,h) (Success i r eopt) ∧ x = Success i r eopt) ∨ (∃res2 fl1 fe1 i r eopt fl2 fe2. peg_eval G (i0,h) (Failure fl1 fe1) ∧ peg_eval G (i0,choicel t) res2 ∧ (res2 = Success i r eopt ∧ x = Success i r (optmax MAXerr (SOME (fl1,fe1)) eopt) ∨ res2 = Failure fl2 fe2 ∧ x = UNCURRY Failure (MAXerr (fl1,fe1) (fl2,fe2)))). Lean keeps binder order x G i0 h t and the independent carriers (α, β, γ list, δ) peg with result ((α # locs) list, γ list, δ) pegresult; HOL choicel is choicelCml, Success/Failure are .success/.failure, MAXerr/optmax are maxErr/optmax, UNCURRY Failure is the pair-destructured failure, and the outer existential is expanded into the two disjuncts as in source. No hypothesis, quantifier or conclusion change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "FADISJ_EQ_IMP'",
+  "lean_path": "Flapjack/CakeParser/PegSound.lean",
+  "lean_name": "fadisjEqImp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay fadisj_eq_imp_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ((∀(x :α). P x) ∨ Q ⇔ ∀x. ¬P x ⇒ Q) ∧ (Q ∨ (∀x. P x) ⇔ ∀x. ¬P x ⇒ Q). Lean keeps both conjuncts in HOL order and binder order P Q, with P : α → Prop and Q : Prop rendering HOL's bool predicate and proposition as in the reviewed local disjImpI convention. The implication and disjunction agreement are unchanged."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "PAIR_MAP_I",
+  "lean_path": "Flapjack/CakeParser/PegEbaseParen.lean",
+  "lean_name": "prodMap_id",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay PAIR_MAP_I_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ((f :α -> β) ## (I :γ -> γ)) (x :α # γ) = (f (FST x),SND x) ⇔ T. Lean states (Prod.map f id x = (f x.1, x.2)) ↔ True with independent α β γ, binder order f x, Prod.map for HOL ##, id for I, and FST/SND as .1/.2; HOL's ⇔ T is rendered as ↔ True. No change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "bindNT0_lemma",
+  "lean_path": "Flapjack/CakeParser/PegCml.lean",
+  "lean_name": "bindNT0_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay bindNT0_lemma_typed (scripts/hol-probes/peg_sound_helpers_probe.out): bindNT0 (ntnm :MMLnonT) (l :(α, MMLnonT, locs) parsetree list) = mkNd (mkNT ntnm) l. Lean states bindNT0 ntnm l = mkNd (Sum.inl ntnm) l with binder order ntnm l; HOL mkNT is the INL injection Sum.inl, bindNT0/mkNd are the reviewed cmlPEG definitions and the trees use the ParseTree α Nonterminal Locs carrier. No change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "pmap_EQ_pair",
+  "lean_path": "Flapjack/CakeParser/PegSound.lean",
+  "lean_name": "pmapEqPair",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay pmap_EQ_pair_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ((f :α -> β) ## (g :γ -> δ)) (p :α # γ) = ((a :β),(b :δ)) ⇔ ∃(c :α) (d :γ). p = (c,d) ∧ f c = a ∧ g d = b. Lean keeps the same four independent types and binder order f g p a b, Prod.map for ## and the same existential and conjunct order. No change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegSoundScript.sml",
+  "hol_name": "pair_EQ_components",
+  "lean_path": "Flapjack/CakeParser/PegSound.lean",
+  "lean_name": "pairEqComponents",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay pair_EQ_components_typed (scripts/hol-probes/peg_sound_helpers_probe.out): ((p :α # β) = ((x :α),SND p) ⇔ FST p = x) ∧ ((x,SND p) = p ⇔ FST p = x) ∧ (p = (FST p,(y :β)) ⇔ SND p = y) ∧ ((FST p,y) = p ⇔ SND p = y). Lean keeps binder order p x y, the two independent component types and all four conjuncts and directions; FST/SND are .1/.2. No change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "subexprs_pnt",
+  "lean_path": "Flapjack/CakeParser/PegCmlGrammar.lean",
+  "lean_name": "subexprs_pnt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay subexprs_pnt_typed (scripts/hol-probes/cml_peg_typed_probe.out): subexprs (pnt (n :MMLnonT) :(α, MMLnonT, β, γ) pegsym) = {(pnt n :(α, MMLnonT, β, γ) pegsym)}. Lean keeps the same three independent type variables (α, value β, error γ in Lean's pnt) and single binder n, with subexprs and pnt the reviewed PegGrammar/PegCml definitions. The source declaration is local and the typed replay records the complete statement. No change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "frange_image",
+  "lean_path": "Flapjack/CakeParser/PegCmlGrammar.lean",
+  "lean_name": "frange_image",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "total_function_inhabitants": ["β"],
+  "reviewer": "Source comparison with the typed replay frange_image_typed (scripts/hol-probes/cml_peg_typed_probe.out): FRANGE (fm :α |-> β) = IMAGE (FAPPLY fm) (FDOM fm). Lean keeps independent key α and value β at HolFiniteMapExact α β with binder f, and states holFrange f = Set.image (holFapply f) f.domain; FDOM is domain, FAPPLY is holFapply, FRANGE is holFrange and IMAGE is Set.image. The source declaration is local and the replay records the complete statement. The map parameter f is recorded under fmap_as_finite_support_parameters with same-module roundtrip witness holFmapAsFiniteSupportParamWitness_frange_image_f; total_function_inhabitants records Nonempty β for HOL's total FAPPLY. No hypothesis or carrier change."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "owhile_TopLevelDecs_total",
+  "lean_path": "Flapjack/CakeParser/PegWellformed.lean",
+  "lean_name": "owhile_TopLevelDecs_total",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture owhile_TopLevelDecs_total_typed (scripts/hol-probes/cml_peg_typed_probe.out): ∀i. ∃r. OWHILE (λs. case s of EV.. => T | AP.. => T | Result _ => F | Looped => T) (λs. ...) (EV (pnt nTopLevelDecs) i [] NONE [] done failed) = SOME (Result r). Lean keeps the single explicit binder i and existential r, states holOWHILE with the same guard and step function over HolEvalCase Token Nonterminal (List ParseTree) (List HolChar), using the named coreStep cmlPEG for HOL's inline coreloop body and the reviewed .ev/.result/.done/.failed constructors, some and .success/.failure carriers. No quantifier, guard or result change."
+},
+{
   "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
   "hol_name": "semantics_type_sound",
   "lean_path": "Flapjack/TypeSound/Decs/Final.lean",

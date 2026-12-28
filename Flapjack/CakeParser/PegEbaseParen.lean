@@ -20,11 +20,13 @@ open Flapjack.Misc.Peg
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
 private abbrev MlStr := (List Flapjack.Basis.Pure.MlString.HolChar)
 
-/-- Original `PAIR_MAP_I[local]` (`pegSoundScript.sml:436`): the `PAIR_MAP`
+/-- Original `PAIR_MAP_I[local,simp]` (`pegSoundScript.sml:436`): the `PAIR_MAP`
     instance HOL uses in the `Ebase` proof. -/
-private theorem prodMap_id {α β γ : Type} (f : α → β) (x : α × γ) :
-    Prod.map f id x = (f x.1, x.2) := by
-  rfl
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "PAIR_MAP_I"]
+theorem prodMap_id {α β γ : Type} (f : α → β) (x : α × γ) :
+    (Prod.map f id x = (f x.1, x.2)) ↔ True := by
+  cases x with
+  | mk a b => simp [Prod.map]
 
 /-- The head of a leaf is its symbol. -/
 private theorem treeHead_leaf {α β loc : Type} (s : Flapjack.Misc.Grammar.Symbol α β) (l : loc) :

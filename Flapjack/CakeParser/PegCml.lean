@@ -50,6 +50,13 @@ def bindNT {α : Type} (ntnm : Nonterminal) (l : List (ParseTree α Nonterminal 
     List (ParseTree α Nonterminal Locs) :=
   [bindNT0 ntnm l]
 
+/-- Original `bindNT0_lemma[local,simp]` (`pegSoundScript.sml:443`): `bindNT0`
+    is `mkNd` with the `mkNT` sum injection. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "bindNT0_lemma"]
+theorem bindNT0_lemma {α : Type} (ntnm : Nonterminal)
+    (l : List (ParseTree α Nonterminal Locs)) :
+    bindNT0 ntnm l = mkNd (Sum.inl ntnm) l := rfl
+
 /-- Original `mk_linfix_def` (`cmlPEGScript.sml:56`): fold the operator/operand
     pairs into left-nested nodes. -/
 @[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "mk_linfix_def"]
@@ -157,5 +164,44 @@ theorem pegEvalChoicelNil {α β δ ε : Type} (G : Peg α β (List δ) ε)
     subst hx
     exact PegEval.notFailure (.empty ([] : List δ)) i0 (.success i0 [] none) []
       (PegEval.empty i0 []) rfl
+
+/-- Original `peg_eval_choicel_CONS` (`pegSoundScript.sml:47`): a non-empty
+    CakeML ordered choice succeeds on the head, or fails on the head and then
+    resolves the tail with the merged error position. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_choicel_CONS"]
+theorem pegEval_choicelCml_CONS {α β δ ε : Type}
+    (x : PegResult (List (α × Locs)) (List δ) ε) (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) :
+    PegEval G (i0, choicelCml (h :: t)) x ↔
+      (∃ i r eopt, PegEval G (i0, h) (.success i r eopt) ∧
+        x = .success i r eopt) ∨
+      (∃ res2 fl1 fe1 i r eopt fl2 fe2,
+        PegEval G (i0, h) (.failure fl1 fe1) ∧
+        PegEval G (i0, choicelCml t) res2 ∧
+        ((res2 = .success i r eopt ∧
+          x = .success i r (optmax maxErr (some (fl1, fe1)) eopt)) ∨
+         (res2 = .failure fl2 fe2 ∧
+          x = .failure (maxErr (fl1, fe1) (fl2, fe2)).1
+            (maxErr (fl1, fe1) (fl2, fe2)).2))) := by
+  rw [choicelCml, peg_eval_choice]
+  constructor
+  · rintro (⟨sr, hsr, his, hx⟩ | ⟨i, r, eo, fl, fe, h1, h2, hx⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩)
+    · cases sr with
+      | success i r eo =>
+        exact Or.inl ⟨i, r, eo, hsr, by simpa [resultmap, sumID] using hx⟩
+      | failure fl fe => simp [isSuccess] at his
+    · exact Or.inr ⟨.success i r eo, fl, fe, i, r, eo, eof, G.tokEof,
+        h1, h2, Or.inl ⟨rfl, by simpa [sumID] using hx⟩⟩
+    · refine Or.inr ⟨.failure fl2 fe2, fl1, fe1, [], [], none, fl2, fe2,
+        h1, h2, Or.inr ⟨rfl, ?_⟩⟩
+      simpa [sumID] using hx
+  · rintro (⟨i, r, eopt, h1, rfl⟩ |
+      ⟨res2, fl1, fe1, i, r, eopt, fl2, fe2, h1, h2, hres⟩)
+    · exact Or.inl ⟨.success i r eopt, h1, rfl, by simp [resultmap, sumID]⟩
+    · rcases hres with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact Or.inr (Or.inl ⟨i, r, eopt, fl1, fe1, h1, h2, by simp [sumID]⟩)
+      · exact Or.inr (Or.inr ⟨fl1, fe1, fl2, fe2, h1, h2, rfl⟩)
 
 end Flapjack.CakeParser

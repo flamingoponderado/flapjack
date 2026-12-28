@@ -698,4 +698,20 @@ theorem coreloop_TopLevelDecs_total (i : List (Token × Locs)) :
       some (.result r) :=
   coreloopTotal cmlPEG i PEG_wellformed
 
+/-- Original `owhile_TopLevelDecs_total` (`cmlPEGScript.sml:805`): the unfolded
+    `OWHILE` form of `coreloop_TopLevelDecs_total`.  HOL derives it by
+    rewriting with `coreloop_def`. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "owhile_TopLevelDecs_total"]
+theorem owhile_TopLevelDecs_total (i : List (Token × Locs)) :
+    ∃ r, holOWHILE (fun s => match s with | .result _ => false | _ => true)
+      (coreStep cmlPEG) (.ev (pnt .nTopLevelDecs) i [] none [] .done .failed) =
+        some (.result r) := by
+  obtain ⟨r, hr⟩ := coreloop_TopLevelDecs_total i
+  refine ⟨r, ?_⟩
+  unfold coreloop at hr
+  rw [← hr]
+  congr 1
+  funext s
+  cases s <;> rfl
+
 end Flapjack.CakeParser

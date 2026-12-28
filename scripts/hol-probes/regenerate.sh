@@ -13645,7 +13645,8 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   peg0_tokSymP_typed peg0_choicel_typed FDOM_cmlPEG_typed FDOM_cmlPEG_nts_typed \
   NTS_in_PEG_exprs_typed PEG_wellformed_typed cml_wfpeg_thm_typed \
   parse_TopLevelDecs_total_typed cmlG_def_typed Ndl_def_typed Lfl_def_typed \
-  coreloop_TopLevelDecs_total_typed \
+  coreloop_TopLevelDecs_total_typed owhile_TopLevelDecs_total_typed \
+  frange_image_typed subexprs_pnt_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 
@@ -14573,6 +14574,12 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   derives_singleTOK_typed peg_sound_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
+
+run_probe peg_sound_helpers_probeScript.sml peg_sound_helpers_probe.out \
+  peg_eval_choicel_CONS_typed fadisj_eq_imp_typed PAIR_MAP_I_typed \
+  bindNT0_lemma_typed pmap_EQ_pair_typed pair_EQ_components_typed \
+  "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
+  "$cake_dir/compiler/parsing"
 
 # Typed captures for NTpropertiesScript's first-set definition.
 run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \

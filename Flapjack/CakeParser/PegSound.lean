@@ -352,4 +352,83 @@ theorem treeHead_nt_mkNode (pt : Flapjack.Misc.Grammar.ParseTree Token Nontermin
     have hn : n' = mkNT n := by
       simpa [Flapjack.Misc.Grammar.treeHead] using hhead
     exact ⟨subs, by simp [mkNd, hn, hl]⟩
+
+/-- Original `FADISJ_EQ_IMP'[simp,local]` (`pegSoundScript.sml:127`): moving a
+    universal disjunct across the disjunction yields the same implication. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "FADISJ_EQ_IMP'"]
+theorem fadisjEqImp {α : Type} (P : α → Prop) (Q : Prop) :
+    ((∀ x, P x) ∨ Q ↔ ∀ x, ¬ P x → Q) ∧
+      (Q ∨ (∀ x, P x) ↔ ∀ x, ¬ P x → Q) := by
+  constructor
+  · constructor
+    · rintro (h | hq)
+      · intro x hpx
+        exact absurd (h x) hpx
+      · intro _ hq'; exact hq
+    · intro h
+      by_cases hP : ∀ x, P x
+      · exact Or.inl hP
+      · push Not at hP
+        obtain ⟨x, hx⟩ := hP
+        exact Or.inr (h x hx)
+  · constructor
+    · rintro (hq | h)
+      · intro _ hq'; exact hq
+      · intro x hpx
+        exact absurd (h x) hpx
+    · intro h
+      by_cases hP : ∀ x, P x
+      · exact Or.inr hP
+      · push Not at hP
+        obtain ⟨x, hx⟩ := hP
+        exact Or.inl (h x hx)
+
+/-- Original `pmap_EQ_pair[simp,local]` (`pegSoundScript.sml:484`): inverting
+    the pair map on a result pair. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "pmap_EQ_pair"]
+theorem pmapEqPair {α β γ δ : Type} (f : α → γ) (g : β → δ) (p : α × β)
+    (a : γ) (b : δ) :
+    Prod.map f g p = (a, b) ↔ ∃ c d, p = (c, d) ∧ f c = a ∧ g d = b := by
+  cases p with
+  | mk c d =>
+    constructor
+    · intro h
+      injection h with h1 h2
+      exact ⟨c, d, rfl, h1, h2⟩
+    · rintro ⟨c', d', h, h1, h2⟩
+      cases h
+      exact Prod.ext h1 h2
+
+/-- Original `pair_EQ_components[simp,local]` (`pegSoundScript.sml:490`):
+    reconstructing a pair from one component and the other projection. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "pair_EQ_components"]
+theorem pairEqComponents {α β : Type} (p : α × β) (x : α) (y : β) :
+    (p = (x, p.2) ↔ p.1 = x) ∧
+      ((x, p.2) = p ↔ p.1 = x) ∧
+      (p = (p.1, y) ↔ p.2 = y) ∧
+      ((p.1, y) = p ↔ p.2 = y) := by
+  cases p with
+  | mk a b =>
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · constructor
+      · intro h
+        exact (Prod.mk.inj h).1
+      · intro h
+        exact Prod.ext h rfl
+    · constructor
+      · intro h
+        exact (Prod.mk.inj h).1.symm
+      · intro h
+        exact Prod.ext h.symm rfl
+    · constructor
+      · intro h
+        exact (Prod.mk.inj h).2
+      · intro h
+        exact Prod.ext rfl h
+    · constructor
+      · intro h
+        exact (Prod.mk.inj h).2.symm
+      · intro h
+        exact Prod.ext rfl h.symm
+
 end Flapjack.CakeParser

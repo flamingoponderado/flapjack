@@ -53,3 +53,10 @@ val _ = emit "cmlG_def_typed" (DB.fetch "gram" "cmlG_def");
 val _ = emit "Ndl_def_typed" (DB.fetch "gram" "Ndl_def");
 val _ = emit "Lfl_def_typed" (DB.fetch "gram" "Lfl_def");
 val _ = emit "coreloop_TopLevelDecs_total_typed" cmlPEGTheory.coreloop_TopLevelDecs_total;
+val _ = emit "owhile_TopLevelDecs_total_typed" cmlPEGTheory.owhile_TopLevelDecs_total;
+
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+val _ = show_term "frange_image_typed"
+  (Parse.Term `FRANGE (fm :'a |-> 'b) = IMAGE (FAPPLY fm) (FDOM fm)`);
+val _ = show_term "subexprs_pnt_typed"
+  (Parse.Term `subexprs (pnt (n :MMLnonT)) = {pnt n}`);
