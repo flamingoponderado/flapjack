@@ -745,7 +745,7 @@ private def lassocReassocMotive {α β : Type} (G : Grammar α β) (P : Sum β N
 theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
     (SEP C : Symbol α β) (ppt spt cpt : Flapjack.Misc.Grammar.ParseTree α β Locs)
     (pf sf cf : List (α × Locs))
-    (h1 : G.rules.lookup P = some (fun rhs : List (Symbol α β) =>
+    (h1 : holFapply G.rules P = (fun rhs : List (Symbol α β) =>
         rhs = [.nt P, SEP, C] ∨ rhs = [C]))
     (hrest : validLptree G ppt ∧ treeHead ppt = .nt P ∧
       realFringe ppt = pf.map (Prod.map Symbol.tok id) ∧
@@ -787,9 +787,17 @@ theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
     cases h3
     rw [(valid_lptree_thm G).2 P l children] at h2
     obtain ⟨hloc, ⟨prods, hlook, hprod⟩, hvalid⟩ := h2
-    rw [h1] at hlook
-    obtain hprods := Option.some.inj hlook
-    rw [← hprods] at hprod
+    have hpred : prods = (fun rhs : List (Symbol α β) =>
+        rhs = [.nt P, SEP, C] ∨ rhs = [C]) := by
+      rw [← holFapply_of_lookup hlook]
+      exact h1
+    have hlook' : G.rules.lookup P = some (fun rhs : List (Symbol α β) =>
+        rhs = [.nt P, SEP, C] ∨ rhs = [C]) := by
+      rw [← hpred]
+      exact hlook
+    rw [hpred] at hprod
+    change children.map treeHead = [.nt P, SEP, C] ∨
+      children.map treeHead = [C] at hprod
     simp only [realFringe, treesRealFringe_eq_flatten] at h4
     rcases hprod with hprod | hprod
     · cases children with
@@ -825,7 +833,7 @@ theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
                   treeListLoc_singleton]
               have hvP : validLptree G (mkNd P [ppt1, spt, cpt]) := by
                 rw [validLptree_mkNd]
-                refine ⟨⟨_, h1, ?_⟩, ?_⟩
+                refine ⟨⟨_, hlook', ?_⟩, ?_⟩
                 · simp [hh1', h6, h9]
                 · intro q hq
                   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -871,7 +879,7 @@ theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
           refine ⟨c1, spt, mkNd P [cpt], ?_, treeHead_mkNd P [cpt], h5, h6,
             hc1v, hc1, ?_, ?_, ?_, ?_⟩
           · rw [validLptree_mkNd]
-            refine ⟨⟨_, h1, ?_⟩, ?_⟩
+            refine ⟨⟨_, hlook', ?_⟩, ?_⟩
             · simp [h9]
             · intro q hq
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hq

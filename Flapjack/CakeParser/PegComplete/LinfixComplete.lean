@@ -149,8 +149,9 @@ theorem peg_linfix_complete
         (∀ t, t ∈ stoppers P → t ∈ stoppers n)) ∧
       ¬ Peg0 cmlPEG (sym2peg C) ∧ ¬ nullable cmlG [C] ∧
       ¬ Peg0 cmlPEG (sym2peg SEP) ∧ ¬ nullable cmlG [SEP] ∧
-      cmlG.rules.lookup (mkNT P) = some (fun rhs : List (Symbol Token Nonterminal) =>
-        rhs = [.nt (mkNT P), SEP, C] ∨ rhs = [C]) ∧
+      holFapply cmlG.rules (mkNT P) =
+        (fun rhs : List (Symbol Token Nonterminal) =>
+          rhs = [.nt (mkNT P), SEP, C] ∨ rhs = [C]) ∧
       (∀ (pt : PT) (pfx0 : List (Token × Locs)) (sfx : List (Token × Locs)),
         pfx0.length < master.length ∧
         (∀ n, treeHead pt = .nt (mkNT n) ∧ sfx ≠ [] →
@@ -195,12 +196,16 @@ theorem peg_linfix_complete
       subst pt
       rw [validLptree_mkNd] at hvalid
       obtain ⟨⟨prods, hlook, hprod⟩, hchildren⟩ := hvalid
-      rw [hRuleP] at hlook
-      obtain rfl := Option.some.inj hlook
+      have hRulePred : prods = (fun rhs : List (Symbol Token Nonterminal) =>
+          rhs = [.nt (mkNT P), SEP, C] ∨ rhs = [C]) := by
+        rw [← holFapply_of_lookup hlook]
+        exact hRuleP
+      rw [hRulePred] at hprod
+      change subs.map treeHead = [.nt (mkNT P), SEP, C] ∨
+        subs.map treeHead = [C] at hprod
       rw [realFringe_mkNd] at hfringe
       have hprod' : subs.map treeHead =
-          [.nt (mkNT P), SEP, C] ∨ subs.map treeHead = [C] := by
-        simpa using hprod
+          [.nt (mkNT P), SEP, C] ∨ subs.map treeHead = [C] := hprod
       rcases subs with _ | ⟨x, rest1⟩
       · simp at hprod'
       rcases rest1 with _ | ⟨y, rest2⟩
