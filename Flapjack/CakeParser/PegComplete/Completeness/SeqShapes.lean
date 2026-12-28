@@ -443,7 +443,9 @@ theorem complete_nt_nt_case {N N1 N2 : Nonterminal}
     exact rfringe_length_not_nullable cmlG (.nt (mkNT N1)) x
       hnotNullHead (by simpa using hheadx) hvalidx
   have hxne : realFringe x ≠ [] := by
-    intro h; rw [h] at hposx; simp at hposx
+    intro h
+    rw [h] at hposx
+    simp at hposx
   let parent : PT := mkNd (mkNT N) [x, y]
   have hfrParent : realFringe parent =
       realFringe x ++ realFringe y := by

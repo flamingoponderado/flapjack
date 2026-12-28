@@ -15,7 +15,7 @@ open Flapjack.Basis.Pure.MlString
     the `FORALL_AND_THM` split of `Pattern_input_monotone0` into its
     success and list parts.  Length note: HOL proves it in 2 lines; Lean
     reapplies the two conjuncts of `pattern_input_monotone0` explicitly
-    (about 12 lines). -/
+    (9 proof lines, about 4.5x). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "Pattern_input_monotone"]
 theorem pattern_input_monotone :

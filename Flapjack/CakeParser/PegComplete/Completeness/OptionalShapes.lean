@@ -546,7 +546,9 @@ theorem complete_optTail_case (Head Tail N : Nonterminal)
         simp [treeHead_mkNd, parsingHeadRank, hrankHead]
     have hxRaw := complete_child_auto (mkNd (mkNT N) [x]) x ih hrelx
       Head hdomHead pfx sfx hvalidx (by simpa using hheadx)
-      (fun _ => by rw [hHeadStop]; simp) hfringex
+      (fun _ => by
+        rw [hHeadStop]
+        simp) hfringex
     obtain ⟨eoX, hxRaw⟩ := hxRaw
     have hxEval : PegEval cmlPEG (pfx ++ sfx, pnt Head)
         (.success sfx [x] eoX) := by
@@ -586,9 +588,13 @@ theorem complete_optTail_case (Head Tail N : Nonterminal)
       exact rfringe_length_not_nullable cmlG (.nt (mkNT Tail)) y
         hnotNullTail (by simpa using hheady) hvalidy
     have hxne : realFringe x ≠ [] := by
-      intro h; rw [h] at hposx; simp at hposx
+      intro h
+      rw [h] at hposx
+      simp at hposx
     have hyne : realFringe y ≠ [] := by
-      intro h; rw [h] at hposy; simp at hposy
+      intro h
+      rw [h] at hposy
+      simp at hposy
     let parent : PT := mkNd (mkNT N) [x, y]
     have hfrParent : realFringe parent =
         realFringe x ++ realFringe y := by
@@ -703,7 +709,9 @@ theorem complete_pegf_try_nt_nt_case (Head Tail N : Nonterminal)
       exact rfringe_length_not_nullable cmlG (.nt (mkNT Head)) x
         hnotNullHead (by simpa using hheadx) hvalidx
     have hxne : realFringe x ≠ [] := by
-      intro h; rw [h] at hposx; simp at hposx
+      intro h
+      rw [h] at hposx
+      simp at hposx
     let parent : PT := mkNd (mkNT N) [x, y]
     have hfrParent : realFringe parent =
         realFringe x ++ realFringe y := by

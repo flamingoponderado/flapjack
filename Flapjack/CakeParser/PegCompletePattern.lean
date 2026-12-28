@@ -243,10 +243,10 @@ private theorem pegEval_nPcons_of_nV_and_stop
     a successful `nV` parse ending at a tail whose first token is a
     `nPcons` stop token yields a successful `nPcons` parse with the same tail.
 
-    Length note: HOL's proof is 47 lines; the Lean port of the rule walk and
-    token-discrimination helpers is about 220 lines because the rule-table
-    lookups and token cases that HOL discharges with `simp`/`gvs` are spelled
-    out. -/
+    Length note: HOL's proof is 47 lines; the Lean counterpart file is 261
+    lines total (about 5.6x) because the rule-table lookups and
+    token-discrimination helpers that HOL discharges with `simp`/`gvs` are
+    spelled out. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "Pattern_nV_nCons"]
 theorem pattern_nV_nCons
     (i j : List (Token × Locs))

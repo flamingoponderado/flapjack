@@ -132,7 +132,7 @@ private theorem linfixTarget_to_eval
 
 /-- Original `peg_linfix_complete` (`pegCompleteScript.sml:1898`): completeness
     for the `peg_linfix` left-associative operator chain.  Length note: HOL
-    proves this in 125 lines; this file is 436 lines including the
+    proves this in 125 lines; this file is 441 lines including the
     `sep_failure_of_stop`, `leftInsertGen_mkLinfix`, `LinfixTarget` and
     conversion helpers, about 3.5x HOL and disclosed per Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_linfix_complete"]

@@ -292,8 +292,8 @@ private theorem typeMono_nTbase (i0 : List (Token × Locs))
     successful parse of a type nonterminal survives appending to the rest of
     the input when the parse's tail starts with a stop token.
 
-    Length note: HOL proves this in 175 lines. This file is about 330 lines
-    plus the shared rule-shape core, about 600 lines total (about 3.4x); the
+    Length note: HOL proves this in 175 lines. This file is 332 lines plus the
+    shared rule-shape core (274 lines), 606 lines total (about 3.5x); the
     `nTbase` ordered-choice error bookkeeping remains the largest case. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "Type_input_monotone"]
 theorem type_input_monotone

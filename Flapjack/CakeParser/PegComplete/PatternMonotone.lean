@@ -554,9 +554,9 @@ private theorem patternMono_nPtuple
     source-local): the well-founded induction assembling the eight pattern
     nonterminal success/list cases.
 
-    Length note: HOL proves this in 281 lines. Lean totals 1,521 lines across
-    `PatternMonotone` (640), `PatternMonoCore` (154) and the pattern-specific
-    helpers `PatternMonoCases` (727), about 5.4x. Separately, the generic
+    Length note: HOL proves this in 281 lines. Lean totals 1,526 lines across
+    `PatternMonotone` (639), `PatternMonoCore` (154) and the pattern-specific
+    helpers `PatternMonoCases` (733), about 5.4x. Separately, the generic
     ordered-choice, sequence, token, try and `trySep` closure lemmas live in
     `PegExt` (505 lines) and are shared with completeness. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"

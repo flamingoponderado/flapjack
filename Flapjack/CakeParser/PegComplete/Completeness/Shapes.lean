@@ -626,8 +626,12 @@ theorem complete_linfix_tok_case (sep : Token) (Cnt N : Nonterminal)
       (.success sfx [mkNd (mkNT N) subs] eo) := by
   exact complete_linfix_case (SEP := .tok sep) (Cnt := Cnt) (N := N)
     (hdomN := hdomN) (hruleF := hruleF)
-    (hSEP := by intro n hn; cases hn)
-    (hdomSEP := by intro n hn; cases hn)
+    (hSEP := by
+      intro n hn
+      cases hn)
+    (hdomSEP := by
+      intro n hn
+      cases hn)
     (hdomC := hdomC)
     (hfirst := by
       intro t ht

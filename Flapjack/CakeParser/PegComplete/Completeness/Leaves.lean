@@ -521,7 +521,9 @@ theorem complete_nMultOps (subs : List PT)
       · intro b hb
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl | rfl | rfl
-        · exact tokSymP_failure_of_not_symbol _ (by intro s; simp) l sfx
+        · exact tokSymP_failure_of_not_symbol _
+            (by intro s
+                simp) l sfx
         · exact tokeq_failure_of_ne (t := .starT)
             (tk := .alphaT (ofString "div")) (by decide) l sfx
         · exact tokeq_failure_of_ne (t := .alphaT (ofString "mod"))
@@ -546,7 +548,9 @@ theorem complete_nMultOps (subs : List PT)
       · intro b hb
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl | rfl
-        · exact tokSymP_failure_of_not_symbol _ (by intro s; simp) l sfx
+        · exact tokSymP_failure_of_not_symbol _
+            (by intro s
+                simp) l sfx
         · exact tokeq_failure_of_ne (t := .starT)
             (tk := .alphaT (ofString "mod")) (by decide) l sfx
       · exact pegEval_tokeq_self cmlPEG (.alphaT (ofString "mod")) l sfx
@@ -569,7 +573,9 @@ theorem complete_nMultOps (subs : List PT)
       · intro b hb
         simp only [List.mem_singleton] at hb
         subst hb
-        exact tokSymP_failure_of_not_symbol _ (by intro s; simp) l sfx
+        exact tokSymP_failure_of_not_symbol _
+          (by intro s
+              simp) l sfx
       · exact pegEval_tokeq_self cmlPEG .starT l sfx
     simpa using eval_pegf_tokChoicel .nMultOps _ .starT l sfx hch
   · obtain ⟨l, rfl, hpfx⟩ := single_token_leaf hm hfringe
