@@ -260,11 +260,8 @@ theorem eval_trySep_none_rule {Head Tail N : Nonterminal} {sep : Token}
   apply peg_nt_of_rule hlook
   simpa [bindNT, bindNT0, mkNd, List.append_assoc] using hAll
 
-/-- Completeness case for a fixed `X sep Y` rule. -/
-theorem complete_fixedSep_case {Head Inner N : Nonterminal} {sep : Token}
-    (hdom : mkNT N ∈ cmlPEG.rules.dom)
-    (hruleF : holFapply cmlPEG.rules (mkNT N) =
-      seqlCml [pnt Head, tokeq sep, pnt Inner] (bindNT N))
+/-- Rule-symbol evaluation for a fixed `X sep Y` sequence. -/
+theorem eval_fixedSep_case_alt {Head Inner N : Nonterminal} {sep : Token}
     (hdomHead : mkNT Head ∈ cmlPEG.rules.dom)
     (hdomInner : mkNT Inner ∈ cmlPEG.rules.dom)
     (hsubInner : stoppers N ⊆ stoppers Inner)
@@ -276,7 +273,8 @@ theorem complete_fixedSep_case {Head Inner N : Nonterminal} {sep : Token}
     (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
     (hprod : subs.map treeHead =
       [.nt (mkNT Head), .tok sep, .nt (mkNT Inner)]) :
-    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT N) id)
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx,
+        seqlCml [pnt Head, tokeq sep, pnt Inner] (bindNT N))
       (.success sfx [mkNd (mkNT N) subs] eo) := by
   rw [validLptree_mkNd] at hvalid
   obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
@@ -348,12 +346,47 @@ theorem complete_fixedSep_case {Head Inner N : Nonterminal} {sep : Token}
     simpa [mktokLf] using pegEval_tokeq_self cmlPEG sep l (p4 ++ sfx)
   obtain ⟨eo1, hxEval⟩ := hxEval
   obtain ⟨eo3, hyEval⟩ := hyEval
-  have hres := eval_fixedSep_rule hdom hruleF
-    (i0 := p1 ++ ((sep, l) :: (p4 ++ sfx)))
-    (i1 := (sep, l) :: (p4 ++ sfx)) (i2 := p4 ++ sfx) (i3 := sfx)
-    (x := x) (y := y) (sp := .leaf (.tok sep, l))
-    hxEval hsepEval hyEval
+  have hsepEval' : ∃ eo2 : Option (Locs × List HolChar),
+      PegEval cmlPEG (((sep, l) :: (p4 ++ sfx)), tokeq sep)
+        (.success (p4 ++ sfx) [.leaf (.tok sep, l)] eo2) := hsepEval
+  have hres : PegEval cmlPEG
+      (p1 ++ ((sep, l) :: (p4 ++ sfx)),
+        seqlCml [pnt Head, tokeq sep, pnt Inner] (bindNT N))
+      (.success sfx [mkNd (mkNT N) [x, .leaf (.tok sep, l), y]] none) := by
+    obtain ⟨eo2, hsep⟩ := hsepEval'
+    have hInner := peg_seql_single_success cmlPEG (pnt Inner) id hyEval
+    have hTail := peg_seql_cons_success cmlPEG (tokeq sep) [pnt Inner] id
+      hsep hInner
+    have hAll := peg_seql_cons_success cmlPEG (pnt Head)
+      [tokeq sep, pnt Inner] (bindNT N) hxEval hTail
+    simpa [bindNT, bindNT0, mkNd, List.append_assoc] using hAll
+  refine ⟨none, ?_⟩
   simpa [hpfx, List.append_assoc, List.cons_append] using hres
+
+/-- Completeness case for a fixed `X sep Y` rule. -/
+theorem complete_fixedSep_case {Head Inner N : Nonterminal} {sep : Token}
+    (hdom : mkNT N ∈ cmlPEG.rules.dom)
+    (hruleF : holFapply cmlPEG.rules (mkNT N) =
+      seqlCml [pnt Head, tokeq sep, pnt Inner] (bindNT N))
+    (hdomHead : mkNT Head ∈ cmlPEG.rules.dom)
+    (hdomInner : mkNT Inner ∈ cmlPEG.rules.dom)
+    (hsubInner : stoppers N ⊆ stoppers Inner)
+    (hsepHead : sep ∈ stoppers Head)
+    (subs : List PT) (ih : CompleteBelow (mkNd (mkNT N) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers N)
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead =
+      [.nt (mkNT Head), .tok sep, .nt (mkNT Inner)]) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT N) id)
+      (.success sfx [mkNd (mkNT N) subs] eo) := by
+  obtain ⟨eo, h⟩ := eval_fixedSep_case_alt (N := N)
+    (hdomHead := hdomHead) (hdomInner := hdomInner) (hsubInner := hsubInner)
+    (hsepHead := hsepHead) (subs := subs) (ih := ih) (hvalid := hvalid)
+    (pfx := pfx) (sfx := sfx) (hstop := hstop) (hfringe := hfringe)
+    (hprod := hprod)
+  exact ⟨eo, peg_nt_of_rule (cmlPEG_lookup_of_holFapply hdom hruleF) h⟩
 
 /-- Completeness case for an `X (sep Y)?` rule. -/
 theorem complete_trySep_case {Head Tail N : Nonterminal} {sep : Token}

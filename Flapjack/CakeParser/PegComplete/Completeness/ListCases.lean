@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.PegComplete.Completeness.ChoiceShapes
+public import Flapjack.CakeParser.PegComplete.Completeness.SeqShapes
 
 @[expose] public section
 
@@ -507,5 +508,323 @@ theorem complete_nNonETopLevelDecs (subs : List PT)
       simp [stoppers] at ht)
     (hrankHead := by simp [ntRank])
     subs ih hvalid pfx sfx hstop hfringe hprod
+
+private theorem mem_Gexprs_nE_top :
+    (.nt (mkNT .nE) id) ∈ Gexprs cmlPEG := by
+  let rule : CmlRule := choicelCml [
+    seqlCml [pnt .nE, tokeq .semicolonT, pnt .nTopLevelDecs]
+      (bindNT .nTopLevelDecs),
+    seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs),
+    seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs),
+    pegfCml (.empty []) (bindNT .nTopLevelDecs)]
+  have hlook : cmlPEG.rules.lookup (mkNT .nTopLevelDecs) = some rule := by
+    simpa [rule] using cmlPEG_rules_nTopLevelDecs
+  refine mem_Gexprs_of_lookup_subexprs hlook ?_
+  simp [rule, subexprs, choicelCml, seqlCml, pegfCml, pnt]
+
+private theorem mem_Gexprs_nDecl_top :
+    (.nt (mkNT .nDecl) id) ∈ Gexprs cmlPEG := by
+  let rule : CmlRule := choicelCml [
+    seqlCml [pnt .nE, tokeq .semicolonT, pnt .nTopLevelDecs]
+      (bindNT .nTopLevelDecs),
+    seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs),
+    seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs),
+    pegfCml (.empty []) (bindNT .nTopLevelDecs)]
+  have hlook : cmlPEG.rules.lookup (mkNT .nTopLevelDecs) = some rule := by
+    simpa [rule] using cmlPEG_rules_nTopLevelDecs
+  refine mem_Gexprs_of_lookup_subexprs hlook ?_
+  simp [rule, subexprs, choicelCml, seqlCml, pegfCml, pnt]
+
+private theorem firstSet_nDecl_notin_nE {tk : Token}
+    (h : tk ∈ firstSet cmlG [.nt (mkNT .nDecl)]) :
+    tk ∉ firstSet cmlG [.nt (mkNT .nE)] := by
+  rw [firstSet_nDecl] at h
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+  intro hE
+  rw [firstSet_nE, firstSet_nEbase, firstSet_nFQV, firstSet_nV,
+    firstSet_nEliteral, firstSet_nConstructorName] at hE
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals simp at hE
+
+theorem complete_nTopLevelDecs (subs : List PT)
+    (ih : CompleteBelow (mkNd (mkNT .nTopLevelDecs) subs))
+    (hvalid : validLptree cmlG (mkNd (mkNT .nTopLevelDecs) subs))
+    (pfx sfx : List (Token × Locs))
+    (hstop : sfx ≠ [] → (holHd sfx).1 ∈ stoppers .nTopLevelDecs)
+    (hfringe : realFringe (mkNd (mkNT .nTopLevelDecs) subs) =
+      pfx.map CompleteTK) :
+    ∃ eo, PegEval cmlPEG (pfx ++ sfx, .nt (mkNT .nTopLevelDecs) id)
+      (.success sfx [mkNd (mkNT .nTopLevelDecs) subs] eo) := by
+  obtain ⟨hprodF, hchildren, hfrflat⟩ :=
+    complete_node_parts hvalid hfringe cmlG_fapply_TopLevelDecs
+  have hprod : subs.map treeHead =
+      [.nt (mkNT .nE), .tok .semicolonT, .nt (mkNT .nTopLevelDecs)] ∨
+      subs.map treeHead =
+        [.nt (mkNT .nDecl), .nt (mkNT .nNonETopLevelDecs)] ∨
+      subs.map treeHead = [.tok .semicolonT, .nt (mkNT .nTopLevelDecs)] ∨
+      subs.map treeHead = [] := by
+    simpa using hprodF
+  let altE : CmlRule :=
+    seqlCml [pnt .nE, tokeq .semicolonT, pnt .nTopLevelDecs]
+      (bindNT .nTopLevelDecs)
+  let altDecl : CmlRule :=
+    seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs)
+  let altSemi : CmlRule :=
+    seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs)
+  let altEmpty : CmlRule := pegfCml (.empty []) (bindNT .nTopLevelDecs)
+  let alts : List CmlRule := [altE, altDecl, altSemi, altEmpty]
+  have hruleF : holFapply cmlPEG.rules (mkNT .nTopLevelDecs) =
+      choicelCml alts := by
+    simpa [alts, altE, altDecl, altSemi, altEmpty] using
+      (holFapply_of_lookup cmlPEG_rules_nTopLevelDecs)
+  have hlook := cmlPEG_lookup_of_holFapply (by complete_dom) hruleF
+  have hmemE := mem_Gexprs_nE_top
+  have hmemDecl := mem_Gexprs_nDecl_top
+  have hsfx : sfx = [] := by
+    cases sfx with
+    | nil => rfl
+    | cons hd tl =>
+      have hm := hstop (by simp)
+      simp [stoppers] at hm
+  have hsemiNotE : (.semicolonT : Token) ∉ firstSet cmlG [.nt (mkNT .nE)] := by
+    rw [firstSet_nE, firstSet_nEbase, firstSet_nFQV, firstSet_nV,
+      firstSet_nEliteral, firstSet_nConstructorName]
+    simp
+  have hsemiNotDecl :
+      (.semicolonT : Token) ∉ firstSet cmlG [.nt (mkNT .nDecl)] := by
+    rw [firstSet_nDecl]
+    simp
+  rcases hprod with hprod | hprod | hprod | hprod
+  · obtain ⟨eo, hAlt⟩ := eval_fixedSep_case_alt (N := .nTopLevelDecs)
+      (Head := .nE) (Inner := .nTopLevelDecs) (sep := .semicolonT)
+      (hdomHead := by complete_dom) (hdomInner := by complete_dom)
+      (hsubInner := subset_rfl)
+      (hsepHead := by list_side)
+      subs ih hvalid pfx sfx hstop hfringe hprod
+    obtain ⟨eo', hChoice⟩ := choicel_succ_first cmlPEG altE
+      [altDecl, altSemi, altEmpty] hAlt
+    refine ⟨eo', ?_⟩
+    apply peg_nt_of_rule hlook
+    simpa [alts] using hChoice
+  · obtain ⟨x, xs, rfl, hheadx, hmap1⟩ := children_cons hprod
+    obtain ⟨y, zs, rfl, hheady, hmapzs⟩ := children_cons hmap1
+    have hzs : zs = [] := children_nil hmapzs
+    subst hzs
+    have hvalidx : validLptree cmlG x := hchildren x (by simp)
+    have hvalidy : validLptree cmlG y := hchildren y (by simp)
+    have hfrEq : realFringe x ++ realFringe y = pfx.map CompleteTK := by
+      simpa [List.append_assoc] using hfrflat
+    obtain ⟨pX, pY, hpfx, hfrx, hfry⟩ :=
+      map_eq_append_split CompleteTK pfx (realFringe x) (realFringe y)
+        hfrEq.symm
+    have hfrParentEq : realFringe (mkNd (mkNT .nTopLevelDecs) [x, y]) =
+        realFringe x ++ realFringe y := by
+      simp [realFringe_mkNd]
+    have hxpos : 0 < (realFringe x).length :=
+      rfringe_length_not_nullable cmlG (.nt (mkNT .nDecl)) x
+        not_nullable_Decl (by simpa using hheadx) hvalidx
+    have hxne : realFringe x ≠ [] := by
+      intro h
+      rw [h] at hxpos
+      simp at hxpos
+    have hrelx : parsingRel x (mkNd (mkNT .nTopLevelDecs) [x, y]) := by
+      by_cases hpYnil : pY = []
+      · apply parsingRel_of_fringe_eq
+        · rw [hfrParentEq]
+          have hynil : realFringe y = [] := by
+            rw [← hfry, hpYnil]
+            simp
+          rw [hynil, List.append_nil]
+        · rw [hheadx]
+          have hpar : treeHead (mkNd (mkNT .nTopLevelDecs) [x, y]) =
+              .nt (mkNT .nTopLevelDecs) := treeHead_mkNd _ _
+          rw [hpar]
+          simp [parsingHeadRank, ntRank]
+      · apply parsingRel_of_extra_right (extra := realFringe y)
+          hfrParentEq
+        intro hnil
+        apply hpYnil
+        have hmap : pY.map CompleteTK = [] := by
+          rw [hfry, hnil]
+        exact List.map_eq_nil_iff.mp hmap
+    have hrely : parsingRel y (mkNd (mkNT .nTopLevelDecs) [x, y]) := by
+      apply parsingRel_of_extra_left (extra := realFringe x) hfrParentEq
+      intro hnil
+      exact hxne hnil
+    have hstopX : (pY ++ sfx) ≠ [] →
+        (holHd (pY ++ sfx)).1 ∈ stoppers .nDecl := by
+      intro hne
+      cases pY with
+      | nil =>
+        rw [hsfx] at hne
+        exact (hne rfl).elim
+      | cons hd tl =>
+        obtain ⟨tk, l⟩ := hd
+        have hfrY : realFringe y =
+            (Symbol.tok tk, l) :: tl.map CompleteTK := by
+          rw [← hfry]
+          simp [CompleteTK]
+        have hmem := rfirstSet_nonempty_fringe y tk l (tl.map CompleteTK)
+          cmlG ⟨hfrY, hvalidy⟩
+        rw [hheady] at hmem
+        have hhead : (holHd (((tk, l) :: tl) ++ sfx)).1 = tk := by
+          simp [holHd]
+        rw [hhead]
+        exact firstSet_nNonETop_subset_stoppers_nDecl hmem
+    have hxRaw := complete_child_auto (mkNd (mkNT .nTopLevelDecs) [x, y])
+      x ih hrelx .nDecl (by complete_dom) pX (pY ++ sfx) hvalidx
+      (by simpa using hheadx) hstopX hfrx.symm
+    obtain ⟨eoX, hxRaw⟩ := hxRaw
+    have hxEval : PegEval cmlPEG (pX ++ (pY ++ sfx), pnt .nDecl)
+        (.success (pY ++ sfx) [x] eoX) := by
+      simpa [pnt] using hxRaw
+    have hstopY : sfx ≠ [] →
+        (holHd sfx).1 ∈ stoppers .nNonETopLevelDecs := by
+      intro hne
+      rw [hsfx] at hne
+      exact (hne rfl).elim
+    have hyRaw := complete_child_auto (mkNd (mkNT .nTopLevelDecs) [x, y])
+      y ih hrely .nNonETopLevelDecs (by complete_dom) pY sfx hvalidy
+      (by simpa using hheady) hstopY hfry.symm
+    obtain ⟨eoY, hyRaw⟩ := hyRaw
+    have hyEval : PegEval cmlPEG (pY ++ sfx, pnt .nNonETopLevelDecs)
+        (.success sfx [y] eoY) := by
+      simpa [pnt] using hyRaw
+    have hySeq := peg_seql_single_success cmlPEG (pnt .nNonETopLevelDecs)
+      id hyEval
+    have hAll := peg_seql_cons_success cmlPEG (pnt .nDecl)
+      [pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs) hxEval hySeq
+    have hAltDecl : PegEval cmlPEG (pfx ++ sfx, altDecl)
+        (.success sfx [mkNd (mkNT .nTopLevelDecs) [x, y]] none) := by
+      dsimp [altDecl]
+      have hinput : pfx ++ sfx = pX ++ (pY ++ sfx) := by
+        rw [hpfx]
+        simp [List.append_assoc]
+      rw [hinput]
+      simpa [bindNT, bindNT0, mkNd, List.append_assoc] using hAll
+    have hxpos' : 0 < pX.length := by
+      have h := hxpos
+      rw [← hfrx, List.length_map] at h
+      exact h
+    have hAltEFailEx : ∃ fl fe, PegEval cmlPEG (pfx ++ sfx, altE)
+        (.failure fl fe) := by
+      cases pX with
+      | nil => simp at hxpos'
+      | cons hd tl =>
+        obtain ⟨tk, l⟩ := hd
+        have hfrCons : realFringe x =
+            (Symbol.tok tk, l) :: tl.map CompleteTK := by
+          rw [← hfrx]
+          simp [CompleteTK]
+        have hfirst : tk ∈ firstSet cmlG [.nt (mkNT .nDecl)] := by
+          have h := rfirstSet_nonempty_fringe x tk l (tl.map CompleteTK)
+            cmlG ⟨hfrCons, hvalidx⟩
+          rwa [hheadx] at h
+        have hnotE := firstSet_nDecl_notin_nE hfirst
+        have hpfx2 : pfx = (tk, l) :: (tl ++ pY) := by
+          rw [hpfx]
+          simp [List.cons_append]
+        obtain ⟨fl, fe, hfail⟩ := seql_pnt_fail_of_notin
+          (N := .nE) (tk := tk) (l := l) (rest := (tl ++ pY) ++ sfx)
+          (tl := [tokeq .semicolonT, pnt .nTopLevelDecs])
+          (f := bindNT .nTopLevelDecs) hnotE notPeg0_nE hmemE
+        refine ⟨fl, fe, ?_⟩
+        simpa [altE, hpfx2, List.cons_append, List.append_assoc] using hfail
+    obtain ⟨flE, feE, hAltEFail⟩ := hAltEFailEx
+    obtain ⟨eo', hChoice⟩ := peg_choicel_prefix_success cmlPEG
+      [altE] altDecl [altSemi, altEmpty] (by
+        intro b hb
+        simp only [List.mem_singleton] at hb
+        subst b
+        exact ⟨flE, feE, hAltEFail⟩) hAltDecl
+    refine ⟨eo', ?_⟩
+    apply peg_nt_of_rule hlook
+    simpa [alts, List.cons_append] using hChoice
+  · obtain ⟨l, rest, hpfx⟩ := pfx_cons_of_prod_tok (N := .nTopLevelDecs)
+      hvalid hfringe (by simpa using hprod)
+    obtain ⟨eo, hAlt⟩ := eval_tok_nt_alt (N := .nTopLevelDecs)
+      (N1 := .nTopLevelDecs) (tok1 := .semicolonT)
+      (hdom1 := by complete_dom) (hsubN1 := subset_rfl)
+      subs ih hvalid pfx sfx hstop hfringe hprod
+    obtain ⟨flE, feE, hfailE⟩ := seql_pnt_fail_of_notin
+      (N := .nE) (tk := .semicolonT) (l := l) (rest := rest ++ sfx)
+      (tl := [tokeq .semicolonT, pnt .nTopLevelDecs])
+      (f := bindNT .nTopLevelDecs) hsemiNotE notPeg0_nE hmemE
+    have hAltEFail : PegEval cmlPEG (pfx ++ sfx, altE)
+        (.failure flE feE) := by
+      simpa [altE, hpfx, List.cons_append] using hfailE
+    obtain ⟨flD, feD, hfailD⟩ := seql_pnt_fail_of_notin
+      (N := .nDecl) (tk := .semicolonT) (l := l) (rest := rest ++ sfx)
+      (tl := [pnt .nNonETopLevelDecs]) (f := bindNT .nTopLevelDecs)
+      hsemiNotDecl notPeg0_nDecl hmemDecl
+    have hAltDeclFail : PegEval cmlPEG (pfx ++ sfx, altDecl)
+        (.failure flD feD) := by
+      simpa [altDecl, hpfx, List.cons_append] using hfailD
+    obtain ⟨eo', hChoice⟩ := peg_choicel_prefix_success cmlPEG
+      [altE, altDecl] altSemi [altEmpty] (by
+        intro b hb
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with rfl | rfl
+        · exact ⟨flE, feE, hAltEFail⟩
+        · exact ⟨flD, feD, hAltDeclFail⟩) hAlt
+    refine ⟨eo', ?_⟩
+    apply peg_nt_of_rule hlook
+    simpa [alts, List.cons_append] using hChoice
+  · have hsubs : subs = [] := children_nil hprod
+    subst hsubs
+    have hmap : pfx.map CompleteTK = [] := by
+      have h := hfringe
+      rw [realFringe_mkNd] at h
+      simpa using h.symm
+    have hpfx : pfx = [] := List.map_eq_nil_iff.mp hmap
+    have hInput : pfx ++ sfx = [] := by
+      simp [hpfx, hsfx]
+    have hAltEmpty : PegEval cmlPEG (pfx ++ sfx, altEmpty)
+        (.success sfx [mkNd (mkNT .nTopLevelDecs) []] none) := by
+      dsimp [altEmpty]
+      rw [peg_pegf_success_iff]
+      refine ⟨[], none, ?_, ?_, rfl⟩
+      · rw [hInput, hsfx]
+        exact (peg_eval_empty cmlPEG [] [] (.success [] [] none)).mpr rfl
+      · simp [bindNT, bindNT0, mkNd, mkNT]
+    obtain ⟨flE, feE, hNilE⟩ := notPeg0PegEvalNilNone
+      (.nt (mkNT .nE) id) cmlPEG ⟨notPeg0_nE, hmemE, PEG_wellformed⟩
+    have hpfailE : PegEval cmlPEG ([], pnt .nE) (.failure flE feE) := by
+      simpa [pnt] using hNilE
+    have hAltEFail : PegEval cmlPEG (pfx ++ sfx, altE)
+        (.failure flE feE) := by
+      rw [hInput]
+      dsimp [altE]
+      exact peg_seql_cons_failure_of_head cmlPEG (pnt .nE)
+        [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs)
+        hpfailE
+    obtain ⟨flD, feD, hNilD⟩ := notPeg0PegEvalNilNone
+      (.nt (mkNT .nDecl) id) cmlPEG ⟨notPeg0_nDecl, hmemDecl, PEG_wellformed⟩
+    have hpfailD : PegEval cmlPEG ([], pnt .nDecl) (.failure flD feD) := by
+      simpa [pnt] using hNilD
+    have hAltDeclFail : PegEval cmlPEG (pfx ++ sfx, altDecl)
+        (.failure flD feD) := by
+      rw [hInput]
+      dsimp [altDecl]
+      exact peg_seql_cons_failure_of_head cmlPEG (pnt .nDecl)
+        [pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs) hpfailD
+    have hAltSemiFail : PegEval cmlPEG (pfx ++ sfx, altSemi)
+        (.failure eof cmlPEG.tokEof) := by
+      rw [hInput]
+      dsimp [altSemi]
+      exact peg_seql_cons_failure_of_head cmlPEG (tokeq .semicolonT)
+        [pnt .nTopLevelDecs] (bindNT .nTopLevelDecs)
+        (pegEval_tokeq_failure_nil cmlPEG .semicolonT)
+    obtain ⟨eo', hChoice⟩ := peg_choicel_prefix_success cmlPEG
+      [altE, altDecl, altSemi] altEmpty [] (by
+        intro b hb
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with rfl | rfl | rfl
+        · exact ⟨flE, feE, hAltEFail⟩
+        · exact ⟨flD, feD, hAltDeclFail⟩
+        · exact ⟨eof, cmlPEG.tokEof, hAltSemiFail⟩) hAltEmpty
+    refine ⟨eo', ?_⟩
+    apply peg_nt_of_rule hlook
+    simpa [alts, List.cons_append] using hChoice
 
 end Flapjack.CakeParser

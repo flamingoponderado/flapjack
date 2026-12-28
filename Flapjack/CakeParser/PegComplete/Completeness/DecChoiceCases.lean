@@ -271,18 +271,6 @@ private theorem stoppers_nDecl_subset_nStructure :
   intro t ht
   simp [stoppers]
 
-private theorem mem_Gexprs_of_lookup_subexprs {N X : Nonterminal}
-    {rule : CmlRule}
-    (hlook : cmlPEG.rules.lookup (mkNT N) = some rule)
-    (hsub : (.nt (mkNT X) id) ∈ subexprs rule) :
-    (.nt (mkNT X) id) ∈ Gexprs cmlPEG := by
-  have hrule : rule ∈ holFrange cmlPEG.rules :=
-    (inFrangeFlookup cmlPEG.rules rule).mpr ⟨mkNT N, hlook⟩
-  rw [Gexprs]
-  exact Set.mem_sUnion.2
-    ⟨subexprs rule, Set.mem_image_of_mem subexprs
-      (Set.mem_insert_of_mem _ hrule), hsub⟩
-
 private theorem mem_Gexprs_nTypeDec :
     (.nt (mkNT .nTypeDec) id) ∈ Gexprs cmlPEG := by
   let rule : CmlRule := choicelCml [
