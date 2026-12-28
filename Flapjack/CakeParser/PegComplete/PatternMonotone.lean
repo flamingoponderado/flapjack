@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.PegComplete.PatternMonoCore
+public import Flapjack.CakeParser.PegComplete.PatternMonoCases
 public import Flapjack.CakeParser.PegComplete.TypeMonotone
 
 @[expose] public section
@@ -553,12 +554,11 @@ private theorem patternMono_nPtuple
     source-local): the well-founded induction assembling the eight pattern
     nonterminal success/list cases.
 
-    Length note: HOL proves this in 281 lines. `PatternMonoCore` plus this
-    file are under 800 lines; the ordered-choice, sequence, try and
-    token-headed closure lemmas they use live in `PegExt.lean` and are shared
-    with completeness. Cases whose following-token stopper fact is
-    context-specific keep a dedicated helper there rather than a generic
-    composition. -/
+    Length note: HOL proves this in 281 lines. Lean totals 1,521 lines across
+    `PatternMonotone` (640), `PatternMonoCore` (154) and the pattern-specific
+    helpers `PatternMonoCases` (727), about 5.4x. Separately, the generic
+    ordered-choice, sequence, token, try and `trySep` closure lemmas live in
+    `PegExt` (505 lines) and are shared with completeness. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "Pattern_input_monotone0"]
 theorem pattern_input_monotone0
