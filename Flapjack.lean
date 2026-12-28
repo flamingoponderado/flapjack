@@ -4265,6 +4265,7 @@ import Flapjack.CakeParser.PegComplete.Completeness.TypeChoiceCases
 import Flapjack.CakeParser.PegComplete.Completeness.RemainingFixedCases
 import Flapjack.CakeParser.PegComplete.Completeness.TypeLinkCases
 import Flapjack.CakeParser.PegComplete.Completeness.BaseCases
+import Flapjack.CakeParser.PegComplete.Completeness.ListCases
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete
