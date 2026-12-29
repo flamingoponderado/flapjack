@@ -162648,6 +162648,20 @@
   "reviewer": "Source comparison with sub_completion_apply_list_typed in infer_e_sound_probe.out: binders n, uvars, s1, ts, s2, ts1, ts2 and the conjunctive premise of t_wfs s1, list-wide equal normalization under s1 (HOL MAP, Lean List.map) and completion from s1 to s2 imply list-wide equal normalization under s2. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionApplyList_s1 and _s2 cover the canonical maps. The proof inducts over the first list using subCompletionApply. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_infer_p",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionInferP",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with sub_completion_infer_p_typed in infer_e_sound_probe.out: two conjuncts for infer_p and infer_ps with binder orders l, cenv, p, st, t, env, st', tvs, extra, s and l, cenv, ps, st, ts, env, st', tvs, extra, s, each taking successful inference (Lean inferPatternModel/inferPatternsModel) with completion from st'.subst to s and concluding an existential prefix completing ts ++ extra. The same-module witness holFmapAsFiniteSupportParamWitness_subCompletionInferP_s covers s; the state substitution fields are the canonical HolFiniteMapExact carrier of InferState. The proof reuses inferPatternConstraints and inferPatternNextUvarMono with pureAddConstraintsAppend. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_infer_pes",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionInferPes",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with sub_completion_infer_pes_typed in infer_e_sound_probe.out: binder order l, ienv, pes, t1, t2, st1, t (the source's unused binder of an independent type variable alpha, rendered as _t : alpha at the same position), st2, n, ts2, s; successful infer_pes (Lean inferPesModel returning Unit) with completion from st2.subst to s implies an existential prefix completing the prefix before ts2. The same-module witness holFmapAsFiniteSupportParamWitness_subCompletionInferPes_s covers s; the state substitution fields are the canonical HolFiniteMapExact carrier of InferState. The proof reuses the inferPesModel conjuncts of inferExpConstraints and inferExpNextUvarMono with pureAddConstraintsAppend. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "generalise_complete",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean",

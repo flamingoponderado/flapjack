@@ -10861,7 +10861,8 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
   sub_completion_infer_typed sub_completion_add_constraints_typed \
   sub_completion_more_vars_typed sub_completion_infer_es_typed \
   sub_completion_infer_funs_typed sub_completion_apply_typed \
-  sub_completion_apply_list_typed \
+  sub_completion_apply_list_typed sub_completion_infer_p_typed \
+  sub_completion_infer_pes_typed \
   "$cake_dir/compiler/inference/proofs/infer_eSoundScript.sml" \
   "$cake_dir/compiler/inference"
 

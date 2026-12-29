@@ -143,3 +143,74 @@ val sub_completion_apply_list_replay = Q.prove(
   fs [] >>
   metis_tac [sub_completion_apply_replay]);
 val _ = show "sub_completion_apply_list_typed" sub_completion_apply_list_replay;
+
+val sub_completion_infer_p_replay = Q.prove(
+  `(!l cenv p st t env st' tvs extra_constraints s.
+    infer_p l cenv p st = (M_success (t,env), st') ∧
+    sub_completion tvs st'.next_uvar st'.subst extra_constraints s
+    ⇒
+    ?ts. sub_completion tvs st.next_uvar st.subst (ts++extra_constraints) s) ∧
+  (!l cenv ps st ts env st' tvs extra_constraints s.
+    infer_ps l cenv ps st = (M_success (ts,env), st') ∧
+    sub_completion tvs st'.next_uvar st'.subst extra_constraints s
+    ⇒
+    ?ts. sub_completion tvs st.next_uvar st.subst (ts++extra_constraints) s)`,
+  ho_match_mp_tac infer_p_ind >>
+  rw [infer_p_def, success_eqns, remove_pair_lem] >>
+  fs []
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- (PairCases_on `v'` >>
+      fs [] >>
+      metis_tac [APPEND_ASSOC, APPEND, sub_completion_more_vars_replay])
+  >- (imp_res_tac sub_completion_add_constraints_replay >>
+      PairCases_on `v''` >>
+      fs [] >>
+      metis_tac [APPEND_ASSOC, APPEND, sub_completion_more_vars_replay,ADD_COMM])
+  >- (PairCases_on `v'` >>
+      fs [] >>
+      metis_tac [APPEND_ASSOC, APPEND, sub_completion_more_vars_replay])
+  >- (PairCases_on `v'` >>
+      fs [] >>
+      metis_tac [APPEND_ASSOC, APPEND, sub_completion_more_vars_replay])
+  >- (
+    imp_res_tac type_name_check_subst_state >>
+    fs [] >>
+    imp_res_tac sub_completion_unify2_replay >>
+    metis_tac [APPEND_ASSOC, APPEND, sub_completion_more_vars_replay])
+  >- metis_tac [APPEND, sub_completion_more_vars_replay]
+  >- (PairCases_on `v'` >>
+      PairCases_on `v''` >>
+      fs [] >>
+      metis_tac [APPEND_ASSOC]));
+val _ = show "sub_completion_infer_p_typed" sub_completion_infer_p_replay;
+
+val sub_completion_infer_pes_replay = Q.prove(
+  `!l ienv pes t1 t2 st1 t st2 n ts2 s.
+    infer_pes l ienv pes t1 t2 st1 = (M_success (), st2) ∧
+    sub_completion n st2.next_uvar st2.subst ts2 s
+    ⇒
+    ?ts1. sub_completion n st1.next_uvar st1.subst (ts1 ++ ts2) s`,
+  induct_on `pes` >>
+  rw [infer_e_def, success_eqns] >-
+    metis_tac [APPEND] >>
+  PairCases_on `h` >>
+  fs [infer_e_def, success_eqns] >>
+  PairCases_on `v'` >>
+  fs [infer_e_def, success_eqns] >>
+  rw [] >>
+  res_tac >>
+  fs [] >>
+  imp_res_tac sub_completion_unify2_replay >>
+  imp_res_tac sub_completion_infer_replay >>
+  fs [] >>
+  imp_res_tac sub_completion_unify2_replay >>
+  imp_res_tac sub_completion_infer_p_replay >>
+  fs [] >>
+  metis_tac [APPEND, APPEND_ASSOC]);
+val _ = show "sub_completion_infer_pes_typed" sub_completion_infer_pes_replay;

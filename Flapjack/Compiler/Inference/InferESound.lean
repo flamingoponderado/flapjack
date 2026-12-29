@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Infer.Operations
 public import Flapjack.Compiler.Inference.Infer.Expression
+public import Flapjack.Compiler.Inference.Infer.Pattern
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.InferProps.Structural
 public import Flapjack.Translator.Monadic.MonadBase
@@ -18,6 +19,7 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.Infer.HOLState
   Flapjack.Compiler.Inference.Infer.Operations
   Flapjack.Compiler.Inference.Infer.Expression
+  Flapjack.Compiler.Inference.Infer.Pattern
   Flapjack.Compiler.Inference.Infer.Completion
   Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.InferProps.Constraints
@@ -451,5 +453,97 @@ theorem subCompletionApplyList (n uvars : Nat)
         ⟨hw, hhead, hsub⟩
       have htail2 := ih ys ⟨hw, htail, hsub⟩
       simp [hhead2, htail2]
+
+private theorem subCompletionPrefixOfPure (n n1 n2 : Nat)
+    (s1 : HolFiniteMapExact Nat InferT) (s2 : HolFiniteMapExact Nat InferT)
+    (s : HolFiniteMapExact Nat InferT)
+    (ts extra : List (InferT × InferT))
+    (hsub : subCompletion n n2 s2 extra s)
+    (hpure : pureAddConstraints s1 ts s2) (hle : n1 ≤ n2) :
+    ∃ ts' : List (InferT × InferT),
+      subCompletion n n1 s1 (ts' ++ extra) s := by
+  unfold subCompletion at hsub ⊢
+  rcases hsub with ⟨hpure2, hcov, hcheck⟩
+  refine ⟨ts, ?_, ?_, hcheck⟩
+  · exact (pureAddConstraintsAppend s1 ts s extra).2 ⟨s2, hpure, hpure2⟩
+  · intro k hk
+    exact hcov k (by omega)
+
+/-- The canonical map parameter witness for `sub_completion_infer_p`'s final
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionInferP_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `sub_completion_infer_p`: successful pattern inference only adds
+constraints before a completed continuation. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_p"
+  (fmap_as_finite_support_parameters := [s])]
+theorem subCompletionInferP :
+    (∀ (l : LocErrInfo) (cenv : Env) (p : Pat) (st : InferState)
+      (t : InferT) (env : PatternBindings) (st' : InferState)
+      (tvs : Nat) (extra : List (InferT × InferT))
+      (s : HolFiniteMapExact Nat InferT),
+      inferPatternModel l cenv p st = (.success (t, env), st') ∧
+        subCompletion tvs st'.nextUvar st'.subst extra s →
+      ∃ ts : List (InferT × InferT),
+        subCompletion tvs st.nextUvar st.subst (ts ++ extra) s) ∧
+    (∀ (l : LocErrInfo) (cenv : Env) (ps : List Pat) (st : InferState)
+      (ts : List InferT) (env : PatternBindings) (st' : InferState)
+      (tvs : Nat) (extra : List (InferT × InferT))
+      (s : HolFiniteMapExact Nat InferT),
+      inferPatternsModel l cenv ps st = (.success (ts, env), st') ∧
+        subCompletion tvs st'.nextUvar st'.subst extra s →
+      ∃ ts' : List (InferT × InferT),
+        subCompletion tvs st.nextUvar st.subst (ts' ++ extra) s) := by
+  constructor
+  · intro l cenv p st t env st' tvs extra s h
+    rcases h with ⟨hinfer, hsub⟩
+    obtain ⟨ts, hpure⟩ := inferPatternConstraints.1 l cenv p st t env st' hinfer
+    have hle := inferPatternNextUvarMono.1 l cenv p st t env st' hinfer
+    exact subCompletionPrefixOfPure tvs st.nextUvar st'.nextUvar
+      st.subst st'.subst s ts extra hsub hpure hle
+  · intro l cenv ps st ts env st' tvs extra s h
+    rcases h with ⟨hinfer, hsub⟩
+    obtain ⟨cs, hpure⟩ := inferPatternConstraints.2 l cenv ps st ts env st' hinfer
+    have hle := inferPatternNextUvarMono.2 l cenv ps st ts env st' hinfer
+    exact subCompletionPrefixOfPure tvs st.nextUvar st'.nextUvar
+      st.subst st'.subst s cs extra hsub hpure hle
+
+/-- The canonical map parameter witness for `sub_completion_infer_pes`'s final
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionInferPes_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `sub_completion_infer_pes`: successful pattern-match-case
+inference only adds constraints before a completed continuation. The source
+binds an unused identifier `t` of an independent type variable; Lean retains it
+as `_t` at the same binder position. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_pes"
+  (fmap_as_finite_support_parameters := [s])]
+theorem subCompletionInferPes {α : Type} (l : LocErrInfo) (ienv : Env)
+    (pes : List (Flapjack.AstHOL.Pat × Flapjack.AstHOL.Exp))
+    (t1 t2 : InferT) (st1 : InferState) (_t : α) (st2 : InferState)
+    (n : Nat) (ts2 : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT)
+    (h : inferPesModel l ienv pes t1 t2 st1 = (.success (), st2) ∧
+      subCompletion n st2.nextUvar st2.subst ts2 s) :
+    ∃ ts1 : List (InferT × InferT),
+      subCompletion n st1.nextUvar st1.subst (ts1 ++ ts2) s := by
+  rcases h with ⟨hinfer, hsub⟩
+  obtain ⟨ts, hpure⟩ :=
+    inferExpConstraints.2.2.1 l ienv pes t1 t2 st1 st2 hinfer
+  have hle := inferExpNextUvarMono.2.2.1 l ienv pes t1 t2 st1 st2 hinfer
+  exact subCompletionPrefixOfPure n st1.nextUvar st2.nextUvar
+    st1.subst st2.subst s ts ts2 hsub hpure hle
 
 end Flapjack.Compiler.Inference.InferESound
