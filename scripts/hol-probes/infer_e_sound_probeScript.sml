@@ -75,3 +75,71 @@ val sub_completion_more_vars_replay = Q.prove(
   rw [] >>
   full_simp_tac (srw_ss()++ARITH_ss) [SUBSET_DEF]);
 val _ = show "sub_completion_more_vars_typed" sub_completion_more_vars_replay;
+
+val sub_completion_infer_es_replay = Q.prove(
+  `!l cenv es st1 t st2 n ts2 s.
+    infer_es l cenv es st1 = (M_success t, st2) ∧
+    sub_completion n st2.next_uvar st2.subst ts2 s
+    ⇒
+    ?ts1. sub_completion n st1.next_uvar st1.subst (ts1 ++ ts2) s`,
+  induct_on `es` >>
+  rw [infer_e_def, success_eqns] >-
+    metis_tac [APPEND] >>
+  res_tac >>
+  imp_res_tac sub_completion_infer_replay >>
+  metis_tac [APPEND_ASSOC]);
+val _ = show "sub_completion_infer_es_typed" sub_completion_infer_es_replay;
+
+val sub_completion_infer_funs_replay = Q.prove(
+  `!l ienv funs st1 t st2 n ts2 s.
+    infer_funs l ienv funs st1 = (M_success t, st2) ∧
+    sub_completion n st2.next_uvar st2.subst ts2 s
+    ⇒
+    ?ts1. sub_completion n st1.next_uvar st1.subst (ts1 ++ ts2) s`,
+  induct_on `funs` >>
+  rw [infer_e_def, success_eqns] >-
+    metis_tac [APPEND] >>
+  PairCases_on `h` >>
+  fs [infer_e_def, success_eqns] >>
+  res_tac >>
+  imp_res_tac sub_completion_infer_replay >>
+  fs [] >>
+  metis_tac [sub_completion_more_vars_replay, APPEND_ASSOC]);
+val _ = show "sub_completion_infer_funs_typed" sub_completion_infer_funs_replay;
+
+val sub_completion_apply_replay = Q.prove(
+  `!n uvars s1 ts s2 t1 t2.
+    t_wfs s1 ∧
+    (t_walkstar s1 t1 = t_walkstar s1 t2) ∧
+    sub_completion n uvars s1 ts s2
+    ⇒
+    (t_walkstar s2 t1 = t_walkstar s2 t2)`,
+  rw [sub_completion_def] >>
+  pop_assum (fn _ => all_tac) >>
+  pop_assum (fn _ => all_tac) >>
+  pop_assum mp_tac >>
+  pop_assum mp_tac >>
+  pop_assum mp_tac >>
+  Q.SPEC_TAC (`s1`, `s1`) >>
+  induct_on `ts` >>
+  rw [pure_add_constraints_def] >-
+    metis_tac [] >>
+  Cases_on `h` >>
+  fs [pure_add_constraints_def] >>
+  fs [] >>
+  metis_tac [t_unify_apply2, t_unify_wfs]);
+val _ = show "sub_completion_apply_typed" sub_completion_apply_replay;
+
+val sub_completion_apply_list_replay = Q.prove(
+  `!n uvars s1 ts s2 ts1 ts2.
+    t_wfs s1 ∧
+    (MAP (t_walkstar s1) ts1 = MAP (t_walkstar s1) ts2) ∧
+    sub_completion n uvars s1 ts s2
+    ⇒
+    (MAP (t_walkstar s2) ts1 = MAP (t_walkstar s2) ts2)`,
+  induct_on `ts1` >>
+  rw [] >>
+  Cases_on `ts2` >>
+  fs [] >>
+  metis_tac [sub_completion_apply_replay]);
+val _ = show "sub_completion_apply_list_typed" sub_completion_apply_list_replay;

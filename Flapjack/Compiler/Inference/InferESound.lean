@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Inference.Infer.Operations
 public import Flapjack.Compiler.Inference.Infer.Expression
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.InferProps.Structural
+public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
 
@@ -12,7 +13,7 @@ public import Flapjack.Compiler.Inference.InferProps.Structural
 constraint-completion lemmas of `infer_eSoundScript.sml`. -/
 namespace Flapjack.Compiler.Inference.InferESound
 open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
-  Flapjack.TypeSystemHOL
+  Flapjack.Basis.Pure.MlString Flapjack.TypeSystemHOL
   Flapjack.Compiler.Inference.Infer
   Flapjack.Compiler.Inference.Infer.HOLState
   Flapjack.Compiler.Inference.Infer.Operations
@@ -22,6 +23,7 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.InferProps.Constraints
   Flapjack.Compiler.Inference.InferProps.Structural
   Flapjack.Compiler.Inference.Unify
+  Flapjack.Translator.Monadic.MonadBase
 
 private theorem finiteMapWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) :
     (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
@@ -239,5 +241,215 @@ theorem subCompletionMoreVars (m n1 n2 : Nat)
   refine ⟨hpure, ?_, hcheck⟩
   intro k hk
   exact hcov k (by omega)
+
+/-- The canonical map parameter witness for `sub_completion_infer_es`'s final
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionInferEs_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `sub_completion_infer_es`: successful expression-list inference
+only adds constraints before a completed continuation. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_es"
+  (fmap_as_finite_support_parameters := [s])]
+theorem subCompletionInferEs (l : LocErrInfo) (cenv : Env)
+    (es : List Flapjack.AstHOL.Exp) (st1 : InferState) (t : List InferT)
+    (st2 : InferState) (n : Nat) (ts2 : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT)
+    (h : inferExpListModel l cenv es st1 = (.success t, st2) ∧
+      subCompletion n st2.nextUvar st2.subst ts2 s) :
+    ∃ ts1 : List (InferT × InferT),
+      subCompletion n st1.nextUvar st1.subst (ts1 ++ ts2) s := by
+  revert st1 t st2 h
+  induction es with
+  | nil =>
+    intro st1 t st2 h
+    rcases h with ⟨hinfer, hsub⟩
+    simp only [inferExpListModel, ret, Prod.mk.injEq, Exc.success.injEq] at hinfer
+    rcases hinfer with ⟨rfl, rfl⟩
+    refine ⟨[], ?_⟩
+    simpa using hsub
+  | cons e es ih =>
+    intro st1 t st2 h
+    rcases h with ⟨hinfer, hsub⟩
+    simp only [inferExpListModel] at hinfer
+    rw [bindSuccess] at hinfer
+    rcases hinfer with ⟨t1, stMid, hhead, htail⟩
+    rw [bindSuccess] at htail
+    rcases htail with ⟨tsRest, stRest, hrest, hret⟩
+    simp only [ret, Prod.mk.injEq, Exc.success.injEq] at hret
+    rcases hret with ⟨rfl, rfl⟩
+    obtain ⟨tsTail, htailSub⟩ := ih stMid tsRest stRest ⟨hrest, hsub⟩
+    obtain ⟨tsHead, hheadSub⟩ := subCompletionInfer l cenv e st1 t1 stMid n
+      (tsTail ++ ts2) s ⟨hhead, htailSub⟩
+    refine ⟨tsHead ++ tsTail, ?_⟩
+    rw [List.append_assoc]
+    exact hheadSub
+
+/-- The canonical map parameter witness for `sub_completion_infer_funs`'s final
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionInferFuns_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `sub_completion_infer_funs`: successful mutually recursive
+function inference only adds constraints before a completed continuation. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_funs"
+  (fmap_as_finite_support_parameters := [s])]
+theorem subCompletionInferFuns (l : LocErrInfo) (ienv : Env)
+    (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
+    (st1 : InferState) (t : List InferT) (st2 : InferState)
+    (n : Nat) (ts2 : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT)
+    (h : inferFunsModel l ienv funs st1 = (.success t, st2) ∧
+      subCompletion n st2.nextUvar st2.subst ts2 s) :
+    ∃ ts1 : List (InferT × InferT),
+      subCompletion n st1.nextUvar st1.subst (ts1 ++ ts2) s := by
+  revert st1 t st2 h
+  induction funs with
+  | nil =>
+    intro st1 t st2 h
+    rcases h with ⟨hinfer, hsub⟩
+    simp only [inferFunsModel, ret, Prod.mk.injEq, Exc.success.injEq] at hinfer
+    rcases hinfer with ⟨rfl, rfl⟩
+    refine ⟨[], ?_⟩
+    simpa using hsub
+  | cons entry funs ih =>
+    rcases entry with ⟨f, x, e⟩
+    intro st1 t st2 h
+    rcases h with ⟨hinfer, hsub⟩
+    simp only [inferFunsModel] at hinfer
+    rw [bindSuccess] at hinfer
+    rcases hinfer with ⟨uvar, stFresh, hfresh, hbody⟩
+    simp only [HOLState.freshUvar, Prod.mk.injEq, Exc.success.injEq] at hfresh
+    rcases hfresh with ⟨rfl, rfl⟩
+    rw [bindSuccess] at hbody
+    rcases hbody with ⟨tHead, stHead, hExp, hbody2⟩
+    rw [bindSuccess] at hbody2
+    rcases hbody2 with ⟨tsTail, stTail, hFuns, hret⟩
+    simp only [ret, Prod.mk.injEq, Exc.success.injEq] at hret
+    rcases hret with ⟨rfl, rfl⟩
+    let env' : Env :=
+      { ienv with infV := nsBind x (0, InferT.uvar st1.nextUvar) ienv.infV }
+    let stFresh' : InferState := { st1 with nextUvar := st1.nextUvar + 1 }
+    obtain ⟨tsTailPre, hTailSub⟩ := ih stHead tsTail stTail ⟨hFuns, hsub⟩
+    obtain ⟨tsHead, hHeadSub⟩ := subCompletionInfer l env' e stFresh'
+      tHead stHead n (tsTailPre ++ ts2) s ⟨hExp, hTailSub⟩
+    have hWeak : subCompletion n st1.nextUvar st1.subst
+        (tsHead ++ (tsTailPre ++ ts2)) s :=
+      subCompletionMoreVars n st1.nextUvar 1 st1.subst
+        (tsHead ++ (tsTailPre ++ ts2)) s (by simpa using hHeadSub)
+    refine ⟨tsHead ++ tsTailPre, ?_⟩
+    rw [List.append_assoc]
+    exact hWeak
+
+/-- The canonical map parameter witness for `sub_completion_apply`'s first
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionApply_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 :=
+  finiteMapWitness s1 key
+
+/-- The canonical map parameter witness for `sub_completion_apply`'s second
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionApply_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 :=
+  finiteMapWitness s2 key
+
+/-- Original `sub_completion_apply`: a completion of constraints preserves
+equality under normalization. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_apply"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem subCompletionApply (n uvars : Nat)
+    (s1 : HolFiniteMapExact Nat InferT) (ts : List (InferT × InferT))
+    (s2 : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
+    (h : tWfs s1 ∧ tWalkstar s1 t1 = tWalkstar s1 t2 ∧
+      subCompletion n uvars s1 ts s2) :
+    tWalkstar s2 t1 = tWalkstar s2 t2 := by
+  induction ts generalizing s1 with
+  | nil =>
+    rcases h with ⟨_, hwalk, hsub⟩
+    unfold subCompletion at hsub
+    rcases hsub with ⟨hpure, _, _⟩
+    simp only [pureAddConstraints] at hpure
+    cases hpure
+    exact hwalk
+  | cons p rest ih =>
+    rcases p with ⟨a, b⟩
+    rcases h with ⟨hw, hwalk, hsub⟩
+    unfold subCompletion at hsub
+    rcases hsub with ⟨hpure, hcov, hcheck⟩
+    simp only [pureAddConstraints] at hpure
+    rcases hpure with ⟨mid, huni, hrest⟩
+    have hwMid := tUnifyWfs s1 a b mid ⟨hw, huni⟩
+    have hwalkMid := tUnifyApply2 s1 mid a b t1 t2 ⟨hw, huni, hwalk⟩
+    exact ih mid ⟨hwMid, hwalkMid, ⟨hrest, hcov, hcheck⟩⟩
+
+/-- The canonical map parameter witness for `sub_completion_apply_list`'s first
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionApplyList_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 :=
+  finiteMapWitness s1 key
+
+/-- The canonical map parameter witness for `sub_completion_apply_list`'s second
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionApplyList_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 :=
+  finiteMapWitness s2 key
+
+/-- Original `sub_completion_apply_list`: a completion of constraints preserves
+list-wide equality under normalization. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_apply_list"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem subCompletionApplyList (n uvars : Nat)
+    (s1 : HolFiniteMapExact Nat InferT) (ts : List (InferT × InferT))
+    (s2 : HolFiniteMapExact Nat InferT) (ts1 ts2 : List InferT)
+    (h : tWfs s1 ∧ ts1.map (tWalkstar s1) = ts2.map (tWalkstar s1) ∧
+      subCompletion n uvars s1 ts s2) :
+    ts1.map (tWalkstar s2) = ts2.map (tWalkstar s2) := by
+  revert h
+  revert ts2
+  induction ts1 with
+  | nil =>
+    intro ts2 h
+    rcases h with ⟨hw, hwalk, hsub⟩
+    cases ts2 with
+    | nil => rfl
+    | cons y ys => simp at hwalk
+  | cons x xs ih =>
+    intro ts2 h
+    rcases h with ⟨hw, hwalk, hsub⟩
+    cases ts2 with
+    | nil => simp at hwalk
+    | cons y ys =>
+      simp only [List.map_cons, List.cons.injEq] at hwalk
+      rcases hwalk with ⟨hhead, htail⟩
+      have hhead2 := subCompletionApply n uvars s1 ts s2 x y
+        ⟨hw, hhead, hsub⟩
+      have htail2 := ih ys ⟨hw, htail, hsub⟩
+      simp [hhead2, htail2]
 
 end Flapjack.Compiler.Inference.InferESound
