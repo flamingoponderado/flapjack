@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Inference.InferProps.Keeps
 public import Flapjack.Compiler.Inference.InferProps.Constraints
+public import Flapjack.Compiler.Inference.Infer.Declaration
 public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
@@ -16,7 +17,9 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.Infer.Completion
   Flapjack.Compiler.Inference.Infer.Pattern
   Flapjack.Compiler.Inference.Infer.Expression
+  Flapjack.Compiler.Inference.Infer.Declaration
   Flapjack.Compiler.Inference.Infer.TypeNameCheck
+  Flapjack.Compiler.Inference.Infer.TypeDefinitions
   Flapjack.Compiler.Inference.Infer.Duplicates
   Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.InferProps.Constraints
@@ -582,5 +585,194 @@ theorem inferPatternBindings :
       inferPatternsModel l cenv ps st = (.success (ts, env), st') →
       patsBindings ps = env.map Prod.fst) :=
   ⟨inferPatternBindingsModel, inferPatternBindingsList⟩
+
+private def NextIdLeRel (s s' : InferState) : Prop := s.nextId ≤ s'.nextId
+
+private theorem nextIdLeStep : InferStep NextIdLeRel where
+  refl := by
+    intro s
+    exact le_refl _
+  trans := by
+    intro a b c h1 h2
+    exact le_trans h1 h2
+  fresh := by
+    intro s
+    exact le_refl s.nextId
+  unify := by
+    intro s t1 t2 m hm
+    exact le_refl s.nextId
+
+private theorem keepsInitStateNextIdLe {ε : Type} :
+    Keeps NextIdLeRel (initState (ε := ε)) := by
+  intro s x s' h
+  simp only [initState, initInferState] at h
+  cases h
+  exact le_refl s.nextId
+
+private theorem keepsGetNextUvarNextIdLe {ε : Type} :
+    Keeps NextIdLeRel (getNextUvar (ε := ε)) := by
+  intro s x s' h
+  simp only [getNextUvar] at h
+  cases h
+  exact le_refl s.nextId
+
+private theorem keepsFreshIdsNextIdLe {ε : Type} (n : Nat) :
+    Keeps NextIdLeRel (freshIds (ε := ε) n) := by
+  intro s x s' h
+  simp only [freshIds] at h
+  cases h
+  exact Nat.le_add_right s.nextId n
+
+mutual
+private theorem keepsInferDeclModelNextIdLe
+    (ienv : Flapjack.Compiler.Inference.Infer.Env) (d : Dec) :
+    Keeps NextIdLeRel (inferDeclModel ienv d) := by
+  cases d with
+  | dlet locs p e =>
+    simp only [inferDeclModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsInitStateNextIdLe
+    · intro u
+      cases u
+      apply keepsBind nextIdLeStep
+      · exact keepsGetNextUvarNextIdLe
+      · intro n
+        apply keepsBind nextIdLeStep
+        · exact keepsInferExpModel nextIdLeStep _ ienv e
+        · intro t1
+          apply keepsBind nextIdLeStep
+          · exact keepsInferPatternModel nextIdLeStep _ ienv p
+          · intro p1
+            rcases p1 with ⟨t2, bindings⟩
+            apply keepsIgnoreBind nextIdLeStep
+            · exact keepsCheckDups nextIdLeStep _ _ _
+            · apply keepsBind nextIdLeStep
+              · exact keepsAddConstraintModel nextIdLeStep _ t1 t2
+              · intro u2
+                cases u2
+                apply keepsBind nextIdLeStep
+                · exact keepsApplySubstList nextIdLeStep _
+                · intro ts
+                  apply keepsIgnoreBind nextIdLeStep
+                  · exact keepsGuard nextIdLeStep _ _ _
+                  · exact keepsRet nextIdLeStep _
+  | dletrec locs funs =>
+    simp only [inferDeclModel]
+    apply keepsIgnoreBind nextIdLeStep
+    · exact keepsCheckDups nextIdLeStep _ _ _
+    · apply keepsBind nextIdLeStep
+      · exact keepsInitStateNextIdLe
+      · intro u
+        cases u
+        apply keepsBind nextIdLeStep
+        · exact keepsGetNextUvarNextIdLe
+        · intro next
+          apply keepsBind nextIdLeStep
+          · exact keepsFreshUvars nextIdLeStep funs.length
+          · intro uvars
+            apply keepsBind nextIdLeStep
+            · exact keepsRet nextIdLeStep _
+            · intro env'
+              apply keepsBind nextIdLeStep
+              · exact keepsInferFunsModel nextIdLeStep _ _ funs
+              · intro funsTs
+                apply keepsBind nextIdLeStep
+                · exact keepsAddConstraintsModel nextIdLeStep _ uvars funsTs
+                · intro u2
+                  cases u2
+                  apply keepsBind nextIdLeStep
+                  · exact keepsApplySubstList nextIdLeStep uvars
+                  · intro ts
+                    exact keepsRet nextIdLeStep _
+  | dtype locs tdefs =>
+    simp only [inferDeclModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsFreshIdsNextIdLe _
+    · intro tids
+      apply keepsBind nextIdLeStep
+      · exact keepsRet nextIdLeStep _
+      · intro ienvT1
+        apply keepsBind nextIdLeStep
+        · exact keepsRet nextIdLeStep _
+        · intro ienvT2
+          apply keepsIgnoreBind nextIdLeStep
+          · exact keepsCheckTypeDefinition nextIdLeStep _ ienvT2 tdefs
+          · exact keepsRet nextIdLeStep _
+  | dtabbrev locs tvs tn t =>
+    simp only [inferDeclModel]
+    apply keepsIgnoreBind nextIdLeStep
+    · exact keepsCheckDups nextIdLeStep _ _ _
+    · apply keepsBind nextIdLeStep
+      · exact keepsTypeNameCheckSubst nextIdLeStep _ _ _ _ _
+      · intro t'
+        exact keepsRet nextIdLeStep _
+  | dexn locs cn ts =>
+    simp only [inferDeclModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsTypeNameCheckSubstList nextIdLeStep _ _ _ _ _
+    · intro ts'
+      exact keepsRet nextIdLeStep _
+  | denv _n =>
+    simp only [inferDeclModel]
+    exact keepsFailwith nextIdLeStep _ _
+  | dmod mn ds =>
+    simp only [inferDeclModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsInferDeclsModelNextIdLe ienv ds
+    · intro ienv'
+      exact keepsRet nextIdLeStep _
+  | dlocal lds ds =>
+    simp only [inferDeclModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsInferDeclsModelNextIdLe ienv lds
+    · intro ienv'
+      exact keepsInferDeclsModelNextIdLe _ ds
+termination_by sizeOf d
+
+private theorem keepsInferDeclsModelNextIdLe
+    (ienv : Flapjack.Compiler.Inference.Infer.Env) (ds : List Dec) :
+    Keeps NextIdLeRel (inferDeclsModel ienv ds) := by
+  cases ds with
+  | nil =>
+    simp only [inferDeclsModel]
+    exact keepsRet nextIdLeStep _
+  | cons d ds =>
+    simp only [inferDeclsModel]
+    apply keepsBind nextIdLeStep
+    · exact keepsInferDeclModelNextIdLe ienv d
+    · intro ienv'
+      apply keepsBind nextIdLeStep
+      · exact keepsInferDeclsModelNextIdLe _ ds
+      · intro ienv''
+        exact keepsRet nextIdLeStep _
+termination_by sizeOf ds
+end
+
+/-- Original `infer_d_next_id_mono`: declaration inference never decreases the
+next identifier counter.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_next_id_mono"]
+theorem inferDeclNextIdMono :
+    (∀ (d : Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (st : InferState) (t : Flapjack.Compiler.Inference.Infer.Env)
+      (st' : InferState),
+      inferDeclModel ienv d st = (.success t, st') →
+      st.nextId ≤ st'.nextId) ∧
+    ∀ (ds : List Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (st : InferState) (ts : Flapjack.Compiler.Inference.Infer.Env)
+      (st' : InferState),
+      inferDeclsModel ienv ds st = (.success ts, st') →
+      st.nextId ≤ st'.nextId := by
+  constructor
+  · intro d ienv st t st' h
+    have hrel : NextIdLeRel st st' :=
+      keepsInferDeclModelNextIdLe ienv d st t st' h
+    exact hrel
+  · intro ds ienv st ts st' h
+    have hrel : NextIdLeRel st st' :=
+      keepsInferDeclsModelNextIdLe ienv ds st ts st' h
+    exact hrel
 
 end Flapjack.Compiler.Inference.InferProps.Structural

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Inference.Infer.Expression
 public import Flapjack.Compiler.Inference.Infer.TypeNameCheckState
+public import Flapjack.Compiler.Inference.Infer.TypeDefinitions
 public import Flapjack.Compiler.Inference.InferProps.Success
 public import Flapjack.Translator.Monadic.MonadBase
 
@@ -18,6 +19,7 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.Infer.Pattern
   Flapjack.Compiler.Inference.Infer.Expression
   Flapjack.Compiler.Inference.Infer.TypeNameCheck
+  Flapjack.Compiler.Inference.Infer.TypeDefinitions
   Flapjack.Compiler.Inference.Infer.Duplicates
   Flapjack.Compiler.Inference.InferProps.Success
   Flapjack.Compiler.Inference.Unify
@@ -212,6 +214,79 @@ theorem keepsAddConstraintsModel (step : InferStep R) (l : LocErrInfo) :
       simp only [addConstraintsModel]
       exact keepsBind step _ _ (keepsAddConstraintModel step l a b)
         (fun _ => keepsBind step _ _ (ih bs) (fun _ => keepsRet step _))
+
+theorem keepsApplySubstList (step : InferStep R) {ε : Type} (ts : List InferT) :
+    Keeps R (Flapjack.Compiler.Inference.Infer.Operations.applySubstList (error := ε) ts) := by
+  unfold Flapjack.Compiler.Inference.Infer.Operations.applySubstList
+  apply keepsBind step
+  · intro s x s' h
+    unfold Flapjack.Compiler.Inference.Infer.Operations.read at h
+    cases h
+    exact step.refl s
+  · intro st
+    exact keepsRet step _
+
+theorem keepsTypeNameCheckSubstList (step : InferStep R)
+    (l : LocErrInfo) (f : MlString → MlString) (env : TenvAbbrev)
+    (fvs : List MlString) (ts : List AstT) :
+    Keeps R (typeNameCheckSubstList (state := InferState) l f env fvs ts) := by
+  intro s v s' h
+  have heq := typeNameChecksPreserveState (σ := InferState) l f env fvs ts s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact step.refl s
+
+theorem keepsCheckDupsExec (step : InferStep R) {α error : Type} [DecidableEq α]
+    (l : LocErrInfo) (f : α → error) (xs : List α) :
+    Keeps R (checkDupsExec (state := InferState) (error := error) l f xs) := by
+  intro s x s' h
+  have heq := checkDupsSndExec l f xs s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact step.refl s
+
+private theorem keepsCheckCtorTypes (step : InferStep R) (l : LocErrInfo)
+    (env : TenvAbbrev) (tvs : List MlString) :
+    ∀ ctors, Keeps R (checkCtorTypes (state := InferState) l env tvs ctors) := by
+  intro ctors
+  induction ctors with
+  | nil =>
+    simp only [checkCtorTypes]
+    exact keepsRet step _
+  | cons entry ctors ih =>
+    rcases entry with ⟨name, ts⟩
+    simp only [checkCtorTypes]
+    exact keepsIgnoreBind step _ _
+      (keepsTypeNameCheckSubstList step _ _ _ _ _) ih
+
+private theorem keepsCheckCtors (step : InferStep R) (l : LocErrInfo)
+    (env : TenvAbbrev) :
+    ∀ defs, Keeps R (checkCtors (state := InferState) l env defs) := by
+  intro defs
+  induction defs with
+  | nil =>
+    simp only [checkCtors]
+    exact keepsRet step _
+  | cons entry defs ih =>
+    rcases entry with ⟨tvs, name, ctors⟩
+    simp only [checkCtors]
+    apply keepsIgnoreBind step
+    · exact keepsCheckDupsExec step _ _ _
+    · apply keepsIgnoreBind step
+      · exact keepsCheckDupsExec step _ _ _
+      · apply keepsIgnoreBind step
+        · exact keepsCheckCtorTypes step l env tvs ctors
+        · exact ih
+
+theorem keepsCheckTypeDefinition (step : InferStep R) (l : LocErrInfo)
+    (env : TenvAbbrev) (defs : TypeDef) :
+    Keeps R (checkTypeDefinition (state := InferState) l env defs) := by
+  simp only [checkTypeDefinition]
+  apply keepsIgnoreBind step
+  · exact keepsCheckDupsExec step _ _ _
+  · exact keepsCheckCtors step l env defs
 
 mutual
 /-- The shared relation walk for pattern inference. -/

@@ -162517,6 +162517,14 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_d_next_id_mono",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferDeclNextIdMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_d_next_id_mono_typed: two conjuncts for infer_d and infer_ds with binders d ienv st t st' and ds ienv st ts st', concluding st.next_id ≤ st'.next_id. Lean keeps both binder orders, the success equations and the same monotonicity conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses a NextIdLeRel instance of the shared Keeps.lean walk (counted once as shared) plus a declaration walk in Structural.lean, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "infer_e_next_id_const",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
   "lean_name": "inferExpNextIdConst",
