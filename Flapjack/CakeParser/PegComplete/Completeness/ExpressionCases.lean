@@ -257,7 +257,10 @@ private theorem nPE_ElogicOR_head_not_literals {tk : Token}
     tk ≠ .ifT ∧ tk ≠ .caseT ∧ tk ≠ .fnT ∧ tk ≠ .raiseT := by
   rw [firstSet_nElogicOR (rest := []), firstSet_nEbase, firstSet_nFQV,
     firstSet_nV, firstSet_nEliteral, firstSet_nConstructorName] at h
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro heq <;> subst heq <;>
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    intro heq
+    subst heq
     simp [Grammar.validPrefixSym] at h
 
 private theorem stoppers_nPE_subset_nElogicOR :
