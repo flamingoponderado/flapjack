@@ -162534,6 +162534,24 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "t_unify_check_s",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/UnifyCheck.lean",
+  "lean_name": "tUnifyCheckS",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with t_unify_check_s_typed: binder order s1 tvs uvs t1 t2 s2, one five-conjunct premise t_unify s1 t1 t2 = SOME s2 ∧ t_wfs s1 ∧ check_s tvs uvs s1 ∧ check_t tvs uvs t1 ∧ check_t tvs uvs t2, concluding check_s tvs uvs s2. Lean renders t_unify as tUnifyModel, t_wfs as tWfs, check_s/check_t as checkS/checkT, SOME as some, and keeps the conjunction as one hypothesis h. The s1 and s2 finite maps use the canonical HolFiniteMapExact carrier with same-module witnesses holFmapAsFiniteSupportParamWitness_tUnifyCheckS_s1 and _s2. The local HOL helper t_unify_check_s_help (1285-1335) is carried by untagged private encoding helpers checkTerm/checkSubst, vwalkCheck/walkCheck, checkSubst_updateEq, tunifyAuxCheck and tUnifyModelCheck, proved by tunifyAuxInd through the existing untagged encodeUnifyModelAll correspondence. The unification model is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, and this theorem carries the t_wfs premise. Length note: HOL t_unify_check_s is 12 lines (1382-1393) and its local helper is 51 lines (1285-1335), 63 total; the Lean file is 304 lines including the shared encoding helpers and both theorems, disclosed per Q27 with helpers counted once."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "pure_add_constraints_check_s",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/UnifyCheck.lean",
+  "lean_name": "pureAddConstraintsCheckS",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with pure_add_constraints_check_s_typed: binder order s1 tvs uvs ts s2, one four-conjunct premise pure_add_constraints s1 ts s2 ∧ t_wfs s1 ∧ EVERY (λ(t1,t2). check_t tvs (count uvs) t1 ∧ check_t tvs (count uvs) t2) ts ∧ check_s tvs (count uvs) s1, concluding check_s tvs (count uvs) s2. Lean keeps the conjunction as one hypothesis h, renders pure_add_constraints as pureAddConstraints, t_wfs as tWfs, check_s/check_t as checkS/checkT, HOL count uvs as fun k => k < uvs, and EVERY over pairs as ∀ p ∈ ts, checkT ... p.1 ∧ checkT ... p.2. The s1 and s2 finite maps use the canonical HolFiniteMapExact carrier with same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsCheckS_s1 and _s2. Proof inducts on ts, applies tagged tUnifyCheckS for the head and tUnifyWfs for well-formedness of the intermediate substitution. Equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, and this theorem carries the t_wfs premise. Length note: HOL is 17 lines (1395-1411); the Lean theorem is 29 lines and the file is 304 lines with the shared encoding helpers, disclosed per Q27."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "infer_e_next_id_const",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
   "lean_name": "inferExpNextIdConst",
