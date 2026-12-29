@@ -12,10 +12,17 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
   Flapjack.Compiler.Inference.Infer.Constraint
   Flapjack.Translator.Monadic.MonadBase
 
-/-- The source primitive case structure and state sequencing. Diagnostic and
-    unifier correspondence is not established for ill-formed substitutions:
-    the constraint operation uses unreviewed unifier and normalizer choices
-    there. This is therefore not tagged as `constrain_op_def`. -/
+/-- Re-exported canonical codec witness for the `InferState.subst` field used
+by primitive constraints. -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
+/-- Original `constrain_op_def`: infer primitive operator arguments and return
+the operator result type in the source inference monad. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "constrain_op_def"
+  (fmap_as_finite_support := [subst])]
 noncomputable def constrainOpModel (l : LocErrInfo) (op : Op) (ts : List InferT) :
     M InferState InferT (Option Locs × MlString) :=
   let (simple, args, result) := Core.opSimpleConstraints op

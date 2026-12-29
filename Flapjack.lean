@@ -4365,6 +4365,10 @@ import Flapjack.Compiler.Inference.InferProps.TypeDefinitionCheck
 import Flapjack.Compiler.Inference.InferProps.CheckInferTypeSubst
 import Flapjack.Compiler.Inference.InferProps.GeneraliseSubst
 import Flapjack.Compiler.Inference.Infer.Pattern
+import Flapjack.Compiler.Inference.Infer.Expression
+import Flapjack.Compiler.Inference.Infer.Declaration
+import Flapjack.Compiler.Inference.Infer.Completion
+import Flapjack.Compiler.Inference.Infer.Program
 import Flapjack.Compiler.Inference.Infer.ConstraintDiagnostics
 import Flapjack.NamespaceProps.MapLookup
 import Flapjack.NamespaceProps.FoldAppend

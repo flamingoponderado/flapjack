@@ -97,6 +97,16 @@ Regenerate with `HOL_PROBE_ONLY=infer_generalise_typed_probeScript.sml
 scripts/hol-probes/regenerate.sh` using builds of those revisions. The capture
 supports source review; it does not prove cross-language equivalence.
 
+`infer_defs_typed_probe.out` captures the typed equations of `inferTheory`'s
+`add_constraint_def`, `add_constraints_def`, `constrain_op_def`,
+`constrain_op_case_def`, `constrain_op_expand`, `constrain_op_error_msg_sanity`,
+`infer_p_def`, `infer_p_expand`, `infer_e_def`, `infer_e_expand`, `infer_d_def`,
+`infer_d_expand`, `infertype_prog_def`, `infertype_prog_inc_def`,
+`pure_add_constraints_def`, and `sub_completion_def`. Regenerate with
+`HOL_PROBE_ONLY=infer_defs_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh` using builds of the pinned revisions. The
+capture supports source review; it does not prove cross-language equivalence.
+
 `data_space_code_labels_probe.out` captures the typed original reservation-pass label theorem, the whole-pass label theorem, and variable-read and stack-field lemmas.
 
 `bvl_to_bvi_proof_source_probe.out` also captures the typed exported whole-pass `compile_get_code_labels`, `compile_distinct_names`, full-oracle distinctness, whole-lowering and full-pipeline semantics, and whole-lowering no-mutcons, namespace-avoidance, and distinct-location theorems (including the typed half-open `between` definition), plus the full oracle and callback definitions and typed proof replays of the local namespace/free-names and oddness lemmas.
