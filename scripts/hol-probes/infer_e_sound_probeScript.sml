@@ -7,6 +7,7 @@ load "semanticPrimitivesTheory";
 load "semanticPrimitivesPropsTheory";
 load "ml_monadBaseTheory";
 load "preamble";
+load "infer_eSoundTheory";
 open HolKernel Parse boolLib bossLib;
 open preamble inferPropsTheory inferTheory typeSystemTheory primTypesTheory
   semanticPrimitivesTheory unifyTheory typeSysPropsTheory namespacePropsTheory;
@@ -559,3 +560,4 @@ val infer_p_sound_replay = Q.prove(
       fs [probe_convert_env_def] >>
       metis_tac []));
 val _ = show "infer_p_sound_typed" infer_p_sound_replay;
+val _ = show "infer_e_sound_typed" (DB.fetch "infer_eSound" "infer_e_sound");
