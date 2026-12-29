@@ -174,4 +174,31 @@ theorem pureAddConstraintsWfs (s1 : HolFiniteMapExact Nat InferT)
     have hm : tWfs mid := tUnifyWfs s1 a b mid ⟨hw, huni⟩
     exact ih mid ⟨hrest, hm⟩
 
+private theorem holFmapAsFiniteSupportParamWitness_subCompletionWfs_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 := by
+  cases s1
+  exact ⟨rfl, rfl, rfl⟩
+
+private theorem holFmapAsFiniteSupportParamWitness_subCompletionWfs_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 := by
+  cases s2
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `sub_completion_wfs`: a completed substitution from a well-formed
+one is well formed. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "sub_completion_wfs"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem subCompletionWfs (n uvars : Nat) (s1 : HolFiniteMapExact Nat InferT)
+    (ts : List (InferT × InferT)) (s2 : HolFiniteMapExact Nat InferT)
+    (h : tWfs s1 ∧ subCompletion n uvars s1 ts s2) : tWfs s2 :=
+  pureAddConstraintsWfs s1 ts s2 ⟨h.2.1, h.1⟩
+
 end Flapjack.Compiler.Inference.InferProps.Constraints

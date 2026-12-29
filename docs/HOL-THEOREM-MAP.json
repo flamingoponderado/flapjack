@@ -162466,6 +162466,15 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "sub_completion_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
+  "lean_name": "subCompletionWfs",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with sub_completion_wfs_typed: binders n uvars s1 ts s2 and premise t_wfs s1 ∧ sub_completion n uvars s1 ts s2 imply t_wfs s2. Lean keeps the binder and conjunct order with canonical HolFiniteMapExact parameters s1 and s2, each with its same-module codec witness. Proof is 3 lines against HOL's 3."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "option_case_eq",
   "lean_path": "Flapjack/Compiler/Inference/Infer/Operations.lean",
   "lean_name": "optionCaseSuccessEq",
