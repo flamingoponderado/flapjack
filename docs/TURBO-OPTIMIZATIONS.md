@@ -575,3 +575,31 @@ could gain.
   `.lake/build/bin/x64main < prog.pnk > prog.S` (Pancake in, x86-64 assembly
   out). Link with con-panqueque's `pancake/ffi_checker.c`. See item 5 for
   `--dump`, `--colours` and `--check-colours`, item 15 for `--layout` and `--labels`.
+
+### Measured and left alone (fourth round, 2026-12-29)
+
+All on `cslib`, one process, `nm-pancake` with layout hints (item 15).
+
+- **Which functions to mark `inline`.** The program had 35 marked functions by then. Building it
+  once per function without that mark, and then with combinations, showed that inlining is
+  limited by code size, not by registers: with 18 marks instead of 35 it executes more
+  instructions (181.6 G → 186.6 G) and is still faster, because the hot code is about half as
+  large. Instruction-cache refills go from 2.8 G to 1.15 G, corrections from the second-level
+  branch target buffer from 1.2 G to 0.6 G, instruction-TLB misses from 87 M to 2 M. User cycles
+  of paired runs: about 2.5% fewer (median of 14 pairs, noisy machine). Rules of thumb: keep
+  `inline` for small bodies and for bodies with one hot call site in a small caller; do not
+  inline anything with a loop or a slow path into a function that is already large. Inlining
+  further small functions brought nothing. Nothing in the compiler changes: the theorems hold
+  for every choice of marks.
+- **Allocator weights from a profile.** Execution counts of every conditional (from
+  `layout-hints.py`'s data) instead of the loop depth: 186.6 G → 186.4 G instructions, no
+  change in cycles. Dropped.
+- **More registers.** The same program through `gcc -O2`, with registers taken away
+  (`-ffixed-…`): 147.2 G instructions with 15 registers, 143.6 G with 10. So the gap to gcc
+  is instruction selection (memory operands, scaled addresses, padding), not the two or three
+  registers that our register assignment reserves.
+- **Real `call` and `ret`.** 18% of the mispredicted branches (0.22 G) are returns, which are
+  `jmp *reg` here; gcc has almost none. A `call` that leaves the machine stack balanced and a
+  `push r; ret` would need about five more micro-operations per call and return, some 2 G of them,
+  so perhaps half of the gain is left, and a place on the machine stack that the
+  target's state relation must allow to be written. Not started.
