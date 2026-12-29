@@ -1,5 +1,6 @@
 module
 
+public meta import Lean
 public import Flapjack.Compiler.Inference.EnvRel
 public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Infer.Operations
@@ -8,11 +9,18 @@ public import Flapjack.Compiler.Inference.Infer.Pattern
 public import Flapjack.Compiler.Inference.Infer.Primitive
 public import Flapjack.Compiler.Inference.Infer.Core
 public import Flapjack.Compiler.Inference.Infer.DeBruijn
+public import Flapjack.Compiler.Inference.InferProps.ClosedSubst
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess
 public import Flapjack.Compiler.Inference.InferProps.Keeps
+public import Flapjack.Compiler.Inference.InferProps.TypeSubstWalkstar
+public import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 public import Flapjack.Compiler.Inference.InferProps.Structural
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Idempotent
+public import Flapjack.Compiler.Inference.EnvRel.NamedSubst
+public import Flapjack.TypeSysProps.Abbrev
+public import Flapjack.TypeSysProps.Environment
+public import Flapjack.TypeSoundInvariants
 public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
@@ -36,7 +44,9 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess
   Flapjack.Compiler.Inference.InferProps.Success
   Flapjack.Compiler.Inference.InferProps.Structural
+  Flapjack.Compiler.Inference.InferProps.TypeSubstWalkstar
   Flapjack.Compiler.Inference.Unify
+  Flapjack.TypeSoundInvariants
   Flapjack.Translator.Monadic.MonadBase
 
 private theorem finiteMapWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) :
@@ -880,78 +890,25 @@ private theorem constrainOpWfs (l : LocErrInfo) (op : Op) (ts : List InferT)
     tWfs st.subst → tWfs st'.subst :=
   keepsConstrainOpModel wfsStep l op ts st t st' h
 
-private inductive UnifyChain : HolFiniteMapExact Nat InferT →
-    List (InferT × InferT × HolFiniteMapExact Nat InferT) →
-    HolFiniteMapExact Nat InferT → Prop where
-  | nil (s : HolFiniteMapExact Nat InferT) : UnifyChain s [] s
-  | cons {s0 s1 sf : HolFiniteMapExact Nat InferT}
-      {a b : InferT}
-      {rest : List (InferT × InferT × HolFiniteMapExact Nat InferT)}
-      (huni : tUnifyModel s0 a b = some s1)
-      (hrest : UnifyChain s1 rest sf) : UnifyChain s0 ((a, b, s1) :: rest) sf
+private theorem tWfs_step_unify {s0 s1 : HolFiniteMapExact Nat InferT}
+    {a b : InferT} (hw : tWfs s0)
+    (huni : tUnifyModel s0 a b = some s1) : tWfs s1 :=
+  tUnifyWfs s0 a b s1 ⟨hw, huni⟩
 
-private theorem walkEqOfUnifyCompletion
-    (s0 s1 s : HolFiniteMapExact Nat InferT) (a b : InferT)
-    (ts : List (InferT × InferT)) (n nextUvar : Nat)
+private theorem completionStep {s0 s1 s : HolFiniteMapExact Nat InferT}
+    {a b : InferT} {c : List (InferT × InferT)} {n u : Nat}
     (hw : tWfs s0) (huni : tUnifyModel s0 a b = some s1)
-    (hsub : subCompletion n nextUvar s1 ts s) :
-    tWalkstar s a = tWalkstar s b := by
+    (hsub : subCompletion n u s1 c s) :
+    convertT (tWalkstar s a) = convertT (tWalkstar s b) ∧
+      ∃ c', subCompletion n u s0 c' s := by
   have hw1 : tWfs s1 := tUnifyWfs s0 a b s1 ⟨hw, huni⟩
   have heq : tWalkstar s1 a = tWalkstar s1 b :=
     tUnifyApply s0 s1 a b ⟨hw, huni⟩
-  exact subCompletionApply n nextUvar s1 ts s a b ⟨hw1, heq, hsub⟩
-
-private theorem unifyChainSound
-    (s0 sf s : HolFiniteMapExact Nat InferT)
-    (steps : List (InferT × InferT × HolFiniteMapExact Nat InferT))
-    (ts : List (InferT × InferT)) (n nextUvar : Nat)
-    (hw : tWfs s0) (hchain : UnifyChain s0 steps sf)
-    (hsub : subCompletion n nextUvar sf ts s) :
-    tWfs sf ∧
-      (∀ p ∈ steps, tWalkstar s p.1 = tWalkstar s p.2.1) ∧
-      subCompletion n nextUvar s0
-        ((steps.map (fun p => (p.1, p.2.1))) ++ ts) s := by
-  induction hchain generalizing ts with
-  | nil s =>
-    refine ⟨hw, ?_, ?_⟩
-    · intro p hp
-      simp at hp
-    · simpa using hsub
-  | @cons s0 s1 sf a b rest huni hrest ih =>
-    have hw1 : tWfs s1 := tUnifyWfs s0 a b s1 ⟨hw, huni⟩
-    obtain ⟨hwF, heqs, hsub1⟩ := ih ts hw1 hsub
-    have hpre := subCompletionUnify2 a b s0
-      (rest.map (fun q => (q.1, q.2.1)) ++ ts) s1 n s nextUvar ⟨huni, hsub1⟩
-    refine ⟨hwF, ?_, ?_⟩
-    · intro p hp
-      simp only [List.mem_cons] at hp
-      rcases hp with rfl | hp
-      · exact walkEqOfUnifyCompletion s0 s1 s a b
-          (rest.map (fun q => (q.1, q.2.1)) ++ ts) n nextUvar hw huni hsub1
-      · exact heqs p hp
-    · simpa [List.map_cons, List.cons_append] using hpre
-
-private theorem chainFacts
-    (s0 sf s : HolFiniteMapExact Nat InferT)
-    (steps : List (InferT × InferT × HolFiniteMapExact Nat InferT))
-    (c : List (InferT × InferT)) (n nextUvar : Nat)
-    (hw : tWfs s0) (hchain : UnifyChain s0 steps sf)
-    (hsub : subCompletion n nextUvar sf c s) :
-    tWfs s ∧ ∀ p ∈ steps, tWalkstar s p.1 = tWalkstar s p.2.1 := by
-  obtain ⟨hwF, heqs, _⟩ :=
-    unifyChainSound s0 sf s steps c n nextUvar hw hchain hsub
-  exact ⟨subCompletionWfs n nextUvar sf c s ⟨hwF, hsub⟩, heqs⟩
-
-private theorem subCompletionPrependPure
-    (s1 s2 s : HolFiniteMapExact Nat InferT)
-    (ts extra : List (InferT × InferT)) (n nextUvar : Nat)
-    (hpure : pureAddConstraints s1 ts s2)
-    (hsub : subCompletion n nextUvar s2 extra s) :
-    subCompletion n nextUvar s1 (ts ++ extra) s := by
-  unfold subCompletion at hsub ⊢
-  rcases hsub with ⟨hpure2, hcov, hcheck⟩
-  exact ⟨(pureAddConstraintsAppend s1 ts s extra).2 ⟨s2, hpure, hpure2⟩,
-    hcov, hcheck⟩
+  have hwalk : tWalkstar s a = tWalkstar s b :=
+    subCompletionApply n u s1 c s a b ⟨hw1, heq, hsub⟩
+  refine ⟨congrArg convertT hwalk, ?_⟩
+  refine ⟨(a, b) :: c, ?_⟩
+  exact subCompletionUnify2 a b s0 c s1 n s u ⟨huni, hsub⟩
 
 private theorem pureAddConstraints_zip_replicate_walk
     (ts : List InferT) (a : InferT)
@@ -982,41 +939,104 @@ private theorem pureAddConstraints_zip_replicate_walk
   rcases hxmap with ⟨_, hxEq⟩
   exact hxEq
 
-private theorem convEqAppNilOfStep
-    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
-    (a : InferT) (n : Nat)
-    (h : tWalkstar s a = tWalkstar s (.app [] n)) :
-    convertT (tWalkstar s a) = .app [] n := by
-  rw [h, convertT_appNil s hw n]
-
-private theorem convEqAppOfStep
-    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
-    (a : InferT) (args : List InferT) (tc : Nat)
-    (h : tWalkstar s a = tWalkstar s (.app args tc)) :
-    convertT (tWalkstar s a) =
-      .app (args.map (fun x => convertT (tWalkstar s x))) tc := by
-  rw [h, convertT_tWalkstar_app s hw args tc]
-
-private theorem convEqResultNil
-    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
-    (t : InferT) (n : Nat) (ht : .app [] n = t) :
-    convertT (tWalkstar s t) = .app [] n := by
-  rw [← ht, convertT_appNil s hw n]
-
-private theorem convEqResultApp
-    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
-    (t : InferT) (args : List InferT) (tc : Nat)
-    (ht : .app args tc = t) :
-    convertT (tWalkstar s t) =
-      .app (args.map (fun x => convertT (tWalkstar s x))) tc := by
-  rw [← ht, convertT_tWalkstar_app s hw args tc]
-
-private theorem tWfsFreshStateSubst
-    (st st'' : InferState) (v : InferT)
-    (hfresh : freshUvar (ε := Option Locs × MlString) st = (.success v, st''))
-    (hw : tWfs st.subst) : tWfs st''.subst := by
-  rcases (freshUvarSuccess st v st'').mp hfresh with ⟨_, rfl⟩
-  simpa using hw
+local macro "op_sound" n:num : tactic => do
+  let sI := Lean.mkIdent `s
+  let tenvI := Lean.mkIdent `tenv
+  let stI := Lean.mkIdent `st
+  let st'I := Lean.mkIdent `st'
+  let cI := Lean.mkIdent `c
+  let lI := Lean.mkIdent `l
+  let opI := Lean.mkIdent `op
+  let tsI := Lean.mkIdent `ts
+  let tI := Lean.mkIdent `t
+  let hrunI := Lean.mkIdent `hrun
+  let hwI := Lean.mkIdent `hw
+  let hsubI := Lean.mkIdent `hsub
+  let hst'I := Lean.mkIdent `hst'
+  let hvI := Lean.mkIdent `hv
+  let hfreshI := Lean.mkIdent `hfresh
+  let st''I := Lean.mkIdent `st''
+  let uvarI := Lean.mkIdent `uvar
+  let huni1I := Lean.mkIdent `huni1
+  let huni2I := Lean.mkIdent `huni2
+  let huni3I := Lean.mkIdent `huni3
+  let huni4I := Lean.mkIdent `huni4
+  let huni5I := Lean.mkIdent `huni5
+  let steps ← match n.getNat with
+    | 0 => `(tactic| skip)
+    | 1 => `(tactic| (
+        obtain ⟨hconv1, _, _⟩ := completionStep hwStart ($huni1I) ($hsubI)))
+    | 2 => `(tactic| (
+        have hw1 := tWfs_step_unify hwStart ($huni1I)
+        obtain ⟨hconv2, _, hsub2⟩ := completionStep hw1 ($huni2I) ($hsubI)
+        obtain ⟨hconv1, _, _⟩ := completionStep hwStart ($huni1I) hsub2))
+    | 3 => `(tactic| (
+        have hw1 := tWfs_step_unify hwStart ($huni1I)
+        have hw2 := tWfs_step_unify hw1 ($huni2I)
+        obtain ⟨hconv3, _, hsub3⟩ := completionStep hw2 ($huni3I) ($hsubI)
+        obtain ⟨hconv2, _, hsub2⟩ := completionStep hw1 ($huni2I) hsub3
+        obtain ⟨hconv1, _, _⟩ := completionStep hwStart ($huni1I) hsub2))
+    | 4 => `(tactic| (
+        have hw1 := tWfs_step_unify hwStart ($huni1I)
+        have hw2 := tWfs_step_unify hw1 ($huni2I)
+        have hw3 := tWfs_step_unify hw2 ($huni3I)
+        obtain ⟨hconv4, _, hsub4⟩ := completionStep hw3 ($huni4I) ($hsubI)
+        obtain ⟨hconv3, _, hsub3⟩ := completionStep hw2 ($huni3I) hsub4
+        obtain ⟨hconv2, _, hsub2⟩ := completionStep hw1 ($huni2I) hsub3
+        obtain ⟨hconv1, _, _⟩ := completionStep hwStart ($huni1I) hsub2))
+    | 5 => `(tactic| (
+        have hw1 := tWfs_step_unify hwStart ($huni1I)
+        have hw2 := tWfs_step_unify hw1 ($huni2I)
+        have hw3 := tWfs_step_unify hw2 ($huni3I)
+        have hw4 := tWfs_step_unify hw3 ($huni4I)
+        obtain ⟨hconv5, _, hsub5⟩ := completionStep hw4 ($huni5I) ($hsubI)
+        obtain ⟨hconv4, _, hsub4⟩ := completionStep hw3 ($huni4I) hsub5
+        obtain ⟨hconv3, _, hsub3⟩ := completionStep hw2 ($huni3I) hsub4
+        obtain ⟨hconv2, _, hsub2⟩ := completionStep hw1 ($huni2I) hsub3
+        obtain ⟨hconv1, _, _⟩ := completionStep hwStart ($huni1I) hsub2))
+    | _ => Lean.Macro.throwError "op_sound: expected 0..5"
+  `(tactic| (
+    have hwS : tWfs ($sI) :=
+      subCompletionWfs (numTvs ($tenvI)) (($st'I)).nextUvar (($st'I)).subst
+        ($cI) ($sI)
+        ⟨constrainOpWfs ($lI) ($opI) ($tsI) ($stI) ($tI) ($st'I) ($hrunI) ($hwI),
+          ($hsubI)⟩
+    subst $opI
+    subst $tsI
+    try simp only [($hst'I)] at *
+    try simp only [InferState.subst] at *
+    first
+    | (have hwStart : tWfs (($st''I)).subst := by
+         have hsubst : (($st''I)).subst = (($stI)).subst := by
+           first
+           | (obtain ⟨_, hEq⟩ :=
+                (freshUvarSuccess ($stI) ($tI) ($st''I)).mp ($hfreshI)
+              simp [hEq])
+           | (obtain ⟨_, hEq⟩ :=
+                (freshUvarSuccess ($stI) ($uvarI) ($st''I)).mp ($hfreshI)
+              simp [hEq])
+         rw [hsubst]
+         exact ($hwI))
+    | (have hwStart : tWfs (($stI)).subst := ($hwI))
+    | (have hwStart : tWfs (($st'I)).subst := ($hwI))
+    $steps
+    first
+    | simp only [← ($hvI)] at *
+    | skip
+    try simp only [convertT_tWalkstar_app ($sI) hwS, convertT_appNil ($sI) hwS,
+      List.map_cons, List.map_nil] at *
+    all_goals first
+    | simp_all [typeOp, Tint, TintNum, Tchar, TcharNum, Tstring,
+        TstringNum, Tword8, Tword8Num, Tword64, Tword64Num, Tword8array,
+        Tword8arrayNum, Tref, TrefNum, Tfn, TfnNum, Ttup, TtupNum,
+        Tvector, TvectorNum, Tarray, TarrayNum, Tlist, TlistNum, Tbool,
+        TboolNum, Tdouble, TdoubleNum, Core.wordTc, typeOf_eq_app_tNumOf]
+    | simp_all [typeOp, Tint, TintNum, Tchar, TcharNum, Tstring,
+        TstringNum, Tword8, Tword8Num, Tword64, Tword64Num, Tword8array,
+        Tword8arrayNum, Tref, TrefNum, Tfn, TfnNum, Ttup, TtupNum,
+        Tvector, TvectorNum, Tarray, TarrayNum, Tlist, TlistNum, Tbool,
+        TboolNum, Tdouble, TdoubleNum, Core.wordTc, typeOf_eq_app_tNumOf]
+  ))
 
 /-- The canonical map parameter witness for `constrain_op_sound`'s final map. -/
 theorem holFmapAsFiniteSupportParamWitness_constrainOpSound_s
@@ -1032,7 +1052,11 @@ with a well-formed initial substitution yields a declaratively well-typed
 operator application after completion. The constraint-unification model uses
 `tUnifyModel` and `tWalkstar` equal to HOL's definitions for well-formed
 substitutions only. This theorem carries HOL's `t_wfs st.subst` premise and
-completion implies well-formedness of the final `s`. -/
+completion implies well-formedness of the final `s`.
+Length note: HOL proof is 25 lines (470-494) plus the 16-line binop_tac
+(436-451). The Lean theorem proof is 135 lines, the shared op_sound macro is
+100 lines, and the private completionStep, conversion and replicate helpers add
+about 100 lines, about 335 lines in total (about 3x the HOL proof plus tactic). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sound"
   (fmap_as_finite_support_parameters := [s])]
 theorem constrainOpSound (st : InferState) (tenv : TenvValExp)
@@ -1094,647 +1118,81 @@ theorem constrainOpSound (st : InferState) (tenv : TenvValExp)
         rcases harg with ⟨x, hx, rfl⟩
         exact hArgConv x hx
       · simp [hsupp, hlen, failwith] at hrunA
-  · rcases h with ⟨p, p0, t1, s1, hop, hsupp, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [] (Core.tNumOf p), s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hconv1 : convertT (tWalkstar s t1) = .app [] (Core.tNumOf p) := by
-      have h1 := congrArg convertT
-        (heqs (t1, .app [] (Core.tNumOf p), s1) (by simp))
-      rw [convertT_appNil s hwS (Core.tNumOf p)] at h1
-      exact h1
-    have hconvT : convertT (tWalkstar s t) = .app [] (Core.tNumOf p0) := by
-      rw [← hv, convertT_appNil s hwS (Core.tNumOf p0)]
-    have htype1 : convertT (tWalkstar s t1) = typeOf p := by
-      rw [hconv1, ← typeOf_eq_app_tNumOf p]
-    have htypeT : convertT (tWalkstar s t) = typeOf p0 := by
-      rw [hconvT, ← typeOf_eq_app_tNumOf p0]
-    have hsupp' : supportedConversion p p0 = true := by
-      simpa using hsupp
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨htype1, htypeT, hsupp'⟩
-  · rcases h with ⟨w, sh, n, t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, t, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have h12 : convertT (tWalkstar s t1) = convertT (tWalkstar s t) :=
-      congrArg convertT (heqs (t1, t, s1) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] (Core.wordTc w) :=
-      convEqResultNil s hwS t (Core.wordTc w) hv
-    cases w with
-    | w8 =>
-      have h1 : convertT (tWalkstar s t1) = Tword8 := by
-        rw [h12, hres]
-        simp [Core.wordTc, Tword8, Tword8Num]
-      have h2 : convertT (tWalkstar s t) = Tword8 := by
-        rw [hres]
-        simp [Core.wordTc, Tword8, Tword8Num]
-      simp only [List.map_cons, List.map_nil, typeOp]
-      exact ⟨h1, h2⟩
-    | w64 =>
-      have h1 : convertT (tWalkstar s t1) = Tword64 := by
-        rw [h12, hres]
-        simp [Core.wordTc, Tword64, Tword64Num]
-      have h2 : convertT (tWalkstar s t) = Tword64 := by
-        rw [hres]
-        simp [Core.wordTc, Tword64, Tword64Num]
-      simp only [List.map_cons, List.map_nil, typeOp]
-      exact ⟨h1, h2⟩
-  · rcases h with ⟨t1, t2, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, t2, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have h12 := congrArg convertT (heqs (t1, t2, s1) (by simp))
-    have hres := convEqResultNil s hwS t 1 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨h12, hres⟩
+  · rcases h with ⟨p, p0, t1, s1, hop, hsupp, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨w, sh, n, t1, s1, hop, hts, huni1, hst', hv⟩
+    cases w
+    all_goals op_sound 1
+  · rcases h with ⟨t1, t2, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨test0, p, t1, s1, t1', s2, hop, hsupp, hts,
         huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] (Core.tNumOf p), s1),
-        (t1', .app [] (Core.tNumOf p), s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] (Core.tNumOf p) :=
-      convEqAppNilOfStep s hwS t1 (Core.tNumOf p)
-        (heqs (t1, .app [] (Core.tNumOf p), s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] (Core.tNumOf p) :=
-      convEqAppNilOfStep s hwS t1' (Core.tNumOf p)
-        (heqs (t1', .app [] (Core.tNumOf p), s2) (by simp))
-    have htype1 : convertT (tWalkstar s t1) = typeOf p := by
-      rw [hc1, ← typeOf_eq_app_tNumOf p]
-    have htype2 : convertT (tWalkstar s t1') = typeOf p := by
-      rw [hc2, ← typeOf_eq_app_tNumOf p]
-    have hres : convertT (tWalkstar s t) = .app [] 1 :=
-      convEqResultNil s hwS t 1 hv
-    have hsupp' : supportedTest test0 p = true := by
-      simpa using hsupp
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨htype1.trans htype2.symm, hres, htype1, hsupp'⟩
-  · rcases h with ⟨t1, t2, st'', s1, hop, hts, hfresh, huni, hst'⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' t hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [t2, t] 4, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hconv : convertT (tWalkstar s t1) =
-        .app [convertT (tWalkstar s t2), convertT (tWalkstar s t)] 4 := by
-      have h := heqs (t1, .app [t2, t] 4, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t2, t] 4 h
-      simpa using hc
-    simp only [List.map_cons, List.map_nil, typeOp]
-    simpa [Tfn, TfnNum] using hconv
-  · rcases h with ⟨t1, t2, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [t2] 7, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hconv1 : convertT (tWalkstar s t1) =
-        .app [convertT (tWalkstar s t2)] 7 := by
-      have h := heqs (t1, .app [t2] 7, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t2] 7 h
-      simpa using hc
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨by simpa [Tref, TrefNum] using hconv1,
-      by simpa [Ttup, TtupNum] using hres⟩
-  · rcases h with ⟨t0, hop, hts, hv, hst⟩
-    subst op
-    subst ts
-    have hwF : tWfs st'.subst := by
-      simpa [← hst] using hw
-    have hwS : tWfs s :=
-      subCompletionWfs (numTvs tenv) st'.nextUvar st'.subst c s ⟨hwF, hsub⟩
-    have hres : convertT (tWalkstar s t) =
-        Tref (convertT (tWalkstar s t0)) := by
-      rw [← hv, convertT_tWalkstar_app s hwS [t0] 7]
-      simp [Tref, TrefNum]
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact hres
-  · rcases h with ⟨t1, st'', s1, hop, hts, hfresh, huni, hst'⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' t hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [t] 7, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hconv1 : convertT (tWalkstar s t1) =
-        .app [convertT (tWalkstar s t)] 7 := by
-      have h := heqs (t1, .app [t] 7, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t] 7 h
-      simpa using hc
-    simp only [List.map_cons, List.map_nil, typeOp]
-    simpa [Tref, TrefNum] using hconv1
+    op_sound 2
+  · rcases h with ⟨t1, t2, st'', s1, hop, hts, hfresh, huni1, hst'⟩
+    op_sound 1
+  · rcases h with ⟨t1, t2, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t0, hop, hts, hv, hst'⟩
+    op_sound 0
+  · rcases h with ⟨t1, st'', s1, hop, hts, hfresh, huni1, hst'⟩
+    op_sound 1
   · rcases h with ⟨t1, s1, t1', s2, hop, hts, huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] 5, s1), (t1', .app [] 12, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1 5
-        (heqs (t1, .app [] 5, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 12 :=
-      convEqAppNilOfStep s hwS t1' 12
-        (heqs (t1', .app [] 12, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 13 :=
-      convEqResultNil s hwS t 13 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
+    op_sound 2
   · rcases h with ⟨t1, s1, t1', s2, hop, hts, huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] 13, s1), (t1', .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1 13
-        (heqs (t1, .app [] 13, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 12 :=
-      convEqResultNil s hwS t 12 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
-  · rcases h with ⟨t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [] 13, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1 13
-        (heqs (t1, .app [] 13, s1) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 5 :=
-      convEqResultNil s hwS t 5 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hres⟩
+    op_sound 2
+  · rcases h with ⟨t1, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨t1, s1, t1', s2, t1'', s3, hop, hts,
         huni1, huni2, huni3, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s3 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s3 s
-      [(t1, .app [] 13, s1), (t1', .app [] 5, s2),
-        (t1'', .app [] 12, s3)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni1 (.cons huni2 (.cons huni3 (.nil s3)))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1 13
-        (heqs (t1, .app [] 13, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hc3 : convertT (tWalkstar s t1'') = .app [] 12 :=
-      convEqAppNilOfStep s hwS t1'' 12
-        (heqs (t1'', .app [] 12, s3) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hc3, hres⟩
+    op_sound 3
   · rcases h with ⟨t1, s1, t1', s2, t1'', s3, hop, hts,
         huni1, huni2, huni3, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s3 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s3 s
-      [(t1, t, s1), (t1', .app [] 5, s2),
-        (t1'', .app [] 5, s3)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni1 (.cons huni2 (.cons huni3 (.nil s3)))) hsubF
-    have hres : convertT (tWalkstar s t) = .app [] 8 :=
-      convEqResultNil s hwS t 8 hv
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 := by
-      have h := congrArg convertT (heqs (t1, t, s1) (by simp))
-      rw [hres] at h
-      exact h
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hc3 : convertT (tWalkstar s t1'') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1'' 5
-        (heqs (t1'', .app [] 5, s3) (by simp))
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hc3, hres⟩
+    op_sound 3
   · rcases h with ⟨t1, s1, t1', s2, t1'', s3, t1_4, s4, t1_5, s5,
         hop, hts, huni1, huni2, huni3, huni4, huni5, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s5 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s5 s
-      [(t1, .app [] 8, s1), (t1', .app [] 5, s2),
-        (t1'', .app [] 5, s3), (t1_4, .app [] 13, s4),
-        (t1_5, .app [] 5, s5)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni1 (.cons huni2 (.cons huni3
-        (.cons huni4 (.cons huni5 (.nil s5)))))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 :=
-      convEqAppNilOfStep s hwS t1 8
-        (heqs (t1, .app [] 8, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hc3 : convertT (tWalkstar s t1'') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1'' 5
-        (heqs (t1'', .app [] 5, s3) (by simp))
-    have hc4 : convertT (tWalkstar s t1_4) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1_4 13
-        (heqs (t1_4, .app [] 13, s4) (by simp))
-    have hc5 : convertT (tWalkstar s t1_5) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1_5 5
-        (heqs (t1_5, .app [] 5, s5) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hc3, hc4, hc5, hres⟩
+    op_sound 5
   · rcases h with ⟨t1, s1, t1', s2, t1'', s3, hop, hts,
         huni1, huni2, huni3, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s3 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s3 s
-      [(t1, .app [] 13, s1), (t1', .app [] 5, s2),
-        (t1'', .app [] 5, s3)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni1 (.cons huni2 (.cons huni3 (.nil s3)))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1 13
-        (heqs (t1, .app [] 13, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hc3 : convertT (tWalkstar s t1'') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1'' 5
-        (heqs (t1'', .app [] 5, s3) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 8 :=
-      convEqResultNil s hwS t 8 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hc3, hres⟩
+    op_sound 3
   · rcases h with ⟨t1, s1, t1', s2, t1'', s3, t1_4, s4, t1_5, s5,
         hop, hts, huni1, huni2, huni3, huni4, huni5, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s5 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s5 s
-      [(t1, .app [] 13, s1), (t1', .app [] 5, s2),
-        (t1'', .app [] 5, s3), (t1_4, .app [] 13, s4),
-        (t1_5, .app [] 5, s5)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni1 (.cons huni2 (.cons huni3
-        (.cons huni4 (.cons huni5 (.nil s5)))))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1 13
-        (heqs (t1, .app [] 13, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hc3 : convertT (tWalkstar s t1'') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1'' 5
-        (heqs (t1'', .app [] 5, s3) (by simp))
-    have hc4 : convertT (tWalkstar s t1_4) = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1_4 13
-        (heqs (t1_4, .app [] 13, s4) (by simp))
-    have hc5 : convertT (tWalkstar s t1_5) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1_5 5
-        (heqs (t1_5, .app [] 5, s5) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hc3, hc4, hc5, hres⟩
-  · rcases h with ⟨t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [.app [] 2] 6, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hchar : convertT (tWalkstar s (.app [] 2)) = .app [] 2 :=
-      convertT_appNil s hwS 2
-    have hconv1 : convertT (tWalkstar s t1) = Tlist Tchar := by
-      have h := heqs (t1, .app [.app [] 2] 6, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [.app [] 2] 6 h
-      simp only [List.map_cons, List.map_nil] at hc
-      rw [hchar] at hc
-      simpa [Tlist, TlistNum, Tchar, TcharNum] using hc
-    have hres : convertT (tWalkstar s t) = .app [] 8 :=
-      convEqResultNil s hwS t 8 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hconv1, hres⟩
-  · rcases h with ⟨t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [] 8, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 :=
-      convEqAppNilOfStep s hwS t1 8
-        (heqs (t1, .app [] 8, s1) (by simp))
-    have hchar : convertT (tWalkstar s (.app [] 2)) = .app [] 2 :=
-      convertT_appNil s hwS 2
-    have hres : convertT (tWalkstar s t) = Tlist Tchar := by
-      have h := convEqResultApp s hwS t [.app [] 2] 6 hv
-      simp only [List.map_cons, List.map_nil] at h
-      rw [hchar] at h
-      simpa [Tlist, TlistNum, Tchar, TcharNum] using h
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hres⟩
+    op_sound 5
+  · rcases h with ⟨t1, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t1, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨t1, s1, t1', s2, hop, hts, huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] 8, s1), (t1', .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 :=
-      convEqAppNilOfStep s hwS t1 8
-        (heqs (t1, .app [] 8, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 2 :=
-      convEqResultNil s hwS t 2 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
-  · rcases h with ⟨t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [] 8, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 :=
-      convEqAppNilOfStep s hwS t1 8
-        (heqs (t1, .app [] 8, s1) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 5 :=
-      convEqResultNil s hwS t 5 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hres⟩
-  · rcases h with ⟨t1, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [t] 6, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hres : convertT (tWalkstar s t) = .app [] 8 :=
-      convEqResultNil s hwS t 8 hv
-    have hc1 : convertT (tWalkstar s t1) = Tlist Tstring := by
-      have h := convEqAppOfStep s hwS t1 [t] 6
-        (heqs (t1, .app [t] 6, s1) (by simp))
-      simp only [List.map_cons, List.map_nil] at h
-      rw [hres] at h
-      simpa [Tlist, TlistNum, Tstring, TstringNum] using h
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hres⟩
-  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' uvar hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [uvar] 6, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hc1 := convEqAppOfStep s hwS t1 [uvar] 6
-      (heqs (t1, .app [uvar] 6, s1) (by simp))
-    have hres := convEqResultApp s hwS t [uvar] 10 hv
-    simp only [List.map_cons, List.map_nil] at hc1 hres
-    simp only [List.map_cons, List.map_nil]
-    rw [hc1, hres]
-    simp only [typeOp]
-    exact ⟨trivial, trivial⟩
+    op_sound 2
+  · rcases h with ⟨t1, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t1, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨t1, t2, st'', s1, s2, hop, hts, hfresh,
         huni1, huni2, hst'⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' t hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s2 s
-      [(t1, .app [t] 10, s1), (t2, .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hwSt'' (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [convertT (tWalkstar s t)] 10 := by
-      have h := heqs (t1, .app [t] 10, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t] 10 h
-      simpa using hc
-    have hc2 : convertT (tWalkstar s t2) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t2 5
-        (heqs (t2, .app [] 5, s2) (by simp))
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc2, hc1.symm⟩
-  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' uvar hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [uvar] 10, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hc1 := convEqAppOfStep s hwS t1 [uvar] 10
-      (heqs (t1, .app [uvar] 10, s1) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 5 :=
-      convEqResultNil s hwS t 5 hv
-    simp only [List.map_cons, List.map_nil] at hc1
-    simp only [List.map_cons, List.map_nil]
-    rw [hc1]
-    simp only [typeOp]
-    exact ⟨trivial, hres⟩
-  · rcases h with ⟨t1, t2, s1, hop, hts, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s1 s
-      [(t1, .app [] 5, s1)] c (numTvs tenv) st'.nextUvar hw
-      (.cons huni (.nil s1)) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1 5
-        (heqs (t1, .app [] 5, s1) (by simp))
-    have hres := convEqResultApp s hwS t [t2] 0 hv
-    simp only [List.map_cons, List.map_nil] at hres
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hres⟩
-  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' uvar hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [] 9, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 9 :=
-      convEqAppNilOfStep s hwS t1 9
-        (heqs (t1, .app [] 9, s1) (by simp))
-    have hres := convEqResultApp s hwS t [uvar] 0 hv
-    simp only [List.map_cons, List.map_nil] at hres
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, ⟨convertT (tWalkstar s uvar), hres⟩⟩
+    op_sound 2
+  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t1, t2, s1, hop, hts, huni1, hst', hv⟩
+    op_sound 1
+  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨t1, t2, st'', s1, s2, hop, hts, hfresh,
         huni1, huni2, hst'⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' t hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s2 s
-      [(t1, .app [t] 0, s1), (t2, .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hwSt'' (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [convertT (tWalkstar s t)] 0 := by
-      have h := heqs (t1, .app [t] 0, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t] 0 h
-      simpa using hc
-    have hc2 : convertT (tWalkstar s t2) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t2 5
-        (heqs (t2, .app [] 5, s2) (by simp))
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc2, hc1.symm⟩
-  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni, hst', hv⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' uvar hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s1 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s1 s
-      [(t1, .app [uvar] 0, s1)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni (.nil s1)) hsubF
-    have hc1 := convEqAppOfStep s hwS t1 [uvar] 0
-      (heqs (t1, .app [uvar] 0, s1) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 5 :=
-      convEqResultNil s hwS t 5 hv
-    simp only [List.map_cons, List.map_nil] at hc1
-    simp only [List.map_cons, List.map_nil]
-    rw [hc1]
-    simp only [typeOp]
-    exact ⟨trivial, hres⟩
+    op_sound 2
+  · rcases h with ⟨t1, uvar, st'', s1, hop, hts, hfresh, huni1, hst', hv⟩
+    op_sound 1
   · rcases h with ⟨t1, t2, t3, s1, s2, hop, hts,
         huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [t3] 0, s1), (t2, .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) =
-        .app [convertT (tWalkstar s t3)] 0 := by
-      have h := heqs (t1, .app [t3] 0, s1) (by simp)
-      have hc := convEqAppOfStep s hwS t1 [t3] 0 h
-      simpa using hc
-    have hc2 : convertT (tWalkstar s t2) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t2 5
-        (heqs (t2, .app [] 5, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
+    op_sound 2
   · rcases h with ⟨t1, t2, uvar, st'', s1, s2, hop, hts, hfresh,
         huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hwSt'' : tWfs st''.subst :=
-      tWfsFreshStateSubst st st'' uvar hfresh hw
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st''.subst s2 s
-      [(t1, t, s1), (t2, t, s2)] c (numTvs tenv) st'.nextUvar hwSt''
-      (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = convertT (tWalkstar s t) :=
-      congrArg convertT (heqs (t1, t, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t2) = convertT (tWalkstar s t) :=
-      congrArg convertT (heqs (t2, t, s2) (by simp))
-    have hres := convEqResultApp s hwS t [uvar] 6 hv
-    simp only [List.map_cons, List.map_nil] at hres
-    have h1 : convertT (tWalkstar s t1) = .app [convertT (tWalkstar s uvar)] 6 :=
-      hc1.trans hres
-    have h2 : convertT (tWalkstar s t2) = .app [convertT (tWalkstar s uvar)] 6 :=
-      hc2.trans hres
-    simp only [List.map_cons, List.map_nil]
-    rw [h1]
-    simp only [typeOp]
-    exact ⟨trivial, h2, hc2.symm⟩
+    op_sound 2
   · rcases h with ⟨t1, s1, t1', s2, hop, hts, huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] 5, s1), (t1', .app [] 5, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1 5
-        (heqs (t1, .app [] 5, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 5 :=
-      convEqAppNilOfStep s hwS t1' 5
-        (heqs (t1', .app [] 5, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
+    op_sound 2
   · rcases h with ⟨m, t1, s1, t1', s2, hop, hts,
         huni1, huni2, hst', hv⟩
-    subst op
-    subst ts
-    have hsubF : subCompletion (numTvs tenv) st'.nextUvar s2 c s := by
-      simpa [hst'] using hsub
-    obtain ⟨hwS, heqs⟩ := chainFacts st.subst s2 s
-      [(t1, .app [] 8, s1), (t1', .app [] 13, s2)] c (numTvs tenv)
-      st'.nextUvar hw (.cons huni1 (.cons huni2 (.nil s2))) hsubF
-    have hc1 : convertT (tWalkstar s t1) = .app [] 8 :=
-      convEqAppNilOfStep s hwS t1 8
-        (heqs (t1, .app [] 8, s1) (by simp))
-    have hc2 : convertT (tWalkstar s t1') = .app [] 13 :=
-      convEqAppNilOfStep s hwS t1' 13
-        (heqs (t1', .app [] 13, s2) (by simp))
-    have hres : convertT (tWalkstar s t) = .app [] 9 :=
-      convEqResultNil s hwS t 9 hv
-    simp only [List.map_cons, List.map_nil, typeOp]
-    exact ⟨hc1, hc2, hres⟩
+    op_sound 2
 
 end Flapjack.Compiler.Inference.InferESound
