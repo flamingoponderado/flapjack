@@ -604,7 +604,7 @@ The underlying inference model definition is equal to HOL's definition for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 49 lines from the Theorem line through QED (1880-1928);
-the Lean proof uses the shared GoodS/YieldsS helpers in this file (1516 lines
+the Lean proof uses the shared GoodS/YieldsS helpers in this file (1537 lines
 across all three check_s theorems and their shared helpers). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_check_s"]
 theorem constrainOpCheckS (l : LocErrInfo) (tvs : Nat) (op : Op)
@@ -917,7 +917,7 @@ well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 70 lines from the Theorem line through QED (1577-1646);
 the Lean proof uses the shared GoodS/YieldsS helpers and the mutual
-pattern-inference walk in this file (1516 lines across all three check_s
+pattern-inference walk in this file (1537 lines across all three check_s
 theorems and their shared helpers). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_check_s"]
 theorem inferPatternCheckS :
@@ -1470,7 +1470,7 @@ well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 389 lines from the Theorem line through QED (1944-2332);
 the Lean proof uses the shared GoodS/YieldsS helpers and the mutual
-expression-inference walk in this file (1516 lines across all three check_s
+expression-inference walk in this file (1537 lines across all three check_s
 theorems and their shared helpers). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_check_s"]
 theorem inferExpCheckS :

@@ -224,9 +224,10 @@ private theorem topParse_of_success_cons_pts {s : List (Token × Locs)}
 /-- Original `parse_prog_correct0` (`parserProofScript.sml:11`): a failing
     `parse_prog` means the source parser returns `none`, and a successful
     `parse_prog` returns the same declarations with empty remaining input.
-    Length note: HOL is 51 lines from the Theorem line through QED; the Lean
-    file totals 337 lines including the shared `parse`/`TopParse` helpers and
-    the second theorem, about 4.3x overall and disclosed per Q27. -/
+    Length note: HOL is 51 lines for parse_prog_correct0 (11-61) and 16 lines
+    for parse_prog_correct (63-78), 67 total; the Lean file totals 351 lines
+    including the shared `parse`/`TopParse` helpers and the second theorem,
+    about 5.2x overall and disclosed per Q27. -/
 @[hol "cakeml/compiler/parsing/proofs/parserProofScript.sml" "parse_prog_correct0"]
 theorem parse_prog_correct0 (s : List (Token × Locs))
     (fl : Locs) (fe : List HolChar)

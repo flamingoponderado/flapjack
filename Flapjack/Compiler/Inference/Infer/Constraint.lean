@@ -31,9 +31,9 @@ theorem holFmapAsFiniteSupportWitness :
 /-- Original `add_constraint_def`: unify two inference types in the current
 finite-map substitution, reporting the normalized mismatch on failure.
 Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
-@[hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
-  (fmap_as_finite_support := [subst])]
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `add_constraint_def`. -/
 noncomputable def addConstraintModel (l : LocErrInfo) (a b : InferT) :
     M InferState Unit (Option Locs × MlString) := fun s =>
   match tUnifyModel s.subst a b with
@@ -43,9 +43,9 @@ noncomputable def addConstraintModel (l : LocErrInfo) (a b : InferT) :
 /-- Original `add_constraints_def`: unify paired lists of inference types in
 order, failing on the first mismatch or on differing list lengths.
 Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
-@[hol "cakeml/compiler/inference/inferScript.sml" "add_constraints_def"
-  (fmap_as_finite_support := [subst])]
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `add_constraints_def`. -/
 noncomputable def addConstraintsModel (l : LocErrInfo) : List InferT → List InferT →
     M InferState Unit (Option Locs × MlString)
   | [], [] => ret ()

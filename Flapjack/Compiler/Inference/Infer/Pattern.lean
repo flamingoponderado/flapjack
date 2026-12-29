@@ -31,9 +31,9 @@ mutual
 /-- Original `infer_p_def` pattern clauses: infer a pattern and its variable
 bindings in the source inference monad.
 Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
-@[hol "cakeml/compiler/inference/inferScript.sml" "infer_p_def"
-  (fmap_as_finite_support := [subst])]
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `infer_p_def`. -/
 noncomputable def inferPatternModel (l : LocErrInfo) (env : Env) :
     Pat → M InferState (InferT × PatternBindings) (Option Locs × MlString)
   | .pvar name => bind HOLState.freshUvar (fun t => ret (t, [(name, t)]))
@@ -74,9 +74,9 @@ termination_by p => sizeOf p
 /-- Original `infer_p_def` list clause: infer patterns left to right and append
 the bindings in source order.
 Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
-@[hol "cakeml/compiler/inference/inferScript.sml" "infer_p_def"
-  (fmap_as_finite_support := [subst])]
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `infer_p_def`. -/
 noncomputable def inferPatternsModel (l : LocErrInfo) (env : Env) :
     List Pat → M InferState (List InferT × PatternBindings) (Option Locs × MlString)
   | [] => ret ([], [])

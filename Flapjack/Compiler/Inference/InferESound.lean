@@ -620,8 +620,8 @@ theorem holFmapAsFiniteSupportParamWitness_letrecLemma_s
 
 /-- Original `letrec_lemma`: converting the fresh-uvar list of a mutually
 recursive block lines up with converting the inferred function types.
-Length note: HOL proof is 19 lines (392-410); Lean proof is about 50 lines
-(2.6x), mostly list-range arithmetic and the shifted-state induction. -/
+Length note: HOL proof is 19 lines (392-410); Lean proof is 54 lines
+(2.8x), mostly list-range arithmetic and the shifted-state induction. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "letrec_lemma"
   (fmap_as_finite_support_parameters := [s])]
 theorem letrecLemma {α β γ : Type} (funs : List (α × β × γ))
@@ -738,8 +738,8 @@ theorem holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstWalkstar_s
 
 /-- Original `infer_deBruijn_subst_walkstar`: normalizing a substitution whose
 entries are already normalized under a well-formed substitution gives the same
-walked type. Length note: HOL proof is 16 lines (501-516); Lean proof is about
-39 lines (2.4x), replaying infer_t induction with the list motive. -/
+walked type. Length note: HOL proof is 16 lines (501-516); Lean proof is 41 lines
+(2.6x), replaying infer_t induction with the list motive. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_deBruijn_subst_walkstar"
   (fmap_as_finite_support_parameters := [s])]
 theorem inferDeBruijnSubstWalkstar (ts : List InferT) (t : InferT)
@@ -1053,10 +1053,11 @@ operator application after completion. The constraint-unification model uses
 `tUnifyModel` and `tWalkstar` equal to HOL's definitions for well-formed
 substitutions only. This theorem carries HOL's `t_wfs st.subst` premise and
 completion implies well-formedness of the final `s`.
-Length note: HOL proof is 25 lines (470-494) plus the 16-line binop_tac
-(436-451). The Lean theorem proof is 135 lines, the shared op_sound macro is
-100 lines, and the private completionStep, conversion and replicate helpers add
-about 100 lines, about 335 lines in total (about 3x the HOL proof plus tactic). -/
+Length note: HOL is 30 lines from the Theorem line through QED (470-499),
+plus 16 lines for binop_tac (436-451); the Lean theorem proof is 135 lines,
+the shared op_sound macro is 100 lines, and the private completionStep,
+conversion and replicate helpers add about 100 lines, about 335 lines in
+total, about 11x the HOL theorem (about 7x with the tactic counted). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sound"
   (fmap_as_finite_support_parameters := [s])]
 theorem constrainOpSound (st : InferState) (tenv : TenvValExp)
@@ -1716,10 +1717,10 @@ declaratively well-typed pattern and binding environment after completion.
 The constraint-unification model uses `tUnifyModel` and `tWalkstar`, equal to
 HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice.
-Length note: HOL proof is 142 lines (249-390); the Lean proof is about 460
-lines of mutual case lemmas plus about 45 lines of shared helpers (about 3.6x),
-following HOL's case split and using `completionStep` and `subCompletionInferP`
-for the recursive states. -/
+Length note: HOL proof is 142 lines (249-390); the Lean proof is about 540
+lines including the mutual case lemmas, shared helpers and assembly (about
+3.8x), following HOL's case split and using `completionStep` and
+`subCompletionInferP` for the recursive states. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_p_sound"
   (fmap_as_finite_support_parameters := [s])]
 theorem inferPSound :
