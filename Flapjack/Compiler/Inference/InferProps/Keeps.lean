@@ -98,6 +98,118 @@ theorem keepsIgnoreBind (step : InferStep R) {α β ε : Type}
       simp only [Flapjack.Translator.Monadic.MonadBase.ignoreBind, eq] at hb
       simp at hb
 
+/-- A state-relation outcome for a monadic operation: on every successful run
+from a state satisfying `Pre`, the fresh-variable counter does not decrease and
+`Post` holds. -/
+def Yields (Pre : InferState → Prop) {α ε : Type} (op : M InferState α ε)
+    (Post : α → InferState → Prop) : Prop :=
+  ∀ s x s', op s = (.success x, s') → Pre s →
+    s.nextUvar ≤ s'.nextUvar ∧ Post x s'
+
+theorem yieldsRet {Pre : InferState → Prop} {α ε : Type}
+    {Post : α → InferState → Prop} (x : α)
+    (hpost : ∀ s, Pre s → Post x s) :
+    Yields Pre (ret (state := InferState) (exception := ε) x) Post := by
+  intro s x' s' h hPre
+  have h' := (retSuccess (state := InferState) (exception := ε) x s x' s').1 h
+  rcases h' with ⟨rfl, rfl⟩
+  exact ⟨le_refl _, hpost s hPre⟩
+
+theorem yieldsFailwith {Pre : InferState → Prop} {α error : Type}
+    {Post : α → InferState → Prop} (l : LocErrInfo) (msg : error) :
+    Yields Pre (failwith (state := InferState) (value := α) l msg) Post := by
+  intro s x s' h _
+  simp [failwith] at h
+
+theorem yieldsGuard {Pre : InferState → Prop} {error : Type}
+    {Post : Unit → InferState → Prop} (p : Bool) (l : LocErrInfo) (msg : error)
+    (hpost : ∀ s, Pre s → Post () s) :
+    Yields Pre (guard (state := InferState) p l msg) Post := by
+  intro s x s' h hPre
+  have h' := (guardSuccess p l msg s x s').1 h
+  rcases h' with ⟨_, hx, rfl⟩
+  cases hx
+  exact ⟨le_refl _, hpost s hPre⟩
+
+theorem yieldsLookupStEx {Pre : InferState → Prop} {α : Type}
+    {Post : α → InferState → Prop} (l : LocErrInfo) (kind : MlString)
+    (id : Ident MlString MlString) (env : Namespace MlString MlString α)
+    (hpost : ∀ s v, Pre s → nsLookup env id = some v → Post v s) :
+    Yields Pre (lookupStEx (state := InferState) l kind id env) Post := by
+  intro s v s' h hPre
+  have h' := (lookupStExSuccess l kind id env s v s').1 h
+  rcases h' with ⟨hlook, rfl⟩
+  exact ⟨le_refl _, hpost s v hPre hlook⟩
+
+theorem yieldsFreshUvar {Pre : InferState → Prop} {ε : Type}
+    {Post : InferT → InferState → Prop}
+    (hpost : ∀ s, Pre s →
+      Post (.uvar s.nextUvar) { s with nextUvar := s.nextUvar + 1 }) :
+    Yields Pre (freshUvar (ε := ε)) Post := by
+  intro s t s' h hPre
+  have h' := (freshUvarSuccess (ε := ε) s t s').1 h
+  rcases h' with ⟨rfl, rfl⟩
+  exact ⟨Nat.le_succ _, hpost s hPre⟩
+
+theorem yieldsFreshUvars {Pre : InferState → Prop} {ε : Type} (n : Nat)
+    {Post : List InferT → InferState → Prop}
+    (hpost : ∀ s, Pre s →
+      Post ((List.range n).map (fun k => InferT.uvar (s.nextUvar + k)))
+        { s with nextUvar := s.nextUvar + n }) :
+    Yields Pre (freshUvars (ε := ε) n) Post := by
+  intro s ts s' h hPre
+  have h' := (nFreshUvarSuccess (ε := ε) n s ts s').1 h
+  rcases h' with ⟨rfl, rfl⟩
+  exact ⟨Nat.le_add_right _ _, hpost s hPre⟩
+
+theorem yieldsAddConstraintModel {Pre : InferState → Prop}
+    {Post : Unit → InferState → Prop} (l : LocErrInfo) (a b : InferT)
+    (hpost : ∀ s s', Pre s → s'.nextUvar = s.nextUvar → Post () s') :
+    Yields Pre (addConstraintModel l a b) Post := by
+  intro s x s' h hPre
+  have h' := (addConstraintSuccess l a b s s' x).1 h
+  rcases h' with ⟨rfl, subst, _, hst⟩
+  rw [hst]
+  exact ⟨le_refl _, hpost s { s with subst := subst } hPre rfl⟩
+
+theorem yieldsAddConstraintsModel {Pre : InferState → Prop}
+    {Post : Unit → InferState → Prop} (l : LocErrInfo) (ts1 ts2 : List InferT)
+    (hpost : ∀ s s', Pre s → s'.nextUvar = s.nextUvar → Post () s') :
+    Yields Pre (addConstraintsModel l ts1 ts2) Post := by
+  intro s x s' h hPre
+  have h' := (addConstraintsSuccess l ts1 ts2 s s' x).1 h
+  rcases h' with ⟨_, _, hnu, _, _⟩
+  exact ⟨le_of_eq hnu, hpost s s' hPre hnu.symm⟩
+
+theorem yieldsBind {Pre : InferState → Prop} {α β ε : Type}
+    {op : M InferState α ε} {next : α → M InferState β ε}
+    {Post1 : α → InferState → Prop} {Post2 : β → InferState → Prop}
+    (hpre : ∀ s s', s.nextUvar ≤ s'.nextUvar → Pre s → Pre s')
+    (hop : Yields Pre op Post1)
+    (hnext : ∀ a, Yields (fun s => Pre s ∧ Post1 a s) (next a) Post2) :
+    Yields Pre (bind op next) Post2 := by
+  intro s x s' hb hPre
+  rw [bindSuccess] at hb
+  rcases hb with ⟨a, s1, hopRun, hnextRun⟩
+  have h1 := hop s a s1 hopRun hPre
+  have hPre1 : Pre s1 := hpre s s1 h1.1 hPre
+  have h2 := hnext a s1 x s' hnextRun ⟨hPre1, h1.2⟩
+  exact ⟨le_trans h1.1 h2.1, h2.2⟩
+
+theorem yieldsIgnoreBind {Pre : InferState → Prop} {α β ε : Type}
+    {op : M InferState α ε} {next : M InferState β ε}
+    {Post1 : α → InferState → Prop} {Post2 : β → InferState → Prop}
+    (hpre : ∀ s s', s.nextUvar ≤ s'.nextUvar → Pre s → Pre s')
+    (hop : Yields Pre op Post1) (hnext : Yields Pre next Post2) :
+    Yields Pre (ignoreBind op next) Post2 := by
+  intro s x s' hb hPre
+  rw [ignoreBindSuccess] at hb
+  rcases hb with ⟨a, s1, hopRun, hnextRun⟩
+  have h1 := hop s a s1 hopRun hPre
+  have hPre1 : Pre s1 := hpre s s1 h1.1 hPre
+  have h2 := hnext s1 x s' hnextRun hPre1
+  exact ⟨le_trans h1.1 h2.1, h2.2⟩
+
 theorem keepsLookupStEx (step : InferStep R) {α : Type} (l : LocErrInfo) (kind : MlString)
     (id : Ident MlString MlString) (env : Namespace MlString MlString α) :
     Keeps R (lookupStEx (state := InferState) l kind id env) := by
@@ -145,6 +257,18 @@ theorem keepsTypeNameCheckSubst (step : InferStep R)
   simp only at heq
   rw [heq]
   exact step.refl s
+
+theorem yieldsTypeNameCheckSubst {Pre : InferState → Prop}
+    {Post : SemanticT → InferState → Prop} (l : LocErrInfo)
+    (f : MlString → MlString) (env : TenvAbbrev) (fvs : List MlString) (t : AstT)
+    (hpost : ∀ s v, Pre s → Post v s) :
+    Yields Pre (typeNameCheckSubst (state := InferState) l f env fvs t) Post := by
+  intro s v s' h hPre
+  have heq := typeNameCheckPreservesState (σ := InferState) l f env fvs t s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact ⟨le_refl _, hpost s v hPre⟩
 
 theorem keepsFreshUvar (step : InferStep R) {ε : Type} :
     Keeps R (freshUvar (ε := ε) : M InferState InferT ε) := by
@@ -236,6 +360,35 @@ theorem keepsTypeNameCheckSubstList (step : InferStep R)
   simp only at heq
   rw [heq]
   exact step.refl s
+
+theorem yieldsTypeNameCheckSubstList {Pre : InferState → Prop}
+    {Post : List SemanticT → InferState → Prop} (l : LocErrInfo)
+    (f : MlString → MlString) (env : TenvAbbrev) (fvs : List MlString)
+    (ts : List AstT) (hpost : ∀ s v, Pre s → Post v s) :
+    Yields Pre (typeNameCheckSubstList (state := InferState) l f env fvs ts) Post := by
+  intro s v s' h hPre
+  have heq := typeNameChecksPreserveState (σ := InferState) l f env fvs ts s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact ⟨le_refl _, hpost s v hPre⟩
+
+theorem yieldsCheckDups {Pre : InferState → Prop} {α error : Type}
+    {Post : Unit → InferState → Prop} (l : LocErrInfo) (f : α → error)
+    (xs : List α) (hpost : ∀ s, Pre s → Post () s) :
+    Yields Pre (checkDups (state := InferState) (error := error) l f xs) Post := by
+  intro s x s' h hPre
+  let : DecidableEq α := Classical.typeDecidableEq α
+  have hc : checkDups (state := InferState) (error := error) l f xs =
+      checkDupsExec (state := InferState) (error := error) l f xs :=
+    checkDups_eq (state := InferState) (error := error) l f xs
+  rw [hc] at h
+  have heq := checkDupsSndExec l f xs s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  cases x
+  exact ⟨le_refl _, hpost s hPre⟩
 
 theorem keepsCheckDupsExec (step : InferStep R) {α error : Type} [DecidableEq α]
     (l : LocErrInfo) (f : α → error) (xs : List α) :

@@ -180436,5 +180436,29 @@
   "lean_name": "parse_prog_correct",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture parse_prog_correct_typed (scripts/hol-probes/parser_proof_probe.out), replayed verbatim with Parse.Term from parserProofScript.sml: (parse s = NONE ⇔ ∃fl fe. parse_prog s = Failure fl fe) ∧ (parse s = SOME a ⇔ ∃eo. parse_prog s = Success [] a eo). Lean keeps binder order s a with s : List (Token × Locs) and a : List Dec, the existentials over fl : Locs, fe : List HolChar and eo : Option (Locs × List HolChar), and both iff conjuncts in HOL order. Renderings: parse as SemanticsHOL.parse, parse_prog as parseProg, NONE/SOME as none/some, Failure/Success as .failure/.success, and HOL string error as List HolChar. The proof splits both iff directions and cases on parseProg s, using the two conjuncts of parse_prog_correct0. Axiom audit: #print axioms Flapjack.CakeParser.parse_prog_correct reports only [propext, Classical.choice, Quot.sound]. Length note: HOL is 16 lines from the Theorem line through QED (parserProofScript.sml 63-78); the Lean theorem body is 16 lines reusing parse_prog_correct0 and shares the 337-line file helper total (about 4.3x for the whole file). No hypothesis, quantifier or conclusion change."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_check_t",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/CheckT.lean",
+  "lean_name": "inferPatternCheckT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture infer_p_check_t_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', premise infer_p ... = (M_success (t,env), st') and conclusion EVERY (fun (x,t) => check_t 0 (count st'.next_uvar) t) env conjunct with the returned type check (or EVERY over ts for the list case). Lean keeps both binder orders, the success equations, the against-final-counter checks and HOL's env-first conjunction order; EVERY is the membership quantification forall entry in env, checkT entry.2 and forall t in ts, checkT t, count n is fun k => k < n, and the pair entry field is entry.2. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. The proof uses the shared Keeps.lean Yields triple and success-decomposition lemmas, then a mutual structural walk over inferPatternModel and inferPatternsModel in CheckT.lean, disclosed in the progress file. Length note: HOL is 84 lines from the Theorem line through QED (1413-1496); CheckT.lean totals 1577 lines for all three check_t theorems and the shared Yields/helper layer (several times HOL, disclosed per Q27)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "constrain_op_check_t",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/CheckT.lean",
+  "lean_name": "constrainOpCheckT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture constrain_op_check_t_typed: forall l tvs op ts t st st'. constrain_op l op ts st = (M_success t, st') and EVERY (check_t 0 (count st.next_uvar)) ts imply check_t 0 (count st'.next_uvar) t. Lean keeps the explicit binder order l tvs op ts t st st' with tvs an independent type variable, keeps HOL's single conjunction premise, renders EVERY as forall x in ts, checkT x and count n as fun k => k < n. The underlying inference model definition is equal to HOL's definition for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. The proof walks constrainOpModel with the shared Yields triple and helper lemmas for each successful primitive-operator shape. Length note: HOL is 15 lines from the Theorem line through QED (1864-1878); the Lean helpers and proof share CheckT.lean's 1577-line total across the three check_t theorems (disclosed per Q27)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_check_t",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/CheckT.lean",
+  "lean_name": "inferExpCheckT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture infer_e_check_t_typed: four conjuncts for infer_e, infer_es, infer_pes and infer_funs with binders l ienv e st st' t, l ienv es st st' ts, l ienv pes t1 t2 st st' and l ienv funs st st' ts', each premise a conjunction of the success equation and ienv_val_ok (count st.next_uvar) ienv.inf_v, concluding check_t 0 (count st'.next_uvar) t, EVERY of that check over ts, T, and EVERY over ts'. Lean keeps all four binder orders, the conjunction premise order and the conclusion shapes; EVERY is membership quantification and ienv_val_ok is the tagged ienvValOk. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. The proof uses the shared Yields triple, environment-extension lemmas for nsBind, nsOptBind, appended binding lists and the letrec zipWith environment, checkTInferDeBruijnSubst for variables, and a mutual structural walk over the four expression-inference models, disclosed in the progress file. Length note: HOL is 114 lines from the Theorem line through QED (1721-1834); CheckT.lean totals 1577 lines across all three check_t theorems and shared helpers (disclosed per Q27)."
 }
 ]
