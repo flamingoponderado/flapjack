@@ -14603,6 +14603,12 @@ run_probe peg_complete_theorems_probeScript.sml peg_complete_theorems_probe.out 
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing"
 
+run_probe peg_complete_completeness_probeScript.sml \
+  peg_complete_completeness_probe.out \
+  completeness_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing"
+
 # Typed captures for NTpropertiesScript's first-set definition.
 run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \
   firstSet_nTypeDec_typed firstSet_nTypeAbbrevDec_typed firstSet_nStructure_typed \
