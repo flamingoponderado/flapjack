@@ -1,8 +1,7 @@
 module
 
-public import Flapjack.Compiler.Inference.Infer.Expression
-public import Flapjack.Compiler.Inference.Infer.Constraint
-public import Flapjack.Compiler.Inference.Infer.TypeNameCheckState
+public import Flapjack.Compiler.Inference.InferProps.Keeps
+public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
@@ -14,11 +13,21 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.Infer.HOLState
   Flapjack.Compiler.Inference.Infer.Operations
   Flapjack.Compiler.Inference.Infer.Constraint
+  Flapjack.Compiler.Inference.Infer.Completion
   Flapjack.Compiler.Inference.Infer.Pattern
   Flapjack.Compiler.Inference.Infer.Expression
   Flapjack.Compiler.Inference.Infer.TypeNameCheck
   Flapjack.Compiler.Inference.Infer.Duplicates
+  Flapjack.Compiler.Inference.InferProps
+  Flapjack.Compiler.Inference.InferProps.Constraints
+  Flapjack.Compiler.Inference.Unify
   Flapjack.Translator.Monadic.MonadBase
+
+/-- Re-exported canonical codec witness for the `InferState.subst` field. -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
 
 /-- Original `infer_funs_length`: successful inference of a mutually recursive
 function list produces one type per function.
@@ -50,251 +59,76 @@ theorem inferFunsLength (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Inf
     have hlen := ih ts' st'' st2 hfuns
     simp [hlen]
 
-private def PreservesNextId {α ε : Type} (op : M InferState α ε) : Prop :=
-  ∀ s : InferState, (op s).2.nextId = s.nextId
+private def NextIdRel (s s' : InferState) : Prop := s.nextId = s'.nextId
 
-private theorem preservesNextIdRet {α ε : Type} (x : α) :
-    PreservesNextId (ret x : M InferState α ε) := by
-  intro s
-  rfl
-
-private theorem preservesNextIdBind {α β ε : Type}
-    (op : M InferState α ε) (next : α → M InferState β ε)
-    (h : PreservesNextId op) (hn : ∀ a, PreservesNextId (next a)) :
-    PreservesNextId (bind op next) := by
-  intro s
-  cases eq : op s with
-  | mk result st =>
-    have hs : st.nextId = s.nextId := by
-      have h0 := h s
-      rw [eq] at h0
-      exact h0
-    cases result with
-    | success value =>
-      simp only [Flapjack.Translator.Monadic.MonadBase.bind, eq]
-      rw [hn value st, hs]
-    | failure error =>
-      simp only [Flapjack.Translator.Monadic.MonadBase.bind, eq]
-      exact hs
-
-private theorem preservesNextIdIgnoreBind {α β ε : Type}
-    (op : M InferState α ε) (next : M InferState β ε)
-    (h : PreservesNextId op) (hn : PreservesNextId next) :
-    PreservesNextId (ignoreBind op next) := by
-  intro s
-  cases eq : op s with
-  | mk result st =>
-    have hs : st.nextId = s.nextId := by
-      have h0 := h s
-      rw [eq] at h0
-      exact h0
-    cases result with
-    | success _ =>
-      simp only [Flapjack.Translator.Monadic.MonadBase.ignoreBind, eq]
-      rw [hn st, hs]
-    | failure _ =>
-      simp only [Flapjack.Translator.Monadic.MonadBase.ignoreBind, eq]
-      exact hs
-
-private theorem preservesNextIdFailwith {α error : Type} (l : LocErrInfo) (msg : error) :
-    PreservesNextId (failwith (state := InferState) (value := α) l msg) := by
-  intro s
-  rfl
-
-private theorem preservesNextIdGuard {error : Type} (p : Bool) (l : LocErrInfo)
-    (msg : error) :
-    PreservesNextId (guard (state := InferState) (error := error) p l msg) := by
-  intro s
-  cases p
-  · rfl
-  · rfl
-
-private theorem preservesNextIdLookupStEx {α : Type} (l : LocErrInfo) (kind : MlString)
-    (id : Ident MlString MlString) (env : Namespace MlString MlString α) :
-    PreservesNextId (lookupStEx (state := InferState) l kind id env) := by
-  intro s
-  unfold lookupStEx
-  split
-  · rfl
-  · rfl
-
-private theorem preservesNextIdFreshUvar {ε : Type} :
-    PreservesNextId (freshUvar (ε := ε) : M InferState InferT ε) := by
-  intro s
-  rfl
-
-private theorem preservesNextIdFreshUvars {ε : Type} (n : Nat) :
-    PreservesNextId (freshUvars (ε := ε) n) := by
-  induction n with
-  | zero =>
+private theorem nextIdStep : InferStep NextIdRel where
+  refl := by
     intro s
-    simp [freshUvars, ret]
-  | succ n ih =>
+    rfl
+  trans := by
+    intro a b c h1 h2
+    exact h1.trans h2
+  fresh := by
     intro s
-    have hstep : freshUvars (ε := ε) (n + 1) =
-        bind (freshUvar (ε := ε)) (fun v =>
-          bind (freshUvars (ε := ε) n) (fun vs => ret (v :: vs))) := by
-      rw [freshUvars]
-      simp
-    rw [hstep]
-    exact (preservesNextIdBind _ _ preservesNextIdFreshUvar
-      (fun _ => preservesNextIdBind _ _ ih (fun _ => preservesNextIdRet _))) s
+    rfl
+  unify := by
+    intro s t1 t2 m hm
+    rfl
 
-private theorem preservesNextIdAddConstraintModel (l : LocErrInfo) (a b : InferT) :
-    PreservesNextId (addConstraintModel l a b) := by
-  intro s
-  unfold addConstraintModel
-  split
-  · rfl
-  · rfl
+private def NextUvarRel (s s' : InferState) : Prop := s.nextUvar ≤ s'.nextUvar
 
-private theorem preservesNextIdAddConstraintsModel (l : LocErrInfo) :
-    ∀ ts1 ts2, PreservesNextId (addConstraintsModel l ts1 ts2) := by
-  intro ts1
-  induction ts1 with
-  | nil =>
-    intro ts2 s
-    cases ts2 with
-    | nil => simp [addConstraintsModel, ret]
-    | cons b bs => simp [addConstraintsModel, failwith]
-  | cons a as ih =>
-    intro ts2 s
-    cases ts2 with
-    | nil => simp [addConstraintsModel, failwith]
-    | cons b bs =>
-      simp only [addConstraintsModel]
-      exact (preservesNextIdBind _ _ (preservesNextIdAddConstraintModel l a b)
-        (fun _ => preservesNextIdBind _ _ (ih bs) (fun _ => preservesNextIdRet _))) s
-
-private theorem preservesNextIdTypeNameCheckSubst
-    (l : LocErrInfo) (f : MlString → MlString) (env : TenvAbbrev)
-    (fvs : List MlString) (t : AstT) :
-    PreservesNextId (typeNameCheckSubst (state := InferState) l f env fvs t) := by
-  intro s
-  have hs := typeNameCheckPreservesState (σ := InferState) l f env fvs t s
-  rw [hs]
-
-private theorem preservesNextIdCheckDupsExec {α error : Type} [DecidableEq α]
-    (l : LocErrInfo) (f : α → error) (xs : List α) :
-    PreservesNextId (checkDupsExec (state := InferState) (error := error) l f xs) := by
-  induction xs with
-  | nil =>
+private theorem nextUvarStep : InferStep NextUvarRel where
+  refl := by
     intro s
-    simp [checkDupsExec, ret]
-  | cons x xs ih =>
+    exact le_refl _
+  trans := by
+    intro a b c h1 h2
+    exact le_trans h1 h2
+  fresh := by
     intro s
-    by_cases h : x ∈ xs
-    · simp [checkDupsExec, h, failwith]
-    · simp [checkDupsExec, h]
-      exact ih s
+    exact Nat.le_succ s.nextUvar
+  unify := by
+    intro s t1 t2 m hm
+    exact le_refl s.nextUvar
 
-private theorem preservesNextIdCheckDups {α error : Type} (l : LocErrInfo)
-    (f : α → error) (xs : List α) :
-    PreservesNextId (checkDups (state := InferState) (error := error) l f xs) := by
-  intro s
-  let : DecidableEq α := Classical.typeDecidableEq α
-  have h : PreservesNextId
-      (checkDupsExec (state := InferState) (error := error) l f xs) :=
-    preservesNextIdCheckDupsExec l f xs
-  unfold checkDups
-  exact h s
+private def ConstraintsRel (s s' : InferState) : Prop :=
+  ∃ ts : List (InferT × InferT), pureAddConstraints s.subst ts s'.subst
 
-mutual
-private theorem preservesNextIdInferPatternModel (l : LocErrInfo)
-    (cenv : Flapjack.Compiler.Inference.Infer.Env)
-    (p : Pat) : PreservesNextId (inferPatternModel l cenv p) := by
-  cases p with
-  | pvar name =>
-    simp only [inferPatternModel]
-    exact preservesNextIdBind _ _ preservesNextIdFreshUvar (fun _ => preservesNextIdRet _)
-  | pany =>
-    simp only [inferPatternModel]
-    exact preservesNextIdBind _ _ preservesNextIdFreshUvar (fun _ => preservesNextIdRet _)
-  | plit lit =>
-    cases lit with
-    | intLit _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdRet _
-    | char _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdRet _
-    | strLit _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdRet _
-    | word8 _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdRet _
-    | word64 _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdRet _
-    | float64 _ =>
-      simp only [inferPatternModel]
-      exact preservesNextIdFailwith _ _
-  | pcon cn ps =>
-    cases cn with
-    | none =>
-      simp only [inferPatternModel]
-      exact preservesNextIdBind _ _
-        (preservesNextIdInferPatternsModel l cenv ps)
-        (fun _ => preservesNextIdRet _)
-    | some name =>
-      simp only [inferPatternModel]
-      apply preservesNextIdBind _ _ (preservesNextIdLookupStEx _ _ _ _)
-      intro p1
-      rcases p1 with ⟨tvs, expected, tid⟩
-      apply preservesNextIdBind _ _
-        (preservesNextIdInferPatternsModel l cenv ps)
-      intro p2
-      rcases p2 with ⟨actual, bindings⟩
-      apply preservesNextIdBind _ _ (preservesNextIdFreshUvars _)
-      intro fresh
-      apply preservesNextIdIgnoreBind _ _
-        (preservesNextIdGuard _ _ _)
-      apply preservesNextIdIgnoreBind _ _
-        (preservesNextIdAddConstraintsModel _ _ _)
-      exact preservesNextIdRet _
-  | pref p =>
-    simp only [inferPatternModel]
-    exact preservesNextIdBind _ _
-      (preservesNextIdInferPatternModel l cenv p)
-      (fun _ => preservesNextIdRet _)
-  | pas p name =>
-    simp only [inferPatternModel]
-    exact preservesNextIdBind _ _
-      (preservesNextIdInferPatternModel l cenv p)
-      (fun _ => preservesNextIdRet _)
-  | ptannot p typ =>
-    simp only [inferPatternModel]
-    apply preservesNextIdBind _ _
-      (preservesNextIdInferPatternModel l cenv p)
-    intro p1
-    rcases p1 with ⟨t, bindings⟩
-    apply preservesNextIdBind _ _ (preservesNextIdTypeNameCheckSubst _ _ _ _ _)
-    intro typ'
-    apply preservesNextIdIgnoreBind _ _
-      (preservesNextIdAddConstraintModel _ _ _)
-    exact preservesNextIdRet _
-termination_by sizeOf p
+private theorem constraintsStep : InferStep ConstraintsRel where
+  refl := by
+    intro s
+    exact ⟨[], by simp [pureAddConstraints]⟩
+  trans := by
+    intro a b c hab hbc
+    rcases hab with ⟨ts1, h1⟩
+    rcases hbc with ⟨ts2, h2⟩
+    exact ⟨ts1 ++ ts2,
+      (pureAddConstraintsAppend a.subst ts1 c.subst ts2).2 ⟨b.subst, h1, h2⟩⟩
+  fresh := by
+    intro s
+    exact ⟨[], by simp [pureAddConstraints]⟩
+  unify := by
+    intro s t1 t2 m hm
+    refine ⟨[(t1, t2)], ?_⟩
+    simp only [pureAddConstraints]
+    exact ⟨m, hm, rfl⟩
 
-private theorem preservesNextIdInferPatternsModel (l : LocErrInfo)
-    (cenv : Flapjack.Compiler.Inference.Infer.Env)
-    (ps : List Pat) : PreservesNextId (inferPatternsModel l cenv ps) := by
-  cases ps with
-  | nil =>
-    simp only [inferPatternsModel]
-    exact preservesNextIdRet _
-  | cons p ps =>
-    simp only [inferPatternsModel]
-    apply preservesNextIdBind _ _
-      (preservesNextIdInferPatternModel l cenv p)
-    intro p1
-    rcases p1 with ⟨t, bindings⟩
-    apply preservesNextIdBind _ _
-      (preservesNextIdInferPatternsModel l cenv ps)
-    intro p2
-    exact preservesNextIdRet _
-termination_by sizeOf ps
-end
+private def WfsRel (s s' : InferState) : Prop :=
+  tWfs s.subst → tWfs s'.subst
+
+private theorem wfsStep : InferStep WfsRel where
+  refl := by
+    intro s h
+    exact h
+  trans := by
+    intro a b c h1 h2 h
+    exact h2 (h1 h)
+  fresh := by
+    intro s h
+    simpa using h
+  unify := by
+    intro s t1 t2 m hm h
+    exact tUnifyWfs s.subst t1 t2 m ⟨h, hm⟩
 
 /-- Original `infer_p_next_id_const`: pattern inference keeps the next
 identifier counter unchanged.
@@ -304,23 +138,288 @@ unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_next_id_const"]
 theorem inferPatternNextIdConst :
     (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
-      (p : Pat) (st : InferState)
-      (t : InferT) (env : PatternBindings) (st' : InferState),
+      (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
+      (st' : InferState),
       inferPatternModel l cenv p st = (.success (t, env), st') →
       st.nextId = st'.nextId) ∧
     (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
-      (ps : List Pat) (st : InferState)
-      (ts : List InferT) (env : PatternBindings) (st' : InferState),
+      (ps : List Pat) (st : InferState) (ts : List InferT) (env : PatternBindings)
+      (st' : InferState),
       inferPatternsModel l cenv ps st = (.success (ts, env), st') →
       st.nextId = st'.nextId) := by
   constructor
   · intro l cenv p st t env st' h
-    have hs := preservesNextIdInferPatternModel l cenv p st
-    rw [h] at hs
-    exact hs.symm
+    have hrel : NextIdRel st st' :=
+      keepsInferPatternModel nextIdStep l cenv p st (t, env) st' h
+    exact hrel
   · intro l cenv ps st ts env st' h
-    have hs := preservesNextIdInferPatternsModel l cenv ps st
-    rw [h] at hs
-    exact hs.symm
+    have hrel : NextIdRel st st' :=
+      keepsInferPatternsModel nextIdStep l cenv ps st (ts, env) st' h
+    exact hrel
+
+/-- Original `infer_p_next_uvar_mono`: pattern inference never decreases the
+fresh-variable counter.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_next_uvar_mono"]
+theorem inferPatternNextUvarMono :
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternModel l cenv p st = (.success (t, env), st') →
+      st.nextUvar ≤ st'.nextUvar) ∧
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (ps : List Pat) (st : InferState) (ts : List InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternsModel l cenv ps st = (.success (ts, env), st') →
+      st.nextUvar ≤ st'.nextUvar) := by
+  constructor
+  · intro l cenv p st t env st' h
+    have hrel : NextUvarRel st st' :=
+      keepsInferPatternModel nextUvarStep l cenv p st (t, env) st' h
+    exact hrel
+  · intro l cenv ps st ts env st' h
+    have hrel : NextUvarRel st st' :=
+      keepsInferPatternsModel nextUvarStep l cenv ps st (ts, env) st' h
+    exact hrel
+
+/-- Original `infer_p_constraints`: successful pattern inference only adds
+constraints to the current substitution.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_constraints"
+  (fmap_as_finite_support := [subst])]
+theorem inferPatternConstraints :
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternModel l cenv p st = (.success (t, env), st') →
+      ∃ ts : List (InferT × InferT), pureAddConstraints st.subst ts st'.subst) ∧
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (ps : List Pat) (st : InferState) (ts : List InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternsModel l cenv ps st = (.success (ts, env), st') →
+      ∃ ts' : List (InferT × InferT), pureAddConstraints st.subst ts' st'.subst) := by
+  constructor
+  · intro l cenv p st t env st' h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferPatternModel constraintsStep l cenv p st (t, env) st' h
+    exact hrel
+  · intro l cenv ps st ts env st' h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferPatternsModel constraintsStep l cenv ps st (ts, env) st' h
+    exact hrel
+
+/-- Original `infer_p_wfs`: pattern inference preserves well-formedness of the
+substitution.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_wfs"
+  (fmap_as_finite_support := [subst])]
+theorem inferPatternWfs :
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
+      (st' : InferState),
+      tWfs st.subst ∧ inferPatternModel l cenv p st = (.success (t, env), st') →
+      tWfs st'.subst) ∧
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (ps : List Pat) (st : InferState) (ts : List InferT) (env : PatternBindings)
+      (st' : InferState),
+      tWfs st.subst ∧ inferPatternsModel l cenv ps st = (.success (ts, env), st') →
+      tWfs st'.subst) := by
+  constructor
+  · intro l cenv p st t env st' h
+    have hrel : WfsRel st st' :=
+      keepsInferPatternModel wfsStep l cenv p st (t, env) st' h.2
+    exact hrel h.1
+  · intro l cenv ps st ts env st' h
+    have hrel : WfsRel st st' :=
+      keepsInferPatternsModel wfsStep l cenv ps st (ts, env) st' h.2
+    exact hrel h.1
+
+/-- Original `infer_e_next_id_const`: expression inference keeps the next
+identifier counter unchanged.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_next_id_const"]
+theorem inferExpNextIdConst :
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (e : Flapjack.AstHOL.Exp) (st st' : InferState) (t : InferT),
+      inferExpModel l ienv e st = (.success t, st') →
+      st.nextId = st'.nextId) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (es : List Flapjack.AstHOL.Exp) (st st' : InferState) (ts : List InferT),
+      inferExpListModel l ienv es st = (.success ts, st') →
+      st.nextId = st'.nextId) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (pes : List (Pat × Flapjack.AstHOL.Exp)) (t1 t2 : InferT)
+      (st st' : InferState),
+      inferPesModel l ienv pes t1 t2 st = (.success (), st') →
+      st.nextId = st'.nextId) ∧
+    ∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (funs : List (VarN × VarN × Flapjack.AstHOL.Exp))
+      (st st' : InferState) (ts : List InferT),
+      inferFunsModel l ienv funs st = (.success ts, st') →
+      st.nextId = st'.nextId := by
+  constructor
+  · intro l ienv e st st' t h
+    have hrel : NextIdRel st st' :=
+      keepsInferExpModel nextIdStep l ienv e st t st' h
+    exact hrel
+  constructor
+  · intro l ienv es st st' ts h
+    have hrel : NextIdRel st st' :=
+      keepsInferExpListModel nextIdStep l ienv es st ts st' h
+    exact hrel
+  constructor
+  · intro l ienv pes t1 t2 st st' h
+    have hrel : NextIdRel st st' :=
+      keepsInferPesModel nextIdStep l ienv pes t1 t2 st () st' h
+    exact hrel
+  · intro l ienv funs st st' ts h
+    have hrel : NextIdRel st st' :=
+      keepsInferFunsModel nextIdStep l ienv funs st ts st' h
+    exact hrel
+
+/-- Original `infer_e_next_uvar_mono`: expression inference never decreases the
+fresh-variable counter.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_next_uvar_mono"]
+theorem inferExpNextUvarMono :
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (e : Flapjack.AstHOL.Exp) (st st' : InferState) (t : InferT),
+      inferExpModel l ienv e st = (.success t, st') →
+      st.nextUvar ≤ st'.nextUvar) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (es : List Flapjack.AstHOL.Exp) (st st' : InferState) (ts : List InferT),
+      inferExpListModel l ienv es st = (.success ts, st') →
+      st.nextUvar ≤ st'.nextUvar) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (pes : List (Pat × Flapjack.AstHOL.Exp)) (t1 t2 : InferT)
+      (st st' : InferState),
+      inferPesModel l ienv pes t1 t2 st = (.success (), st') →
+      st.nextUvar ≤ st'.nextUvar) ∧
+    ∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (funs : List (VarN × VarN × Flapjack.AstHOL.Exp))
+      (st st' : InferState) (ts : List InferT),
+      inferFunsModel l ienv funs st = (.success ts, st') →
+      st.nextUvar ≤ st'.nextUvar := by
+  constructor
+  · intro l ienv e st st' t h
+    have hrel : NextUvarRel st st' :=
+      keepsInferExpModel nextUvarStep l ienv e st t st' h
+    exact hrel
+  constructor
+  · intro l ienv es st st' ts h
+    have hrel : NextUvarRel st st' :=
+      keepsInferExpListModel nextUvarStep l ienv es st ts st' h
+    exact hrel
+  constructor
+  · intro l ienv pes t1 t2 st st' h
+    have hrel : NextUvarRel st st' :=
+      keepsInferPesModel nextUvarStep l ienv pes t1 t2 st () st' h
+    exact hrel
+  · intro l ienv funs st st' ts h
+    have hrel : NextUvarRel st st' :=
+      keepsInferFunsModel nextUvarStep l ienv funs st ts st' h
+    exact hrel
+
+/-- Original `infer_e_constraints`: successful expression inference only adds
+constraints to the current substitution.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_constraints"
+  (fmap_as_finite_support := [subst])]
+theorem inferExpConstraints :
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (e : Flapjack.AstHOL.Exp) (st st' : InferState) (t : InferT),
+      inferExpModel l ienv e st = (.success t, st') →
+      ∃ ts : List (InferT × InferT), pureAddConstraints st.subst ts st'.subst) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (es : List Flapjack.AstHOL.Exp) (st st' : InferState) (ts : List InferT),
+      inferExpListModel l ienv es st = (.success ts, st') →
+      ∃ ts : List (InferT × InferT), pureAddConstraints st.subst ts st'.subst) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (pes : List (Pat × Flapjack.AstHOL.Exp)) (t1 t2 : InferT)
+      (st st' : InferState),
+      inferPesModel l ienv pes t1 t2 st = (.success (), st') →
+      ∃ ts : List (InferT × InferT), pureAddConstraints st.subst ts st'.subst) ∧
+    ∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (funs : List (VarN × VarN × Flapjack.AstHOL.Exp))
+      (st st' : InferState) (ts' : List InferT),
+      inferFunsModel l ienv funs st = (.success ts', st') →
+      ∃ ts : List (InferT × InferT), pureAddConstraints st.subst ts st'.subst := by
+  constructor
+  · intro l ienv e st st' t h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferExpModel constraintsStep l ienv e st t st' h
+    exact hrel
+  constructor
+  · intro l ienv es st st' ts h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferExpListModel constraintsStep l ienv es st ts st' h
+    exact hrel
+  constructor
+  · intro l ienv pes t1 t2 st st' h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferPesModel constraintsStep l ienv pes t1 t2 st () st' h
+    exact hrel
+  · intro l ienv funs st st' ts' h
+    have hrel : ConstraintsRel st st' :=
+      keepsInferFunsModel constraintsStep l ienv funs st ts' st' h
+    exact hrel
+
+/-- Original `infer_e_wfs`: expression inference preserves well-formedness of
+the substitution.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_wfs"
+  (fmap_as_finite_support := [subst])]
+theorem inferExpWfs :
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (e : Flapjack.AstHOL.Exp) (st st' : InferState) (t : InferT),
+      inferExpModel l ienv e st = (.success t, st') ∧ tWfs st.subst →
+      tWfs st'.subst) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (es : List Flapjack.AstHOL.Exp) (st st' : InferState) (ts : List InferT),
+      inferExpListModel l ienv es st = (.success ts, st') ∧ tWfs st.subst →
+      tWfs st'.subst) ∧
+    (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (pes : List (Pat × Flapjack.AstHOL.Exp)) (t1 t2 : InferT)
+      (st st' : InferState),
+      inferPesModel l ienv pes t1 t2 st = (.success (), st') ∧ tWfs st.subst →
+      tWfs st'.subst) ∧
+    ∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (funs : List (VarN × VarN × Flapjack.AstHOL.Exp))
+      (st st' : InferState) (ts' : List InferT),
+      inferFunsModel l ienv funs st = (.success ts', st') ∧ tWfs st.subst →
+      tWfs st'.subst := by
+  constructor
+  · intro l ienv e st st' t h
+    have hrel : WfsRel st st' :=
+      keepsInferExpModel wfsStep l ienv e st t st' h.1
+    exact hrel h.2
+  constructor
+  · intro l ienv es st st' ts h
+    have hrel : WfsRel st st' :=
+      keepsInferExpListModel wfsStep l ienv es st ts st' h.1
+    exact hrel h.2
+  constructor
+  · intro l ienv pes t1 t2 st st' h
+    have hrel : WfsRel st st' :=
+      keepsInferPesModel wfsStep l ienv pes t1 t2 st () st' h.1
+    exact hrel h.2
+  · intro l ienv funs st st' ts' h
+    have hrel : WfsRel st st' :=
+      keepsInferFunsModel wfsStep l ienv funs st ts' st' h.1
+    exact hrel h.2
 
 end Flapjack.Compiler.Inference.InferProps.Structural

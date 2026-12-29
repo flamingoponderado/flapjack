@@ -162479,7 +162479,67 @@
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
   "lean_name": "inferPatternNextIdConst",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with infer_p_next_id_const_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding st.next_id = st'.next_id. Lean keeps both binder orders, the success equations and the same nextId conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses total nextId preservation helpers and is much longer than HOL's 13 lines, disclosed in the progress file."
+  "reviewer": "Source comparison with infer_p_next_id_const_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding st.next_id = st'.next_id. Lean keeps both binder orders, the success equations and the same nextId conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean state-relation walk, counted once as shared with the seven sibling lemmas, plus a NextIdRel instance in Structural.lean, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_next_uvar_mono",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferPatternNextUvarMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_p_next_uvar_mono_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding st.next_uvar ≤ st'.next_uvar. Lean keeps both binder orders, the success equations and the same monotonicity conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus a NextUvarRel instance in Structural.lean."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_constraints",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferPatternConstraints",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with infer_p_constraints_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding ∃ ts. pure_add_constraints st.subst ts st'.subst (and ∃ ts' for infer_ps). Lean keeps both binder orders, the existential constraint-list witnesses and the canonical state subst fields, with same-module witness holFmapAsFiniteSupportWitness. The pureAddConstraints relation uses tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus a ConstraintsRel instance in Structural.lean."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferPatternWfs",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with infer_p_wfs_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', premise t_wfs st.subst ∧ infer_p l cenv p st = (M_success (t,env),st') in that order and conclusion t_wfs st'.subst. Lean keeps the binder order, HOL's wfs-first conjunction order and the canonical state subst fields, with same-module witness holFmapAsFiniteSupportWitness. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus a WfsRel instance in Structural.lean."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_next_id_const",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferExpNextIdConst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_e_next_id_const_typed: four conjuncts for infer_e, infer_es, infer_pes and infer_funs with binder orders l ienv e st st' t, l ienv es st st' ts, l ienv pes t1 t2 st st', and l ienv funs st st' ts, concluding st.next_id = st'.next_id. Lean keeps all four binder orders, the success equations and the same nextId conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus the NextIdRel instance."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_next_uvar_mono",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferExpNextUvarMono",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_e_next_uvar_mono_typed: four conjuncts for infer_e, infer_es, infer_pes and infer_funs with binder orders l ienv e st st' t, l ienv es st st' ts, l ienv pes t1 t2 st st', and l ienv funs st st' ts, concluding st.next_uvar ≤ st'.next_uvar. Lean keeps all four binder orders, the success equations and the same monotonicity conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus the NextUvarRel instance."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_constraints",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferExpConstraints",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with infer_e_constraints_typed: four conjuncts for infer_e, infer_es, infer_pes and infer_funs with binder orders l ienv e st st' t, l ienv es st st' ts, l ienv pes t1 t2 st st', and l ienv funs st st' ts', each concluding ∃ ts. pure_add_constraints st.subst ts st'.subst. Lean keeps all four binder orders, the existential constraint-list witnesses and the canonical state subst fields, with same-module witness holFmapAsFiniteSupportWitness. The pureAddConstraints relation uses tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus the ConstraintsRel instance."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferExpWfs",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with infer_e_wfs_typed: four conjuncts for infer_e, infer_es, infer_pes and infer_funs with binder orders l ienv e st st' t, l ienv es st st' ts, l ienv pes t1 t2 st st', and l ienv funs st st' ts', premise infer_e ... = (M_success ...,st') ∧ t_wfs st.subst with the wfs conjunct last, and conclusion t_wfs st'.subst. Lean keeps all four binder orders, HOL's wfs-last conjunction order and the canonical state subst fields, with same-module witness holFmapAsFiniteSupportWitness. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses the shared Keeps.lean walk counted once as shared plus the WfsRel instance."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",

@@ -1,0 +1,647 @@
+module
+
+public import Flapjack.Compiler.Inference.Infer.Expression
+public import Flapjack.Compiler.Inference.Infer.TypeNameCheckState
+public import Flapjack.Compiler.Inference.InferProps.Success
+public import Flapjack.Translator.Monadic.MonadBase
+
+@[expose] public section
+
+/-! Shared state-relation walk over the source inference monad operations. -/
+namespace Flapjack.Compiler.Inference.InferProps
+open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
+  Flapjack.Basis.Pure.MlString Flapjack.TypeSystemHOL
+  Flapjack.Compiler.Inference.Infer.HOLState
+  Flapjack.Compiler.Inference.Infer.Operations
+  Flapjack.Compiler.Inference.Infer.Constraint
+  Flapjack.Compiler.Inference.Infer.Primitive
+  Flapjack.Compiler.Inference.Infer.Pattern
+  Flapjack.Compiler.Inference.Infer.Expression
+  Flapjack.Compiler.Inference.Infer.TypeNameCheck
+  Flapjack.Compiler.Inference.Infer.Duplicates
+  Flapjack.Compiler.Inference.InferProps.Success
+  Flapjack.Compiler.Inference.Unify
+  Flapjack.Translator.Monadic.MonadBase
+
+/-- Sufficient closure facts for a relation on inference states. -/
+structure InferStep (R : InferState → InferState → Prop) : Prop where
+  refl : ∀ s, R s s
+  trans : ∀ a b c, R a b → R b c → R a c
+  fresh : ∀ s, R s { s with nextUvar := s.nextUvar + 1 }
+  unify : ∀ s t1 t2 m, tUnifyModel s.subst t1 t2 = some m →
+    R s { s with subst := m }
+
+/-- A monadic operation keeps `R` on every successful run. -/
+def Keeps (R : InferState → InferState → Prop) {α ε : Type}
+    (op : M InferState α ε) : Prop :=
+  ∀ s x s', op s = (.success x, s') → R s s'
+
+theorem keepsRet (step : InferStep R) {α ε : Type} (x : α) :
+    Keeps R (ret x : M InferState α ε) := by
+  intro s x' s' h
+  simp only [ret] at h
+  cases h
+  exact step.refl s
+
+theorem keepsFailwith (_step : InferStep R) {α error : Type} (l : LocErrInfo)
+    (msg : error) :
+    Keeps R (failwith (state := InferState) (value := α) l msg) := by
+  intro s x s' h
+  simp [failwith] at h
+
+theorem keepsGuard (step : InferStep R) {error : Type} (p : Bool) (l : LocErrInfo)
+    (msg : error) :
+    Keeps R (Flapjack.Compiler.Inference.Infer.Operations.guard
+      (state := InferState) (error := error) p l msg) := by
+  intro s x s' h
+  cases p with
+  | true =>
+    simp only [Flapjack.Compiler.Inference.Infer.Operations.guard] at h
+    cases h
+    exact step.refl s
+  | false =>
+    simp [Flapjack.Compiler.Inference.Infer.Operations.guard, failwith] at h
+
+theorem keepsBind (step : InferStep R) {α β ε : Type}
+    (op : M InferState α ε) (next : α → M InferState β ε)
+    (h : Keeps R op) (hn : ∀ a, Keeps R (next a)) :
+    Keeps R (bind op next) := by
+  intro s x s' hb
+  cases eq : op s with
+  | mk result st =>
+    cases result with
+    | success a =>
+      have hst : R s st := h s a st eq
+      have hnext : next a st = (.success x, s') := by
+        simpa [Flapjack.Translator.Monadic.MonadBase.bind, eq] using hb
+      exact step.trans s st s' hst (hn a st x s' hnext)
+    | failure err =>
+      simp only [Flapjack.Translator.Monadic.MonadBase.bind, eq] at hb
+      simp at hb
+
+theorem keepsIgnoreBind (step : InferStep R) {α β ε : Type}
+    (op : M InferState α ε) (next : M InferState β ε)
+    (h : Keeps R op) (hn : Keeps R next) :
+    Keeps R (ignoreBind op next) := by
+  intro s x s' hb
+  cases eq : op s with
+  | mk result st =>
+    cases result with
+    | success a =>
+      have hst : R s st := h s a st eq
+      have hnext : next st = (.success x, s') := by
+        simpa [Flapjack.Translator.Monadic.MonadBase.ignoreBind, eq] using hb
+      exact step.trans s st s' hst (hn st x s' hnext)
+    | failure err =>
+      simp only [Flapjack.Translator.Monadic.MonadBase.ignoreBind, eq] at hb
+      simp at hb
+
+theorem keepsLookupStEx (step : InferStep R) {α : Type} (l : LocErrInfo) (kind : MlString)
+    (id : Ident MlString MlString) (env : Namespace MlString MlString α) :
+    Keeps R (lookupStEx (state := InferState) l kind id env) := by
+  intro s v s' h
+  have h' := (lookupStExSuccess l kind id env s v s').1 h
+  rcases h' with ⟨_, rfl⟩
+  exact step.refl s
+
+private theorem checkDupsSndExec {α error : Type} [DecidableEq α]
+    (l : LocErrInfo) (f : α → error) (xs : List α) :
+    ∀ s : InferState, (checkDupsExec (state := InferState) (error := error) l f xs s).2 = s := by
+  induction xs with
+  | nil =>
+    intro s
+    simp [checkDupsExec, ret]
+  | cons x xs ih =>
+    intro s
+    by_cases h : x ∈ xs
+    · simp [checkDupsExec, h, failwith]
+    · simp [checkDupsExec, h]
+      exact ih s
+
+theorem keepsCheckDups (step : InferStep R) {α error : Type} (l : LocErrInfo)
+    (f : α → error) (xs : List α) :
+    Keeps R (checkDups (state := InferState) (error := error) l f xs) := by
+  intro s x s' h
+  let : DecidableEq α := Classical.typeDecidableEq α
+  have hc : checkDups (state := InferState) (error := error) l f xs =
+      checkDupsExec (state := InferState) (error := error) l f xs :=
+    checkDups_eq (state := InferState) (error := error) l f xs
+  rw [hc] at h
+  have heq := checkDupsSndExec l f xs s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact step.refl s
+
+theorem keepsTypeNameCheckSubst (step : InferStep R)
+    (l : LocErrInfo) (f : MlString → MlString) (env : TenvAbbrev)
+    (fvs : List MlString) (t : AstT) :
+    Keeps R (typeNameCheckSubst (state := InferState) l f env fvs t) := by
+  intro s v s' h
+  have heq := typeNameCheckPreservesState (σ := InferState) l f env fvs t s
+  rw [h] at heq
+  simp only at heq
+  rw [heq]
+  exact step.refl s
+
+theorem keepsFreshUvar (step : InferStep R) {ε : Type} :
+    Keeps R (freshUvar (ε := ε) : M InferState InferT ε) := by
+  intro s x s' h
+  simp only [freshUvar] at h
+  cases h
+  exact step.fresh s
+
+private theorem freshManyRel (step : InferStep R) :
+    ∀ (n : Nat) (s : InferState),
+      R s { s with nextUvar := s.nextUvar + n } := by
+  intro n
+  induction n with
+  | zero =>
+    intro s
+    have hs : ({ s with nextUvar := s.nextUvar + 0 } : InferState) = s := by
+      simp
+    rw [hs]
+    exact step.refl s
+  | succ n ih =>
+    intro s
+    have hstep := step.fresh s
+    have hrec := ih { s with nextUvar := s.nextUvar + 1 }
+    have hfinal : ({ { s with nextUvar := s.nextUvar + 1 } with
+        nextUvar := ({ s with nextUvar := s.nextUvar + 1 } : InferState).nextUvar + n }) =
+        { s with nextUvar := s.nextUvar + (n + 1) } := by
+      simp [Nat.add_comm, Nat.add_left_comm]
+    rw [hfinal] at hrec
+    exact step.trans s { s with nextUvar := s.nextUvar + 1 }
+      { s with nextUvar := s.nextUvar + (n + 1) } hstep hrec
+
+theorem keepsFreshUvars (step : InferStep R) {ε : Type} (n : Nat) :
+    Keeps R (freshUvars (ε := ε) n) := by
+  intro s ts s' h
+  have h' := (nFreshUvarSuccess (ε := ε) n s ts s').1 h
+  rcases h' with ⟨_, rfl⟩
+  exact freshManyRel step n s
+
+theorem keepsAddConstraintModel (step : InferStep R) (l : LocErrInfo) (a b : InferT) :
+    Keeps R (addConstraintModel l a b) := by
+  intro s x s' h
+  have h' := (addConstraintSuccess l a b s s' x).1 h
+  rcases h' with ⟨_, subst, huni, hst⟩
+  rw [hst]
+  exact step.unify s a b subst huni
+
+theorem keepsAddConstraintsModel (step : InferStep R) (l : LocErrInfo) :
+    ∀ ts1 ts2, Keeps R (addConstraintsModel l ts1 ts2) := by
+  intro ts1
+  induction ts1 with
+  | nil =>
+    intro ts2
+    cases ts2 with
+    | nil =>
+      simp only [addConstraintsModel]
+      exact keepsRet step _
+    | cons b bs =>
+      simp only [addConstraintsModel]
+      exact keepsFailwith step _ _
+  | cons a as ih =>
+    intro ts2
+    cases ts2 with
+    | nil =>
+      simp only [addConstraintsModel]
+      exact keepsFailwith step _ _
+    | cons b bs =>
+      simp only [addConstraintsModel]
+      exact keepsBind step _ _ (keepsAddConstraintModel step l a b)
+        (fun _ => keepsBind step _ _ (ih bs) (fun _ => keepsRet step _))
+
+mutual
+/-- The shared relation walk for pattern inference. -/
+theorem keepsInferPatternModel (step : InferStep R) (l : LocErrInfo)
+    (cenv : Flapjack.Compiler.Inference.Infer.Env)
+    (p : Pat) : Keeps R (inferPatternModel l cenv p) := by
+  cases p with
+  | pvar name =>
+    simp only [inferPatternModel]
+    exact keepsBind step _ _ (keepsFreshUvar step) (fun _ => keepsRet step _)
+  | pany =>
+    simp only [inferPatternModel]
+    exact keepsBind step _ _ (keepsFreshUvar step) (fun _ => keepsRet step _)
+  | plit lit =>
+    cases lit with
+    | intLit _ =>
+      simp only [inferPatternModel]
+      exact keepsRet step _
+    | char _ =>
+      simp only [inferPatternModel]
+      exact keepsRet step _
+    | strLit _ =>
+      simp only [inferPatternModel]
+      exact keepsRet step _
+    | word8 _ =>
+      simp only [inferPatternModel]
+      exact keepsRet step _
+    | word64 _ =>
+      simp only [inferPatternModel]
+      exact keepsRet step _
+    | float64 _ =>
+      simp only [inferPatternModel]
+      exact keepsFailwith step _ _
+  | pcon cn ps =>
+    cases cn with
+    | none =>
+      simp only [inferPatternModel]
+      exact keepsBind step _ _
+        (keepsInferPatternsModel step l cenv ps)
+        (fun _ => keepsRet step _)
+    | some name =>
+      simp only [inferPatternModel]
+      apply keepsBind step
+      · exact keepsLookupStEx step _ _ _ _
+      · intro p1
+        rcases p1 with ⟨tvs, expected, tid⟩
+        apply keepsBind step
+        · exact keepsInferPatternsModel step l cenv ps
+        · intro p2
+          rcases p2 with ⟨actual, bindings⟩
+          apply keepsBind step
+          · exact keepsFreshUvars step _
+          · intro fresh
+            apply keepsIgnoreBind step
+            · exact keepsGuard step _ _ _
+            · apply keepsIgnoreBind step
+              · exact keepsAddConstraintsModel step _ _ _
+              · exact keepsRet step _
+  | pref p =>
+    simp only [inferPatternModel]
+    exact keepsBind step _ _
+      (keepsInferPatternModel step l cenv p)
+      (fun _ => keepsRet step _)
+  | pas p name =>
+    simp only [inferPatternModel]
+    exact keepsBind step _ _
+      (keepsInferPatternModel step l cenv p)
+      (fun _ => keepsRet step _)
+  | ptannot p typ =>
+    simp only [inferPatternModel]
+    apply keepsBind step
+    · exact keepsInferPatternModel step l cenv p
+    · intro p1
+      rcases p1 with ⟨t, bindings⟩
+      apply keepsBind step
+      · exact keepsTypeNameCheckSubst step _ _ _ _ _
+      · intro typ'
+        apply keepsIgnoreBind step
+        · exact keepsAddConstraintModel step _ _ _
+        · exact keepsRet step _
+termination_by sizeOf p
+
+/-- The list part of the shared pattern-inference walk. -/
+theorem keepsInferPatternsModel (step : InferStep R) (l : LocErrInfo)
+    (cenv : Flapjack.Compiler.Inference.Infer.Env)
+    (ps : List Pat) : Keeps R (inferPatternsModel l cenv ps) := by
+  cases ps with
+  | nil =>
+    simp only [inferPatternsModel]
+    exact keepsRet step _
+  | cons p ps =>
+    simp only [inferPatternsModel]
+    apply keepsBind step
+    · exact keepsInferPatternModel step l cenv p
+    · intro p1
+      rcases p1 with ⟨t, bindings⟩
+      apply keepsBind step
+      · exact keepsInferPatternsModel step l cenv ps
+      · intro p2
+        exact keepsRet step _
+termination_by sizeOf ps
+end
+
+private theorem keepsIgnoreBindConstraintRet (step : InferStep R) (l : LocErrInfo)
+    (a b v : InferT) :
+    Keeps R (ignoreBind (addConstraintModel l a b) (ret v)) :=
+  keepsIgnoreBind step _ _ (keepsAddConstraintModel step l a b) (keepsRet step _)
+
+private theorem keepsTwoConstraintsRet (step : InferStep R) (l : LocErrInfo)
+    (a b c d v : InferT) :
+    Keeps R (ignoreBind (addConstraintModel l a b)
+      (ignoreBind (addConstraintModel l c d) (ret v))) :=
+  keepsIgnoreBind step _ _ (keepsAddConstraintModel step l a b)
+    (keepsIgnoreBind step _ _ (keepsAddConstraintModel step l c d) (keepsRet step _))
+
+private theorem keepsFreshConstraintRet (step : InferStep R) (l : LocErrInfo)
+    (a : InferT) (b v : InferT → InferT) :
+    Keeps R (bind (freshUvar (ε := Option Locs × MlString)) (fun r =>
+      ignoreBind (addConstraintModel l a (b r)) (ret (v r)))) :=
+  keepsBind step _ _ (keepsFreshUvar step)
+    (fun r => keepsIgnoreBind step _ _
+      (keepsAddConstraintModel step l a (b r)) (keepsRet step _))
+
+private theorem keepsFreshTwoConstraintsRet (step : InferStep R) (l : LocErrInfo)
+    (a b : InferT) (c d v : InferT → InferT) :
+    Keeps R (bind (freshUvar (ε := Option Locs × MlString)) (fun r =>
+      ignoreBind (addConstraintModel l a (c r))
+        (ignoreBind (addConstraintModel l b (d r)) (ret (v r))))) :=
+  keepsBind step _ _ (keepsFreshUvar step)
+    (fun r => keepsIgnoreBind step _ _
+      (keepsAddConstraintModel step l a (c r))
+      (keepsIgnoreBind step _ _
+        (keepsAddConstraintModel step l b (d r)) (keepsRet step _)))
+
+/-- The shared relation walk for primitive constraint inference. -/
+theorem keepsConstrainOpModel (step : InferStep R) (l : LocErrInfo) (op : Op)
+    (ts : List InferT) :
+    Keeps R (constrainOpModel l op ts) := by
+  intro s x s' h
+  unfold constrainOpModel at h
+  dsimp only at h
+  split at h
+  · split at h
+    · simp [failwith] at h
+    · exact (keepsIgnoreBind step _ _
+        (keepsAddConstraintsModel step l ts
+          (Flapjack.Compiler.Inference.Infer.Core.opSimpleConstraints op).2.1)
+        (keepsRet step _)) s x s' h
+  · split at h
+    all_goals
+      first
+      | simp [failwith] at h
+      | exact (keepsRet step _) s x s' h
+      | exact (keepsIgnoreBindConstraintRet step l _ _ _) s x s' h
+      | exact (keepsTwoConstraintsRet step l _ _ _ _ _) s x s' h
+      | exact (keepsFreshConstraintRet step l _ _ _) s x s' h
+      | exact (keepsFreshTwoConstraintsRet step l _ _ _ _ _) s x s' h
+
+mutual
+/-- The shared relation walk for expression inference. -/
+theorem keepsInferExpModel (step : InferStep R) (l : LocErrInfo)
+    (env : Flapjack.Compiler.Inference.Infer.Env) (e : Flapjack.AstHOL.Exp) :
+    Keeps R (inferExpModel l env e) := by
+  cases e with
+  | raise e =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e
+    · intro t2
+      apply keepsBind step
+      · exact keepsAddConstraintModel step l t2 (.app [] 3)
+      · intro u
+        cases u
+        apply keepsBind step
+        · exact keepsFreshUvar step
+        · intro t1
+          exact keepsRet step _
+  | handle e pes =>
+    by_cases hpes : pes = []
+    · simp only [inferExpModel, hpes, ite_true]
+      exact keepsFailwith step _ _
+    · simp only [inferExpModel, hpes, ite_false]
+      apply keepsBind step
+      · exact keepsInferExpModel step l env e
+      · intro t1
+        apply keepsBind step
+        · exact keepsInferPesModel step l env pes (.app [] 3) t1
+        · intro u
+          cases u
+          exact keepsRet step _
+  | lit lit =>
+    cases lit with
+    | intLit _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+    | char _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+    | strLit _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+    | word8 _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+    | word64 _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+    | float64 _ =>
+      simp only [inferExpModel]
+      exact keepsRet step _
+  | var id =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsLookupStEx step _ _ _ _
+    · intro p1
+      rcases p1 with ⟨tvs, t⟩
+      apply keepsBind step
+      · exact keepsFreshUvars step tvs
+      · intro uvs
+        exact keepsRet step _
+  | con cn es =>
+    cases cn with
+    | none =>
+      simp only [inferExpModel]
+      exact keepsBind step _ _
+        (keepsInferExpListModel step l env es) (fun _ => keepsRet step _)
+    | some name =>
+      simp only [inferExpModel]
+      apply keepsBind step
+      · exact keepsLookupStEx step _ _ _ _
+      · intro p1
+        rcases p1 with ⟨tvs, expected, tid⟩
+        apply keepsBind step
+        · exact keepsInferExpListModel step l env es
+        · intro actual
+          apply keepsBind step
+          · exact keepsFreshUvars step tvs.length
+          · intro fresh
+            apply keepsIgnoreBind step
+            · exact keepsGuard step _ _ _
+            · apply keepsIgnoreBind step
+              · exact keepsAddConstraintsModel step _ _ _
+              · exact keepsRet step _
+  | fn x e =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsFreshUvar step
+    · intro t1
+      apply keepsBind step
+      · exact keepsInferExpModel step l _ e
+      · intro t2
+        exact keepsRet step _
+  | app op es =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpListModel step l env es
+    · intro ts
+      apply keepsBind step
+      · exact keepsConstrainOpModel step l op ts
+      · intro t
+        exact keepsRet step _
+  | log _ e1 e2 =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e1
+    · intro t1
+      apply keepsBind step
+      · exact keepsInferExpModel step l env e2
+      · intro t2
+        apply keepsIgnoreBind step
+        · exact keepsAddConstraintModel step l t1 (.app [] 1)
+        · apply keepsIgnoreBind step
+          · exact keepsAddConstraintModel step l t2 (.app [] 1)
+          · exact keepsRet step _
+  | if_ e1 e2 e3 =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e1
+    · intro t1
+      apply keepsIgnoreBind step
+      · exact keepsAddConstraintModel step l t1 (.app [] 1)
+      · apply keepsBind step
+        · exact keepsInferExpModel step l env e2
+        · intro t2
+          apply keepsBind step
+          · exact keepsInferExpModel step l env e3
+          · intro t3
+            apply keepsIgnoreBind step
+            · exact keepsAddConstraintModel step l t2 t3
+            · exact keepsRet step _
+  | mat e pes =>
+    by_cases hpes : pes = []
+    · simp only [inferExpModel, hpes, ite_true]
+      exact keepsFailwith step _ _
+    · simp only [inferExpModel, hpes, ite_false]
+      apply keepsBind step
+      · exact keepsInferExpModel step l env e
+      · intro t1
+        apply keepsBind step
+        · exact keepsFreshUvar step
+        · intro t2
+          apply keepsBind step
+          · exact keepsInferPesModel step l env pes t1 t2
+          · intro u
+            cases u
+            exact keepsRet step _
+  | let_ x e1 e2 =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e1
+    · intro t1
+      apply keepsBind step
+      · exact keepsInferExpModel step l _ e2
+      · intro t2
+        exact keepsRet step _
+  | letrec funs e =>
+    simp only [inferExpModel]
+    apply keepsIgnoreBind step
+    · exact keepsCheckDups step _ _ _
+    · apply keepsBind step
+      · exact keepsFreshUvars step funs.length
+      · intro uvars
+        apply keepsBind step
+        · exact keepsRet step _
+        · intro env'
+          apply keepsBind step
+          · exact keepsInferFunsModel step l _ funs
+          · intro funsTs
+            apply keepsIgnoreBind step
+            · exact keepsAddConstraintsModel step _ _ _
+            · apply keepsBind step
+              · exact keepsInferExpModel step l _ e
+              · intro t
+                exact keepsRet step _
+  | tannot e t =>
+    simp only [inferExpModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e
+    · intro t1
+      apply keepsBind step
+      · exact keepsTypeNameCheckSubst step _ _ _ _ _
+      · intro t2
+        apply keepsIgnoreBind step
+        · exact keepsAddConstraintModel step _ _ _
+        · exact keepsRet step _
+  | lannot e newLoc =>
+    simp only [inferExpModel]
+    exact keepsInferExpModel step _ env e
+termination_by sizeOf e
+
+/-- The expression-list part of the shared expression-inference walk. -/
+theorem keepsInferExpListModel (step : InferStep R) (l : LocErrInfo)
+    (env : Flapjack.Compiler.Inference.Infer.Env)
+    (es : List Flapjack.AstHOL.Exp) :
+    Keeps R (inferExpListModel l env es) := by
+  cases es with
+  | nil =>
+    simp only [inferExpListModel]
+    exact keepsRet step _
+  | cons e es =>
+    simp only [inferExpListModel]
+    apply keepsBind step
+    · exact keepsInferExpModel step l env e
+    · intro t
+      apply keepsBind step
+      · exact keepsInferExpListModel step l env es
+      · intro ts
+        exact keepsRet step _
+termination_by sizeOf es
+
+/-- The pattern-expression list part of the shared expression-inference walk. -/
+theorem keepsInferPesModel (step : InferStep R) (l : LocErrInfo)
+    (env : Flapjack.Compiler.Inference.Infer.Env)
+    (pes : List (Pat × Flapjack.AstHOL.Exp))
+    (t1 t2 : InferT) :
+    Keeps R (inferPesModel l env pes t1 t2) := by
+  cases pes with
+  | nil =>
+    simp only [inferPesModel]
+    exact keepsRet step _
+  | cons pe pes =>
+    rcases pe with ⟨p, e⟩
+    simp only [inferPesModel]
+    apply keepsBind step
+    · exact keepsInferPatternModel step l env p
+    · intro p1
+      rcases p1 with ⟨t1', bindings⟩
+      apply keepsIgnoreBind step
+      · exact keepsCheckDups step _ _ _
+      · apply keepsBind step
+        · exact keepsAddConstraintModel step l t1 t1'
+        · intro u
+          cases u
+          apply keepsBind step
+          · exact keepsInferExpModel step l _ e
+          · intro t2'
+            apply keepsBind step
+            · exact keepsAddConstraintModel step l t2 t2'
+            · intro u2
+              cases u2
+              apply keepsBind step
+              · exact keepsInferPesModel step l env pes t1 t2
+              · intro u3
+                cases u3
+                exact keepsRet step _
+termination_by sizeOf pes
+
+/-- The function-list part of the shared expression-inference walk. -/
+theorem keepsInferFunsModel (step : InferStep R) (l : LocErrInfo)
+    (env : Flapjack.Compiler.Inference.Infer.Env)
+    (funs : List (VarN × VarN × Flapjack.AstHOL.Exp)) :
+    Keeps R (inferFunsModel l env funs) := by
+  cases funs with
+  | nil =>
+    simp only [inferFunsModel]
+    exact keepsRet step _
+  | cons entry funs =>
+    rcases entry with ⟨f, x, e⟩
+    simp only [inferFunsModel]
+    apply keepsBind step
+    · exact keepsFreshUvar step
+    · intro uvar
+      apply keepsBind step
+      · exact keepsInferExpModel step l _ e
+      · intro t
+        apply keepsBind step
+        · exact keepsInferFunsModel step l env funs
+        · intro ts
+          exact keepsRet step _
+termination_by sizeOf funs
+end
+
+end Flapjack.Compiler.Inference.InferProps

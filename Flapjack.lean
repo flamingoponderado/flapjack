@@ -4500,6 +4500,7 @@ import Flapjack.Compiler.Inference.InferProps.EnvMonotone
 import Flapjack.Compiler.Inference.InferProps.InfTidsBounds
 import Flapjack.Compiler.Inference.InferProps.Success
 import Flapjack.Compiler.Inference.InferProps.Constraints
+import Flapjack.Compiler.Inference.InferProps.Keeps
 import Flapjack.Compiler.Inference.InferProps.Structural
 import Flapjack.Compiler.Inference.Unify.Walk.ToVar
 import Flapjack.Compiler.Inference.Unify.Walk.Idempotence
