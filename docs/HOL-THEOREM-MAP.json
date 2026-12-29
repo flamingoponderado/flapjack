@@ -162430,6 +162430,16 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "success_eqns",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/SuccessEqns.lean",
+  "lean_name": "successEqns",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_existentials",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "fmap_as_finite_support_existentials": ["s"],
+  "reviewer": "Source comparison with success_eqns_typed: the HOL LIST_CONJ has 21 conjuncts in the source order st_ex_return_success, st_ex_bind_success, st_ex_ignore_bind_success, fresh_uvar_success, apply_subst_success, add_constraint_success, lookup_st_ex_success, n_fresh_uvar_success, failwith_success, add_constraints_success, oneTheory.one, check_type_definition_success, get_next_uvar_success, apply_subst_list_success, guard_success, read_def, option_case_eq, check_dups_success, type_name_check_subst_success, check_ctor_types_success and check_ctors_success. Lean keeps the right-associative conjunction in that order and every conjunct's binder order as in the typed capture, including lookup_st_ex_success loc x err l st v st', bind/ignore_bind st st' v, fresh_uvar st t st', apply_subst t1 st1 t2 st2, failwith l m st v st', option_case_eq opt f g v st st' and the two conjuncts of type_name_check_subst_success. HOL's free type variables α β γ δ ε are bound once as shared type parameters; the semantic type variable t is rendered SemanticT as in the reviewed type_name_check_subst_success and check_ctors_success rows. Renderings: st_ex_return as ret, st_ex_bind/ignore_bind as bind/ignoreBind, M_success as Exc.success, SOME/NONE as some/none, MAP/COUNT_LIST/ZIP as List.map/List.range/List.zip, ALL_DISTINCT as Nodup, EVERY as the membership or list-check form used by the reviewed check_ctor_types_success, and the HOL free variables ts st v st' of apply_subst_list_success are universally bound in occurrence order. option_case_eq uses the raw independent state types β and ε instead of the specialist optionCaseSuccessEq statement. The constraint models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. The relation witness is holFmapAsFiniteSupportRelationWitness_InferState with finite-map field InferState.subst; the existential-map witness is holFmapAsFiniteSupportExistentialWitness_successEqns_s. Proof is the explicit constructor of the already-tagged component success lemmas. Length note: HOL's success_eqns assembly is 14 lines (724-737), while the Lean file is 205 lines because the conjunction is written out explicitly and shares the component proofs; disclosed per Q27."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "pure_add_constraints_append",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
   "lean_name": "pureAddConstraintsAppend",
