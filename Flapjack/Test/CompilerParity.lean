@@ -32,6 +32,7 @@ import Flapjack.Test.WordStackGuard
 import Flapjack.Test.NativeArtifactSymbols
 import Flapjack.Test.RiscVBackendConfigExecutable
 import Flapjack.Test.Arm8Parity
+import Flapjack.Test.PanPtreeConversionExecutableParity
 import Flapjack.Test.X64Parity
 import Flapjack.Test.Arm8Encoding
 import Flapjack.Test.WordToStackStoreConstsCaller
@@ -1599,6 +1600,7 @@ Flapjack.Test.PanSemFuelDecompositionParity.runChecks,
     Flapjack.Test.StackLangInstOverloadsParity.runChecks,
     Flapjack.Test.RiscVBackendConfigExecutable.runChecks,
     Flapjack.Test.Arm8Parity.runChecks,
+    Flapjack.Test.PanPtreeConversionExecutableParity.runChecks,
     Flapjack.Test.X64Parity.runChecks,
     Flapjack.Test.RiscvConfigParity.runChecks,
     Flapjack.Test.MiscAppListParity.runChecks,

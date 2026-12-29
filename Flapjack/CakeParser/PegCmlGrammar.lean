@@ -17,9 +17,6 @@ namespace Flapjack.CakeParser
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString Flapjack.CakeParser.Grammar
 
-/-- HOL's `mkNT` overload (`gramScript.sml:234`): `INL : MMLnonT -> NT`. -/
-abbrev mkNT (n : Nonterminal) : Sum Nonterminal Nat := Sum.inl n
-
 /-- Original `peg_UQConstructorName_def` (`cmlPEGScript.sml:115`): an uppercase
     alphabetic constructor name; HOL's option monad is `Option.bind` and
     `assert b` is `if b then some () else none`. -/
@@ -151,15 +148,17 @@ theorem ptPapply0_foldl {α : Type} (l : List (ParseTree α Nonterminal Locs))
 
 /-- Original `cmlPEG_def` (`cmlPEGScript.sml:211`): the CakeML grammar.  HOL's
     `FEMPTY |++ [...]` is `HolFiniteMapExact.updateListEq` on the empty map,
-    `«…»` literals are `ofString`, HOL's `o` composition is a lambda, `FOLDL`
-    is `List.foldl`, `MAP` is `List.map` and `IS_SOME` is `Option.isSome`. -/
+    `«…»` literals are `ofString`, HOL's `string` errors are `List HolChar`
+    literals through `ofString`/`explode`, HOL's `o` composition is a lambda,
+    `FOLDL` is `List.foldl`, `MAP` is `List.map` and `IS_SOME` is
+    `Option.isSome`. -/
 @[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "cmlPEG_def"]
 noncomputable def cmlPEG :
-    Peg Token Nonterminal (List (ParseTree Token Nonterminal Locs)) MlString where
-  anyEof := ofString "Didn't expect an EOF"
-  tokFalse := ofString "Failed to see expected token"
-  tokEof := ofString "Failed to see expected token; saw EOF instead"
-  notFail := ofString "Not combinator failed"
+    Peg Token Nonterminal (List (ParseTree Token Nonterminal Locs)) (List HolChar) where
+  anyEof := (ofString "Didn't expect an EOF").explode
+  tokFalse := (ofString "Failed to see expected token").explode
+  tokEof := (ofString "Failed to see expected token; saw EOF instead").explode
+  notFail := (ofString "Not combinator failed").explode
   start := pnt .nTopLevelDecs
   rules := HolFiniteMapExact.empty.updateListEq [
     (mkNT .nV, pegV),
@@ -529,18 +528,31 @@ theorem peg0_choicel {α β δ ε : Type} (G : Peg α β (List δ) ε)
     exact ⟨fun h => absurd h (pegFail_empty G []), fun h => h.elim⟩
   · simp only [choicelCml, peg0_choice]
 
-/-- Internal helper for `subexprs`/`Gexprs`: the sub-expressions of a
-    nonterminal reference are just itself.  HOL's `subexprs_pnt` is `[local]`. -/
+/-- Original `subexprs_pnt` (`cmlPEGScript.sml:768`, local): the sub-expressions
+    of a nonterminal reference are just itself. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "subexprs_pnt"]
 theorem subexprs_pnt {α β ε : Type} (n : Nonterminal) :
     subexprs (pnt (α := α) (β := β) (ε := ε) n) =
       {pnt (α := α) (β := β) (ε := ε) n} := by
   simp only [pnt, subexprs]
 
-/-- Internal helper: HOL's `FRANGE` is the image of the map's lookup over its
-    domain.  HOL's `frange_image` is `[local]`; the Lean `holFrange` is defined
-    as exactly this image, so the equation holds definitionally. -/
+/-- Original `frange_image` (`cmlPEGScript.sml:588`, local): the range of a
+    finite map is the image of its domain under FAPPLY. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "frange_image"
+  (fmap_as_finite_support_parameters := [f])
+  (total_function_inhabitants := [β])]
 theorem frange_image {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) :
     holFrange f = Set.image (holFapply f) f.domain := rfl
+
+/-- Canonical-map codec witness for `frange_image`'s map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_frange_image_f {α β : Type}
+    (f : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup key = f.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport =
+        f.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1000000
 

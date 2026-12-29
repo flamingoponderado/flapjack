@@ -30,12 +30,12 @@ open Flapjack.Basis.Pure.MlString
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
 private abbrev PSym :=
-  PegSym Token Nonterminal (List PT) Flapjack.Basis.Pure.MlString.MlString
+  PegSym Token Nonterminal (List PT) (List HolChar)
 private abbrev MlStr := Flapjack.Basis.Pure.MlString.MlString
 
 /-- HOL's conclusion for a successful parse of `nt N I` from `i0`. -/
 private def PegSoundAt (N : Sum Nonterminal Nat) (i0 : List (Token × Locs)) : Prop :=
-  ∀ (i : List (Token × Locs)) (pts : List PT) (eo : Option (Locs × MlStr)),
+  ∀ (i : List (Token × Locs)) (pts : List PT) (eo : Option (Locs × List HolChar)),
     PegEval cmlPEG (i0, .nt N id) (.success i pts eo) →
       ∃ pt : PT, pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt N ∧
         Flapjack.Misc.Grammar.validLptree cmlG pt ∧
@@ -49,7 +49,7 @@ private def PegSoundBelow (N : Sum Nonterminal Nat) (i0 : List (Token × Locs)) 
 
 /-- Opening a case: invert the `cmlPEG` rule lookup of the nonterminal. -/
 private theorem pegSound_rule_split {n : Nonterminal} {i0 : List (Token × Locs)}
-    {i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)} {rule : PSym}
+    {i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)} {rule : PSym}
     (h : PegEval cmlPEG (i0, .nt (mkNT n) id) (.success i pts eo))
     (hlook : cmlPEG.rules.lookup (mkNT n) = some rule) :
     PegEval cmlPEG (i0, rule) (.success i pts eo) := by
@@ -272,7 +272,7 @@ private theorem isAlphaSym_cases {t : Token} (h : isAlphaSym t = true) :
 private theorem pegSound_nStructName (i0 : List (Token × Locs))
     (_ih : PegSoundBelow (mkNT .nStructName) i0) : PegSoundAt (mkNT .nStructName) i0 := by
   have hlook : cmlPEG.rules.lookup (mkNT .nStructName) =
-      some (pegStructName (ε := MlStr)) := by
+      some (pegStructName (ε := List HolChar)) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
     simp
@@ -289,7 +289,7 @@ private theorem pegSound_nUQConstructorName (i0 : List (Token × Locs))
     (_ih : PegSoundBelow (mkNT .nUQConstructorName) i0) :
     PegSoundAt (mkNT .nUQConstructorName) i0 := by
   have hlook : cmlPEG.rules.lookup (mkNT .nUQConstructorName) =
-      some (pegUQConstructorName (ε := MlStr)) := by
+      some (pegUQConstructorName (ε := List HolChar)) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT,
       pegUQConstructorName]
@@ -338,7 +338,7 @@ private theorem pegSound_nUQTyOp (i0 : List (Token × Locs))
 
 /-- A bare `tokeq t` branch: the head token is `t` and the result is its leaf. -/
 private theorem tokeqResult {t : Token} {i0 i : List (Token × Locs)} {r0 : List PT}
-    {eo : Option (Locs × MlStr)}
+    {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, tokeq t) (.success i r0 eo)) :
     ∃ l0, i0 = (t, l0) :: i ∧ r0 = [.leaf (.tok t, l0)] := by
   rw [tokeq, peg_eval_tok_SOME] at h
@@ -355,7 +355,7 @@ private theorem tokBranch {n : Nonterminal} {P : Token → Bool}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hbridge : ∀ tk : Token, P tk = true → prods [.tok tk])
-    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, .tok P (fun t => bindNT n (mktokLf t))) (.success i pts eo)) :
     ∃ pt : PT, pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
       Flapjack.Misc.Grammar.validLptree cmlG pt ∧
@@ -372,7 +372,7 @@ private theorem tokeqNodeBranch {n : Nonterminal} {t : Token}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hprod : prods [.tok t])
-    {i0 i : List (Token × Locs)} {r0 : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {r0 : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, tokeq t) (.success i r0 eo)) :
     ∃ pt : PT, [mkNd (mkNT n) r0] = [pt] ∧
       Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
@@ -389,7 +389,7 @@ private theorem tokSymPBranch {n : Nonterminal} {P : MlStr → Bool}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hbridge : ∀ s : MlStr, P s = true → prods [.tok (.symbolT s)])
-    {i0 i : List (Token × Locs)} {r0 : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {r0 : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, tokSymP P) (.success i r0 eo)) :
     ∃ pt : PT, [mkNd (mkNT n) r0] = [pt] ∧
       Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
@@ -409,7 +409,7 @@ private theorem pegfTokBranch {n : Nonterminal} {P : Token → Bool}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hbridge : ∀ tk : Token, P tk = true → prods [.tok tk])
-    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, pegfCml (.tok P (fun t => mktokLf t)) (bindNT n))
       (.success i pts eo)) :
     ∃ pt : PT, pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
@@ -429,7 +429,7 @@ private theorem pegfTokeqBranch {n : Nonterminal} {t : Token}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hprod : prods [.tok t])
-    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, pegfCml (tokeq t) (bindNT n)) (.success i pts eo)) :
     ∃ pt : PT, pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
       Flapjack.Misc.Grammar.validLptree cmlG pt ∧
@@ -756,7 +756,7 @@ private theorem measure_lt_of_le {N N' : Sum Nonterminal Nat} {i0 i1 : List (Tok
 
 /-- The induction hypothesis applied to a sub-nonterminal of strictly smaller rank. -/
 private theorem subNtRank {n n' : Nonterminal} {i0 i2 : List (Token × Locs)} {rh : List PT}
-    {eo : Option (Locs × MlStr)}
+    {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT n) i0)
     (hrank : ntRank (mkNT n') < ntRank (mkNT n))
     (h : PegEval cmlPEG (i0, .nt (mkNT n') id) (.success i2 rh eo)) :
@@ -769,7 +769,7 @@ private theorem subNtRank {n n' : Nonterminal} {i0 i2 : List (Token × Locs)} {r
 /-- The induction hypothesis applied to a sub-nonterminal that starts after some
     input has already been consumed. -/
 private theorem subNtShort {n n' : Nonterminal} {i0 i1 i2 : List (Token × Locs)}
-    {rh : List PT} {eo : Option (Locs × MlStr)}
+    {rh : List PT} {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT n) i0)
     (hstart : i1.length < i0.length)
     (h : PegEval cmlPEG (i1, .nt (mkNT n') id) (.success i2 rh eo)) :
@@ -781,7 +781,7 @@ private theorem subNtShort {n n' : Nonterminal} {i0 i1 i2 : List (Token × Locs)
 
 /-- The empty tail of a `seqlCml` consumes nothing. -/
 private theorem seqlCml_nil_id {i0 i : List (Token × Locs)} {r : List PT}
-    {eo : Option (Locs × MlStr)}
+    {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, seqlCml [] id) (.success i r eo)) :
     i = i0 ∧ r = [] := by
   rw [pegEval_seql_nil cmlPEG i0 id (.success i r eo)] at h
@@ -1505,7 +1505,7 @@ private theorem pegSound_nFDecl (i0 : List (Token × Locs))
 
 /-- A successful `.empty` consumes nothing and returns the empty list. -/
 private theorem emptyResult {i0 i : List (Token × Locs)} {r : List PT}
-    {eo : Option (Locs × MlStr)}
+    {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, .empty []) (.success i r eo)) :
     i = i0 ∧ r = [] := by
   rw [peg_eval_empty] at h
@@ -1789,7 +1789,7 @@ private theorem pegSound_nPattern (i0 : List (Token × Locs))
 /-- The induction hypothesis for a sub-nonterminal whose start input is only
     known to be no longer than the original input. -/
 private theorem subNtRankFrom {n n' : Nonterminal} {i0 i1 i2 : List (Token × Locs)}
-    {rh : List PT} {eo : Option (Locs × MlStr)}
+    {rh : List PT} {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT n) i0)
     (hrank : ntRank (mkNT n') < ntRank (mkNT n))
     (hle : i1.length ≤ i0.length)
@@ -3238,7 +3238,7 @@ private theorem cmlG_lookup_AndFDecls :
 /-- A `pnt` sub-symbol parsed from strictly shorter input, stated with HOL's
     `pegsym_to_sym` membership form. -/
 private theorem pegSoundAt_pnt_short {n n' : Nonterminal} {i1 i2 : List (Token × Locs)}
-    {i0 : List (Token × Locs)} {rh : List PT} {eo : Option (Locs × MlStr)}
+    {i0 : List (Token × Locs)} {rh : List PT} {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT n) i0) (hlt : i1.length < i0.length)
     (h : PegEval cmlPEG (i1, .nt (mkNT n') id) (.success i2 rh eo)) :
     ∃ pt : PT, rh = [pt] ∧
@@ -3253,7 +3253,7 @@ private theorem pegSoundAt_pnt_short {n n' : Nonterminal} {i1 i2 : List (Token �
 
 /-- A `pnt` sub-symbol parsed from the same input, at strictly smaller rank. -/
 private theorem pegSoundAt_pnt_same {n n' : Nonterminal} {i0 i2 : List (Token × Locs)}
-    {rh : List PT} {eo : Option (Locs × MlStr)}
+    {rh : List PT} {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT n) i0) (hrank : ntRank (mkNT n') < ntRank (mkNT n))
     (h : PegEval cmlPEG (i0, .nt (mkNT n') id) (.success i2 rh eo)) :
     ∃ pt : PT, rh = [pt] ∧
@@ -3268,7 +3268,7 @@ private theorem pegSoundAt_pnt_same {n n' : Nonterminal} {i0 i2 : List (Token ×
 
 /-- A `tokeq` sub-symbol, in the same membership form. -/
 private theorem pegSoundAt_tokeq {t : Token} {i0 i : List (Token × Locs)} {rh : List PT}
-    {eo : Option (Locs × MlStr)}
+    {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, tokeq t) (.success i rh eo)) :
     ∃ pt : PT, rh = [pt] ∧
       Flapjack.Misc.Grammar.treeHead pt ∈ pegsymToSym (tokeq t : PSym) ∧
@@ -3535,7 +3535,7 @@ private theorem pegfTokSymPBranch {n : Nonterminal} {P : MlStr → Bool}
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT n) = some prods)
     (hbridge : ∀ s : MlStr, P s = true → prods [.tok (.symbolT s)])
-    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)}
     (h : PegEval cmlPEG (i0, pegfCml (tokSymP P) (bindNT n)) (.success i pts eo)) :
     ∃ pt : PT, pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
       Flapjack.Misc.Grammar.validLptree cmlG pt ∧
@@ -3580,7 +3580,7 @@ private theorem pegV_head {t : Token} :
 /-- Original `peg_sound` case `nV`. -/
 private theorem pegSound_nV (i0 : List (Token × Locs))
     (_ih : PegSoundBelow (mkNT .nV) i0) : PegSoundAt (mkNT .nV) i0 := by
-  have hlook : cmlPEG.rules.lookup (mkNT .nV) = some (pegV (ε := MlStr)) := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nV) = some (pegV (ε := List HolChar)) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
     simp
@@ -3633,7 +3633,7 @@ private theorem pegLongV_head {t : Token} :
 private theorem pegSound_nFQV (i0 : List (Token × Locs))
     (ih : PegSoundBelow (mkNT .nFQV) i0) : PegSoundAt (mkNT .nFQV) i0 := by
   have hlook : cmlPEG.rules.lookup (mkNT .nFQV) =
-      some (choicelCml [pegfCml (pnt .nV) (bindNT .nFQV), pegLongV (ε := MlStr)]) := by
+      some (choicelCml [pegfCml (pnt .nV) (bindNT .nFQV), pegLongV (ε := List HolChar)]) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
     simp
@@ -3767,7 +3767,7 @@ private theorem cmlG_lookup_DtypeCons :
     come from the enclosing case's strictly shorter input, so no rank comparison
     against the linfix's own (unranked) nonterminal is needed. -/
 private theorem pegLinfixResult_tok_short {nCase nU nS : Nonterminal} {t : Token}
-    {i0 i1 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × MlStr)}
+    {i0 i1 i : List (Token × Locs)} {pts : List PT} {eo : Option (Locs × List HolChar)}
     (ih : PegSoundBelow (mkNT nCase) i0) (hlt : i1.length < i0.length)
     {prods : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) → Prop}
     (hlookG : cmlG.rules.lookup (mkNT nU) = some prods)
@@ -3799,7 +3799,7 @@ private theorem pegLinfixResult_tok_short {nCase nU nS : Nonterminal} {t : Token
 /-- Original `peg_sound` case `nTypeDec`. -/
 private theorem pegSound_nTypeDec (i0 : List (Token × Locs))
     (ih : PegSoundBelow (mkNT .nTypeDec) i0) : PegSoundAt (mkNT .nTypeDec) i0 := by
-  have hlook : cmlPEG.rules.lookup (mkNT .nTypeDec) = some (pegTypeDec (ε := MlStr)) := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nTypeDec) = some (pegTypeDec (ε := List HolChar)) := by
     simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
     simp
@@ -5221,7 +5221,7 @@ private theorem pegSound_nEbase (i0 : List (Token × Locs))
       FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
     simp
   have hih : ∀ (i0' : List (Token × Locs)) (N : Nonterminal) (i' : List (Token × Locs))
-      (pts' : List PT) (eo' : Option (Locs × MlStr)),
+      (pts' : List PT) (eo' : Option (Locs × List HolChar)),
       i0'.length < i0.length →
       PegEval cmlPEG (i0', .nt (mkNT N) id) (.success i' pts' eo') →
       ∃ pt : PT, pts' = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT N) ∧
@@ -5497,7 +5497,7 @@ private theorem pegSound_rpt {n outer : Nonterminal} {i0 : List (Token × Locs)}
     (ihb : PegSoundBelow (mkNT outer) i0)
     (hnotpeg0 : ¬ Peg0 cmlPEG (.nt (mkNT n) id)) :
     ∀ (s : List (Token × Locs)) (css : List (List PT)) (s' : List (Token × Locs))
-      (err : Locs × MlStr),
+      (err : Locs × List HolChar),
       s.length * 100 + ntRank (mkNT n) < i0.length * 100 + ntRank (mkNT outer) →
       PegEvalList cmlPEG (s, .nt (mkNT n) id) (s', css, err) →
       (∀ c ∈ css, ∃ pt : PT, c = [pt] ∧
@@ -5508,7 +5508,7 @@ private theorem pegSound_rpt {n outer : Nonterminal} {i0 : List (Token × Locs)}
         (css.map (fun c => (c.map Flapjack.Misc.Grammar.realFringe).flatten)).flatten ++
           s'.map (Prod.map .tok id) := by
   have key : ∀ (m : Nat) (s : List (Token × Locs)), s.length = m →
-      ∀ (css : List (List PT)) (s' : List (Token × Locs)) (err : Locs × MlStr),
+      ∀ (css : List (List PT)) (s' : List (Token × Locs)) (err : Locs × List HolChar),
       s.length * 100 + ntRank (mkNT n) < i0.length * 100 + ntRank (mkNT outer) →
       PegEvalList cmlPEG (s, .nt (mkNT n) id) (s', css, err) →
       (∀ c ∈ css, ∃ pt : PT, c = [pt] ∧
@@ -5599,7 +5599,7 @@ private theorem pegSound_nPapp (i0 : List (Token × Locs))
     have hlt1 : i1.length < i0.length :=
       not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nConstructorName) id) i0 i1 [pt_c] eo2
         notPeg0_nConstructorName h2
-    have hex : ∃ (list : List (List PT)) (err : Locs × MlStr),
+    have hex : ∃ (list : List (List PT)) (err : Locs × List HolChar),
         PegEvalList cmlPEG (i1, .nt (mkNT .nPbase) id) (i, list, err) ∧
           t1 = List.flatten list := by
       simp only [seqlCml, pegfCml, List.foldr_cons, List.foldr_nil] at h3
@@ -5650,7 +5650,7 @@ private theorem pegSound_nPapp (i0 : List (Token × Locs))
       simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
         List.append_nil]
     have hbase : ∀ (j : List (Token × Locs)) (j' : List (Token × Locs))
-        (ps : List PT) (e : Option (Locs × MlStr)),
+        (ps : List PT) (e : Option (Locs × List HolChar)),
         j.length < i0.length →
         PegEval cmlPEG (j, .nt (mkNT .nPbase) id) (.success j' ps e) →
         ∃ pt : PT, ps = [pt] ∧
@@ -5871,7 +5871,7 @@ private theorem pegSound_nEapp (i0 : List (Token × Locs))
   have hlt1 : i1.length < i0.length :=
     not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nEbase) id) i0 i1 [pt1] eo2
       notPeg0_nEbase h2
-  have hex : ∃ (list : List (List PT)) (err : Locs × MlStr),
+  have hex : ∃ (list : List (List PT)) (err : Locs × List HolChar),
       PegEvalList cmlPEG (i1, .nt (mkNT .nEbase) id) (i, list, err) ∧
         t1 = List.flatten list := by
     simp only [seqlCml, pegfCml, List.foldr_cons, List.foldr_nil] at h3
@@ -6018,7 +6018,7 @@ private theorem pegSound_nDType (i0 : List (Token × Locs))
   have hlt1 : i1.length < i0.length :=
     not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nTbase) id) i0 i1 [pt1] eo2
       notPeg0_nTbase h2
-  have hex : ∃ (list : List (List PT)) (err : Locs × MlStr),
+  have hex : ∃ (list : List (List PT)) (err : Locs × List HolChar),
       PegEvalList cmlPEG (i1, .nt (mkNT .nTyOp) id) (i, list, err) ∧
         t1 = List.flatten list := by
     simp only [seqlCml, pegfCml, List.foldr_cons, List.foldr_nil] at h3
@@ -6140,7 +6140,7 @@ private theorem pegSound_nDType (i0 : List (Token × Locs))
 theorem peg_sound (N : Sum Nonterminal Nat) (i0 : List (Token × Locs))
     (i : List (Token × Locs))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × List HolChar))
     (h : PegEval cmlPEG (i0, .nt N id) (.success i pts eo)) :
     ∃ pt : Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs,
       pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt N ∧

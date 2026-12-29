@@ -2,6 +2,7 @@ module
 
 public import Flapjack.CakeParser.PegFirstSets
 public import Flapjack.CakeParser.PegCompleteNullable
+public import Flapjack.CakeParser.PegCmlRules
 
 @[expose] public section
 
@@ -12,16 +13,12 @@ public import Flapjack.CakeParser.PegCompleteNullable
 HOL proves by induction on the list of parsed type operators, using
 `nTyOp_input_monotone'` for the head and the stop set `stoppers nDType` for the
 empty-tail case.  The `Gexprs` membership HOL reads off its computed
-`PEG_exprs` set comes from the ported `NTS_in_PEG_exprs` table.
--/
+`PEG_exprs` set comes from the ported `NTS_in_PEG_exprs` table.  The type
+input-monotonicity case lemmas live in `PegComplete.TypeMonotone`. -/
 namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
-
-/-- HOL types are always inhabited; this instance lets the reviewed `holHd`
-    stand for HOL's total `HD` on token spans. -/
-instance : Nonempty Token := ⟨.newlineT⟩
 
 /-- Every grammar key's `Gexprs` membership, read off the ported
     `NTS_in_PEG_exprs` conjunction table. -/
@@ -40,7 +37,7 @@ macro "ntsMem" : tactic => `(tactic| (
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nTyOplist_input_monotone"]
 theorem nTyOplist_input_monotone
     (pts : List (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)))
-    (res : Locs × MlString)
+    (res : Locs × List HolChar)
     (i0 i sfx : List (Token × Locs))
     (h1 : PegEvalList cmlPEG (i0, .nt (mkNT .nTyOp) id) (i, pts, res))
     (h2 : i = [] ∧ sfx ≠ [] → (holHd sfx).1 ∈ stoppers .nDType) :
@@ -82,7 +79,7 @@ theorem nTyOplist_input_monotone
     its first set. HOL takes the contrapositive of `peg_respects_firstSets` and
     applies determinism; the Lean proof follows the same route. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_respects_firstSets'"]
-theorem peg_respects_firstSets' (eo : Option (Locs × MlString))
+theorem peg_respects_firstSets' (eo : Option (Locs × List HolChar))
     (res : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (sfx : List (Token × Locs)) (N : Sum Nonterminal Nat) (rest : List (Token × Locs))
     (l : Locs) (t : Token)
@@ -99,17 +96,25 @@ theorem peg_respects_firstSets' (eo : Option (Locs × MlString))
 /-- Original `peg_eval_TyOp_LparT[local,simp]` (`pegCompleteScript.sml:1131`):
     `nTyOp` cannot succeed on an input starting with `(`. HOL derives it from
     `peg_respects_firstSets'`; the Lean proof is the same argument with the
-    ported `NTS_in_PEG_exprs` membership and `notPeg0_nTyOp`. -/
-private theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
+    ported `NTS_in_PEG_exprs` membership and `notPeg0_nTyOp`.  Length note:
+    HOL is 5 lines from the Theorem line through QED (1 proof line); Lean
+    statement and proof are 14 lines (8 proof lines), about 2.8x whole (8x
+    proof against proof). -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_TyOp_LparT"]
+theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
     (i : List (Token × Locs))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × MlString)) :
-    ¬ PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) := by
-  intro h
-  have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=
-    peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT
-      ⟨h, by ntsMem, notPeg0_nTyOp⟩
-  simp [firstSet_nTyOp] at hmem
+    (eo : Option (Locs × List HolChar)) :
+    PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) ↔
+      False := by
+  constructor
+  · intro h
+    have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=
+      peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT
+        ⟨h, by ntsMem, notPeg0_nTyOp⟩
+    simp [firstSet_nTyOp] at hmem
+  · intro h
+    exact False.elim h
 
 /-- A list whose `map` is a concatenation splits into a preimage prefix and
     suffix, matching HOL's `MAP_EQ_APPEND` rewrites. -/

@@ -1,0 +1,1 @@
+peg_eval_TyOp_LparT_typed=peg_eval cmlPEG ((LparT,(loc :locs))::(i0 :(token # locs) list),(nt (mkNT nTyOp) (I :(token, MMLnonT, locs) parsetree list -> (token, MMLnonT, locs) parsetree list) :(token, MMLnonT, (token, MMLnonT, locs) parsetree list, string) pegsym)) (Success (i :(token # locs) list) (r :(token, MMLnonT, locs) parsetree list) (eo :(locs # string) option)) ⇔ F

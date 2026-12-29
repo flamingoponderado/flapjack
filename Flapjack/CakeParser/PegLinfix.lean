@@ -10,7 +10,7 @@ open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev MlStr := Flapjack.Basis.Pure.MlString.MlString
+private abbrev MlStr := (List Flapjack.Basis.Pure.MlString.HolChar)
 private abbrev PSym := PegSym Token Nonterminal (List PT) MlStr
 private abbrev TK : Token × Locs → Flapjack.Misc.Grammar.Symbol Token Nonterminal × Locs :=
   Prod.map .tok id
@@ -21,17 +21,17 @@ theorem pegLinfix_correct_lemma
     (UpperN : Sum Nonterminal Nat)
     (sym sepsym : PegSym Token Nonterminal
       (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-      Flapjack.Basis.Pure.MlString.MlString)
+      (List Flapjack.Basis.Pure.MlString.HolChar))
     (i0 i : List (Token × Locs))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar)))
     (h : PegEval cmlPEG (i0, pegLinfix UpperN sym sepsym) (.success i pts eo))
     (hshort : ∀ (i0' : List (Token × Locs)) (i' : List (Token × Locs))
         (pts' : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
         (s : PegSym Token Nonterminal
           (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-          Flapjack.Basis.Pure.MlString.MlString)
-        (eo' : Option (Locs × Flapjack.Basis.Pure.MlString.MlString)),
+          (List Flapjack.Basis.Pure.MlString.HolChar))
+        (eo' : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar))),
         s ∈ ({sym, sepsym} : Set _) → i0'.length < i0.length →
         PegEval cmlPEG (i0', s) (.success i' pts' eo') →
         ∃ pt, pts' = [pt] ∧
@@ -43,8 +43,8 @@ theorem pegLinfix_correct_lemma
         (pts' : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
         (s : PegSym Token Nonterminal
           (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-          Flapjack.Basis.Pure.MlString.MlString)
-        (eo' : Option (Locs × Flapjack.Basis.Pure.MlString.MlString)),
+          (List Flapjack.Basis.Pure.MlString.HolChar))
+        (eo' : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar))),
         s ∈ ({sym, sepsym} : Set _) →
         PegEval cmlPEG (i0, s) (.success i' pts' eo') →
         ∃ pt, pts' = [pt] ∧

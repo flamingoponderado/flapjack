@@ -18,7 +18,7 @@ open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev MlStr := Flapjack.Basis.Pure.MlString.MlString
+private abbrev MlStr := (List Flapjack.Basis.Pure.MlString.HolChar)
 private abbrev PSym := PegSym Token Nonterminal (List PT) MlStr
 
 /-- The head of a leaf is its symbol. -/
@@ -179,7 +179,7 @@ theorem ptPapply_lemma :
     ∀ (limit : Nat),
       (∀ (i0 : List (Token × Locs)) (i : List (Token × Locs))
           (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
-          (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString)),
+          (eo : Option (Locs × (List Flapjack.Basis.Pure.MlString.HolChar))),
           i0.length < limit →
           PegEval cmlPEG (i0, .nt (mkNT .nPbase) id) (.success i pts eo) →
           ∃ pt, pts = [pt] ∧
@@ -190,7 +190,7 @@ theorem ptPapply_lemma :
       ∀ (ptlist : List (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)))
         (pt0 acc : Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)
         (i0 : List (Token × Locs))
-        (err : Locs × Flapjack.Basis.Pure.MlString.MlString)
+        (err : Locs × (List Flapjack.Basis.Pure.MlString.HolChar))
         (i : List (Token × Locs)),
         PegEvalList cmlPEG (i0, .nt (mkNT .nPbase) id) (i, ptlist, err) ∧
         Flapjack.Misc.Grammar.treeHead pt0 = .nt (mkNT .nPbase) ∧

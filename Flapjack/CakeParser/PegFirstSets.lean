@@ -27,7 +27,7 @@ open Flapjack.Misc.Peg Flapjack.Misc.Grammar Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
 
 private abbrev PT := Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs
-private abbrev PSym := PegSym Token Nonterminal (List PT) MlString
+private abbrev PSym := PegSym Token Nonterminal (List PT) (List HolChar)
 
 /-! ## Membership in `Gexprs` -/
 
@@ -121,7 +121,7 @@ theorem peg_respects_firstSets (N : Sum Nonterminal Nat) (i0 : List (Token × Lo
     `peg_deterministic` for the same step. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
   "firstSet_respect_peg_eval_not_success"]
-theorem firstSet_respect_peg_eval_not_success (e0 : Option (Locs × MlString))
+theorem firstSet_respect_peg_eval_not_success (e0 : Option (Locs × List HolChar))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i : List (Token × Locs)) (i0 : List (Token × Locs)) (l : Locs)
     (N : Sum Nonterminal Nat) (t : Token)
@@ -141,7 +141,7 @@ theorem firstSet_respect_peg_eval_not_success (e0 : Option (Locs × MlString))
     three premises per token, reading the first set off the ported
     `firstSet_nElogicOR`/`firstSet_nEbase` chain. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "eOR_wrongtok"]
-theorem eOR_wrongtok (eo : Option (Locs × MlString))
+theorem eOR_wrongtok (eo : Option (Locs × List HolChar))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i : List (Token × Locs)) (i0 : List (Token × Locs)) (loc : Locs) :
     ¬ PegEval cmlPEG ((.raiseT, loc) :: i0, .nt (mkNT .nElogicOR) id)

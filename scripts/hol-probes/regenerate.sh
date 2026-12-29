@@ -13645,8 +13645,16 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   peg0_tokSymP_typed peg0_choicel_typed FDOM_cmlPEG_typed FDOM_cmlPEG_nts_typed \
   NTS_in_PEG_exprs_typed PEG_wellformed_typed cml_wfpeg_thm_typed \
   parse_TopLevelDecs_total_typed cmlG_def_typed Ndl_def_typed Lfl_def_typed \
-  coreloop_TopLevelDecs_total_typed \
+  coreloop_TopLevelDecs_total_typed owhile_TopLevelDecs_total_typed \
+  frange_image_typed subexprs_pnt_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+run_probe cml_parse_typed_probeScript.sml cml_parse_typed_probe.out \
+  destResult_def_typed_cml pegresult_bind_def_typed pegresult_choice_def_typed \
+  toks_to_loc_def_typed pegresult_guard_def_typed optlift_def_typed \
+  cmlParseExpr_def_typed parse_prog_def_typed \
+  "$cake_dir/compiler/parsing/cmlParseScript.sml" \
   "$cake_dir/compiler/parsing"
 
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
@@ -14566,6 +14574,34 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   derives_singleTOK_typed peg_sound_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
+
+run_probe peg_sound_helpers_probeScript.sml peg_sound_helpers_probe.out \
+  peg_eval_choicel_CONS_typed fadisj_eq_imp_typed PAIR_MAP_I_typed \
+  bindNT0_lemma_typed pmap_EQ_pair_typed pair_EQ_components_typed \
+  "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+run_probe peg_complete_lpar_probeScript.sml peg_complete_lpar_probe.out \
+  peg_eval_TyOp_LparT_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+run_probe peg_complete_pattern_probeScript.sml peg_complete_pattern_probe.out \
+  Pattern_nV_nCons_typed Pattern_input_monotone0_typed \
+  Pattern_input_monotone_typed extend_Pbase_list_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+run_probe peg_complete_type_probeScript.sml peg_complete_type_probe.out \
+  Type_input_monotone_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+run_probe peg_complete_theorems_probeScript.sml peg_complete_theorems_probe.out \
+  eapp_complete_typed papp_complete_typed dtype_complete_typed \
+  peg_linfix_complete_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing"
 
 # Typed captures for NTpropertiesScript's first-set definition.
 run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \

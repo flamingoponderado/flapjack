@@ -629,7 +629,7 @@ attribute [local simp] wfPeg_nNonETopLevelDecs
 time against `FDOM_cmlPEG` and the `wfPeg_nX` facts. -/
 theorem allWf_range
     (g : PegSym Token Nonterminal
-      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) MlString)
+      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) (List HolChar))
     (hg : g ∈ holFrange cmlPEG.rules) : AllWf cmlPEG g := by
   rw [frange_image] at hg
   obtain ⟨k, hk, rfl⟩ := hg
@@ -675,7 +675,7 @@ theorem PEG_wellformed : wfG cmlPEG := by
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "cmlPEG_total"]
 theorem cmlPEG_total (s : List (Token × Locs))
     (e : PegSym Token Nonterminal
-      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) MlString)
+      (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) (List HolChar))
     (he : e ∈ Gexprs cmlPEG) :
     ∃ r, PegEval cmlPEG (s, e) r :=
   peg_eval_total cmlPEG PEG_wellformed s e he
@@ -697,5 +697,23 @@ theorem coreloop_TopLevelDecs_total (i : List (Token × Locs)) :
     ∃ r, coreloop cmlPEG (.ev (pnt .nTopLevelDecs) i [] none [] .done .failed) =
       some (.result r) :=
   coreloopTotal cmlPEG i PEG_wellformed
+
+/-- Original `owhile_TopLevelDecs_total` (`cmlPEGScript.sml:805`): the unfolded
+    `OWHILE` form of `coreloop_TopLevelDecs_total`.  HOL derives it by
+    rewriting with `coreloop_def`.  Length note: HOL is 2 lines as a one-line
+    `SIMP_RULE` theorem (1 proof line); Lean statement and proof are 11 lines
+    (7 proof lines), about 5.5x whole (7x proof against proof). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "owhile_TopLevelDecs_total"]
+theorem owhile_TopLevelDecs_total (i : List (Token × Locs)) :
+    ∃ r, holOWHILE (fun s => match s with | .result _ => false | _ => true)
+      (coreStep cmlPEG) (.ev (pnt .nTopLevelDecs) i [] none [] .done .failed) =
+        some (.result r) := by
+  obtain ⟨r, hr⟩ := coreloop_TopLevelDecs_total i
+  refine ⟨r, ?_⟩
+  unfold coreloop at hr
+  rw [← hr]
+  congr 1
+  funext s
+  cases s with | ev => rfl | ap => rfl | result => rfl | looped => rfl
 
 end Flapjack.CakeParser
