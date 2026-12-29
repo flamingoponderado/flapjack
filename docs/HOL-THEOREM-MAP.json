@@ -162495,6 +162495,16 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "generalise_complete",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean",
+  "lean_name": "generaliseComplete",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "fmap_as_finite_support_parameters": ["s", "sImpl"],
+  "fmap_as_finite_support_existentials": ["lastSub"],
+  "reviewer": "Source comparison with generalise_complete_typed: binders n s l tvs s' ts next_uvar with free tids bound universally in first-occurrence order, premise generalise_list 0 n FEMPTY (MAP (t_walkstar s) l) = (tvs,s',ts) ∧ t_wfs s ∧ check_s 0 (count next_uvar) s ∧ EVERY (check_t 0 (count next_uvar)) l, and conclusion ∃ ec1 last_sub. ts = MAP (t_walkstar last_sub) l ∧ t_wfs last_sub ∧ sub_completion (tvs+n) next_uvar s ec1 last_sub ∧ (TC_unit ∈ tids ∧ inf_set_tids_subst tids s ⇒ inf_set_tids_subst tids last_sub). Lean keeps the binder order, premises and conclusion, alpha-renames the prime-suffixed map binder s' to sImpl, keeps the existential order as nested ec1 then lastSub, renders generalise_list with the canonical finite-map generaliseListMap, FEMPTY with the reviewed canonical empty carrier, |++ by updateListEq, count n by fun k => k < n, t_walkstar by tWalkstar, TC_unit by the Nat constructor constant, and ∅ by fun _ => False. Both explicit map parameters s and sImpl and the existential lastSub use the canonical HolFiniteMapExact carrier with same-module codec witnesses holFmapAsFiniteSupportParamWitness_generaliseComplete_s, _sImpl and holFmapAsFiniteSupportExistentialWitness_generaliseComplete_lastSub. The proof follows HOL via private helpers for the finite-map list representation, generalise_complete_lemma/2/4/5, and the two map-extension steps. Length note: HOL is 213 lines from the Theorem line through QED (2662-2874); the Lean file has 1017 lines including all private helpers and witnesses, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "infer_p_next_id_const",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
   "lean_name": "inferPatternNextIdConst",

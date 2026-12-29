@@ -4508,6 +4508,7 @@ import Flapjack.Compiler.Inference.InferProps.Keeps
 import Flapjack.Compiler.Inference.InferProps.Structural
 import Flapjack.Compiler.Inference.InferProps.CheckT
 import Flapjack.Compiler.Inference.InferProps.CheckS
+import Flapjack.Compiler.Inference.InferProps.GeneraliseComplete
 import Flapjack.Compiler.Inference.Unify.Walk.ToVar
 import Flapjack.Compiler.Inference.Unify.Walk.Idempotence
 import Flapjack.HOL.Unification.Subst
