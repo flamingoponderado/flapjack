@@ -5,9 +5,11 @@ public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Infer.Operations
 public import Flapjack.Compiler.Inference.Infer.Expression
 public import Flapjack.Compiler.Inference.Infer.Pattern
+public import Flapjack.Compiler.Inference.Infer.Primitive
 public import Flapjack.Compiler.Inference.Infer.Core
 public import Flapjack.Compiler.Inference.Infer.DeBruijn
 public import Flapjack.Compiler.Inference.InferProps.Constraints
+public import Flapjack.Compiler.Inference.InferProps.Keeps
 public import Flapjack.Compiler.Inference.InferProps.Structural
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Idempotent
 public import Flapjack.Translator.Monadic.MonadBase
@@ -25,6 +27,7 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Compiler.Inference.Infer.Operations
   Flapjack.Compiler.Inference.Infer.Expression
   Flapjack.Compiler.Inference.Infer.Pattern
+  Flapjack.Compiler.Inference.Infer.Primitive
   Flapjack.Compiler.Inference.Infer.Completion
   Flapjack.Compiler.Inference.EnvRel
   Flapjack.Compiler.Inference.InferProps
@@ -767,5 +770,60 @@ theorem inferDeBruijnSubstWalkstar (ts : List InferT) (t : InferT)
     rcases ha with rfl | ha
     · exact hh
     · exact ht a ha
+
+private def OpConstraintsRel (s s' : InferState) : Prop :=
+  ∃ ts : List (InferT × InferT), pureAddConstraints s.subst ts s'.subst
+
+private theorem opConstraintsStep : InferStep OpConstraintsRel where
+  refl := by
+    intro s
+    exact ⟨[], by simp [pureAddConstraints]⟩
+  trans := by
+    intro a b c hab hbc
+    rcases hab with ⟨ts1, h1⟩
+    rcases hbc with ⟨ts2, h2⟩
+    exact ⟨ts1 ++ ts2,
+      (pureAddConstraintsAppend a.subst ts1 c.subst ts2).2 ⟨b.subst, h1, h2⟩⟩
+  fresh := by
+    intro s
+    exact ⟨[], by simp [pureAddConstraints]⟩
+  unify := by
+    intro s t1 t2 m hm
+    refine ⟨[(t1, t2)], ?_⟩
+    simp only [pureAddConstraints]
+    exact ⟨m, hm, rfl⟩
+
+/-- The canonical map parameter witness for
+`constrain_op_sub_completion`'s final map. -/
+theorem holFmapAsFiniteSupportParamWitness_constrainOpSubCompletion_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `constrain_op_sub_completion`: a successful primitive-operator
+constraint preserves the existence of a completion for any continuation. HOL
+leaves every variable free; Lean binds them in first-occurrence order as tenv,
+st, extra_constraints, s, l, op, ts, st', t. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sub_completion"
+  (fmap_as_finite_support_parameters := [s])]
+theorem constrainOpSubCompletion (tenv : TenvValExp) (st : InferState)
+    (extraConstraints : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT) (l : LocErrInfo) (op : Op)
+    (ts : List InferT) (st' : InferState) (t : InferT)
+    (h : subCompletion (numTvs tenv) st.nextUvar st.subst extraConstraints s ∧
+      constrainOpModel l op ts st' = (.success t, st)) :
+    ∃ c : List (InferT × InferT),
+      subCompletion (numTvs tenv) st'.nextUvar st'.subst c s := by
+  rcases h with ⟨hsub, hrun⟩
+  have hkeep := keepsConstrainOpModel opConstraintsStep l op ts st' t st hrun
+  obtain ⟨ts0, hpure⟩ := hkeep
+  have hle := constrainOpNextUvarMono l op ts st' t st hrun
+  obtain ⟨ts1, hts1⟩ := subCompletionPrefixOfPure (numTvs tenv)
+    st'.nextUvar st.nextUvar st'.subst st.subst s ts0 extraConstraints
+    hsub hpure hle
+  exact ⟨ts1 ++ extraConstraints, hts1⟩
 
 end Flapjack.Compiler.Inference.InferESound

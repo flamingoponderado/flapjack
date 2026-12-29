@@ -162696,6 +162696,13 @@
   "reviewer": "Source comparison with infer_deBruijn_subst_walkstar_typed in infer_e_sound_probe.out: binders ts, t, s and the t_wfs s premise imply that walking infer_deBruijn_subst of the walked ts equals walking infer_deBruijn_subst of ts (HOL MAP, Lean List.map). The same-module witness holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstWalkstar_s covers s. The proof replays infer_t induction with a simultaneous list motive using idempotence of tWalkstar. The tWalkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Length note: HOL proof is 16 lines (501-516); Lean proof is about 39 lines (2.4x), replaying infer_t induction with the list motive."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "constrain_op_sub_completion",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "constrainOpSubCompletion",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with constrain_op_sub_completion_typed in infer_e_sound_probe.out: HOL leaves every variable free; Lean binds them in first-occurrence order tenv (type tenv_val_exp), st, extra_constraints, s, l, op, ts, st', t, and keeps the conjunctive premise of completion from st to s and successful constrain_op (Lean constrainOpModel) from st' to st, implying an existential completion list from st' to s. The same-module witness holFmapAsFiniteSupportParamWitness_constrainOpSubCompletion_s covers s; the state subst fields are the canonical HolFiniteMapExact carrier of InferState. The proof uses keepsConstrainOpModel with a local pure-constraints step, constrainOpNextUvarMono and pureAddConstraintsAppend. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "generalise_complete",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean",

@@ -305,3 +305,20 @@ val word_tc_cases_replay = Q.prove(
    (word_tc wz = Tword64_num ⇔ wz = W64)`,
   Cases_on `wz` >> rw [word_tc_def, Tword8_num_def, Tword64_num_def]);
 val _ = show "word_tc_cases_typed" word_tc_cases_replay;
+
+val constrain_op_sub_completion_replay = Q.prove(
+  `sub_completion (num_tvs tenv) st.next_uvar st.subst extra_constraints s ∧
+   constrain_op l op ts st' = (M_success t,st)
+   ⇒
+   ∃c. sub_completion (num_tvs tenv) st'.next_uvar st'.subst c s`,
+  rw [] >>
+  fs [constrain_op_success] >>
+  every_case_tac >>
+  fs [success_eqns] >>
+  TRY pairarg_tac >>
+  gvs [CaseEq"bool", success_eqns] >>
+  rw [] >>
+  fs [infer_st_rewrs, success_eqns] >>
+  PROVE_TAC [sub_completion_unify2_replay, sub_completion_unify_replay,
+             sub_completion_add_constraints_replay]);
+val _ = show "constrain_op_sub_completion_typed" constrain_op_sub_completion_replay;
