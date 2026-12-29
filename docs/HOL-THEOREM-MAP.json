@@ -162440,6 +162440,16 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "constrain_op_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/ConstrainOpSuccess.lean",
+  "lean_name": "constrainOpSuccess",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_existentials",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "fmap_as_finite_support_existentials": ["s1", "s2", "s3", "s4", "s5"],
+  "reviewer": "Source comparison with constrain_op_success_typed (the SIMP_CONV expansion of val constrain_op_success at inferPropsScript.sml:539-553): Lean states the same 33-disjunct success equation for constrainOpModel (the tagged constrain_op_def) with HOL free variables l op ts st v st' bound in that order, and keeps the full expansion order Arith, FromTo, Shift, Equality, Test, Opapp, Opassign, Opref, Opderef, Aw8alloc, Aw8sub, Aw8length, Aw8update, CopyStrStr, CopyStrAw8, CopyAw8Str, CopyAw8Aw8, Implode, Explode, Strsub, Strlen, Strcat, VfromList, Vsub, Vlength, Aalloc, AallocEmpty, Asub, Alength, Aupdate, ListAppend, ConfigGC, FFI. The HOL existential finite-map binders (s, s', s'', s'^3, s'^4 in different disjuncts) are renamed s1..s5 in each disjunct with the same per-disjunct binder order; the CopyStrAw8 disjunct uses nested exists so each listed binder appears as an existential HolFiniteMapExact. HOL Infer_Tapp/Infer_Tuvar/M_success/`|->` map applications are rendered with .app/.uvar/.success/HolFiniteMapExact, st with subst := s as { st with subst := s }, t_unify as tUnifyModel, SOME as some, LENGTH as .length, REPLICATE as List.replicate, fresh_uvar as freshUvar (exception Option Locs × MlString), failwith with MlString message and exception Option Locs × MlString, and the T*_num tags as their numerals (Tarray=0, Tbool=1, Tchar=2, Texn=3, Tfn=4, Tint=5, Tlist=6, Tref=7, Tstring=8, Ttup=9, Tvector=10, Tword64=11, Tword8=12, Tword8array=13, Tdouble=14). The Arith lambda is the tuple pattern fun (arg : Bool × List InferT × InferT) with let (simple, opArgTs, opRetT) := arg; supported_arith/supported_conversion/supported_test/op_n_args_msg are TypeSystemHOL.supportedArith/supportedConversion/supportedTest and Core.opNArgsMessage. The constraint models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Relation witness holFmapAsFiniteSupportRelationWitness_InferState and existential witnesses holFmapAsFiniteSupportExistentialWitness_constrainOpSuccess_s1, _s2, _s3, _s4 and _s5 (for binders s1, s2, s3, s4, s5) are in module. Proof splits on op with helper lemmas for simple monadic steps, one/two-constraint pushes and fresh-uvar bags, then rewrites the expanded disjunction for each clause. Length note: HOL's computed val/theorem is 15 lines (539-553) and the Lean file is about 1050 lines including all helpers and the explicit 33-disjunct expansion; disclosed per Q27."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "pure_add_constraints_append",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
   "lean_name": "pureAddConstraintsAppend",
