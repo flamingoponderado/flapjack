@@ -162394,6 +162394,42 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_st_rewrs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean",
+  "lean_name": "inferStRewrs",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with infer_st_rewrs_typed: six conjuncts about record updates of next_uvar and subst. Lean inferStRewrs keeps the same order and field-update equations over InferState with the canonical finite-map subst field, and the same-module witness holFmapAsFiniteSupportWitness covers InferState. Proof is 20 lines against HOL's 3 (6.7x), disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "n_fresh_uvar_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean",
+  "lean_name": "nFreshUvarSuccess",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with n_fresh_uvar_success_typed: ∀n st ts st'. n_fresh_uvar n st = (M_success ts,st') ⇔ ts = MAP (λn. Infer_Tuvar (st.next_uvar + n)) (COUNT_LIST n) ∧ st' = st with next_uvar := st.next_uvar + n. Lean nFreshUvarSuccess binds n st ts st' in that order and states the same MAP/COUNT_LIST result with freshUvars and range. The statement does not traverse the substitution field. Proof is 29 lines against HOL's 12 (2.4x), disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "add_constraint_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean",
+  "lean_name": "addConstraintSuccess",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_existentials",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "fmap_as_finite_support_existentials": ["s"],
+  "reviewer": "Source comparison with add_constraint_success_typed: binders l t1 t2 st st' x and conclusion x = () ∧ ∃ s, t_unify st.subst t1 t2 = SOME s ∧ st' = st with subst := s. Lean keeps the binder order, existential binder s, state update over InferState's subst field, and same-module witnesses holFmapAsFiniteSupportRelationWitness_InferState and holFmapAsFiniteSupportExistentialWitness_addConstraintSuccess_s. The tUnifyModel and tWalkstar models used here are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof is 17 lines against HOL's 4 (4.3x), disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "add_constraints_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean",
+  "lean_name": "addConstraintsSuccess",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with the add_constraints_success conjunct of success_eqns_typed and HOL source: binders l ts1 ts2 st st' x and conclusion LENGTH ts1 = LENGTH ts2 ∧ x = () ∧ st.next_uvar = st'.next_uvar ∧ st.next_id = st'.next_id ∧ pure_add_constraints st.subst (ZIP (ts1,ts2)) st'.subst. Lean keeps the binder order and all five conjuncts over InferState's canonical finite-map subst with same-module witness holFmapAsFiniteSupportWitness. List.zip renders HOL's ZIP and pureAddConstraints is the tagged source relation. The tUnifyModel and tWalkstar models used here are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof is 63 lines against HOL's 18 (3.5x), disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "option_case_eq",
   "lean_path": "Flapjack/Compiler/Inference/Infer/Operations.lean",
   "lean_name": "optionCaseSuccessEq",
