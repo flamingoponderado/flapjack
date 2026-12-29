@@ -14605,7 +14605,7 @@ run_probe peg_complete_theorems_probeScript.sml peg_complete_theorems_probe.out 
 
 run_probe peg_complete_completeness_probeScript.sml \
   peg_complete_completeness_probe.out \
-  completeness_typed \
+  completeness_typed cmlG_unambiguous_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing"
 

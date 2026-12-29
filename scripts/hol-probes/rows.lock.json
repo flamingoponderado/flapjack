@@ -1587,7 +1587,7 @@
     {"bytes": 17831, "out": "pattern_exh_typed_probe.out", "rows": 84, "sha256": "c5f1be6b493639036685957339c28242ccb04bcfce43dbc26f2ae352b94276ca"},
     {"bytes": 8883, "out": "pattern_semantics_typed_probe.out", "rows": 12, "sha256": "53e92c1abb8fe61699fdbef2b887180fdf09b1e8b41c13d7be06cf44130bf529"},
     {"bytes": 28144, "out": "peg_base_typed_probe.out", "rows": 62, "sha256": "b33dd0b5d5d7329139768828533e369d727ea847485e846b43eeb23501e39b89"},
-    {"bytes": 656, "out": "peg_complete_completeness_probe.out", "rows": 1, "sha256": "4e48512318e350b5e60342b499bc0ef83064b360baa463ed423906d7aa060e7f"},
+    {"bytes": 1093, "out": "peg_complete_completeness_probe.out", "rows": 2, "sha256": "fb900ebc205b3466032fc6f06beea5d61d5d49b06818ddf39041903b75997b5c"},
     {"bytes": 378, "out": "peg_complete_lpar_probe.out", "rows": 1, "sha256": "76de866ddf01afc2e05c70a26f5772410b1ea7ed17148418880ec36681f383da"},
     {"bytes": 5336, "out": "peg_complete_pattern_probe.out", "rows": 4, "sha256": "11caa9ddabfaea6cf6e2eeae30281695920d97869bb270afb53bf80520853f41"},
     {"bytes": 8933, "out": "peg_complete_theorems_probe.out", "rows": 4, "sha256": "c25a50ece351551e0f133c0fb64636903d930d2ab85df626906c2f2cf21702f7"},

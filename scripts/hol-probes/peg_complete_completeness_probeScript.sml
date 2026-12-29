@@ -25,3 +25,12 @@ val _ = show_term "completeness_typed"
     ⇒
     ∃eo.
       peg_eval cmlPEG (pfx ++ sfx, nt (mkNT N) I) (Success sfx [pt] eo)`);
+
+(* capture "cmlG_unambiguous_typed" "cmlG_unambiguous" *)
+val _ = show_term "cmlG_unambiguous_typed"
+  (Parse.Term `valid_lptree cmlG pt1 ∧ ptree_head pt1 = NT (mkNT N) ∧
+    valid_lptree cmlG pt2 ∧ ptree_head pt2 = NT (mkNT N) ∧
+    mkNT N ∈ FDOM cmlPEG.rules ∧
+    real_fringe pt2 = real_fringe pt1 ∧
+    (∀s. s ∈ set (ptree_fringe pt1) ⇒ ∃t. s = TOK t) ⇒
+      pt1 = pt2`);
