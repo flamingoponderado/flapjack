@@ -39,6 +39,12 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
 noncomputable local instance instDecidableEqCheckS (α : Type) :
     DecidableEq α := Classical.typeDecidableEq α
 
+/-- Re-exported canonical codec witness for the `InferState.subst` field. -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
 /-- A substitution checked against the first `n` unification variables and
 well formed. -/
 abbrev GoodSubst (tvs n : Nat) (s : HolFiniteMapExact Nat InferT) : Prop :=
@@ -604,9 +610,10 @@ The underlying inference model definition is equal to HOL's definition for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 49 lines from the Theorem line through QED (1880-1928);
-the Lean proof uses the shared GoodS/YieldsS helpers in this file (1537 lines
-across all three check_s theorems and their shared helpers). -/
-@[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_check_s"]
+the Lean total is 1544 lines in CheckS.lean shared across all three check_s
+theorems and helpers, combined HOL 508 lines (3.0x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_check_s"
+  (fmap_as_finite_support := [subst])]
 theorem constrainOpCheckS (l : LocErrInfo) (tvs : Nat) (op : Op)
     (ts : List InferT) (t : InferT) (st st' : InferState) :
     constrainOpModel l op ts st =
@@ -916,10 +923,10 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 70 lines from the Theorem line through QED (1577-1646);
-the Lean proof uses the shared GoodS/YieldsS helpers and the mutual
-pattern-inference walk in this file (1537 lines across all three check_s
-theorems and their shared helpers). -/
-@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_check_s"]
+the Lean total is 1544 lines in CheckS.lean shared across all three check_s
+theorems and helpers, combined HOL 508 lines (3.0x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_check_s"
+  (fmap_as_finite_support := [subst])]
 theorem inferPatternCheckS :
     (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
       (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
@@ -1469,10 +1476,10 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 389 lines from the Theorem line through QED (1944-2332);
-the Lean proof uses the shared GoodS/YieldsS helpers and the mutual
-expression-inference walk in this file (1537 lines across all three check_s
-theorems and their shared helpers). -/
-@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_check_s"]
+the Lean total is 1544 lines in CheckS.lean shared across all three check_s
+theorems and helpers, combined HOL 508 lines (3.0x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_check_s"
+  (fmap_as_finite_support := [subst])]
 theorem inferExpCheckS :
     (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)
       (e : AstHOL.Exp) (st st' : InferState) (t : InferT) (tvs : Nat),

@@ -186,11 +186,11 @@ private theorem completeAt_all (pt : PT) : CompleteAt pt := by
     tree of a reachable nonterminal, whose fringe is the token image of `pfx`,
     is accepted by `cmlPEG` with `sfx` left over.  Length note: HOL is 1477
     lines across the `completeness` proof (lines 2089-3565); the Lean case
-    lemmas and shared helper modules total 14393 lines across all
-    `Completeness/*.lean` files (12362), the shared CompletenessBasic module
+    lemmas and shared helper modules total 14423 lines across all
+    `Completeness/*.lean` files (12392), the shared CompletenessBasic module
     (141), the reused PappComplete/DtypeComplete/EappComplete/LinfixComplete
     modules (1385), and the shared PegExt helpers (505), plus this assembly
-    file (206), 14599 lines total, about 9.9x and disclosed per Q27. -/
+    file (206), 14629 lines total, about 9.9x. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "completeness"]
 theorem completeness (pt : PT) (N : Nonterminal)
     (pfx sfx : List (Token × Locs))

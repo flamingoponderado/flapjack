@@ -61,6 +61,10 @@ theorem optionTreesEq (left right : Option (Spt InferT))
       have eq : l = r := (sptEqThm l r ⟨lm l rfl, rm r rfl⟩).mpr (fun k => congrArg (fun m => m.lookup k) h)
       rw [eq]
 
+/-- Original `cunifyl_thm`: the source list-unifier equation on well-formed
+substitutions.
+Length note: HOL is 11 lines from the Theorem line through QED; Lean is 42
+lines (3.8x). -/
 @[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_thm"]
 theorem cunifylThmModel (s : Spt InferT) (xs ys : List InferT) (hw : cwfs s) :
     cunifylModel s xs ys = match xs, ys with

@@ -237,7 +237,10 @@ theorem holFmapAsFiniteSupportParamWitness_tUnifyCheckS_s2
 /-- Original `t_unify_check_s`: unification preserves the checked-type
 predicate of the substitution. The unification model is equal to HOL's
 definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+Length note: HOL is 63 lines (12 for `t_unify_check_s` plus 51 for its local
+helper); the Lean total is 310 lines in UnifyCheck.lean with the shared
+encoding helpers counted once (4.9x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_unify_check_s"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem tUnifyCheckS (s1 : HolFiniteMapExact Nat InferT) (tvs : Nat)
@@ -271,7 +274,9 @@ theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsCheckS_s2
 /-- Original `pure_add_constraints_check_s`: completing a list of constraints
 keeps the result substitution checked. Equal to HOL's definition for
 well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+Length note: HOL is 17 lines; the Lean total is 310 lines in UnifyCheck.lean
+shared with `t_unify_check_s` (18.2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_check_s"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem pureAddConstraintsCheckS (s1 : HolFiniteMapExact Nat InferT) (tvs : Nat)

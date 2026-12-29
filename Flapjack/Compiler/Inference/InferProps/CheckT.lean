@@ -240,9 +240,9 @@ end
 /-- Original `infer_p_check_t`: successful pattern inference returns checked
 types with all unification variables below the returned counter.
 Length note: HOL is 84 lines from the Theorem line through QED (1413-1496);
-the proof shares the Yields/pre_mono helpers in Keeps.lean (1161 lines) and
-the CheckT.lean total is 767 lines for all three theorems (together 1914
-lines versus 2452 before shortening, disclosed per Q27). -/
+the Lean total is 1928 lines (CheckT.lean 767 plus shared Keeps.lean 1161)
+across all three check_t theorems and shared helpers, combined HOL 213 lines
+(9.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_check_t"]
 theorem inferPatternCheckT :
     (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
@@ -266,9 +266,9 @@ theorem inferPatternCheckT :
 /-- Original `constrain_op_check_t`: successful primitive-operator constraint
 inference returns a type checked against the returned uvar counter.
 Length note: HOL is 15 lines from the Theorem line through QED (1864-1878);
-the Lean proof uses constrainOpSuccess and Aesop with the shared Keeps.lean
-Yields/pre_mono layer (CheckT.lean and Keeps.lean total 1928 lines across the
-three theorems, down from 2452 before shortening, disclosed per Q27). -/
+the Lean total is 1928 lines (CheckT.lean 767 plus shared Keeps.lean 1161)
+across all three check_t theorems and shared helpers, combined HOL 213 lines
+(9.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_check_t"]
 theorem constrainOpCheckT {α : Type} (l : LocErrInfo) (tvs : α) (op : Op)
     (ts : List InferT) (t : InferT) (st st' : InferState) :
@@ -726,9 +726,9 @@ end
 /-- Original `infer_e_check_t`: successful expression inference returns a
 checked type with every unification variable below the returned counter.
 Length note: HOL is 114 lines from the Theorem line through QED (1721-1834);
-the proof shares the Yields/pre_mono/helper layer in Keeps.lean and the
-CheckT.lean total is 767 lines for all three theorems (together 1928 lines
-versus 2452 before shortening, disclosed per Q27). -/
+the Lean total is 1928 lines (CheckT.lean 767 plus shared Keeps.lean 1161)
+across all three check_t theorems and shared helpers, combined HOL 213 lines
+(9.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_check_t"]
 theorem inferExpCheckT :
     (∀ (l : LocErrInfo) (ienv : Flapjack.Compiler.Inference.Infer.Env)

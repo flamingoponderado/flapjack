@@ -29,7 +29,7 @@ val probe_convert_env_def = Define `
     MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;
 
 val sub_completion_unify_replay = Q.prove(
-  `!st t1 t2 s1 n ts s2.
+  `!st t1 t2 s1 n ts s2 n.
     (t_unify st.subst t1 t2 = SOME s1) ∧
     sub_completion n (st.next_uvar + 1) s1 ts s2
     ⇒

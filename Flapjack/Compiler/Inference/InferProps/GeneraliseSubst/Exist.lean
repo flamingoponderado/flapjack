@@ -339,7 +339,13 @@ theorem holFmapAsFiniteSupportParamWitness_generaliseSubstExist_b
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Original `generalise_subst_exist`: every checked generalized type or list of
-types can be extended by a substitution completing the generalized map. -/
+types can be extended by a substitution completing the generalized map. The
+constraint-completion relation uses `tUnifyModel` and `tWalkstar`, equal to
+HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries the
+tWfs s premise.
+Length note: HOL is 85 lines from the Theorem line through QED; the Lean file
+totals 390 lines including helpers and witnesses (4.6x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_subst_exist"
   (fmap_as_finite_support_parameters := [s, smap, b])]
 theorem generaliseSubstExist (s : HolFiniteMapExact Nat InferT) (tvs : Nat)

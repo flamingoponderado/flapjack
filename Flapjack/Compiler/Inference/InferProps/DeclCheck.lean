@@ -637,8 +637,8 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 125 lines from the Theorem line through QED (2968-3092);
-the Lean file is 656 lines including the shared helpers and the mutual
-structural proof, disclosed in the progress file. -/
+the Lean file totals 656 lines including the shared helpers and the mutual
+structural proof (5.2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_check"]
 theorem inferDeclCheck :
     (∀ (d : Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)

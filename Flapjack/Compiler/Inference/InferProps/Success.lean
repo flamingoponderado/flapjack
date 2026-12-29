@@ -43,7 +43,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_addConstraintSuccess_s
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Original `infer_st_rewrs`: record updates of the two mutable counters and
-the substitution preserve their own fields and the other fields. -/
+the substitution preserve their own fields and the other fields.
+Length note: HOL is 12 lines from the Theorem line through QED; Lean is 30
+lines (2.5x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_st_rewrs"
   (fmap_as_finite_support := [subst])]
 theorem inferStRewrs :
@@ -112,7 +114,9 @@ theorem nFreshUvarSuccess {ε : Type} (n : Nat) (st : InferState)
 selected unifier produces a substitution and the state updates to it.
 Uses `tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
 substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
-Lean makes a choice. -/
+Lean makes a choice.
+Length note: HOL is 10 lines from the Theorem line through QED; Lean is 21
+lines (2.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraint_success"
   (fmap_as_finite_support_relation := [InferState.subst])
   (fmap_as_finite_support_existentials := [s])]
@@ -138,11 +142,13 @@ theorem addConstraintSuccess (l : LocErrInfo) (t1 t2 : InferT)
       cases hx
       rw [hst]
 
-/-- Flapjack helper: the successful constraint-list equation in HOL's
-`add_constraints_success` form.
+/-- Original `add_constraints_success`: the successful constraint-list equation
+in HOL's `add_constraints_success` form.
 Uses `tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
 substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
-Lean makes a choice. -/
+Lean makes a choice.
+Length note: HOL is 21 lines from the Theorem line through QED; Lean is 66
+lines (3.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_success"
   (fmap_as_finite_support := [subst])]
 theorem addConstraintsSuccess (l : LocErrInfo) (ts1 ts2 : List InferT)

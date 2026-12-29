@@ -57,6 +57,12 @@ private theorem finiteMapWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) 
   cases s
   exact ⟨rfl, rfl, rfl⟩
 
+/-- Same-module relation witness for the `InferState.subst` field. -/
+theorem holFmapAsFiniteSupportRelationWitness_InferState :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
 /-- The canonical map parameter witness for `sub_completion_unify`'s first map. -/
 theorem holFmapAsFiniteSupportParamWitness_subCompletionUnify_s1
     (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
@@ -76,13 +82,16 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletionUnify_s2
   finiteMapWitness s2 key
 
 /-- Original `sub_completion_unify`: one unifier step at the fresh variable
-counter extends a completed constraint list. The source repeats an unused
-binder name `n`, so Lean retains a single `n`. -/
+counter extends a completed constraint list. HOL's quantifier list is
+`!st t1 t2 s1 n ts s2 n.`, so the first `n` is shadowed, unused and of
+unconstrained type; Lean omits that vacuous binder and orders st t1 t2 s1 ts
+s2 n, with the live last `n`. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_unify"
-  (fmap_as_finite_support_parameters := [s1, s2])]
+  (fmap_as_finite_support_relation := [InferState.subst, s1, s2])]
 theorem subCompletionUnify (st : InferState) (t1 t2 : InferT)
-    (s1 : HolFiniteMapExact Nat InferT) (n : Nat)
+    (s1 : HolFiniteMapExact Nat InferT)
     (ts : List (InferT × InferT)) (s2 : HolFiniteMapExact Nat InferT)
+    (n : Nat)
     (h : tUnifyModel st.subst t1 t2 = some s1 ∧
       subCompletion n (st.nextUvar + 1) s1 ts s2) :
     subCompletion n st.nextUvar st.subst ((t1, t2) :: ts) s2 := by
@@ -151,7 +160,7 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletionInfer_s
 /-- Original `sub_completion_infer`: successful expression inference only adds
 constraints before a completed continuation. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem subCompletionInfer (l : LocErrInfo) (ienv : Env)
     (e : Flapjack.AstHOL.Exp) (st1 : InferState) (t : InferT) (st2 : InferState)
     (n : Nat) (ts2 : List (InferT × InferT))
@@ -277,9 +286,11 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletionInferEs_s
   finiteMapWitness s key
 
 /-- Original `sub_completion_infer_es`: successful expression-list inference
-only adds constraints before a completed continuation. -/
+only adds constraints before a completed continuation.
+Length note: HOL is 14 lines from the Theorem line through QED; Lean is 33
+lines (2.4x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_es"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem subCompletionInferEs (l : LocErrInfo) (cenv : Env)
     (es : List Flapjack.AstHOL.Exp) (st1 : InferState) (t : List InferT)
     (st2 : InferState) (n : Nat) (ts2 : List (InferT × InferT))
@@ -325,9 +336,11 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletionInferFuns_s
   finiteMapWitness s key
 
 /-- Original `sub_completion_infer_funs`: successful mutually recursive
-function inference only adds constraints before a completed continuation. -/
+function inference only adds constraints before a completed continuation.
+Length note: HOL is 17 lines from the Theorem line through QED; Lean is 46
+lines (2.7x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_funs"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem subCompletionInferFuns (l : LocErrInfo) (ienv : Env)
     (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
     (st1 : InferState) (t : List InferT) (st2 : InferState)
@@ -504,7 +517,7 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletionInferP_s
 /-- Original `sub_completion_infer_p`: successful pattern inference only adds
 constraints before a completed continuation. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_p"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem subCompletionInferP :
     (∀ (l : LocErrInfo) (cenv : Env) (p : Pat) (st : InferState)
       (t : InferT) (env : PatternBindings) (st' : InferState)
@@ -551,7 +564,7 @@ inference only adds constraints before a completed continuation. The source
 binds an unused identifier `t` of an independent type variable; Lean retains it
 as `_t` at the same binder position. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_infer_pes"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem subCompletionInferPes {α : Type} (l : LocErrInfo) (ienv : Env)
     (pes : List (Flapjack.AstHOL.Pat × Flapjack.AstHOL.Exp))
     (t1 t2 : InferT) (st1 : InferState) (_t : α) (st2 : InferState)
@@ -819,9 +832,11 @@ theorem holFmapAsFiniteSupportParamWitness_constrainOpSubCompletion_s
 /-- Original `constrain_op_sub_completion`: a successful primitive-operator
 constraint preserves the existence of a completion for any continuation. HOL
 leaves every variable free; Lean binds them in first-occurrence order as tenv,
-st, extra_constraints, s, l, op, ts, st', t. -/
+st, extra_constraints, s, l, op, ts, st', t.
+Length note: HOL is 17 lines from the Theorem line through QED; Lean is 48
+lines (2.8x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sub_completion"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem constrainOpSubCompletion (tenv : TenvValExp) (st : InferState)
     (extraConstraints : List (InferT × InferT))
     (s : HolFiniteMapExact Nat InferT) (l : LocErrInfo) (op : Op)
@@ -1059,7 +1074,7 @@ the shared op_sound macro is 100 lines, and the private completionStep,
 conversion and replicate helpers add about 100 lines, about 335 lines in
 total, about 11x the HOL theorem (about 7x with the tactic counted). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sound"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem constrainOpSound (st : InferState) (tenv : TenvValExp)
     (st' : InferState) (c : List (InferT × InferT))
     (s : HolFiniteMapExact Nat InferT) (l : LocErrInfo) (op : Op)
@@ -1722,7 +1737,7 @@ lines including the mutual case lemmas, shared helpers and assembly (about
 3.8x), following HOL's case split and using `completionStep` and
 `subCompletionInferP` for the recursive states. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_p_sound"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem inferPSound :
     (∀ (l : LocErrInfo) (ienv : Env) (p : Pat) (st : InferState) (t : InferT)
       (tenv : TypeEnv) (env : PatternBindings) (st' : InferState)

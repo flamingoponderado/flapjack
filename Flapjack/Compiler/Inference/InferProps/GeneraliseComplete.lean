@@ -660,12 +660,14 @@ private theorem lookup_updateListEq_cases {α β : Type} [DecidableEq α]
     well-formed substitution that contains every variable below the counter,
     preserves the type-identifier invariant, and maps every original type to
     its normal form under the final substitution. The HOL free variable `tids`
-    is bound universally.
+    is bound universally. The constraint-completion relation uses `tUnifyModel`
+    and `tWalkstar`, equal to HOL's definitions for well-formed substitutions
+    only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean
+    makes a choice. The theorem carries the tWfs s premise.
 Length note: HOL is 213 lines from the Theorem line through QED (2662-2874);
-this Lean proof uses private helpers for the finite-map list representation,
-the two local substitution/vwalk/walkstar extension lemmas and the two
-generalization lemmas, plus the cases of `generalise_complete` in the final
-proof below. -/
+the Lean file totals 1019 lines including private helpers for the finite-map
+list representation, the two local substitution/vwalk/walkstar extension
+lemmas, the two generalization lemmas, witnesses and the final proof (4.8x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete"
   (fmap_as_finite_support_parameters := [s, sImpl])
   (fmap_as_finite_support_existentials := [lastSub])]

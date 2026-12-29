@@ -458,8 +458,8 @@ rule of the primitive-operator constraint. Equal to HOL's definition for
 well-formed substitutions only;
 outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
 Length note: HOL's computed `val`/theorem is 15 lines (539-553) and the Lean
-file is about 1050 lines including all helpers and the explicit 33-disjunct
-expansion. -/
+file totals 1054 lines including all helpers and the explicit 33-disjunct
+expansion (about 70x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_success" 552
   (fmap_as_finite_support_relation := [InferState.subst])
   (fmap_as_finite_support_existentials := [s1, s2, s3, s4, s5])]

@@ -38,7 +38,12 @@ private theorem holFmapAsFiniteSupportExistentialWitness_pureAddConstraintsAppen
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Original `pure_add_constraints_append`: completing a concatenated constraint
-list is exactly completing its two parts in sequence. -/
+list is exactly completing its two parts in sequence. The constraint-completion
+relation uses `tUnifyModel` and `tWalkstar`, equal to HOL's definitions for
+well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. This theorem has no t_wfs premise.
+Length note: HOL is 10 lines from the Theorem line through QED; Lean is 28
+lines (2.8x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_append"
   (fmap_as_finite_support_parameters := [s1, s3])
   (fmap_as_finite_support_existentials := [s2])]
@@ -112,7 +117,13 @@ private theorem pureAddConstraintsAppend2 (s1 : HolFiniteMapExact Nat InferT)
     exact ih mid ⟨hm, hrest, hmid⟩
 
 /-- Original `pure_add_constraints_apply`: after completing a constraint list,
-every pair in it normalizes to equal types under the final substitution. -/
+every pair in it normalizes to equal types under the final substitution. The
+constraint-completion relation uses `tUnifyModel` and `tWalkstar`, equal to
+HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries
+the tWfs s1 premise.
+Length note: HOL is 13 lines from the Theorem line through QED; Lean is 40
+lines (3.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_apply"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem pureAddConstraintsApply (s1 : HolFiniteMapExact Nat InferT)
@@ -154,7 +165,11 @@ private theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsWfs_s2
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Original `pure_add_constraints_wfs`: completing constraints from a
-well-formed substitution produces a well-formed substitution. -/
+well-formed substitution produces a well-formed substitution. The
+constraint-completion relation uses `tUnifyModel` and `tWalkstar`, equal to
+HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries the
+tWfs s1 premise. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_wfs"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem pureAddConstraintsWfs (s1 : HolFiniteMapExact Nat InferT)
@@ -193,7 +208,10 @@ private theorem holFmapAsFiniteSupportParamWitness_subCompletionWfs_s2
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Original `sub_completion_wfs`: a completed substitution from a well-formed
-one is well formed. -/
+one is well formed. The constraint-completion relation uses `tUnifyModel` and
+`tWalkstar`, equal to HOL's definitions for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a
+choice. The theorem carries the tWfs s1 premise. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "sub_completion_wfs"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem subCompletionWfs (n uvars : Nat) (s1 : HolFiniteMapExact Nat InferT)

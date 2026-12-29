@@ -18,7 +18,10 @@ def initialInferState (nextId : Nat) : InferState :=
 
 /-- Source-shaped `infertype_prog`: run declaration inference from the initial
 state and extend the input environment on success. The signature exposes no
-finite-map carrier, so the tag awaits a body-only state qualifier. -/
+finite-map carrier, so the tag awaits a body-only state qualifier. It also runs
+`inferDeclsModel`, which is equal to HOL's definition for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
+Lean makes a choice. -/
 noncomputable def infertypeProg (ienv : Env) (prog : List AstHOL.Dec) :
     Exc Env (Option Locs × MlString) :=
   match (inferDeclsModel ienv prog (initialInferState startTypeId)).1 with
@@ -26,7 +29,10 @@ noncomputable def infertypeProg (ienv : Env) (prog : List AstHOL.Dec) :
   | .failure error => .failure error
 
 /-- Source-shaped `infertype_prog_inc`: run declaration inference from the
-given identifier counter and return the updated counter on success. -/
+given identifier counter and return the updated counter on success. It runs
+`inferDeclsModel`, which is equal to HOL's definition for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
+Lean makes a choice. -/
 noncomputable def infertypeProgInc (input : Env × Nat) (prog : List AstHOL.Dec) :
     Exc (Env × Nat) (Option Locs × MlString) :=
   let (ienv, nextId) := input

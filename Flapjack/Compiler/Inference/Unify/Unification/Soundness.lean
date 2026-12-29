@@ -100,7 +100,10 @@ theorem holFmapAsFiniteSupportParamWitness_tUnifyApply_s2
   holFmapAsFiniteSupportParamWitness_tVR_subst s2 key
 
 /-- Original `t_unify_apply`: a successful unification normalizes both types
-equally under the resulting substitution. -/
+equally under the resulting substitution. The unification model uses
+`tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified
+and Lean makes a choice. The theorem carries the tWfs s1 premise. -/
 @[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_apply"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem tUnifyApply (s1 : HolFiniteMapExact Nat InferT)
@@ -128,7 +131,10 @@ theorem holFmapAsFiniteSupportParamWitness_tUnifyApply2_s2
   holFmapAsFiniteSupportParamWitness_tVR_subst s2 key
 
 /-- Original `t_unify_apply2`: an already-equal pair remains equal after any
-successful unification of another pair. -/
+successful unification of another pair. The unification model uses
+`tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified
+and Lean makes a choice. The theorem carries the tWfs s1 premise. -/
 @[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_apply2"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem tUnifyApply2 (s1 : HolFiniteMapExact Nat InferT)

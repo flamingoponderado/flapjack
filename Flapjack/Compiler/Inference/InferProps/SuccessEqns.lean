@@ -44,7 +44,10 @@ theorem holFmapAsFiniteSupportExistentialWitness_successEqns_s
 /-- Original `success_eqns`: the source inversion rules of the inference monad
 as one conjunction, in the HOL declaration order. The inference constraint
 models are equal to HOL's definitions for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+In conjunct 14 (`apply_subst_list`), HOL leaves `ts st v st'` free at theorem
+level; Lean quantifies them inside the conjunct, which is equivalent.
+Length note: HOL is 14 lines (724-737); the Lean file totals 208 lines (14.9x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "success_eqns" 736
   (fmap_as_finite_support_relation := [InferState.subst])
   (fmap_as_finite_support_existentials := [s])]
