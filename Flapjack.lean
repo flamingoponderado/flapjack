@@ -4330,6 +4330,7 @@ import Flapjack.Compiler.Inference.InferProps.InitState
 import Flapjack.Compiler.Inference.InferProps.LetrecEnv
 import Flapjack.Compiler.Inference.Unify.Encoding
 import Flapjack.Compiler.Inference.Unify.Substitution
+import Flapjack.Compiler.Inference.Unify.Range
 import Flapjack.Compiler.Inference.Unify.Substitution.Submap
 import Flapjack.Compiler.Inference.Unify.Walk
 import Flapjack.Compiler.Inference.Unify.Walk.Term

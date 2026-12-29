@@ -29,7 +29,9 @@ theorem holFmapAsFiniteSupportWitness :
   Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
 
 /-- Original `add_constraint_def`: unify two inference types in the current
-finite-map substitution, reporting the normalized mismatch on failure. -/
+finite-map substitution, reporting the normalized mismatch on failure.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def addConstraintModel (l : LocErrInfo) (a b : InferT) :
@@ -39,7 +41,9 @@ noncomputable def addConstraintModel (l : LocErrInfo) (a b : InferT) :
   | some subst => (.success (), { s with subst })
 
 /-- Original `add_constraints_def`: unify paired lists of inference types in
-order, failing on the first mismatch or on differing list lengths. -/
+order, failing on the first mismatch or on differing list lengths.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "add_constraints_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def addConstraintsModel (l : LocErrInfo) : List InferT → List InferT →

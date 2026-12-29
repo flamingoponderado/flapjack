@@ -47,4 +47,20 @@ theorem cunifyPreservesCwfs (s0 : Spt InferT) (t1 t2 : InferT)
     (s : Spt InferT) (h : cwfs s0 ∧ cunifyModel s0 t1 t2 = some s) : cwfs s :=
   (cunifyUnifierModel s0 t1 t2 s h).1
 
+/-- Original `sunify_wf`: a successful sparse-tree first-order unification
+result is well formed. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "sunify_wf"]
+theorem sunifyWf {α : Type} (s : Spt (Term α)) (t1 t2 : Term α)
+    (s' : Spt (Term α))
+    (h : swfs s ∧ sptWf s = true ∧ sunifyModel s t1 t2 = some s') :
+    sptWf s' = true := by
+  rcases h with ⟨_hsw, _hwf, hsun⟩
+  unfold sunifyModel at hsun
+  cases hu : specifiedUnify (sp2fm s) t1 t2 with
+  | none => simp [hu] at hsun
+  | some m =>
+    simp [hu] at hsun
+    subst s'
+    exact wfFm2sp m
+
 end Flapjack.Compiler.Inference.Unify

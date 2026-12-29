@@ -20,7 +20,9 @@ theorem holFmapAsFiniteSupportWitness :
   Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
 
 /-- Original `constrain_op_def`: infer primitive operator arguments and return
-the operator result type in the source inference monad. -/
+the operator result type in the source inference monad.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "constrain_op_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def constrainOpModel (l : LocErrInfo) (op : Op) (ts : List InferT) :

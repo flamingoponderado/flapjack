@@ -23,6 +23,34 @@ def applySubstList (s : Spt InferT) : List InferT → List InferT
 termination_by ts => sizeOf ts
 end
 
+/-- Flapjack helper: the list traversal is the HOL MAP clause. -/
+private theorem applySubstList_eq_map (s : Spt InferT) (ts : List InferT) :
+    applySubstList s ts = ts.map (applySubst s) := by
+  induction ts with
+  | nil => simp [applySubstList]
+  | cons t ts ih => simp [applySubstList, List.map_cons, ih]
+
+/-- Original `capply_subst_thm`: the source substitution equations after ETA
+normalization. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "capply_subst_thm"]
+theorem capplySubstThm :
+    (∀ (s : Spt InferT) (n : Nat), applySubst s (.uvar n) =
+      match sptLookup n s with
+      | none => .uvar n
+      | some it => it) ∧
+    (∀ (ts : List InferT) (tc : Nat) (s : Spt InferT),
+      applySubst s (.app ts tc) = .app (ts.map (applySubst s)) tc) ∧
+    ∀ (s : Spt InferT) (n : Nat), applySubst s (.varDb n) = .varDb n := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro s n
+    cases h : sptLookup n s with
+    | none => simp [applySubst, h]
+    | some it => simp [applySubst, h]
+  · intro ts tc s
+    simp [applySubst, applySubstList_eq_map]
+  · intro s n
+    simp [applySubst]
+
 @[hol "cakeml/compiler/inference/unifyScript.sml" "cvwalk_code_def"]
 def cvwalkCode (s : Spt InferT) (n : Nat) : Sum Nat InferT :=
   match sptLookup n s with

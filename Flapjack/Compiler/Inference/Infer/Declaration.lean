@@ -32,7 +32,9 @@ theorem holFmapAsFiniteSupportWitness :
 
 mutual
 /-- Original `infer_d_def` declaration clauses: infer one declaration in the
-source inference monad. -/
+source inference monad.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_d_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferDeclModel (ienv : Env) :
@@ -115,7 +117,9 @@ noncomputable def inferDeclModel (ienv : Env) :
 termination_by dec => sizeOf dec
 
 /-- Original `infer_d_def` list clause: infer declarations left to right and
-thread the extended environment in source order. -/
+thread the extended environment in source order.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_d_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferDeclsModel (ienv : Env) :

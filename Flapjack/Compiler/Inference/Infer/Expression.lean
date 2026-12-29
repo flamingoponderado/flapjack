@@ -32,7 +32,9 @@ theorem holFmapAsFiniteSupportWitness :
 
 mutual
 /-- Original `infer_e_def` expression clauses: infer an expression's type in
-the source inference monad. -/
+the source inference monad.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_e_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferExpModel (l : LocErrInfo) (env : Env) :
@@ -109,7 +111,9 @@ noncomputable def inferExpModel (l : LocErrInfo) (env : Env) :
     inferExpModel { l with loc := some newLoc } env e
 termination_by e => sizeOf e
 
-/-- Original `infer_e_def` list clause: infer expressions left to right. -/
+/-- Original `infer_e_def` list clause: infer expressions left to right.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_e_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferExpListModel (l : LocErrInfo) (env : Env) :
@@ -119,7 +123,9 @@ noncomputable def inferExpListModel (l : LocErrInfo) (env : Env) :
       bind (inferExpListModel l env es) (fun ts => ret (t :: ts)))
 termination_by es => sizeOf es
 
-/-- Original `infer_e_def` pattern-expression clause list for handle and match. -/
+/-- Original `infer_e_def` pattern-expression clause list for handle and match.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_e_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferPesModel (l : LocErrInfo) (env : Env) :
@@ -137,7 +143,9 @@ noncomputable def inferPesModel (l : LocErrInfo) (env : Env) :
               bind (inferPesModel l env pes t1 t2) (fun () => ret ()))))))
 termination_by pes => sizeOf pes
 
-/-- Original `infer_e_def` clause list for mutually recursive functions. -/
+/-- Original `infer_e_def` clause list for mutually recursive functions.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "infer_e_def"
   (fmap_as_finite_support := [subst])]
 noncomputable def inferFunsModel (l : LocErrInfo) (env : Env) :
