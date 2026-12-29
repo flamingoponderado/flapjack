@@ -162430,6 +162430,42 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "pure_add_constraints_append",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
+  "lean_name": "pureAddConstraintsAppend",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "fmap_as_finite_support_parameters": ["s1", "s3"],
+  "fmap_as_finite_support_existentials": ["s2"],
+  "reviewer": "Source comparison with pure_add_constraints_append_typed: binders s1 ts1 s3 ts2 and conclusion pure_add_constraints s1 (ts1 ++ ts2) s3 ⇔ ∃ s2. pure_add_constraints s1 ts1 s2 ∧ pure_add_constraints s2 ts2 s3. Lean keeps the binder order and the appended-list equivalence with canonical HolFiniteMapExact parameters s1 and s3 and existential s2, each with its same-module codec witness. Proof is 26 lines against HOL's 5, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "pure_add_constraints_apply",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
+  "lean_name": "pureAddConstraintsApply",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with pure_add_constraints_apply_typed: binders s1 ts s2 and premise t_wfs s1 ∧ pure_add_constraints s1 ts s2 imply MAP (t_walkstar s2 ∘ FST) ts = MAP (t_walkstar s2 ∘ SND) ts. Lean keeps the binder and premise order with canonical HolFiniteMapExact parameters s1 and s2, each with its same-module codec witness, and the pairwise projections as the same maps. Proof is 24 lines against HOL's 8, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "pure_add_constraints_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean",
+  "lean_name": "pureAddConstraintsWfs",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with pure_add_constraints_wfs_typed: binders s1 ts s2 and premise pure_add_constraints s1 ts s2 ∧ t_wfs s1 imply t_wfs s2. Lean keeps the binder and conjunct order with canonical HolFiniteMapExact parameters s1 and s2, each with its same-module codec witness. Proof is 17 lines against HOL's 7, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_funs_length",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferFunsLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_funs_length_typed: binders l ienv funs ts st1 st2 and premise infer_funs l ienv funs st1 = (M_success ts,st2) imply LENGTH funs = LENGTH ts. Lean keeps the binder order, success equation and length conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof is 15 lines against HOL's 9, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "option_case_eq",
   "lean_path": "Flapjack/Compiler/Inference/Infer/Operations.lean",
   "lean_name": "optionCaseSuccessEq",
