@@ -4,6 +4,8 @@ load "namespacePropsTheory";
 load "primTypesTheory";
 load "typeSysPropsTheory";
 load "semanticPrimitivesTheory";
+load "semanticPrimitivesPropsTheory";
+load "ml_monadBaseTheory";
 load "preamble";
 open HolKernel Parse boolLib bossLib;
 open preamble inferPropsTheory inferTheory typeSystemTheory primTypesTheory
@@ -322,3 +324,56 @@ val constrain_op_sub_completion_replay = Q.prove(
   PROVE_TAC [sub_completion_unify2_replay, sub_completion_unify_replay,
              sub_completion_add_constraints_replay]);
 val _ = show "constrain_op_sub_completion_typed" constrain_op_sub_completion_replay;
+
+val binop_tac_probe =
+ imp_res_tac infer_e_wfs >>
+ imp_res_tac t_unify_wfs >>
+ fsrw_tac[] [] >>
+ imp_res_tac sub_completion_unify2_replay >>
+ imp_res_tac sub_completion_infer_replay >>
+ fsrw_tac[] [] >>
+ res_tac >>
+ fsrw_tac[] [] >>
+ imp_res_tac t_unify_apply >>
+ imp_res_tac sub_completion_apply_replay >>
+ imp_res_tac t_unify_wfs >>
+ imp_res_tac sub_completion_wfs >>
+ fsrw_tac[] [t_walkstar_eqn, t_walk_eqn, probe_convert_t_def, deBruijn_inc_def,
+   check_t_def] >>
+ srw_tac[] [type_op_cases, Tint_def, Tstring_def, Tref_def, Tfn_def, Texn_def,
+   Tchar_def, word_tc_cases_replay] >>
+ metis_tac [MAP, infer_e_next_uvar_mono, check_env_more,
+   astTheory.word_size_nchotomy];
+
+val constrain_op_sound_replay = Q.prove(
+  `t_wfs st.subst ∧
+   sub_completion (num_tvs tenv) st'.next_uvar st'.subst c s ∧
+   constrain_op l op ts st = (M_success t,st')
+   ⇒
+   type_op op (MAP (probe_convert_t o t_walkstar s) ts)
+     (probe_convert_t (t_walkstar s t))`,
+  fs[constrain_op_success] >>
+  rw [] >>
+  fs [fresh_uvar_def,infer_st_rewrs,Tchar_def,Tword64_def] >> rw[] >>
+  TRY pairarg_tac >>
+  fs [success_eqns] >~
+  [‘Test t1 t2’] >-
+   (Cases_on ‘t1’ \\ Cases_on ‘t2’ using semanticPrimitivesPropsTheory.prim_type_cases
+    \\ binop_tac_probe)
+  >~ [‘FromTo p1 p2’] >- (
+    Cases_on ‘p1’ using semanticPrimitivesPropsTheory.prim_type_cases
+    \\ Cases_on ‘p2’ using semanticPrimitivesPropsTheory.prim_type_cases
+    \\ gvs[supported_conversion_def]
+    \\ binop_tac_probe )
+  >~ [‘Arith a p’] >- (
+    gvs[CaseEq"option",CaseEq"bool",failwith_def,
+        ml_monadBaseTheory.st_ex_bind_def,ml_monadBaseTheory.st_ex_return_def,
+        CaseEq"exc",CaseEq"prod"]
+    \\ Cases_on`a` \\ Cases_on ‘p’ using semanticPrimitivesPropsTheory.prim_type_cases
+    \\ gvs[supported_arith_def,LENGTH_EQ_NUM_compute, REPLICATE_compute,
+           add_constraints_def, ml_monadBaseTheory.st_ex_bind_def,
+           CaseEq"prod",CaseEq"exc",
+           ml_monadBaseTheory.st_ex_return_def,add_constraint_def,CaseEq"option"]
+    \\ binop_tac_probe )
+  \\ binop_tac_probe);
+val _ = show "constrain_op_sound_typed" constrain_op_sound_replay;
