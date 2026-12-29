@@ -203,7 +203,9 @@ theorem pfx_cons_of_prod_tok {N : Nonterminal} {subs : List PT}
     map_eq_append_split CompleteTK pfx (realFringe sp)
       ((xs.map realFringe).flatten) hfrEq.symm
   obtain ⟨l, rfl, hp1eq⟩ := leaf_of_head_tok hheadsp hfrsp.symm
-  exact ⟨l, p2, by rw [hp1, hp1eq]; simp⟩
+  exact ⟨l, p2, by
+    rw [hp1, hp1eq]
+    simp⟩
 
 /-- A production starting with a single nonterminal child forces the prefix to
     start with a token in that child's first set. -/

@@ -350,7 +350,9 @@ theorem envRelSoundMerge0 (s : HolFiniteMapExact Nat InferT) (ienv : Env)
         unfold convertEnv
         rw [Flapjack.holALookup_map_keyPreserving bindings
           (fun p : MlString × InferT => (p.1, convertT (tWalkstar s p.2))) key'
-          (by intro p hp; rfl)]
+          (by
+            intro p hp
+            rfl)]
         rw [hbhol]
         rfl
       have hlookNew : lookupVar (.short key')
@@ -389,7 +391,9 @@ theorem envRelSoundMerge0 (s : HolFiniteMapExact Nat InferT) (ienv : Env)
               (p.1, convertT (tWalkstar s p.2)))) name = none := by
           rw [Flapjack.holALookup_map_keyPreserving bindings
             (fun p : MlString × InferT => (p.1, convertT (tWalkstar s p.2))) name
-            (by intro p hp; rfl)]
+            (by
+              intro p hp
+              rfl)]
           rw [hnoneHol]
           rfl
         simp only [lookupVar, lookupVarE, convertEnv]

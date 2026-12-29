@@ -136,7 +136,9 @@ theorem complete_nE (subs : List PT)
       (N1 := .nE) (N2 := .nPEs) (tok1 := .caseT) (tok2 := .ofT)
       (hdom1 := by complete_dom) (hdom2 := by complete_dom)
       (hstopTok2 := ofT_mem_stoppers_nE)
-      (hsubN2 := by intro t ht; simpa [stoppers] using ht)
+      (hsubN2 := by
+        intro t ht
+        simpa [stoppers] using ht)
       subs ih hvalid pfx sfx hstop hfringe hprod
     have hpre : ∀ b ∈ ([alt1, alt2, alt3, alt4] : List CmlRule),
         ∃ fl fe, PegEval cmlPEG (pfx ++ sfx, b) (.failure fl fe) := by

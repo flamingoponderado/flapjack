@@ -943,7 +943,9 @@ theorem complete_nEbase (subs : List PT)
   · exact complete_Ebase_unit_branch subs ih hvalid pfx sfx hfringe hprod
   · obtain ⟨eo, hAlt⟩ := eval_pegf_pnt_alt (N := .nEbase) (N1 := .nFQV)
       (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe (by simpa using hprod)
     have hAlt5 : PegEval cmlPEG (pfx ++ sfx, EbaseAlt5)
@@ -970,7 +972,9 @@ theorem complete_nEbase (subs : List PT)
   · obtain ⟨eo, hAlt⟩ := eval_pegf_pnt_alt (N := .nEbase)
       (N1 := .nConstructorName)
       (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe (by simpa using hprod)
     have hAlt6 : PegEval cmlPEG (pfx ++ sfx, EbaseAlt6)
@@ -999,7 +1003,9 @@ theorem complete_nEbase (subs : List PT)
   · obtain ⟨eo, hAlt⟩ := eval_pegf_pnt_alt (N := .nEbase)
       (N1 := .nEliteral)
       (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe (by simpa using hprod)
     have hAlt0 : PegEval cmlPEG (pfx ++ sfx, EbaseAlt0)
@@ -1010,7 +1016,9 @@ theorem complete_nEbase (subs : List PT)
       (pre := [])
       (suffix := [EbaseAlt1, EbaseAlt2, EbaseAlt3, EbaseAlt4, EbaseAlt5,
         EbaseAlt6, EbaseAlt7])
-      (a := EbaseAlt0) (by intro b hb; simp at hb) hAlt0
+      (a := EbaseAlt0) (by
+        intro b hb
+        simp at hb) hAlt0
       (by simp [EbaseAlts])
   · obtain ⟨eo, hAlt⟩ := eval_tok_nt_tok_nt_tok_alt (N := .nEbase)
       (N1 := .nLetDecs) (N2 := .nEseq)
@@ -1045,7 +1053,9 @@ theorem complete_nEbase (subs : List PT)
   · obtain ⟨eo, hAlt⟩ := eval_tok_nt_alt (N := .nEbase) (N1 := .nOpID)
       (tok1 := .opT)
       (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       subs ih hvalid pfx sfx hstop hfringe (by simpa using hprod)
     have hAlt7 : PegEval cmlPEG (pfx ++ sfx, EbaseAlt7)
         (.success sfx [mkNd (mkNT .nEbase) subs] eo) := by

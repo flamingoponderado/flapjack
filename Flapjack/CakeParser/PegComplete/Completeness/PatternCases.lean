@@ -241,7 +241,9 @@ theorem complete_nPbase (subs : List PT)
       ⟨c, hprod⟩ | hprod | hprod | hprod | hprod | hprod
   · obtain ⟨x, eo, hsubs, hx⟩ := eval_single_pnt_alt (N := .nPbase)
       (N1 := .nV) (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe hprod
     subst hsubs
@@ -255,14 +257,18 @@ theorem complete_nPbase (subs : List PT)
         seqlCml [tokeq .lbrackT, tryCml (pnt .nPatternList),
           tokeq .rbrackT] id,
         seqlCml [tokeq .opT, pnt .nOpID] id])
-      (by intro b hb; simp at hb) hx
+      (by
+        intro b hb
+        simp at hb) hx
   · obtain ⟨tk, l, rest, hpfx, hfirst⟩ := pfx_cons_of_single_nt
       (N := .nPbase) (X := .nConstructorName) hvalid hfringe
       (by simpa using hprod) not_nullable_ConstructorName
     have hnotV := ctor_head_notin_nV hfirst
     obtain ⟨x, eo, hsubs, hx⟩ := eval_single_pnt_alt (N := .nPbase)
       (N1 := .nConstructorName) (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe hprod
     subst hsubs
@@ -380,7 +386,9 @@ theorem complete_nPbase (subs : List PT)
     subst htk
     obtain ⟨x, eo, hsubs, hx⟩ := eval_single_pnt_alt (N := .nPbase)
       (N1 := .nPtuple) (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hrankHead := by simp [ntRank])
       subs ih hvalid pfx sfx hstop hfringe hprod
     subst hsubs
@@ -495,7 +503,9 @@ theorem complete_nPbase (subs : List PT)
     obtain ⟨eo9, hAlt⟩ := eval_tok_nt_f_alt (N := .nPbase)
       (N1 := .nOpID) (tok1 := .opT) (f := id)
       (hdom1 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       subs ih hvalid pfx sfx hstop hfringe hprod
     have hpre : ∀ b ∈ ([pnt .nV, pnt .nConstructorName,
         .tok isInt mktokLf, .tok isString mktokLf,

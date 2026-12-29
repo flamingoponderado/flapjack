@@ -91,9 +91,13 @@ theorem complete_nSpecLine (subs : List PT)
     obtain ⟨eo, hAlt⟩ := eval_tok_nt_nt_alt (N := .nSpecLine)
       (N1 := .nTypeName) (N2 := .nOptTypEqn) (tok1 := .typeT)
       (hdom1 := by complete_dom) (hdom2 := by complete_dom)
-      (hsubN1 := by intro t _; simp [stoppers])
+      (hsubN1 := by
+        intro t _
+        simp [stoppers])
       (hsubN2 := stoppers_nSpecLine_subset_nOptTypEqn)
-      (hstopN1First := by intro _ _; simp [stoppers])
+      (hstopN1First := by
+        intro _ _
+        simp [stoppers])
       subs ih hvalid pfx sfx hstop hfringe hprod
     have hAlt1Fail : PegEval cmlPEG (pfx ++ sfx, alt1)
         (.failure l cmlPEG.tokFalse) := by

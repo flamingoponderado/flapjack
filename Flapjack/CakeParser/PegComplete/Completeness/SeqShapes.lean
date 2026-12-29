@@ -1018,7 +1018,9 @@ theorem eval_tok_opt_nt_tok_alt {N Inner : Nonterminal} {tok1 tok2 : Token}
         (.success r1 (mktokLf (tok1, l1)) none) :=
       pegEval_tokeq_self cmlPEG tok1 l1 r1
     obtain ⟨fl, fe, hfailNt⟩ := nt_failure_of_notin Inner hnotPeg0Inner
-      hmemInner r1 (by intro _; simpa [r1, holHd] using hnotFirst)
+      hmemInner r1 (by
+        intro _
+        simpa [r1, holHd] using hnotFirst)
     have hfail : PegEval cmlPEG (r1, pnt Inner) (.failure fl fe) := by
       simpa [r1, pnt] using hfailNt
     have hTry : PegEval cmlPEG (r1, tryCml (pnt Inner))
