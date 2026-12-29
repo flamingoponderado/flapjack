@@ -170,4 +170,77 @@ private theorem inferExpModelSoundVar
   rw [hgoal]
   exact TypeE.var tenv tenvE id t' args tvs' hargLen hargFree hvarlook
 
+private theorem inferExpModelSoundRaise
+    (l : LocErrInfo) (ienv : Env) (e : AstHOL.Exp)
+    (st st' : InferState) (tenv : TypeEnv) (tenvE : TenvValExp) (t : InferT)
+    (extraConstraints : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT)
+    (ih : ∀ (st st' : InferState) (t : InferT)
+      (extraConstraints : List (InferT × InferT))
+      (s : HolFiniteMapExact Nat InferT),
+      inferExpModel l ienv e st = (.success t, st') ∧
+        ienvOk (fun k => k < st.nextUvar) ienv ∧
+        envRelSoundModel s ienv tenv tenvE ∧ tWfs st.subst ∧
+        subCompletion (numTvs tenvE) st'.nextUvar st'.subst extraConstraints s →
+      TypeE tenv tenvE e (convertT (tWalkstar s t)))
+    (h : inferExpModel l ienv (.raise e) st = (.success t, st') ∧
+      ienvOk (fun k => k < st.nextUvar) ienv ∧
+      envRelSoundModel s ienv tenv tenvE ∧ tWfs st.subst ∧
+      subCompletion (numTvs tenvE) st'.nextUvar st'.subst extraConstraints s) :
+    TypeE tenv tenvE (.raise e) (convertT (tWalkstar s t)) := by
+  rcases h with ⟨hrun, hienv, hrel, hw, hsub0⟩
+  have hwSt' : tWfs st'.subst :=
+    inferExpWfs.1 l ienv (.raise e) st st' t ⟨hrun, hw⟩
+  have hwS : tWfs s :=
+    subCompletionWfs (numTvs tenvE) st'.nextUvar st'.subst extraConstraints s
+      ⟨hwSt', hsub0⟩
+  simp only [inferExpModel] at hrun
+  rw [bindSuccess] at hrun
+  rcases hrun with ⟨t2, st1, hrunE, hrest⟩
+  rw [bindSuccess] at hrest
+  rcases hrest with ⟨u, st2, hadd, hrest2⟩
+  rw [bindSuccess] at hrest2
+  rcases hrest2 with ⟨t1, st3, hfresh, hret⟩
+  rcases (retSuccess (state := InferState) (exception := Option Locs × MlString)
+      t1 st3 t st').1 hret with ⟨ht, hst3⟩
+  rcases (addConstraintSuccess l t2 (.app [] 3) st1 st2 u).1 hadd with
+    ⟨hu, m, huni, hst2⟩
+  subst u
+  rcases (freshUvarSuccess (ε := Option Locs × MlString)
+      { st1 with subst := m } t1 st3).1 (by simpa [hst2] using hfresh) with
+    ⟨ht1, hst3fresh⟩
+  have ht' : t = .uvar st1.nextUvar := by
+    rw [← ht]
+    simpa using ht1
+  have hst' : st' = { st1 with subst := m, nextUvar := st1.nextUvar + 1 } := by
+    rw [← hst3, hst3fresh]
+  have hnextEq : st'.nextUvar = st1.nextUvar + 1 := by rw [hst']
+  have hsubstEq : st'.subst = m := by rw [hst']
+  have hsubHead : subCompletion (numTvs tenvE) (st1.nextUvar + 1) m
+      extraConstraints s := by
+    simpa [hnextEq, hsubstEq] using hsub0
+  have hsubE : subCompletion (numTvs tenvE) st1.nextUvar st1.subst
+      ((t2, .app [] 3) :: extraConstraints) s :=
+    subCompletionUnify st1 t2 (.app [] 3) m extraConstraints s
+      (numTvs tenvE) ⟨huni, hsubHead⟩
+  have ht1wf : tWfs st1.subst := inferExpWfs.1 l ienv e st st1 t2 ⟨hrunE, hw⟩
+  have hTypeE := ih st st1 t2 ((t2, .app [] 3) :: extraConstraints) s
+    ⟨hrunE, hienv, hrel, hw, hsubE⟩
+  have hwm : tWfs m := tUnifyWfs st1.subst t2 (.app [] 3) m ⟨ht1wf, huni⟩
+  have happly := tUnifyApply st1.subst m t2 (.app [] 3) ⟨ht1wf, huni⟩
+  have hwEq : tWalkstar s t2 = tWalkstar s (.app [] 3) :=
+    subCompletionApply (numTvs tenvE) st'.nextUvar m extraConstraints s
+      t2 (.app [] 3) ⟨hwm, happly, by simpa [hnextEq, hsubstEq] using hsub0⟩
+  rw [hwEq, convertT_walkstar_appNil_local s hwS 3] at hTypeE
+  unfold subCompletion at hsubHead
+  rcases hsubHead with ⟨hpure, hcov, hcheckS⟩
+  have hfound : s.lookup st1.nextUvar ≠ none :=
+    hcov st1.nextUvar (Nat.lt_succ_self _)
+  have hchecked := hcheckS st1.nextUvar hfound
+  have hfree : checkFreevars (numTvs tenvE) []
+      (convertT (tWalkstar s t)) = true := by
+    rw [ht']
+    exact checkTToCheckFreevars (numTvs tenvE) (fun _ => False) _ hchecked
+  exact TypeE.raise tenv tenvE e (convertT (tWalkstar s t)) hfree hTypeE
+
 end Flapjack.Compiler.Inference.InferESound

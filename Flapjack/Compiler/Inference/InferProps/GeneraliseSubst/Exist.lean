@@ -345,7 +345,7 @@ HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries the
 tWfs s premise.
 Length note: HOL is 85 lines from the Theorem line through QED; the Lean file
-totals 390 lines including helpers and witnesses (4.6x). -/
+totals 390 lines including the mutual helpers and witnesses (4.6x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_subst_exist"
   (fmap_as_finite_support_parameters := [s, smap, b])]
 theorem generaliseSubstExist (s : HolFiniteMapExact Nat InferT) (tvs : Nat)
