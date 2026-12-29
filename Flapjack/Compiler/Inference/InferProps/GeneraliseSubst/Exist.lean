@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Inference.InferProps.GeneraliseSubst
 public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
 public import Flapjack.Compiler.Inference.Unify.Walkstar
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.FiniteMapRange
 
 @[expose] public section
 
@@ -75,30 +76,53 @@ private theorem holElAppendSingle {α : Type} [Nonempty α] (l : List α) (x : �
   rw [holEl_eq_getElem _ _ hlt]
   simp
 
+private theorem lookupLtOfRange {smap : HolFiniteMapExact Nat Nat} {n : Nat}
+    (hrange : holFrange smap ⊆ {v | v < n}) {k v : Nat}
+    (h : smap.lookup k = some v) : v < n := by
+  apply hrange
+  rw [inFrange]
+  exact ⟨k, by
+    change smap.lookup k ≠ none
+    simp [h], holFapply_of_lookup h⟩
+
 private theorem generaliseMapRangeBound (m n : Nat) (smap : HolFiniteMapExact Nat Nat)
     (t : InferT) (tvs : Nat) (b : HolFiniteMapExact Nat Nat) (t' : InferT)
-    (hrange : ∀ k v, smap.lookup k = some v → v < n)
+    (hrange : holFrange smap ⊆ {v | v < n})
     (h : generaliseMap m n smap t = (tvs, b, t')) :
-    ∀ k v, b.lookup k = some v → v < tvs + n := by
+    holFrange b ⊆ {v | v < tvs + n} := by
   obtain ⟨hsub, _, hnew, _, _⟩ := generaliseSubst.1 t m n smap tvs b t' h
-  intro k v hlk
-  by_cases hk : k ∈ smap.domain
-  · have hlk' : smap.lookup k ≠ none := hk
-    cases hsrc : smap.lookup k with
-    | none => exact absurd hsrc hlk'
-    | some w =>
-      have hb := hsub k w hsrc
-      rw [hlk] at hb
-      cases hb
-      have hwlt : v < n := hrange k v hsrc
+  have hlt : ∀ k v, b.lookup k = some v → v < tvs + n := by
+    intro k v hlk
+    by_cases hk : k ∈ smap.domain
+    · have hlk' : smap.lookup k ≠ none := hk
+      cases hsrc : smap.lookup k with
+      | none => exact absurd hsrc hlk'
+      | some w =>
+        have hb := hsub k w hsrc
+        rw [hlk] at hb
+        cases hb
+        have hwlt : v < n := lookupLtOfRange hrange hsrc
+        omega
+    · have hbdom : k ∈ b.domain := by
+        change b.lookup k ≠ none
+        simp [hlk]
+      obtain ⟨tv, htv, _, hlt⟩ := hnew k ⟨hbdom, hk⟩
+      rw [hlk] at htv
+      cases htv
       omega
-  · have hbdom : k ∈ b.domain := by
-      change b.lookup k ≠ none
-      simp [hlk]
-    obtain ⟨tv, htv, _, hlt⟩ := hnew k ⟨hbdom, hk⟩
-    rw [hlk] at htv
-    cases htv
-    omega
+  intro v hv
+  rw [inFrange] at hv
+  obtain ⟨k, hkdom, hfk⟩ := hv
+  cases hb : b.lookup k with
+  | none =>
+    have hk' : b.lookup k ≠ none := hkdom
+    exact absurd hb hk'
+  | some w =>
+    have hwv : w = v := by
+      rw [← hfk]
+      exact (holFapply_of_lookup hb).symm
+    rw [← hwv]
+    exact hlt k w hb
 
 mutual
 private theorem generaliseSubstExistType (s : HolFiniteMapExact Nat InferT) (tvs : Nat)
@@ -108,18 +132,18 @@ private theorem generaliseSubstExistType (s : HolFiniteMapExact Nat InferT) (tvs
     ∀ (subst : List InferT) (n : Nat) (smap : HolFiniteMapExact Nat Nat)
       (a : Nat) (b : HolFiniteMapExact Nat Nat) (t' : InferT),
       subst.length = n ∧
-      (∀ k v, smap.lookup k = some v → v < n) ∧
+      holFrange smap ⊆ {v | v < n} ∧
       (∀ x, x ∈ subst → checkT tvs (fun _ => False) x) ∧
       (∀ x, tVars t x → x ∈ s.domain) ∧
       checkT 0 (fun x => x ∈ s.domain) t ∧
       (∀ x, x ∈ smap.domain →
-        Flapjack.holEl ((smap.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        Flapjack.holEl (holFapply smap x) subst = tWalkstar s (.uvar x)) ∧
       generaliseMap 0 n smap t = (a, b, t') →
       ∃ subst' : List InferT,
         subst'.length = a ∧
         (∀ x, x ∈ subst' → checkT tvs (fun _ => False) x) ∧
         (∀ x, x ∈ b.domain →
-          Flapjack.holEl ((b.lookup x).getD 0) (subst ++ subst') =
+          Flapjack.holEl (holFapply b x) (subst ++ subst') =
             tWalkstar s (.uvar x)) := by
   intro subst n smap a b t' hprem
   rcases hprem with ⟨hlen, hrange, hsubstck, htvar, htcheck, hsmap, hgen⟩
@@ -159,13 +183,11 @@ private theorem generaliseSubstExistType (s : HolFiniteMapExact Nat InferT) (tvs
         exact hkcheck
       · intro x hx
         by_cases hxk : x = k
-        · rw [hxk]
-          rw [lookupUpdateEq]
-          simp only [Option.getD_some]
+        · rw [hxk, holFapplyFupdate]
+          simp only [↓reduceIte]
           rw [← hlen]
           exact holElAppendSingle subst (tWalkstar s (.uvar k))
-        · rw [lookupUpdateEqNe _ _ _ _ hxk]
-          rw [domainUpdateEq] at hx
+        · rw [domainUpdateEq] at hx
           rcases hx with hx | hxmem
           · exact absurd hx hxk
           · cases hsrc : smap.lookup x with
@@ -175,11 +197,11 @@ private theorem generaliseSubstExistType (s : HolFiniteMapExact Nat InferT) (tvs
                 simp [hsrc]
               exact absurd hxmem hnot
             | some w =>
-              have hwlt : w < n := hrange x w hsrc
+              have hwlt : w < n := lookupLtOfRange hrange hsrc
               have hwlen : w < subst.length := by omega
-              simp only [Option.getD_some]
+              simp only [holFapplyFupdate, ite_eq_right hxk, holFapply_of_lookup hsrc]
               rw [holElAppendLeft subst [tWalkstar s (.uvar k)] w hwlen]
-              simpa [hsrc] using hsmap x hxmem
+              simpa [holFapply_of_lookup hsrc] using hsmap x hxmem
   | app ts tc =>
     cases hlist : generaliseListMap 0 n smap ts with
     | mk count rest =>
@@ -205,18 +227,18 @@ private theorem generaliseSubstExistList (s : HolFiniteMapExact Nat InferT) (tvs
     ∀ (subst : List InferT) (n : Nat) (smap : HolFiniteMapExact Nat Nat)
       (a : Nat) (b : HolFiniteMapExact Nat Nat) (ts' : List InferT),
       subst.length = n ∧
-      (∀ k v, smap.lookup k = some v → v < n) ∧
+      holFrange smap ⊆ {v | v < n} ∧
       (∀ x, x ∈ subst → checkT tvs (fun _ => False) x) ∧
       (∀ t, t ∈ ts → ∀ x, tVars t x → x ∈ s.domain) ∧
       (∀ t, t ∈ ts → checkT 0 (fun x => x ∈ s.domain) t) ∧
       (∀ x, x ∈ smap.domain →
-        Flapjack.holEl ((smap.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        Flapjack.holEl (holFapply smap x) subst = tWalkstar s (.uvar x)) ∧
       generaliseListMap 0 n smap ts = (a, b, ts') →
       ∃ subst' : List InferT,
         subst'.length = a ∧
         (∀ x, x ∈ subst' → checkT tvs (fun _ => False) x) ∧
         (∀ x, x ∈ b.domain →
-          Flapjack.holEl ((b.lookup x).getD 0) (subst ++ subst') =
+          Flapjack.holEl (holFapply b x) (subst ++ subst') =
             tWalkstar s (.uvar x)) := by
   intro subst n smap a b ts' hprem
   rcases hprem with ⟨hlen, hrange, hsubstck, htvar, htcheck, hsmap, hgen⟩
@@ -249,7 +271,7 @@ private theorem generaliseSubstExistList (s : HolFiniteMapExact Nat InferT) (tvs
             obtain ⟨subst1, hlen1, hcheck1, hb1⟩ :=
               generaliseSubstExistType s tvs hs t subst n smap c1 s1 t1
                 ⟨hlen, hrange, hsubstck, htvar_t, htcheck_t, hsmap, hfirst⟩
-            have hrange1 : ∀ k v, s1.lookup k = some v → v < c1 + n :=
+            have hrange1 : holFrange s1 ⊆ {v | v < c1 + n} :=
               generaliseMapRangeBound 0 n smap t c1 s1 t1 hrange hfirst
             have hsubstck1 : ∀ x, x ∈ subst ++ subst1 →
                 checkT tvs (fun _ => False) x := by
@@ -265,7 +287,7 @@ private theorem generaliseSubstExistList (s : HolFiniteMapExact Nat InferT) (tvs
               intro u hu
               exact htcheck u (by simp [hu])
             have hmid : ∀ x, x ∈ s1.domain →
-                Flapjack.holEl ((s1.lookup x).getD 0) (subst ++ subst1) =
+                Flapjack.holEl (holFapply s1 x) (subst ++ subst1) =
                   tWalkstar s (.uvar x) := hb1
             obtain ⟨subst2, hlen2, hcheck2, hb2⟩ :=
               generaliseSubstExistList s tvs hs ts (subst ++ subst1) (c1 + n) s1
@@ -327,35 +349,35 @@ theorem generaliseSubstExist (s : HolFiniteMapExact Nat InferT) (tvs : Nat)
       (smap : HolFiniteMapExact Nat Nat) (a : Nat)
       (b : HolFiniteMapExact Nat Nat) (t' : InferT),
       subst.length = n ∧
-      (∀ k v, smap.lookup k = some v → v < n) ∧
+      holFrange smap ⊆ {v | v < n} ∧
       (∀ x, x ∈ subst → checkT tvs (fun _ => False) x) ∧
       (∀ x, tVars t x → x ∈ s.domain) ∧
       checkT 0 (fun x => x ∈ s.domain) t ∧
       (∀ x, x ∈ smap.domain →
-        Flapjack.holEl ((smap.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        Flapjack.holEl (holFapply smap x) subst = tWalkstar s (.uvar x)) ∧
       generaliseMap 0 n smap t = (a, b, t') →
       ∃ subst' : List InferT,
         subst'.length = a ∧
         (∀ x, x ∈ subst' → checkT tvs (fun _ => False) x) ∧
         (∀ x, x ∈ b.domain →
-          Flapjack.holEl ((b.lookup x).getD 0) (subst ++ subst') =
+          Flapjack.holEl (holFapply b x) (subst ++ subst') =
             tWalkstar s (.uvar x))) ∧
     (∀ (ts : List InferT) (subst : List InferT) (n : Nat)
       (smap : HolFiniteMapExact Nat Nat) (a : Nat)
       (b : HolFiniteMapExact Nat Nat) (ts' : List InferT),
       subst.length = n ∧
-      (∀ k v, smap.lookup k = some v → v < n) ∧
+      holFrange smap ⊆ {v | v < n} ∧
       (∀ x, x ∈ subst → checkT tvs (fun _ => False) x) ∧
       (∀ t, t ∈ ts → ∀ x, tVars t x → x ∈ s.domain) ∧
       (∀ t, t ∈ ts → checkT 0 (fun x => x ∈ s.domain) t) ∧
       (∀ x, x ∈ smap.domain →
-        Flapjack.holEl ((smap.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        Flapjack.holEl (holFapply smap x) subst = tWalkstar s (.uvar x)) ∧
       generaliseListMap 0 n smap ts = (a, b, ts') →
       ∃ subst' : List InferT,
         subst'.length = a ∧
         (∀ x, x ∈ subst' → checkT tvs (fun _ => False) x) ∧
         (∀ x, x ∈ b.domain →
-          Flapjack.holEl ((b.lookup x).getD 0) (subst ++ subst') =
+          Flapjack.holEl (holFapply b x) (subst ++ subst') =
             tWalkstar s (.uvar x))) :=
   ⟨generaliseSubstExistType s tvs hs, generaliseSubstExistList s tvs hs⟩
 
