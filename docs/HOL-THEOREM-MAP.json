@@ -143002,6 +143002,34 @@
   "reviewer": "Source comparison with env_rel_sound_extend0_typed in env_rel_sound_probe.out: binders s, x, t, ienv, tenv, tenvE and the conjunctive premise of the soundness relation, t_wfs s, the checked type and the walked-uvar checks imply the soundness relation for the single bound name and converted walked type. The probe reconstructs HOL convert_t as probe_convert_t with the same clauses. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundExtend0_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_complete_lookup_none",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelCompleteLookupNone",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_complete_lookup_none_typed in env_rel_sound_probe.out: binders ienv, tenv, s, tenvE, x and the conjunctive premise of the completeness relation and failed inference lookup imply the failed declarative lookup. The same-module witness holFmapAsFiniteSupportParamWitness_envRelCompleteLookupNone_s covers s. The completeness relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_merge0",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelSoundMerge0",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_merge0_typed in env_rel_sound_probe.out: binders s, ienv, bindings, tenv, tenvE and the conjunctive premise of t_wfs s, the walked-uvar checks, the checked inference bindings and the soundness relation imply soundness after appending the inference bindings and their converted declarative bindings. The probe reconstructs HOL convert_env with probe_convert_t and the same clauses. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundMerge0_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_e_sound_letrec_merge0",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelESoundLetrecMerge0",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_e_sound_letrec_merge0_typed in env_rel_sound_probe.out: binders funs, ienv, tenv, tenvE, s, uvs, with funs a list of mlstring # alpha # beta retaining the two independent type variables alpha and beta, and the conjunctive premise of t_wfs s, the walked-uvar checks, the count inclusion in the substitution domain and the soundness relation imply soundness for the letrec inference and declarative environments. HOL MAP2 is the truncating List.zipWith and COUNT_LIST is List.range; the probe reconstructs convert_t as probe_convert_t. The same-module witness holFmapAsFiniteSupportParamWitness_envRelESoundLetrecMerge0_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_e_sound_empty_to",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelESoundEmptyTo",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_e_sound_empty_to_typed in env_rel_sound_probe.out: binders s, ienv, tenv, tenvE and the conjunctive premise of t_wfs s, ienv_ok with the empty identifier set and the soundness relation at FEMPTY (canonical HolFiniteMapExact.holEmpty) imply the soundness relation at s. The same-module witness holFmapAsFiniteSupportParamWitness_envRelESoundEmptyTo_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "lookup_var_empty",
   "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "lookupVarBindTvarEmpty",
   "statement_status": "reviewed_exact",

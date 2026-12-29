@@ -7,7 +7,7 @@ load "semanticPrimitivesTheory";
 load "preamble";
 open HolKernel Parse boolLib bossLib;
 open preamble inferPropsTheory inferTheory typeSystemTheory primTypesTheory
-  semanticPrimitivesTheory unifyTheory typeSysPropsTheory;
+  semanticPrimitivesTheory unifyTheory typeSysPropsTheory namespacePropsTheory;
 val _ = new_theory "flapjack_env_rel_sound_replay";
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
@@ -201,3 +201,135 @@ val env_rel_sound_extend0_replay = Q.prove(
      every_case_tac >>
      fs [lookup_var_def, lookup_varE_def]));
 val _ = show "env_rel_sound_extend0_typed" env_rel_sound_extend0_replay;
+
+val probe_env_rel_complete_def = Define `
+  probe_env_rel_complete s ienv tenv tenvE ⇔
+    ienv.inf_t = tenv.t ∧ ienv.inf_c = tenv.c ∧
+    ∀x tvs t. lookup_var x tenvE tenv = SOME (tvs, t) ⇒
+      (∃n. check_freevars n [] t) ∧
+      ∃tvs' t'. nsLookup ienv.inf_v x = SOME (tvs',t') ∧
+        probe_tscheme_approx (num_tvs tenvE) s (tvs,unconvert_t t) (tvs',t')`;
+
+val probe_convert_env_def = Define `
+  probe_convert_env s env =
+    MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;
+
+val env_rel_complete_lookup_none_replay = Q.prove(
+  `!ienv tenv s tenvE x.
+    probe_env_rel_complete s ienv tenv tenvE ∧
+    nsLookup ienv.inf_v x = NONE
+    ⇒
+    nsLookup tenv.v x = NONE`,
+  rw [probe_env_rel_complete_def, lookup_var_def] >>
+  first_x_assum (qspec_then `x` mp_tac) >>
+  simp [lookup_varE_def] >>
+  every_case_tac >>
+  rw [] >>
+  metis_tac [option_nchotomy, pair_CASES]);
+val _ = show "env_rel_complete_lookup_none_typed" env_rel_complete_lookup_none_replay;
+
+val env_rel_sound_merge0_replay = Q.prove(
+  `!s ienv bindings tenv tenvE.
+    t_wfs s ∧
+    (!uv. uv ∈ FDOM s ⇒ check_t (num_tvs tenvE) {} (t_walkstar s (Infer_Tuvar uv))) ∧
+    EVERY (\(x,t). check_t 0 (FDOM s) t) bindings ∧
+    probe_env_rel_sound s ienv tenv tenvE
+    ⇒
+    probe_env_rel_sound s
+      (ienv with inf_v := nsAppend (alist_to_ns (MAP (\(n,t). (n,0,t)) bindings)) ienv.inf_v)
+      tenv
+      (bind_var_list 0 (probe_convert_env s bindings) tenvE)`,
+  rw [probe_env_rel_sound_def] >>
+  fs [nsLookup_nsAppend_some, nsLookup_alist_to_ns_some, nsLookup_alist_to_ns_none] >-
+    (rw [lookup_var_def, lookup_varE_def, tveLookup_bvl, probe_convert_env_def, deBruijn_inc0] >>
+     fs [ALOOKUP_MAP] >>
+     rw [] >-
+       (irule check_t_to_check_freevars_replay >>
+        irule (CONJUNCT1 check_t_walkstar) >>
+        rw [] >>
+        fs [EVERY_MEM] >>
+        imp_res_tac ALOOKUP_MEM >>
+        first_x_assum drule >>
+        fs [] >>
+        metis_tac [check_t_more2, DECIDE ``x + 0n = x``]) >-
+       (`check_t (num_tvs tenvE) {} (t_walkstar s t)`
+          by (irule (CONJUNCT1 check_t_walkstar) >>
+              simp [] >>
+              imp_res_tac ALOOKUP_MEM >>
+              fs [EVERY_MEM] >>
+              first_x_assum drule >>
+              rw [] >>
+              metis_tac [check_t_more2, DECIDE ``z + 0n = z``]) >>
+        drule check_t_empty_unconvert_convert_id_replay >>
+        simp [] >>
+        disch_then kall_tac >>
+        irule tscheme_approx0_replay >>
+        rw [])) >-
+    (first_x_assum drule >>
+     rw [lookup_var_def, lookup_varE_def] >>
+     CASE_TAC >>
+     fs [tveLookup_bvl] >>
+     every_case_tac >>
+     fs [deBruijn_inc0, ALOOKUP_MAP, probe_convert_env_def] >>
+     fs []));
+val _ = show "env_rel_sound_merge0_typed" env_rel_sound_merge0_replay;
+
+val env_rel_e_sound_letrec_merge0_replay = Q.prove(
+  `!funs ienv tenv tenvE s uvs.
+    t_wfs s ∧
+    (!uv. uv ∈ FDOM s ⇒ check_t (num_tvs tenvE) {} (t_walkstar s (Infer_Tuvar uv))) ∧
+    count (uvs + LENGTH funs) ⊆ FDOM s ∧
+    probe_env_rel_sound s ienv tenv tenvE
+    ⇒
+    probe_env_rel_sound s
+      (ienv with inf_v :=
+        nsAppend
+          (alist_to_ns
+            (MAP2 (\(f,x,e) uvar. (f,0,uvar))
+              funs
+              (MAP (\n. Infer_Tuvar (uvs + n)) (COUNT_LIST (LENGTH funs)))))
+          ienv.inf_v)
+      tenv
+      (bind_var_list 0 (MAP2 (\(f,x,e) t. (f,t))
+                         funs
+                         (MAP (\n. probe_convert_t (t_walkstar s (Infer_Tuvar (uvs + n))))
+                           (COUNT_LIST (LENGTH funs)))) tenvE)`,
+  induct_on `funs` >>
+  srw_tac[] [COUNT_LIST_def, bind_var_list_def] >>
+  PairCases_on `h` >>
+  srw_tac[] [bind_var_list_def] >>
+  last_x_assum drule >>
+  disch_then drule >>
+  full_simp_tac (bool_ss) [DECIDE ``x+SUC y=SUC x + y``] >>
+  disch_then drule >>
+  disch_then drule >>
+  rw [] >>
+  drule env_rel_sound_extend0_replay >>
+  simp [MAP_MAP_o, combinTheory.o_DEF] >>
+  disch_then (qspecl_then [`h0`, `Infer_Tuvar uvs`] mp_tac) >>
+  simp [check_t_def] >>
+  fs [SUBSET_DEF] >>
+  simp_tac (srw_ss()++ARITH_ss) [ADD1] >>
+  rw [] >>
+  ONCE_REWRITE_TAC [DECIDE ``n + (x + 1) = x + (n + 1n)``] >>
+  metis_tac []);
+val _ = show "env_rel_e_sound_letrec_merge0_typed" env_rel_e_sound_letrec_merge0_replay;
+
+val env_rel_e_sound_empty_to_replay = Q.prove(
+  `!s ienv tenv tenvE.
+    t_wfs s ∧ ienv_ok {} ienv ∧ probe_env_rel_sound FEMPTY ienv tenv tenvE
+    ⇒
+    probe_env_rel_sound s ienv tenv tenvE`,
+  rw [probe_env_rel_sound_def] >>
+  first_x_assum drule >>
+  rw [] >>
+  rename1 `lookup_var _ _ _ = SOME (tvs', t')` >>
+  qexists_tac `tvs'` >>
+  qexists_tac `t'` >>
+  simp [] >>
+  irule tscheme_approx_weakening_replay >>
+  simp [] >>
+  qexists_tac `FEMPTY` >>
+  simp [SUBMAP_FEMPTY] >>
+  HINT_EXISTS_TAC >> fs []);
+val _ = show "env_rel_e_sound_empty_to_typed" env_rel_e_sound_empty_to_replay;

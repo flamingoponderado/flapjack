@@ -225,4 +225,295 @@ theorem envRelSoundExtend0 (s : HolFiniteMapExact Nat InferT) (x : MlString)
     · simpa [lookupVar, lookupVarE] using hvarlook
     · simpa [numTvs] using happrox
 
+/-- The canonical map parameter witness for completeness lookup failure. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelCompleteLookupNone_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitnessSound s key
+
+/-- Original `env_rel_complete_lookup_none`: a missing inference identifier has
+no declarative counterpart in the completeness relation. The relation uses
+tschemeApproxModel whose normalizer agrees with HOL only on well-formed
+substitutions. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_complete_lookup_none"
+  (fmap_as_finite_support_parameters := [s])]
+theorem envRelCompleteLookupNone (ienv : Env) (tenv : TypeEnv)
+    (s : HolFiniteMapExact Nat InferT) (tenvE : TenvValExp)
+    (x : Ident MlString MlString)
+    (h : envRelCompleteModel s ienv tenv tenvE ∧ nsLookup ienv.infV x = none) :
+    nsLookup tenv.v x = none := by
+  rcases h with ⟨hrel, hlook⟩
+  unfold envRelCompleteModel at hrel
+  rcases hrel with ⟨_, _, hall⟩
+  cases hv : lookupVarE x tenvE with
+  | some v =>
+    obtain ⟨tvs, t⟩ := v
+    have hlv : lookupVar x tenvE tenv = some (tvs, t) := by
+      simp [lookupVar, hv]
+    obtain ⟨_, _, hsome, _⟩ := (hall x tvs t hlv).2
+    rw [hlook] at hsome
+    simp at hsome
+  | none =>
+    cases hns : nsLookup tenv.v x with
+    | none => rfl
+    | some p =>
+      obtain ⟨tvs, t⟩ := p
+      have hlv : lookupVar x tenvE tenv = some (tvs, t) := by
+        simp [lookupVar, hv, hns]
+      obtain ⟨_, _, hsome, _⟩ := (hall x tvs t hlv).2
+      rw [hlook] at hsome
+      simp at hsome
+
+private theorem lookupMapPairSame {α β γ : Type} [BEq α] [LawfulBEq α]
+    (bindings : List (α × β)) (f : β → γ) (key : α) :
+    (bindings.map (fun p => (p.1, f p.2))).lookup key =
+      (bindings.lookup key).map f := by
+  induction bindings with
+  | nil => rfl
+  | cons p rest ih =>
+    obtain ⟨k, v⟩ := p
+    cases hbeq : (key == k) with
+    | true => simp [List.lookup_cons, hbeq]
+    | false => simp [List.lookup_cons, hbeq, ih]
+
+/-- The canonical map parameter witness for merging checked bindings. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelSoundMerge0_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitnessSound s key
+
+/-- Original `env_rel_sound_merge0`: appending checked term bindings to the
+inference environment and their converted normalisations to the declarative
+local environment preserves the soundness relation. The relation uses
+tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed
+substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean
+makes a choice; this theorem carries t_wfs s. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_sound_merge0"
+  (fmap_as_finite_support_parameters := [s])]
+theorem envRelSoundMerge0 (s : HolFiniteMapExact Nat InferT) (ienv : Env)
+    (bindings : List (MlString × InferT)) (tenv : TypeEnv) (tenvE : TenvValExp)
+    (h : tWfs s ∧
+      (∀ uv, uv ∈ s.domain →
+        checkT (numTvs tenvE) (fun _ => False) (tWalkstar s (.uvar uv))) ∧
+      (∀ p ∈ bindings, checkT 0 (fun k => k ∈ s.domain) p.2) ∧
+      envRelSoundModel s ienv tenv tenvE) :
+    envRelSoundModel s
+      { ienv with
+        infV :=
+          nsAppend
+            (alistToNs (bindings.map (fun p => (p.1, (0, p.2)))))
+            ienv.infV }
+      tenv (bindVarList 0 (convertEnv s bindings) tenvE) := by
+  rcases h with ⟨hw, hwalk, hbind, hrel⟩
+  unfold envRelSoundModel at hrel ⊢
+  rcases hrel with ⟨h1, h2, hall⟩
+  refine ⟨h1, h2, ?_⟩
+  intro x ts hlook
+  have hnum : numTvs (bindVarList 0 (convertEnv s bindings) tenvE) = numTvs tenvE :=
+    numTvs_bindVarList 0 (convertEnv s bindings) tenvE
+  rw [hnum]
+  have hdisj := (nsLookup_nsAppend_some
+    (alistToNs (bindings.map (fun p => (p.1, (0, p.2))))) x ienv.infV ts).mp hlook
+  rcases hdisj with hfrom | ⟨hnot, hlookOld, _⟩
+  · rw [nsLookup_alistToNs_some] at hfrom
+    rcases hfrom with ⟨key', hxeq, hmapLook⟩
+    cases hxeq
+    have hmap : (bindings.lookup key').map (fun t : InferT => ((0 : Nat), t)) = some ts := by
+      rw [← lookupMapPairSame bindings (fun t : InferT => ((0 : Nat), t)) key']
+      exact hmapLook
+    cases hb : bindings.lookup key' with
+    | none => simp [hb] at hmap
+    | some t =>
+      simp [hb] at hmap
+      have hts : ts = ((0 : Nat), t) := hmap.symm
+      subst ts
+      have hbhol : Flapjack.holALookup bindings key' = some t := by
+        rw [Flapjack.holALookup_eq_lookup, hb]
+      have hmem : (key', t) ∈ bindings :=
+        Flapjack.holALookup_member bindings key' t hbhol
+      have ht0 : checkT 0 (fun k => k ∈ s.domain) t := hbind (key', t) hmem
+      have htnum : checkT (numTvs tenvE) (fun k => k ∈ s.domain) t := by
+        have h := checkTMore2.1 t 0 (fun k => k ∈ s.domain) ht0 (numTvs tenvE)
+        simpa using h
+      have hwalked : checkT (numTvs tenvE) (fun _ => False) (tWalkstar s t) :=
+        checkTWalkstar.1 t (numTvs tenvE) s ⟨hw, htnum, hwalk⟩
+      have hfree : checkFreevars (0 + numTvs tenvE) []
+          (convertT (tWalkstar s t)) = true := by
+        simpa using checkTToCheckFreevars (numTvs tenvE) (fun _ => False)
+          (tWalkstar s t) hwalked
+      have hconvLook : Flapjack.holALookup (convertEnv s bindings) key' =
+          some (convertT (tWalkstar s t)) := by
+        unfold convertEnv
+        rw [Flapjack.holALookup_map_keyPreserving bindings
+          (fun p : MlString × InferT => (p.1, convertT (tWalkstar s p.2))) key'
+          (by intro p hp; rfl)]
+        rw [hbhol]
+        rfl
+      have hlookNew : lookupVar (.short key')
+          (bindVarList 0 (convertEnv s bindings) tenvE) tenv =
+          some (0, convertT (tWalkstar s t)) := by
+        simp only [lookupVar, lookupVarE]
+        rw [tveLookup_bvl key' 0 0 (convertEnv s bindings) tenvE]
+        rw [hconvLook]
+        simp [deBruijnInc_zero.1]
+      have hconvWalk : unconvertT (convertT (tWalkstar s t)) = tWalkstar s t :=
+        checkTEmptyUnconvertConvertId (tWalkstar s t) (numTvs tenvE) hwalked
+      refine ⟨0, convertT (tWalkstar s t), ?_, hlookNew, ?_⟩
+      · simpa using hfree
+      · rw [hconvWalk]
+        exact tschemeApproxZero (numTvs tenvE) s t hw
+  · obtain ⟨tvs', t', hcheck, hvarlook, happrox⟩ := hall x ts hlookOld
+    have hlookSame : lookupVar x (bindVarList 0 (convertEnv s bindings) tenvE) tenv =
+        lookupVar x tenvE tenv := by
+      cases x with
+      | short name =>
+        have hnone : (bindings.map (fun p => (p.1, (0, p.2)))).lookup name = none :=
+          (nsLookup_alistToNs_none
+            (bindings.map (fun p => (p.1, (0, p.2)))) (.short name)).mp hnot name rfl
+        have hnoneMap : (bindings.lookup name).map
+            (fun t : InferT => ((0 : Nat), t)) = none := by
+          rw [← lookupMapPairSame bindings (fun t : InferT => ((0 : Nat), t)) name]
+          exact hnone
+        have hnoneBind : bindings.lookup name = none := by
+          cases hb : bindings.lookup name with
+          | none => rfl
+          | some t => simp [hb] at hnoneMap
+        have hnoneHol : Flapjack.holALookup bindings name = none := by
+          rw [Flapjack.holALookup_eq_lookup, hnoneBind]
+        have hnoneConv : Flapjack.holALookup
+            (bindings.map (fun p : MlString × InferT =>
+              (p.1, convertT (tWalkstar s p.2)))) name = none := by
+          rw [Flapjack.holALookup_map_keyPreserving bindings
+            (fun p : MlString × InferT => (p.1, convertT (tWalkstar s p.2))) name
+            (by intro p hp; rfl)]
+          rw [hnoneHol]
+          rfl
+        simp only [lookupVar, lookupVarE, convertEnv]
+        rw [tveLookup_bvl name 0 0
+          (bindings.map (fun p : MlString × InferT =>
+            (p.1, convertT (tWalkstar s p.2)))) tenvE]
+        rw [hnoneConv]
+      | long mn rest =>
+        simp only [lookupVar, lookupVarE]
+    rw [hlookSame]
+    refine ⟨tvs', t', hcheck, hvarlook, happrox⟩
+
+private theorem existsOfMemZipWith {α β γ : Type} {f : α → β → γ}
+    {xs : List α} {ys : List β} {z : γ}
+    (h : z ∈ List.zipWith f xs ys) :
+    ∃ a b, a ∈ xs ∧ b ∈ ys ∧ z = f a b := by
+  induction xs generalizing ys with
+  | nil => simp at h
+  | cons a xs ih =>
+    cases ys with
+    | nil => simp at h
+    | cons b ys =>
+      simp only [List.zipWith_cons_cons, List.mem_cons] at h
+      rcases h with rfl | ht
+      · exact ⟨a, b, by simp, by simp, rfl⟩
+      · obtain ⟨a', b', ha, hb, hz⟩ := ih ht
+        exact ⟨a', b', by simp [ha], by simp [hb], hz⟩
+
+/-- The canonical map parameter witness for merging the letrec environment. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelESoundLetrecMerge0_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitnessSound s key
+
+/-- Original `env_rel_e_sound_letrec_merge0`: the letrec inference environment
+and its converted declarative bindings preserve soundness. The relation uses
+tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed
+substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean
+makes a choice; this theorem carries t_wfs s. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_e_sound_letrec_merge0"
+  (fmap_as_finite_support_parameters := [s])]
+theorem envRelESoundLetrecMerge0 {α β : Type}
+    (funs : List (MlString × α × β)) (ienv : Env) (tenv : TypeEnv)
+    (tenvE : TenvValExp) (s : HolFiniteMapExact Nat InferT) (uvs : Nat)
+    (h : tWfs s ∧
+      (∀ uv, uv ∈ s.domain →
+        checkT (numTvs tenvE) (fun _ => False) (tWalkstar s (.uvar uv))) ∧
+      {k : Nat | k < uvs + funs.length} ⊆ s.domain ∧
+      envRelSoundModel s ienv tenv tenvE) :
+    envRelSoundModel s
+      { ienv with
+        infV :=
+          nsAppend
+            (alistToNs
+              (List.zipWith (fun p uvar => (p.1, (0, uvar))) funs
+                ((List.range funs.length).map
+                  (fun n => InferT.uvar (uvs + n)))))
+            ienv.infV }
+      tenv
+      (bindVarList 0
+        (List.zipWith (fun p t => (p.1, t)) funs
+          ((List.range funs.length).map
+            (fun n => convertT (tWalkstar s (InferT.uvar (uvs + n)))))) tenvE) := by
+  rcases h with ⟨hw, hwalk, hsub, hrel⟩
+  let uvars : List InferT :=
+    (List.range funs.length).map (fun n => InferT.uvar (uvs + n))
+  let bindings : List (MlString × InferT) :=
+    List.zipWith (fun p t => (p.1, t)) funs uvars
+  have hbind : ∀ p ∈ bindings, checkT 0 (fun k => k ∈ s.domain) p.2 := by
+    intro p hp
+    obtain ⟨a, b, _, hb, rfl⟩ := existsOfMemZipWith hp
+    rw [List.mem_map] at hb
+    obtain ⟨n, hn, rfl⟩ := hb
+    have hnlt : n < funs.length := by simpa using hn
+    rw [checkT_uvar]
+    exact hsub (show uvs + n < uvs + funs.length by omega)
+  have hres := envRelSoundMerge0 s ienv bindings tenv tenvE ⟨hw, hwalk, hbind, hrel⟩
+  have hinf : bindings.map (fun p => (p.1, (0, p.2))) =
+      List.zipWith (fun p uvar => (p.1, (0, uvar))) funs
+        ((List.range funs.length).map (fun n => InferT.uvar (uvs + n))) := by
+    simp only [bindings, uvars, List.map_zipWith]
+  have hdecl : convertEnv s bindings =
+      List.zipWith (fun p t => (p.1, t)) funs
+        ((List.range funs.length).map
+          (fun n => convertT (tWalkstar s (InferT.uvar (uvs + n))))) := by
+    simp only [convertEnv, bindings, uvars, List.map_zipWith, List.zipWith_map_right]
+  rw [hinf, hdecl] at hres
+  exact hres
+
+/-- The canonical map parameter witness for moving an empty substitution to a
+well-formed one. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelESoundEmptyTo_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitnessSound s key
+
+/-- Original `env_rel_e_sound_empty_to`: a soundness relation at the empty
+substitution implies one at any well-formed substitution. The relation uses
+tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed
+substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean
+makes a choice; this theorem carries t_wfs s. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_e_sound_empty_to"
+  (fmap_as_finite_support_parameters := [s])]
+theorem envRelESoundEmptyTo (s : HolFiniteMapExact Nat InferT) (ienv : Env)
+    (tenv : TypeEnv) (tenvE : TenvValExp)
+    (h : tWfs s ∧ ienvOk (fun _ => False) ienv ∧
+      envRelSoundModel HolFiniteMapExact.holEmpty ienv tenv tenvE) :
+    envRelSoundModel s ienv tenv tenvE := by
+  rcases h with ⟨hw, _, hrel⟩
+  unfold envRelSoundModel at hrel ⊢
+  rcases hrel with ⟨h1, h2, hall⟩
+  refine ⟨h1, h2, ?_⟩
+  intro x ts hlook
+  obtain ⟨tvs', t', hcheck, hvarlook, happrox⟩ := hall x ts hlook
+  have hemptySub : HolFiniteMapExact.holEmpty.submap s := by
+    intro key value found
+    simp [HolFiniteMapExact.holEmpty, HolFiniteMapExact.empty] at found
+  refine ⟨tvs', t', hcheck, hvarlook, ?_⟩
+  exact tschemeApproxWeakening (numTvs tenvE) (numTvs tenvE)
+    HolFiniteMapExact.holEmpty s ts (tvs', unconvertT t')
+    ⟨happrox, hw, hemptySub, Nat.le_refl _⟩
+
 end Flapjack.Compiler.Inference.EnvRel

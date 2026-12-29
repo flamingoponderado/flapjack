@@ -553,7 +553,7 @@
     {"bytes": 4768, "out": "empty_cake_data_probe.out", "rows": 1, "sha256": "3f3b27d77ac877f239d1f43921f7d39f3b4670a0e00094dd6825d37bc824ab2e"},
     {"bytes": 11239, "out": "empty_cake_word_probe.out", "rows": 1, "sha256": "41ca606a72290f44f634dd115806c9ba881ad1a18926ab0d7cd9d2d18500e834"},
     {"bytes": 115840, "out": "env_rel_init_probe.out", "rows": 272, "sha256": "bb216dde6d6b6bd0a895250bc1139f573311e3adecdc8f4f36c2cd9383c558f6"},
-    {"bytes": 2735, "out": "env_rel_sound_probe.out", "rows": 9, "sha256": "9f3a8758c98ff230d5d2a9e25bb7444712c9921af31ed29e799b3d529280e23e"},
+    {"bytes": 4935, "out": "env_rel_sound_probe.out", "rows": 13, "sha256": "c18627fe6cf85507f0e21764183101434f097429d4a0bf2fada2b441cd79b796"},
     {"bytes": 1083, "out": "error_log_monad_typed_probe.out", "rows": 8, "sha256": "f3c309f0703f42db1485756b4a0dbc5e30450105185228279643631e4b7c7425"},
     {"bytes": 94, "out": "eval_nested_assign_distinct_eq_probe.out", "rows": 3, "sha256": "13e53c72478096199734fe0e784b90fa179dbc10be38c220380fd8902ab163c6"},
     {"bytes": 78, "out": "eval_nested_decs_load_globals_probe.out", "rows": 2, "sha256": "36a7401f16f797e3391445f10f5576ffe2fe08a40165c29e82f2bade4d94994f"},
