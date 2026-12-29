@@ -1,11 +1,15 @@
 module
 
+public import Flapjack.Compiler.Inference.EnvRel
 public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Infer.Operations
 public import Flapjack.Compiler.Inference.Infer.Expression
 public import Flapjack.Compiler.Inference.Infer.Pattern
+public import Flapjack.Compiler.Inference.Infer.Core
+public import Flapjack.Compiler.Inference.Infer.DeBruijn
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.InferProps.Structural
+public import Flapjack.Compiler.Inference.Unify.Walkstar.Idempotent
 public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
@@ -17,10 +21,12 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
   Flapjack.Basis.Pure.MlString Flapjack.TypeSystemHOL
   Flapjack.Compiler.Inference.Infer
   Flapjack.Compiler.Inference.Infer.HOLState
+  Flapjack.Compiler.Inference.Infer.Core
   Flapjack.Compiler.Inference.Infer.Operations
   Flapjack.Compiler.Inference.Infer.Expression
   Flapjack.Compiler.Inference.Infer.Pattern
   Flapjack.Compiler.Inference.Infer.Completion
+  Flapjack.Compiler.Inference.EnvRel
   Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.InferProps.Constraints
   Flapjack.Compiler.Inference.InferProps.Structural
@@ -545,5 +551,221 @@ theorem subCompletionInferPes {α : Type} (l : LocErrInfo) (ienv : Env)
   have hle := inferExpNextUvarMono.2.2.1 l ienv pes t1 t2 st1 st2 hinfer
   exact subCompletionPrefixOfPure n st1.nextUvar st2.nextUvar
     st1.subst st2.subst s ts ts2 hsub hpure hle
+
+/-- The canonical map parameter witness for `sub_completion_check`'s final
+map. -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionCheck_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- The canonical map parameter witness for `sub_completion_check`'s initial
+map (HOL binder `s'`, Lean `s0`). -/
+theorem holFmapAsFiniteSupportParamWitness_subCompletionCheck_s0
+    (s0 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0)).lookup key = s0.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0)).finiteSupport =
+        s0.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0) = s0 :=
+  finiteMapWitness s0 key
+
+/-- Original `sub_completion_check`: a completed substitution normalizes the
+first `tvs` variables beginning at `uvar` to closed converted types. The source
+binder `s'` is named `s0` in Lean. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "sub_completion_check"
+  (fmap_as_finite_support_parameters := [s, s0])]
+theorem subCompletionCheck (tvs m : Nat) (s : HolFiniteMapExact Nat InferT)
+    (uvar : Nat) (s0 : HolFiniteMapExact Nat InferT)
+    (extraConstraints : List (InferT × InferT))
+    (h : subCompletion m (uvar + tvs) s0 extraConstraints s) :
+    ∀ n ∈ List.range tvs,
+      checkFreevars m [] (convertT (tWalkstar s (.uvar (uvar + n)))) = true := by
+  intro n hn
+  rw [List.mem_range] at hn
+  unfold subCompletion at h
+  rcases h with ⟨_, hcov, hcheck⟩
+  have hcovn : s.lookup (uvar + n) ≠ none := hcov (uvar + n) (by omega)
+  have hchecked : checkT m (fun _ => False) (tWalkstar s (.uvar (uvar + n))) :=
+    hcheck (uvar + n) hcovn
+  exact checkTToCheckFreevars m (fun _ => False)
+    (tWalkstar s (.uvar (uvar + n))) hchecked
+
+/-- The canonical map parameter witness for `letrec_lemma`'s map. -/
+theorem holFmapAsFiniteSupportParamWitness_letrecLemma_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `letrec_lemma`: converting the fresh-uvar list of a mutually
+recursive block lines up with converting the inferred function types.
+Length note: HOL proof is 19 lines (392-410); Lean proof is about 50 lines
+(2.6x), mostly list-range arithmetic and the shifted-state induction. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "letrec_lemma"
+  (fmap_as_finite_support_parameters := [s])]
+theorem letrecLemma {α β γ : Type} (funs : List (α × β × γ))
+    (funsTs : List InferT) (s : HolFiniteMapExact Nat InferT) (st : InferState)
+    (h : (List.range funs.length).map
+          (fun n => convertT (tWalkstar s (.uvar (st.nextUvar + n)))) =
+        funsTs.map (fun t => convertT (tWalkstar s t))) :
+    List.zipWith (fun p t => (p.1, t)) funs
+        ((List.range funs.length).map
+          (fun n => convertT (tWalkstar s (.uvar (st.nextUvar + n))))) =
+      List.zipWith (fun p t => (p.1, convertT (tWalkstar s t))) funs funsTs := by
+  revert h
+  revert funsTs
+  revert st
+  induction funs with
+  | nil =>
+    intro st funsTs h
+    rfl
+  | cons p rest ih =>
+    rcases p with ⟨f, x, e⟩
+    intro st funsTs h
+    cases funsTs with
+    | nil =>
+      simp [List.range_succ_eq_map] at h
+    | cons t0 ts0 =>
+      rw [List.length_cons, List.range_succ_eq_map] at h ⊢
+      simp only [List.map_cons, List.map_map] at h ⊢
+      rw [List.cons.injEq] at h
+      rw [List.zipWith_cons_cons, List.zipWith_cons_cons]
+      rw [List.cons.injEq]
+      constructor
+      · rw [Prod.mk.injEq]
+        constructor
+        · rfl
+        · simpa using h.1
+      · have htail : (List.range rest.length).map
+            (fun n => convertT (tWalkstar s (.uvar ((st.nextUvar + 1) + n)))) =
+            ts0.map (fun t => convertT (tWalkstar s t)) := by
+          rw [← h.2]
+          apply List.map_congr_left
+          intro n hn
+          simp only [Function.comp_apply]
+          have harg : (st.nextUvar + 1) + n = st.nextUvar + Nat.succ n := by omega
+          rw [harg]
+        have hrec := ih { st with nextUvar := st.nextUvar + 1 } ts0 htail
+        have hmap : (List.range rest.length).map
+            ((fun n => convertT (tWalkstar s (.uvar (st.nextUvar + n)))) ∘ Nat.succ) =
+            (List.range rest.length).map
+              (fun n => convertT (tWalkstar s (.uvar
+                (({ st with nextUvar := st.nextUvar + 1 }).nextUvar + n)))) := by
+          apply List.map_congr_left
+          intro n hn
+          simp only [Function.comp_apply]
+          have harg : st.nextUvar + Nat.succ n = (st.nextUvar + 1) + n := by omega
+          rw [harg]
+        rw [hmap, hrec]
+
+/-- The canonical map parameter witness for `map_zip_lem`'s map. -/
+theorem holFmapAsFiniteSupportParamWitness_mapZipLem_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `map_zip_lem`: the first projection of the converted zipped
+letrec bindings is the function-name list. HOL leaves `s` free; Lean binds it
+after `funs` and `ts` in its first-occurrence position. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "map_zip_lem"
+  (fmap_as_finite_support_parameters := [s])]
+theorem mapZipLem {α β γ : Type} (funs : List (α × β × γ))
+    (ts : List InferT) (s : HolFiniteMapExact Nat InferT)
+    (h : funs.length = ts.length) :
+    (List.zip funs ts).map (fun x : (α × β × γ) × InferT =>
+      (((fun q : (α × β × γ) × InferT =>
+        (q.1.1, convertT (tWalkstar s q.2))) x).1)) =
+      funs.map Prod.fst := by
+  revert h
+  revert ts
+  induction funs with
+  | nil =>
+    intro ts h
+    rfl
+  | cons p rest ih =>
+    rcases p with ⟨a, b, c⟩
+    intro ts h
+    cases ts with
+    | nil => simp at h
+    | cons t ts =>
+      simp only [List.length_cons, Nat.succ.injEq] at h
+      simp only [List.zip_cons_cons, List.map_cons]
+      rw [ih ts h]
+
+/-- Original `word_tc_cases`: the word type-code cases of the inference type
+checker. HOL leaves `wz` free; Lean binds it first in its occurrence position. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "word_tc_cases"]
+theorem wordTcCases (wz : WordSize) :
+    (wordTc wz = Tword8Num ↔ wz = .w8) ∧
+      (wordTc wz = Tword64Num ↔ wz = .w64) := by
+  cases wz with
+  | w8 => decide
+  | w64 => decide
+
+/-- The canonical map parameter witness for
+`infer_deBruijn_subst_walkstar`'s map. -/
+theorem holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstWalkstar_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `infer_deBruijn_subst_walkstar`: normalizing a substitution whose
+entries are already normalized under a well-formed substitution gives the same
+walked type. Length note: HOL proof is 16 lines (501-516); Lean proof is about
+39 lines (2.4x), replaying infer_t induction with the list motive. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_deBruijn_subst_walkstar"
+  (fmap_as_finite_support_parameters := [s])]
+theorem inferDeBruijnSubstWalkstar (ts : List InferT) (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
+    tWalkstar s (inferDeBruijnSubst (ts.map (tWalkstar s)) t) =
+      tWalkstar s (inferDeBruijnSubst ts t) := by
+  have hw := tWalkstarIdempotent s h
+  refine InferT.rec
+    (motive_1 := fun term => tWalkstar s
+      (inferDeBruijnSubst (ts.map (tWalkstar s)) term) =
+      tWalkstar s (inferDeBruijnSubst ts term))
+    (motive_2 := fun terms => ∀ a ∈ terms,
+      tWalkstar s (inferDeBruijnSubst (ts.map (tWalkstar s)) a) =
+      tWalkstar s (inferDeBruijnSubst ts a))
+    ?_ ?_ ?_ ?_ ?_ t
+  · intro n
+    rw [(inferDeBruijnSubstAlt (ts.map (tWalkstar s)) n [] 0).1,
+      (inferDeBruijnSubstAlt ts n [] 0).1]
+    by_cases hn : n < ts.length
+    · simp [List.length_map, hn, List.getElem_map]
+      exact hw _
+    · simp [List.length_map, hn]
+  · intro l tc ih
+    rw [(inferDeBruijnSubstAlt (ts.map (tWalkstar s)) 0 l tc).2.1]
+    rw [(inferDeBruijnSubstAlt ts 0 l tc).2.1]
+    rw [(tWalkstarEqn1 s 0
+      (l.map (inferDeBruijnSubst (ts.map (tWalkstar s)))) tc h).2]
+    rw [(tWalkstarEqn1 s 0 (l.map (inferDeBruijnSubst ts)) tc h).2]
+    simp only [List.map_map]
+    congr 1
+    apply List.map_congr_left
+    intro a ha
+    exact ih a ha
+  · intro v
+    rw [(inferDeBruijnSubstAlt (ts.map (tWalkstar s)) v [] 0).2.2]
+    rw [(inferDeBruijnSubstAlt ts v [] 0).2.2]
+  · intro a ha
+    simp at ha
+  · intro head tail hh ht a ha
+    simp only [List.mem_cons] at ha
+    rcases ha with rfl | ha
+    · exact hh
+    · exact ht a ha
 
 end Flapjack.Compiler.Inference.InferESound

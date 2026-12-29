@@ -162662,6 +162662,40 @@
   "reviewer": "Source comparison with sub_completion_infer_pes_typed in infer_e_sound_probe.out: binder order l, ienv, pes, t1, t2, st1, t (the source's unused binder of an independent type variable alpha, rendered as _t : alpha at the same position), st2, n, ts2, s; successful infer_pes (Lean inferPesModel returning Unit) with completion from st2.subst to s implies an existential prefix completing the prefix before ts2. The same-module witness holFmapAsFiniteSupportParamWitness_subCompletionInferPes_s covers s; the state substitution fields are the canonical HolFiniteMapExact carrier of InferState. The proof reuses the inferPesModel conjuncts of inferExpConstraints and inferExpNextUvarMono with pureAddConstraintsAppend. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_check",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionCheck",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with sub_completion_check_typed in infer_e_sound_probe.out: binders tvs, m, s, uvar, s' (renamed s0 in Lean to avoid an apostrophe-suffixed witness name), extra_constraints and the completion premise from s0 to s imply that every n in COUNT_LIST tvs (Lean List.range tvs) normalizes uvar + n under s to a converted closed type. The probe reconstructs convert_t as probe_convert_t; EVERY is rendered as membership over List.range. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionCheck_s and _s0 cover the canonical maps. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "letrec_lemma",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "letrecLemma",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with letrec_lemma_typed in infer_e_sound_probe.out: binders funs (a list of independent alpha # beta # gamma), funs_ts, s, st and the equality between the converted fresh-uvar list (COUNT_LIST is List.range) and the converted inferred types imply the corresponding MAP2 (List.zipWith) equality of the paired letrec bindings. The probe reconstructs convert_t as probe_convert_t. The same-module witness holFmapAsFiniteSupportParamWitness_letrecLemma_s covers s. The walkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this lemma carries no t_wfs premise because it only rearranges the two conversions. Length note: HOL proof is 19 lines (392-410); Lean proof is about 50 lines (2.6x), mostly list-range arithmetic and the shifted-state induction."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "map_zip_lem",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "mapZipLem",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with map_zip_lem_typed in infer_e_sound_probe.out: binders funs (a list of independent alpha # beta # gamma), ts and the source's free map s; the equal-length premise implies that the first projection of the converted ZIP (Lean List.zip) of funs and ts equals MAP FST funs (Lean funs.map Prod.fst). HOL leaves s free; Lean binds it after funs and ts in its first-occurrence position and states the length premise as a hypothesis. The probe reconstructs convert_t as probe_convert_t. The same-module witness holFmapAsFiniteSupportParamWitness_mapZipLem_s covers s. The walkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "word_tc_cases",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "wordTcCases",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with word_tc_cases_typed in infer_e_sound_probe.out: the source leaves wz free with type word_size; Lean binds it first in that occurrence position and keeps both iff conjuncts word_tc wz = Tword8_num iff wz = W8 and word_tc wz = Tword64_num iff wz = W64 (Lean Tword8Num/Tword64Num and WordSize.w8/w64). Proof cases on wz and decides."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "infer_deBruijn_subst_walkstar",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "inferDeBruijnSubstWalkstar",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with infer_deBruijn_subst_walkstar_typed in infer_e_sound_probe.out: binders ts, t, s and the t_wfs s premise imply that walking infer_deBruijn_subst of the walked ts equals walking infer_deBruijn_subst of ts (HOL MAP, Lean List.map). The same-module witness holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstWalkstar_s covers s. The proof replays infer_t induction with a simultaneous list motive using idempotence of tWalkstar. The tWalkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Length note: HOL proof is 16 lines (501-516); Lean proof is about 39 lines (2.4x), replaying infer_t induction with the list motive."
+},
+{
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "generalise_complete",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean",

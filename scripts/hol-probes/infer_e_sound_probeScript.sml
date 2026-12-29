@@ -16,6 +16,12 @@ fun show label th = if null (hyp th) then
   (print (label ^ "="); print_term (concl th); print "\n")
   else raise Fail (label ^ " has hypotheses");
 
+val probe_convert_t_def = tDefine "probe_convert_t" `
+  (probe_convert_t (Infer_Tvar_db n) = Tvar_db n) ∧
+  (probe_convert_t (Infer_Tapp ts tc) = Tapp (MAP probe_convert_t ts) tc)`
+  (WF_REL_TAC `measure infer_t_size` >> rw [] >>
+   induct_on `ts` >> rw [infer_tTheory.infer_t_size_def] >> res_tac >> decide_tac);
+
 val sub_completion_unify_replay = Q.prove(
   `!st t1 t2 s1 n ts s2.
     (t_unify st.subst t1 t2 = SOME s1) ∧
@@ -214,3 +220,88 @@ val sub_completion_infer_pes_replay = Q.prove(
   fs [] >>
   metis_tac [APPEND, APPEND_ASSOC]);
 val _ = show "sub_completion_infer_pes_typed" sub_completion_infer_pes_replay;
+
+val check_t_to_check_freevars_replay = Q.prove(
+  `!tvs (n:num set) t. check_t tvs {} t ⇒ check_freevars tvs [] (probe_convert_t t)`,
+  ho_match_mp_tac check_t_ind >>
+  rw [check_t_def, check_freevars_def, probe_convert_t_def, EVERY_MAP] >>
+  fs [EVERY_MEM]);
+
+val sub_completion_check_replay = Q.prove(
+  `!tvs m s uvar s' extra_constraints.
+    sub_completion m (uvar + tvs) s' extra_constraints s
+    ⇒ EVERY (\n. check_freevars m []
+        (probe_convert_t (t_walkstar s (Infer_Tuvar (uvar + n))))) (COUNT_LIST tvs)`,
+  induct_on `tvs` >>
+  rw [sub_completion_def, COUNT_LIST_SNOC, EVERY_SNOC] >>
+  fs [sub_completion_def] >|
+  [qpat_x_assum `!m' s. P m' s` match_mp_tac >>
+       rw [] >>
+       qexists_tac `s'` >>
+       qexists_tac `extra_constraints` >>
+       rw [] >>
+       full_simp_tac (srw_ss()++ARITH_ss) [SUBSET_DEF],
+   fs [SUBSET_DEF] >>
+       `uvar+tvs < uvar + SUC tvs`
+              by full_simp_tac (srw_ss()++ARITH_ss) [SUBSET_DEF] >>
+       metis_tac [check_t_to_check_freevars_replay,ADD_COMM]]);
+val _ = show "sub_completion_check_typed" sub_completion_check_replay;
+
+val letrec_lemma_replay = Q.prove(
+  `!funs funs_ts s st.
+    (MAP (\n. probe_convert_t (t_walkstar s (Infer_Tuvar (st.next_uvar + n))))
+       (COUNT_LIST (LENGTH funs)) =
+     MAP (\t. probe_convert_t (t_walkstar s t)) funs_ts)
+    ⇒
+    (MAP2 (\(f,x,e) t. (f,t)) funs
+       (MAP (\n. probe_convert_t (t_walkstar s (Infer_Tuvar (st.next_uvar + n))))
+          (COUNT_LIST (LENGTH funs))) =
+     MAP2 (\(x,y,z) t. (x,probe_convert_t (t_walkstar s t))) funs funs_ts)`,
+  induct_on `funs` >>
+  srw_tac[] [] >>
+  cases_on `funs_ts` >>
+  fsrw_tac[] [COUNT_LIST_def] >>
+  srw_tac[] [] >|
+  [PairCases_on `h` >>
+       rw [],
+   qpat_x_assum `!x. P x` match_mp_tac >>
+       qexists_tac `st with next_uvar := st.next_uvar + 1` >>
+       fsrw_tac[] [MAP_MAP_o, combinTheory.o_DEF, DECIDE ``x + SUC y = x + 1 + y``]]);
+val _ = show "letrec_lemma_typed" letrec_lemma_replay;
+
+val map_zip_lem_replay = Q.prove(
+  `!funs ts.
+    (LENGTH funs = LENGTH ts)
+    ⇒
+    (MAP (\x. FST ((\((x',y,z),t). (x',probe_convert_t (t_walkstar s t))) x))
+       (ZIP (funs,ts)) =
+     MAP FST funs)`,
+  induct_on `funs` >>
+  rw [] >>
+  cases_on `ts` >>
+  fs [] >>
+  PairCases_on `h` >>
+  rw []);
+val _ = show "map_zip_lem_typed" map_zip_lem_replay;
+
+val infer_deBruijn_subst_walkstar_replay = Q.prove(
+  `!ts t s.
+    t_wfs s ⇒
+    t_walkstar s (infer_deBruijn_subst (MAP (t_walkstar s) ts) t)
+    =
+    t_walkstar s (infer_deBruijn_subst ts t)`,
+  gen_tac \\ ho_match_mp_tac infer_tTheory.infer_t_ind
+  >> rw [infer_deBruijn_subst_alt, EL_MAP]
+  >- metis_tac [SUBMAP_REFL, t_walkstar_idempotent]
+  >> rw [t_walkstar_eqn1, MAP_EQ_EVERY2, LIST_REL_EL_EQN]
+  >> `MEM (EL n l) l` by (rw [MEM_EL] >> metis_tac [])
+  >> first_x_assum drule
+  >> disch_then drule
+  >> simp [EL_MAP]);
+val _ = show "infer_deBruijn_subst_walkstar_typed" infer_deBruijn_subst_walkstar_replay;
+
+val word_tc_cases_replay = Q.prove(
+  `(word_tc wz = Tword8_num ⇔ wz = W8) ∧
+   (word_tc wz = Tword64_num ⇔ wz = W64)`,
+  Cases_on `wz` >> rw [word_tc_def, Tword8_num_def, Tword64_num_def]);
+val _ = show "word_tc_cases_typed" word_tc_cases_replay;
