@@ -142939,6 +142939,69 @@
   "reviewer": "Compared HOL source and env_rel_empty_statement_typed, an inferred reconstructed statement rather than a proof replay: the complete relation holds without premises for the two original all-empty environment records. Lean unfolds env_rel one level and exposes the canonical empty map; both normalizers are identity at this map."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_refl",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxModelRefl",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with tscheme_approx_refl_typed in env_rel_sound_probe.out: binders max_tvs, s, tvs, t match the source, the reflexive scheme-approximation conclusion has no premises, and the same-module witness holFmapAsFiniteSupportParamWitness_tschemeApproxModelRefl_s covers s. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_thm",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxModelThm",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with tscheme_approx_thm_typed in env_rel_sound_probe.out: binders t', max_tvs, s, tvs, tvs', t, the t_wfs s premise, the approximation premise, the quantified instantiation subst with its conjunction premise, and the checked substitution existential all match the source. The same-module witness holFmapAsFiniteSupportParamWitness_tschemeApproxModelThm_s covers s. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_trans",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxModelTrans",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with tscheme_approx_trans_typed in env_rel_sound_probe.out: binders max_tvs, s, tvs1, t1, tvs2, t2, tvs3, t3 and the single conjunctive premise of the two approximation relations imply the composite approximation at max_tvs. The same-module witness holFmapAsFiniteSupportParamWitness_tschemeApproxModelTrans_s covers s. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_weakening",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxWeakening",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with tscheme_approx_weakening_typed in env_rel_sound_probe.out: binders tvs, tvs', s1, s2, ts1, ts2 and the conjunctive premise of the source approximation, t_wfs s2, s1 submap s2 and tvs <= tvs' imply the weakened approximation. Same-module witnesses holFmapAsFiniteSupportParamWitness_tschemeApproxWeakening_s1 and holFmapAsFiniteSupportParamWitness_tschemeApproxWeakening_s2 cover both maps. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s2."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx0",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxZero",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with tscheme_approx0_typed in env_rel_sound_probe.out: binders tvs, s, t, the t_wfs s premise and the conclusion relating the zero scheme to the normalised type match the source. The same-module witness holFmapAsFiniteSupportParamWitness_tschemeApproxZero_s covers s. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_lookup_none",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelSoundLookupNone",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_lookup_none_typed in env_rel_sound_probe.out: binders ienv, tenv, s, tenvE, id and the conjunctive premise of the soundness relation and failed declarative lookup imply the failed inference lookup. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundLookupNone_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_lookup_some",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelSoundLookupSome",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_lookup_some_typed in env_rel_sound_probe.out: binders id, ts, s, ienv, tenv, tenvE and the conjunctive premise of successful inference lookup and the soundness relation imply the matching declarative lookup and approximation existential. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundLookupSome_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_extend_tvs",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelSoundExtendTvs",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_extend_tvs_typed in env_rel_sound_probe.out: binders s, ienv, tenv, bindings (an independent type variable alpha), tvs and the conjunctive t_wfs s and soundness premise imply the soundness relation for the type-variable binding. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundExtendTvs_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_extend0",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Soundness.lean", "lean_name": "envRelSoundExtend0",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_extend0_typed in env_rel_sound_probe.out: binders s, x, t, ienv, tenv, tenvE and the conjunctive premise of the soundness relation, t_wfs s, the checked type and the walked-uvar checks imply the soundness relation for the single bound name and converted walked type. The probe reconstructs HOL convert_t as probe_convert_t with the same clauses. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundExtend0_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "lookup_var_empty",
   "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "lookupVarBindTvarEmpty",
   "statement_status": "reviewed_exact",

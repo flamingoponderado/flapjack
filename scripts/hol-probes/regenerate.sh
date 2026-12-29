@@ -10845,6 +10845,15 @@ run_probe env_rel_init_probeScript.sml env_rel_init_probe.out \
   "$cake_dir/compiler/inference/proofs/envRelScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe env_rel_sound_probeScript.sml env_rel_sound_probe.out \
+  tscheme_approx_refl_typed tscheme_approx_trans_typed \
+  tscheme_approx_thm_typed tscheme_approx_weakening_typed \
+  tscheme_approx0_typed env_rel_sound_lookup_none_typed \
+  env_rel_sound_lookup_some_typed env_rel_sound_extend_tvs_typed \
+  env_rel_sound_extend0_typed \
+  "$cake_dir/compiler/inference/proofs/envRelScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
   tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \
