@@ -162475,6 +162475,14 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_next_id_const",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferPatternNextIdConst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_p_next_id_const_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding st.next_id = st'.next_id. Lean keeps both binder orders, the success equations and the same nextId conclusion. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses total nextId preservation helpers and is much longer than HOL's 13 lines, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "option_case_eq",
   "lean_path": "Flapjack/Compiler/Inference/Infer/Operations.lean",
   "lean_name": "optionCaseSuccessEq",
