@@ -4268,6 +4268,7 @@ import Flapjack.CakeParser.PegComplete.Completeness.BaseCases
 import Flapjack.CakeParser.PegComplete.Completeness.ListCases
 import Flapjack.CakeParser.PegComplete.Completeness.DecChoiceCases
 import Flapjack.CakeParser.PegComplete.Completeness.PatternCases
+import Flapjack.CakeParser.PegComplete.Completeness.ExpressionCases
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete
