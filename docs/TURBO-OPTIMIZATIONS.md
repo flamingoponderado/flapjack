@@ -603,3 +603,27 @@ All on `cslib`, one process, `nm-pancake` with layout hints (item 15).
   `push r; ret` would need about five more micro-operations per call and return, some 2 G of them,
   so perhaps half of the gain is left, and a place on the machine stack that the
   target's state relation must allow to be written. Not started.
+
+### Upper bounds for instruction selection (fifth round, 2026-12-29)
+
+The items above that were left out because of their proof effort had never been measured for their gain.
+A script rewrote the finished assembly of `nm-pancake` (unproved, for measuring only; register liveness over
+the whole program, results checked by running the checker on `init`). `cslib`, one process, instructions
+executed, 203.2 G without a change:
+
+| pattern | instructions (G) |
+|---|---|
+| short jumps where they reach | 203.2 (smaller code only) |
+| no `nop` before labels | 196.9 |
+| no frame descriptor stored before a call (nothing reads it without a garbage collector) | 202.9 |
+| copy and add or shift as one `lea` | 202.5 |
+| the same, and base + scaled index in loads and stores | 199.3 |
+| compare with memory | 198.1 |
+| store of a constant without a register | 201.8 |
+| `test r, r` for a comparison with 0 | 201.7 |
+| all together | 187.9 |
+
+Every row includes short jumps. All together saved about
+3% of the user cycles (median of 6 pairs, 0.967, with single pairs between 0.81 and 1.24, so the size of the
+effect is uncertain). The removed instructions are cheap ones; the program waits for memory and for
+instruction fetch. None of these is worth a change of the encoder and the machine model by itself.
