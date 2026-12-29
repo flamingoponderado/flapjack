@@ -4272,6 +4272,7 @@ import Flapjack.CakeParser.PegComplete.Completeness.ExpressionCases
 import Flapjack.CakeParser.PegComplete.Completeness.EbaseCase
 import Flapjack.CakeParser.PegComplete.CompletenessAssembly
 import Flapjack.CakeParser.PegComplete.Unambiguous
+import Flapjack.CakeParser.ParserProof
 import Flapjack.CakeParser.PegComplete.PappComplete
 import Flapjack.CakeParser.PegComplete.DtypeComplete
 import Flapjack.CakeParser.PegComplete.EappComplete

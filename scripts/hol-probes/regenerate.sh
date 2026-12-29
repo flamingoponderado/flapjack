@@ -13657,6 +13657,11 @@ run_probe cml_parse_typed_probeScript.sml cml_parse_typed_probe.out \
   "$cake_dir/compiler/parsing/cmlParseScript.sml" \
   "$cake_dir/compiler/parsing"
 
+run_probe parser_proof_probeScript.sml parser_proof_probe.out \
+  parse_prog_correct0_typed parse_prog_correct_typed \
+  "$cake_dir/compiler/parsing/proofs/parserProofScript.sml" \
+  "$cake_dir/compiler/parsing/proofs"
+
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   grammar_typed ptree_fringe_def_typed real_fringe_def_typed valid_locs_def_typed \
   valid_ptree_def_typed complete_ptree_def_typed valid_lptree_def_typed \
