@@ -4365,6 +4365,7 @@ import Flapjack.Compiler.Inference.InferProps.TypeSubstWalkstar
 import Flapjack.Compiler.Inference.InferProps.TypeDefinitionCheck
 import Flapjack.Compiler.Inference.InferProps.CheckInferTypeSubst
 import Flapjack.Compiler.Inference.InferProps.GeneraliseSubst
+import Flapjack.Compiler.Inference.InferProps.GeneraliseSubst.Exist
 import Flapjack.Compiler.Inference.Infer.Pattern
 import Flapjack.Compiler.Inference.Infer.Expression
 import Flapjack.Compiler.Inference.Infer.Declaration
