@@ -1195,4 +1195,566 @@ theorem constrainOpSound (st : InferState) (tenv : TenvValExp)
         huni1, huni2, hst', hv⟩
     op_sound 2
 
+private theorem subCompletion_covers {tvs u : Nat}
+    {s1 s2 : HolFiniteMapExact Nat InferT}
+    {ts : List (InferT × InferT)}
+    (h : subCompletion tvs u s1 ts s2) (k : Nat) (hk : k < u) :
+    s2.lookup k ≠ none := by
+  unfold subCompletion at h
+  exact h.2.1 k hk
+
+private theorem subCompletion_checks {tvs u : Nat}
+    {s1 s2 : HolFiniteMapExact Nat InferT}
+    {ts : List (InferT × InferT)}
+    (h : subCompletion tvs u s1 ts s2) (uv : Nat)
+    (hfound : s2.lookup uv ≠ none) :
+    checkT tvs (fun _ => False) (tWalkstar s2 (.uvar uv)) := by
+  unfold subCompletion at h
+  exact h.2.2 uv hfound
+
+private theorem checkFreevars_of_subCompletion_uvar {tvs u : Nat}
+    {s1 s : HolFiniteMapExact Nat InferT}
+    {ts : List (InferT × InferT)}
+    (hsub : subCompletion tvs u s1 ts s) (k : Nat) (hk : k < u) :
+    checkFreevars tvs [] (convertT (tWalkstar s (.uvar k))) = true :=
+  checkTToCheckFreevars tvs (fun _ => False) _
+    (subCompletion_checks hsub k (subCompletion_covers hsub k hk))
+
+private theorem convertEnv_append (s : HolFiniteMapExact Nat InferT)
+    {α : Type} (l1 l2 : List (α × InferT)) :
+    convertEnv s (l1 ++ l2) = convertEnv s l1 ++ convertEnv s l2 := by
+  simp [convertEnv, List.map_append]
+
+mutual
+private theorem inferPatternModelSound (l : LocErrInfo) (ienv : Env) (p : Pat)
+    (st : InferState) (t : InferT) (tenv : TypeEnv) (env : PatternBindings)
+    (st' : InferState) (tvs : Nat) (extra : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT)
+    (h : inferPatternModel l ienv p st = (.success (t, env), st') ∧
+      tWfs st.subst ∧ tenvCtorOk tenv.c ∧ ienv.infC = tenv.c ∧
+      ienv.infT = tenv.t ∧ tenvAbbrevOk tenv.t ∧
+      subCompletion tvs st'.nextUvar st'.subst extra s) :
+    TypeP tvs tenv p (convertT (tWalkstar s t)) (convertEnv s env) := by
+  rcases h with ⟨hrun, hw, hctor, hc, htinf, habbrev, hsub⟩
+  have hwSt' : tWfs st'.subst :=
+    inferPatternWfs.1 l ienv p st t env st' ⟨hw, hrun⟩
+  have hwS : tWfs s :=
+    subCompletionWfs tvs st'.nextUvar st'.subst extra s ⟨hwSt', hsub⟩
+  cases p with
+  | pvar name =>
+    simp only [inferPatternModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨u, st1, hfresh, hret⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hst1⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨hu, henv⟩
+    obtain ⟨huval, hst1Eq⟩ := (freshUvarSuccess st u st1).mp hfresh
+    have hnext : st.nextUvar < st'.nextUvar := by
+      have h1 : st1.nextUvar = st.nextUvar + 1 := by rw [hst1Eq]
+      have h2 : st1.nextUvar = st'.nextUvar := by rw [hst1]
+      omega
+    have hfree := checkFreevars_of_subCompletion_uvar hsub st.nextUvar hnext
+    rw [← hu, ← henv]
+    rw [huval]
+    simpa [convertEnv] using
+      (TypeP.var tvs tenv name (convertT (tWalkstar s (.uvar st.nextUvar))) hfree)
+  | pany =>
+    simp only [inferPatternModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨u, st1, hfresh, hret⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hst1⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨hu, henv⟩
+    obtain ⟨huval, hst1Eq⟩ := (freshUvarSuccess st u st1).mp hfresh
+    have hnext : st.nextUvar < st'.nextUvar := by
+      have h1 : st1.nextUvar = st.nextUvar + 1 := by rw [hst1Eq]
+      have h2 : st1.nextUvar = st'.nextUvar := by rw [hst1]
+      omega
+    have hfree := checkFreevars_of_subCompletion_uvar hsub st.nextUvar hnext
+    rw [← hu, ← henv]
+    rw [huval]
+    simpa [convertEnv] using
+      (TypeP.any tvs tenv (convertT (tWalkstar s (.uvar st.nextUvar))) hfree)
+  | plit lit =>
+    cases lit with
+    | intLit n =>
+      simp only [inferPatternModel] at hrun
+      rw [retSuccess] at hrun
+      rcases hrun with ⟨hval, hst⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hconv : convertT (tWalkstar s t) = Tint := by
+        rw [← ht]
+        exact convertT_appNil s hwS 5
+      rw [hconv, ← henv]
+      simpa [convertEnv] using (TypeP.intLit tvs tenv n)
+    | char c =>
+      simp only [inferPatternModel] at hrun
+      rw [retSuccess] at hrun
+      rcases hrun with ⟨hval, hst⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hconv : convertT (tWalkstar s t) = Tchar := by
+        rw [← ht]
+        exact convertT_appNil s hwS 2
+      rw [hconv, ← henv]
+      simpa [convertEnv] using (TypeP.charLit tvs tenv c)
+    | strLit str =>
+      simp only [inferPatternModel] at hrun
+      rw [retSuccess] at hrun
+      rcases hrun with ⟨hval, hst⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hconv : convertT (tWalkstar s t) = Tstring := by
+        rw [← ht]
+        exact convertT_appNil s hwS 8
+      rw [hconv, ← henv]
+      simpa [convertEnv] using (TypeP.stringLit tvs tenv str)
+    | word8 w =>
+      simp only [inferPatternModel] at hrun
+      rw [retSuccess] at hrun
+      rcases hrun with ⟨hval, hst⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hconv : convertT (tWalkstar s t) = Tword8 := by
+        rw [← ht]
+        exact convertT_appNil s hwS 12
+      rw [hconv, ← henv]
+      simpa [convertEnv] using (TypeP.word8Lit tvs tenv w)
+    | word64 w =>
+      simp only [inferPatternModel] at hrun
+      rw [retSuccess] at hrun
+      rcases hrun with ⟨hval, hst⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hconv : convertT (tWalkstar s t) = Tword64 := by
+        rw [← ht]
+        exact convertT_appNil s hwS 11
+      rw [hconv, ← henv]
+      simpa [convertEnv] using (TypeP.word64Lit tvs tenv w)
+    | float64 _ =>
+      simp only [inferPatternModel] at hrun
+      rw [failwithSuccess] at hrun
+      exact hrun.elim
+  | pcon cn ps =>
+    cases cn with
+    | none =>
+      simp only [inferPatternModel] at hrun
+      rw [bindSuccess] at hrun
+      rcases hrun with ⟨res, st1, hpsRun, hret⟩
+      rcases res with ⟨ts0, bindings⟩
+      rw [retSuccess] at hret
+      rcases hret with ⟨hval, hst1⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      have hpsRun' : inferPatternsModel l ienv ps st = (.success (ts0, bindings), st') := by
+        simpa [hst1] using hpsRun
+      have htyp := inferPatternsModelSound l ienv ps st ts0 tenv bindings st' tvs
+        extra s ⟨hpsRun', hw, hctor, hc, htinf, habbrev, hsub⟩
+      have hconv : convertT (tWalkstar s t) = Ttup (ts0.map
+          (fun x => convertT (tWalkstar s x))) := by
+        rw [← ht]
+        rw [convertT_tWalkstar_app s hwS ts0 9]
+      rw [hconv, ← henv]
+      exact TypeP.tuple tvs tenv ps
+        (ts0.map (fun x => convertT (tWalkstar s x))) (convertEnv s bindings) htyp
+    | some name =>
+      simp only [inferPatternModel] at hrun
+      rw [bindSuccess] at hrun
+      rcases hrun with ⟨v1, s1, hlook, hrun⟩
+      rcases v1 with ⟨ctorTvs, expected, tid⟩
+      rw [bindSuccess] at hrun
+      rcases hrun with ⟨v2, s2, hps, hrun⟩
+      rcases v2 with ⟨actual, bindings⟩
+      rw [bindSuccess] at hrun
+      rcases hrun with ⟨fresh, s3, hfresh, hrun⟩
+      rw [ignoreBindSuccess] at hrun
+      rcases hrun with ⟨uG, s4, hguard, hrun⟩
+      rw [ignoreBindSuccess] at hrun
+      rcases hrun with ⟨uA, s5, hadd, hret⟩
+      rw [retSuccess] at hret
+      rcases hret with ⟨hval, hs5⟩
+      simp only [Prod.mk.injEq] at hval
+      rcases hval with ⟨ht, henv⟩
+      obtain ⟨hlookVal, hs1⟩ :=
+        (lookupStExSuccess l (ofString "constructor") name ienv.infC st
+          (ctorTvs, expected, tid) s1).mp hlook
+      rw [← hs1] at hps
+      obtain ⟨hfreshEq, hs3⟩ :=
+        (nFreshUvarSuccess (ε := Option Locs × MlString) ctorTvs.length
+          s2 fresh s3).mp hfresh
+      obtain ⟨hguardTrue, huG, hs34⟩ :=
+        (guardSuccess (decide (actual.length = expected.length)) l _
+          s3 uG s4).mp hguard
+      have hlenGuard : actual.length = expected.length :=
+        of_decide_eq_true hguardTrue
+      obtain ⟨hlenAdd, huA, hnnext, hni, hpure⟩ :=
+        (addConstraintsSuccess l actual
+          (expected.map (inferTypeSubst (ctorTvs.zip fresh))) s4 s5 uA).mp hadd
+      have hfreshLen : fresh.length = ctorTvs.length := by
+        rw [hfreshEq]
+        simp
+      have hs4subst : s4.subst = s2.subst := by
+        rw [← hs34, hs3]
+      have hs4next : s4.nextUvar = s2.nextUvar + ctorTvs.length := by
+        rw [← hs34, hs3]
+      have hpure' : pureAddConstraints s2.subst
+          (actual.zip (expected.map (inferTypeSubst (ctorTvs.zip fresh))))
+          st'.subst := by
+        simpa [hs4subst, hs5] using hpure
+      have hnextSt' : st'.nextUvar = s2.nextUvar + ctorTvs.length := by
+        rw [← hs5, ← hnnext, hs4next]
+      have hwS2 : tWfs s2.subst :=
+        inferPatternWfs.2 l ienv ps st actual bindings s2 ⟨hw, hps⟩
+      have hsubCombined : subCompletion tvs st'.nextUvar s2.subst
+          ((actual.zip (expected.map (inferTypeSubst (ctorTvs.zip fresh)))) ++ extra) s :=
+        subCompletionAddConstraints s2.subst
+          (actual.zip (expected.map (inferTypeSubst (ctorTvs.zip fresh))))
+          st'.subst tvs st'.nextUvar s extra ⟨hpure', hsub⟩
+      rw [hnextSt'] at hsubCombined
+      have hsubS2 : subCompletion tvs s2.nextUvar s2.subst
+          ((actual.zip (expected.map (inferTypeSubst (ctorTvs.zip fresh)))) ++ extra) s :=
+        subCompletionMoreVars tvs s2.nextUvar ctorTvs.length s2.subst _ s hsubCombined
+      have htypPs := inferPatternsModelSound l ienv ps st actual tenv bindings s2
+        tvs ((actual.zip
+          (expected.map (inferTypeSubst (ctorTvs.zip fresh)))) ++ extra) s
+        ⟨hps, hw, hctor, hc, htinf, habbrev, hsubS2⟩
+      have hzipEq := pureAddConstraintsApply s2.subst
+        (actual.zip (expected.map (inferTypeSubst (ctorTvs.zip fresh)))) st'.subst
+        ⟨hwS2, hpure'⟩
+      have hwalkAe : actual.map (tWalkstar st'.subst) =
+          (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+            (tWalkstar st'.subst) := by
+        have hfst : ((actual.zip
+              (expected.map (inferTypeSubst (ctorTvs.zip fresh)))).map Prod.fst) =
+            actual :=
+          List.map_fst_zip (l₁ := actual) (l₂ := _) (by omega)
+        have hsnd : ((actual.zip
+              (expected.map (inferTypeSubst (ctorTvs.zip fresh)))).map Prod.snd) =
+            expected.map (inferTypeSubst (ctorTvs.zip fresh)) :=
+          List.map_snd_zip (l₁ := actual) (l₂ := _) (by omega)
+        have hfstMap : (actual.zip
+              (expected.map (inferTypeSubst (ctorTvs.zip fresh)))).map
+              (fun p => tWalkstar st'.subst p.1) =
+            actual.map (tWalkstar st'.subst) := by
+          calc
+            (actual.zip (expected.map (inferTypeSubst
+                (ctorTvs.zip fresh)))).map
+                (fun p => tWalkstar st'.subst p.1)
+                = ((actual.zip (expected.map (inferTypeSubst
+                    (ctorTvs.zip fresh)))).map Prod.fst).map
+                    (tWalkstar st'.subst) := by
+                  rw [List.map_map]
+                  rfl
+            _ = actual.map (tWalkstar st'.subst) := by rw [hfst]
+        have hsndMap : (actual.zip
+              (expected.map (inferTypeSubst (ctorTvs.zip fresh)))).map
+              (fun p => tWalkstar st'.subst p.2) =
+            (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+              (tWalkstar st'.subst) := by
+          calc
+            (actual.zip (expected.map (inferTypeSubst
+                (ctorTvs.zip fresh)))).map
+                (fun p => tWalkstar st'.subst p.2)
+                = ((actual.zip (expected.map (inferTypeSubst
+                    (ctorTvs.zip fresh)))).map Prod.snd).map
+                    (tWalkstar st'.subst) := by
+                  rw [List.map_map]
+                  rfl
+            _ = (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+                  (tWalkstar st'.subst) := by rw [hsnd]
+        calc
+          actual.map (tWalkstar st'.subst)
+              = (actual.zip (expected.map (inferTypeSubst
+                  (ctorTvs.zip fresh)))).map
+                  (fun p => tWalkstar st'.subst p.1) := hfstMap.symm
+          _ = (actual.zip (expected.map (inferTypeSubst
+                  (ctorTvs.zip fresh)))).map
+                  (fun p => tWalkstar st'.subst p.2) := hzipEq
+          _ = (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+                  (tWalkstar st'.subst) := hsndMap
+      have hwalkS : actual.map (tWalkstar s) =
+          (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map (tWalkstar s) :=
+        subCompletionApplyList tvs st'.nextUvar st'.subst extra s actual
+          (expected.map (inferTypeSubst (ctorTvs.zip fresh)))
+          ⟨hwSt', hwalkAe, hsub⟩
+      have hlookTenv : nsLookup tenv.c name = some (ctorTvs, expected, tid) := by
+        rw [← hc]
+        exact hlookVal
+      have hlookForCtor : @nsLookup MlString MlString
+          (List MlString × List SemanticT × TypeIdent)
+          (Flapjack.TypeSysProps.instDecidableEq_flapjack MlString)
+          (Flapjack.TypeSysProps.instDecidableEq_flapjack MlString)
+          tenv.c name = some (ctorTvs, expected, tid) := by
+        have irrel := nsLookup_decEq_irrel (M := MlString) (N := MlString)
+          (V := List MlString × List SemanticT × TypeIdent)
+          Flapjack.Basis.Pure.MlString.instDecidableEqMlString
+          (Flapjack.TypeSysProps.instDecidableEq_flapjack MlString)
+          Flapjack.Basis.Pure.MlString.instDecidableEqMlString
+          (Flapjack.TypeSysProps.instDecidableEq_flapjack MlString) tenv.c name
+        rw [hlookTenv] at irrel
+        exact irrel.symm
+      have hallCtor := Flapjack.TypeSysProps.tenvCtorOk_lookup tenv.c name
+        ctorTvs expected tid ⟨hctor, hlookForCtor⟩
+      have hpoint : ∀ t ∈ expected,
+          convertT (tWalkstar s (inferTypeSubst (ctorTvs.zip fresh) t)) =
+            typeSubst (typeSubstMap (ctorTvs.zip
+              (fresh.map (fun x => convertT (tWalkstar s x))))) t := by
+        intro t ht
+        have hfree : checkFreevars 0 ctorTvs t = true :=
+          List.all_eq_true.mp hallCtor t ht
+        have hswap := substInferSubstSwap.1 t ctorTvs s s2.nextUvar hwS
+        have hswap' : tWalkstar s (inferTypeSubst (ctorTvs.zip fresh) t) =
+            inferTypeSubst (ctorTvs.zip
+              ((List.range ctorTvs.length).map
+                (fun n => tWalkstar s (.uvar (s2.nextUvar + n))))) t := by
+          simpa [← hfreshEq] using hswap
+        have hfreshWalk : (List.range ctorTvs.length).map
+            (fun n => tWalkstar s (.uvar (s2.nextUvar + n))) =
+            fresh.map (fun x => tWalkstar s x) := by
+          rw [hfreshEq, List.map_map]
+          simp [Function.comp_def]
+        rw [hswap', hfreshWalk]
+        have hlenVal : ctorTvs.length =
+            (fresh.map (fun x => tWalkstar s x)).length := by
+          rw [List.length_map, hfreshLen]
+        rw [convertTSubst.1 t ctorTvs (fresh.map (fun x => tWalkstar s x))
+          ⟨hlenVal, hfree⟩]
+        have hmapArgs : (fresh.map (fun x => tWalkstar s x)).map convertT =
+            fresh.map (fun x => convertT (tWalkstar s x)) := by
+          rw [List.map_map]
+          simp [Function.comp_def]
+        rw [hmapArgs, Flapjack.TypeSysProps.alistToFmapEqTypeSubstMap]
+      have hconvList : actual.map (fun x => convertT (tWalkstar s x)) =
+          expected.map (fun t => typeSubst (typeSubstMap (ctorTvs.zip
+            (fresh.map (fun x => convertT (tWalkstar s x))))) t) := by
+        calc
+          actual.map (fun x => convertT (tWalkstar s x))
+              = (actual.map (tWalkstar s)).map convertT := by
+                rw [List.map_map]
+                simp [Function.comp_def]
+          _ = ((expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+                (tWalkstar s)).map convertT := by rw [hwalkS]
+          _ = (expected.map (inferTypeSubst (ctorTvs.zip fresh))).map
+                (fun x => convertT (tWalkstar s x)) := by
+                rw [List.map_map]
+                simp [Function.comp_def]
+          _ = expected.map (fun t => convertT (tWalkstar s
+                (inferTypeSubst (ctorTvs.zip fresh) t))) := by
+                rw [List.map_map]
+                simp [Function.comp_def]
+          _ = expected.map (fun t => typeSubst (typeSubstMap (ctorTvs.zip
+                (fresh.map (fun x => convertT (tWalkstar s x))))) t) := by
+                apply List.map_congr_left
+                intro t ht
+                exact hpoint t ht
+      have hfreeArgs : (fresh.map (fun x => convertT (tWalkstar s x))).all
+          (checkFreevars tvs []) = true := by
+        rw [List.all_eq_true]
+        intro a ha
+        rw [List.mem_map] at ha
+        rcases ha with ⟨x, hx, rfl⟩
+        rw [hfreshEq] at hx
+        rw [List.mem_map] at hx
+        rcases hx with ⟨j, hj, rfl⟩
+        rw [List.mem_range] at hj
+        exact checkFreevars_of_subCompletion_uvar hsub (s2.nextUvar + j)
+          (by
+            rw [hnextSt']
+            omega)
+      have harity : (fresh.map (fun x => convertT (tWalkstar s x))).length =
+          ctorTvs.length := by
+        rw [List.length_map, hfreshLen]
+      rw [hconvList] at htypPs
+      rw [← ht, convertT_tWalkstar_app s hwS fresh tid, ← henv]
+      exact TypeP.constructor tvs tenv name ps expected ctorTvs tid
+        (fresh.map (fun x => convertT (tWalkstar s x))) (convertEnv s bindings)
+        hfreeArgs harity htypPs hlookTenv
+  | pref p =>
+    simp only [inferPatternModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨res, st1, hpRun, hret⟩
+    rcases res with ⟨t0, bindings⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hst1⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨ht, henv⟩
+    have hpRun' : inferPatternModel l ienv p st = (.success (t0, bindings), st') := by
+      simpa [hst1] using hpRun
+    have htyp := inferPatternModelSound l ienv p st t0 tenv bindings st' tvs
+      extra s ⟨hpRun', hw, hctor, hc, htinf, habbrev, hsub⟩
+    have hconv : convertT (tWalkstar s t) = Tref (convertT (tWalkstar s t0)) := by
+      rw [← ht, convertT_tWalkstar_app s hwS [t0] 7]
+      simp [Tref, TrefNum]
+    rw [hconv, ← henv]
+    exact TypeP.reference tvs tenv p
+      (convertT (tWalkstar s t0)) (convertEnv s bindings) htyp
+  | pas p name =>
+    simp only [inferPatternModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨res, st1, hpRun, hret⟩
+    rcases res with ⟨t0, bindings⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hst1⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨ht, henv⟩
+    have hpRun' : inferPatternModel l ienv p st = (.success (t0, bindings), st') := by
+      simpa [hst1] using hpRun
+    have htyp := inferPatternModelSound l ienv p st t0 tenv bindings st' tvs
+      extra s ⟨hpRun', hw, hctor, hc, htinf, habbrev, hsub⟩
+    rw [← ht, ← henv]
+    simpa [convertEnv, List.map_append] using
+      (TypeP.asPattern tvs tenv p name (convertT (tWalkstar s t0))
+        (convertEnv s bindings) htyp)
+  | ptannot p typ =>
+    simp only [inferPatternModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨v1, s1, hpRun, hrun⟩
+    rcases v1 with ⟨t0, bindings⟩
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨typ', s2, hcheck, hrun⟩
+    rw [ignoreBindSuccess] at hrun
+    rcases hrun with ⟨uA, s3, hadd, hret⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hs3⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨ht, henv⟩
+    obtain ⟨hs1s2, htypEq, hfreeAst, hnames⟩ :=
+      (typeNameCheckSubstSuccess.1 typ l _ ienv.infT [] typ' s1 s2).mp hcheck
+    subst s2
+    obtain ⟨_, sAdd, huni, hs3Eq⟩ :=
+      (addConstraintSuccess l t0 (inferTypeSubst [] typ') s1 s3 uA).mp hadd
+    have hsAddEq : st'.subst = sAdd := by
+      rw [← hs3, hs3Eq]
+    have hnextEq : s1.nextUvar = st'.nextUvar := by
+      rw [← hs3, hs3Eq]
+    have hw1 : tWfs s1.subst :=
+      inferPatternWfs.1 l ienv p st t0 bindings s1 ⟨hw, hpRun⟩
+    rw [hsAddEq] at hsub
+    obtain ⟨hconvT, c', hsubC⟩ := completionStep hw1 huni hsub
+    rw [← hnextEq] at hsubC
+    have htypP := inferPatternModelSound l ienv p st t0 tenv bindings s1 tvs c' s
+      ⟨hpRun, hw, hctor, hc, htinf, habbrev, hsubC⟩
+    have htypEq' : typ' = typeNameSubst tenv.t typ := by
+      rw [← htinf]
+      exact htypEq
+    have hnames' : checkTypeNames tenv.t typ = true := by
+      rw [← htinf]
+      exact hnames
+    have hfreePaint : checkFreevars 0 [] (typeNameSubst tenv.t typ) = true :=
+      Flapjack.TypeSysProps.checkFreevarsTypeNameSubst [] typ 0 tenv.t
+        ⟨habbrev, hnames', hfreeAst⟩
+    have hwalkClosed : convertT (tWalkstar s (inferTypeSubst [] typ')) = typ' := by
+      rw [htypEq']
+      rw [tWalkstarNoVars 0 (inferTypeSubst [] (typeNameSubst tenv.t typ)) s
+        ⟨hwS, inferTypeSubstEmptyCheck.1 _ hfreePaint⟩]
+      rw [(inferTypeSubstNil 0).1 _ hfreePaint]
+      exact checkFreevarsEmptyConvertUnconvertId _ 0 hfreePaint
+    have hconv : convertT (tWalkstar s t0) = typeNameSubst tenv.t typ := by
+      rw [hconvT, hwalkClosed, htypEq']
+    rw [hconv] at htypP
+    rw [← ht, hconv, ← henv]
+    exact TypeP.annotation tvs tenv p typ (convertEnv s bindings)
+      hfreeAst hnames' htypP
+termination_by sizeOf p
+
+private theorem inferPatternsModelSound (l : LocErrInfo) (ienv : Env)
+    (ps : List Pat) (st : InferState) (ts : List InferT)
+    (tenv : TypeEnv) (env : PatternBindings) (st' : InferState) (tvs : Nat)
+    (extra : List (InferT × InferT)) (s : HolFiniteMapExact Nat InferT)
+    (h : inferPatternsModel l ienv ps st = (.success (ts, env), st') ∧
+      tWfs st.subst ∧ tenvCtorOk tenv.c ∧ ienv.infC = tenv.c ∧
+      ienv.infT = tenv.t ∧ tenvAbbrevOk tenv.t ∧
+      subCompletion tvs st'.nextUvar st'.subst extra s) :
+    TypePs tvs tenv ps (ts.map (fun x => convertT (tWalkstar s x))) (convertEnv s env) := by
+  rcases h with ⟨hrun, hw, hctor, hc, htinf, habbrev, hsub⟩
+  have hwSt' : tWfs st'.subst :=
+    inferPatternWfs.2 l ienv ps st ts env st' ⟨hw, hrun⟩
+  cases ps with
+  | nil =>
+    simp only [inferPatternsModel] at hrun
+    rw [retSuccess] at hrun
+    rcases hrun with ⟨hval, hst⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨hts, henv⟩
+    rw [← hts, ← henv]
+    simpa [convertEnv] using (TypePs.nil tvs tenv)
+  | cons p ps =>
+    simp only [inferPatternsModel] at hrun
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨v1, s1, hpRun, hrun⟩
+    rcases v1 with ⟨t0, bindings⟩
+    rw [bindSuccess] at hrun
+    rcases hrun with ⟨v2, s2, hpsRun, hret⟩
+    rcases v2 with ⟨ts0, rest⟩
+    rw [retSuccess] at hret
+    rcases hret with ⟨hval, hs2⟩
+    simp only [Prod.mk.injEq] at hval
+    rcases hval with ⟨hts, henv⟩
+    rw [← hs2] at hsub
+    have hwS1 : tWfs s1.subst :=
+      inferPatternWfs.1 l ienv p st t0 bindings s1 ⟨hw, hpRun⟩
+    obtain ⟨tsTail, hsubTail⟩ :=
+      subCompletionInferP.2 l ienv ps s1 ts0 rest s2 tvs extra s
+        ⟨hpsRun, hsub⟩
+    have hhead := inferPatternModelSound l ienv p st t0 tenv bindings s1 tvs
+      (tsTail ++ extra) s ⟨hpRun, hw, hctor, hc, htinf, habbrev, hsubTail⟩
+    have htail := inferPatternsModelSound l ienv ps s1 ts0 tenv rest s2 tvs
+      extra s ⟨hpsRun, hwS1, hctor, hc, htinf, habbrev, hsub⟩
+    rw [← hts, ← henv]
+    simp only [List.map_cons, convertEnv_append]
+    exact TypePs.cons tvs tenv p ps (convertT (tWalkstar s t0))
+      (ts0.map (fun x => convertT (tWalkstar s x)))
+      (convertEnv s bindings) (convertEnv s rest) hhead htail
+termination_by sizeOf ps
+end
+
+/-- Original `infer_p_sound`: successful pattern inference produces a
+declaratively well-typed pattern and binding environment after completion.
+The constraint-unification model uses `tUnifyModel` and `tWalkstar`, equal to
+HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice.
+Length note: HOL proof is 142 lines (249-390); the Lean proof is about 460
+lines of mutual case lemmas plus about 45 lines of shared helpers (about 3.6x),
+following HOL's case split and using `completionStep` and `subCompletionInferP`
+for the recursive states. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_p_sound"
+  (fmap_as_finite_support_parameters := [s])]
+theorem inferPSound :
+    (∀ (l : LocErrInfo) (ienv : Env) (p : Pat) (st : InferState) (t : InferT)
+      (tenv : TypeEnv) (env : PatternBindings) (st' : InferState)
+      (tvs : Nat) (extra : List (InferT × InferT))
+      (s : HolFiniteMapExact Nat InferT),
+      inferPatternModel l ienv p st = (.success (t, env), st') ∧
+        tWfs st.subst ∧ tenvCtorOk tenv.c ∧ ienv.infC = tenv.c ∧
+        ienv.infT = tenv.t ∧ tenvAbbrevOk tenv.t ∧
+        subCompletion tvs st'.nextUvar st'.subst extra s →
+      TypeP tvs tenv p (convertT (tWalkstar s t)) (convertEnv s env)) ∧
+    (∀ (l : LocErrInfo) (ienv : Env) (ps : List Pat) (st : InferState)
+      (ts : List InferT) (tenv : TypeEnv) (env : PatternBindings)
+      (st' : InferState) (tvs : Nat) (extra : List (InferT × InferT))
+      (s : HolFiniteMapExact Nat InferT),
+      inferPatternsModel l ienv ps st = (.success (ts, env), st') ∧
+        tWfs st.subst ∧ tenvCtorOk tenv.c ∧ ienv.infC = tenv.c ∧
+        ienv.infT = tenv.t ∧ tenvAbbrevOk tenv.t ∧
+        subCompletion tvs st'.nextUvar st'.subst extra s →
+      TypePs tvs tenv ps (ts.map (fun x => convertT (tWalkstar s x)))
+        (convertEnv s env)) := by
+  constructor
+  · intro l ienv p st t tenv env st' tvs extra s h
+    exact inferPatternModelSound l ienv p st t tenv env st' tvs extra s h
+  · intro l ienv ps st ts tenv env st' tvs extra s h
+    exact inferPatternsModelSound l ienv ps st ts tenv env st' tvs extra s h
+
+/-- Canonical map parameter witness for `infer_p_sound`'s `s`. -/
+theorem holFmapAsFiniteSupportParamWitness_inferPSound_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
 end Flapjack.Compiler.Inference.InferESound

@@ -24,6 +24,10 @@ val probe_convert_t_def = tDefine "probe_convert_t" `
   (WF_REL_TAC `measure infer_t_size` >> rw [] >>
    induct_on `ts` >> rw [infer_tTheory.infer_t_size_def] >> res_tac >> decide_tac);
 
+val probe_convert_env_def = Define `
+  probe_convert_env s env =
+    MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;
+
 val sub_completion_unify_replay = Q.prove(
   `!st t1 t2 s1 n ts s2.
     (t_unify st.subst t1 t2 = SOME s1) ∧
@@ -377,3 +381,181 @@ val constrain_op_sound_replay = Q.prove(
     \\ binop_tac_probe )
   \\ binop_tac_probe);
 val _ = show "constrain_op_sound_typed" constrain_op_sound_replay;
+
+val convert_t_subst_replay = Q.prove(
+  `(!t tvs ts'. LENGTH tvs = LENGTH ts' ∧ check_freevars 0 tvs t ⇒
+      probe_convert_t (infer_type_subst (ZIP (tvs,ts')) t) =
+      type_subst (alist_to_fmap (ZIP (tvs, MAP probe_convert_t ts'))) t) ∧
+   (!ts tvs ts'. LENGTH tvs = LENGTH ts' ∧ EVERY (check_freevars 0 tvs) ts ⇒
+      MAP probe_convert_t (MAP (infer_type_subst (ZIP (tvs,ts'))) ts) =
+      MAP (type_subst (alist_to_fmap (ZIP (tvs, MAP probe_convert_t ts')))) ts)`,
+  ho_match_mp_tac t_induction >>
+  rw [check_freevars_def, probe_convert_t_def, type_subst_def, infer_type_subst_alt] >|
+  [full_case_tac >> full_case_tac >> fs [ALOOKUP_FAILS] >>
+   imp_res_tac ALOOKUP_MEM >> REPEAT (pop_assum mp_tac) >> rw [MAP_ZIP] >>
+   REPEAT (pop_assum mp_tac) >> Q.SPEC_TAC (`tvs`,`tvs`) >> induct_on `ts'` >>
+   rw [] >> cases_on `tvs` >> fs [] >> metis_tac [optionTheory.SOME_11],
+   metis_tac []]);
+
+val check_freevars_empty_convert_unconvert_id_replay = Q.prove(
+  `!t. check_freevars n [] t ⇒ probe_convert_t (unconvert_t t) = t`,
+  ho_match_mp_tac unconvert_t_ind >>
+  rw [] >> fs [unconvert_t_def, probe_convert_t_def, check_freevars_def] >>
+  fs [MAP_MAP_o, MAP_EQ_ID, EVERY_MEM]);
+
+val infer_type_subst_nil_replay = Q.prove(
+  `(∀t. check_freevars n [] t ⇒ infer_type_subst [] t = unconvert_t t) ∧
+   (∀ts. EVERY (check_freevars n []) ts ⇒ MAP (infer_type_subst []) ts = MAP unconvert_t ts)`,
+  ho_match_mp_tac (TypeBase.induction_of ``:t``) >>
+  rw [infer_type_subst_alt, unconvert_t_def, check_freevars_def] >>
+  fsrw_tac [boolSimps.ETA_ss] []);
+
+val infer_p_sound_replay = Q.prove(
+  `(!l ienv p st t tenv env st' tvs extra_constraints s.
+    infer_p l ienv p st = (M_success (t,env), st') ∧
+    t_wfs st.subst ∧
+    tenv_ctor_ok tenv.c ∧
+    ienv.inf_c = tenv.c ∧
+    ienv.inf_t = tenv.t ∧
+    tenv_abbrev_ok tenv.t ∧
+    sub_completion tvs st'.next_uvar st'.subst extra_constraints s
+    ⇒
+    type_p tvs tenv p (probe_convert_t (t_walkstar s t))
+      (probe_convert_env s env)) ∧
+  (!l ienv ps st ts tenv env st' tvs extra_constraints s.
+    infer_ps l ienv ps st = (M_success (ts,env), st') ∧
+    t_wfs st.subst ∧
+    tenv_ctor_ok tenv.c ∧
+    ienv.inf_c = tenv.c ∧
+    ienv.inf_t = tenv.t ∧
+    tenv_abbrev_ok tenv.t ∧
+    sub_completion tvs st'.next_uvar st'.subst extra_constraints s
+    ⇒
+    type_ps tvs tenv ps (MAP (probe_convert_t o t_walkstar s) ts)
+      (probe_convert_env s env))`,
+  ho_match_mp_tac infer_p_ind >>
+  rw [infer_p_def, success_eqns, remove_pair_lem] >>
+  rw [Once type_p_cases, probe_convert_env_def] >>
+  imp_res_tac sub_completion_wfs >>
+  fs [] >>
+  rw [t_walkstar_eqn1, probe_convert_t_def, Tint_def, Tstring_def, Tchar_def] >>
+  imp_res_tac type_name_check_subst_thm >>
+  imp_res_tac type_name_check_subst_state >>
+  fs []
+  >- (match_mp_tac check_t_to_check_freevars_replay >>
+      rw [] >>
+      fs [sub_completion_def] >>
+      qpat_x_assum `!uv. uv ∈ FDOM s ⇒ P uv` match_mp_tac >>
+      fs [count_def, SUBSET_DEF])
+  >- (match_mp_tac check_t_to_check_freevars_replay >>
+      rw [] >>
+      fs [sub_completion_def] >>
+      qpat_x_assum `!uv. uv ∈ FDOM s ⇒ P uv` match_mp_tac >>
+      fs [count_def, SUBSET_DEF])
+  >- (`?ts env. v' = (ts,env)` by (PairCases_on `v'` >> metis_tac []) >>
+      `t_wfs s` by metis_tac [infer_p_wfs] >>
+      rw [t_walkstar_eqn1, probe_convert_t_def, Tref_def] >>
+      fs [probe_convert_env_def] >>
+      metis_tac [MAP_MAP_o])
+  >- (`?ts env. v'' = (ts,env)` by (PairCases_on `v''` >> metis_tac []) >>
+      `?tvs ts tn. v' = (tvs,ts,tn)` by (PairCases_on `v'` >> metis_tac []) >>
+      rw [] >>
+      `type_ps tvs tenv ps (MAP (probe_convert_t o t_walkstar s) ts)
+         (probe_convert_env s env)`
+        by metis_tac [sub_completion_add_constraints_replay,
+          sub_completion_more_vars_replay, ADD_COMM] >>
+      rw [] >>
+      `t_wfs s` by metis_tac [sub_completion_wfs, infer_p_wfs,
+        pure_add_constraints_wfs] >>
+      rw [probe_convert_t_def, t_walkstar_eqn1, MAP_MAP_o, combinTheory.o_DEF,
+          EVERY_MAP, LENGTH_COUNT_LIST] >>
+      fs [] >- (
+        qpat_x_assum`_ + _ = (_:num)`(assume_tac o ONCE_REWRITE_RULE[ADD_COMM] o SYM)
+        \\ fsrw_tac[][]
+        \\ drule sub_completion_check_replay
+        \\ simp[] ) >>
+      `t_wfs st'''.subst` by metis_tac [infer_p_wfs] >>
+      imp_res_tac pure_add_constraints_apply >>
+      pop_assum (fn _ => all_tac) >>
+      pop_assum (fn _ => all_tac) >>
+      pop_assum mp_tac >>
+      rw [MAP_ZIP] >>
+      `t_wfs st'.subst` by metis_tac [pure_add_constraints_wfs] >>
+      imp_res_tac sub_completion_apply_list_replay >>
+      NTAC 6 (pop_assum (fn _ => all_tac)) >>
+      pop_assum mp_tac >>
+      rw [ONCE_REWRITE_RULE[ADD_COMM](CONJUNCT2 subst_infer_subst_swap)] >>
+      `EVERY (check_freevars 0 tvs') ts'` by metis_tac [tenv_ctor_ok_lookup] >>
+      rw [] >>
+      fs [probe_convert_env_def] >>
+      metis_tac [convert_t_subst_replay, LENGTH_COUNT_LIST, LENGTH_MAP,
+                 MAP_MAP_o, combinTheory.o_DEF])
+  >- (`?ts env. v' = (ts,env)` by (PairCases_on `v'` >> metis_tac []) >>
+      `t_wfs s` by metis_tac [infer_p_wfs] >>
+      rw [t_walkstar_eqn1, probe_convert_t_def, Tref_def] >>
+      fs [probe_convert_env_def] >>
+      metis_tac [])
+  >- (`?ts env. v' = (ts,env)` by (PairCases_on `v'` >> metis_tac []) >>
+      `t_wfs s` by metis_tac [infer_p_wfs] >>
+      rw [t_walkstar_eqn1, probe_convert_t_def, Tref_def] >>
+      fs [probe_convert_env_def] >>
+      metis_tac [])
+  >- (drule (hd (CONJUNCTS infer_p_wfs)) >>
+      disch_then drule >>
+      rw [] >>
+      drule t_unify_apply >>
+      disch_then drule >>
+      rw [] >>
+      drule t_unify_wfs >>
+      disch_then drule >>
+      rw [] >>
+      drule sub_completion_apply_replay >>
+      rpt (disch_then drule) >>
+      rw [] >>
+      drule check_freevars_type_name_subst >>
+      rpt (disch_then drule) >>
+      disch_then(qspec_then`0n` assume_tac)>>
+      rw [] >>
+      drule (hd (CONJUNCTS infer_type_subst_nil_replay)) >>
+      rw [] >> fs [] >>
+      `check_t 0 {} (infer_type_subst [] (type_name_subst tenv.t t))`
+        by metis_tac [infer_type_subst_empty_check] >>
+      metis_tac [t_walkstar_no_vars,
+        check_freevars_empty_convert_unconvert_id_replay])
+  >- (`type_name_subst tenv.t t = probe_convert_t (t_walkstar s t')`
+         by (* This is the previous goal *)
+            (drule (hd (CONJUNCTS infer_p_wfs)) >>
+             disch_then drule >>
+             rw [] >>
+             drule t_unify_apply >>
+             disch_then drule >>
+             rw [] >>
+             drule t_unify_wfs >>
+             disch_then drule >>
+             rw [] >>
+             drule sub_completion_apply_replay >>
+             rpt (disch_then drule) >>
+             rw [] >>
+             drule check_freevars_type_name_subst >>
+             rpt (disch_then drule) >>
+             disch_then(qspec_then`0n` assume_tac)>>
+             rw [] >>
+             drule (hd (CONJUNCTS infer_type_subst_nil_replay)) >>
+             rw [] >> fs [] >>
+             `check_t 0 {} (infer_type_subst [] (type_name_subst tenv.t t))`
+               by metis_tac [infer_type_subst_empty_check] >>
+             metis_tac [t_walkstar_no_vars,
+               check_freevars_empty_convert_unconvert_id_replay]) >>
+      rw [GSYM probe_convert_env_def] >>
+      first_x_assum irule >> rw [] >>
+      imp_res_tac sub_completion_unify2_replay >>
+      metis_tac [APPEND_ASSOC, APPEND, sub_completion_add_constraints_replay])
+  >- (`?t env. v' = (t,env)` by (PairCases_on `v'` >> metis_tac []) >>
+      `?ts' env'. v'' = (ts',env')` by (PairCases_on `v''` >> metis_tac []) >>
+      rw [] >>
+      `t_wfs st''.subst` by metis_tac [infer_p_wfs] >>
+      `?ts. sub_completion tvs st''.next_uvar st''.subst ts s`
+        by metis_tac [sub_completion_infer_p_replay] >>
+      fs [probe_convert_env_def] >>
+      metis_tac []));
+val _ = show "infer_p_sound_typed" infer_p_sound_replay;

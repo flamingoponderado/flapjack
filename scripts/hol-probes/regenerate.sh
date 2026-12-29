@@ -10866,6 +10866,7 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
   letrec_lemma_typed map_zip_lem_typed \
   infer_deBruijn_subst_walkstar_typed word_tc_cases_typed \
   constrain_op_sub_completion_typed constrain_op_sound_typed \
+  infer_p_sound_typed \
   "$cake_dir/compiler/inference/proofs/infer_eSoundScript.sml" \
   "$cake_dir/compiler/inference"
 
