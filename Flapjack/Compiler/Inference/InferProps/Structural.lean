@@ -422,4 +422,165 @@ theorem inferExpWfs :
       keepsInferFunsModel wfsStep l ienv funs st ts' st' h.1
     exact hrel h.2
 
+mutual
+private theorem inferPatternBindingsModel (l : LocErrInfo)
+    (cenv : Flapjack.Compiler.Inference.Infer.Env) (p : Pat) (st : InferState)
+    (t : InferT) (env : PatternBindings) (st' : InferState)
+    (h : inferPatternModel l cenv p st = (.success (t, env), st')) :
+    patBindings p = env.map Prod.fst := by
+  cases p with
+  | pvar name =>
+    simp only [inferPatternModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v, st1, _, hret⟩
+    simp only [ret] at hret
+    cases hret
+    simp [patBindings]
+  | pany =>
+    simp only [inferPatternModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v, st1, _, hret⟩
+    simp only [ret] at hret
+    cases hret
+    simp [patBindings]
+  | plit lit =>
+    cases lit with
+    | intLit _ =>
+      simp only [inferPatternModel, ret] at h
+      cases h
+      simp [patBindings]
+    | char _ =>
+      simp only [inferPatternModel, ret] at h
+      cases h
+      simp [patBindings]
+    | strLit _ =>
+      simp only [inferPatternModel, ret] at h
+      cases h
+      simp [patBindings]
+    | word8 _ =>
+      simp only [inferPatternModel, ret] at h
+      cases h
+      simp [patBindings]
+    | word64 _ =>
+      simp only [inferPatternModel, ret] at h
+      cases h
+      simp [patBindings]
+    | float64 _ =>
+      simp [inferPatternModel, failwith] at h
+  | pcon cn ps =>
+    cases cn with
+    | none =>
+      simp only [inferPatternModel] at h
+      rw [bindSuccess] at h
+      rcases h with ⟨v, st1, hps, hret⟩
+      rcases v with ⟨ts, bindings⟩
+      have ih := inferPatternBindingsList l cenv ps st ts bindings st1 hps
+      dsimp only at hret
+      simp only [ret] at hret
+      cases hret
+      simpa [patBindings] using ih
+    | some name =>
+      simp only [inferPatternModel] at h
+      rw [bindSuccess] at h
+      rcases h with ⟨v1, st1, _, h⟩
+      rcases v1 with ⟨tvs, expected, tid⟩
+      dsimp only at h
+      rw [bindSuccess] at h
+      rcases h with ⟨v2, st2, hps, h⟩
+      rcases v2 with ⟨actual, bindings⟩
+      have ih := inferPatternBindingsList l cenv ps st1 actual bindings st2 hps
+      dsimp only at h
+      rw [bindSuccess] at h
+      rcases h with ⟨fresh, st3, _, h⟩
+      rw [ignoreBindSuccess] at h
+      rcases h with ⟨u1, st4, _, h⟩
+      rw [ignoreBindSuccess] at h
+      rcases h with ⟨u2, st5, _, hret⟩
+      simp only [ret] at hret
+      cases hret
+      simpa [patBindings] using ih
+  | pref p =>
+    simp only [inferPatternModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v, st1, hp, hret⟩
+    rcases v with ⟨t1, bindings⟩
+    have ih := inferPatternBindingsModel l cenv p st t1 bindings st1 hp
+    dsimp only at hret
+    simp only [ret] at hret
+    cases hret
+    simpa [patBindings] using ih
+  | pas p name =>
+    simp only [inferPatternModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v, st1, hp, hret⟩
+    rcases v with ⟨t1, bindings⟩
+    have ih := inferPatternBindingsModel l cenv p st t1 bindings st1 hp
+    dsimp only at hret
+    simp only [ret] at hret
+    cases hret
+    simp [patBindings, ih, List.map_append]
+  | ptannot p typ =>
+    simp only [inferPatternModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v, st1, hp, h⟩
+    rcases v with ⟨t1, bindings⟩
+    have ih := inferPatternBindingsModel l cenv p st t1 bindings st1 hp
+    dsimp only at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v2, st2, _, h⟩
+    rw [ignoreBindSuccess] at h
+    rcases h with ⟨u, st3, _, hret⟩
+    simp only [ret] at hret
+    cases hret
+    simpa [patBindings] using ih
+termination_by sizeOf p
+
+private theorem inferPatternBindingsList (l : LocErrInfo)
+    (cenv : Flapjack.Compiler.Inference.Infer.Env) (ps : List Pat)
+    (st : InferState) (ts : List InferT) (env : PatternBindings)
+    (st' : InferState)
+    (h : inferPatternsModel l cenv ps st = (.success (ts, env), st')) :
+    patsBindings ps = env.map Prod.fst := by
+  cases ps with
+  | nil =>
+    simp only [inferPatternsModel, ret] at h
+    cases h
+    simp [patsBindings]
+  | cons p ps =>
+    simp only [inferPatternsModel] at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v1, st1, hp, h⟩
+    rcases v1 with ⟨t1, bindings⟩
+    dsimp only at h
+    rw [bindSuccess] at h
+    rcases h with ⟨v2, st2, hps, hret⟩
+    rcases v2 with ⟨ts', rest⟩
+    have ihp := inferPatternBindingsModel l cenv p st t1 bindings st1 hp
+    have ihps := inferPatternBindingsList l cenv ps st1 ts' rest st2 hps
+    dsimp only at hret
+    simp only [ret] at hret
+    cases hret
+    simp [patsBindings, ihp, ihps, List.map_append]
+termination_by sizeOf ps
+end
+
+/-- Original `infer_p_bindings`: successful pattern inference returns the
+source-order pattern binding names.
+The underlying inference model definitions are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_bindings"]
+theorem inferPatternBindings :
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (p : Pat) (st : InferState) (t : InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternModel l cenv p st = (.success (t, env), st') →
+      patBindings p = env.map Prod.fst) ∧
+    (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
+      (ps : List Pat) (st : InferState) (ts : List InferT) (env : PatternBindings)
+      (st' : InferState),
+      inferPatternsModel l cenv ps st = (.success (ts, env), st') →
+      patsBindings ps = env.map Prod.fst) :=
+  ⟨inferPatternBindingsModel, inferPatternBindingsList⟩
+
 end Flapjack.Compiler.Inference.InferProps.Structural

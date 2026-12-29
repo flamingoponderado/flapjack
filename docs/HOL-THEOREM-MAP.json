@@ -162509,6 +162509,14 @@
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_bindings",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
+  "lean_name": "inferPatternBindings",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with infer_p_bindings_typed: two conjuncts for infer_p and infer_ps with binders l cenv p st t env st' and l cenv ps st ts env st', concluding pat_bindings p = MAP FST env and pats_bindings ps = MAP FST env. Lean keeps both binder orders, the success equations and the same source-order binding-name conclusions with patBindings/patsBindings and List.map Prod.fst. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof is a mutual structural walk over the success decompositions of inferPatternModel and inferPatternsModel, disclosed in the progress file."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "infer_e_next_id_const",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean",
   "lean_name": "inferExpNextIdConst",
