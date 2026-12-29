@@ -162585,6 +162585,41 @@
   "reviewer": "Source comparison with sub_completion_wfs_typed: binders n uvars s1 ts s2 and premise t_wfs s1 ∧ sub_completion n uvars s1 ts s2 imply t_wfs s2. Lean keeps the binder and conjunct order with canonical HolFiniteMapExact parameters s1 and s2, each with its same-module codec witness. Proof is 3 lines against HOL's 3."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_unify",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionUnify",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with sub_completion_unify_typed in infer_e_sound_probe.out: binders st, t1, t2, s1, n, ts, s2 (the source repeats an unused binder n; Lean keeps one n), the conjunctive unifier and completion premise imply completion for the prepended constraint at st.nextUvar. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionUnify_s1 and _s2 cover the canonical maps. The pureAddConstraints and subCompletion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_unify2",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionUnify2",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2", "s3"],
+  "reviewer": "Source comparison with sub_completion_unify2_typed in infer_e_sound_probe.out: binders t1, t2, s1, ts, s2, n, s3, next_uvar and the conjunctive premise of unified s2 and completion from s2 to s3 imply completion from s1 for the prepended constraint. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionUnify2_s1, _s2 and _s3 cover the canonical maps. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_infer",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionInfer",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with sub_completion_infer_typed in infer_e_sound_probe.out: binders l, ienv, e, st1, t, st2, n, ts2, s and the conjunctive premise of successful infer_e (Lean inferExpModel) and completion from st2.subst to s imply an existential constraint list completing the prefix before ts2. The same-module witness holFmapAsFiniteSupportParamWitness_subCompletionInfer_s covers s; the state substitution fields are the canonical HolFiniteMapExact carrier of InferState. The proof reuses inferExpConstraints, inferExpNextUvarMono and pureAddConstraintsAppend. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_add_constraints",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionAddConstraints",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2", "s3"],
+  "reviewer": "Source comparison with sub_completion_add_constraints_typed in infer_e_sound_probe.out: binders s1, ts1, s2, n, next_uvar, s3, ts2 and the conjunctive premise of pure_add_constraints from s1 to s2 and completion from s2 for ts2 imply completion from s1 for ts1 ++ ts2. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionAddConstraints_s1, _s2 and _s3 cover the canonical maps. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eSoundScript.sml", "hol_name": "sub_completion_more_vars",
+  "lean_path": "Flapjack/Compiler/Inference/InferESound.lean", "lean_name": "subCompletionMoreVars",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with sub_completion_more_vars_typed in infer_e_sound_probe.out: binders m, n1, n2, s1, ts, s2 and completion covering n1 + n2 imply completion covering n1 for the same maps and constraint list. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionMoreVars_s1 and _s2 cover the canonical maps. The constraint-completion relations use tUnifyModel and tWalkstar models equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice."
+},
+{
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
   "hol_name": "generalise_complete",
   "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean",

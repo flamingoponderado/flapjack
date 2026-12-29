@@ -673,6 +673,7 @@
     {"bytes": 583, "out": "hol_word_arithmetic_probe.out", "rows": 13, "sha256": "de8ecd5dd96ff87ed4f8aae184a500d303c337c564ab04275870567a195e9caf"},
     {"bytes": 524, "out": "indexed_lists_typed_probe.out", "rows": 3, "sha256": "327d9384f033cd98a0c532d40f342b57b7f960806986f533fe7d9597fee6cb5e"},
     {"bytes": 104002, "out": "infer_defs_typed_probe.out", "rows": 16, "sha256": "c55669a2599d22af754ef52cf567c59b56b38f0889895b17f455ffad55362a6f"},
+    {"bytes": 1545, "out": "infer_e_sound_probe.out", "rows": 5, "sha256": "b9ed3ff012ca9ead5fc092792794b1900b1a6b895fbb671bf2993ec46822a5f1"},
     {"bytes": 208, "out": "infer_env_typed_probe.out", "rows": 1, "sha256": "45bd3e2bdfe750286401098a86fedc3dbde8d42b8ccb0dc6cb7c9e347ff03f12"},
     {"bytes": 7930, "out": "infer_generalise_typed_probe.out", "rows": 25, "sha256": "abe84a8d02c75ae0f86cf931dd80089e6a0840fbf01e1f36685e00c0f825023b"},
     {"bytes": 215, "out": "infer_props_local_typed_probe.out", "rows": 3, "sha256": "12e294e263049148b4a5610ecd06ded6f4d2dce955dd4c91476c3b19b57658be"},

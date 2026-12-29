@@ -4342,6 +4342,7 @@ import Flapjack.Compiler.Inference.EnvRel.Instantiation
 import Flapjack.Compiler.Inference.EnvRel.Lift
 import Flapjack.Compiler.Inference.EnvRel.Extend
 import Flapjack.Compiler.Inference.EnvRel.Soundness
+import Flapjack.Compiler.Inference.InferESound
 import Flapjack.Compiler.Inference.InferSound
 import Flapjack.Compiler.Inference.Infer.HOLState
 import Flapjack.Compiler.Inference.Infer.Operations
