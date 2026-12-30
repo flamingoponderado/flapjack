@@ -10889,6 +10889,8 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   env_rel_complete_t_compat_typed NOT_SOME_NONE_typed \
   t_walk_submap_walkstar_typed t_unify_to_pure_add_constraints_typed \
   add_constraint_success2_typed pure_add_constraints_combine_typed \
+  t_unify_ignore_typed pure_add_constraints_ignore_typed \
+  t_compat_ground_typed t_walkstar_tuvar_props2_typed check_t_less_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

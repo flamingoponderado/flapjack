@@ -194,3 +194,56 @@ val _ = print_term (Parse.Term `
   ⇔
   pure_add_constraints st.subst (ls++ls') st''.subst ∧ y1 = x1 ∧ y2 = x2`);
 val _ = print "\n";
+
+val _ = print "t_unify_ignore_typed=";
+val _ = print_term (Parse.Term `
+  (!s t t'.
+  t_wfs s ⇒
+  t_walkstar s t = t_walkstar s t' ⇒
+  t_unify s t t' = SOME s) ∧
+  (!s ts ts'.
+  t_wfs s ⇒
+  MAP (t_walkstar s) ts = MAP (t_walkstar s) ts' ⇒
+  ts_unify s ts ts' = SOME s)`);
+val _ = print "\n";
+
+val _ = print "pure_add_constraints_ignore_typed=";
+val _ = print_term (Parse.Term `
+  !s ls. t_wfs s ∧ EVERY (λx,y. t_walkstar s x = t_walkstar s y) ls
+  ⇒ pure_add_constraints s ls s`);
+val _ = print "\n";
+
+val _ = print "t_compat_ground_typed=";
+val _ = print_term (Parse.Term `
+  t_compat a b
+  ⇒
+  ∀uv. uv ∈ FDOM a ∧
+       check_t tvs {} (t_walkstar a (Infer_Tuvar uv))
+       ⇒ uv ∈ FDOM b ∧
+         check_t tvs {} (t_walkstar b (Infer_Tuvar uv))`);
+val _ = print "\n";
+
+val _ = print "t_walkstar_tuvar_props2_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ∧ t_walkstar s x = Infer_Tuvar uv
+  ⇒
+  ?k. x = Infer_Tuvar k ∧
+      (k = uv ⇒ k ∉ FDOM s) ∧
+      (k ≠ uv ⇒ k ∈ FDOM s)`);
+val _ = print "\n";
+
+val _ = print "check_t_less_typed=";
+val _ = print_term (Parse.Term `
+  (!t.
+  t_wfs s ∧
+  (!uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  check_t 0 uvars t
+  ⇒
+  check_t n (uvars ∩ (COMPL (FDOM s))) (t_walkstar s t)) ∧
+  (!ts.
+  t_wfs s ∧
+  (!uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  EVERY (check_t 0 uvars) ts
+  ⇒
+  EVERY (check_t n (uvars ∩ (COMPL (FDOM s)))) (MAP (t_walkstar s) ts))`);
+val _ = print "\n";
