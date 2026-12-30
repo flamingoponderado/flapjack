@@ -121,9 +121,10 @@ universal `st'` and unused, so it is omitted.  The substitution and walkstar
 models are equal to HOL's definitions for well-formed substitutions only;
 outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a
 choice.  Length note: HOL is 43 lines from the Theorem line through QED
-(846-888); the Lean theorem is 37 lines with the private helper
-`simpleHelperFacts` and the shared operator checks in the auxiliary module,
-disclosed over 2x. -/
+(846-888); the Lean theorem is 37 lines plus the private helper
+`simpleHelperFacts` (54 lines) and the check lemmas it uses in
+ConstrainOpCompleteAux.lean (137 lines), 228 lines including helpers, about
+5.3x HOL's 43 lines (disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "constrain_op_complete_simple_helper"
   (fmap_as_finite_support_relation := [InferState.subst, s])]

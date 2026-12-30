@@ -5,7 +5,7 @@ load "preamble";
 load "infer_eSoundTheory";
 load "envRelTheory";
 open HolKernel Parse boolLib bossLib;
-open preamble inferTheory inferPropsTheory unifyTheory envRelTheory;
+open preamble inferTheory inferPropsTheory unifyTheory envRelTheory typeSystemTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
 val _ = new_theory "flapjack_infer_e_complete_probe";
@@ -399,4 +399,50 @@ val _ = print_term (Parse.Term `
   simp_tenv_invC s'' tvs tenv' tenvE'
   ⇒
   simp_tenv_invC s'' tvs (tenv'++tenv) (tenvE' ++ tenvE)`);
+val _ = print "\n";
+
+val _ = print "infer_p_complete_typed=";
+val _ = print_term (Parse.Term `
+  (!tvs tenv p t tenvE.
+  type_p tvs tenv p t tenvE
+  ⇒
+  !l s ienv st constraints.
+  tenv_ctor_ok tenv.c ∧
+  ienv.inf_c = tenv.c ∧
+  ienv.inf_t = tenv.t ∧
+  tenv_abbrev_ok tenv.t ∧
+  t_wfs st.subst ∧
+  sub_completion tvs st.next_uvar st.subst constraints s ∧
+  FDOM st.subst ⊆ count st.next_uvar ∧
+  FDOM s = count st.next_uvar
+  ⇒
+  ?t' new_bindings st' s' constraints'.
+    infer_p l ienv p st  = (M_success (t',new_bindings),st') ∧
+    sub_completion tvs st'.next_uvar st'.subst constraints' s' ∧
+    FDOM st'.subst ⊆ count st'.next_uvar ∧
+    FDOM s' = count st'.next_uvar ∧
+    t_compat s s' ∧
+    simp_tenv_invC s' tvs new_bindings tenvE ∧
+    t = convert_t (t_walkstar s' t')) ∧
+  (!tvs tenv ps ts tenvE.
+  type_ps tvs tenv ps ts tenvE
+  ⇒
+  !l s ienv st constraints.
+  tenv_ctor_ok tenv.c ∧
+  ienv.inf_c = tenv.c ∧
+  ienv.inf_t = tenv.t ∧
+  tenv_abbrev_ok tenv.t ∧
+  t_wfs st.subst ∧
+  sub_completion tvs st.next_uvar st.subst constraints s ∧
+  FDOM st.subst ⊆ count st.next_uvar ∧
+  FDOM s = count st.next_uvar
+  ⇒
+  ?ts' new_bindings st' s' constraints'.
+    infer_ps l ienv ps st = (M_success (ts',new_bindings),st') ∧
+    sub_completion tvs st'.next_uvar st'.subst constraints' s' ∧
+    FDOM st'.subst ⊆ count st'.next_uvar ∧
+    FDOM s' = count st'.next_uvar ∧
+    t_compat s s' ∧
+    simp_tenv_invC s' tvs new_bindings tenvE ∧
+    ts = MAP (convert_t o t_walkstar s') ts')`);
 val _ = print "\n";
