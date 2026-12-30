@@ -443,6 +443,27 @@
   "reviewer": "Source comparison with pure_add_constraints_swap_typed in infer_e_complete_probe.out: the source free variables are bound in first-occurrence order s, a, b, sx, with the conjunction premise t_wfs s ∧ pure_add_constraints s (a ++ b) sx and the existential conclusion ∃si. pure_add_constraints s (b ++ a) si ∧ t_compat si sx ∧ t_compat sx si. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsSwap_s and _sx and holFmapAsFiniteSupportExistentialWitness_pureAddConstraintsSwap_si cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof applies pureAddConstraintsSwapLemma twice and pureAddConstraintsFunctional to identify the reversed result, as in HOL. Length note: HOL is 15 lines from the Theorem line through QED (106-120); Lean is 14 lines (about 0.9x)."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "extend_t_vR_WF",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "extendTVRWF",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with extend_t_vR_WF_typed in infer_e_complete_probe.out: source free variables are bound in first-occurrence order lim, n, s, uvar with types Nat, infer_t, num |-> infer_t and Nat; the single conjunction premise is check_t lim {} n ∧ WF (t_vR s), and the conclusion is WF (t_vR (s |+ (uvar, n))). Lean renders WF (t_vR s) as WellFounded (tVR s) and the update s|+ as s.updateEq (uvar, n). The same-module witness holFmapAsFiniteSupportParamWitness_extendTVRWF_s covers the canonical map parameter s. The proof shows the new dependency relation is a subrelation of tVR s using check_t_t_vars to rule out occurrences of n on the updated key. Length note: HOL is 14 lines from the Theorem line through QED (126-139); Lean is 23 lines (about 1.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "not_t_oc",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "notTOc",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with not_t_oc_typed in infer_e_complete_probe.out: two conjuncts for a type t and a list ts, each binding s, the variable v, lim and the single conjunction premise t_wfs s and check_t lim {} (or EVERY check_t over ts); the second conjunct retains the source's unused binder t at an independent type variable alpha (Lean names it _t). The conclusions are ¬t_oc s t v and ¬EXISTS (t_oc s · v) ts, rendered pointwise over ts. The same-module witness holFmapAsFiniteSupportParamWitness_notTOc_s covers the canonical map parameter s. The occurrence model tOc is the model equal to HOL's definition only under tWfs; outside t_wfs HOL leaves t_oc unspecified and Lean makes a choice; this theorem carries tWfs s. Proof uses tOcEqn, tWalkEqn and a private mutual recursion with checkTListOfForall. Length note: HOL is 14 lines from the Theorem line through QED (141-154); Lean is 16 lines plus 48 lines of private helpers, 64 including helpers (about 4.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "FDOM_extend",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "fdomExtend",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with FDOM_extend_typed in infer_e_complete_probe.out: the source free variables are bound in first-occurrence order s, next_uvar, n, with a map num |-> alpha and independent value type alpha; the premise FDOM s = count next_uvar and the conclusion FDOM (s |+ (next_uvar, n)) = count (SUC next_uvar) are rendered as s.domain = {k | k < nextUvar} and (s.updateEq (nextUvar, n)).domain = {k | k < Nat.succ nextUvar}. The same-module polymorphic witness holFmapAsFiniteSupportParamWitness_fdomExtend_s covers the canonical map parameter s. Proof rewrites by HolFiniteMapExact.domain_updateEq and omega. Length note: HOL is 10 lines from the Theorem line through QED (156-165); Lean is 8 lines (about 0.8x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",
   "statement_status": "reviewed_exact",

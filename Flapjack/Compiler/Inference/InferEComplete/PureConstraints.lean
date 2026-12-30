@@ -2,15 +2,23 @@ module
 
 public import Flapjack.Compiler.Inference.InferEComplete
 public import Flapjack.Compiler.Inference.Infer.Completion
+public import Flapjack.Compiler.Inference.InferProps.CheckVars
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.Unify.CompatComplete
+public import Flapjack.Compiler.Inference.Unify.Occurs.Encoding
+public import Flapjack.Compiler.Inference.Unify.Substitution
+public import Flapjack.Compiler.Inference.Unify.Walk.Term
+public import Flapjack.FiniteMap.CardinalityExact
 public import Flapjack.FiniteMap.Exact.Submap
+public import Flapjack.Misc.FiniteMapRange
 
 @[expose] public section
 
 /-! Pure-constraint lemmas at the start of `infer_eCompleteScript.sml`. -/
 namespace Flapjack.Compiler.Inference.InferEComplete
-open Flapjack Flapjack.Compiler.Inference.Infer.Completion
+open Flapjack Flapjack.Compiler.Inference.Infer
+  Flapjack.Compiler.Inference.Infer.Completion
+  Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.InferProps.Constraints
   Flapjack.Compiler.Inference.Unify
 
@@ -357,5 +365,155 @@ theorem pureAddConstraintsSwap (s : HolFiniteMapExact Nat InferT)
   refine ⟨si, hsi, hcompat, ?_⟩
   rw [← heq]
   exact hcompat2
+
+private theorem holFmapAsFiniteSupportParamWitness_extendTVRWF_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `extend_t_vR_WF`: updating a well-founded inference substitution
+at a fresh-side binding whose type has no type variables preserves
+well-foundedness of the dependency relation.  Free variables are bound in
+first-occurrence order lim, n, s, uvar.  Length note: HOL is 14 lines from the
+Theorem line through QED (126-139). Lean is 23 lines (about 1.6x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "extend_t_vR_WF"
+  (fmap_as_finite_support_parameters := [s])]
+theorem extendTVRWF (lim : Nat) (n : InferT)
+    (s : HolFiniteMapExact Nat InferT) (uvar : Nat)
+    (h : checkT lim (fun _ => False) n ∧ WellFounded (tVR s)) :
+    WellFounded (tVR (s.updateEq (uvar, n))) := by
+  rcases h with ⟨hcheck, hwf⟩
+  apply Subrelation.wf _ hwf
+  intro y x edge
+  by_cases hx : x = uvar
+  · subst hx
+    have hedge := (tVREqn (s.updateEq (x, n)) x y).mp edge
+    have hlook : (s.updateEq (x, n)).lookup x = some n := by
+      simp [HolFiniteMapExact.updateEq, FUPDATE_HOL]
+    rw [hlook] at hedge
+    have hedge' : tVars n y := by simpa using hedge
+    have hbelow := checkTTVars lim (fun _ => False) n hcheck
+    have hfalse : (fun _ : Nat => False) y :=
+      hbelow (by simpa [Set.ofPred] using hedge')
+    exact hfalse.elim
+  · have hedge := (tVREqn (s.updateEq (uvar, n)) x y).mp edge
+    have hlook : (s.updateEq (uvar, n)).lookup x = s.lookup x := by
+      simp [HolFiniteMapExact.updateEq, FUPDATE_HOL, hx]
+    rw [hlook] at hedge
+    exact (tVREqn s x y).mpr hedge
+
+private theorem checkTListOfForall {n : Nat} {uvars : Nat → Prop}
+    {ts : List InferT} (h : ∀ t ∈ ts, checkT n uvars t) :
+    checkTList n uvars ts := by
+  induction ts with
+  | nil => simp
+  | cons t ts ih =>
+    simp only [List.mem_cons, forall_eq_or_imp] at h
+    simp only [checkTList_cons]
+    exact ⟨h.1, ih h.2⟩
+
+mutual
+private theorem notTOcType (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (v lim : Nat)
+    (hw : tWfs s) (hcheck : checkT lim (fun _ => False) t) :
+    ¬ tOc s t v := by
+  cases t with
+  | varDb k =>
+    rw [tOcEqn s hw, tWalkEqn.2.2]
+    exact id
+  | uvar k => simp at hcheck
+  | app ts tc =>
+    have hlist : checkTList lim (fun _ => False) ts :=
+      (checkT_app lim tc (fun _ => False) ts).mp hcheck
+    intro hoc
+    rw [tOcEqn s hw, tWalkEqn.2.1] at hoc
+    simp only at hoc
+    rcases hoc with ⟨a, ha, hocA⟩
+    exact notTOcList ts s v lim hw hlist a ha hocA
+termination_by sizeOf t
+
+private theorem notTOcList (ts : List InferT)
+    (s : HolFiniteMapExact Nat InferT) (v lim : Nat)
+    (hw : tWfs s) (hlist : checkTList lim (fun _ => False) ts) :
+    ∀ t ∈ ts, ¬ tOc s t v := by
+  cases ts with
+  | nil =>
+    intro t ht
+    simp at ht
+  | cons a rest =>
+    have h' := (checkTList_cons lim (fun _ => False) a rest).mp hlist
+    intro t ht
+    simp only [List.mem_cons] at ht
+    rcases ht with hta | ht
+    · subst t
+      exact notTOcType a s v lim hw h'.1
+    · exact notTOcList rest s v lim hw h'.2 t ht
+termination_by sizeOf ts
+end
+
+private theorem holFmapAsFiniteSupportParamWitness_notTOc_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `not_t_oc`: a checked type with no unification variables has no
+occurrence of any variable under a well-formed substitution, for both a type
+and a list.  The second conjunct retains the source's unused binder `t` at an
+independent type variable `α` (named `_t` in Lean).  The occurrence model is
+the model equal to HOL's definition only under t_wfs.  This theorem carries
+t_wfs s.  Length note: HOL is 14 lines from the Theorem line through QED
+(141-154). Lean is 16 lines plus 48 lines of private helpers, 64 including
+helpers (about 4.6x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml" "not_t_oc"
+  (fmap_as_finite_support_parameters := [s])]
+theorem notTOc {α : Type} :
+    (∀ (t : InferT) (s : HolFiniteMapExact Nat InferT) (v lim : Nat),
+      tWfs s ∧ checkT lim (fun _ => False) t → ¬ tOc s t v) ∧
+    ∀ (ts : List InferT) (s : HolFiniteMapExact Nat InferT) (_t : α)
+      (v lim : Nat),
+      tWfs s ∧ (∀ t ∈ ts, checkT lim (fun _ => False) t) →
+        ¬ ∃ t ∈ ts, tOc s t v := by
+  constructor
+  · intro t s v lim h
+    exact notTOcType t s v lim h.1 h.2
+  · intro ts s _t v lim h
+    have hlist : checkTList lim (fun _ => False) ts :=
+      checkTListOfForall h.2
+    intro hex
+    rcases hex with ⟨a, ha, hoc⟩
+    exact notTOcList ts s v lim h.1 hlist a ha hoc
+
+private theorem holFmapAsFiniteSupportParamWitness_fdomExtend_s
+    {α : Type} (s : HolFiniteMapExact Nat α) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `FDOM_extend`: updating at the next fresh identifier turns a domain
+exactly `count next_uvar` into `count (SUC next_uvar)`.  The source free
+variables are bound in first-occurrence order s, next_uvar, n with independent
+value type α.  Length note: HOL is 10 lines from the Theorem line through QED
+(156-165). Lean is 8 lines (about 0.8x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "FDOM_extend"
+  (fmap_as_finite_support_parameters := [s])]
+theorem fdomExtend {α : Type} (s : HolFiniteMapExact Nat α)
+    (nextUvar : Nat) (n : α)
+    (h : s.domain = {k : Nat | k < nextUvar}) :
+    (s.updateEq (nextUvar, n)).domain = {k : Nat | k < Nat.succ nextUvar} := by
+  rw [HolFiniteMapExact.domain_updateEq, h]
+  ext k
+  simp only [Set.mem_insert_iff, Set.mem_ofPred_eq]
+  omega
 
 end Flapjack.Compiler.Inference.InferEComplete

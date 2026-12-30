@@ -64,3 +64,37 @@ val _ = print_term (Parse.Term `
        t_compat si sx ∧
        t_compat sx si`);
 val _ = print "\n";
+
+val _ = print "extend_t_vR_WF_typed=";
+val _ = print_term (Parse.Term `
+  (check_t lim {} n ∧
+   WF (t_vR s)) ⇒
+   WF (t_vR (s |+ (uvar,n)))`);
+val _ = print "\n";
+
+val _ = print "not_t_oc_typed=";
+val _ = print_term (Parse.Term `
+  (!t s v lim. t_wfs s ∧ check_t lim {} t ⇒ ¬ t_oc s t v) ∧
+  (!ts s t v lim. t_wfs s ∧ EVERY (check_t lim {}) ts ⇒
+    ~ EXISTS (\t. t_oc s t v) ts)`);
+val _ = print "\n";
+
+val _ = print "FDOM_extend_typed=";
+val _ = print_term (Parse.Term `
+  FDOM s = count next_uvar ⇒
+   FDOM (s |+ (next_uvar, n)) = count (SUC next_uvar)`);
+val _ = print "\n";
+
+val _ = print "pure_add_constraints_exists_typed=";
+val _ = print_term (Parse.Term `
+  !s ts next_uvar lim.
+  t_wfs s ∧
+  FDOM s = count next_uvar ∧
+  EVERY (check_freevars lim []) ts
+  ⇒
+  let tys = MAP ( λn. (next_uvar+n)) (COUNT_LIST (LENGTH ts)) in
+  let targs = MAP unconvert_t ts in
+  let constraints = ZIP ((MAP Infer_Tuvar tys),targs) in
+  let extension = ZIP (tys,targs) in
+  pure_add_constraints s constraints (s|++extension)`);
+val _ = print "\n";

@@ -10881,6 +10881,8 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   t_compat_pure_add_constraints_2_typed \
   pure_add_constraints_functional_typed \
   pure_add_constraints_swap_lemma_typed pure_add_constraints_swap_typed \
+  extend_t_vR_WF_typed not_t_oc_typed FDOM_extend_typed \
+  pure_add_constraints_exists_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 
