@@ -43,6 +43,12 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: false
 
+      # Runs the README's own snippets. A separate step because the kernel
+      # evaluation needs about 5.5 GB, too much to run beside `lake test`.
+      - name: Check the README's kernel-compilation example
+        timeout-minutes: 10
+        run: python3 scripts/check-readme-kernel-example.py
+
       - name: Check non-test modules are warning-free
         run: ./scripts/check-warnings.sh
 
