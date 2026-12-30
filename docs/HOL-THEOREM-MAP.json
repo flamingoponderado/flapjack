@@ -142913,6 +142913,27 @@
   "reviewer": "Source comparison with env_rel_e_sound_empty_to_typed in env_rel_sound_probe.out: binders s, ienv, tenv, tenvE and the conjunctive premise of t_wfs s, ienv_ok with the empty identifier set and the soundness relation at FEMPTY (canonical HolFiniteMapExact.holEmpty) imply the soundness relation at s. The same-module witness holFmapAsFiniteSupportParamWitness_envRelESoundEmptyTo_s covers s. The relation uses tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries the t_wfs premise."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "letrec_lemma2",
+  "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "letrecLemma2",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with letrec_lemma2_typed in infer_sound_probe.out: HOL binds funs_ts, l (independent alpha # beta # gamma), l', s and s' (named s0 in Lean to avoid a prime-suffixed witness name), with one conjunction premise of (forall t1 t2. t_walkstar s t1 = t_walkstar s t2 implies t_walkstar s' t1 = t_walkstar s' t2), LENGTH funs_ts = LENGTH l, LENGTH funs_ts = LENGTH l' and the MAP equality, concluding the MAP2 equality with convert_t/t_walkstar at s0. Lean renders MAP2 as List.zipWith and keeps the result element type SemanticT on the converted fresh-uvar side. The same-module witnesses holFmapAsFiniteSupportParamWitness_letrecLemma2_s and _s0 cover the canonical maps. The walkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this lemma carries no t_wfs premise. Length note: HOL is 21 lines from the Theorem line through QED (13-33); Lean is 40 lines (about 1.9x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "sub_completion_empty",
+  "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "subCompletionEmpty",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with sub_completion_empty_typed in infer_sound_probe.out: HOL binds m, n, s and s' (named s0 in Lean), completing no constraints from s to s' iff count n is a subset of FDOM s', every uv in FDOM s' satisfies check_t m empty of its normalization and s = s'. Lean renders count n as {k | k < n}, FDOM membership as s0.domain (lookup not none), check_t's empty set as fun _ => False and t_walkstar as tWalkstar. The same-module witnesses holFmapAsFiniteSupportParamWitness_subCompletionEmpty_s and _s0 cover the canonical maps. The completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 6 lines from the Theorem line through QED (35-40); Lean is 22 lines (about 3.7x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "generalise_none",
+  "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "generaliseNone",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s0"],
+  "reviewer": "Source comparison with generalise_none_typed in infer_sound_probe.out: two conjuncts for a single type t and a list ts, each binding s' (named s0 in Lean to avoid a prime-suffixed witness name), t'/ts' and x, with one conjunction premise of check_t 0 x (or EVERY) and generalise/generalise_list 0 0 FEMPTY returning generated count 0, concluding s' = FEMPTY and check_t 0 {} (or EVERY). Lean renders FEMPTY as HolFiniteMapExact.empty, {} as fun _ => False, generalise/generalise_list as generaliseMap/generaliseListMap and EVERY as checkTList. The same-module witness holFmapAsFiniteSupportParamWitness_generaliseNone_s0 covers the result map; the constant FEMPTY also renders as HolFiniteMapExact.empty. The proof follows HOL's structural induction with private generaliseNoneType/generaliseNoneList helpers. Length note: HOL is 31 lines from the Theorem line through QED (42-72); Lean is 15 lines plus 52 lines of private helpers, 67 including helpers (about 2.2x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "lookup_var_empty",
   "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "lookupVarBindTvarEmpty",
   "statement_status": "reviewed_exact",

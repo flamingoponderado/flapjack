@@ -10870,6 +10870,11 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
   "$cake_dir/compiler/inference/proofs/infer_eSoundScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe infer_sound_probeScript.sml infer_sound_probe.out \
+  letrec_lemma2_typed sub_completion_empty_typed generalise_none_typed \
+  "$cake_dir/compiler/inference/proofs/inferSoundScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
   tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \

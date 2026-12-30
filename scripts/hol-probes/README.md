@@ -11264,3 +11264,11 @@ cross-FFI-state theorems, and checks that none has hypotheses. Regenerate with
 `HOL_PROBE_ONLY=semantic_primitives_props_probeScript.sml scripts/hol-probes/regenerate.sh`
 using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
+
+`infer_sound_probe.out` captures the typed source statements of the local
+helper theorems `letrec_lemma2`, `sub_completion_empty` and `generalise_none`
+at the top of `inferSoundScript.sml`; the local theorems are parsed from their
+exact source statements with `show_types` on rather than replayed. Regenerate
+with `HOL_PROBE_ONLY=infer_sound_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
