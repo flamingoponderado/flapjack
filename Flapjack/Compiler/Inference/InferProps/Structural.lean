@@ -193,7 +193,7 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 17 lines from the Theorem line through QED; Lean is 38
-lines including helpers (2.2x). -/
+lines including the private helper `constraintsStep` (2.2x); the theorem is 20. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_constraints"
   (fmap_as_finite_support := [subst])]
 theorem inferPatternConstraints :
@@ -575,7 +575,7 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 31 lines from the Theorem line through QED; Lean is 148
-lines including helpers (4.8x). -/
+lines (4.8x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_bindings"]
 theorem inferPatternBindings :
     (∀ (l : LocErrInfo) (cenv : Flapjack.Compiler.Inference.Infer.Env)
@@ -754,11 +754,11 @@ end
 
 /-- Original `infer_d_next_id_mono`: declaration inference never decreases the
 next identifier counter.
-The underlying inference model definitions are equal to HOL's definitions for
-well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
-unspecified and Lean makes a choice.
+`infer_d` equals HOL's definition on every input: it resets the substitution to
+the empty map before using it, so no ill-formed substitution reaches `t_unify`
+or `t_walkstar`.
 Length note: HOL is 20 lines from the Theorem line through QED; Lean is 170
-lines including helpers (8.5x). -/
+lines (8.5x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_next_id_mono"]
 theorem inferDeclNextIdMono :
     (∀ (d : Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)

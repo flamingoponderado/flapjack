@@ -433,9 +433,11 @@ theorem holFmapAsFiniteSupportParamWitness_convertEnv_s
 
 /-- Original `convert_env_def`: convert an association list of inference schemes
 to declarative ones, normalizing each type with the substitution first. HOL's
-identifier type is polymorphic; the Lean definition keeps it as `α`. -/
+identifier type is polymorphic; the Lean definition keeps it as `α`.
+Equal to HOL's for well-formed substitutions only: outside `t_wfs` HOL
+leaves `t_walkstar` unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "convert_env_def"
-  (fmap_as_finite_support_parameters := [s])]
+  (fmap_as_finite_support_parameters := [s]) (equal_on_wfs_substitutions)]
 noncomputable def convertEnv {α : Type} (s : HolFiniteMapExact Nat InferT)
     (env : List (α × InferT)) : List (α × SemanticT) :=
   env.map fun p => (p.1, convertT (Flapjack.Compiler.Inference.Unify.tWalkstar s p.2))

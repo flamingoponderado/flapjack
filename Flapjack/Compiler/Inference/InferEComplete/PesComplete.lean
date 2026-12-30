@@ -338,23 +338,7 @@ private theorem walkstar_eq_of_compat_closed
   have h2 := tWalkstarNoVars tvs (tWalkstar s t) a ⟨hwA, hclosed⟩
   exact h1.symm.trans h2
 
-/-- Original `infer_pes_complete`: a nonempty pattern-match case list that is
-well typed at the two semantic types can be inferred to completion, preserving
-the completion relation and compatibility.  The inner environment hypothesis
-quantifies the expression completeness fact for each case. It is used to infer
-each case body. Source binders `s'`, `s''`, `s'''` are renamed `s0`, `s1`,
-`s2`, and the final existential map `s''` is named `s3` in Lean. The
-substitution, unification and walkstar models are equal to HOL's definitions for
-well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
-unspecified and Lean makes a choice. Length note: HOL is 188 lines from the
-Theorem line through QED (1500-1687). Lean is 274 lines for the theorem, and
-the module is 630 lines including private helpers and witnesses (about 3.4x
-including helpers), disclosed over 2x. -/
-@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
-  "infer_pes_complete"
-  (fmap_as_finite_support_relation := [InferState.subst, s0, s1])
-  (fmap_as_finite_support_existentials := [s2, s3])]
-theorem inferPesComplete
+private theorem inferPesCompleteAux
     (uvar : Nat) (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp)
     (t1 t2 : SemanticT) (l : LocErrInfo) (t1' t2' : InferT) :
     ∀ (pes : List (Pat × AstHOL.Exp))
@@ -627,5 +611,71 @@ theorem inferPesComplete
         refine ⟨(), stOut, hrunTail, ?_⟩
         exact (retSuccess () stOut () stOut).mpr ⟨rfl, rfl⟩
       · exact tCompatTrans s0 si2 s3 ⟨hcompat0C, hcompatC3⟩
+
+/-- Original `infer_pes_complete`: a nonempty pattern-match case list that is
+well typed at the two semantic types can be inferred to completion, preserving
+the completion relation and compatibility. The inner environment hypothesis
+quantifies the expression completeness fact for each case. It is used to infer
+each case body. Explicit HOL binders come first as pes, st', constraints' and
+s', followed by the free variables in first-occurrence order: uvar, ienv, tenv,
+tenvE, t1, t2, t1', t2', l. Source binders `s'`, `s''`, `s'''` are renamed s0,
+s1, s2, and the final existential map `s''` is named s3 in Lean. The
+substitution, unification and walkstar models are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. Length note: HOL is 188 lines from the
+Theorem line through QED (1500-1687). Lean is 49 lines for the tagged wrapper,
+and the module with the private induction proof and helpers is 680 lines
+(about 3.6x including helpers), disclosed over 2x. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "infer_pes_complete"
+  (fmap_as_finite_support_relation := [InferState.subst, s0, s1])
+  (fmap_as_finite_support_existentials := [s2, s3])]
+theorem inferPesComplete
+    (pes : List (Pat × AstHOL.Exp))
+    (st0 : InferState) (cs0 : List (InferT × InferT))
+    (s0 : HolFiniteMapExact Nat InferT)
+    (uvar : Nat) (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp)
+    (t1 t2 : SemanticT) (t1' t2' : InferT) (l : LocErrInfo)
+    (h : pes ≠ [] ∧
+      ienvOk (fun k => k < uvar) ienv ∧
+      uvar ≤ st0.nextUvar ∧
+      tWfs st0.subst ∧
+      envRelCompleteModel s0 ienv tenv tenvE ∧
+      (∀ x ∈ pes, ∃ bindings : List (MlString × SemanticT),
+        (patBindings x.1).Nodup ∧
+        TypeP (numTvs tenvE) tenv x.1 t1 bindings ∧
+        TypeE tenv (bindVarList 0 bindings tenvE) x.2 t2 ∧
+        ∀ (l : LocErrInfo) (s1 : HolFiniteMapExact Nat InferT) (ienv' : Env)
+          (st1 : InferState) (cs1 : List (InferT × InferT)),
+          ienvOk (fun k => k < st1.nextUvar) ienv' ∧ tWfs st1.subst ∧
+          st1.subst.domain ⊆ {k : Nat | k < st1.nextUvar} ∧
+          subCompletion (numTvs (bindVarList 0 bindings tenvE))
+            st1.nextUvar st1.subst cs1 s1 ∧
+          s1.domain = {k : Nat | k < st1.nextUvar} ∧
+          envRelCompleteModel s1 ienv' tenv (bindVarList 0 bindings tenvE) →
+          ∃ (tBody : InferT) (st2 : InferState),
+          ∃ (s2 : HolFiniteMapExact Nat InferT)
+            (cs2 : List (InferT × InferT)),
+            inferExpModel l ienv' x.2 st1 = (.success tBody, st2) ∧
+            subCompletion (numTvs tenvE) st2.nextUvar st2.subst cs2 s2 ∧
+            st2.subst.domain ⊆ {k : Nat | k < st2.nextUvar} ∧
+            s2.domain = {k : Nat | k < st2.nextUvar} ∧
+            tCompat s1 s2 ∧
+            t2 = convertT (tWalkstar s2 tBody)) ∧
+      subCompletion (numTvs tenvE) st0.nextUvar st0.subst cs0 s0 ∧
+      st0.subst.domain ⊆ {k : Nat | k < st0.nextUvar} ∧
+      s0.domain = {k : Nat | k < st0.nextUvar} ∧
+      unconvertT t1 = tWalkstar s0 t1' ∧
+      unconvertT t2 = tWalkstar s0 t2') :
+      ∃ (stOut : InferState),
+      ∃ (s3 : HolFiniteMapExact Nat InferT)
+        (csOut : List (InferT × InferT)),
+        inferPesModel l ienv pes t1' t2' st0 = (.success (), stOut) ∧
+        subCompletion (numTvs tenvE) stOut.nextUvar stOut.subst csOut s3 ∧
+        stOut.subst.domain ⊆ {k : Nat | k < stOut.nextUvar} ∧
+        s3.domain = {k : Nat | k < stOut.nextUvar} ∧
+        tCompat s0 s3 :=
+  inferPesCompleteAux uvar ienv tenv tenvE t1 t2 l t1' t2'
+    pes st0 cs0 s0 h
 
 end Flapjack.Compiler.Inference.InferEComplete

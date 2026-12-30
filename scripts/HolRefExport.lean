@@ -221,21 +221,24 @@ private def definitionBody? : ConstantInfo → Option Expr
   | _ => none
 
 /-- Constants mentioned by a declaration for the inherited-assumption closure:
-    its type, and its body when it is a definition. Theorem proofs are not
-    followed. -/
+    its type, its body when it is a definition, and its constructors when it is
+    an inductive type or relation. Theorem proofs are not followed. -/
 private def closureEdges (info : ConstantInfo) : Array Name :=
   let fromType := info.type.getUsedConstants
-  match definitionBody? info with
-  | some body => fromType ++ body.getUsedConstants
-  | none => fromType
+  match info with
+  | .inductInfo value => fromType ++ value.ctors.toArray
+  | _ => match definitionBody? info with
+    | some body => fromType ++ body.getUsedConstants
+    | none => fromType
 
-/-- Whether a declaration's type (and body, for a definition) transitively
-    reaches a `(reals_as_rational_cuts)`-tagged declaration through Flapjack
+/-- Whether a declaration's type (and body or constructors) transitively
+    reaches one of the `targets` (the `(reals_as_rational_cuts)`-tagged
+    declarations, or the substitution renderings below) through Flapjack
     definitions and datatypes. `known` caches both outcomes soundly: a `true`
     result is cached when found, and when a traversal is exhausted without a
     hit every visited constant is cached as `false` (its closure lies inside
     the visited set). -/
-private def reachesRealsCuts (env : Environment) (realsTagged : NameSet)
+private def reachesAny (env : Environment) (targets : NameSet)
     (known : Std.HashMap Name Bool) (root : Name) : Bool × Std.HashMap Name Bool := Id.run do
   let flapjackModule (constName : Name) : Bool :=
     match env.getModuleIdxFor? constName with
@@ -252,7 +255,7 @@ private def reachesRealsCuts (env : Environment) (realsTagged : NameSet)
     stack := stack.pop
     if visited.contains current then continue
     visited := visited.insert current
-    if realsTagged.contains current then
+    if targets.contains current then
       return (true, known.insert root true)
     match known.get? current with
     | some true => return (true, known.insert root true)
@@ -269,10 +272,31 @@ private def reachesRealsCuts (env : Environment) (realsTagged : NameSet)
     known := known.insert constName false
   return (false, known.insert root false)
 
+/-- Renderings that HOL constrains under `wfs` only. Every inference `t_*` form
+(`tWalkstar`, `tUnifyModel`, ...) is defined through them. Export batches import
+part of the library, so a missing name is not an error here. Update this list when
+one is renamed: `check_hol_ref_export.py` fails for a qualified definition that no
+longer reaches any of them, but not while it still reaches another. -/
+private def wfsOnlyRenderings : List Name :=
+  [`Flapjack.HOL.Unification.vwalk, `Flapjack.HOL.Unification.walkstar,
+    `Flapjack.HOL.Unification.specifiedUnify]
+
+/-- Declarations known to reach a rendering, checked in every batch that imports
+them: `Oc` does so only inside a constructor, the other two through `Oc`. -/
+private def wfsClosureRegressions : List Name :=
+  [`Flapjack.HOL.Unification.Oc, `Flapjack.Compiler.Inference.Unify.tOc,
+    `Flapjack.Compiler.Inference.Unify.tExtSCheck]
+
 elab "#emit_hol_ref_export" : command => do
   let env ← getEnv
+  for name in wfsClosureRegressions do
+    if env.contains name then
+      unless (reachesAny env (wfsOnlyRenderings.foldl (·.insert ·) {}) {} name).1 do
+        throwError "closure walk no longer finds the wfs-only rendering used by {name}"
   let realsTagged : NameSet := (HolRef.all env).foldl
     (fun acc (entry : Name × HolRef) => if entry.2.realsAsRationalCuts then acc.insert entry.1 else acc) {}
+  let wfsOnly : NameSet := wfsOnlyRenderings.foldl (fun acc name => acc.insert name) {}
+  let mut wfsKnown : Std.HashMap Name Bool := {}
   let mut known : Std.HashMap Name Bool := {}
   let mut nestedKnown : Std.HashMap Name (Bool × Bool) := {}
   for (name, ref) in HolRef.all env do
@@ -493,6 +517,8 @@ elab "#emit_hol_ref_export" : command => do
             toJson (ref.fmapAsFiniteSupportRelation.map (fun entry => if entry.1.isEmpty then entry.2 else s!"{entry.1}.{entry.2}"))),
           ("fmap_as_finite_support_equalities", toJson ref.fmapAsFiniteSupportEqualities),
           ("words_as_type_indexed_bitvec", toJson ref.wordsAsTypeIndexedBitvec)]
+        if ref.equalOnWfsSubstitutions then
+          qualifiers := qualifiers ++ [("equal_on_wfs_substitutions", toJson true)]
         if ref.setAsListCanonical then
           qualifiers := qualifiers ++ [("set_as_list_canonical", toJson true)]
         if ref.strTreeAsStrings then
@@ -575,10 +601,18 @@ elab "#emit_hol_ref_export" : command => do
           ("hol_name", toJson ref.name),
           ("qualifiers", Json.mkObj qualifiers)]
         if !ref.realsAsRationalCuts then
-          let (reaches, known') := reachesRealsCuts env realsTagged known name
+          let (reaches, known') := reachesAny env realsTagged known name
           known := known'
           if reaches then
             fields := fields ++ [("inherits_reals_as_rational_cuts", toJson true)]
+        -- Theorems state their own `wfs` premises; the domain qualifier is for
+        -- definitions, which have no hypothesis to carry the restriction.
+        if let some info := env.find? name then
+          unless info matches .thmInfo _ do
+            let (reaches, wfsKnown') := reachesAny env wfsOnly wfsKnown name
+            wfsKnown := wfsKnown'
+            if reaches then
+              fields := fields ++ [("reaches_wfs_only_rendering", toJson true)]
         liftIO <| IO.println (Json.mkObj fields).compress
 
 #emit_hol_ref_export

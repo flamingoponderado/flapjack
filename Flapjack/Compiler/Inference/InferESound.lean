@@ -834,7 +834,8 @@ constraint preserves the existence of a completion for any continuation. HOL
 leaves every variable free; Lean binds them in first-occurrence order as tenv,
 st, extra_constraints, s, l, op, ts, st', t.
 Length note: HOL is 17 lines from the Theorem line through QED; Lean is 48
-lines including helpers (2.8x). -/
+lines including the private helpers `opConstraintsStep` and
+`subCompletionPrefixOfPure` (2.8x); the theorem is 16. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "constrain_op_sub_completion"
   (fmap_as_finite_support_relation := [InferState.subst, s])]
 theorem constrainOpSubCompletion (tenv : TenvValExp) (st : InferState)

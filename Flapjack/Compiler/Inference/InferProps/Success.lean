@@ -96,8 +96,8 @@ private theorem freshUvarsRun {ε : Type} (n : Nat) (s : InferState) :
 
 /-- Original `n_fresh_uvar_success`: bulk allocation succeeds exactly with the
 consecutive fresh variables and the bumped counter.
-Length note: HOL is 17 lines from the Theorem line through QED; Lean is 29
-lines (about 1.7x). -/
+Length note: HOL is 17 lines from the Theorem line through QED; Lean is 24
+lines including the private helper `freshUvarsRun` (1.4x); the theorem is 12. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "n_fresh_uvar_success"]
 theorem nFreshUvarSuccess {ε : Type} (n : Nat) (st : InferState)
     (ts : List InferT) (st' : InferState) :

@@ -21,10 +21,11 @@ theorem holFmapAsFiniteSupportWitness :
 
 /-- Original `constrain_op_def`: infer primitive operator arguments and return
 the operator result type in the source inference monad.
-Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
-untagged until the maintainer decides how such definitions are recorded;
-clause by clause it is HOL's `constrain_op_def`. -/
+Clause by clause this is HOL's definition. It equals HOL's for well-formed
+substitutions only: outside `t_wfs` HOL leaves `t_unify`/`t_walkstar`
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "constrain_op_def"
+  (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)]
 noncomputable def constrainOpModel (l : LocErrInfo) (op : Op) (ts : List InferT) :
     M InferState InferT (Option Locs × MlString) :=
   let (simple, args, result) := Core.opSimpleConstraints op

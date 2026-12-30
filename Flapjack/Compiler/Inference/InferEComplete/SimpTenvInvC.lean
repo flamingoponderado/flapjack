@@ -18,9 +18,12 @@ open Flapjack Flapjack.TypeSystemHOL
 
 /-- Original `simp_tenv_invC_def`: the environment-list inverse condition
 between the source value environment and the declaratively typed one.
-Equal to HOL's definition for well-formed substitutions only; outside t_wfs
-HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.  Untagged
-until the maintainer decides how definitions built on tWalkstar are recorded. -/
+The qualifier `equal_on_wfs_substitutions` records that this definition equals
+HOL's definition only under t_wfs. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "simp_tenv_invC_def"
+  (fmap_as_finite_support_parameters := [s]) (equal_on_wfs_substitutions)]
 noncomputable def simpTenvInvC {α : Type} (s : HolFiniteMapExact Nat InferT)
     (tvs : Nat) (tenv : List (α × InferT))
     (tenvE : List (α × SemanticT)) : Prop :=
@@ -40,6 +43,14 @@ private theorem finiteMapWitnessAll (s : HolFiniteMapExact Nat InferT) (key : Na
       FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
   cases s
   exact ⟨rfl, rfl, rfl⟩
+
+private theorem holFmapAsFiniteSupportParamWitness_simpTenvInvC_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitnessAll s key
 
 private theorem holFmapAsFiniteSupportParamWitness_simpTenvInvCEmpty_s
     (s : HolFiniteMapExact Nat InferT) (key : Nat) :
@@ -75,7 +86,7 @@ private theorem holFmapAsFiniteSupportParamWitness_simpTenvInvCAppend_s0
 
 /-- Original `simp_tenv_invC_empty`: the inverse condition holds for empty
 environment lists.  The definition `simpTenvInvC` is equal to HOL's definition
-for well-formed substitutions only; outside t_wfs HOL leaves
+for well-formed substitutions only. Outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice.  Length note: HOL is
 5 lines (1105-1109), Lean is 7 lines (about 1.4x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
@@ -90,7 +101,7 @@ theorem simpTenvInvCEmpty {α : Type} (s : HolFiniteMapExact Nat InferT)
 /-- Original `simp_tenv_invC_more`: compatibility of the substitution carries
 the environment-list inverse condition to the extended substitution.  The
 definition `simpTenvInvC` is equal to HOL's definition for well-formed
-substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
+substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
 Lean makes a choice.  HOL's binder `s'` is named `s0` to avoid a prime-suffixed
 parameter witness name.  Length note: HOL is 10 lines (1111-1120), Lean is 43
 lines including the two parameter witnesses (about 4.3x), disclosed over 2x. -/
@@ -123,7 +134,7 @@ theorem simpTenvInvCMore {α : Type} (s : HolFiniteMapExact Nat InferT)
 
 /-- Original `simp_tenv_invC_append`: appending two environment pairs that both
 satisfy the inverse condition preserves it.  The definition `simpTenvInvC` is
-equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL
+equal to HOL's definition for well-formed substitutions only. Outside t_wfs HOL
 leaves t_unify/t_walkstar unspecified and Lean makes a choice.  HOL's binder
 `s''` is named `s0` to avoid a prime-suffixed parameter witness name.  Length
 note: HOL is 10 lines (1122-1131), Lean is 64 lines including the parameter

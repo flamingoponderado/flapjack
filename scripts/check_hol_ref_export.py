@@ -9,7 +9,9 @@ this script requires
 
 * exactly one tagged declaration with the row's HOL reference and Lean leaf name,
 * the manifest qualifiers to equal the elaborated qualifiers, and
-* the manifest `inherits_reals_as_rational_cuts` marker to equal the closure.
+* the manifest `inherits_reals_as_rational_cuts` marker to equal the closure;
+* `(equal_on_wfs_substitutions)` on exactly the tagged definitions whose closure
+  reaches a substitution rendering that HOL constrains under `wfs` only.
 
 This is a consistency gate between the manifest and the Lean attributes. It does
 not pin declaration statements or bodies, and it does not prove HOL-to-Lean
@@ -96,6 +98,7 @@ ALLOWED_QUALIFIERS = {
     "set_as_list_canonical",
     "cake_display_word",
     "str_tree_as_strings",
+    "equal_on_wfs_substitutions",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -105,7 +108,48 @@ BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_parameter_observations",
     "set_as_list_canonical",
     "str_tree_as_strings",
+    "equal_on_wfs_substitutions",
 }
+
+# Reviewed definitions that reach a `wfs`-only substitution rendering but equal
+# HOL's definition on every input, so they carry no domain qualifier.
+WFS_UNCONDITIONAL_DEFINITIONS = {
+    # These conjoin `wfs`/`t_wfs` of both maps, so are false wherever HOL is silent.
+    ("Flapjack/HOL/Unification/UnifProps/Compat.lean", "compatible"),
+    ("Flapjack/Compiler/Inference/Unify/Compat.lean", "tCompat"),
+    # Only `Dlet` and `Dletrec` use the substitution, both after `init_state`
+    # resets it to the empty map; `t_unify_wfs` keeps it well formed from there.
+    ("Flapjack/Compiler/Inference/Infer/Declaration.lean", "inferDeclModel"),
+    ("Flapjack/Compiler/Inference/Infer/Declaration.lean", "inferDeclsModel"),
+    # Applies the normalizer to the fixed empty substitution only.
+    ("Flapjack/Compiler/Proofs/CompilerProof.lean", "configOk"),
+}
+
+
+def check_wfs_domain(record: dict[str, Any], item: dict[str, Any],
+                     qualifiers: dict[str, Any]) -> None:
+    """Match the domain qualifier with the elaborated closure, in both directions."""
+    where = f"{record['lean_path']}:{record['lean_name']}"
+    qualified = bool(qualifiers.get("equal_on_wfs_substitutions", False))
+    # The generic comparison only looks for manifest qualifiers in the export.
+    if bool(item.get("qualifiers", {}).get("equal_on_wfs_substitutions", False)) != qualified:
+        raise ValueError(
+            f"{where}: equal_on_wfs_substitutions qualifier differs from elaborated @[hol] exporter"
+        )
+    reaches = bool(item.get("reaches_wfs_only_rendering", False))
+    exempt = (record["lean_path"], record["lean_name"]) in WFS_UNCONDITIONAL_DEFINITIONS
+    if exempt and (qualified or not reaches):
+        raise ValueError(f"{where}: stale entry in WFS_UNCONDITIONAL_DEFINITIONS")
+    if qualified and not reaches:
+        raise ValueError(
+            f"{where}: equal_on_wfs_substitutions is only for definitions that reach a "
+            "substitution rendering HOL constrains under wfs only"
+        )
+    if reaches and not qualified and not exempt:
+        raise ValueError(
+            f"{where}: definition reaches a substitution rendering HOL constrains under wfs "
+            "only and must carry (equal_on_wfs_substitutions)"
+        )
 
 
 def validate_export_record(record: Any, line_number: int) -> dict[str, Any]:
@@ -113,16 +157,16 @@ def validate_export_record(record: Any, line_number: int) -> dict[str, Any]:
     if not isinstance(record, dict):
         raise ValueError(f"Lean export line {line_number} is not an object")
     required = {"lean_name", "hol_path", "hol_name"}
-    allowed = required | {"qualifiers", "inherits_reals_as_rational_cuts"}
+    closure_fields = ("inherits_reals_as_rational_cuts", "reaches_wfs_only_rendering")
+    allowed = required | {"qualifiers", *closure_fields}
     if not required.issubset(record) or not set(record) <= allowed:
         raise ValueError(f"Lean export line {line_number} has invalid fields")
     non_string = [key for key in required if not isinstance(record[key], str)]
     if non_string:
         raise ValueError(f"Lean export line {line_number} has non-string fields {non_string}")
-    if not isinstance(record.get("inherits_reals_as_rational_cuts", False), bool):
-        raise ValueError(
-            f"Lean export line {line_number} has a non-boolean inherits_reals_as_rational_cuts"
-        )
+    for field in closure_fields:
+        if not isinstance(record.get(field, False), bool):
+            raise ValueError(f"Lean export line {line_number} has a non-boolean {field}")
     qualifiers = record.get("qualifiers", {})
     if not isinstance(qualifiers, dict) or not set(qualifiers) <= ALLOWED_QUALIFIERS:
         raise ValueError(f"Lean export line {line_number} has invalid qualifiers")
@@ -507,6 +551,7 @@ def check_records(
                 f"{record['lean_path']}:{record['lean_name']}: elaborated @[hol] carries "
                 "reals_as_rational_cuts but the manifest record does not"
             )
+        check_wfs_domain(record, item, qualifiers)
         exported_inherits = bool(item.get("inherits_reals_as_rational_cuts", False))
         manifest_inherits = bool(record.get("inherits_reals_as_rational_cuts", False))
         if exported_inherits != manifest_inherits:
