@@ -247,3 +247,44 @@ val _ = print_term (Parse.Term `
   ⇒
   EVERY (check_t n (uvars ∩ (COMPL (FDOM s)))) (MAP (t_walkstar s) ts))`);
 val _ = print "\n";
+
+val _ = print "t_compat_bi_ground_typed=";
+val _ = print_term (Parse.Term `
+  (!uv. uv ∈ FDOM a ⇒ check_t n {} (t_walkstar a (Infer_Tuvar uv))) ∧
+  t_compat a b ∧
+  t_compat b a
+  ⇒
+  (!uv. uv ∈ FDOM b ⇒ check_t n {} (t_walkstar b (Infer_Tuvar uv))) ∧
+  FDOM a = FDOM b ∧
+  ((!t. t_walkstar a t = t_walkstar b t) ∧
+  (!ts. MAP (t_walkstar a) ts = MAP (t_walkstar b) ts))`);
+val _ = print "\n";
+
+val _ = print "extend_one_props_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs st.subst ∧
+  t_wfs s ∧
+  pure_add_constraints st.subst constraints s ∧
+  (∀uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  check_freevars n [] t ∧
+  FDOM s = count st.next_uvar ⇒
+  let s' = s|++[(st.next_uvar,unconvert_t t)] in
+  t_wfs s' ∧
+  pure_add_constraints s [Infer_Tuvar st.next_uvar,unconvert_t t] s' ∧
+  s SUBMAP s' ∧
+  st.subst SUBMAP s' ∧
+  pure_add_constraints st.subst
+    (constraints ++ [(Infer_Tuvar st.next_uvar,unconvert_t t)]) s' ∧
+  FDOM s' = count (st.next_uvar +1) ∧
+  t_walkstar s' (Infer_Tuvar st.next_uvar) = unconvert_t t ∧
+  ∀uv. uv ∈ FDOM s' ⇒ check_t n {} (t_walkstar s' (Infer_Tuvar uv))`);
+val _ = print "\n";
+
+val _ = print "submap_t_walkstar_replace_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s' ∧
+  s SUBMAP s' ∧
+  check_t n {} (t_walkstar s h)
+  ⇒
+  t_walkstar s h = t_walkstar s' h`);
+val _ = print "\n";
