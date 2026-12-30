@@ -4,8 +4,11 @@ Each `<case>.pnk` is a Pancake source. `<case>.cake.S` is the exact output of th
 original CakeML compiler:
 
 ```sh
-cakeml/developers/bin/cake --pancake --target=arm8 < <case>.pnk
+/path/to/cake --pancake --target=arm8 < <case>.pnk
 ```
+
+To obtain a reference `cake`, see
+[Compare with the original compiler](../../README.md#compare-with-the-original-compiler-recommended).
 
 `<case>.cake.hex` is the lowercase hex of the `.byte` payload in `.cake.S`.
 `Flapjack/Test/Arm8Parity.lean` checks both the whole assembly text and this

@@ -46,8 +46,11 @@ in CakeML's `export_arm8` frame: the `_ldrel` startup code, FFI stubs,
 code-byte hex with captured original output:
 
 ```sh
-cakeml/developers/bin/cake --pancake --target=arm8 < case.pnk > case.cake.S
+/path/to/cake --pancake --target=arm8 < case.pnk > case.cake.S
 ```
+
+To obtain a reference `cake`, see
+[Compare with the original compiler](../README.md#compare-with-the-original-compiler-recommended).
 
 The checked-in `.cake.S` and `.cake.hex` fixtures let `lake test` run without a
 local CakeML binary. `scripts/arm8/check-parity.py` regenerates or re-checks the
