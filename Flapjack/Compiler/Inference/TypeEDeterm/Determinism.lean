@@ -265,7 +265,7 @@ the initial state unify to `s`, and the pattern/expression pair is
 deterministically typed, then every pattern binding is closed after walking
 under `s`. The inference models and walkstar are equal to HOL's definitions for
 well-formed substitutions only. Length note: HOL is 200 lines from the Theorem
-line through QED (241-440). Lean is 511 lines including private helpers and
+line through QED (241-440). Lean is 513 lines including private helpers and
 witnesses (about 2.6x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml"
   "type_pe_determ_infer_e"

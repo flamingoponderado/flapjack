@@ -211,7 +211,7 @@ its domain, and `s = s0`.  The completion relation uses `tUnifyModel` and
 `tWalkstar`, equal to HOL's definitions for well-formed substitutions only;
 outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a
 choice. Length note: HOL is 6 lines from the Theorem line through QED
-(35-40). Lean is 22 lines (about 3.7x). -/
+(35-40). Lean is 23 lines (about 3.8x). -/
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "sub_completion_empty"
   (fmap_as_finite_support_parameters := [s, s0])]
 theorem subCompletionEmpty (m n : Nat)
@@ -310,7 +310,7 @@ from the empty map yields the empty map whenever the result's generated-variable
 count is zero, and closedness of the checked type list.  The source binder `s'`
 is named `s0` in Lean to avoid a prime-suffixed witness name.
 Length note: HOL is 31 lines from the Theorem line through QED (42-72);
-Lean is 15 lines plus 52 lines of private helpers, 67 including helpers
+Lean is 15 lines plus 53 lines of private helpers, 68 including helpers
 (about 2.2x). -/
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "generalise_none"
   (fmap_as_finite_support_parameters := [s0])]

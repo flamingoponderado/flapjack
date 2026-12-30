@@ -623,7 +623,7 @@ s1, s2, and the final existential map `s''` is named s3 in Lean. The
 substitution, unification and walkstar models are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice. Length note: HOL is 188 lines from the
-Theorem line through QED (1500-1687). Lean is 49 lines for the tagged wrapper,
+Theorem line through QED (1500-1687). Lean is 47 lines for the tagged wrapper,
 and the module with the private induction proof and helpers is 681 lines
 (about 3.6x including helpers), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"

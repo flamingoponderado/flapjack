@@ -929,7 +929,7 @@ substitution, unification and walkstar models are equal to HOL's definitions
 for well-formed substitutions only.  Outside `t_wfs` HOL leaves
 `t_unify`/`t_walkstar` unspecified and Lean makes a choice.  Length note: HOL
 is 289 lines from the Theorem line through QED (1177-1465). The Lean file is
-1046 lines including the private `inferPCompleteTypeP` helper and shared
+1,048 lines including the private `inferPCompleteTypeP` helper and shared
 helpers (about 3.6x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "infer_p_complete"

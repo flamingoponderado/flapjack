@@ -183,7 +183,7 @@ pattern bindings and converts to the declarative environment. The underlying
 completion and walkstar models are equal to HOL's definitions for well-formed
 substitutions only. HOL's final completion map `s'` is named `s0` in Lean to
 avoid a prime-suffixed existential witness name. Length note: HOL is 118 lines
-from the Theorem line through QED (29-146). Lean is 377 lines including private
+from the Theorem line through QED (29-146). Lean is 379 lines including private
 lookup, environment helpers and witnesses (about 3.2x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "infer_pe_complete"
   (fmap_as_finite_support_relation := [InferState.subst])
@@ -452,8 +452,8 @@ private theorem holFmapAsFiniteSupportParamWitness_envRelSoundWeaken_s
 well-formedness of a supersubstitution imply soundness at the supersubstitution.
 The relation uses `tschemeApproxModel`, whose normalizer equals HOL's only on
 well-formed substitutions. This theorem carries `tWfs s`. Length note: HOL is 7
-lines from the Theorem line through QED (233-239). Lean is 23 lines including
-the parameter witness (about 3.3x), disclosed over 2x. -/
+lines from the Theorem line through QED (233-239). Lean is 25 lines including
+the parameter witness (about 3.6x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "env_rel_sound_weaken"
   (fmap_as_finite_support_parameters := [s])]
 theorem envRelSoundWeaken (tenvE : TenvValExp) (tenv : TypeEnv)
@@ -479,7 +479,7 @@ from the initial state and their results unify to a substitution checking every
 bound pattern type, the pattern/expression typing pair is deterministic. The
 inference models and walkstar are equal to HOL's definitions for well-formed
 substitutions only. Length note: HOL is 26 lines from the Theorem line through
-QED (168-193). Lean is 108 lines (about 4.2x), disclosed over 2x. -/
+QED (168-193). Lean is 109 lines (about 4.2x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml"
   "infer_e_type_pe_determ"
   (fmap_as_finite_support_relation := [InferState.subst, s])]

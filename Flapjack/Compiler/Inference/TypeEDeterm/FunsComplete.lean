@@ -216,7 +216,7 @@ private theorem holFmapAsFiniteSupportExistentialWitness_inferFunsComplete_s
 inference with fresh unification variables, checked substitution and binding
 environment conversion. The completion and walkstar models are equal to HOL's
 definitions for well-formed substitutions only. Length note: HOL is 185 lines
-from the Theorem line through QED (452-636). Lean is 553 lines including
+from the Theorem line through QED (452-636). Lean is 556 lines including
 private helpers and witnesses (about 3.0x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "infer_funs_complete"
   (fmap_as_finite_support_relation := [InferState.subst])

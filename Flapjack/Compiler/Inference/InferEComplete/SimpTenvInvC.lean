@@ -88,7 +88,7 @@ private theorem holFmapAsFiniteSupportParamWitness_simpTenvInvCAppend_s0
 environment lists.  The definition `simpTenvInvC` is equal to HOL's definition
 for well-formed substitutions only. Outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice.  Length note: HOL is
-5 lines (1105-1109), Lean is 7 lines (about 1.4x). -/
+5 lines (1105-1109), Lean is 5 lines (about 1.0x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "simp_tenv_invC_empty"
   (fmap_as_finite_support_parameters := [s])]
@@ -103,8 +103,8 @@ the environment-list inverse condition to the extended substitution.  The
 definition `simpTenvInvC` is equal to HOL's definition for well-formed
 substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
 Lean makes a choice.  HOL's binder `s'` is named `s0` to avoid a prime-suffixed
-parameter witness name.  Length note: HOL is 10 lines (1111-1120), Lean is 43
-lines including the two parameter witnesses (about 4.3x), disclosed over 2x. -/
+parameter witness name.  Length note: HOL is 10 lines (1111-1120), Lean is 37
+lines including the two parameter witnesses (about 3.7x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "simp_tenv_invC_more"
   (fmap_as_finite_support_parameters := [s, s0])]
@@ -137,8 +137,8 @@ satisfy the inverse condition preserves it.  The definition `simpTenvInvC` is
 equal to HOL's definition for well-formed substitutions only. Outside t_wfs HOL
 leaves t_unify/t_walkstar unspecified and Lean makes a choice.  HOL's binder
 `s''` is named `s0` to avoid a prime-suffixed parameter witness name.  Length
-note: HOL is 10 lines (1122-1131), Lean is 64 lines including the parameter
-witness (about 6.4x), disclosed over 2x. -/
+note: HOL is 10 lines (1122-1131), Lean is 61 lines including the parameter
+witness (about 6.1x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "simp_tenv_invC_append"
   (fmap_as_finite_support_parameters := [s0])]
