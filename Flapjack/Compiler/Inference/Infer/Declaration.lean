@@ -33,10 +33,12 @@ theorem holFmapAsFiniteSupportWitness :
 mutual
 /-- Original `infer_d_def` declaration clauses: infer one declaration in the
 source inference monad.
-Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
-untagged until the maintainer decides how such definitions are recorded;
-clause by clause it is HOL's `infer_d_def`. -/
+Clause by clause this is HOL's definition, on every input. Only `Dlet` and
+`Dletrec` use the substitution, and both first run `init_state`, which resets it
+to the empty map; unification then keeps it well formed (`t_unify_wfs`). So an
+ill-formed incoming substitution never reaches `t_unify` or `t_walkstar`. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "infer_d_def"
+  (fmap_as_finite_support := [subst])]
 noncomputable def inferDeclModel (ienv : Env) :
     Dec → M InferState Env (Option Locs × MlString)
   | .dlet locs p e =>
@@ -118,10 +120,10 @@ termination_by dec => sizeOf dec
 
 /-- Original `infer_d_def` list clause: infer declarations left to right and
 thread the extended environment in source order.
-Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
-untagged until the maintainer decides how such definitions are recorded;
-clause by clause it is HOL's `infer_d_def`. -/
+Clause by clause this is HOL's definition, on every input, for the reason given
+at `inferDeclModel`. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "infer_d_def"
+  (fmap_as_finite_support := [subst])]
 noncomputable def inferDeclsModel (ienv : Env) :
     List Dec → M InferState Env (Option Locs × MlString)
   | [] => ret emptyEnv

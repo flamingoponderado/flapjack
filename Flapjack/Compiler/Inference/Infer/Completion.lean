@@ -33,10 +33,11 @@ theorem holFmapAsFiniteSupportParamWitness_pureAddConstraints_s2
 
 /-- Original `pure_add_constraints_def`: adding a list of constraints only
 threads the selected unifier through the finite-map substitution.
-Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
-untagged until the maintainer decides how such definitions are recorded;
-clause by clause it is HOL's `pure_add_constraints_def`. -/
+Clause by clause this is HOL's definition. It equals HOL's for well-formed
+substitutions only: outside `t_wfs` HOL leaves `t_unify`/`t_walkstar`
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "pure_add_constraints_def"
+  (fmap_as_finite_support_parameters := [s1, s2]) (equal_on_wfs_substitutions)]
 noncomputable def pureAddConstraints (s1 : HolFiniteMapExact Nat InferT)
     (extra : List (InferT × InferT)) (s2 : HolFiniteMapExact Nat InferT) : Prop :=
   match extra with
@@ -67,10 +68,11 @@ theorem holFmapAsFiniteSupportParamWitness_subCompletion_s2
 /-- Original `sub_completion_def`: a substitution completes constraints over
 the first `next_uvar` variables, and every mapped variable normalizes to a
 checked type without remaining unification variables.
-Equal to HOL's definition for well-formed substitutions only;
-outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
-untagged until the maintainer decides how such definitions are recorded;
-clause by clause it is HOL's `sub_completion_def`. -/
+Clause by clause this is HOL's definition. It equals HOL's for well-formed
+substitutions only: outside `t_wfs` HOL leaves `t_unify`/`t_walkstar`
+unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "sub_completion_def"
+  (fmap_as_finite_support_parameters := [s1, s2]) (equal_on_wfs_substitutions)]
 noncomputable def subCompletion (tvs : Nat) (nextUvar : Nat)
     (s1 : HolFiniteMapExact Nat InferT) (extra : List (InferT × InferT))
     (s2 : HolFiniteMapExact Nat InferT) : Prop :=

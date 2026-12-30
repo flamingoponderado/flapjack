@@ -211,5 +211,17 @@ if ! output=$(lake lean "$test_file" 2>&1); then
 fi
 printf '%s\n' "$output"
 
+printf '%s\n' \
+  'import Flapjack.HolRef' \
+  '@[hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"' \
+  '  (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)]' \
+  'theorem wfsQualifierOnTheorem : True := trivial' > "$test_file"
+if output=$(lake lean "$test_file" 2>&1); then
+  echo 'equal_on_wfs_substitutions was accepted on a theorem' >&2
+  exit 1
+fi
+printf '%s\n' "$output"
+[[ "$output" == *'is for definitions, not theorems'* ]] || { echo 'expected theorem diagnostic absent' >&2; exit 1; }
+
 lake lean scripts/tests/fixtures/NestedRelationDependencies.lean
 echo 'HOL reference attribute syntax: exact and qualified forms pass; invalid qualifiers rejected'

@@ -633,9 +633,9 @@ end
 
 /-- Original `infer_d_check`: successful declaration inference preserves the
 well-formedness invariant `ienv_ok {}` of the inference environment.
-The underlying inference model definitions are equal to HOL's definitions for
-well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
-unspecified and Lean makes a choice.
+`infer_d` equals HOL's definition on every input: it resets the substitution to
+the empty map before using it, so no ill-formed substitution reaches `t_unify`
+or `t_walkstar`.
 Length note: HOL is 125 lines from the Theorem line through QED (2968-3092);
 the Lean file totals 656 lines including the shared helpers and the mutual
 structural proof (5.2x). -/
