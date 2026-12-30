@@ -2,8 +2,12 @@ module
 
 public import Flapjack.Compiler.Inference.InferEComplete
 public import Flapjack.Compiler.Inference.Infer.Completion
+public import Flapjack.Compiler.Inference.InferProps.CheckMonotone
 public import Flapjack.Compiler.Inference.InferProps.CheckVars
 public import Flapjack.Compiler.Inference.InferProps.Constraints
+public import Flapjack.Compiler.Inference.InferProps.DeBruijn.IncCheck
+public import Flapjack.Compiler.Inference.InferProps.DeBruijn.Walkstar
+public import Flapjack.Compiler.Inference.InferProps.DeBruijn.WellFounded
 public import Flapjack.Compiler.Inference.Unify.CompatComplete
 public import Flapjack.Compiler.Inference.Unify.Extension
 public import Flapjack.Compiler.Inference.Unify.ListUnification
@@ -703,5 +707,110 @@ theorem checkTTWalkstar (s : HolFiniteMapExact Nat InferT)
         checkT tvs (fun v => v ∈ s.domain) t := by
   intro tvs _uvars t h
   exact checkTWakstarBackType t s hw tvs h
+
+private theorem tWalkstarUvarOfLookupNone (s : HolFiniteMapExact Nat InferT)
+    (hw : tWfs s) (n : Nat) (hlook : s.lookup n = none) :
+    tWalkstar s (.uvar n) = .uvar n := by
+  rw [walkstarEqn s hw (.uvar n), tWalkEqn.1, tVwalkEq s hw n, hlook]
+
+mutual
+private theorem tWalkstarIgnoreIncType (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (tvs : Nat) (hw : tWfs s)
+    (hchecked : ∀ uv, uv ∈ s.domain →
+      checkT 0 (fun _ => False) (tWalkstar s (.uvar uv))) :
+    tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t =
+      tWalkstar s t := by
+  have hwShift : tWfs (s.map2 (fun p => inferDeBruijnInc tvs p.2)) :=
+    incWfs tvs s hw
+  cases t with
+  | varDb k =>
+    rw [(tWalkstarEqn1 _ k [] 0 hwShift).1, (tWalkstarEqn1 s k [] 0 hw).1]
+  | app ts tc =>
+    rw [(tWalkstarEqn1 _ 0 ts tc hwShift).2,
+      (tWalkstarEqn1 s 0 ts tc hw).2]
+    rw [List.map_congr_left (tWalkstarIgnoreIncList ts s tvs hw hchecked)]
+  | uvar n =>
+    by_cases hn : n ∈ s.domain
+    · have hT := hchecked n hn
+      have hinc : tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) (.uvar n) =
+          inferDeBruijnInc tvs (tWalkstar s (.uvar n)) :=
+        walkstarInc2 tvs s n hw
+      rw [hinc]
+      have htrue : checkT 0 (fun _ : Nat => True) (tWalkstar s (.uvar n)) :=
+        checkTMore5.1 _ (fun _ => False) 0 hT (fun _ => True)
+          (fun _ hf => hf.elim)
+      exact inferDeBruijnInc_of_checkT_zero tvs (tWalkstar s (.uvar n)) htrue
+    · have hlook : s.lookup n = none := by
+        cases hl : s.lookup n with
+        | none => rfl
+        | some x =>
+          exfalso
+          apply hn
+          change s.lookup n ≠ none
+          rw [hl]
+          simp
+      have hlookShift : (s.map2 (fun p => inferDeBruijnInc tvs p.2)).lookup n =
+          none := by
+        simp [HolFiniteMapExact.lookup_map2, hlook]
+      rw [tWalkstarUvarOfLookupNone _ hwShift n hlookShift,
+        tWalkstarUvarOfLookupNone s hw n hlook]
+termination_by sizeOf t
+
+private theorem tWalkstarIgnoreIncList (ts : List InferT)
+    (s : HolFiniteMapExact Nat InferT) (tvs : Nat) (hw : tWfs s)
+    (hchecked : ∀ uv, uv ∈ s.domain →
+      checkT 0 (fun _ => False) (tWalkstar s (.uvar uv))) :
+    ∀ t ∈ ts, tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t =
+      tWalkstar s t := by
+  cases ts with
+  | nil =>
+    intro t ht
+    simp at ht
+  | cons a rest =>
+    intro t ht
+    simp only [List.mem_cons] at ht
+    rcases ht with hta | ht
+    · subst t
+      exact tWalkstarIgnoreIncType a s tvs hw hchecked
+    · exact tWalkstarIgnoreIncList rest s tvs hw hchecked t ht
+termination_by sizeOf ts
+end
+
+private theorem holFmapAsFiniteSupportParamWitness_tWalkstarIgnoreInc_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `t_walkstar_ignore_inc`: if every substituted unification variable
+normalizes to a closed type with no free de Bruijn variables, shifting the
+substitution values by `tvs` does not change normalization.  The second
+conjunct retains the source's unused binder `t` at independent type variable
+`α` (named `_t` in Lean).  The walkstar model is equal to HOL's definition for
+well-formed substitutions only.  Outside t_wfs HOL leaves t_walkstar
+unspecified and Lean makes a choice.  This theorem carries t_wfs s.
+Length note: HOL is 31 lines from the Theorem line through QED (235-265). Lean
+is 16 lines plus 67 lines of private helpers, 83 including helpers (about 2.7x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "t_walkstar_ignore_inc"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarIgnoreInc {α : Type} (s : HolFiniteMapExact Nat InferT)
+    (tvs : Nat) (hw : tWfs s) :
+    (∀ (t : InferT),
+      (∀ uv, uv ∈ s.domain →
+        checkT 0 (fun _ => False) (tWalkstar s (.uvar uv))) →
+      tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t = tWalkstar s t) ∧
+    ∀ (ts : List InferT) (_t : α),
+      (∀ uv, uv ∈ s.domain →
+        checkT 0 (fun _ => False) (tWalkstar s (.uvar uv))) →
+      ∀ t ∈ ts, tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t =
+        tWalkstar s t := by
+  constructor
+  · intro t hchecked
+    exact tWalkstarIgnoreIncType t s tvs hw hchecked
+  · intro ts _t hchecked
+    exact tWalkstarIgnoreIncList ts s tvs hw hchecked
 
 end Flapjack.Compiler.Inference.InferEComplete

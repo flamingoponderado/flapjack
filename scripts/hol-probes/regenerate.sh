@@ -10883,6 +10883,7 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   pure_add_constraints_swap_lemma_typed pure_add_constraints_swap_typed \
   extend_t_vR_WF_typed not_t_oc_typed FDOM_extend_typed \
   pure_add_constraints_exists_typed check_t_t_walkstar_typed \
+  t_walkstar_ignore_inc_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

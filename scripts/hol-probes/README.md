@@ -11280,9 +11280,9 @@ pure-constraint lemmas at the top of `infer_eCompleteScript.sml`:
 `pure_add_constraints_success`, `t_compat_pure_add_constraints_1`,
 `t_compat_pure_add_constraints_2`, `pure_add_constraints_functional`,
 `pure_add_constraints_swap_lemma`, `pure_add_constraints_swap`,
-`extend_t_vR_WF`, `not_t_oc`, `FDOM_extend`, `pure_add_constraints_exists`
-and `check_t_t_walkstar`. Statement types are parsed from the exact source
-statements with `show_types` on.
+`extend_t_vR_WF`, `not_t_oc`, `FDOM_extend`, `pure_add_constraints_exists`,
+`check_t_t_walkstar` and `t_walkstar_ignore_inc`. Statement types are parsed
+from the exact source statements with `show_types` on.
 Regenerate with
 `HOL_PROBE_ONLY=infer_e_complete_probeScript.sml scripts/hol-probes/regenerate.sh`
 using the pinned CakeML and HOL revisions. This is source-review evidence,

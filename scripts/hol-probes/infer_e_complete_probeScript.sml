@@ -104,3 +104,14 @@ val _ = print_term (Parse.Term `
   t_wfs s ⇒
   !tvs (uvars:num ->bool) t. check_t tvs {} (t_walkstar s t) ⇒ check_t tvs (FDOM s) t`);
 val _ = print "\n";
+
+val _ = print "t_walkstar_ignore_inc_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ⇒
+  (!t.(!uv. uv ∈ FDOM s ⇒ check_t 0 {} (t_walkstar s (Infer_Tuvar uv)))
+  ⇒
+  t_walkstar (infer_deBruijn_inc tvs o_f s) t = t_walkstar s t) ∧
+  (!ts. (!t.(!uv. uv ∈ FDOM s ⇒ check_t 0 {} (t_walkstar s (Infer_Tuvar uv)))
+  ⇒
+  EVERY (\t. t_walkstar (infer_deBruijn_inc tvs o_f s) t = t_walkstar s t) ts))`);
+val _ = print "\n";
