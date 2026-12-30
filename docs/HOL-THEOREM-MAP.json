@@ -143057,6 +143057,13 @@
   "reviewer": "Compared HOL source and convert_t_subst_replay_typed: the two conjuncts independently quantify the declarative type or list, name list and inference-type list, preserving equal-length and free-variable checks and the complete substitution equalities. The canonical alist-to-finite-map producer retains first-match behavior, including duplicate names, and is separately reviewed."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "db_subst_infer_subst_swap",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Walkstar.lean", "lean_name": "dbSubstInferSubstSwap",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with db_subst_infer_subst_swap_typed in infer_sound_probe.out: two conjuncts for a type t and a list ts, each with binders s, tvs, uvar and n (all Nat), and the single conjunction premise t_wfs s, count (uvar + tvs) ⊆ FDOM s, every uv in FDOM s satisfies check_t n {} of its normalized uvar, and check_t tvs (FDOM s) t (or EVERY check_t over ts). The type conclusion equates convert_t (t_walkstar s (infer_deBruijn_subst (MAP (fun i => uvar (uvar + i)) (COUNT_LIST tvs)) t)) with deBruijn_subst 0 (MAP (convert_t o t_walkstar s) (MAP ...)) (convert_t (t_walkstar (infer_deBruijn_inc tvs o_f s) t)), and the list conclusion is the corresponding pointwise MAP equality. Lean renders COUNT_LIST as List.range, FDOM s as s.domain, EVERY as pointwise membership, and the value-shifted map infer_deBruijn_inc tvs o_f s as s.map2 (fun p => inferDeBruijnInc tvs p.2). The same-module witness holFmapAsFiniteSupportParamWitness_dbSubstInferSubstSwap_s covers the canonical map parameter s. The walkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. The proof follows the source induction with private dbSubstInferSubstSwapEnvType/List helpers using incWfs, walkstarInc2, convertInc, subst_inc_cancel and deBruijnInc_zero. Length note: HOL is 52 lines from the Theorem line through QED (76-127); Lean is 34 lines plus 113 lines of private helpers, 147 including helpers (about 2.8x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "db_subst_infer_subst_swap3",
   "lean_path": "Flapjack/Compiler/Inference/EnvRel/Walkstar.lean", "lean_name": "dbSubstInferSubstSwap3",
   "statement_status": "reviewed_fmap_as_finite_support_parameters", "fmap_as_finite_support_parameters": ["s"],

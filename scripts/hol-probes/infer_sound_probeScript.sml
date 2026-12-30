@@ -69,3 +69,35 @@ val _ = print_term (Parse.Term `
        convert_t)
       ts))`);
 val _ = print "\n";
+
+val _ = print "db_subst_infer_subst_swap_typed=";
+val _ = print_term (Parse.Term `
+ (!t s tvs uvar n.
+  t_wfs s ∧
+  count (uvar + tvs) ⊆ FDOM s ∧
+  (!uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  check_t tvs (FDOM s) t
+  ⇒
+  (convert_t
+    (t_walkstar s
+       (infer_deBruijn_subst
+          (MAP (λn. Infer_Tuvar (uvar + n)) (COUNT_LIST tvs))
+          t)) =
+   deBruijn_subst 0
+    (MAP (convert_t o t_walkstar s)
+       (MAP (λn. Infer_Tuvar (uvar + n)) (COUNT_LIST tvs)))
+    (convert_t (t_walkstar (infer_deBruijn_inc tvs o_f s) t)))) ∧
+ (!ts s tvs uvar n.
+  t_wfs s ∧
+  count (uvar + tvs) ⊆ FDOM s ∧
+  (!uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  EVERY (\t. check_t tvs (FDOM s) t) ts ⇒
+  (MAP (convert_t o
+       t_walkstar s o
+       infer_deBruijn_subst (MAP (λn. Infer_Tuvar (uvar + n)) (COUNT_LIST tvs)))
+      ts =
+   MAP (deBruijn_subst 0 (MAP (convert_t o t_walkstar s) (MAP (λn. Infer_Tuvar (uvar + n)) (COUNT_LIST tvs))) o
+       convert_t o
+       t_walkstar (infer_deBruijn_inc tvs o_f s))
+      ts))`);
+val _ = print "\n";
