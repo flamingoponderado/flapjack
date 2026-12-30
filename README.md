@@ -187,11 +187,14 @@ in both compilers would not show up.
 
 ### Compile in the Lean kernel
 
-You can instead have the kernel check the compiled bytes, with no native
-execution to trust. State that the compiler definition applied to your program
-equals a literal list of bytes, and prove it by evaluation.
+You can instead have the kernel check the compiled bytes, so that you do not have
+to trust a native run of the Flapjack compiler. You still trust Lean's kernel and
+the `lean` binary that runs it, which is itself native code on the same runtime.
+State that the compiler definition applied to your program equals a literal list
+of bytes, and prove it by evaluation.
 
-First, let native code propose the program's syntax tree and its bytes:
+First, let native code propose the program's syntax tree and its bytes. After
+`lake build`, save this as `Propose.lean` and run `lake env lean Propose.lean`:
 
 ```lean
 import Flapjack.RiscV.NativeSource
@@ -232,8 +235,8 @@ theorem program_compiles :
 
 Save it as `Program.lean` and run `lake env lean Program.lean`. The last command
 should list only `propext`, `Classical.choice` and `Quot.sound`. Do not use
-`native_decide`: it trusts native execution again. A wrong byte makes the proof
-fail, so the first step does not have to be trusted.
+`native_decide`: it trusts a native run of the compiler again. A wrong byte makes
+the proof fail, so the first step does not have to be trusted.
 
 Things to know before relying on this:
 
@@ -241,11 +244,18 @@ Things to know before relying on this:
   5.4 GB of memory. A program with two functions, a loop and an FFI call (1,256
   bytes) took 61 seconds and 10 GB.
 - **It starts from the syntax tree, not the source text.** You still trust the
-  parser, or have to read the tree. The theorem above also covers only the code
-  bytes: not the bitmaps, the static checks or the assembly file around them.
+  parser, or have to read the tree. The static checks and the assembly file
+  around the bytes are not covered either.
+- **It leaves out the backend guards.** `flapjack-compile` also rejects programs
+  containing operations the backend would silently drop or instructions it cannot
+  encode. `compileDeclarations` has no such guards, so the theorem does not show
+  that `flapjack-compile` accepts the program. When it does, the results agree
+  (`compileProgAsmFastChecked_ok_agrees`).
 - **It is not a correctness proof by itself.** It says what the compiler
   produces. To conclude anything about execution, combine it with the correctness
-  theorem and prove that theorem's premises for your program and machine.
+  theorem and prove that theorem's premises for your program and machine. That
+  theorem also needs the bitmaps and the final configuration, which
+  `artifact.1` drops, so prove the equation for the whole result.
 - **It covers the Pancake compiler.** We have not tried it with the CakeML
   front end.
 
