@@ -181269,6 +181269,13 @@
   "lean_path": "Flapjack/Compiler/Inference/TypeEDeterm/PairComplete.lean", "lean_name": "envRelSoundWeaken",
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["s"],
-  "reviewer": "Source comparison with env_rel_sound_weaken_typed in type_eDeterm_probe.out: free variables ienv, tenv, tenvE, s in first-occurrence order, one conjunction of env_rel_sound FEMPTY ienv tenv tenvE and t_wfs s, implying env_rel_sound s ienv tenv tenvE. The finite-map parameter s has same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundWeaken_s; HolFiniteMapExact.holEmpty renders FEMPTY in the relation. tschemeApproxModel's normalizer equals HOL's only under t_wfs, which the theorem carries; no other statement difference."
+  "reviewer": "Source comparison with env_rel_sound_weaken_typed in type_eDeterm_probe.out, replaying the source with GEN_ALL: the explicit quantifier order is tenvE, tenv, s, ienv, matched by Lean's binders. One conjunction of env_rel_sound FEMPTY ienv tenv tenvE and t_wfs s implies env_rel_sound s ienv tenv tenvE. The finite-map parameter s has same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundWeaken_s; HolFiniteMapExact.holEmpty renders FEMPTY in the relation. tschemeApproxModel's normalizer equals HOL's only under t_wfs, which the theorem carries; no other statement difference. Length note: HOL is 7 lines from the Theorem line through QED (233-239). Lean is 23 lines including the parameter witness (about 3.3x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/type_eDetermScript.sml", "hol_name": "infer_e_type_pe_determ",
+  "lean_path": "Flapjack/Compiler/Inference/TypeEDeterm/PairComplete.lean", "lean_name": "inferETypePEDeterm",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst", "s"],
+  "reviewer": "Source comparison with infer_e_type_pe_determ_typed in type_eDeterm_probe.out: explicit binders loc, ienv, p, e, st, st', t, t', tenv', s in HOL order, then free variables tenv and ss in first-occurrence order; the seven HOL premises are one conjunction, including ALL_DISTINCT (MAP FST tenv') as Nodup, ienv_ok {}, env_rel_complete FEMPTY ienv tenv Empty, both inference runs from init_infer_state ss, the unification result s, and EVERY check_t on tenv' as a membership universal. Conclusion is type_pe_determ tenv Empty p e. InferState.subst and universal map s use the relation qualifier with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState; HolFiniteMapExact.holEmpty renders FEMPTY. tUnifyModel/tWalkstar models equal HOL only under tWfs, carried by the theorem; no other statement difference. Length note: HOL is 26 lines from the Theorem line through QED (168-193). Lean is 108 lines (about 4.2x), disclosed over 2x."
 }
 ]

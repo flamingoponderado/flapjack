@@ -59,9 +59,12 @@ val _ = print_term (Parse.Term `
 val _ = print "\n";
 
 val _ = print "env_rel_sound_weaken_typed=";
-val _ = print_term (Parse.Term `
+val env_rel_sound_weaken_term = Parse.Term `
   env_rel_sound FEMPTY ienv tenv tenvE ∧ t_wfs s ⇒
-   env_rel_sound s ienv tenv tenvE`);
+   env_rel_sound s ienv tenv tenvE`;
+val env_rel_sound_weaken_gen =
+  GEN_ALL (mk_oracle_thm "probe" ([], env_rel_sound_weaken_term));
+val _ = print_term (concl env_rel_sound_weaken_gen);
 val _ = print "\n";
 
 val _ = print "type_pe_determ_infer_e_typed=";

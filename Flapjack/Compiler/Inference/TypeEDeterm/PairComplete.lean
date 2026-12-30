@@ -38,6 +38,7 @@ open Flapjack Flapjack.AstHOL Flapjack.Misc.Location
   Flapjack.Compiler.Inference.InferEComplete
   Flapjack.Compiler.Inference.EnvRel
   Flapjack.TypeSysProps
+  Flapjack.Translator.Monadic.MonadBase
 
 private theorem holALookup_unique {α β : Type} (entries : List (α × β)) (key : α)
     (hnd : (entries.map Prod.fst).Nodup) {v w : β}
@@ -455,8 +456,8 @@ lines from the Theorem line through QED (233-239). Lean is 23 lines including
 the parameter witness (about 3.3x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "env_rel_sound_weaken"
   (fmap_as_finite_support_parameters := [s])]
-theorem envRelSoundWeaken (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp)
-    (s : HolFiniteMapExact Nat InferT)
+theorem envRelSoundWeaken (tenvE : TenvValExp) (tenv : TypeEnv)
+    (s : HolFiniteMapExact Nat InferT) (ienv : Env)
     (h : envRelSoundModel HolFiniteMapExact.holEmpty ienv tenv tenvE ∧ tWfs s) :
     envRelSoundModel s ienv tenv tenvE := by
   rcases h with ⟨hrel, hw⟩
@@ -472,5 +473,124 @@ theorem envRelSoundWeaken (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp)
   exact tschemeApproxWeakening (numTvs tenvE) (numTvs tenvE)
     HolFiniteMapExact.holEmpty s ts (tvs', unconvertT t')
     ⟨happrox, hw, hemptySub, Nat.le_refl _⟩
+
+/-- Original `infer_e_type_pe_determ`: when expression and pattern inference run
+from the initial state and their results unify to a substitution checking every
+bound pattern type, the pattern/expression typing pair is deterministic. The
+inference models and walkstar are equal to HOL's definitions for well-formed
+substitutions only. Length note: HOL is 26 lines from the Theorem line through
+QED (168-193). Lean is 108 lines (about 4.2x), disclosed over 2x. -/
+@[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml"
+  "infer_e_type_pe_determ"
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
+theorem inferETypePEDeterm (loc : LocErrInfo) (ienv : Env) (p : Pat)
+    (e : AstHOL.Exp) (st st' : InferState) (t t' : InferT)
+    (tenv' : List (MlString × InferT)) (s : HolFiniteMapExact Nat InferT)
+    (tenv : TypeEnv) (ss : InferState)
+    (h : (tenv'.map Prod.fst).Nodup ∧
+      ienvOk (fun _ => False) ienv ∧
+      envRelCompleteModel HolFiniteMapExact.holEmpty ienv tenv .empty ∧
+      inferExpModel loc ienv e (initInferState ss) = (.success t, st) ∧
+      inferPatternModel loc ienv p st = (.success (t', tenv'), st') ∧
+      tUnifyModel st'.subst t t' = some s ∧
+      (∀ entry ∈ tenv', checkT 0 (fun _ => False) (tWalkstar s entry.2))) :
+    typePeDeterm tenv .empty p e := by
+  rcases h with ⟨hdistinct, hiok, hrel, hrunE, hrunP, hunify, hcheckEvery⟩
+  have hpatNames : patBindings p = tenv'.map Prod.fst :=
+    inferPatternBindings.1 loc ienv p st t' tenv' st' hrunP
+  have hdistinctPat : (patBindings p).Nodup := by
+    rw [hpatNames]
+    exact hdistinct
+  have hrel0 : envRelCompleteModel HolFiniteMapExact.holEmpty ienv tenv
+      (bindTvar 0 .empty) := by
+    simpa [bindTvar] using hrel
+  have hwSt : tWfs st.subst :=
+    inferExpWfs.1 loc ienv e (initInferState ss) st t
+      ⟨hrunE, tWfs_initInferState ss⟩
+  have hwSt' : tWfs st'.subst :=
+    inferPatternWfs.1 loc ienv p st t' tenv' st' ⟨hwSt, hrunP⟩
+  have hwS : tWfs s := tUnifyWfs st'.subst t t' s ⟨hwSt', hunify⟩
+  unfold typePeDeterm
+  intro t1 bindings1 t2 bindings2 hty
+  rcases hty with ⟨hp1, he1, hp2, he2⟩
+  have he1' : TypeE tenv (bindTvar 0 .empty) e t1 := by
+    simpa [bindTvar] using he1
+  have he2' : TypeE tenv (bindTvar 0 .empty) e t2 := by
+    simpa [bindTvar] using he2
+  obtain ⟨ta, tpA, nb1, sta, stpA, sa, csa, sa', hrunEA, hrunPA, huniA,
+      hsubA, _, _, _, _, _, _, hconvA⟩ :=
+    inferPEComplete ienv tenv 0 p t1 bindings1 e loc ss
+      ⟨hiok, hrel0, hdistinctPat, hp1, he1'⟩
+  obtain ⟨tb, tpB, nb2, stb, stpB, sb, csb, sb', hrunEB, hrunPB, huniB,
+      hsubB, _, _, _, _, _, _, hconvB⟩ :=
+    inferPEComplete ienv tenv 0 p t2 bindings2 e loc ss
+      ⟨hiok, hrel0, hdistinctPat, hp2, he2'⟩
+  have hrunEA' := hrunEA
+  rw [hrunE] at hrunEA'
+  simp only [Prod.mk.injEq, Exc.success.injEq] at hrunEA'
+  rcases hrunEA' with ⟨hta, hsta⟩
+  subst ta
+  subst sta
+  have hrunPA' := hrunPA
+  rw [hrunP] at hrunPA'
+  simp only [Prod.mk.injEq, Prod.mk.injEq, Exc.success.injEq] at hrunPA'
+  rcases hrunPA' with ⟨⟨htp, hnb⟩, hstp⟩
+  subst tpA
+  subst nb1
+  subst stpA
+  have hsa : sa = s := by
+    have h := huniA
+    rw [hunify] at h
+    exact (Option.some.inj h).symm
+  subst sa
+  have hrunEB' := hrunEB
+  rw [hrunE] at hrunEB'
+  simp only [Prod.mk.injEq, Exc.success.injEq] at hrunEB'
+  rcases hrunEB' with ⟨htb, hstb⟩
+  subst tb
+  subst stb
+  have hrunPB' := hrunPB
+  rw [hrunP] at hrunPB'
+  simp only [Prod.mk.injEq, Prod.mk.injEq, Exc.success.injEq] at hrunPB'
+  rcases hrunPB' with ⟨⟨htp2, hnb2⟩, hstp2⟩
+  subst tpB
+  subst nb2
+  subst stpB
+  have hsb : sb = s := by
+    have h := huniB
+    rw [hunify] at h
+    exact (Option.some.inj h).symm
+  subst sb
+  have hpureA : pureAddConstraints s csa sa' := by
+    have hp := hsubA
+    unfold subCompletion at hp
+    exact hp.1
+  have hpureB : pureAddConstraints s csb sb' := by
+    have hp := hsubB
+    unfold subCompletion at hp
+    exact hp.1
+  have hcompatA : tCompat s sa' :=
+    (pureAddConstraintsSuccess s csa sa' ⟨hwS, hpureA⟩).2.2.1
+  have hcompatB : tCompat s sb' :=
+    (pureAddConstraintsSuccess s csb sb' ⟨hwS, hpureB⟩).2.2.1
+  have hwalkA : ∀ entry ∈ tenv',
+      tWalkstar sa' entry.2 = tWalkstar s entry.2 := by
+    intro entry hentry
+    have hfix := tWalkstarNoVars 0 (tWalkstar s entry.2) sa'
+      ⟨hcompatA.2.1, hcheckEvery entry hentry⟩
+    exact (hcompatA.2.2 entry.2).symm.trans hfix
+  have hwalkB : ∀ entry ∈ tenv',
+      tWalkstar sb' entry.2 = tWalkstar s entry.2 := by
+    intro entry hentry
+    have hfix := tWalkstarNoVars 0 (tWalkstar s entry.2) sb'
+      ⟨hcompatB.2.1, hcheckEvery entry hentry⟩
+    exact (hcompatB.2.2 entry.2).symm.trans hfix
+  have hconvList : convertEnv sa' tenv' = convertEnv sb' tenv' := by
+    unfold convertEnv
+    apply List.map_congr_left
+    intro entry hentry
+    rcases entry with ⟨name, ty⟩
+    rw [hwalkA (name, ty) hentry, hwalkB (name, ty) hentry]
+  exact hconvList
 
 end Flapjack.Compiler.Inference.TypeEDeterm
