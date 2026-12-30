@@ -10872,6 +10872,7 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
 
 run_probe infer_sound_probeScript.sml infer_sound_probe.out \
   letrec_lemma2_typed sub_completion_empty_typed generalise_none_typed \
+  db_subst_infer_subst_swap2_typed \
   "$cake_dir/compiler/inference/proofs/inferSoundScript.sml" \
   "$cake_dir/compiler/inference"
 

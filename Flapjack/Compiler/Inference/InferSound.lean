@@ -4,7 +4,9 @@ public import Flapjack.Compiler.Inference.EnvRel.Relation
 public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Infer.Generalise
 public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
+public import Flapjack.Compiler.Inference.Infer.DeBruijn
 public import Flapjack.Compiler.Inference.Unify.Walkstar
+public import Flapjack.TypeSysProps.DbSubst
 public import Mathlib.Data.Set.Image
 
 @[expose] public section
@@ -327,6 +329,127 @@ theorem generaliseNone :
     exact generaliseNoneType t s0 t' x h.1 h.2
   · intro ts s0 ts' x h
     exact generaliseNoneList ts s0 ts' x h.1 h.2
+
+private theorem checkTListForall {n : Nat} {uvars : Nat → Prop} {ts : List InferT} :
+    checkTList n uvars ts ↔ ∀ t ∈ ts, checkT n uvars t := by
+  induction ts with
+  | nil => simp
+  | cons t ts ih =>
+    simp only [checkTList_cons, List.mem_cons, forall_eq_or_imp, ih]
+
+mutual
+private theorem dbSubstInferSubstSwap2Type (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (tvs : Nat) (hw : tWfs s)
+    (hcheck : checkT tvs (fun _ => False) t) :
+    convertT (tWalkstar s
+        (inferDeBruijnSubst ((List.range tvs).map InferT.uvar) t)) =
+      deBruijnSubst 0
+        (((List.range tvs).map InferT.uvar).map
+          (fun x => convertT (tWalkstar s x))) (convertT t) := by
+  cases t with
+  | uvar v => simp at hcheck
+  | varDb k =>
+    have hk : k < tvs := by simpa using hcheck
+    have hklen : k < ((List.range tvs).map InferT.uvar).length := by
+      simpa using hk
+    have hinfer : inferDeBruijnSubst ((List.range tvs).map InferT.uvar) (.varDb k)
+        = .uvar k := by
+      rw [(inferDeBruijnSubstAlt ((List.range tvs).map InferT.uvar) k [] 0).1]
+      simp only [dite_eq_left hklen, List.getElem_map]
+      rw [List.getElem_range (by simpa using hk)]
+    rw [hinfer]
+    have hcond : 0 ≤ k ∧ k < (((List.range tvs).map InferT.uvar).map
+        (fun x => convertT (tWalkstar s x))).length + 0 := by
+      simp only [List.length_map, List.length_range, Nat.add_zero]
+      omega
+    simp only [convertT, deBruijnSubst, dite_eq_left hcond, Nat.sub_zero]
+    rw [List.getElem_map, List.getElem_map, List.getElem_range (by simpa using hk)]
+  | app ts tc =>
+    have hlist : checkTList tvs (fun _ => False) ts := by
+      simpa [checkT] using hcheck
+    have hforall : ∀ t ∈ ts, checkT tvs (fun _ => False) t :=
+      checkTListForall.mp hlist
+    have hrec := dbSubstInferSubstSwap2List ts s tvs hw hforall
+    rw [(inferDeBruijnSubstAlt ((List.range tvs).map InferT.uvar) 0 ts tc).2.1]
+    rw [(tWalkstarEqn1 s 0
+      (ts.map (inferDeBruijnSubst ((List.range tvs).map InferT.uvar))) tc hw).2]
+    rw [convertTEqn.2]
+    have hdb : deBruijnSubst 0
+        (((List.range tvs).map InferT.uvar).map
+          (fun x => convertT (tWalkstar s x)))
+        (convertT (.app ts tc)) =
+        .app ((ts.map convertT).map (deBruijnSubst 0
+          (((List.range tvs).map InferT.uvar).map
+            (fun x => convertT (tWalkstar s x))))) tc := by
+      rw [convertTEqn.2]
+      simp only [deBruijnSubst, TypeSysProps.deBruijnSubstList_eq_map]
+    rw [hdb]
+    simp only [List.map_map, Function.comp_def] at hrec ⊢
+    rw [hrec]
+termination_by sizeOf t
+
+private theorem dbSubstInferSubstSwap2List (ts : List InferT)
+    (s : HolFiniteMapExact Nat InferT) (tvs : Nat) (hw : tWfs s)
+    (hcheck : ∀ t ∈ ts, checkT tvs (fun _ => False) t) :
+    ts.map (fun t => convertT (tWalkstar s
+        (inferDeBruijnSubst ((List.range tvs).map InferT.uvar) t))) =
+      ts.map (fun t => deBruijnSubst 0
+        (((List.range tvs).map InferT.uvar).map
+          (fun x => convertT (tWalkstar s x))) (convertT t)) := by
+  cases ts with
+  | nil => rfl
+  | cons t ts =>
+    simp only [List.mem_cons, forall_eq_or_imp] at hcheck
+    simp only [List.map_cons, List.cons.injEq]
+    exact ⟨dbSubstInferSubstSwap2Type t s tvs hw hcheck.1,
+      dbSubstInferSubstSwap2List ts s tvs hw hcheck.2⟩
+termination_by sizeOf ts
+end
+
+/-- The canonical map parameter witness for `db_subst_infer_subst_swap2`. -/
+theorem holFmapAsFiniteSupportParamWitness_dbSubstInferSubstSwap2_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `db_subst_infer_subst_swap2`: normalization commutes with
+substituting the fresh unification variables for the first `tvs` bound variables
+and with conversion, for a checked type and for a checked list.  The source's
+vacuous binders `uvar` and `n` are kept at the independent types `α`, `β` and
+`γ`, `δ`, named `_uvar` and `_n` to silence unused-variable warnings.  The
+walkstar model is equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice. The
+theorem carries the t_wfs s premise.
+Length note: HOL is 30 lines from the Theorem line through QED (723-752);
+Lean is 22 lines plus 75 lines of private helpers, 97 including helpers
+(about 3.2x). -/
+@[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "db_subst_infer_subst_swap2"
+  (fmap_as_finite_support_parameters := [s])]
+theorem dbSubstInferSubstSwap2 {α β γ δ : Type} :
+    (∀ (t : InferT) (s : HolFiniteMapExact Nat InferT) (tvs : Nat)
+      (_uvar : α) (_n : β),
+      tWfs s ∧ checkT tvs (fun _ => False) t →
+      convertT (tWalkstar s
+          (inferDeBruijnSubst ((List.range tvs).map InferT.uvar) t)) =
+        deBruijnSubst 0
+          (((List.range tvs).map InferT.uvar).map
+            (fun x => convertT (tWalkstar s x))) (convertT t)) ∧
+    ∀ (ts : List InferT) (s : HolFiniteMapExact Nat InferT) (tvs : Nat)
+      (_uvar : γ) (_n : δ),
+      tWfs s ∧ (∀ t ∈ ts, checkT tvs (fun _ => False) t) →
+      ts.map (fun t => convertT (tWalkstar s
+          (inferDeBruijnSubst ((List.range tvs).map InferT.uvar) t))) =
+        ts.map (fun t => deBruijnSubst 0
+          (((List.range tvs).map InferT.uvar).map
+            (fun x => convertT (tWalkstar s x))) (convertT t)) := by
+  constructor
+  · intro t s tvs _uvar _n h
+    exact dbSubstInferSubstSwap2Type t s tvs h.1 h.2
+  · intro ts s tvs _uvar _n h
+    exact dbSubstInferSubstSwap2List ts s tvs h.1 h.2
 
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "env_rel_complete_bind"
   (fmap_as_finite_support_result_observations := [Flapjack.HolFiniteMapExact.holEmpty])]

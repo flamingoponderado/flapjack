@@ -42,3 +42,30 @@ val _ = print_term (Parse.Term `
    s' = FEMPTY ∧
    EVERY (check_t 0 {}) ts)`);
 val _ = print "\n";
+
+val _ = print "db_subst_infer_subst_swap2_typed=";
+val _ = print_term (Parse.Term `
+ (!t s tvs uvar n.
+  t_wfs s ∧
+  check_t tvs {} t
+  ⇒
+  (convert_t
+    (t_walkstar s
+       (infer_deBruijn_subst
+          (MAP (λn. Infer_Tuvar n) (COUNT_LIST tvs))
+          t)) =
+   deBruijn_subst 0
+    (MAP (convert_t o t_walkstar s)
+       (MAP (λn. Infer_Tuvar n) (COUNT_LIST tvs)))
+    (convert_t t))) ∧
+ (!ts s tvs uvar n.
+  t_wfs s ∧
+  EVERY (\t. check_t tvs {} t) ts ⇒
+  (MAP (convert_t o
+       t_walkstar s o
+       infer_deBruijn_subst (MAP (λn. Infer_Tuvar n) (COUNT_LIST tvs)))
+      ts =
+   MAP (deBruijn_subst 0 (MAP (convert_t o t_walkstar s) (MAP (λn. Infer_Tuvar n) (COUNT_LIST tvs))) o
+       convert_t)
+      ts))`);
+val _ = print "\n";
