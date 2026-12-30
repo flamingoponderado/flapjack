@@ -2430,8 +2430,10 @@ def validate_inventory(
         if "equal_on_wfs_substitutions" in record:
             if record["equal_on_wfs_substitutions"] is not True:
                 errors.append(f"{key[0]}:{key[1]}: equal_on_wfs_substitutions must be true or absent")
-            if status not in {"reviewed_fmap_as_finite_support",
-                              "reviewed_fmap_as_finite_support_parameters"}:
+            finite_map_fields = sorted(field for field in record if field.startswith("fmap_as_"))
+            if finite_map_fields not in (
+                    ["fmap_as_finite_support"], ["fmap_as_finite_support_parameters"]
+            ) or status != f"reviewed_{finite_map_fields[0]}":
                 errors.append(
                     f"{key[0]}:{key[1]}: equal_on_wfs_substitutions keeps the status of its "
                     "finite-map qualifier"

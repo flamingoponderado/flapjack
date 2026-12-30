@@ -1129,14 +1129,17 @@ The qualifier accompanies exactly one of `fmap_as_finite_support` and
 qualifier keeps its witness and field checks and determines the status; the row
 also records `"equal_on_wfs_substitutions": true`, and its source-comparison note
 names the qualifier and `t_wfs`. The status is never `reviewed_exact`.
-`check_hol_ref_export.py` requires the qualifier on exactly the tagged
-definitions whose elaborated closure (types and definition bodies; theorem proofs
-are not followed) reaches `vwalk`, `walkstar` or `specifiedUnify` in
+The attribute rejects the qualifier on a theorem. For reviewed rows,
+`check_hol_ref_export.py` requires it on exactly the tagged definitions whose
+elaborated closure (types, definition bodies and constructors; theorem proofs are
+not followed) reaches `vwalk`, `walkstar` or `specifiedUnify` in
 `Flapjack.HOL.Unification`. A definition that reaches them but equals HOL's on
 every input belongs in `WFS_UNCONDITIONAL_DEFINITIONS` in that script instead,
-with the reason: `compatible` and `tCompat` conjoin `wfs` or `t_wfs` of both maps,
-and `configOk` uses only the empty substitution. The checks find the dependency; they do not prove equality
-under `t_wfs`, which remains a source-review obligation.
+with the reason: `compatible` and `tCompat` conjoin `wfs` or `t_wfs` of both
+maps, `infer_d` resets the substitution to the empty map before using it, and
+`configOk` uses only the empty substitution. The checks find the dependency; they
+do not prove equality, under `t_wfs` or on every input, which remains a
+source-review obligation.
 
 **Qualify total-function inhabitant instances.** HOL's total functions `EL`,
 `HD`, `THE`, `LAST`, `ALOOKUP`, `LINV` and `ARB` return an unspecified value on

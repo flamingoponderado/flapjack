@@ -754,9 +754,9 @@ end
 
 /-- Original `infer_d_next_id_mono`: declaration inference never decreases the
 next identifier counter.
-The underlying inference model definitions are equal to HOL's definitions for
-well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
-unspecified and Lean makes a choice.
+`infer_d` equals HOL's definition on every input: it resets the substitution to
+the empty map before using it, so no ill-formed substitution reaches `t_unify`
+or `t_walkstar`.
 Length note: HOL is 20 lines from the Theorem line through QED; Lean is 170
 lines (8.5x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_next_id_mono"]

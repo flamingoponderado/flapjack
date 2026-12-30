@@ -1,4 +1,5 @@
 """Fail-closed coverage of the well-formed-substitution domain qualifier."""
+import re
 import runpy
 import unittest
 from pathlib import Path
@@ -73,6 +74,26 @@ class ExportTest(unittest.TestCase):
             EXPORT["validate_export_record"](dict(export(), reaches_wfs_only_rendering="yes"), 1)
 
 
+class ExporterNamesTest(unittest.TestCase):
+    """The exporter skips names a batch does not import, so check that they exist."""
+
+    def test_renderings_and_regressions_are_declared(self):
+        exporter = (SCRIPTS / "HolRefExport.lean").read_text(encoding="utf-8")
+        names = []
+        for definition in ("wfsOnlyRenderings", "wfsClosureRegressions"):
+            body = re.search(rf"def {definition} : List Name :=\s*\[(.*?)\]", exporter, re.S)
+            names += re.findall(r"`([\w.]+)", body.group(1))
+        self.assertEqual(len(names), 6)
+        sources = [path.read_text(encoding="utf-8") for directory in
+                   ("Flapjack/HOL/Unification", "Flapjack/Compiler/Inference/Unify")
+                   for path in (SCRIPTS.parent / directory).rglob("*.lean")]
+        for name in names:
+            namespace, _, short = name.rpartition(".")
+            declaration = re.compile(rf"^(noncomputable )?(def|inductive) {short}\b", re.M)
+            self.assertTrue(any(f"namespace {namespace}\n" in source and declaration.search(source)
+                                for source in sources), name)
+
+
 class ManifestTest(unittest.TestCase):
     def errors(self, record):
         key = (record["lean_path"], record["lean_name"])
@@ -85,6 +106,9 @@ class ManifestTest(unittest.TestCase):
 
     def test_rejects_other_status_value_and_missing_note(self):
         self.assertTrue(self.errors(row(statement_status="reviewed_exact")))
+        self.assertTrue(self.errors(
+            row(statement_status="reviewed_fmap_as_finite_support_parameters")))
+        self.assertTrue(self.errors(row(fmap_as_finite_support_parameters=["s"])))
         self.assertTrue(self.errors(row(**{QUALIFIER: False})))
         self.assertTrue(self.errors(row(reviewer="source comparison")))
 

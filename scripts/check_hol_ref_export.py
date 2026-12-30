@@ -117,6 +117,10 @@ WFS_UNCONDITIONAL_DEFINITIONS = {
     # These conjoin `wfs`/`t_wfs` of both maps, so are false wherever HOL is silent.
     ("Flapjack/HOL/Unification/UnifProps/Compat.lean", "compatible"),
     ("Flapjack/Compiler/Inference/Unify/Compat.lean", "tCompat"),
+    # Only `Dlet` and `Dletrec` use the substitution, both after `init_state`
+    # resets it to the empty map; `t_unify_wfs` keeps it well formed from there.
+    ("Flapjack/Compiler/Inference/Infer/Declaration.lean", "inferDeclModel"),
+    ("Flapjack/Compiler/Inference/Infer/Declaration.lean", "inferDeclsModel"),
     # Applies the normalizer to the fixed empty substitution only.
     ("Flapjack/Compiler/Proofs/CompilerProof.lean", "configOk"),
 }

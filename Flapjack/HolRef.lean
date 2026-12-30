@@ -1645,6 +1645,9 @@ initialize holRefAttribute : ParametricAttribute HolRef ← do
     descr := "original HOL4 declaration (file path and declaration name) ported by this Lean declaration"
     getParam := fun _ stx => parseHolRefAttribute stx
     afterSet := fun decl ref => do
+      if ref.equalOnWfsSubstitutions then
+        if let some (.thmInfo _) := (← getEnv).find? decl then
+          logError m!"{decl}: equal_on_wfs_substitutions is for definitions, not theorems"
       let gcPath := "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml"
       let gcTarget := `Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.stateRel_gcGen
       let gcLemmaTarget := `Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.gcLemma_gen
@@ -2257,7 +2260,8 @@ run_cmd do
       HolRef.qualifierSuffix wfsFieldRef ==
         " (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)" do
     throwError "@[hol] equal_on_wfs_substitutions field syntax regression"
-  let wfsParameterSyntax ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "sub_completion_def"
+  let wfsParameterSyntax ← `(attr| hol
+    "cakeml/compiler/inference/inferScript.sml" "sub_completion_def"
     (fmap_as_finite_support_parameters := [s1, s2]) (equal_on_wfs_substitutions))
   let wfsParameterRef ← Lean.Elab.Command.liftCoreM (parseHolRefAttribute wfsParameterSyntax)
   unless wfsParameterRef.equalOnWfsSubstitutions &&
@@ -2267,11 +2271,13 @@ run_cmd do
     ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
       (equal_on_wfs_substitutions)),
     ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
-      (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions) (equal_on_wfs_substitutions)),
+      (fmap_as_finite_support := [subst])
+      (equal_on_wfs_substitutions) (equal_on_wfs_substitutions)),
     ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
       (fmap_as_finite_support_result) (equal_on_wfs_substitutions)),
     ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
-      (fmap_as_finite_support := [subst]) (words_as_type_indexed_bitvec) (equal_on_wfs_substitutions))]
+      (fmap_as_finite_support := [subst])
+      (words_as_type_indexed_bitvec) (equal_on_wfs_substitutions))]
   for badWfsSyntax in badWfsSyntaxes do
     let rejected ← Lean.Elab.Command.liftCoreM do
       try

@@ -19,9 +19,8 @@ def initialInferState (nextId : Nat) : InferState :=
 /-- Source-shaped `infertype_prog`: run declaration inference from the initial
 state and extend the input environment on success. The signature exposes no
 finite-map carrier, so the tag awaits a body-only state qualifier. It does not
-need `equal_on_wfs_substitutions`: `inferDeclsModel` carries that limit, but this
-definition fixes the empty initial substitution, which is well formed. No theorem
-states yet that every later substitution of the run stays well formed. -/
+need `equal_on_wfs_substitutions`: `inferDeclsModel` equals HOL's definition on
+every input, because each `Dlet` and `Dletrec` first resets the substitution. -/
 noncomputable def infertypeProg (ienv : Env) (prog : List AstHOL.Dec) :
     Exc Env (Option Locs × MlString) :=
   match (inferDeclsModel ienv prog (initialInferState startTypeId)).1 with
@@ -30,8 +29,7 @@ noncomputable def infertypeProg (ienv : Env) (prog : List AstHOL.Dec) :
 
 /-- Source-shaped `infertype_prog_inc`: run declaration inference from the
 given identifier counter and return the updated counter on success. It is untagged
-for the same reason as `infertypeProg`, and fixes the same empty initial
-substitution. -/
+for the same reason as `infertypeProg`. -/
 noncomputable def infertypeProgInc (input : Env × Nat) (prog : List AstHOL.Dec) :
     Exc (Env × Nat) (Option Locs × MlString) :=
   let (ienv, nextId) := input
