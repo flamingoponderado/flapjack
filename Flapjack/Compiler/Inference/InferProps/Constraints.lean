@@ -123,7 +123,8 @@ HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries
 the tWfs s1 premise.
 Length note: HOL is 13 lines from the Theorem line through QED; Lean is 40
-lines (3.1x). -/
+lines including the private helper `pureAddConstraintsAppend2` (3.1x); the
+theorem is 19. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_apply"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem pureAddConstraintsApply (s1 : HolFiniteMapExact Nat InferT)

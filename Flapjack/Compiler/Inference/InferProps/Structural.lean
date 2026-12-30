@@ -193,7 +193,7 @@ The underlying inference model definitions are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice.
 Length note: HOL is 17 lines from the Theorem line through QED; Lean is 38
-lines (2.2x). -/
+lines including the private helper `constraintsStep` (2.2x); the theorem is 20. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_p_constraints"
   (fmap_as_finite_support := [subst])]
 theorem inferPatternConstraints :

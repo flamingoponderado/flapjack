@@ -314,7 +314,8 @@ theorem parse_prog_correct0 (s : List (Token × Locs))
     exactly when `parse_prog` succeeds with empty remaining input.  Length
     note: HOL is 16 lines from the Theorem line through QED; the Lean
     theorem body is 16 lines, using `parse_prog_correct0`, and shares the
-    file's 337-line helper total (about 4.3x whole for the file). -/
+    352-line file helper total (about 5.3x for the whole file with both
+    theorem blocks counted). -/
 @[hol "cakeml/compiler/parsing/proofs/parserProofScript.sml" "parse_prog_correct"]
 theorem parse_prog_correct (s : List (Token × Locs)) (a : List Dec) :
     (parse s = none ↔ ∃ fl fe, parseProg s = .failure fl fe) ∧
