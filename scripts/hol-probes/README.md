@@ -11302,3 +11302,13 @@ Regenerate with
 `HOL_PROBE_ONLY=infer_e_complete_probeScript.sml scripts/hol-probes/regenerate.sh`
 using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
+
+`type_eDeterm_probe.out` captures the typed source statements of
+`infer_pe_complete`, `unconvert_11`, `infer_e_type_pe_determ`,
+`env_rel_sound_weaken`, `type_pe_determ_infer_e` and
+`infer_funs_complete` from `type_eDetermScript.sml`. Statement types are parsed
+from the exact source statements with `show_types` on.
+Regenerate with
+`HOL_PROBE_ONLY=type_eDeterm_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.

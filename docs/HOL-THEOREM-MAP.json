@@ -181249,5 +181249,26 @@
   "fmap_as_finite_support_relation": ["InferState.subst", "s"],
   "fmap_as_finite_support_existentials": ["s0"],
   "reviewer": "Source comparison with infer_e_complete_typed in infer_e_complete_probe.out: three conjuncts for type_e, type_es and type_funs. Each conjunct binds tenv tenvE e (or es, ts, funs, env) and t first, then for each loc the explicit state/map list loc s ienv st constraints, with the single conjunction premise ienv_ok (count st.next_uvar) ienv ∧ t_wfs st.subst ∧ FDOM st.subst ⊆ count st.next_uvar ∧ sub_completion (num_tvs tenvE) st.next_uvar st.subst constraints s ∧ FDOM s = count st.next_uvar ∧ env_rel_complete s ienv tenv tenvE. The conclusions existentially quantify t' st' and the completed map s0 (HOL s') and constraints', with infer_e/infer_es/infer_funs success, sub_completion, FDOM subset/equality, t_compat s s0 and the source conversion equality (type names, List.map conversion for lists and the SND bindings map for functions). The relation qualifier names the InferState.subst field and the standalone map s with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState; the existential qualifier names s0 with the same-module witness holFmapAsFiniteSupportExistentialWitness_inferEComplete_s0. The substitution, unification and walkstar models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof follows the source strong induction with a mixed TypeE/TypeEs/TypeFuns/TypeBranches recursor, shared extendOneProps/extendMultiProps/addConstraintCompletion/pureAddConstraintsSwap/tCompatBiGround/checkTLess/envRelComplete helpers, and per-case inferPComplete, inferPesComplete, constrainOpComplete, fresh-uvar allocation, letrec environment construction and match-branch closure reasoning. Length note: HOL is 1,060 lines from the Theorem line through QED (1767-2826); Lean is 2,580 lines including private helpers and witnesses (about 2.4x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/type_eDetermScript.sml", "hol_name": "infer_pe_complete",
+  "lean_path": "Flapjack/Compiler/Inference/TypeEDeterm/PairComplete.lean", "lean_name": "inferPEComplete",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_existentials",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "fmap_as_finite_support_existentials": ["s", "s0"],
+  "reviewer": "Source comparison with infer_pe_complete_typed in type_eDeterm_probe.out: free variables ienv, tenv, tvs, p, t1, tenv1, e, loc, ss in first-occurrence order, with the five HOL premises as one conjunction. The existentials are t, t', new_bindings, st, st', s, constrs and final completion s' (named s0 in Lean). EVERY on new_bindings is rendered as a membership universal. InferState.subst has the same-module relation witness holFmapAsFiniteSupportRelationWitness_InferState; existential maps s and s0 have witnesses holFmapAsFiniteSupportExistentialWitness_inferPEComplete_s and holFmapAsFiniteSupportExistentialWitness_inferPEComplete_s0. HolFiniteMapExact.holEmpty is the canonical FEMPTY rendering in envRelCompleteModel. tUnifyModel, tWalkstar, subCompletion and convertEnv equal HOL only under tWfs; the theorem carries the resulting premises. No other statement difference. Length note: HOL is 118 lines from the Theorem line through QED (29-146). Lean is 377 lines including private lookup, environment helpers and witnesses (about 3.2x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/type_eDetermScript.sml", "hol_name": "unconvert_11",
+  "lean_path": "Flapjack/Compiler/Inference/TypeEDeterm/PairComplete.lean", "lean_name": "unconvert11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with unconvert_11_typed in type_eDeterm_probe.out: binders t1 and t2 in first-occurrence order, one conjunction of the two check_freevars 0 [] closures, and the equivalence between unconvert_t equality and source type equality. No representation qualifier applies; the proof uses the checked closed conversion roundtrip."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/type_eDetermScript.sml", "hol_name": "env_rel_sound_weaken",
+  "lean_path": "Flapjack/Compiler/Inference/TypeEDeterm/PairComplete.lean", "lean_name": "envRelSoundWeaken",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with env_rel_sound_weaken_typed in type_eDeterm_probe.out: free variables ienv, tenv, tenvE, s in first-occurrence order, one conjunction of env_rel_sound FEMPTY ienv tenv tenvE and t_wfs s, implying env_rel_sound s ienv tenv tenvE. The finite-map parameter s has same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundWeaken_s; HolFiniteMapExact.holEmpty renders FEMPTY in the relation. tschemeApproxModel's normalizer equals HOL's only under t_wfs, which the theorem carries; no other statement difference."
 }
 ]

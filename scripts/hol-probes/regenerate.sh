@@ -10903,6 +10903,13 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
+  infer_pe_complete_typed unconvert_11_typed \
+  infer_e_type_pe_determ_typed env_rel_sound_weaken_typed \
+  type_pe_determ_infer_e_typed infer_funs_complete_typed \
+  "$cake_dir/compiler/inference/proofs/type_eDetermScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
   tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \
