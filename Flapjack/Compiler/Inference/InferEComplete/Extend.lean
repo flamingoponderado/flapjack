@@ -352,9 +352,9 @@ and the standalone map `s`, with the same-module carrier witness
 and walkstar models are equal to HOL's definitions for well-formed
 substitutions only.  Outside t_wfs HOL leaves t_unify/t_walkstar unspecified
 and Lean makes a choice.  The premises include t_wfs of both substitutions.
-Length note: HOL is 188 lines from the Theorem line through QED (659-846). Lean
+Length note: HOL is 83 lines from the Theorem line through QED (659-741). Lean
 is 148 lines plus 28 lines of a private lookup helper, 176 including helpers
-(about 0.9x). -/
+(about 2.1x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "extend_multi_props"
   (fmap_as_finite_support_relation := [InferState.subst, s])]

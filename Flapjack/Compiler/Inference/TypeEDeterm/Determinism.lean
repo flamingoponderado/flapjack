@@ -264,7 +264,9 @@ private theorem holFmapAsFiniteSupportRelationWitness_InferState :
 the initial state unify to `s`, and the pattern/expression pair is
 deterministically typed, then every pattern binding is closed after walking
 under `s`. The inference models and walkstar are equal to HOL's definitions for
-well-formed substitutions only. Length note: HOL is 200 lines from the Theorem
+well-formed substitutions only. This theorem has no `t_wfs` premise, as in HOL;
+the runs start from `init_infer_state`, so the substitutions involved are well
+formed as a consequence. Length note: HOL is 200 lines from the Theorem
 line through QED (241-440). Lean is 513 lines including private helpers and
 witnesses (about 2.6x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml"

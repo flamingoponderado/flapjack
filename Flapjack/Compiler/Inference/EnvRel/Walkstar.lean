@@ -202,9 +202,9 @@ is `{k | k < uvar + tvs}` and `FDOM s` is `s.domain`.  The walkstar model is
 equal to HOL's definition for well-formed substitutions only.  Outside t_wfs
 HOL leaves t_walkstar unspecified and Lean makes a choice.  The theorem
 carries the t_wfs s premise.
-Length note: HOL is 52 lines from the Theorem line through QED (76-127).
+Length note: HOL is 51 lines from the Theorem line through QED (76-126).
 Lean is 34 lines plus 113 lines of private helpers, 147 including helpers
-(about 2.8x). -/
+(about 2.9x). -/
 @[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "db_subst_infer_subst_swap"
   (fmap_as_finite_support_parameters := [s])]
 theorem dbSubstInferSubstSwap :

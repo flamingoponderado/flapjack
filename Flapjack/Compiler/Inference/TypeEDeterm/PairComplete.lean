@@ -181,8 +181,10 @@ private theorem holFmapAsFiniteSupportExistentialWitness_inferPEComplete_s0
 pattern inference yields a final completion that unifies their types, checks the
 pattern bindings and converts to the declarative environment. The underlying
 completion and walkstar models are equal to HOL's definitions for well-formed
-substitutions only. HOL's final completion map `s'` is named `s0` in Lean to
-avoid a prime-suffixed existential witness name. Length note: HOL is 118 lines
+substitutions only. This theorem has no `t_wfs` premise, as in HOL; the runs
+start from `init_infer_state`, so the substitutions involved are well formed as
+a consequence, and `tWfs s` is a conclusion. HOL's final completion map `s'` is
+named `s0` in Lean to avoid a prime-suffixed existential witness name. Length note: HOL is 118 lines
 from the Theorem line through QED (29-146). Lean is 379 lines including private
 lookup, environment helpers and witnesses (about 3.2x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "infer_pe_complete"
@@ -423,7 +425,7 @@ theorem inferPEComplete (ienv : Env) (tenv : TypeEnv) (tvs : Nat) (p : Pat)
 /-- Original `unconvert_11`: on closed declarative types the inverse conversion
 `unconvert_t` is injective, and equality of conversions is exactly equality of
 the source types. Length note: HOL is 19 lines from the Theorem line through
-QED (148-166). Lean is 16 lines (about 0.8x). -/
+QED (148-166). Lean is 12 lines (about 0.6x). -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml" "unconvert_11"]
 theorem unconvert11 (t1 t2 : SemanticT)
     (h : checkFreevars 0 [] t1 = true ∧ checkFreevars 0 [] t2 = true) :
@@ -478,7 +480,9 @@ theorem envRelSoundWeaken (tenvE : TenvValExp) (tenv : TypeEnv)
 from the initial state and their results unify to a substitution checking every
 bound pattern type, the pattern/expression typing pair is deterministic. The
 inference models and walkstar are equal to HOL's definitions for well-formed
-substitutions only. Length note: HOL is 26 lines from the Theorem line through
+substitutions only. This theorem has no `t_wfs` premise, as in HOL; the runs
+start from `init_infer_state`, so the substitutions involved are well formed as
+a consequence. Length note: HOL is 26 lines from the Theorem line through
 QED (168-193). Lean is 109 lines (about 4.2x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/type_eDetermScript.sml"
   "infer_e_type_pe_determ"

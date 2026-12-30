@@ -1586,7 +1586,7 @@ models use `tUnifyModel` and `tWalkstar`, equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice. This theorem carries HOL's `tWfs st.subst`
 premise and completion implies well-formedness of the final `s`. Length note:
-HOL proof is 656 lines (562-1218); the Lean module is 1647 lines including the
+HOL proof is 657 lines (562-1218); the Lean module is 1647 lines including the
 mutual case lemmas, shared helpers and assembly (about 2.5x). -/
 @[hol "cakeml/compiler/inference/proofs/infer_eSoundScript.sml" "infer_e_sound"
   (fmap_as_finite_support_relation := [InferState.subst, s])]
