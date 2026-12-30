@@ -5,7 +5,8 @@ Follows the README's instructions on its own two Lean snippets: runs the first
 to get the syntax tree and the bytes, fills the bytes into the second in place
 of the abbreviated `[179, 224, …]`, and runs that. The check passes when the
 second snippet elaborates, its syntax tree is the one the parser printed, and
-its theorem depends on no axioms beyond the three the README names.
+its theorem states the expected equation and depends on no axioms beyond the
+three the README names. The program size given in the text must match too.
 
 Needs a completed `lake build`. It takes about half a minute and 5.5 GB of
 memory, so it is a separate CI step rather than part of `lake test`.
@@ -22,12 +23,22 @@ HEADING = "### Compile in the Lean kernel"
 THEOREM = "program_compiles"
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
+# Appended to the second snippet: the theorem must prove this equation. The
+# heartbeat limit stops a mismatch from evaluating the compiler in the unifier.
+STATEMENT = f"""
+set_option maxHeartbeats 200000 in
+example :
+    (Flapjack.RiscV.NativeSource.compileDeclarations program).map (fun artifact => artifact.1) =
+      some (%s : List (BitVec 8)) :=
+  {THEOREM}
+"""
+
 
 def fail(message: str) -> None:
     sys.exit(f"FAIL README kernel example: {message}")
 
 
-def snippets(readme: str) -> tuple[str, str]:
+def snippets(readme: str) -> tuple[str, str, int]:
     parts = readme.split(f"\n{HEADING}\n")
     if len(parts) != 2:
         fail(f"expected one {HEADING!r} section, found {len(parts) - 1}")
@@ -35,7 +46,10 @@ def snippets(readme: str) -> tuple[str, str]:
     blocks = re.findall(r"^```lean\n(.*?)^```$", section, flags=re.M | re.S)
     if len(blocks) != 2:
         fail(f"expected two Lean snippets, found {len(blocks)}")
-    return blocks[0], blocks[1]
+    sizes = re.findall(r"this\s+program\s+\(([\d,]+)\s+bytes\)", section)
+    if len(sizes) != 1:
+        fail(f"expected one 'this program (N bytes)' in the text, found {len(sizes)}")
+    return blocks[0], blocks[1], int(sizes[0].replace(",", ""))
 
 
 def run_lean(path: Path, text: str) -> str:
@@ -49,7 +63,7 @@ def run_lean(path: Path, text: str) -> str:
 
 
 def main() -> None:
-    propose, program = snippets((ROOT / "README.md").read_text(encoding="utf-8"))
+    propose, program, size = snippets((ROOT / "README.md").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as directory:
         output = run_lean(Path(directory) / "Propose.lean", propose)
         printed = re.fullmatch(r"\s*Except\.ok (.*)\nsome \[([\d,\s]+)\]\s*", output, flags=re.S)
@@ -65,11 +79,14 @@ def main() -> None:
         if data[:len(shown)] != shown:
             fail(f"the README shows first bytes {shown}, "
                  f"but the compiler emits {data[:len(shown)]}")
+        if len(data) != size:
+            fail(f"the README says the program is {size:,} bytes, "
+                 f"but the compiler emits {len(data):,}")
         program = program.replace(f"[{abbreviated[0]}, …]", str(data))
 
         # Printed after the README's own output, to compare with the parser's tree.
         output = run_lean(Path(directory) / "Program.lean",
-                          program + "\n#eval IO.println (repr program)\n")
+                          program + STATEMENT % data + "\n#eval IO.println (repr program)\n")
 
     # Lean wraps long messages, so compare with whitespace collapsed.
     output = " ".join(output.split())
