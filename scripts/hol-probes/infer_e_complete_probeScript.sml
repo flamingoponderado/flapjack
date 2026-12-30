@@ -8,6 +8,7 @@ open HolKernel Parse boolLib bossLib;
 open preamble inferTheory inferPropsTheory unifyTheory envRelTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
+val _ = new_theory "flapjack_infer_e_complete_probe";
 
 val _ = print "pure_add_constraints_success_typed=";
 val _ = print_term (Parse.Term `
@@ -357,6 +358,16 @@ FDOM st'.subst ⊆ count st'.next_uvar ∧
 FDOM s' = count st'.next_uvar ∧
 t = convert_t (t_walkstar s' t')`);
 val _ = print "\n";
+
+val simp_tenv_invC_def = Define `
+  simp_tenv_invC s tvs tenv tenvE ⇔
+  (!n t. ALOOKUP tenvE n = SOME t
+  ⇒
+  check_freevars tvs [] t ∧
+  ?t'. ALOOKUP tenv n = SOME t' ∧
+       unconvert_t t = t_walkstar s t') ∧
+  !n t'. ALOOKUP tenv n = SOME t' ⇒
+  ?t. ALOOKUP tenvE n = SOME t`;
 
 val _ = print "simp_tenv_invC_def_typed=";
 val _ = print_term (Parse.Term `
