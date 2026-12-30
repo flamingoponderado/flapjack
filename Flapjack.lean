@@ -4433,6 +4433,7 @@ import Flapjack.Compiler.Inference.InferEComplete.ExpressionComplete
 import Flapjack.Compiler.Inference.TypeEDeterm
 import Flapjack.Compiler.Inference.TypeEDeterm.PairComplete
 import Flapjack.Compiler.Inference.TypeEDeterm.Determinism
+import Flapjack.Compiler.Inference.TypeEDeterm.FunsComplete
 import Flapjack.TypeSysProps.TypingLists
 import Flapjack.TypeSysProps.TenvEmpty
 import Flapjack.TypeSysProps.TenvValExp
