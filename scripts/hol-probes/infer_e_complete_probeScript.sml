@@ -98,3 +98,9 @@ val _ = print_term (Parse.Term `
   let extension = ZIP (tys,targs) in
   pure_add_constraints s constraints (s|++extension)`);
 val _ = print "\n";
+
+val _ = print "check_t_t_walkstar_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ⇒
+  !tvs (uvars:num ->bool) t. check_t tvs {} (t_walkstar s t) ⇒ check_t tvs (FDOM s) t`);
+val _ = print "\n";

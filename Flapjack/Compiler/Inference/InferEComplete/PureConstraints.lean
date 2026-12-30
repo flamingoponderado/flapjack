@@ -629,4 +629,79 @@ theorem pureAddConstraintsExists (s : HolFiniteMapExact Nat InferT)
       updateListEq_cons]
     exact ⟨s.updateEq (nextUvar, unconvertT hd), hunify, hrec⟩
 
+mutual
+private theorem checkTWakstarBackType (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) (tvs : Nat)
+    (h : checkT tvs (fun _ => False) (tWalkstar s t)) :
+    checkT tvs (fun v => v ∈ s.domain) t := by
+  cases t with
+  | varDb k =>
+    rw [(tWalkstarEqn1 s k [] 0 hw).1] at h
+    simpa using h
+  | uvar v =>
+    by_cases hv : v ∈ s.domain
+    · exact (checkT_uvar tvs v (fun k => k ∈ s.domain)).mpr hv
+    · exfalso
+      have hlook : s.lookup v = none := by
+        cases hl : s.lookup v with
+        | none => rfl
+        | some x =>
+          exfalso
+          apply hv
+          change s.lookup v ≠ none
+          rw [hl]
+          simp
+      have hwalk : tWalkstar s (.uvar v) = .uvar v := by
+        rw [walkstarEqn s hw (.uvar v), tWalkEqn.1, tVwalkEq s hw v, hlook]
+      rw [hwalk] at h
+      simp at h
+  | app ts tc =>
+    rw [(tWalkstarEqn1 s 0 ts tc hw).2] at h
+    have hl := (checkT_app tvs tc (fun _ => False)
+      (ts.map (tWalkstar s))).mp h
+    exact (checkT_app tvs tc (fun v => v ∈ s.domain) ts).mpr
+      (checkTWakstarBackList ts s hw tvs hl)
+termination_by sizeOf t
+
+private theorem checkTWakstarBackList (ts : List InferT)
+    (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) (tvs : Nat)
+    (h : checkTList tvs (fun _ => False) (ts.map (tWalkstar s))) :
+    checkTList tvs (fun v => v ∈ s.domain) ts := by
+  cases ts with
+  | nil => simp
+  | cons t ts =>
+    rw [List.map_cons, checkTList_cons] at h
+    rw [checkTList_cons]
+    exact ⟨checkTWakstarBackType t s hw tvs h.1,
+      checkTWakstarBackList ts s hw tvs h.2⟩
+termination_by sizeOf ts
+end
+
+private theorem holFmapAsFiniteSupportParamWitness_checkTTWalkstar_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `check_t_t_walkstar`: if the normalization of a type checks with
+an empty unification-variable set, the original type checks with the domain of
+the well-formed substitution.  The source's vacuous binder `uvars` is named
+`_uvars` in Lean.  The walkstar model is equal to HOL's definition for
+well-formed substitutions only.  Outside t_wfs HOL leaves t_walkstar
+unspecified and Lean makes a choice.  This theorem carries t_wfs s.
+Length note: HOL is 21 lines from the Theorem line through QED (212-232). Lean
+is 7 lines plus 46 lines of private helpers, 53 including helpers (about 2.5x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "check_t_t_walkstar"
+  (fmap_as_finite_support_parameters := [s])]
+theorem checkTTWalkstar (s : HolFiniteMapExact Nat InferT)
+    (hw : tWfs s) :
+    ∀ (tvs : Nat) (_uvars : Nat → Prop) (t : InferT),
+      checkT tvs (fun _ => False) (tWalkstar s t) →
+        checkT tvs (fun v => v ∈ s.domain) t := by
+  intro tvs _uvars t h
+  exact checkTWakstarBackType t s hw tvs h
+
 end Flapjack.Compiler.Inference.InferEComplete
