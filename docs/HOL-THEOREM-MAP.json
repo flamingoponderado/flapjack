@@ -485,6 +485,41 @@
   "reviewer": "Source comparison with t_walkstar_ignore_inc_typed in infer_e_complete_probe.out: the source free variables s and tvs are bound in first-occurrence order s, tvs with the t_wfs s premise, then the conjunction of a type conjunct for t and a list conjunct binding ts and the source's unused binder t at independent type variable alpha (Lean names it _t). Each conjunct takes the same implication premise over uv in FDOM s checking t_walkstar s (Infer_Tuvar uv) at 0 with the empty set and concludes equality of the shifted normalization and the original normalization (EVERY rendered pointwise over ts). Lean renders infer_deBruijn_inc tvs o_f s as s.map2 (fun p => inferDeBruijnInc tvs p.2) and FDOM s as s.domain. The same-module witness holFmapAsFiniteSupportParamWitness_tWalkstarIgnoreInc_s covers the canonical map parameter s. The walkstar model used here is equal to HOL's definition for well-formed substitutions only. Outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof uses private tWalkstarUvarOfLookupNone and tWalkstarIgnoreIncType/List helpers with incWfs, walkstarInc2, checkTMore5 and inferDeBruijnInc_of_checkT_zero. Length note: HOL is 31 lines from the Theorem line through QED (235-265); Lean is 16 lines plus 67 lines of private helpers, 83 including helpers (about 2.7x)."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "SUBMAP_FUPDATE_LIST_NON_EXIST",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/WalkstarFacts.lean", "lean_name": "submapFupdateListNonExist",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with SUBMAP_FUPDATE_LIST_NON_EXIST_typed in infer_e_complete_probe.out: binders ls and s have independent type variables alpha and beta and the single premise holDisjoint {key | key ∈ ls.map Prod.fst} s.domain represents HOL's set (MAP FST ls) ∩ FDOM s = {}; the conclusion is s.submap (s.updateListEq ls) for HOL's s SUBMAP (s |++ ls). The fmap_as_finite_support_parameters qualifier names s, with same-module witness holFmapAsFiniteSupportParamWitness_submapFupdateListNonExist_s. Proof uses the private lookupUpdateListEqOfNotMem helper with updateListEq_cons, updateEq and FUPDATE_HOL. Length note: HOL is 21 lines from the Theorem line through QED (268-288); Lean is 14 lines plus 18 lines of a private helper, 32 including the helper (about 1.5x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "t_vwalk_o_f_id",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/WalkstarFacts.lean", "lean_name": "tVwalkOFId",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with t_vwalk_o_f_id_typed in infer_e_complete_probe.out: binder s with premise t_wfs s, then the explicit forall over t at Nat, and conclusion t_vwalk (infer_deBruijn_inc 0 o_f s) t = t_vwalk s t. Lean renders the shifted map as s.map2 (fun p => inferDeBruijnInc 0 p.2) and t_vwalk as tVwalk. The fmap_as_finite_support_parameters qualifier names s, with same-module witness holFmapAsFiniteSupportParamWitness_tVwalkOFId_s. The walker model is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_vwalk unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof uses a private lookupMapIncZero helper, tVwalkInd, tVwalkEq, incWfs and inferDeBruijnInc0. Length note: HOL is 15 lines from the Theorem line through QED (290-304); Lean is 14 lines plus 8 lines of a private helper, 22 including the helper (about 1.5x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "t_walkstar_o_f_id",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/WalkstarFacts.lean", "lean_name": "tWalkstarOFId",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with t_walkstar_o_f_id_typed in infer_e_complete_probe.out: binder s with premise t_wfs s, then the explicit forall over t at infer_t, and conclusion t_walkstar (infer_deBruijn_inc 0 o_f s) t = t_walkstar s t. Lean renders the shifted map as s.map2 (fun p => inferDeBruijnInc 0 p.2) and t_walkstar as tWalkstar. The fmap_as_finite_support_parameters qualifier names s, with same-module witness holFmapAsFiniteSupportParamWitness_tWalkstarOFId_s. The walkstar model is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof uses the shared private lookupMapIncZero helper, tWalkstarInd, walkstarEqn, tWalkEqn, tVwalkOFId and incWfs. Length note: HOL is 18 lines from the Theorem line through QED (306-323); Lean is 23 lines plus the shared 8-line private helper lookupMapIncZero, 31 including helpers (about 1.7x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "tscheme_approx_weakening2",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/WalkstarFacts.lean", "lean_name": "tschemeApproxWeakening2",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with tscheme_approx_weakening2_typed in infer_e_complete_probe.out: binders tvs, s, t1, t2 and s' in first-occurrence order, with source binder s' named s0 in Lean; t1 and t2 are num # infer_t pairs and the single conjunction premise is tschemeApproxModel tvs s t1 t2 ∧ tCompat s s0 ∧ s.domain ⊆ s0.domain. The fmap_as_finite_support_parameters qualifier names s and s0, with same-module witnesses holFmapAsFiniteSupportParamWitness_tschemeApproxWeakening2_s and holFmapAsFiniteSupportParamWitness_tschemeApproxWeakening2_s0. The approximation model's normalizer is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; the t_compat premise already includes t_wfs of both maps. Proof lifts the substitution check with checkTMore5 and transports the normalization equality through both directions of t_compat. Length note: HOL is 14 lines from the Theorem line through QED (332-345); Lean is 23 lines (about 1.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "env_rel_complete_t_compat",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/WalkstarFacts.lean", "lean_name": "envRelCompleteTCompat",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with env_rel_complete_t_compat_typed in infer_e_complete_probe.out: binders s, s', ienv, tenv and tenvE in first-occurrence order, with source binder s' named s0 in Lean; the single conjunction premise is tCompat s s0 ∧ s.domain ⊆ s0.domain ∧ tWfs s0 ∧ envRelCompleteModel s ienv tenv tenvE and the conclusion is envRelCompleteModel s0 ienv tenv tenvE. The fmap_as_finite_support_parameters qualifier names s and s0, with same-module witnesses holFmapAsFiniteSupportParamWitness_envRelCompleteTCompat_s and holFmapAsFiniteSupportParamWitness_envRelCompleteTCompat_s0. The relation's scheme approximation is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; the premises include the source t_wfs s' and t_compat s s'. Proof applies tschemeApproxWeakening2 pointwise to the lookup case. Length note: HOL is 14 lines from the Theorem line through QED (347-360); Lean is 14 lines (about 1.0x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",
   "statement_status": "reviewed_exact",

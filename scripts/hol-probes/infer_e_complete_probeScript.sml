@@ -115,3 +115,43 @@ val _ = print_term (Parse.Term `
   ⇒
   EVERY (\t. t_walkstar (infer_deBruijn_inc tvs o_f s) t = t_walkstar s t) ts))`);
 val _ = print "\n";
+
+val _ = print "SUBMAP_FUPDATE_LIST_NON_EXIST_typed=";
+val _ = print_term (Parse.Term `
+  set (MAP FST ls) ∩ (FDOM s) = {} ⇒ s SUBMAP (s|++ls)`);
+val _ = print "\n";
+
+val _ = print "t_vwalk_o_f_id_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ⇒
+  !t. t_vwalk (infer_deBruijn_inc 0 o_f s) t = t_vwalk s t`);
+val _ = print "\n";
+
+val _ = print "t_walkstar_o_f_id_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ⇒
+  !t. t_walkstar ((infer_deBruijn_inc 0) o_f s) t = t_walkstar s t`);
+val _ = print "\n";
+
+val _ = print "deBruijn_subst_id_typed=";
+val _ = print_term (Parse.Term `
+  (!t. deBruijn_subst 0 [] t = t) ∧
+  (!ts. MAP (deBruijn_subst 0 []) ts = ts)`);
+val _ = print "\n";
+
+val _ = print "tscheme_approx_weakening2_typed=";
+val _ = print_term (Parse.Term `
+  tscheme_approx tvs s t1 t2 ∧
+  t_compat s s' ∧
+  FDOM s ⊆ FDOM s' ⇒
+  tscheme_approx tvs s' t1 t2`);
+val _ = print "\n";
+
+val _ = print "env_rel_complete_t_compat_typed=";
+val _ = print_term (Parse.Term `
+  t_compat s s' ∧
+  FDOM s ⊆ FDOM s' ∧
+  t_wfs s' ∧
+  env_rel_complete s ienv tenv tenvE ⇒
+  env_rel_complete s' ienv tenv tenvE`);
+val _ = print "\n";

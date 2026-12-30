@@ -4419,6 +4419,7 @@ import Flapjack.Compiler.Inference.InferComplete.Environment
 import Flapjack.Compiler.Inference.InferEComplete
 import Flapjack.Compiler.Inference.InferEComplete.PureConstraints
 import Flapjack.Compiler.Inference.InferEComplete.SubstCheck
+import Flapjack.Compiler.Inference.InferEComplete.WalkstarFacts
 import Flapjack.Compiler.Inference.TypeEDeterm
 import Flapjack.TypeSysProps.TypingLists
 import Flapjack.TypeSysProps.TenvEmpty

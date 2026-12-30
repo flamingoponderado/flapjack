@@ -562,7 +562,7 @@ private theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsExists_s
 /-- Original `pure_add_constraints_exists`: from a well-formed substitution
 whose domain is exactly `count next_uvar`, any list of types closed at `lim`
 extends the substitution with fresh unification variables for its elements by
-pure constraints.  Lean expands the source's local lets in the conclusion with
+pure constraints.  Lean keeps the source's local lets in the conclusion, with
 COUNT_LIST as List.range and `|++` as updateListEq.  The constraint-completion
 relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for
 well-formed substitutions only.  Outside t_wfs HOL leaves t_unify/t_walkstar
