@@ -266,4 +266,88 @@ theorem envRelCompleteTCompat (s : HolFiniteMapExact Nat InferT)
     tschemeApproxWeakening2 (Flapjack.TypeSystemHOL.numTvs tenvE) s (tvs, unconvertT t)
       (tvs2, t2) s0 ⟨happrox, hcompat, hdom⟩⟩
 
+/-- The canonical smaller-map parameter witness for `t_walk_submap_walkstar`. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkSubmapWalkstar_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The canonical larger-map parameter witness for `t_walk_submap_walkstar`. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkSubmapWalkstar_s0
+    (s0 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0)).lookup key = s0.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0)).finiteSupport =
+        s0.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s0) = s0 := by
+  cases s0
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `t_walk_submap_walkstar`: when a smaller well-formed substitution
+is a submap of a larger well-formed one, walking a type normalized by the larger
+map under the smaller map is the identity, and the same holds pointwise on a
+list.  The source binder `s'` is named `s0` in Lean.  The walker and walkstar
+models are equal to HOL's definitions for well-formed substitutions only.
+Outside t_wfs HOL leaves t_walk/t_walkstar unspecified and Lean makes a choice.
+This theorem carries t_wfs s and t_wfs s'.  Lean renders HOL's composition
+`(t_walk s) o t_walkstar s'` as `fun t => tWalk s (tWalkstar s0 t)`.
+Length note: HOL is 17 lines from the Theorem line through QED (368-384). Lean
+is 50 lines (about 2.9x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "t_walk_submap_walkstar"
+  (fmap_as_finite_support_parameters := [s, s0])]
+theorem tWalkSubmapWalkstar (s : HolFiniteMapExact Nat InferT)
+    (s0 : HolFiniteMapExact Nat InferT)
+    (h : s.submap s0 ∧ tWfs s ∧ tWfs s0) :
+    (∀ t, tWalk s (tWalkstar s0 t) = tWalkstar s0 t) ∧
+      ∀ ts : List InferT, ts.map (fun t => tWalk s (tWalkstar s0 t)) =
+        ts.map (tWalkstar s0) := by
+  rcases h with ⟨hsub, hws, hws0⟩
+  have htype : ∀ t, tWalk s (tWalkstar s0 t) = tWalkstar s0 t := by
+    intro t
+    cases t with
+    | varDb n =>
+      rw [(tWalkstarEqn1 s0 n [] 0 hws0).1, tWalkEqn.2.2]
+    | app ts tc =>
+      rw [(tWalkstarEqn1 s0 0 ts tc hws0).2, tWalkEqn.2.1]
+    | uvar n =>
+      rw [walkstarEqn s0 hws0 (.uvar n), tWalkEqn.1]
+      cases hv : tVwalk s0 n with
+      | varDb k =>
+        dsimp only
+        rw [tWalkEqn.2.2]
+      | app ts tc =>
+        dsimp only
+        rw [tWalkEqn.2.1]
+      | uvar v =>
+        dsimp only
+        have hnot0 : v ∉ s0.domain := tVwalkToVar s0 hws0 n v hv
+        have hlook0 : s0.lookup v = none := by
+          cases hl : s0.lookup v with
+          | none => rfl
+          | some x =>
+            exfalso
+            apply hnot0
+            change s0.lookup v ≠ none
+            rw [hl]
+            simp
+        have hlook : s.lookup v = none := by
+          cases hl : s.lookup v with
+          | none => rfl
+          | some x =>
+            have hsome := hsub v x hl
+            rw [hlook0] at hsome
+            cases hsome
+        rw [tWalkEqn.1, tVwalkEq s hws v]
+        simp [hlook]
+  constructor
+  · exact htype
+  · intro ts
+    apply List.map_congr_left
+    intro t _
+    exact htype t
+
 end Flapjack.Compiler.Inference.InferEComplete

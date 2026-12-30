@@ -155,3 +155,42 @@ val _ = print_term (Parse.Term `
   env_rel_complete s ienv tenv tenvE ⇒
   env_rel_complete s' ienv tenv tenvE`);
 val _ = print "\n";
+
+val _ = print "NOT_SOME_NONE_typed=";
+val _ = print_term (Parse.Term `
+  (!x. A ≠ SOME x) ⇒ A = NONE`);
+val _ = print "\n";
+
+val _ = print "t_walk_submap_walkstar_typed=";
+val _ = print_term (Parse.Term `
+  !s s'. s SUBMAP s' ∧ t_wfs s ∧ t_wfs s'
+  ⇒
+  (!h. t_walk s (t_walkstar s' h) = t_walkstar s' h) ∧
+  (!hs. MAP ((t_walk s) o t_walkstar s') hs = MAP (t_walkstar s') hs)`);
+val _ = print "\n";
+
+val _ = print "t_unify_to_pure_add_constraints_typed=";
+val _ = print_term (Parse.Term `
+  !s s' h t constraints s''.
+  pure_add_constraints s (constraints ++ [h,t]) s'' ⇒
+  (?s'. pure_add_constraints s constraints s' ∧
+  t_unify s' h t = SOME s'')`);
+val _ = print "\n";
+
+val _ = print "add_constraint_success2_typed=";
+val _ = print_term (Parse.Term `
+  !l t1 t2 st st' x.
+  add_constraint l t1 t2 st = (M_success x, st') ⇔
+  x = () ∧
+  pure_add_constraints st.subst [t1,t2] st'.subst ∧
+  st'.next_uvar = st.next_uvar ∧
+  st'.next_id = st.next_id`);
+val _ = print "\n";
+
+val _ = print "pure_add_constraints_combine_typed=";
+val _ = print_term (Parse.Term `
+  (?st'. (pure_add_constraints st.subst ls st'.subst ∧ st'.next_uvar = x1 ∧ st'.next_id = x2) ∧
+  (pure_add_constraints st'.subst ls' st''.subst ∧ y1 = st'.next_uvar ∧ y2 = st'.next_id))
+  ⇔
+  pure_add_constraints st.subst (ls++ls') st''.subst ∧ y1 = x1 ∧ y2 = x2`);
+val _ = print "\n";

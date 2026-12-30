@@ -10886,7 +10886,9 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   t_walkstar_ignore_inc_typed SUBMAP_FUPDATE_LIST_NON_EXIST_typed \
   t_vwalk_o_f_id_typed t_walkstar_o_f_id_typed \
   deBruijn_subst_id_typed tscheme_approx_weakening2_typed \
-  env_rel_complete_t_compat_typed \
+  env_rel_complete_t_compat_typed NOT_SOME_NONE_typed \
+  t_walk_submap_walkstar_typed t_unify_to_pure_add_constraints_typed \
+  add_constraint_success2_typed pure_add_constraints_combine_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

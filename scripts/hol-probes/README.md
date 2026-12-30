@@ -11283,8 +11283,10 @@ pure-constraint lemmas at the top of `infer_eCompleteScript.sml`:
 `extend_t_vR_WF`, `not_t_oc`, `FDOM_extend`, `pure_add_constraints_exists`,
 `check_t_t_walkstar`, `t_walkstar_ignore_inc`,
 `SUBMAP_FUPDATE_LIST_NON_EXIST`, `t_vwalk_o_f_id`, `t_walkstar_o_f_id`,
-`deBruijn_subst_id`, `tscheme_approx_weakening2` and
-`env_rel_complete_t_compat`. Statement types are parsed from the exact source
+`deBruijn_subst_id`, `tscheme_approx_weakening2`,
+`env_rel_complete_t_compat`, `NOT_SOME_NONE`, `t_walk_submap_walkstar`,
+`t_unify_to_pure_add_constraints`, `add_constraint_success2` and
+`pure_add_constraints_combine`. Statement types are parsed from the exact source
 statements with `show_types` on.
 Regenerate with
 `HOL_PROBE_ONLY=infer_e_complete_probeScript.sml scripts/hol-probes/regenerate.sh`
