@@ -20,13 +20,22 @@ open Flapjack.AstHOL Flapjack.TypeSystemHOL Flapjack.NamespaceHOL
 abbrev PatternBindings := List (MlString × InferT)
 abbrev PatternM (α : Type) := M InferState α (Option Locs × MlString)
 
+/-- Re-exported canonical codec witness for the `InferState.subst` field used
+by pattern inference constraints. -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
 mutual
-/-- The complete source-shaped pattern algorithm, including source errors and
-    state threading. This is not tagged as `infer_p_def`: its constraint
-    operation still uses unreviewed unifier and normalizer choices for
-    ill-formed substitutions, so exact HOL correspondence is not established. -/
+/-- Original `infer_p_def` pattern clauses: infer a pattern and its variable
+bindings in the source inference monad.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `infer_p_def`. -/
 noncomputable def inferPatternModel (l : LocErrInfo) (env : Env) :
-    Pat → PatternM (InferT × PatternBindings)
+    Pat → M InferState (InferT × PatternBindings) (Option Locs × MlString)
   | .pvar name => bind HOLState.freshUvar (fun t => ret (t, [(name, t)]))
   | .pany => bind HOLState.freshUvar (fun t => ret (t, []))
   | .plit (.intLit _) => ret (.app [] 5, [])
@@ -42,27 +51,38 @@ noncomputable def inferPatternModel (l : LocErrInfo) (env : Env) :
       bind (inferPatternsModel l env ps) (fun (actual, bindings) =>
         bind (HOLState.freshUvars tvs.length) (fun fresh =>
           ignoreBind (guard (decide (actual.length = expected.length)) l
-            (MlString.concat [ofString "Constructor ", idToString name, ofString " given ",
-              .implode (Flapjack.holNumToDecString actual.length), ofString " arguments, but expected ",
+            (MlString.concat [ofString "Constructor ", idToString name,
+              ofString " given ", .implode (Flapjack.holNumToDecString actual.length),
+              ofString " arguments, but expected ",
               .implode (Flapjack.holNumToDecString expected.length)]))
-            (ignoreBind (addConstraintsModel l actual (expected.map (inferTypeSubst (tvs.zip fresh))))
+            (ignoreBind
+              (addConstraintsModel l actual (expected.map (inferTypeSubst (tvs.zip fresh))))
               (ret (.app fresh tid, bindings))))))
-  | .pref p => bind (inferPatternModel l env p) (fun (t, bindings) => ret (.app [t] 7, bindings))
-  | .pas p name => bind (inferPatternModel l env p) (fun (t, bindings) => ret (t, bindings ++ [(name, t)]))
+  | .pref p => bind (inferPatternModel l env p) (fun (t, bindings) =>
+      ret (.app [t] 7, bindings))
+  | .pas p name => bind (inferPatternModel l env p) (fun (t, bindings) =>
+      ret (t, bindings ++ [(name, t)]))
   | .ptannot p typ => bind (inferPatternModel l env p) (fun (t, bindings) =>
       bind (typeNameCheckSubst l (fun tv => MlString.concat [ofString "Type variable ", tv,
-        ofString " found in type annotation. ", ofString "Type variables are not supported in type annotations."])
+        ofString " found in type annotation. ",
+        ofString "Type variables are not supported in type annotations."])
         env.infT [] typ) (fun typ' =>
-          ignoreBind (addConstraintModel l t (inferTypeSubst [] typ')) (ret (t, bindings))))
+          ignoreBind (addConstraintModel l t (inferTypeSubst [] typ'))
+            (ret (t, bindings))))
 termination_by p => sizeOf p
 
-/-- Source-shaped list traversal for pattern inference, with the same
-    unreviewed constraint-choice limitation as `inferPatternModel`. -/
+/-- Original `infer_p_def` list clause: infer patterns left to right and append
+the bindings in source order.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `infer_p_def`. -/
 noncomputable def inferPatternsModel (l : LocErrInfo) (env : Env) :
-    List Pat → PatternM (List InferT × PatternBindings)
+    List Pat → M InferState (List InferT × PatternBindings) (Option Locs × MlString)
   | [] => ret ([], [])
   | p :: ps => bind (inferPatternModel l env p) (fun (t, bindings) =>
-      bind (inferPatternsModel l env ps) (fun (ts, rest) => ret (t :: ts, rest ++ bindings)))
+      bind (inferPatternsModel l env ps) (fun (ts, rest) =>
+        ret (t :: ts, rest ++ bindings)))
 termination_by ps => sizeOf ps
 end
 

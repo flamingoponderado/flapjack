@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Inference.Unify.EncodingInvariant
+public import Flapjack.Compiler.Inference.Unify.Walkstar.Submap
 public import Flapjack.HOL.Unification.UnifProps.Soundness
 
 @[expose] public section
@@ -79,5 +80,71 @@ theorem tUnifyWfs (s1 : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
     (s2 : HolFiniteMapExact Nat InferT)
     (h : tWfs s1 ∧ tUnifyModel s1 t1 t2 = some s2) : tWfs s2 :=
   (tUnifyModelSound s1 t1 t2 s2 h).1
+
+/-- The inference substitution survives the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyApply_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s1 key
+
+/-- The inference substitution survives the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyApply_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s2 key
+
+/-- Original `t_unify_apply`: a successful unification normalizes both types
+equally under the resulting substitution. The unification model uses
+`tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified
+and Lean makes a choice. The theorem carries the tWfs s1 premise. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_apply"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem tUnifyApply (s1 : HolFiniteMapExact Nat InferT)
+    (s2 : HolFiniteMapExact Nat InferT) (t1 t2 : InferT)
+    (h : tWfs s1 ∧ tUnifyModel s1 t1 t2 = some s2) :
+    tWalkstar s2 t1 = tWalkstar s2 t2 :=
+  (tUnifyModelSound s1 t1 t2 s2 h).2.2
+
+/-- The two inference substitutions survive the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyApply2_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s1 key
+
+/-- The two inference substitutions survive the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyApply2_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s2 key
+
+/-- Original `t_unify_apply2`: an already-equal pair remains equal after any
+successful unification of another pair. The unification model uses
+`tUnifyModel` and `tWalkstar`, equal to HOL's definitions for well-formed
+substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified
+and Lean makes a choice. The theorem carries the tWfs s1 premise. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_apply2"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem tUnifyApply2 (s1 : HolFiniteMapExact Nat InferT)
+    (s2 : HolFiniteMapExact Nat InferT) (t1' t2' t1 t2 : InferT)
+    (h : tWfs s1 ∧ tUnifyModel s1 t1' t2' = some s2 ∧
+      tWalkstar s1 t1 = tWalkstar s1 t2) :
+    tWalkstar s2 t1 = tWalkstar s2 t2 := by
+  have sound := tUnifyModelSound s1 t1' t2' s2 ⟨h.1, h.2.1⟩
+  rw [tWalkstarSubmap s1 s2 t1 ⟨sound.2.1, sound.1⟩,
+    tWalkstarSubmap s1 s2 t2 ⟨sound.2.1, sound.1⟩]
+  exact congrArg (tWalkstar s2) h.2.2
 
 end Flapjack.Compiler.Inference.Unify

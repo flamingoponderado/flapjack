@@ -97,6 +97,43 @@ Regenerate with `HOL_PROBE_ONLY=infer_generalise_typed_probeScript.sml
 scripts/hol-probes/regenerate.sh` using builds of those revisions. The capture
 supports source review; it does not prove cross-language equivalence.
 
+`infer_defs_typed_probe.out` captures the typed equations of `inferTheory`'s
+`add_constraint_def`, `add_constraints_def`, `constrain_op_def`,
+`constrain_op_case_def`, `constrain_op_expand`, `constrain_op_error_msg_sanity`,
+`infer_p_def`, `infer_p_expand`, `infer_e_def`, `infer_e_expand`, `infer_d_def`,
+`infer_d_expand`, `infertype_prog_def`, `infertype_prog_inc_def`,
+`pure_add_constraints_def`, and `sub_completion_def`. Regenerate with
+`HOL_PROBE_ONLY=infer_defs_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh` using builds of the pinned revisions. The
+capture supports source review; it does not prove cross-language equivalence.
+
+`unify_leftovers_probe.out` captures typed statements for `unifyTheory`'s
+`capply_subst_thm`, `cunifyl_NIL2`, `cunifyl_NILCONS`, `cunifyl_CONS2`,
+`cunifyl_CONSNIL`, `sunify_wf`, `sunify_t_elim`, `substR_unify`,
+`t_ext_s_check_eqn`, `ts_unify_def`, `t_unify_eqn`, `apply_subst_t_eqn`,
+`t_unify_strongind`, `t_unify_apply`, `t_unify_apply2`, `t_rangevars_def`,
+`finite_t_rangevars`, `no_vars_lem`, `no_vars_extend_subst_vwalk`,
+`no_vars_extend_subst`, `eqs_t_unify`, and `t_compat_eqs_t_unify`. Regenerate
+with `HOL_PROBE_ONLY=unify_leftovers_probeScript.sml
+scripts/hol-probes/regenerate.sh` using builds of the pinned revisions. The
+capture supports source review; it does not prove cross-language equivalence.
+
+`infer_props_sound_probe.out` captures typed statements for the `inferPropsTheory`
+declarations needed by the inference soundness proof scripts:
+`infer_st_rewrs`, `n_fresh_uvar_success`, `add_constraint_success`,
+`success_eqns`, `constrain_op_success`, `infer_funs_length`, `infer_p_bindings`,
+`pure_add_constraints_apply`, `pure_add_constraints_append`,
+`infer_p_constraints`, `infer_e_constraints`, `pure_add_constraints_wfs`,
+`infer_p_next_uvar_mono`, `infer_e_next_uvar_mono`, `infer_p_wfs`,
+`infer_e_wfs`, `t_unify_check_s`, `pure_add_constraints_check_s`,
+`infer_p_check_t`, `infer_p_check_s`, `infer_e_check_t`, `constrain_op_check_t`,
+`constrain_op_check_s`, `infer_e_check_s`, `infer_p_next_id_const`,
+`infer_e_next_id_const`, `infer_d_check`, `infer_d_next_id_mono`,
+`sub_completion_wfs`, `generalise_complete`, and `generalise_subst_exist`.
+Regenerate with `HOL_PROBE_ONLY=infer_props_sound_probeScript.sml
+scripts/hol-probes/regenerate.sh` using builds of the pinned revisions. The
+capture supports source review; it does not prove cross-language equivalence.
+
 `data_space_code_labels_probe.out` captures the typed original reservation-pass label theorem, the whole-pass label theorem, and variable-read and stack-field lemmas.
 
 `bvl_to_bvi_proof_source_probe.out` also captures the typed exported whole-pass `compile_get_code_labels`, `compile_distinct_names`, full-oracle distinctness, whole-lowering and full-pipeline semantics, and whole-lowering no-mutcons, namespace-avoidance, and distinct-location theorems (including the typed half-open `between` definition), plus the full oracle and callback definitions and typed proof replays of the local namespace/free-names and oddness lemmas.

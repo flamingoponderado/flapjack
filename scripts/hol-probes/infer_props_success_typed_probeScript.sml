@@ -287,3 +287,4 @@ val _ = emit_exported "type_name_check_subst_thm_typed" "type_name_check_subst_t
 val _ = emit_exported "type_name_check_subst_comp_thm_typed" "type_name_check_subst_comp_thm";
 val _ = emit_exported "generalise_subst_typed" "generalise_subst";
 val _ = emit_exported "generalise_subst_empty_typed" "generalise_subst_empty";
+val _ = capture "add_constraints_success_typed" "add_constraints_success";

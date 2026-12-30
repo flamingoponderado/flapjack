@@ -21,17 +21,31 @@ def mismatchMessage (l : LocErrInfo) (a b : InferT) : MlString :=
   MlString.concat [ofString "Type mismatch between ", inferTypeToString l.err a,
     ofString " and ", inferTypeToString l.err b]
 
-/-- Source-shaped constraint operation. This remains untagged while the
-    unifier's and normalizer's choices outside well-formedness are unresolved. -/
+/-- Re-exported canonical codec witness for the `InferState.subst` field: the
+constraint operations below read and update the substitution in the state. -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
+/-- Original `add_constraint_def`: unify two inference types in the current
+finite-map substitution, reporting the normalized mismatch on failure.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `add_constraint_def`. -/
 noncomputable def addConstraintModel (l : LocErrInfo) (a b : InferT) :
     M InferState Unit (Option Locs × MlString) := fun s =>
   match tUnifyModel s.subst a b with
   | none => (.failure (l.loc, mismatchMessage l (tWalkstar s.subst a) (tWalkstar s.subst b)), s)
   | some subst => (.success (), { s with subst })
 
-/-- Source-shaped list constraint operation. It is not tagged as HOL's
-    `add_constraints_def` because its single-constraint operation uses the
-    unreviewed source unifier and normalizer choices on ill-formed maps. -/
+/-- Original `add_constraints_def`: unify paired lists of inference types in
+order, failing on the first mismatch or on differing list lengths.
+Equal to HOL's definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice.
+untagged until the maintainer decides how such definitions are recorded;
+clause by clause it is HOL's `add_constraints_def`. -/
 noncomputable def addConstraintsModel (l : LocErrInfo) : List InferT → List InferT →
     M InferState Unit (Option Locs × MlString)
   | [], [] => ret ()

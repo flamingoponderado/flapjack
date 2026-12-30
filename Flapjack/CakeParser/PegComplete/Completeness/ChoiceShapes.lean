@@ -121,6 +121,18 @@ theorem mem_Gexprs_nUQTyOp : (.nt (mkNT .nUQTyOp) id) ∈ Gexprs cmlPEG := by
     ⟨subexprs rule, Set.mem_image_of_mem subexprs
       (Set.mem_insert_of_mem _ hrule), hsub⟩
 
+theorem mem_Gexprs_of_lookup_subexprs {N : Nonterminal}
+    {rule e : CmlRule}
+    (hlook : cmlPEG.rules.lookup (mkNT N) = some rule)
+    (hsub : e ∈ subexprs rule) :
+    e ∈ Gexprs cmlPEG := by
+  have hrule : rule ∈ holFrange cmlPEG.rules :=
+    (inFrangeFlookup cmlPEG.rules rule).mpr ⟨mkNT N, hlook⟩
+  rw [Gexprs]
+  exact Set.mem_sUnion.2
+    ⟨subexprs rule, Set.mem_image_of_mem subexprs
+      (Set.mem_insert_of_mem _ hrule), hsub⟩
+
 theorem pnt_fail_of_notin {N : Nonterminal} {tk : Token} {l : Locs}
     {rest : List (Token × Locs)}
     (hnot : tk ∉ firstSet cmlG [.nt (mkNT N)])
@@ -144,6 +156,94 @@ theorem pegf_pnt_fail_of_notin {N : Nonterminal} {tk : Token} {l : Locs}
   refine ⟨fl, fe, ?_⟩
   rw [peg_pegf_failure_iff]
   exact hf
+
+theorem seql_pnt_fail_of_notin {N : Nonterminal} {tk : Token} {l : Locs}
+    {rest : List (Token × Locs)} (tl : List CmlRule)
+    (f : List CmlPT → List CmlPT)
+    (hnot : tk ∉ firstSet cmlG [.nt (mkNT N)])
+    (hnotPeg0 : ¬ Peg0 cmlPEG (.nt (mkNT N) id))
+    (hmem : (.nt (mkNT N) id) ∈ Gexprs cmlPEG) :
+    ∃ fl fe, PegEval cmlPEG ((tk, l) :: rest, seqlCml (pnt N :: tl) f)
+      (.failure fl fe) := by
+  obtain ⟨fl, fe, hf⟩ := pnt_fail_of_notin (N := N) (l := l) (rest := rest)
+    hnot hnotPeg0 hmem
+  exact ⟨fl, fe, peg_seql_cons_failure_of_head cmlPEG (pnt N) tl f hf⟩
+
+/-- Wrap a chosen alternative inside an ordered choice under `pegf`. -/
+theorem pegf_choicel_alt_success {N : Nonterminal}
+    {pre suffix : List CmlRule} {a : CmlRule}
+    {i0 i : List (Token × Locs)} {r : List CmlPT}
+    {eo : Option (Locs × List HolChar)}
+    (hpre : ∀ b ∈ pre, ∃ fl fe, PegEval cmlPEG (i0, b) (.failure fl fe))
+    (ha : PegEval cmlPEG (i0, a) (.success i r eo)) :
+    PegEval cmlPEG (i0,
+        pegfCml (choicelCml (pre ++ a :: suffix)) (bindNT N))
+      (.success i [mkNd (mkNT N) r] none) := by
+  obtain ⟨eoC, hC⟩ := peg_choicel_prefix_success cmlPEG pre a suffix hpre ha
+  rw [peg_pegf_success_iff]
+  exact ⟨r, eoC, hC, by simp [bindNT, bindNT0, mkNd, mkNT], rfl⟩
+
+/-- A production starting with a literal token forces the prefix to start with
+    that token. -/
+theorem pfx_cons_of_prod_tok {N : Nonterminal} {subs : List PT}
+    {tok : Token} {rest : List (Symbol Token Nonterminal)}
+    {pfx : List (Token × Locs)}
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead = .tok tok :: rest) :
+    ∃ l rest', pfx = (tok, l) :: rest' := by
+  rw [validLptree_mkNd] at hvalid
+  obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
+  rw [realFringe_mkNd] at hfringe
+  obtain ⟨sp, xs, rfl, hheadsp, hmap⟩ := children_cons hprod
+  have hfrEq : realFringe sp ++ (xs.map realFringe).flatten =
+      pfx.map CompleteTK := by
+    simpa [List.append_assoc] using hfringe
+  obtain ⟨p1, p2, hp1, hfrsp, hRest⟩ :=
+    map_eq_append_split CompleteTK pfx (realFringe sp)
+      ((xs.map realFringe).flatten) hfrEq.symm
+  obtain ⟨l, rfl, hp1eq⟩ := leaf_of_head_tok hheadsp hfrsp.symm
+  exact ⟨l, p2, by
+    rw [hp1, hp1eq]
+    simp⟩
+
+/-- A production starting with a single nonterminal child forces the prefix to
+    start with a token in that child's first set. -/
+theorem pfx_cons_of_single_nt {N X : Nonterminal} {subs : List PT}
+    {pfx : List (Token × Locs)}
+    (hvalid : validLptree cmlG (mkNd (mkNT N) subs))
+    (hfringe : realFringe (mkNd (mkNT N) subs) = pfx.map CompleteTK)
+    (hprod : subs.map treeHead = [.nt (mkNT X)])
+    (hnotNull : ¬ nullable cmlG [.nt (mkNT X)]) :
+    ∃ (tk : Token) (l : Locs) (tl : List (Token × Locs)),
+      pfx = (tk, l) :: tl ∧ tk ∈ firstSet cmlG [.nt (mkNT X)] := by
+  rw [validLptree_mkNd] at hvalid
+  obtain ⟨⟨_, _, _⟩, hchildren⟩ := hvalid
+  rw [realFringe_mkNd] at hfringe
+  obtain ⟨x, xs, rfl, hheadx, hmap1⟩ := children_cons hprod
+  have hxs : xs = [] := children_nil hmap1
+  subst hxs
+  have hvalidx : validLptree cmlG x := hchildren x (by simp)
+  have hfringex : realFringe x = pfx.map CompleteTK := by
+    simpa using hfringe
+  have hpos : 0 < pfx.length := by
+    have h := rfringe_length_not_nullable cmlG (.nt (mkNT X)) x
+      hnotNull (by simpa using hheadx) hvalidx
+    rw [hfringex, List.length_map] at h
+    exact h
+  cases pfx with
+  | nil => simp at hpos
+  | cons hd tl =>
+    obtain ⟨tk, l⟩ := hd
+    have hfrCons : realFringe x =
+        (Symbol.tok tk, l) :: tl.map CompleteTK := by
+      rw [hfringex]
+      simp [CompleteTK]
+    have hfirst : tk ∈ firstSet cmlG [.nt (mkNT X)] := by
+      have h := rfirstSet_nonempty_fringe x tk l (tl.map CompleteTK)
+        cmlG ⟨hfrCons, hvalidx⟩
+      rwa [hheadx] at h
+    exact ⟨tk, l, tl, rfl, hfirst⟩
 
 theorem choicel_succ_first {α β δ ε : Type} (G : Peg α β (List δ) ε)
     (a : PegSym α β (List δ) ε) (t : List (PegSym α β (List δ) ε))

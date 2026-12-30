@@ -37,9 +37,20 @@ theorem decodeEncodeUpdate (s : HolFiniteMapExact Nat InferT) (v : Nat)
     simp [HolFiniteMapExact.updateEq, FUPDATE_HOL, h]
     cases s.lookup k <;> simp [decodeLeftInverse.1]
 
-/-- The proof-side extension reduces to the source-shaped occurrence test and
-    update. The option-valued finite-map carrier remains to be reviewed before
-    this is claimed as HOL's unconditional extension equation. -/
+/-- The inference substitution survives the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tExtSCheckEqn_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `t_ext_s_check_eqn`: the source extension check either fails when
+the occurrence test holds or updates the substitution at the variable. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_ext_s_check_eqn"
+  (fmap_as_finite_support_parameters := [s])]
 theorem tExtSCheckEqn (s : HolFiniteMapExact Nat InferT) (v : Nat) (t : InferT) :
     tExtSCheck s v t = by
       classical

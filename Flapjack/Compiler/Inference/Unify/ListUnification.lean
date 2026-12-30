@@ -10,8 +10,10 @@ public import Flapjack.Compiler.Inference.Unify.Extension
 namespace Flapjack.Compiler.Inference.Unify
 open Flapjack.HOL.Unification
 
-/-- List unification using the proof-side type unifier; HOL correspondence
-    and the optional finite-map representation remain to be established. -/
+/-- List unification using the proof-side type unifier. It remains untagged
+because it is a definition built on tUnifyModel, which is equal to HOL's
+definition for well-formed substitutions only;
+outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. -/
 noncomputable def tsUnifyModel (s : HolFiniteMapExact Nat InferT) :
     List InferT → List InferT → Option (HolFiniteMapExact Nat InferT)
   | [], [] => some s
@@ -105,5 +107,40 @@ theorem tUnifyModelEquation (s : HolFiniteMapExact Nat InferT) (u1 u2 : InferT)
     · simp only [Option.bind]
       exact tsUnifyModelEncoding xs ys s hw
     · rfl
+
+/-- The inference substitution survives the broad-map codec roundtrip. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyEqn_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `t_unify_eqn`: the source unifier equation in the explicit HOL
+case order, under the well-formedness guard. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_unify_eqn"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tUnifyEqn (t1 t2 : InferT) (s : HolFiniteMapExact Nat InferT)
+    (h : tWfs s) :
+    tUnifyModel s t1 t2 = by
+      classical
+      exact match tWalk s t1, tWalk s t2 with
+      | .varDb n1, .varDb n2 => if n1 = n2 then some s else none
+      | .varDb _, .app _ _ => none
+      | .varDb n1, .uvar v => tExtSCheck s v (.varDb n1)
+      | .app _ _, .varDb _ => none
+      | .app ts1 tc1, .app ts2 tc2 =>
+        if tc1 = tc2 then tsUnifyModel s ts1 ts2 else none
+      | .app ts1 tc1, .uvar v => tExtSCheck s v (.app ts1 tc1)
+      | .uvar v1, .varDb n => tExtSCheck s v1 (.varDb n)
+      | .uvar v1, .app ts tc => tExtSCheck s v1 (.app ts tc)
+      | .uvar v1, .uvar v2 =>
+        some (if v1 = v2 then s else s.updateEq (v1, .uvar v2)) := by
+  rw [tUnifyModelEquation s t1 t2 h]
+  cases tWalk s t1
+  all_goals cases tWalk s t2
+  all_goals simp
 
 end Flapjack.Compiler.Inference.Unify

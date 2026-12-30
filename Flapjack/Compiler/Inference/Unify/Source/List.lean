@@ -61,6 +61,10 @@ theorem optionTreesEq (left right : Option (Spt InferT))
       have eq : l = r := (sptEqThm l r ⟨lm l rfl, rm r rfl⟩).mpr (fun k => congrArg (fun m => m.lookup k) h)
       rw [eq]
 
+/-- Original `cunifyl_thm`: the source list-unifier equation on well-formed
+substitutions.
+Length note: HOL is 11 lines from the Theorem line through QED; Lean is 42
+lines (3.8x). -/
 @[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_thm"]
 theorem cunifylThmModel (s : Spt InferT) (xs ys : List InferT) (hw : cwfs s) :
     cunifylModel s xs ys = match xs, ys with
@@ -104,5 +108,32 @@ theorem cunifylThmModel (s : Spt InferT) (xs ys : List InferT) (hw : cwfs s) :
           have first := cunifylModelMap s (x :: xt) (y :: yt) hw
           simp only [tsUnifyModel, ← hm, Option.map_some, Option.bind] at first
           exact first.trans (cunifylModelMap mid xt yt hmid).symm
+
+/-- Original `cunifyl_NIL2`: two empty lists succeed with the original tree. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_NIL2"]
+theorem cunifylNil2 (s : Spt InferT) (hw : cwfs s) :
+    cunifylModel s [] [] = some s := by
+  simpa using cunifylThmModel s [] [] hw
+
+/-- Original `cunifyl_NILCONS`: an empty left list and nonempty right list fail. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_NILCONS"]
+theorem cunifylNilCons (s : Spt InferT) (t2 : InferT) (ts2 : List InferT)
+    (hw : cwfs s) : cunifylModel s [] (t2 :: ts2) = none := by
+  simpa using cunifylThmModel s [] (t2 :: ts2) hw
+
+/-- Original `cunifyl_CONSNIL`: a nonempty left list and empty right list fail. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_CONSNIL"]
+theorem cunifylConsNil (s : Spt InferT) (t1 : InferT) (ts1 : List InferT)
+    (hw : cwfs s) : cunifylModel s (t1 :: ts1) [] = none := by
+  simpa using cunifylThmModel s (t1 :: ts1) [] hw
+
+/-- Original `cunifyl_CONS2`: two nonempty lists unify the heads and continue
+with the tail lists on a successful head result. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "cunifyl_CONS2"]
+theorem cunifylCons2 (s : Spt InferT) (t1 : InferT) (ts1 : List InferT)
+    (t2 : InferT) (ts2 : List InferT) (hw : cwfs s) :
+    cunifylModel s (t1 :: ts1) (t2 :: ts2) =
+      (cunifyModel s t1 t2).bind (fun mid => cunifylModel mid ts1 ts2) := by
+  simpa using cunifylThmModel s (t1 :: ts1) (t2 :: ts2) hw
 
 end Flapjack.Compiler.Inference.Unify
