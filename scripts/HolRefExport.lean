@@ -221,13 +221,12 @@ private def definitionBody? : ConstantInfo → Option Expr
   | _ => none
 
 /-- Constants mentioned by a declaration for the inherited-assumption closure:
-    its type, its body when it is a definition, and, if `constructors` is set, its
-    constructors when it is an inductive type or relation. Theorem proofs are not
-    followed. -/
-private def closureEdges (info : ConstantInfo) (constructors : Bool) : Array Name :=
+    its type, its body when it is a definition, and its constructors when it is
+    an inductive type or relation. Theorem proofs are not followed. -/
+private def closureEdges (info : ConstantInfo) : Array Name :=
   let fromType := info.type.getUsedConstants
   match info with
-  | .inductInfo value => if constructors then fromType ++ value.ctors.toArray else fromType
+  | .inductInfo value => fromType ++ value.ctors.toArray
   | _ => match definitionBody? info with
     | some body => fromType ++ body.getUsedConstants
     | none => fromType
@@ -235,15 +234,12 @@ private def closureEdges (info : ConstantInfo) (constructors : Bool) : Array Nam
 /-- Whether a declaration's type (and body or constructors) transitively
     reaches one of the `targets` (the `(reals_as_rational_cuts)`-tagged
     declarations, or the substitution renderings below) through Flapjack
-    definitions and datatypes. Constructors are entered only on request: the
-    recorded `inherits_reals_as_rational_cuts` markers are for the walk without
-    them. `known` caches both outcomes soundly: a `true`
+    definitions and datatypes. `known` caches both outcomes soundly: a `true`
     result is cached when found, and when a traversal is exhausted without a
     hit every visited constant is cached as `false` (its closure lies inside
     the visited set). -/
 private def reachesAny (env : Environment) (targets : NameSet)
-    (known : Std.HashMap Name Bool) (root : Name) (constructors : Bool := false) :
-    Bool × Std.HashMap Name Bool := Id.run do
+    (known : Std.HashMap Name Bool) (root : Name) : Bool × Std.HashMap Name Bool := Id.run do
   let flapjackModule (constName : Name) : Bool :=
     match env.getModuleIdxFor? constName with
     | some idx => (env.header.moduleNames[idx.toNat]!).getRoot == `Flapjack
@@ -252,7 +248,7 @@ private def reachesAny (env : Environment) (targets : NameSet)
   let mut visited : NameSet := {}
   let mut stack : Array Name :=
     match env.find? root with
-    | some info => closureEdges info constructors
+    | some info => closureEdges info
     | none => #[]
   while !stack.isEmpty do
     let current := stack.back!
@@ -270,7 +266,7 @@ private def reachesAny (env : Environment) (targets : NameSet)
     | some info =>
         match info with
         | .thmInfo _ => pure ()
-        | _ => stack := stack ++ closureEdges info constructors
+        | _ => stack := stack ++ closureEdges info
     | none => pure ()
   for constName in visited.toList do
     known := known.insert constName false
@@ -295,8 +291,7 @@ elab "#emit_hol_ref_export" : command => do
   let env ← getEnv
   for name in wfsClosureRegressions do
     if env.contains name then
-      unless (reachesAny env (wfsOnlyRenderings.foldl (·.insert ·) {}) {} name
-          (constructors := true)).1 do
+      unless (reachesAny env (wfsOnlyRenderings.foldl (·.insert ·) {}) {} name).1 do
         throwError "closure walk no longer finds the wfs-only rendering used by {name}"
   let realsTagged : NameSet := (HolRef.all env).foldl
     (fun acc (entry : Name × HolRef) => if entry.2.realsAsRationalCuts then acc.insert entry.1 else acc) {}
@@ -614,7 +609,7 @@ elab "#emit_hol_ref_export" : command => do
         -- definitions, which have no hypothesis to carry the restriction.
         if let some info := env.find? name then
           unless info matches .thmInfo _ do
-            let (reaches, wfsKnown') := reachesAny env wfsOnly wfsKnown name (constructors := true)
+            let (reaches, wfsKnown') := reachesAny env wfsOnly wfsKnown name
             wfsKnown := wfsKnown'
             if reaches then
               fields := fields ++ [("reaches_wfs_only_rendering", toJson true)]

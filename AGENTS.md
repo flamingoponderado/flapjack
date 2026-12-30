@@ -1069,11 +1069,12 @@ example the wordSem `evaluate` calling `inst`) is a dependent: it does not
 carry the qualifier but must record `"inherits_reals_as_rational_cuts": true`
 and a note naming the inherited assumption in the theorem map.
 `check_hol_ref_export.py` compares that field, in both directions, with the
-constant closure computed by `scripts/HolRefExport.lean` (types, and bodies
-of definitions, through Flapjack definitions and datatypes; theorem proofs are
-not followed). The inherited marker propagates the assumption only; it is
-not a review of the untagged definitions on the path. NaN results
-(`float_some_qnan`, HOL choice rendered by `Classical.epsilon`) are outside
+constant closure computed by `scripts/HolRefExport.lean` (types, bodies of
+definitions, and constructors of inductive types and relations, through Flapjack
+definitions and datatypes; theorem proofs are not followed). The inherited
+marker propagates the assumption only; it is not a review of the untagged
+definitions on the path. NaN results (`float_some_qnan`, HOL choice rendered by
+`Classical.epsilon`) are outside
 the qualifier. The status is `reviewed_reals_as_rational_cuts` when no other qualifier
 applies; otherwise the status the other qualifiers require is kept and the
 manifest records `"reals_as_rational_cuts": true`. The manifest note must
