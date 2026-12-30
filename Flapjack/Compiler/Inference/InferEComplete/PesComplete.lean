@@ -74,7 +74,7 @@ private theorem holFmapAsFiniteSupportExistentialWitness_inferPesComplete_s3
 
 end PesCompleteWitness
 
-private theorem lookup_mapBind_local {α : Type} [BEq α] [LawfulBEq α]
+theorem lookup_mapBind_local {α : Type} [BEq α] [LawfulBEq α]
     (entries : List (α × InferT)) (key : α) :
     (entries.map (fun entry => (entry.1, ((0 : Nat), entry.2)))).lookup key =
       (entries.lookup key).map (fun value => ((0 : Nat), value)) := by
@@ -86,7 +86,7 @@ private theorem lookup_mapBind_local {α : Type} [BEq α] [LawfulBEq α]
       rfl)]
   rw [holALookup_eq_lookup]
 
-private theorem checkT_tWalkstar_pattern_local
+theorem checkT_tWalkstar_pattern_local
     (l : LocErrInfo) (ienv : Env) (p : Pat) (st : InferState)
     (t : InferT) (nb : PatternBindings) (st' : InferState) (tvs : Nat)
     (cs : List (InferT × InferT)) (s : HolFiniteMapExact Nat InferT)
@@ -108,7 +108,7 @@ private theorem checkT_tWalkstar_pattern_local
   exact subCompletionCompletes s st'.nextUvar t tvs
     ⟨hwS, hcheck0, hdomS, hground⟩
 
-private theorem checkT_tWalkstar_exp_local
+theorem checkT_tWalkstar_exp_local
     (l : LocErrInfo) (ienv : Env) (e : AstHOL.Exp) (st st' : InferState)
     (t : InferT) (tvs : Nat) (cs : List (InferT × InferT))
     (s : HolFiniteMapExact Nat InferT)
@@ -131,7 +131,7 @@ private theorem checkT_tWalkstar_exp_local
   exact subCompletionCompletes s st'.nextUvar t tvs
     ⟨hwS, hcheck0, hdomS, hground⟩
 
-private theorem addConstraintCompletion (l : LocErrInfo) (tvs : Nat)
+theorem addConstraintCompletion (l : LocErrInfo) (tvs : Nat)
     (st : InferState) (sx : HolFiniteMapExact Nat InferT)
     (cs : List (InferT × InferT)) (a b : InferT)
     (hwSt : tWfs st.subst)
@@ -204,7 +204,7 @@ private theorem addConstraintCompletion (l : LocErrInfo) (tvs : Nat)
     hCompatSiSx, hCompatSxSi, hwMid, hgroundSi⟩
   rw [hdomEq]
 
-private theorem envRelCompleteBindList
+theorem envRelCompleteBindList
     (s base : HolFiniteMapExact Nat InferT) (tvs : Nat)
     (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp)
     (bindings : List (MlString × SemanticT))
@@ -318,7 +318,7 @@ private theorem envRelCompleteBindList
     · exact tschemeApproxWeakening2 (numTvs tenvE) base
         (tvs0, unconvertT t0) (tvs2, t2) s ⟨happrox, hcompat, hdom⟩
 
-private theorem walkstar_eq_of_base_eq
+theorem walkstar_eq_of_base_eq
     (s0 sx : HolFiniteMapExact Nat InferT) (a b : InferT)
     (hcompat : tCompat s0 sx) (hwSx : tWfs sx)
     (hbase : tWalkstar s0 a = tWalkstar sx b) :
@@ -329,7 +329,7 @@ private theorem walkstar_eq_of_base_eq
   rw [hidem] at h
   exact h.symm
 
-private theorem walkstar_eq_of_compat_closed
+theorem walkstar_eq_of_compat_closed
     (tvs : Nat) (s a : HolFiniteMapExact Nat InferT) (t : InferT)
     (hcompat : tCompat s a) (hwA : tWfs a)
     (hclosed : checkT tvs (fun _ => False) (tWalkstar s t)) :
@@ -624,7 +624,7 @@ substitution, unification and walkstar models are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice. Length note: HOL is 188 lines from the
 Theorem line through QED (1500-1687). Lean is 49 lines for the tagged wrapper,
-and the module with the private induction proof and helpers is 680 lines
+and the module with the private induction proof and helpers is 681 lines
 (about 3.6x including helpers), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
   "infer_pes_complete"

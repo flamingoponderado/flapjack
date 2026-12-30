@@ -4429,6 +4429,7 @@ import Flapjack.Compiler.Inference.InferEComplete.PatternComplete
 import Flapjack.Compiler.Inference.InferEComplete.PesComplete
 import Flapjack.Compiler.Inference.InferEComplete.CompletionHelpers
 import Flapjack.Compiler.Inference.InferEComplete.DbSubst
+import Flapjack.Compiler.Inference.InferEComplete.ExpressionComplete
 import Flapjack.Compiler.Inference.TypeEDeterm
 import Flapjack.TypeSysProps.TypingLists
 import Flapjack.TypeSysProps.TenvEmpty
