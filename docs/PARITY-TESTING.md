@@ -59,9 +59,12 @@ reference and evidence.
 Run both compilers on the same Pancake source:
 
 ```sh
-cakeml/developers/bin/cake --pancake --target=riscv < program.pnk > program.cake.S
+/path/to/cake --pancake --target=riscv < program.pnk > program.cake.S
 lake exe flapjack-compile program.pnk --assembly > program.flapjack.S
 ```
+
+To obtain a reference `cake`, see
+[Compare with the original compiler](../README.md#compare-with-the-original-compiler-recommended).
 
 Use the shared scripts under `scripts/` for artifact parsing and documented
 normalization. Store a stable, reviewable fixture when the test is intended to
