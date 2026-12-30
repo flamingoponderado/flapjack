@@ -398,6 +398,51 @@
   "reviewer": "Independent source comparison and check_dups_eq_find_dup_typed confirm unrestricted element, state, result and error types, all binders, no extra premises, and both complete success and failure outcomes."
  },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "pure_add_constraints_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "pureAddConstraintsSuccess",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with pure_add_constraints_success_typed in infer_e_complete_probe.out: HOL binds s, constraints and s' (named s0 in Lean to avoid a prime-suffixed witness name), with the single conjunction premise t_wfs s ∧ pure_add_constraints s constraints s', and concludes s SUBMAP s' (Lean s.submap s0), FDOM s ⊆ FDOM s' (Lean s.domain ⊆ s0.domain), t_compat s s' and t_wfs s'. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsSuccess_s and _s0 cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem carries t_wfs s. Proof follows the source pure_add_constraints induction with tUnifyModelSound, submapTCompat, tCompatTrans and submapFdomSubset. Length note: HOL is 17 lines from the Theorem line through QED (12-28); Lean is 23 lines (about 1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "t_compat_pure_add_constraints_1",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "tCompatPureAddConstraints1",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "fmap_as_finite_support_parameters": ["s", "sx"],
+  "fmap_as_finite_support_existentials": ["si"],
+  "reviewer": "Source comparison with t_compat_pure_add_constraints_1_typed in infer_e_complete_probe.out: binders ls, s, sx, the single conjunction premise t_compat s sx and EVERY pair equal under t_walkstar sx (rendered pointwise over List membership), and the existential result ∃si. pure_add_constraints s ls si ∧ t_compat si sx. The same-module witnesses holFmapAsFiniteSupportParamWitness_tCompatPureAddConstraints1_s and _sx and holFmapAsFiniteSupportExistentialWitness_tCompatPureAddConstraints1_si cover the canonical maps. The constraint-unification model uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem does not restate a separate t_wfs premise because t_compat carries it. Proof inducts over ls using tCompatUnifyModelComplete. Length note: HOL is 12 lines from the Theorem line through QED (31-42); Lean is 17 lines (about 1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "t_compat_pure_add_constraints_2",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "tCompatPureAddConstraints2",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "sx"],
+  "reviewer": "Source comparison with t_compat_pure_add_constraints_2_typed in infer_e_complete_probe.out: binders ls, s, sx, the conjunction premise t_wfs s ∧ pure_add_constraints s ls sx, and the conclusion that every pair in ls normalizes equally under t_walkstar sx (HOL EVERY rendered pointwise over List membership). The same-module witnesses holFmapAsFiniteSupportParamWitness_tCompatPureAddConstraints2_s and _sx cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof inducts over ls using tUnifyModelSound, tUnifyWfs, pureAddConstraintsSuccess and tCompat. Length note: HOL is 20 lines from the Theorem line through QED (45-64); Lean is 25 lines (about 1.3x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "pure_add_constraints_functional",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "pureAddConstraintsFunctional",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s1", "s2"],
+  "reviewer": "Source comparison with pure_add_constraints_functional_typed in infer_e_complete_probe.out: binders constraints, s, s', s'' (Lean names s' and s'' as s1 and s2), the single conjunction premise t_wfs s ∧ pure_add_constraints s constraints s' ∧ pure_add_constraints s constraints s'', and the equality s' = s''. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsFunctional_s, _s1 and _s2 cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof inducts over constraints, identifies the two unifier results by function congruence, and uses tUnifyWfs for the recursive call. Length note: HOL is 15 lines from the Theorem line through QED (67-81); Lean is 22 lines (about 1.5x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "pure_add_constraints_swap_lemma",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "pureAddConstraintsSwapLemma",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "fmap_as_finite_support_parameters": ["s", "sx"],
+  "fmap_as_finite_support_existentials": ["si"],
+  "reviewer": "Source comparison with pure_add_constraints_swap_lemma_typed in infer_e_complete_probe.out: the source free variables are bound in first-occurrence order s, a, b, sx, with the conjunction premise t_wfs s ∧ pure_add_constraints s (a ++ b) sx and the existential conclusion ∃si. pure_add_constraints s (b ++ a) si ∧ t_compat si sx. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsSwapLemma_s and _sx and holFmapAsFiniteSupportExistentialWitness_pureAddConstraintsSwapLemma_si cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof follows HOL via tCompatPureAddConstraints2, pureAddConstraintsSuccess, two applications of tCompatPureAddConstraints1 and pureAddConstraintsAppend. Length note: HOL is 21 lines from the Theorem line through QED (84-104); Lean is 21 lines (about 1.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "pure_add_constraints_swap",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "pureAddConstraintsSwap",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters_existentials",
+  "fmap_as_finite_support_parameters": ["s", "sx"],
+  "fmap_as_finite_support_existentials": ["si"],
+  "reviewer": "Source comparison with pure_add_constraints_swap_typed in infer_e_complete_probe.out: the source free variables are bound in first-occurrence order s, a, b, sx, with the conjunction premise t_wfs s ∧ pure_add_constraints s (a ++ b) sx and the existential conclusion ∃si. pure_add_constraints s (b ++ a) si ∧ t_compat si sx ∧ t_compat sx si. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsSwap_s and _sx and holFmapAsFiniteSupportExistentialWitness_pureAddConstraintsSwap_si cover the canonical maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries t_wfs s. Proof applies pureAddConstraintsSwapLemma twice and pureAddConstraintsFunctional to identify the reversed result, as in HOL. Length note: HOL is 15 lines from the Theorem line through QED (106-120); Lean is 14 lines (about 0.9x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",
   "statement_status": "reviewed_exact",
