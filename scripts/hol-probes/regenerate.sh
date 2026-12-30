@@ -10896,7 +10896,10 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   constrain_op_complete_simple_helper_typed constrain_op_complete_typed \
   simp_tenv_invC_def_typed simp_tenv_invC_empty_typed \
   simp_tenv_invC_more_typed simp_tenv_invC_append_typed \
-  infer_p_complete_typed \
+  infer_p_complete_typed sub_completion_completes_typed \
+  lookup_var_bind_var_list_typed deBrujin_subst_excess_typed \
+  convert_infer_deBruijn_subst_typed t_walkstar_infer_db_subst_typed \
+  ienv_val_ok_more_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

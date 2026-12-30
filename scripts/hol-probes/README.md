@@ -11292,7 +11292,10 @@ pure-constraint lemmas at the top of `infer_eCompleteScript.sml`:
 `extend_one_props`, `submap_t_walkstar_replace`, `extend_multi_props`,
 `constrain_op_complete_simple_helper`, `constrain_op_complete`,
 `simp_tenv_invC_def`, `simp_tenv_invC_empty`, `simp_tenv_invC_more`,
-`simp_tenv_invC_append` and `infer_p_complete`.
+`simp_tenv_invC_append`, `infer_p_complete`, `sub_completion_completes`,
+`lookup_var_bind_var_list`, `deBrujin_subst_excess`,
+`convert_infer_deBruijn_subst`, `t_walkstar_infer_db_subst` and
+`ienv_val_ok_more`.
 Statement types are parsed from the exact source statements with `show_types`
 on.
 Regenerate with

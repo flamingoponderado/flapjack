@@ -446,3 +446,70 @@ val _ = print_term (Parse.Term `
     simp_tenv_invC s' tvs new_bindings tenvE ∧
     ts = MAP (convert_t o t_walkstar s') ts')`);
 val _ = print "\n";
+
+val _ = print "sub_completion_completes_typed=";
+val _ = print_term (Parse.Term `
+  t_wfs s ∧
+  check_t 0 (count n) t ∧
+  FDOM s = count n ∧
+  (!uv. uv < n ⇒
+    check_t tvs {} (t_walkstar s (Infer_Tuvar uv)))
+  ⇒
+  check_t tvs {} (t_walkstar s t)`);
+val _ = print "\n";
+
+val _ = print "lookup_var_bind_var_list_typed=";
+val _ = print_term (Parse.Term `
+  !bindings.
+  lookup_var x (bind_var_list 0 bindings tenvE) tenv =
+  case x of
+  Short id =>
+    (case ALOOKUP bindings id of
+      SOME t => SOME (0,t)
+    | NONE => lookup_var x tenvE tenv)
+  | _ => lookup_var x tenvE tenv`);
+val _ = print "\n";
+
+val _ = print "deBrujin_subst_excess_typed=";
+val _ = print_term (Parse.Term `
+  (∀n targs t t'.
+  check_freevars (LENGTH targs) [] t ∧
+  deBruijn_subst n targs t = t'
+  ⇒
+  ∀ls.
+  deBruijn_subst n (targs++ls) t = t')`);
+val _ = print "\n";
+
+val _ = print "convert_infer_deBruijn_subst_typed=";
+val _ = print_term (Parse.Term `
+  ∀subst t.
+  check_t (LENGTH subst) {} t ⇒
+  convert_t (infer_deBruijn_subst subst t) =
+  deBruijn_subst 0 (MAP convert_t subst) (convert_t t)`);
+val _ = print "\n";
+
+val _ = print "t_walkstar_infer_db_subst_typed=";
+val _ = print_term (Parse.Term `
+  ∀s s' uvars subst tvs.
+  s SUBMAP s' ∧ t_wfs s' ∧
+  FDOM s = count uvars ∧
+  (∀n. n < uvars ⇒ check_t tvs {} (t_walkstar s (Infer_Tuvar n))) ∧
+  (∀n. n < LENGTH subst ⇒ t_walkstar s' (Infer_Tuvar (n + uvars)) = t_walkstar s (EL n subst))
+  ⇒
+  (∀t.
+  check_t (LENGTH subst) (count uvars) t ⇒
+  t_walkstar s (infer_deBruijn_subst subst t) =
+  t_walkstar s' (infer_deBruijn_subst (MAP (λn. Infer_Tuvar (n + uvars)) (COUNT_LIST (LENGTH subst))) t)) ∧
+  ∀ts.
+  EVERY (check_t (LENGTH subst) (count uvars)) ts ⇒
+  MAP (t_walkstar s o infer_deBruijn_subst subst) ts =
+  MAP (t_walkstar s' o infer_deBruijn_subst (MAP (λn. Infer_Tuvar (n + uvars)) (COUNT_LIST (LENGTH subst)))) ts`);
+val _ = print "\n";
+
+val _ = print "ienv_val_ok_more_typed=";
+val _ = print_term (Parse.Term `
+  (ienv_val_ok cuvs env ∧ cuvs ⊆ cuvs' ⇒
+  ienv_val_ok cuvs' env) ∧
+  (ienv_val_ok (count uvs) env ∧ uvs ≤ uvs' ⇒
+  ienv_val_ok (count uvs') env)`);
+val _ = print "\n";

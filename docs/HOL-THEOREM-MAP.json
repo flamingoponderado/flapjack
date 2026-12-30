@@ -180929,5 +180929,55 @@
   "fmap_as_finite_support_relation": ["InferState.subst", "s"],
   "fmap_as_finite_support_existentials": ["s0"],
   "reviewer": "Source comparison with infer_p_complete_typed in infer_e_complete_probe.out: two conjuncts for type_p and type_ps with binder orders tvs tenv p t tenvE then l s ienv st constraints, and tvs tenv ps ts tenvE then l s ienv st constraints. The single conjunction premise in each is tenv_ctor_ok tenv.c and ienv.inf_c = tenv.c and ienv.inf_t = tenv.t and tenv_abbrev_ok tenv.t and t_wfs st.subst and sub_completion tvs st.next_uvar st.subst constraints s and FDOM st.subst subset count st.next_uvar and FDOM s = count st.next_uvar. The conclusion existentially quantifies t' new_bindings st' s' (named s0 in Lean) constraints' for type_p and ts' new_bindings st' s' constraints' for type_ps, in HOL order, with the infer_p/infer_ps success equation, sub_completion, FDOM st'.subst subset count, FDOM s' = count, t_compat s s', simp_tenv_invC s' tvs new_bindings tenvE, and the conversion equality t = convert_t (t_walkstar s' t') or ts = MAP (convert_t o t_walkstar s') ts' with MAP rendered by List.map. The relation qualifier names the InferState.subst field and standalone map s with same-module witness holFmapAsFiniteSupportRelationWitness_InferState; the existential qualifier names s0 with same-module witness holFmapAsFiniteSupportExistentialWitness_inferPComplete_s0. The substitution, unification and walkstar models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof: the private inferPCompleteTypeP helper proves the type_p conjunct by TypeP.rec over all 14 constructors, using success decompositions, extendOneProps, extendMultiProps, pureAddConstraintsIgnore, pureAddConstraintsSwap, pureAddConstraintsAppend, pureAddConstraintsSuccess, tCompatBiGround, convertBiRemove, convertTSubst, substInferSubstSwap, inferTypeSubstNil and typeNameCheckSubstSuccess, with shared convertT_walkstar_app_local, simpTenvInvCOne, checkT_tWalkstar_pattern, checkTList_tWalkstar_patterns and forall_mem_zip_local helpers; the type_ps conjunct is proved by induction on the pattern list using inferPCompleteTypeP for the head and the list induction hypothesis for the tail. Length note: HOL is 289 lines from the Theorem line through QED (1177-1465); the Lean file is 1046 lines including the private helper and shared helpers (about 3.6x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "sub_completion_completes",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/CompletionHelpers.lean",
+  "lean_name": "subCompletionCompletes",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with sub_completion_completes_typed in infer_e_complete_probe.out: binders s (num |-> infer_t), n (num), t (infer_t), tvs (num) in first-occurrence order; the single conjunction premise is t_wfs s ∧ check_t 0 (count n) t ∧ FDOM s = count n ∧ (∀uv. uv < n ⇒ check_t tvs {} (t_walkstar s (Infer_Tuvar uv))), and the conclusion is check_t tvs {} (t_walkstar s t). Renderings: FDOM/count as s.domain = {k | k < n}, check_t as checkT, empty uvar set as fun _ => False, t_walkstar as tWalkstar. The same-module witness holFmapAsFiniteSupportParamWitness_subCompletionCompletes_s covers the canonical map parameter s. The substitution and walkstar models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof applies checkTLess and simplifies the resulting predicate using the domain equality. Length note: HOL is 14 lines from the Theorem line through QED (1468-1481); Lean is 22 lines (about 1.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "lookup_var_bind_var_list",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/CompletionHelpers.lean",
+  "lean_name": "lookupVarBindVarList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lookup_var_bind_var_list_typed in infer_e_complete_probe.out: explicit binder bindings then free variables x, tenvE, tenv in first-occurrence order; the equation keeps both source cases Short id and Long _ _, rendering lookup_var as lookupVar, bind_var_list as bindVarList, ALOOKUP as holALookup, SOME/NONE as some/none, and lookup_varE as lookupVarE. Proof splits x, rewrites with tveLookup_bvl and deBruijnInc_zero and the lookup definitions. Length note: HOL is 15 lines from the Theorem line through QED (1483-1497); Lean is 17 lines (about 1.1x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "deBrujin_subst_excess",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/DbSubst.lean",
+  "lean_name": "deBruijnSubstExcess",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with deBrujin_subst_excess_typed in infer_e_complete_probe.out (the source spells the name deBrujin_subst_excess): binders n, targs, t, t' in first-occurrence order; the single conjunction premise is check_freevars (LENGTH targs) [] t ∧ deBruijn_subst n targs t = t' and the conclusion quantifies ls with deBruijn_subst n (targs ++ ls) t = t'. Lean keeps the binder order, renders LENGTH as .length, check_freevars as checkFreevars and deBruijn_subst as deBruijnSubst. Proof uses the private mutual induction helper deBruijnSubstExcessAux over types and lists with the source deBruijn_subst induction branches. Length note: HOL is 20 lines from the Theorem line through QED (1689-1708); Lean is 8 lines plus 44 lines of the private mutual induction helper, 52 including helpers (about 2.6x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "convert_infer_deBruijn_subst",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/DbSubst.lean",
+  "lean_name": "convertInferDeBruijnSubst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with convert_infer_deBruijn_subst_typed in infer_e_complete_probe.out: binders subst and t in first-occurrence order; the premise is check_t (LENGTH subst) {} t and the conclusion is convert_t (infer_deBruijn_subst subst t) = deBruijn_subst 0 (MAP convert_t subst) (convert_t t). Lean keeps the binder order and renders LENGTH, check_t, convert_t, infer_deBruijn_subst, deBruijn_subst and MAP as .length, checkT, convertT, inferDeBruijnSubst, deBruijnSubst and List.map. Proof reuses the tagged deBruijnSubstConvert theorem at n = subst.length and reverses the equality. Length note: HOL is 13 lines from the Theorem line through QED (1710-1722); Lean is 6 lines (about 0.5x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "t_walkstar_infer_db_subst",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/DbSubst.lean",
+  "lean_name": "tWalkstarInferDbSubst",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with t_walkstar_infer_db_subst_typed in infer_e_complete_probe.out: explicit binders s, s', uvars, subst, tvs in HOL order, with HOL s' named s0 in Lean to avoid a prime-suffixed parameter witness. The single conjunction premise is s SUBMAP s' ∧ t_wfs s' ∧ FDOM s = count uvars ∧ (∀n. n < uvars ⇒ check_t tvs {} (t_walkstar s (Infer_Tuvar n))) ∧ (∀n. n < LENGTH subst ⇒ t_walkstar s' (Infer_Tuvar (n + uvars)) = t_walkstar s (EL n subst)). The conclusion has the type conjunct ∀t. check_t (LENGTH subst) (count uvars) t ⇒ t_walkstar s (infer_deBruijn_subst subst t) = t_walkstar s' (infer_deBruijn_subst (MAP (λn. Infer_Tuvar (n + uvars)) (COUNT_LIST (LENGTH subst))) t) and the list conjunct over EVERY check_t with MAP of both walkstar/substitution composites. Lean renders SUBMAP as s.submap s0, FDOM/count as domain and set-of-pred, EVERY as pointwise membership, COUNT_LIST as List.range, MAP as List.map, EL under the source bound as holEl with holEl_eq_getElem, and the new shifted variable substitution as the same List.range map. The same-module witnesses holFmapAsFiniteSupportParamWitness_tWalkstarInferDbSubst_s and holFmapAsFiniteSupportParamWitness_tWalkstarInferDbSubst_s0 cover the canonical map parameters s and s0. The substitution and walkstar models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Proof uses tWfsSubmap, the mutual InferT.rec over inferDeBruijnSubst with the variable case closed by tWalkstarSubmap and tWalkstarNoVars, and list induction on the second conjunct. Length note: HOL is 31 lines from the Theorem line through QED (1724-1754); Lean is 78 lines plus two 8-line parameter witnesses, 94 including witnesses (about 3.0x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml",
+  "hol_name": "ienv_val_ok_more",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/CompletionHelpers.lean",
+  "lean_name": "ienvValOkMore",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ienv_val_ok_more_typed in infer_e_complete_probe.out: free variables cuvs, env, cuvs', uvs, uvs' in first-occurrence order with independent namespace type variables α and β; both conjuncts are the source implication pairs, rendering ienv_val_ok as ienvValOk, HOL set subset cuvs ⊆ cuvs' as the pointwise implication ∀n, cuvs n → cuvs' n, and count n as fun k => k < n. No finite-map carrier appears in the statement. Proof unfolds ienvValOk/nsAll and applies checkTMore5 and checkTMore4 to the entries. Length note: HOL is 10 lines from the Theorem line through QED (1756-1765); Lean is 17 lines (about 1.7x)."
 }
 ]
