@@ -5,10 +5,14 @@ public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.InferProps.CheckVars
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.Unify.CompatComplete
+public import Flapjack.Compiler.Inference.Unify.Extension
+public import Flapjack.Compiler.Inference.Unify.ListUnification
 public import Flapjack.Compiler.Inference.Unify.Occurs.Encoding
 public import Flapjack.Compiler.Inference.Unify.Substitution
+public import Flapjack.Compiler.Inference.Unify.Walk
 public import Flapjack.Compiler.Inference.Unify.Walk.Term
 public import Flapjack.FiniteMap.CardinalityExact
+public import Flapjack.FiniteMap.DomExact
 public import Flapjack.FiniteMap.Exact.Submap
 public import Flapjack.Misc.FiniteMapRange
 
@@ -16,10 +20,11 @@ public import Flapjack.Misc.FiniteMapRange
 
 /-! Pure-constraint lemmas at the start of `infer_eCompleteScript.sml`. -/
 namespace Flapjack.Compiler.Inference.InferEComplete
-open Flapjack Flapjack.Compiler.Inference.Infer
+open Flapjack Flapjack.TypeSystemHOL Flapjack.Compiler.Inference.Infer
   Flapjack.Compiler.Inference.Infer.Completion
   Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.InferProps.Constraints
+  Flapjack.Compiler.Inference.EnvRel
   Flapjack.Compiler.Inference.Unify
 
 private theorem finiteMapWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) :
@@ -515,5 +520,113 @@ theorem fdomExtend {α : Type} (s : HolFiniteMapExact Nat α)
   ext k
   simp only [Set.mem_insert_iff, Set.mem_ofPred_eq]
   omega
+
+private theorem tUnifyUvarFresh (s : HolFiniteMapExact Nat InferT)
+    (hw : tWfs s) (u : InferT) (lim nextUvar : Nat)
+    (hcheck : checkT lim (fun _ => False) u)
+    (hlook : s.lookup nextUvar = none) :
+    tUnifyModel s (.uvar nextUvar) u = some (s.updateEq (nextUvar, u)) := by
+  have hwalkUvar : tWalk s (.uvar nextUvar) = .uvar nextUvar := by
+    rw [tWalkEqn.1, tVwalkEq s hw nextUvar, hlook]
+  cases u with
+  | uvar v => simp at hcheck
+  | varDb n =>
+    have hwalkU : tWalk s (.varDb n) = .varDb n := tWalkEqn.2.2 s n
+    have hnot : ¬ tOc s (.varDb n) nextUvar :=
+      (notTOc (α := Unit)).1 (.varDb n) s nextUvar lim ⟨hw, hcheck⟩
+    rw [tUnifyEqn (t1 := .uvar nextUvar) (t2 := .varDb n) s hw]
+    simp only [hwalkUvar, hwalkU]
+    rw [tExtSCheckEqn]
+    simp [hnot]
+  | app ts tc =>
+    have hwalkU : tWalk s (.app ts tc) = .app ts tc := tWalkEqn.2.1 s ts tc
+    have hnot : ¬ tOc s (.app ts tc) nextUvar :=
+      (notTOc (α := Unit)).1 (.app ts tc) s nextUvar lim ⟨hw, hcheck⟩
+    rw [tUnifyEqn (t1 := .uvar nextUvar) (t2 := .app ts tc) s hw]
+    simp only [hwalkUvar, hwalkU]
+    rw [tExtSCheckEqn]
+    simp [hnot]
+
+private theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsExists_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport =
+        s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapWitness s key
+
+/-- Original `pure_add_constraints_exists`: from a well-formed substitution
+whose domain is exactly `count next_uvar`, any list of types closed at `lim`
+extends the substitution with fresh unification variables for its elements by
+pure constraints.  Lean expands the source's local lets in the conclusion with
+COUNT_LIST as List.range and `|++` as updateListEq.  The constraint-completion
+relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for
+well-formed substitutions only.  Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice.  The theorem carries tWfs s.
+Length note: HOL is 43 lines from the Theorem line through QED (167-209).
+Lean is 59 lines plus 25 lines of a private helper, 84 including the helper
+(about 2.0x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "pure_add_constraints_exists"
+  (fmap_as_finite_support_parameters := [s])]
+theorem pureAddConstraintsExists (s : HolFiniteMapExact Nat InferT)
+    (ts : List SemanticT) (nextUvar lim : Nat)
+    (h : tWfs s ∧ s.domain = {k : Nat | k < nextUvar} ∧
+      ∀ t ∈ ts, checkFreevars lim [] t = true) :
+    let tys := (List.range ts.length).map (fun n => nextUvar + n)
+    let targs := ts.map unconvertT
+    let constraints := (tys.map InferT.uvar).zip targs
+    let extension := tys.zip targs
+    pureAddConstraints s constraints (s.updateListEq extension) := by
+  revert s nextUvar h
+  induction ts with
+  | nil =>
+    intro s nextUvar h
+    simp [pureAddConstraints, HolFiniteMapExact.updateListEq]
+  | cons hd rest ih =>
+    intro s nextUvar h
+    rcases h with ⟨hw, hdom, hcheckAll⟩
+    simp only [List.mem_cons, forall_eq_or_imp] at hcheckAll
+    have hlook : s.lookup nextUvar = none := by
+      cases hl : s.lookup nextUvar with
+      | none => rfl
+      | some t =>
+        have hmem : nextUvar ∈ s.domain := by
+          change s.lookup nextUvar ≠ none
+          rw [hl]
+          simp
+        rw [hdom] at hmem
+        simp only [Set.mem_ofPred_eq] at hmem
+        omega
+    have hcheckT : checkT lim (fun _ => False) (unconvertT hd) :=
+      checkFreevarsToCheckT lim hd () hcheckAll.1
+    have hunify : tUnifyModel s (.uvar nextUvar) (unconvertT hd) =
+        some (s.updateEq (nextUvar, unconvertT hd)) :=
+      tUnifyUvarFresh s hw (unconvertT hd) lim nextUvar hcheckT hlook
+    have hw1 : tWfs (s.updateEq (nextUvar, unconvertT hd)) := by
+      have hwf : WellFounded (tVR s) := (tWfsEqn s).1 hw
+      have hwf1 := extendTVRWF lim (unconvertT hd) s nextUvar ⟨hcheckT, hwf⟩
+      exact (tWfsEqn _).2 hwf1
+    have hdom1 : (s.updateEq (nextUvar, unconvertT hd)).domain =
+        {k : Nat | k < nextUvar + 1} := by
+      simpa using fdomExtend s nextUvar (unconvertT hd) hdom
+    have htyEq : (List.range (rest.length + 1)).map
+        (fun n => nextUvar + n) =
+        nextUvar :: (List.range rest.length).map
+          (fun n => (nextUvar + 1) + n) := by
+      rw [List.range_succ_eq_map]
+      simp only [List.map_cons, Nat.add_zero, List.map_map]
+      congr 1
+      apply List.map_congr_left
+      intro n hn
+      simp only [Function.comp_apply]
+      omega
+    have hrec := ih (s.updateEq (nextUvar, unconvertT hd)) (nextUvar + 1)
+      ⟨hw1, hdom1, hcheckAll.2⟩
+    simp only [List.length_cons, List.map_cons] at hrec ⊢
+    rw [htyEq]
+    simp only [List.map_cons, List.zip_cons_cons, pureAddConstraints,
+      updateListEq_cons]
+    exact ⟨s.updateEq (nextUvar, unconvertT hd), hunify, hrec⟩
 
 end Flapjack.Compiler.Inference.InferEComplete

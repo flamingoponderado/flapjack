@@ -464,6 +464,13 @@
   "reviewer": "Source comparison with FDOM_extend_typed in infer_e_complete_probe.out: the source free variables are bound in first-occurrence order s, next_uvar, n, with a map num |-> alpha and independent value type alpha; the premise FDOM s = count next_uvar and the conclusion FDOM (s |+ (next_uvar, n)) = count (SUC next_uvar) are rendered as s.domain = {k | k < nextUvar} and (s.updateEq (nextUvar, n)).domain = {k | k < Nat.succ nextUvar}. The same-module polymorphic witness holFmapAsFiniteSupportParamWitness_fdomExtend_s covers the canonical map parameter s. Proof rewrites by HolFiniteMapExact.domain_updateEq and omega. Length note: HOL is 10 lines from the Theorem line through QED (156-165); Lean is 8 lines (about 0.8x)."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "pure_add_constraints_exists",
+  "lean_path": "Flapjack/Compiler/Inference/InferEComplete/PureConstraints.lean", "lean_name": "pureAddConstraintsExists",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with pure_add_constraints_exists_typed in infer_e_complete_probe.out: binders s, ts (a list of declarative types), next_uvar and lim; the single conjunction premise is t_wfs s ∧ FDOM s = count next_uvar ∧ EVERY (check_freevars lim []) ts. Lean renders the source lets tys, targs, constraints and extension using List.range for COUNT_LIST, List.map, List.zip for ZIP and updateListEq for |++, and the conclusion pure_add_constraints s constraints (s.updateListEq extension). The same-module witness holFmapAsFiniteSupportParamWitness_pureAddConstraintsExists_s covers the canonical map parameter s. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; this theorem carries tWfs s. The proof inducts over ts using private tUnifyUvarFresh with tUnifyEqn, tWalkEqn, tExtSCheckEqn and notTOc, and updates well-foundedness and the domain with extendTVRWF and fdomExtend. Length note: HOL is 43 lines from the Theorem line through QED (167-209); Lean is 59 lines plus 25 lines of a private helper, 84 including the helper (about 2.0x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",
   "statement_status": "reviewed_exact",
