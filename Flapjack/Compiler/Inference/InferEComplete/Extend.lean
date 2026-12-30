@@ -10,6 +10,7 @@ public import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 public import Flapjack.Compiler.Inference.Unify.Compat
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Submap
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Variable
+public import Flapjack.FiniteMap.AlistExact.Union
 public import Flapjack.FiniteMap.DomExact
 public import Flapjack.Misc.BasicFacts
 
@@ -26,6 +27,8 @@ open Flapjack Flapjack.TypeSystemHOL
   Flapjack.Compiler.Inference.InferProps.Constraints
   Flapjack.Compiler.Inference.Unify
   Flapjack.Compiler.Inference.EnvRel
+
+local instance : Nonempty InferT := ⟨.uvar 0⟩
 
 private theorem finiteMapWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) :
     (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
@@ -306,5 +309,202 @@ theorem extendOneProps (st : InferState) (s : HolFiniteMapExact Nat InferT)
       rw [hsub, hclosed]
       exact hcheckS
   exact ⟨hws', hnewPure, hsubSS', hsubStS', hcombined, hdomS', hwalkEntry, hlast⟩
+
+private theorem lookup_updateListEq_zip_range
+    (s : HolFiniteMapExact Nat InferT) (ls : List InferT) (offset n : Nat)
+    (hn : n < ls.length) :
+    (s.updateListEq (((List.range ls.length).map (fun i => offset + i)).zip ls)).lookup
+      (offset + n) = some (ls.get ⟨n, hn⟩) := by
+  let keys := (List.range ls.length).map (fun i => offset + i)
+  let entries := keys.zip ls
+  have hlen : keys.length = ls.length := by simp [keys]
+  have hmem : (offset + n, ls.get ⟨n, hn⟩) ∈ entries := by
+    apply List.mem_iff_getElem.mpr
+    refine ⟨n, ?_, ?_⟩
+    · simp [entries, keys, List.length_zip, hn]
+    · simp [entries, keys, List.getElem_zip, List.getElem_map, List.getElem_range]
+  have hnodupKeys : keys.Nodup := by
+    simp only [keys]
+    rw [List.nodup_map_iff (fun a b h => by omega)]
+    exact List.nodup_range
+  have hkeysMap : entries.map Prod.fst = keys := by
+    exact List.map_fst_zip (Nat.le_of_eq hlen)
+  have hnodupEntries : (entries.map Prod.fst).Nodup := by
+    rw [hkeysMap]
+    exact hnodupKeys
+  have hnodupRev : ((entries.reverse).map Prod.fst).Nodup := by
+    simpa [List.map_reverse] using List.nodup_reverse.mpr hnodupEntries
+  rw [HolFiniteMapExact.lookup_updateListEq_some]
+  left
+  exact holALookup_of_distinct_member entries.reverse (offset + n) (ls.get ⟨n, hn⟩)
+    ⟨hnodupRev, List.mem_reverse.mpr hmem⟩
+
+/-- Original `extend_multi_props`: adding fresh constraints for a list of closed
+types at the fresh unification variables extends the completed substitution and
+preserves well-formedness, submap relations, domain size, normalization at each
+fresh variable, and the grounded-type check for every mapped variable.  The
+source lets `tys`, `targs`, `new_constraints`, `extension` and `s'` are kept in
+Lean.  The source outer binder `n` is named `bound` because HOL's inner forall
+over `n` shadows it.  The relation qualifier names the `InferState.subst` field
+and the standalone map `s`, with the same-module carrier witness
+`holFmapAsFiniteSupportRelationWitness_InferState`.  HOL's `EL` is rendered by
+`holEl`.  The source bound puts every observed index in range.  The substitution
+and walkstar models are equal to HOL's definitions for well-formed
+substitutions only.  Outside t_wfs HOL leaves t_unify/t_walkstar unspecified
+and Lean makes a choice.  The premises include t_wfs of both substitutions.
+Length note: HOL is 188 lines from the Theorem line through QED (659-846). Lean
+is 148 lines plus 28 lines of a private lookup helper, 176 including helpers
+(about 0.9x). -/
+@[hol "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml"
+  "extend_multi_props"
+  (fmap_as_finite_support_relation := [InferState.subst, s])]
+theorem extendMultiProps (st : InferState) (constraints : List (InferT × InferT))
+    (s : HolFiniteMapExact Nat InferT) (ts : List SemanticT) (bound : Nat)
+    (h : tWfs st.subst ∧ tWfs s ∧ pureAddConstraints st.subst constraints s ∧
+      (∀ uv : Nat, uv ∈ s.domain →
+        checkT bound (fun _ => False) (tWalkstar s (.uvar uv))) ∧
+      (∀ t ∈ ts, checkFreevars bound [] t = true) ∧
+      s.domain = {k : Nat | k < st.nextUvar}) :
+    let tys := (List.range ts.length).map (fun i => st.nextUvar + i)
+    let targs := ts.map unconvertT
+    let newConstraints := (tys.map InferT.uvar).zip targs
+    let extension := tys.zip targs
+    let s' := s.updateListEq extension
+    pureAddConstraints s newConstraints s' ∧
+    pureAddConstraints st.subst (constraints ++ newConstraints) s' ∧
+    tWfs s' ∧
+    s.submap s' ∧
+    st.subst.submap s' ∧
+    s'.domain = {k : Nat | k < st.nextUvar + ts.length} ∧
+    (∀ n : Nat, n < ts.length →
+      tWalkstar s' (.uvar (st.nextUvar + n)) = holEl n targs) ∧
+    ∀ uv : Nat, uv ∈ s'.domain →
+      checkT bound (fun _ => False) (tWalkstar s' (.uvar uv)) := by
+  rcases h with ⟨hwsSt, hws, hpure, huvs, hcheckTs, hdom⟩
+  dsimp only
+  set tys : List Nat := (List.range ts.length).map (fun i => st.nextUvar + i) with htys
+  set targs : List InferT := ts.map unconvertT with htargs
+  set newConstraints : List (InferT × InferT) :=
+    (tys.map InferT.uvar).zip targs with hnc
+  set extension : List (Nat × InferT) := tys.zip targs with hext
+  set s' : HolFiniteMapExact Nat InferT := s.updateListEq extension with hs'
+  have hnewPure : pureAddConstraints s newConstraints s' := by
+    have hexists := pureAddConstraintsExists s ts st.nextUvar bound ⟨hws, hdom, hcheckTs⟩
+    simpa [htys, htargs, hnc, hext, hs'] using hexists
+  have hsuccessS := pureAddConstraintsSuccess s newConstraints s' ⟨hws, hnewPure⟩
+  have hws' : tWfs s' := hsuccessS.2.2.2
+  have hsubSS' : s.submap s' := hsuccessS.1
+  have hsuccessSt := pureAddConstraintsSuccess st.subst constraints s ⟨hwsSt, hpure⟩
+  have hsubStS' : st.subst.submap s' :=
+    HolFiniteMapExact.submap_trans hsuccessSt.1 hsubSS'
+  have hcombined : pureAddConstraints st.subst (constraints ++ newConstraints) s' :=
+    (pureAddConstraintsAppend st.subst constraints s' newConstraints).mpr
+      ⟨s, hpure, hnewPure⟩
+  have hlenTys : tys.length = targs.length := by
+    rw [htys, htargs]
+    simp
+  have hdomKeySet : {key : Nat | key ∈ extension.map Prod.fst} =
+      {key : Nat | st.nextUvar ≤ key ∧ key < st.nextUvar + ts.length} := by
+    have hfst : extension.map Prod.fst = tys := by
+      rw [hext]
+      exact List.map_fst_zip (Nat.le_of_eq hlenTys)
+    rw [hfst]
+    ext k
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · intro hk
+      rw [htys] at hk
+      simp only [List.mem_map, List.mem_range] at hk
+      rcases hk with ⟨i, hi, hik⟩
+      exact ⟨by omega, by omega⟩
+    · intro hk
+      rcases hk with ⟨hle, hlt⟩
+      rw [htys]
+      simp only [List.mem_map, List.mem_range]
+      refine ⟨k - st.nextUvar, ?_, ?_⟩
+      · omega
+      · omega
+  have hdomS' : s'.domain = {k : Nat | k < st.nextUvar + ts.length} := by
+    have hdomDom : s.dom = {k : Nat | k < st.nextUvar} := by
+      simpa [HolFiniteMapExact.dom, HolFiniteMapExact.domain] using hdom
+    rw [hs']
+    change (s.updateListEq extension).dom =
+      {k : Nat | k < st.nextUvar + ts.length}
+    rw [dom_updateListEq, hdomDom, hdomKeySet]
+    ext k
+    simp only [Set.mem_union, Set.mem_ofPred_eq]
+    omega
+  have hcheckTarg : ∀ i, i < ts.length →
+      checkT bound (fun _ => False) (holEl i targs) := by
+    intro i hi
+    have hiT : i < targs.length := by
+      rw [htargs]
+      simpa using hi
+    rw [holEl_eq_getElem i targs hiT]
+    simp only [htargs, List.getElem_map]
+    exact checkFreevarsToCheckT bound (ts.get ⟨i, hi⟩) ()
+      (hcheckTs _ (List.getElem_mem hi))
+  have hlookFresh : ∀ i, i < ts.length →
+      s'.lookup (st.nextUvar + i) = some (holEl i targs) := by
+    intro i hi
+    have hiT : i < targs.length := by
+      rw [htargs]
+      simpa using hi
+    have htysEq : tys = (List.range targs.length).map
+        (fun j => st.nextUvar + j) := by
+      rw [htys, htargs]
+      simp
+    have hlook := lookup_updateListEq_zip_range s targs st.nextUvar i hiT
+    have h' : s'.lookup (st.nextUvar + i) = some (targs.get ⟨i, hiT⟩) := by
+      simpa [hs', hext, htysEq] using hlook
+    simpa [holEl_eq_getElem i targs hiT] using h'
+  have hwalkFresh : ∀ i : Nat, i < ts.length →
+      tWalkstar s' (.uvar (st.nextUvar + i)) = holEl i targs := by
+    intro i hi
+    have hiT : i < targs.length := by
+      rw [htargs]
+      simpa using hi
+    have hlook := hlookFresh i hi
+    have hvalCheck := hcheckTarg i hi
+    rw [walkstarEqn s' hws' (.uvar (st.nextUvar + i)), tWalkEqn.1,
+      tVwalkEq s' hws' (st.nextUvar + i), hlook]
+    cases hv : holEl i targs with
+    | uvar v =>
+      rw [hv] at hvalCheck
+      simp only [checkT_uvar] at hvalCheck
+    | varDb k =>
+      dsimp only
+    | app ts' tc =>
+      rw [hv] at hvalCheck
+      dsimp only
+      congr 1
+      apply (map_eq_id (tWalkstar s') ts').mpr
+      intro a ha
+      have hlist := (checkT_app bound tc (fun _ => False) ts').mp hvalCheck
+      have haCheck := (checkTListForall bound (fun _ => False) ts').mp hlist a ha
+      exact tWalkstarNoVars bound a s' ⟨hws', haCheck⟩
+  have hlast : ∀ uv : Nat, uv ∈ s'.domain →
+      checkT bound (fun _ => False) (tWalkstar s' (.uvar uv)) := by
+    intro uv huv
+    by_cases hmemS : uv ∈ s.domain
+    · have hrep := submapTWalkstarReplace s' s bound (.uvar uv)
+        ⟨hws', hsubSS', huvs uv hmemS⟩
+      rw [← hrep]
+      exact huvs uv hmemS
+    · have hmem := huv
+      rw [hdomS'] at hmem
+      simp only [Set.mem_ofPred_eq] at hmem
+      have hge : st.nextUvar ≤ uv := by
+        by_contra hge
+        have hlt : uv < st.nextUvar := by omega
+        have hmemDom : uv ∈ s.domain := by
+          rw [hdom]
+          exact hlt
+        exact hmemS hmemDom
+      have hidx : uv - st.nextUvar < ts.length := by omega
+      have hsum : st.nextUvar + (uv - st.nextUvar) = uv := by omega
+      rw [← hsum, hwalkFresh (uv - st.nextUvar) hidx]
+      exact hcheckTarg (uv - st.nextUvar) hidx
+  exact ⟨hnewPure, hcombined, hws', hsubSS', hsubStS', hdomS', hwalkFresh, hlast⟩
 
 end Flapjack.Compiler.Inference.InferEComplete

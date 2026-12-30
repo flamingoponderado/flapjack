@@ -10892,7 +10892,7 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   t_unify_ignore_typed pure_add_constraints_ignore_typed \
   t_compat_ground_typed t_walkstar_tuvar_props2_typed check_t_less_typed \
   t_compat_bi_ground_typed extend_one_props_typed \
-  submap_t_walkstar_replace_typed \
+  submap_t_walkstar_replace_typed extend_multi_props_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

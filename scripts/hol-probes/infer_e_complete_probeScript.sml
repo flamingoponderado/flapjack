@@ -288,3 +288,28 @@ val _ = print_term (Parse.Term `
   ⇒
   t_walkstar s h = t_walkstar s' h`);
 val _ = print "\n";
+
+val _ = print "extend_multi_props_typed=";
+val _ = print_term (Parse.Term `
+  !st constraints s ts n.
+  t_wfs st.subst ∧
+  t_wfs s ∧
+  pure_add_constraints st.subst constraints s ∧
+  (∀uv. uv ∈ FDOM s ⇒ check_t n {} (t_walkstar s (Infer_Tuvar uv))) ∧
+  EVERY (check_freevars n []) ts ∧
+  FDOM s = count st.next_uvar ⇒
+  let tys = MAP ( λn. (st.next_uvar+n)) (COUNT_LIST (LENGTH ts)) in
+  let targs = MAP unconvert_t ts in
+  let new_constraints = ZIP ((MAP Infer_Tuvar tys),targs) in
+  let extension = ZIP (tys,targs) in
+  let s' = s|++extension in
+  pure_add_constraints s new_constraints s' ∧
+  pure_add_constraints st.subst (constraints++new_constraints) s' ∧
+  t_wfs s' ∧
+  s SUBMAP s' ∧
+  st.subst SUBMAP s' ∧
+  FDOM s' = count (st.next_uvar +LENGTH ts) ∧
+  (∀n. n<LENGTH ts ⇒
+  t_walkstar s' (Infer_Tuvar (st.next_uvar+n)) = EL n targs) ∧
+  ∀uv. uv ∈ FDOM s' ⇒ check_t n {} (t_walkstar s' (Infer_Tuvar uv))`);
+val _ = print "\n";
