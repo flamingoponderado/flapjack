@@ -75,6 +75,9 @@ For output comparisons, pass `--target=riscv` to both compilers. Flapjack's
 which this executable does not support. The tested output comparisons do not
 establish equivalence for all inputs.
 
+Both executables trust the Lean runtime; see
+[Trusting the output](#trusting-the-output) before relying on what they emit.
+
 Compile a Pancake source file through the source-facing RV64I path:
 
 ```sh
@@ -107,15 +110,9 @@ assembler file in CakeML's `x64_export` frame (see [`docs/X64.md`](docs/X64.md))
 lake exe flapjack-compile --target=x64 program.pnk > program.x64.S
 ```
 
-The original reference compiler can be run locally with:
-
-```sh
-cakeml/developers/bin/cake --pancake --target=riscv < program.pnk > program.cake.S
-```
-
 Use the parity tests, [`docs/PARITY-TESTING.md`](docs/PARITY-TESTING.md), and
-[`docs/SOUNDNESS.md`](docs/SOUNDNESS.md) when interpreting comparisons between
-the two outputs. For randomized cross-checking, the deterministic
+[`docs/SOUNDNESS.md`](docs/SOUNDNESS.md) when interpreting comparisons with the
+original compiler's output. For randomized cross-checking, the deterministic
 differential fuzzer `scripts/parity-difffuzz.py` compares full artifacts
 (sections, bytes, frame, acceptance) against `cake` and files every unknown
 mismatch as a bead; see the differential-fuzzing section of
@@ -131,6 +128,137 @@ theory dependencies, and the CakeML commit used; see
 is gitignored.
 The evolving HOL-to-Lean source layout is recorded in
 [`docs/HOL-LAYOUT.md`](docs/HOL-LAYOUT.md).
+
+## Trusting the output
+
+### Running the compiler trusts the Lean runtime
+
+`lake exe cake` and `lake exe flapjack-compile` run native code. Lean's kernel
+checks the theorems about the compiler's definitions, but it does not check that
+a particular run computed what those definitions say. When you use the output of
+such a run, you also trust Lean's code generator, its runtime and the C toolchain
+that built the executable.
+
+Lean's code generator and runtime have had bugs, including
+[memory corruption from a reference-counting race](https://github.com/leanprover/lean4/issues/14584),
+[a use-after-free for constructors with 256 fields](https://github.com/leanprover/lean4/issues/15072)
+and [a wrong result when matching on a boxed `USize`](https://github.com/leanprover/lean4/issues/16205).
+Two ways to rely less on them are described below.
+
+### Compare with the original compiler (recommended)
+
+Compile the same source with the original CakeML compiler, which is developed in
+HOL4, and check that the output is identical. The version matters: a newer
+CakeML can emit different code or take different options. On x86-64 Linux,
+release [v3479](https://github.com/CakeML/cakeml/releases/tag/v3479) is close to
+the revision Flapjack ports, and is quick to set up:
+
+```sh
+curl -LO https://github.com/CakeML/cakeml/releases/download/v3479/cake-x64-64.tar.gz
+tar xzf cake-x64-64.tar.gz
+make -C cake-x64-64 cake
+```
+
+To compare with exactly the ported revision, build it with
+`scripts/build-pinned-cake.sh`, as described in
+[`docs/PARITY-TESTING.md`](docs/PARITY-TESTING.md).
+
+For Pancake:
+
+```sh
+lake exe flapjack-compile program.pnk > program.riscv.S
+cake-x64-64/cake --pancake --target=riscv < program.pnk > program.cake.S
+cmp program.riscv.S program.cake.S
+```
+
+For CakeML:
+
+```sh
+lake exe cake --target=riscv < program.cml > program.riscv.S
+cake-x64-64/cake --target=riscv < program.cml > program.cake.S
+cmp program.riscv.S program.cake.S
+```
+
+`cmp` prints nothing when the files are identical. If they differ, first check
+that the reference has the right version, then please report it.
+
+A match is evidence about that one program. It is not a proof, and a bug present
+in both compilers would not show up.
+
+### Compile in the Lean kernel
+
+You can instead have the kernel check the compiled bytes, with no native
+execution to trust. State that the compiler definition applied to your program
+equals a literal list of bytes, and prove it by evaluation.
+
+First, let native code propose the program's syntax tree and its bytes:
+
+```lean
+import Flapjack.RiscV.NativeSource
+open Flapjack
+
+def source := "fun 1 main() { return 7; }"
+
+#eval IO.println (repr (Parser.parseTopDecs (fun v => BitVec.ofInt 64 v) source))
+#eval IO.println (repr (((RiscV.NativeSource.compile source).toOption.bind
+  (·.artifact)).map fun artifact => artifact.1.map BitVec.toNat))
+```
+
+Then paste both into a theorem, replacing `[179, 224, …]` with all the bytes
+printed above:
+
+```lean
+import Flapjack.RiscV.NativeSource
+open Flapjack
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option cbv.maxSteps 10000000
+
+-- Evaluate this pass through its executable version, which is proved equal.
+attribute [local cbv_eval ←] compileProgHOLExactExecutable_eq
+
+def program : List (Decl (BitVec 64)) :=
+  [.function { name := "main", inline := false, exported := false, params := [],
+               body := .return (.const 7), returnShape := .one }]
+
+theorem program_compiles :
+    (RiscV.NativeSource.compileDeclarations program).map (fun artifact => artifact.1) =
+      some ([179, 224, …] : List (BitVec 8)) := by
+  decide_cbv
+
+#print axioms program_compiles
+```
+
+Save it as `Program.lean` and run `lake env lean Program.lean`. The last command
+should list only `propext`, `Classical.choice` and `Quot.sound`. Do not use
+`native_decide`: it trusts native execution again. A wrong byte makes the proof
+fail, so the first step does not have to be trusted.
+
+Things to know before relying on this:
+
+- **It is slow.** On one machine, this program (1,012 bytes) took 21 seconds and
+  5.4 GB of memory. A program with two functions, a loop and an FFI call (1,256
+  bytes) took 61 seconds and 10 GB.
+- **It starts from the syntax tree, not the source text.** You still trust the
+  parser, or have to read the tree. The theorem above also covers only the code
+  bytes: not the bitmaps, the static checks or the assembly file around them.
+- **It is not a correctness proof by itself.** It says what the compiler
+  produces. To conclude anything about execution, combine it with the correctness
+  theorem and prove that theorem's premises for your program and machine.
+- **It covers the Pancake compiler.** We have not tried it with the CakeML
+  front end.
+
+[init-e](https://github.com/flamingoponderado/init-e) applies this approach to a
+large Pancake program. Evaluating a program of that size in one step is not
+practical, so it proves each compiler stage separately, often function by
+function, and composes the results.
+[`ArtifactFacts.lean`](https://github.com/flamingoponderado/init-e/blob/6a33cd05291fad613086df258825496a3ba32660/submission/InitECandidate/Proofs/ArtifactFacts.lean)
+states the final equation, and its
+[performance notes](https://github.com/flamingoponderado/init-e/blob/6a33cd05291fad613086df258825496a3ba32660/docs/PROOF-PERFORMANCE.md)
+record what was tried. init-e uses an older Flapjack branch, so its helper lemmas
+may not apply to `main` unchanged, and its README reports that its full
+certificate is not yet verified end to end.
 
 ## Port in progress
 
