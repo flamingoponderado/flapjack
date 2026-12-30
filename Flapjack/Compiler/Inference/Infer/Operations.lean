@@ -118,15 +118,18 @@ theorem holFmapAsFiniteSupportWitness :
 
 /-- HOL `apply_subst`: read the current substitution and normalize `t` with it.
 This is the monadic source operation; the pure `Unify.applySubst` renders HOL
-`capply_subst` from `unifyScript.sml` and is a different declaration. -/
+`capply_subst` from `unifyScript.sml` and is a different declaration.
+Equal to HOL's for well-formed substitutions only: outside `t_wfs` HOL
+leaves `t_walkstar` unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "apply_subst_def"
-  (fmap_as_finite_support := [subst])]
+  (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)]
 noncomputable def applySubst {error : Type} (t : InferT) : M InferState InferT error :=
   bind read fun st => ret (tWalkstar st.subst t)
 /-- HOL `apply_subst_list`: read the current substitution and normalize every
-listed type with it. -/
+listed type with it. Equal to HOL's for well-formed substitutions only: outside `t_wfs` HOL
+leaves `t_walkstar` unspecified and Lean makes a choice. -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "apply_subst_list_def"
-  (fmap_as_finite_support := [subst])]
+  (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)]
 noncomputable def applySubstList {error : Type} (ts : List InferT) :
     M InferState (List InferT) error :=
   bind read fun st => ret (ts.map (tWalkstar st.subst))

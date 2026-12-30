@@ -154912,7 +154912,8 @@
   "lean_name": "convertEnv",
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["s"],
-  "reviewer": "Source comparison: compared convert_env_replay_typed and the original definition; HOL binds s then env, with env an (alpha # infer_t) list whose identifier type is polymorphic, and maps each pair to (x, convert_t (t_walkstar s t)). Lean keeps the s-then-env order, keeps the identifier type as an independent implicit type variable, renders MAP as List.map, convert_t as convertT and t_walkstar as the tagged Unify.tWalkstar. The substitution s is the canonical finite-support map parameter with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_convertEnv_s; the result is a list, not a finite map. The capture replays the definition over probe copies of convert_t."
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison: compared convert_env_replay_typed and the original definition; HOL binds s then env, with env an (alpha # infer_t) list whose identifier type is polymorphic, and maps each pair to (x, convert_t (t_walkstar s t)). Lean keeps the s-then-env order, keeps the identifier type as an independent implicit type variable, renders MAP as List.map, convert_t as convertT and t_walkstar as the untagged model Unify.tWalkstar. The substitution s is the canonical finite-support map parameter with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_convertEnv_s; the result is a list, not a finite map. The capture replays the definition over probe copies of convert_t. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferScript.sml",
@@ -154921,7 +154922,8 @@
   "lean_name": "applySubst",
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["subst"],
-  "reviewer": "Compared apply_subst_typed (scripts/hol-probes/env_rel_init_probe.out): for an arbitrary exception carrier the operation reads the state and returns t_walkstar st.subst t, exactly the capture's st_ex_bind read (lambda st. st_ex_return (t_walkstar st.subst t)). The exception type stays independent (Lean {error : Type}), infer_st is InferState and t_walkstar is tWalkstar. The monadic source operation is distinct from the pure Unify.applySubst, which renders unifyScript's capply_subst. subst uses the canonical finite-support state carrier; this module re-exports the HOLState codec witness."
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Compared apply_subst_typed (scripts/hol-probes/env_rel_init_probe.out): for an arbitrary exception carrier the operation reads the state and returns t_walkstar st.subst t, exactly the capture's st_ex_bind read (lambda st. st_ex_return (t_walkstar st.subst t)). The exception type stays independent (Lean {error : Type}), infer_st is InferState and t_walkstar is tWalkstar. The monadic source operation is distinct from the pure Unify.applySubst, which renders unifyScript's capply_subst. subst uses the canonical finite-support state carrier; this module re-exports the HOLState codec witness. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferScript.sml",
@@ -154930,7 +154932,8 @@
   "lean_name": "applySubstList",
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["subst"],
-  "reviewer": "Compared apply_subst_list_typed (scripts/hol-probes/env_rel_init_probe.out): the list operation reads the state and returns MAP (t_walkstar st.subst) ts, exactly the capture's st_ex_bind read (lambda st. st_ex_return (MAP (t_walkstar st.subst) ts)); MAP is List.map and the exception type stays independent. subst uses the canonical finite-support state carrier; this module re-exports the HOLState codec witness."
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Compared apply_subst_list_typed (scripts/hol-probes/env_rel_init_probe.out): the list operation reads the state and returns MAP (t_walkstar st.subst) ts, exactly the capture's st_ex_bind read (lambda st. st_ex_return (MAP (t_walkstar st.subst) ts)); MAP is List.map and the exception type stays independent. subst uses the canonical finite-support state carrier; this module re-exports the HOLState codec witness. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
 },
 {
   "hol_path": "cakeml/compiler/inference/unifyScript.sml",
@@ -162400,7 +162403,7 @@
   "lean_name": "addConstraintsSuccess",
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["subst"],
-  "reviewer": "Source comparison with the add_constraints_success conjunct of success_eqns_typed and HOL source: binders l ts1 ts2 st st' x and conclusion LENGTH ts1 = LENGTH ts2 ∧ x = () ∧ st.next_uvar = st'.next_uvar ∧ st.next_id = st'.next_id ∧ pure_add_constraints st.subst (ZIP (ts1,ts2)) st'.subst. Lean keeps the binder order and all five conjuncts over InferState's canonical finite-map subst with same-module witness holFmapAsFiniteSupportWitness. List.zip renders HOL's ZIP and pureAddConstraints is the untagged source relation, untagged pending the maintainer decision. The tUnifyModel and tWalkstar models used here are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 21 lines from the Theorem line through QED; Lean is 66 lines (3.1x)."
+  "reviewer": "Source comparison with the add_constraints_success conjunct of success_eqns_typed and HOL source: binders l ts1 ts2 st st' x and conclusion LENGTH ts1 = LENGTH ts2 ∧ x = () ∧ st.next_uvar = st'.next_uvar ∧ st.next_id = st'.next_id ∧ pure_add_constraints st.subst (ZIP (ts1,ts2)) st'.subst. Lean keeps the binder order and all five conjuncts over InferState's canonical finite-map subst with same-module witness holFmapAsFiniteSupportWitness. List.zip renders HOL's ZIP and pureAddConstraints is the source relation, tagged with equal_on_wfs_substitutions. The tUnifyModel and tWalkstar models used here are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 21 lines from the Theorem line through QED; Lean is 66 lines (3.1x)."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
@@ -162420,7 +162423,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_relation_existentials",
   "fmap_as_finite_support_relation": ["InferState.subst"],
   "fmap_as_finite_support_existentials": ["s1", "s2", "s3", "s4", "s5"],
-  "reviewer": "Source comparison with constrain_op_success_typed (the SIMP_CONV expansion of val constrain_op_success at inferPropsScript.sml:539-553): Lean states the same 33-disjunct success equation for constrainOpModel (the untagged constrain_op_def, untagged pending the maintainer decision) with HOL free variables l op ts st v st' bound in that order, and keeps the full expansion order Arith, FromTo, Shift, Equality, Test, Opapp, Opassign, Opref, Opderef, Aw8alloc, Aw8sub, Aw8length, Aw8update, CopyStrStr, CopyStrAw8, CopyAw8Str, CopyAw8Aw8, Implode, Explode, Strsub, Strlen, Strcat, VfromList, Vsub, Vlength, Aalloc, AallocEmpty, Asub, Alength, Aupdate, ListAppend, ConfigGC, FFI. The HOL existential finite-map binders (s, s', s'', s'^3, s'^4 in different disjuncts) are renamed s1..s5 in each disjunct with the same per-disjunct binder order; the CopyStrAw8 disjunct uses nested exists so each listed binder appears as an existential HolFiniteMapExact. HOL Infer_Tapp/Infer_Tuvar/M_success/`|->` map applications are rendered with .app/.uvar/.success/HolFiniteMapExact, st with subst := s as { st with subst := s }, t_unify as tUnifyModel, SOME as some, LENGTH as .length, REPLICATE as List.replicate, fresh_uvar as freshUvar (exception Option Locs × MlString), failwith with MlString message and exception Option Locs × MlString, and the T*_num tags as their numerals (Tarray=0, Tbool=1, Tchar=2, Texn=3, Tfn=4, Tint=5, Tlist=6, Tref=7, Tstring=8, Ttup=9, Tvector=10, Tword64=11, Tword8=12, Tword8array=13, Tdouble=14). The Arith lambda is the tuple pattern fun (arg : Bool × List InferT × InferT) with let (simple, opArgTs, opRetT) := arg; supported_arith/supported_conversion/supported_test/op_n_args_msg are TypeSystemHOL.supportedArith/supportedConversion/supportedTest and Core.opNArgsMessage. The constraint models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Relation witness holFmapAsFiniteSupportRelationWitness_InferState and existential witnesses holFmapAsFiniteSupportExistentialWitness_constrainOpSuccess_s1, _s2, _s3, _s4 and _s5 (for binders s1, s2, s3, s4, s5) are in module. Proof splits on op with helper lemmas for simple monadic steps, one/two-constraint pushes and fresh-uvar bags, then rewrites the expanded disjunction for each clause. Length note: HOL's computed `val`/theorem is 15 lines (539-553) and the Lean file totals 1054 lines including all helpers and the explicit 33-disjunct expansion (about 70x)."
+  "reviewer": "Source comparison with constrain_op_success_typed (the SIMP_CONV expansion of val constrain_op_success at inferPropsScript.sml:539-553): Lean states the same 33-disjunct success equation for constrainOpModel (constrain_op_def, tagged with equal_on_wfs_substitutions) with HOL free variables l op ts st v st' bound in that order, and keeps the full expansion order Arith, FromTo, Shift, Equality, Test, Opapp, Opassign, Opref, Opderef, Aw8alloc, Aw8sub, Aw8length, Aw8update, CopyStrStr, CopyStrAw8, CopyAw8Str, CopyAw8Aw8, Implode, Explode, Strsub, Strlen, Strcat, VfromList, Vsub, Vlength, Aalloc, AallocEmpty, Asub, Alength, Aupdate, ListAppend, ConfigGC, FFI. The HOL existential finite-map binders (s, s', s'', s'^3, s'^4 in different disjuncts) are renamed s1..s5 in each disjunct with the same per-disjunct binder order; the CopyStrAw8 disjunct uses nested exists so each listed binder appears as an existential HolFiniteMapExact. HOL Infer_Tapp/Infer_Tuvar/M_success/`|->` map applications are rendered with .app/.uvar/.success/HolFiniteMapExact, st with subst := s as { st with subst := s }, t_unify as tUnifyModel, SOME as some, LENGTH as .length, REPLICATE as List.replicate, fresh_uvar as freshUvar (exception Option Locs × MlString), failwith with MlString message and exception Option Locs × MlString, and the T*_num tags as their numerals (Tarray=0, Tbool=1, Tchar=2, Texn=3, Tfn=4, Tint=5, Tlist=6, Tref=7, Tstring=8, Ttup=9, Tvector=10, Tword64=11, Tword8=12, Tword8array=13, Tdouble=14). The Arith lambda is the tuple pattern fun (arg : Bool × List InferT × InferT) with let (simple, opArgTs, opRetT) := arg; supported_arith/supported_conversion/supported_test/op_n_args_msg are TypeSystemHOL.supportedArith/supportedConversion/supportedTest and Core.opNArgsMessage. The constraint models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Relation witness holFmapAsFiniteSupportRelationWitness_InferState and existential witnesses holFmapAsFiniteSupportExistentialWitness_constrainOpSuccess_s1, _s2, _s3, _s4 and _s5 (for binders s1, s2, s3, s4, s5) are in module. Proof splits on op with helper lemmas for simple monadic steps, one/two-constraint pushes and fresh-uvar bags, then rewrites the expanded disjunction for each clause. Length note: HOL's computed `val`/theorem is 15 lines (539-553) and the Lean file totals 1054 lines including all helpers and the explicit 33-disjunct expansion (about 70x)."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
@@ -180611,5 +180614,135 @@
   "lean_name": "inferDeclCheck",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture infer_d_check_typed in infer_props_sound_probe.out: two conjuncts for infer_d and infer_ds with binder orders d ienv st1 st2 ienv' and ds ienv st1 st2 ienv', each with the single conjunction premise of the success equation and ienv_ok {} ienv, concluding ienv_ok {} ienv'. Lean keeps both binder orders, the conjunction premise shape, inferDeclModel/inferDeclsModel as the source-shaped declaration models, ienvOk as the tagged invariant, and the empty set as fun _ => False; the init counter is 0 after init_state and the two generalise_list calls use generaliseListMap 0 0 with the canonical empty finite map. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. The proof is a mutual structural walk over all declaration and declaration-list clauses using the tagged check_t/check_s/wfs/next-uvar results for expression and pattern inference, pureAddConstraintsWfs/CheckS, generaliseComplete, checkEnvLetrecLem2, checkTypeDefinitionSuccess, checkCtorTenvOk, checkFreevarsTypeNameSubst, ienvOkExtendDecIenv and ienvOkLift. Length note: HOL is 125 lines from the Theorem line through QED (2968-3092); the Lean file totals 656 lines including shared helpers and explicit clause destructuring (5.2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "add_constraint_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Constraint.lean",
+  "lean_name": "addConstraintModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with add_constraint_def_typed in infer_defs_typed_probe.out (also add_constraint_typed in env_rel_init_probe.out): add_constraint l t1 t2 is the state-monadic function that calls t_unify st.subst t1 t2, returns M_failure with l.loc and the byte string Type mismatch between followed by inf_type_to_string l.err (t_walkstar st.subst t1), and inf_type_to_string l.err (t_walkstar st.subst t2) on NONE, and returns M_success () with subst replaced by the selected map on SOME. Lean addConstraintModel keeps the same loc_err_info, InferT and state monad types, uses the tUnifyModel and tWalkstar models (equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice), and the same MlString message via mismatchMessage and inferTypeToString. The InferState.subst field uses the canonical HolFiniteMapExact carrier; the same-module witness holFmapAsFiniteSupportWitness is re-exported. The unifier and walker choices are identified with HOL only under tWfs, as recorded for the t_unify_wfs and t_walkstar_eqn rows; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; no other statement or message change. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "add_constraints_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Constraint.lean",
+  "lean_name": "addConstraintsModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with add_constraints_def_typed in infer_defs_typed_probe.out (also add_constraints_typed in env_rel_init_probe.out): HOL has the three equations add_constraints l [] [] = return (), cons t1::ts1 t2::ts2 sequencing add_constraint l t1 t2 then add_constraints l ts1 ts2 then return (), and the fallback failwith l Internal error: Bad call to add_constraints. Lean addConstraintsModel keeps the same three matching cases and exact MlString message, and uses addConstraintModel on the same state carrier. The InferState.subst field is the canonical HolFiniteMapExact carrier with the re-exported same-module witness holFmapAsFiniteSupportWitness; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, inherited from the add_constraint row. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_p_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Pattern.lean",
+  "lean_name": "inferPatternModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_p_def_typed in infer_defs_typed_probe.out (also infer_p_typed in env_rel_init_probe.out): all pattern clauses are preserved in HOL order: Pvar and Pany allocate fresh_uvar; Plit yields Tint/Tchar/Tstring/Tword8/Tword64 constants and Float64 fails with Floats cannot be used in patterns; Pcon NONE infers argument patterns and returns tuple type Ttup_num; Pcon SOME looks up the constructor namespace, infers arguments, allocates n_fresh_uvar (LENGTH tvs), guards equal arity with the exact Constructor ... given ... arguments, but expected ... message, and adds constraints MAP (infer_type_subst (ZIP (tvs',ts'))) ts; Pref, Pas and Ptannot preserve their clauses including type_name_check_subst and add_constraint. Lean keeps the same monadic result pair (InferT x pattern bindings), exact messages, and InferState carrier; the subst field uses the canonical HolFiniteMapExact carrier with the re-exported witness holFmapAsFiniteSupportWitness. The unifier and walker used by the constraint clauses are equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; they are identified with HOL only under tWfs, as recorded on the add_constraint row. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_p_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Pattern.lean",
+  "lean_name": "inferPatternsModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_p_def_typed in infer_defs_typed_probe.out: the infer_ps clauses are part of the same HOL infer_p_def definition. The empty list returns ([], []), and p::ps infers p, recursively infers ps, and returns the head type consed onto the tail types with the tail bindings appended before the head bindings (tenv' ++ tenv). Lean inferPatternsModel keeps that same inference order and append order, the same result pair and InferState carrier with the canonical HolFiniteMapExact subst field, and the same-module witness holFmapAsFiniteSupportWitness covers the state field; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "constrain_op_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Primitive.lean",
+  "lean_name": "constrainOpModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with constrain_op_def_typed in infer_defs_typed_probe.out: constrain_op l op ts s first evaluates op_simple_constraints op and, when simple, checks LENGTH ts = LENGTH op_arg_ts, fails with op_n_args_msg op (LENGTH ts) on mismatch, otherwise adds constraints against MAP I op_arg_ts and returns op_ret_t. Non-simple cases cover Equality, Opapp, Opassign, Opref, Opderef, VfromList, Vsub, Vlength, Aalloc, AallocEmpty, Asub, Alength, Aupdate and ListAppend with the original fresh_uvar and add_constraint order; unsafe operations, thunk operations, Arith, FromTo, Test and the fallback produce the original messages. Lean constrainOpModel has the same clause order and arguments, with the HOL pmatch written as the equivalent case match; the InferState.subst field uses the canonical HolFiniteMapExact carrier with the re-exported holFmapAsFiniteSupportWitness. Equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, inherited from add_constraint. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_e_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Expression.lean",
+  "lean_name": "inferExpModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_e_def_typed in infer_defs_typed_probe.out: every expression clause is preserved in HOL order. Raise infers, adds the Texn constraint and allocates a fresh variable; Handle rejects empty pattern lists with No patterns in handle and otherwise runs infer_pes with Texn; Lit maps to the original primitive constants; Var looks up the variable namespace, allocates n_fresh_uvar tvs and applies infer_deBruijn_subst; Con preserves the tuple and constructor clauses including the Constructor ... given ... arguments, but expected ... message; Fun, App, Log, If, Mat, Let, Letrec, Tannot and Lannot preserve all inference and constraint ordering, nsBind/nsOptBind/nsAppend/alist_to_ns ZIP environment construction, check_dups, type_name_check_subst and Lannot location replacement. Lean keeps the same monadic result, exact messages, and InferState carrier with canonical HolFiniteMapExact subst field and re-exported holFmapAsFiniteSupportWitness; Equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, inherited from add_constraint. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_e_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Expression.lean",
+  "lean_name": "inferExpListModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_e_def_typed in infer_defs_typed_probe.out: the infer_es clauses of the same HOL definition are preserved exactly. The empty list returns [], and e::es infers e, recursively infers es, and returns the head type consed onto the tail types. Lean inferExpListModel keeps the same evaluation order and result list, the same InferState carrier with canonical HolFiniteMapExact subst field, and the same-module witness holFmapAsFiniteSupportWitness; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_e_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Expression.lean",
+  "lean_name": "inferPesModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_e_def_typed in infer_defs_typed_probe.out: the infer_pes clauses of the same HOL definition are preserved. The empty list returns (); a (p,e)::pes clause infers p to (t1', env'), checks duplicates with the exact Duplicate variable ... in pattern message, adds the t1 constraint, extends inf_v by nsAppend (alist_to_ns (MAP ((n,t).(n,(0,t))) env')) and infers e, adds the t2 constraint, then recursively processes pes and returns (). Lean keeps that exact order, message and environment construction, the same InferState carrier with canonical HolFiniteMapExact subst field, and the same-module witness holFmapAsFiniteSupportWitness; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_e_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Expression.lean",
+  "lean_name": "inferFunsModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_e_def_typed in infer_defs_typed_probe.out: the infer_funs clauses of the same HOL definition are preserved. The empty list returns [], and a (f,x,e)::funs clause allocates fresh_uvar uvar, infers e under nsBind x (0,uvar), recursively infers funs, and returns the function type Tapp [uvar;t] Tfn_num consed onto the tail list. Lean inferFunsModel keeps the same order, environment, result list, and InferState carrier with canonical HolFiniteMapExact subst field, covered by the re-exported holFmapAsFiniteSupportWitness; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_d_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Declaration.lean",
+  "lean_name": "inferDeclModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_d_def_typed in infer_defs_typed_probe.out: every declaration clause is preserved in HOL order. Dlet runs init_state, get_next_uvar, infer_e, infer_p, the exact Duplicate variable ... in the left-hand side of a definition check, add_constraint, apply_subst_list (MAP SND env'), generalise_list n 0 FEMPTY, the Value restriction violated guard num_tvs = 0 or is_value e, and builds the value namespace with ZIP of names and (num_tvs,t). Dletrec preserves the duplicate function message, init_state, get_next_uvar, n_fresh_uvar, MAP2 environment extension, infer_funs, add_constraints, apply_subst_list, generalise_list next 0 FEMPTY and final MAP2 namespace. Dtype preserves n_fresh_id, MAP2 tenv abbreviation entries with Tapp (MAP Tvar tvs) i, check_type_definition and build_ctor_tenv. Dtabbrev, Dexn, Denv, Dmod and Dlocal preserve all checks, messages and extend/lift operations. Lean uses canonical Generalise.generaliseListMap, applySubstList, same messages and the InferState carrier with canonical HolFiniteMapExact subst field; re-exported holFmapAsFiniteSupportWitness covers the field; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "infer_d_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Declaration.lean",
+  "lean_name": "inferDeclsModel",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with infer_d_def_typed in infer_defs_typed_probe.out: the infer_ds clauses of the same HOL definition are preserved exactly. The empty list returns the empty three-namespace environment, and d::ds infers d, recursively infers ds under extend_dec_ienv ienv' ienv, and returns extend_dec_ienv ienv'' ienv'. Lean inferDeclsModel keeps the same order, extension direction and result, the same InferState carrier with canonical HolFiniteMapExact subst field, and the same-module witness holFmapAsFiniteSupportWitness; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "pure_add_constraints_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Completion.lean",
+  "lean_name": "pureAddConstraints",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with pure_add_constraints_def_typed in infer_defs_typed_probe.out: HOL states (pure_add_constraints s [] s' = (s = s')) and (pure_add_constraints s1 ((t1,t2)::rest) s' = ?s2. t_unify s1 t1 t2 = SOME s2 and pure_add_constraints s2 rest s'), with s1 and s2 finite-map parameters. Lean pureAddConstraints keeps the same two equations over the canonical HolFiniteMapExact Nat InferT carriers and uses tUnifyModel for the existential middle map; equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice, identified with HOL's t_unify only under tWfs as recorded on the unifier rows. Same-module lookup/finiteSupport roundtrip witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraints_s1 and holFmapAsFiniteSupportParamWitness_pureAddConstraints_s2 cover the named parameters; no hypothesis, quantifier or map-type change beyond the recorded carrier. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml",
+  "hol_name": "sub_completion_def",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Completion.lean",
+  "lean_name": "subCompletion",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with sub_completion_def_typed in infer_defs_typed_probe.out: HOL binds tvs, next_uvar, s1, extra_constraints and s2 in that order and concludes pure_add_constraints s1 extra_constraints s2 and (count next_uvar SUBSET FDOM s2) and (!uv. uv IN FDOM s2 ==> check_t tvs {} (t_walkstar s2 (Infer_Tuvar uv))). Lean subCompletion keeps the same parameter order and the single conjunction of those three facts, renders count next_uvar as fun k => k < nextUvar, FDOM membership as lookup not-none, the empty set as fun _ => False, and uses the canonical HolFiniteMapExact carriers with parameter witnesses holFmapAsFiniteSupportParamWitness_subCompletion_s1 and holFmapAsFiniteSupportParamWitness_subCompletion_s2. The tWalkstar model is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; it agrees with HOL under tWfs as recorded on the existing walkstar rows; no quantifier or conclusion change. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs."
 }
 ]

@@ -371,6 +371,16 @@ structure HolRef where
       rendering returns the empty list). It authorizes no other statement,
       hypothesis, carrier or evaluator difference. -/
   setAsListCanonical : Bool := false
+  /-- The tagged definition equals HOL's for well-formed substitutions only.
+      HOL constrains the triangular-substitution walker, normalizer and unifier
+      (`vwalk`, `walkstar`, `unify`, and the inference `t_*` forms built on them)
+      only under `wfs`; elsewhere the Lean rendering makes a choice. This records
+      that domain limit, not a representation. It is for definitions, never
+      theorems, and authorizes no change to a clause, hypothesis or result.
+      `check_hol_ref_export.py` requires it on every tagged definition whose
+      elaborated closure reaches those renderings, except reviewed definitions
+      that are equal to HOL's on every input. -/
+  equalOnWfsSubstitutions : Bool := false
   /-- Reviewed binary64 real-rendering translation: HOL `real` values inside
       the HOL standard-library IEEE rounding specification (`binary_ieee`,
       `machine_ieee`) are represented by Lean `Rat` when the real is rational
@@ -462,6 +472,7 @@ syntax "(" "fmap_as_finite_support_equality" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_empty" ")" : holQualifier
 syntax "(" "words_as_type_indexed_bitvec" ")" : holQualifier
 syntax "(" "set_as_list_canonical" ")" : holQualifier
+syntax "(" "equal_on_wfs_substitutions" ")" : holQualifier
 syntax "(" "str_tree_as_strings" ")" : holQualifier
 syntax "(" "word_dimension_as_width" ":=" ident ")" : holQualifier
 syntax "(" "word_dimensions_as_widths" ":=" "[" ident,* "]" ")" : holQualifier
@@ -891,6 +902,8 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("words_as_type_indexed_bitvec", #[], true, #[])
   | `(holQualifier| (set_as_list_canonical)) =>
       pure ("set_as_list_canonical", #[], true, #[])
+  | `(holQualifier| (equal_on_wfs_substitutions)) =>
+      pure ("equal_on_wfs_substitutions", #[], true, #[])
   | `(holQualifier| (str_tree_as_strings)) =>
       pure ("str_tree_as_strings", #[], true, #[])
   | `(holQualifier| (word_dimension_as_width := $width:ident)) =>
@@ -969,6 +982,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportEmpty : Bool := false
     let mut wordsAsTypeIndexedBitvec : Bool := false
     let mut setAsListCanonical : Bool := false
+    let mut equalOnWfsSubstitutions : Bool := false
     let mut strTreeAsStrings : Bool := false
     let mut wordDimensionAsWidth : Option String := none
     let mut wordDimensionsAsWidths : Array String := #[]
@@ -1058,6 +1072,10 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         fmapAsFiniteSupportEmpty := true
       else if kind == "words_as_type_indexed_bitvec" then wordsAsTypeIndexedBitvec := isResult
       else if kind == "set_as_list_canonical" then setAsListCanonical := isResult
+      else if kind == "equal_on_wfs_substitutions" then
+        if equalOnWfsSubstitutions then
+          throwError "@[hol]: equal_on_wfs_substitutions may appear only once"
+        equalOnWfsSubstitutions := true
       else if kind == "str_tree_as_strings" then strTreeAsStrings := isResult
       else if kind == "word_dimension_as_width" then
         if wordDimensionAsWidth.isSome then
@@ -1148,6 +1166,14 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
       crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical strTreeAsStrings
       parameterProductResult parameterState
+    if equalOnWfsSubstitutions then
+      -- The substitution is always the canonical finite map, so exactly one of
+      -- the two finite-map forms accompanies the domain qualifier.
+      unless qualifiers.size == 2 &&
+          (!fmapAsFiniteSupport.isEmpty || !fmapAsFiniteSupportParameters.isEmpty) do
+        throwError ("@[hol]: equal_on_wfs_substitutions requires exactly one of " ++
+          "fmap_as_finite_support and fmap_as_finite_support_parameters, and no other qualifier")
+    let ref := { ref with equalOnWfsSubstitutions := equalOnWfsSubstitutions }
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -1899,6 +1925,8 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (word_dimensions_as_widths := [{String.intercalate ", " ref.wordDimensionsAsWidths.toList}])"
   let realsAsRationalCuts := if ref.realsAsRationalCuts then
     " (reals_as_rational_cuts)" else ""
+  let equalOnWfsSubstitutions := if ref.equalOnWfsSubstitutions then
+    " (equal_on_wfs_substitutions)" else ""
   let observations := if ref.fmapAsFiniteSupportParameterObservations then
     s!" (fmap_as_finite_support_parameter_observations := (map_parameters := [{String.intercalate ", " ref.fmapAsFiniteSupportParameters.toList}]) (map_producers := [{String.intercalate ", " ref.fmapAsFiniteSupportResultObservations.toList}]))"
     else if ref.fmapAsFiniteSupportResultObservations.isEmpty then "" else
@@ -1938,7 +1966,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     wordsAsTypeIndexedBitvec ++ wordDimensionAsWidth ++ wordDimensionsAsWidths ++
     realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++
     gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants ++
-    choiceInhabitants ++ crossCarrier
+    choiceInhabitants ++ crossCarrier ++ equalOnWfsSubstitutions
 
 /-! Parser regressions for the original syntax, each qualifier alone, and both
 qualifiers together. These elaborate temporary syntax values only; they do not
@@ -2222,6 +2250,36 @@ run_cmd do
     catch _ => pure true
   unless duplicateRealsRejected do
     throwError "@[hol] duplicate reals_as_rational_cuts qualifiers must be rejected"
+  let wfsFieldSyntax ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
+    (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions))
+  let wfsFieldRef ← Lean.Elab.Command.liftCoreM (parseHolRefAttribute wfsFieldSyntax)
+  unless wfsFieldRef.equalOnWfsSubstitutions && wfsFieldRef.fmapAsFiniteSupport == #["subst"] &&
+      HolRef.qualifierSuffix wfsFieldRef ==
+        " (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions)" do
+    throwError "@[hol] equal_on_wfs_substitutions field syntax regression"
+  let wfsParameterSyntax ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "sub_completion_def"
+    (fmap_as_finite_support_parameters := [s1, s2]) (equal_on_wfs_substitutions))
+  let wfsParameterRef ← Lean.Elab.Command.liftCoreM (parseHolRefAttribute wfsParameterSyntax)
+  unless wfsParameterRef.equalOnWfsSubstitutions &&
+      wfsParameterRef.fmapAsFiniteSupportParameters == #["s1", "s2"] do
+    throwError "@[hol] equal_on_wfs_substitutions parameter syntax regression"
+  let badWfsSyntaxes := #[
+    ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
+      (equal_on_wfs_substitutions)),
+    ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
+      (fmap_as_finite_support := [subst]) (equal_on_wfs_substitutions) (equal_on_wfs_substitutions)),
+    ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
+      (fmap_as_finite_support_result) (equal_on_wfs_substitutions)),
+    ← `(attr| hol "cakeml/compiler/inference/inferScript.sml" "add_constraint_def"
+      (fmap_as_finite_support := [subst]) (words_as_type_indexed_bitvec) (equal_on_wfs_substitutions))]
+  for badWfsSyntax in badWfsSyntaxes do
+    let rejected ← Lean.Elab.Command.liftCoreM do
+      try
+        let _ ← parseHolRefAttribute badWfsSyntax
+        pure false
+      catch _ => pure true
+    unless rejected do
+      throwError "@[hol] invalid equal_on_wfs_substitutions combination must be rejected"
   let equalitySyntax ← `(attr| hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "res_var_FEMPTY"
     (fmap_as_finite_support_equality))
   let equalityRef ← Lean.Elab.Command.liftCoreM (parseHolRefAttribute equalitySyntax)

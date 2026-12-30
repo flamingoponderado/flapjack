@@ -311,7 +311,8 @@ Lean `List` need no qualifier. Do not treat acceptance of a representation
 difference for one declaration as a blanket exception for others or leave it
 implicit under an unqualified tag. Add a new qualifier and its checker/review
 rules before using another non-identity representation; a qualifier records
-only that translation, not unrelated statement or behavior differences.
+only that translation, not unrelated statement or behavior differences. (The one
+domain qualifier, `equal_on_wfs_substitutions`, is described below.)
 The `(list_as_array := [field, ...])` qualifier is only for specific HOL list
 fields represented by Lean arrays; it does not allow any other difference in
 the theorem statement or semantics. Review the fields against the surrounding
@@ -1109,6 +1110,33 @@ status the other qualifiers require is kept and the manifest records
 `"set_as_list_canonical": true`. `check_hol_ref_export.py` compares that field
 in both directions with the elaborated `@[hol]` attribute; the attribute and
 export checks validate the shape only and do not establish HOL correspondence.
+
+**Qualify definitions equal to HOL's on well-formed substitutions only.** Use
+`(equal_on_wfs_substitutions)` on a tagged *definition* whose clauses are HOL's
+but whose value depends on a substitution walker, normalizer or unifier. HOL
+constrains these (`vwalk`, `walkstar`, `unify`, and the inference forms
+`t_walkstar` and `t_unify` built on them) by equations conditional on `wfs`;
+outside `wfs` HOL leaves the value unspecified and the Lean rendering makes a
+choice. This is the one exception to the rule that a qualifier records only a
+representation: it records the domain on which the two definitions are equal. It
+authorizes no changed clause, order, message, hypothesis or result, and no
+difference on well-formed substitutions. It is never for theorems. A theorem
+states HOL's own `t_wfs` premise; where HOL's theorem has none, its docstring and
+row carry the caveat instead.
+
+The qualifier accompanies exactly one of `fmap_as_finite_support` and
+`fmap_as_finite_support_parameters`, and no other qualifier. That finite-map
+qualifier keeps its witness and field checks and determines the status; the row
+also records `"equal_on_wfs_substitutions": true`, and its source-comparison note
+names the qualifier and `t_wfs`. The status is never `reviewed_exact`.
+`check_hol_ref_export.py` requires the qualifier on exactly the tagged
+definitions whose elaborated closure (types and definition bodies; theorem proofs
+are not followed) reaches `vwalk`, `walkstar` or `specifiedUnify` in
+`Flapjack.HOL.Unification`. A definition that reaches them but equals HOL's on
+every input belongs in `WFS_UNCONDITIONAL_DEFINITIONS` in that script instead,
+with the reason: `compatible` and `tCompat` conjoin `wfs` or `t_wfs` of both maps,
+and `configOk` uses only the empty substitution. The checks find the dependency; they do not prove equality
+under `t_wfs`, which remains a source-review obligation.
 
 **Qualify total-function inhabitant instances.** HOL's total functions `EL`,
 `HD`, `THE`, `LAST`, `ALOOKUP`, `LINV` and `ARB` return an unspecified value on

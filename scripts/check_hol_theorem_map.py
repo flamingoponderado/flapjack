@@ -2425,6 +2425,24 @@ def validate_inventory(
             if not isinstance(reviewer, str) or any(word not in reviewer.lower() for word in
                     ("source", "hol_unused_existential_inhabitants")):
                 errors.append(f"{key[0]}:{key[1]}: unused-witness inhabitance needs a source comparison note")
+        # The tag itself is compared by check_hol_ref_export.py, which sees the
+        # elaborated attribute; the review record is checked here.
+        if "equal_on_wfs_substitutions" in record:
+            if record["equal_on_wfs_substitutions"] is not True:
+                errors.append(f"{key[0]}:{key[1]}: equal_on_wfs_substitutions must be true or absent")
+            if status not in {"reviewed_fmap_as_finite_support",
+                              "reviewed_fmap_as_finite_support_parameters"}:
+                errors.append(
+                    f"{key[0]}:{key[1]}: equal_on_wfs_substitutions keeps the status of its "
+                    "finite-map qualifier"
+                )
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if any(word not in reviewer_text for word in
+                   ("compar", "equal_on_wfs_substitutions", "t_wfs")):
+                errors.append(
+                    f"{key[0]}:{key[1]}: equal_on_wfs_substitutions requires a source-comparison "
+                    "note naming the qualifier and t_wfs"
+                )
         if record.get("inherits_reals_as_rational_cuts", False):
             if reals_cuts:
                 errors.append(
