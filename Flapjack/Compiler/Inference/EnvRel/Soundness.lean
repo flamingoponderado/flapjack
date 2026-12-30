@@ -107,7 +107,7 @@ declarative environment preserves the soundness relation. The relation uses
 tschemeApproxModel whose normalizer agrees with HOL only on well-formed
 substitutions.
 Length note: HOL is 19 lines from the Theorem line through QED; Lean is 39
-lines (2.1x). -/
+lines including helpers (2.1x). -/
 @[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_sound_extend_tvs"
   (fmap_as_finite_support_parameters := [s])]
 theorem envRelSoundExtendTvs {α : Type} (s : HolFiniteMapExact Nat InferT)
@@ -170,7 +170,7 @@ inference and declarative environments preserves the soundness relation. The
 relation uses tschemeApproxModel whose normalizer agrees with HOL only on
 well-formed substitutions; this theorem carries the t_wfs s premise.
 Length note: HOL is 31 lines from the Theorem line through QED; Lean is 71
-lines (2.3x). -/
+lines including helpers (2.3x). -/
 @[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_sound_extend0"
   (fmap_as_finite_support_parameters := [s])]
 theorem envRelSoundExtend0 (s : HolFiniteMapExact Nat InferT) (x : MlString)
@@ -297,7 +297,7 @@ tschemeApproxModel whose normalizer is equal to HOL's definition for well-formed
 substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean
 makes a choice; this theorem carries t_wfs s.
 Length note: HOL is 51 lines from the Theorem line through QED; Lean is 122
-lines (2.4x). -/
+lines including helpers (2.4x). -/
 @[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_sound_merge0"
   (fmap_as_finite_support_parameters := [s])]
 theorem envRelSoundMerge0 (s : HolFiniteMapExact Nat InferT) (ienv : Env)

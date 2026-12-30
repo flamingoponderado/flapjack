@@ -11264,3 +11264,51 @@ cross-FFI-state theorems, and checks that none has hypotheses. Regenerate with
 `HOL_PROBE_ONLY=semantic_primitives_props_probeScript.sml scripts/hol-probes/regenerate.sh`
 using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
+
+`infer_sound_probe.out` captures the typed source statements of the local
+helper theorems `letrec_lemma2`, `sub_completion_empty` and `generalise_none`
+at the top of `inferSoundScript.sml`, plus the exported
+`db_subst_infer_subst_swap2` and `db_subst_infer_subst_swap`; the local
+theorems are parsed from their exact source statements with `show_types` on
+rather than replayed. Regenerate with
+`HOL_PROBE_ONLY=infer_sound_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
+
+`infer_e_complete_probe.out` captures the typed source statements of the
+pure-constraint lemmas at the top of `infer_eCompleteScript.sml`:
+`pure_add_constraints_success`, `t_compat_pure_add_constraints_1`,
+`t_compat_pure_add_constraints_2`, `pure_add_constraints_functional`,
+`pure_add_constraints_swap_lemma`, `pure_add_constraints_swap`,
+`extend_t_vR_WF`, `not_t_oc`, `FDOM_extend`, `pure_add_constraints_exists`,
+`check_t_t_walkstar`, `t_walkstar_ignore_inc`,
+`SUBMAP_FUPDATE_LIST_NON_EXIST`, `t_vwalk_o_f_id`, `t_walkstar_o_f_id`,
+`deBruijn_subst_id`, `tscheme_approx_weakening2`,
+`env_rel_complete_t_compat`, `NOT_SOME_NONE`, `t_walk_submap_walkstar`,
+`t_unify_to_pure_add_constraints`, `add_constraint_success2`,
+`pure_add_constraints_combine`, `t_unify_ignore`,
+`pure_add_constraints_ignore`, `t_compat_ground`,
+`t_walkstar_tuvar_props2`, `check_t_less`, `t_compat_bi_ground`,
+`extend_one_props`, `submap_t_walkstar_replace`, `extend_multi_props`,
+`constrain_op_complete_simple_helper`, `constrain_op_complete`,
+`simp_tenv_invC_def`, `simp_tenv_invC_empty`, `simp_tenv_invC_more`,
+`simp_tenv_invC_append`, `infer_p_complete`, `sub_completion_completes`,
+`lookup_var_bind_var_list`, `deBrujin_subst_excess`,
+`convert_infer_deBruijn_subst`, `t_walkstar_infer_db_subst`,
+`ienv_val_ok_more`, `infer_pes_complete` and `infer_e_complete`.
+Statement types are parsed from the exact source statements with `show_types`
+on.
+Regenerate with
+`HOL_PROBE_ONLY=infer_e_complete_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
+
+`type_eDeterm_probe.out` captures the typed source statements of
+`infer_pe_complete`, `unconvert_11`, `infer_e_type_pe_determ`,
+`env_rel_sound_weaken`, `type_pe_determ_infer_e` and
+`infer_funs_complete` from `type_eDetermScript.sml`. Statement types are parsed
+from the exact source statements with `show_types` on.
+Regenerate with
+`HOL_PROBE_ONLY=type_eDeterm_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.

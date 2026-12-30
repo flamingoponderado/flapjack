@@ -10866,8 +10866,48 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
   letrec_lemma_typed map_zip_lem_typed \
   infer_deBruijn_subst_walkstar_typed word_tc_cases_typed \
   constrain_op_sub_completion_typed constrain_op_sound_typed \
-  infer_p_sound_typed \
+  infer_p_sound_typed infer_e_sound_typed \
   "$cake_dir/compiler/inference/proofs/infer_eSoundScript.sml" \
+  "$cake_dir/compiler/inference"
+
+run_probe infer_sound_probeScript.sml infer_sound_probe.out \
+  letrec_lemma2_typed sub_completion_empty_typed generalise_none_typed \
+  db_subst_infer_subst_swap2_typed db_subst_infer_subst_swap_typed \
+  "$cake_dir/compiler/inference/proofs/inferSoundScript.sml" \
+  "$cake_dir/compiler/inference"
+
+run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
+  pure_add_constraints_success_typed t_compat_pure_add_constraints_1_typed \
+  t_compat_pure_add_constraints_2_typed \
+  pure_add_constraints_functional_typed \
+  pure_add_constraints_swap_lemma_typed pure_add_constraints_swap_typed \
+  extend_t_vR_WF_typed not_t_oc_typed FDOM_extend_typed \
+  pure_add_constraints_exists_typed check_t_t_walkstar_typed \
+  t_walkstar_ignore_inc_typed SUBMAP_FUPDATE_LIST_NON_EXIST_typed \
+  t_vwalk_o_f_id_typed t_walkstar_o_f_id_typed \
+  deBruijn_subst_id_typed tscheme_approx_weakening2_typed \
+  env_rel_complete_t_compat_typed NOT_SOME_NONE_typed \
+  t_walk_submap_walkstar_typed t_unify_to_pure_add_constraints_typed \
+  add_constraint_success2_typed pure_add_constraints_combine_typed \
+  t_unify_ignore_typed pure_add_constraints_ignore_typed \
+  t_compat_ground_typed t_walkstar_tuvar_props2_typed check_t_less_typed \
+  t_compat_bi_ground_typed extend_one_props_typed \
+  submap_t_walkstar_replace_typed extend_multi_props_typed \
+  constrain_op_complete_simple_helper_typed constrain_op_complete_typed \
+  simp_tenv_invC_def_typed simp_tenv_invC_empty_typed \
+  simp_tenv_invC_more_typed simp_tenv_invC_append_typed \
+  infer_p_complete_typed sub_completion_completes_typed \
+  lookup_var_bind_var_list_typed deBrujin_subst_excess_typed \
+  convert_infer_deBruijn_subst_typed t_walkstar_infer_db_subst_typed \
+  ienv_val_ok_more_typed infer_pes_complete_typed infer_e_complete_typed \
+  "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
+  "$cake_dir/compiler/inference"
+
+run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
+  infer_pe_complete_typed unconvert_11_typed \
+  infer_e_type_pe_determ_typed env_rel_sound_weaken_typed \
+  type_pe_determ_infer_e_typed infer_funs_complete_typed \
+  "$cake_dir/compiler/inference/proofs/type_eDetermScript.sml" \
   "$cake_dir/compiler/inference"
 
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
