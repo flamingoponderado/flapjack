@@ -513,3 +513,100 @@ val _ = print_term (Parse.Term `
   (ienv_val_ok (count uvs) env ∧ uvs ≤ uvs' ⇒
   ienv_val_ok (count uvs') env)`);
 val _ = print "\n";
+
+val _ = print "infer_pes_complete_typed=";
+val _ = print_term (Parse.Term `
+  ∀pes st' constraints' s'.
+  pes ≠ [] ∧
+  ienv_ok (count uvar) ienv ∧
+  uvar ≤ st'.next_uvar ∧
+  t_wfs st'.subst ∧
+  env_rel_complete s' ienv tenv tenvE ∧
+  (∀x::set pes.
+    ∃bindings.
+      ALL_DISTINCT (pat_bindings (FST x)) ∧
+      type_p (num_tvs tenvE) tenv (FST x) t1 bindings ∧
+      type_e tenv (bind_var_list 0 bindings tenvE) (SND x) t2 ∧
+      ∀l s'' ienv' st'' constraints''.
+        ienv_ok (count st''.next_uvar) ienv' ∧ t_wfs st''.subst ∧
+        FDOM st''.subst ⊆ count st''.next_uvar ∧
+        sub_completion (num_tvs (bind_var_list 0 bindings tenvE)) st''.next_uvar st''.subst constraints'' s'' ∧
+        FDOM s'' = count st''.next_uvar ∧
+        env_rel_complete s'' ienv' tenv (bind_var_list 0 bindings tenvE) ⇒
+        ∃t'' st''' s''' constraints'''.
+          infer_e l ienv' (SND x) st'' = (M_success t'',st''') ∧
+          sub_completion (num_tvs tenvE) st'''.next_uvar st'''.subst constraints''' s''' ∧
+          FDOM st'''.subst ⊆ count st'''.next_uvar ∧
+          FDOM s''' = count st'''.next_uvar ∧ t_compat s'' s''' ∧
+          t2 = convert_t (t_walkstar s''' t'')) ∧
+  sub_completion (num_tvs tenvE) st'.next_uvar st'.subst constraints' s' ∧
+  FDOM st'.subst ⊆ count st'.next_uvar ∧
+  FDOM s' = count st'.next_uvar ∧
+  unconvert_t t1 = t_walkstar s' t1' ∧
+  unconvert_t t2 = t_walkstar s' t2'
+  ⇒
+  ?st'' s'' constraints''.
+  infer_pes l ienv pes t1' t2' st' = (M_success (), st'') ∧
+  sub_completion (num_tvs tenvE) st''.next_uvar st''.subst constraints'' s'' ∧
+  FDOM st''.subst ⊆ count st''.next_uvar ∧
+  FDOM s'' = count st''.next_uvar ∧
+  t_compat s' s''`);
+val _ = print "\n";
+
+val _ = print "infer_e_complete_typed=";
+val _ = print_term (Parse.Term `
+  (!tenv tenvE e t.
+   type_e tenv tenvE e t
+   ⇒
+   !loc s ienv st constraints.
+     ienv_ok (count st.next_uvar) ienv ∧
+     t_wfs st.subst ∧
+     FDOM st.subst ⊆ count st.next_uvar ∧
+     sub_completion (num_tvs tenvE) st.next_uvar st.subst constraints s ∧
+     FDOM s = count st.next_uvar ∧
+     env_rel_complete s ienv tenv tenvE
+     ⇒
+     ?t' st' s' constraints'.
+       infer_e loc ienv e st = (M_success t', st') ∧
+       sub_completion (num_tvs tenvE) st'.next_uvar st'.subst constraints' s' ∧
+       FDOM st'.subst ⊆  count st'.next_uvar ∧
+       FDOM s' = count st'.next_uvar ∧
+       t_compat s s' ∧
+       t = convert_t (t_walkstar s' t')) ∧
+ (!tenv tenvE es ts.
+   type_es tenv tenvE es ts
+   ⇒
+   !loc s ienv st constraints.
+     ienv_ok (count st.next_uvar) ienv ∧
+     t_wfs st.subst ∧
+     FDOM st.subst ⊆ count st.next_uvar ∧
+     sub_completion (num_tvs tenvE) st.next_uvar st.subst constraints s ∧
+     FDOM s = count st.next_uvar ∧
+     env_rel_complete s ienv tenv tenvE
+     ⇒
+     ?ts' st' s' constraints'.
+       infer_es loc ienv es st = (M_success ts', st') ∧
+       sub_completion (num_tvs tenvE) st'.next_uvar st'.subst constraints' s' ∧
+       FDOM st'.subst ⊆ count st'.next_uvar ∧
+       FDOM s' = count st'.next_uvar ∧
+       t_compat s s' ∧
+       ts = MAP (convert_t o t_walkstar s') ts') ∧
+ (!tenv tenvE funs env.
+   type_funs tenv tenvE funs env
+   ⇒
+   !loc s ienv st constraints.
+     ienv_ok (count st.next_uvar) ienv ∧
+     t_wfs st.subst ∧
+     FDOM st.subst ⊆ count st.next_uvar ∧
+     sub_completion (num_tvs tenvE) st.next_uvar st.subst constraints s ∧
+     FDOM s = count st.next_uvar ∧
+     env_rel_complete s ienv tenv tenvE
+     ⇒
+     ?env' st' s' constraints'.
+       infer_funs loc ienv funs st = (M_success env', st') ∧
+       sub_completion (num_tvs tenvE) st'.next_uvar st'.subst constraints' s' ∧
+       FDOM st'.subst ⊆ count st'.next_uvar ∧
+       FDOM s' = count st'.next_uvar ∧
+       t_compat s s' ∧
+       MAP SND env = MAP (convert_t o t_walkstar s') env')`);
+val _ = print "\n";
