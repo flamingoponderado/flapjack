@@ -313,3 +313,79 @@ val _ = print_term (Parse.Term `
   t_walkstar s' (Infer_Tuvar (st.next_uvar+n)) = EL n targs) ∧
   ∀uv. uv ∈ FDOM s' ⇒ check_t n {} (t_walkstar s' (Infer_Tuvar uv))`);
 val _ = print "\n";
+
+val _ = print "constrain_op_complete_simple_helper_typed=";
+val _ = print_term (Parse.Term `
+  !n.
+    sub_completion n st.next_uvar st.subst constraints s ∧
+    type_op op ts t ∧
+    MAP (convert_t o (t_walkstar s)) ts' = ts ∧
+    FST (op_simple_constraints op) ∧
+    FDOM st.subst ⊆ count st.next_uvar ∧
+    FDOM s = count st.next_uvar ∧
+    t_wfs st.subst ∧
+    EVERY (check_t n {}) (MAP (t_walkstar s) ts') ∧
+    check_freevars n [] t
+    ⇒
+    ?st' xs t'.
+    t = convert_t (t_walkstar s t') ∧
+    pure_add_constraints s xs s ∧
+    (!l st'.
+      st'.next_uvar = st.next_uvar ∧
+      st'.next_id = st.next_id ∧
+      pure_add_constraints st.subst xs st'.subst ==>
+      constrain_op l op ts' st = (M_success t',st'))`);
+val _ = print "\n";
+
+val _ = print "constrain_op_complete_typed=";
+val _ = print_term (Parse.Term `
+  !n.
+type_op op ts t ∧
+sub_completion n st.next_uvar st.subst constraints s ∧
+FDOM st.subst ⊆ count st.next_uvar ∧
+FDOM s = count st.next_uvar ∧
+t_wfs st.subst ∧
+MAP (convert_t o (t_walkstar s)) ts' = ts ∧
+EVERY (check_t n {}) (MAP (t_walkstar s) ts') ∧
+check_freevars n [] t
+⇒
+?t' st' s' constraints'.
+constrain_op l op ts' st = (M_success t',st') ∧
+sub_completion n st'.next_uvar st'.subst constraints' s' ∧
+t_compat s s' ∧
+FDOM st'.subst ⊆ count st'.next_uvar ∧
+FDOM s' = count st'.next_uvar ∧
+t = convert_t (t_walkstar s' t')`);
+val _ = print "\n";
+
+val _ = print "simp_tenv_invC_def_typed=";
+val _ = print_term (Parse.Term `
+  simp_tenv_invC s tvs tenv tenvE ⇔
+  (!n t. ALOOKUP tenvE n = SOME t
+  ⇒
+  check_freevars tvs [] t ∧
+  ?t'. ALOOKUP tenv n = SOME t' ∧
+       unconvert_t t = t_walkstar s t') ∧
+  !n t'. ALOOKUP tenv n = SOME t' ⇒
+  ?t. ALOOKUP tenvE n = SOME t`);
+val _ = print "\n";
+
+val _ = print "simp_tenv_invC_empty_typed=";
+val _ = print_term (Parse.Term `
+  simp_tenv_invC s n [] []`);
+val _ = print "\n";
+
+val _ = print "simp_tenv_invC_more_typed=";
+val _ = print_term (Parse.Term `
+  simp_tenv_invC s tvs tenv tenvE ∧
+  t_compat s s' ⇒
+  simp_tenv_invC s' tvs tenv tenvE`);
+val _ = print "\n";
+
+val _ = print "simp_tenv_invC_append_typed=";
+val _ = print_term (Parse.Term `
+  simp_tenv_invC s'' tvs tenv tenvE ∧
+  simp_tenv_invC s'' tvs tenv' tenvE'
+  ⇒
+  simp_tenv_invC s'' tvs (tenv'++tenv) (tenvE' ++ tenvE)`);
+val _ = print "\n";

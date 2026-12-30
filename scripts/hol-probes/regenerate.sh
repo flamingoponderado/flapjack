@@ -10893,6 +10893,9 @@ run_probe infer_e_complete_probeScript.sml infer_e_complete_probe.out \
   t_compat_ground_typed t_walkstar_tuvar_props2_typed check_t_less_typed \
   t_compat_bi_ground_typed extend_one_props_typed \
   submap_t_walkstar_replace_typed extend_multi_props_typed \
+  constrain_op_complete_simple_helper_typed constrain_op_complete_typed \
+  simp_tenv_invC_def_typed simp_tenv_invC_empty_typed \
+  simp_tenv_invC_more_typed simp_tenv_invC_append_typed \
   "$cake_dir/compiler/inference/proofs/infer_eCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 

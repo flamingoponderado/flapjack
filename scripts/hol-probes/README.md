@@ -11289,7 +11289,10 @@ pure-constraint lemmas at the top of `infer_eCompleteScript.sml`:
 `pure_add_constraints_combine`, `t_unify_ignore`,
 `pure_add_constraints_ignore`, `t_compat_ground`,
 `t_walkstar_tuvar_props2`, `check_t_less`, `t_compat_bi_ground`,
-`extend_one_props`, `submap_t_walkstar_replace` and `extend_multi_props`.
+`extend_one_props`, `submap_t_walkstar_replace`, `extend_multi_props`,
+`constrain_op_complete_simple_helper`, `constrain_op_complete`,
+`simp_tenv_invC_def`, `simp_tenv_invC_empty`, `simp_tenv_invC_more` and
+`simp_tenv_invC_append`.
 Statement types are parsed from the exact source statements with `show_types`
 on.
 Regenerate with
