@@ -10911,6 +10911,11 @@ run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
   "$cake_dir/compiler/inference/proofs/type_eDetermScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe infer_complete_probeScript.sml infer_complete_probe.out \
+  generalise_no_uvars_typed \
+  "$cake_dir/compiler/inference/proofs/inferCompleteScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
   tenv_abbrev_ok_def_typed tenv_ctor_ok_def_typed tenv_val_ok_def_typed tenv_ok_def_typed type_v_typed tenv_ok_prim_tenv_replay_typed \
   "$cake_dir/semantics/proofs/typeSoundInvariantsScript.sml" \

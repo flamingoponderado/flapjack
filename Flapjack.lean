@@ -4417,6 +4417,7 @@ import Flapjack.Compiler.Inference.InferComplete
 import Flapjack.Compiler.Inference.InferComplete.NamedSubst
 import Flapjack.Compiler.Inference.InferComplete.Binding
 import Flapjack.Compiler.Inference.InferComplete.Environment
+import Flapjack.Compiler.Inference.InferComplete.Generalise
 import Flapjack.Compiler.Inference.InferEComplete
 import Flapjack.Compiler.Inference.InferEComplete.PureConstraints
 import Flapjack.Compiler.Inference.InferEComplete.SubstCheck

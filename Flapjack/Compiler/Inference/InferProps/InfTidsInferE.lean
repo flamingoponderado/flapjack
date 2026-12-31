@@ -560,9 +560,10 @@ the inferred type and the substitution inside the identifier set, with the
 expression-list, pattern-clause and function-list conjuncts. The underlying
 inference model definitions are equal to HOL's definitions for well-formed
 substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified
-and Lean makes a choice. No t_wfs premise is added, as in HOL.
+and Lean makes a choice. The t_wfs st.subst premise is HOL's own, so the runs
+only use well-formed substitutions, where the models equal HOL's definitions.
 Length note: HOL is 198 lines from the Theorem line through QED (3752-3949).
-The Lean theorem is 54 lines and this file totals 624 lines including helpers
+The Lean theorem is 54 lines and this file totals 625 lines including helpers
 and the witness (about 3.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_e_inf_set_tids"
   (fmap_as_finite_support := [subst])]

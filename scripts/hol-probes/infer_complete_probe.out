@@ -1,0 +1,1 @@
+generalise_no_uvars_typed=(∀(t :infer_t) (m :num) (n :num) (s :num |-> num) (dbvars :num). check_t dbvars (∅ :num -> bool) t ⇒ generalise m n s t = ((0 :num),s,t)) ∧ ∀(ts :infer_t list) (m :num) (n :num) (s :num |-> num) (dbvars :num). EVERY (check_t dbvars (∅ :num -> bool)) ts ⇒ generalise_list m n s ts = ((0 :num),s,ts)

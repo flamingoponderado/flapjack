@@ -11312,3 +11312,11 @@ Regenerate with
 `HOL_PROBE_ONLY=type_eDeterm_probeScript.sml scripts/hol-probes/regenerate.sh`
 using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
+
+`infer_complete_probe.out` captures the typed source statement of
+`generalise_no_uvars` from `inferCompleteScript.sml`. Statement types are parsed
+from the exact source statement with `show_types` on.
+Regenerate with
+`HOL_PROBE_ONLY=infer_complete_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
