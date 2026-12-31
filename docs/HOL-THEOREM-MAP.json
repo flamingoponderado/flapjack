@@ -1508,7 +1508,7 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Independent source comparison confirms all ten conjuncts and arguments. compiler_config_ok_shape captures the shared word and independent machine carriers using four typed predicate stubs; their actual equations were compared separately. The environment relation uses the fixed empty substitution, where the reviewed walkstar-empty theorem gives the source normalizer result. The dependency closure inherits reals_as_rational_cuts and SOUNDNESS item 8."
-},
+ },
 {
   "hol_path": "cakeml/compiler/proofs/compilerProofScript.sml", "hol_name": "initial_condition_def",
   "lean_path": "Flapjack/Compiler/Proofs/CompilerProof.lean", "lean_name": "initialCondition",
@@ -3239,7 +3239,7 @@
   "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SubmapRel.lean", "lean_name": "CodeExtension",
   "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared HOL submap_rel_def_typed and independent review: state record equality, SUBMAP_DEF lookup condition, oracle label projection, and FDOM as HolFiniteMapExact.domain match. The refs and code fields use the canonical finite-map carrier and checked state roundtrip witness."
-},
+ },
 {
   "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "SUBMAP_refs_clocks_eqs",
   "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SubmapRel.lean", "lean_name": "submapRefsClocksEqs",
