@@ -1362,7 +1362,7 @@ private theorem historyApp {σ : Type} (s : State σ) (env : SemEnv Value) (op :
 /-- The three-part history irrelevance theorem. The proof follows HOL's
 `full_evaluate_ind`. The port states one induction case per constructor.
 Evaluation inherits reals_as_rational_cuts, see SOUNDNESS item 8.
-Length note: HOL is 34 lines (1190-1223), the Lean file is 1467 lines including
+Length note: HOL is 34 lines (1190-1223), the Lean file is 1470 lines including
 the induction predicates and private constructor helpers (about 43x overall,
 disclosed over 2x). -/
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_history_irrelevance"]
@@ -1422,7 +1422,8 @@ theorem evaluateHistoryIrrelevance {σ : Type} :
 /-- Adding the initial event history to the final history of an evaluation run.
 The proof applies the expression and match conjuncts of
 `evaluateHistoryIrrelevance` to the empty-log run and replays at the original
-state's history. -/
+state's history. Length note: HOL is 20 lines (1225-1244), Lean is 42 lines
+using evaluateHistoryIrrelevance (about 2.1x), disclosed over 2x. -/
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_add_history"]
 theorem evaluateAddHistory {σ : Type} :
     (∀ (st : State σ) (env : SemEnv Value) (exp : List AstHOL.Exp)

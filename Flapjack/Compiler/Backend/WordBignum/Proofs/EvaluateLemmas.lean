@@ -84,7 +84,9 @@ theorem evaluate_seqTemp {width : Nat} [NeZero width] {C F : Type}
 open Classical in
 /-- HOL `evaluate_SeqTempImm` (`word_bignumProofScript.sml:483`): the
     immediate/register variant of `evaluate_SeqTemp`, with the all-registers
-    guard and the source register-or-immediate value choice. -/
+    guard and the source register-or-immediate value choice. Length note: HOL
+    is 12 lines from the Theorem line through QED (463-474); Lean is 39 lines
+    (about 3.3x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "evaluate_SeqTempImm"
   (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
 theorem evaluate_seqTempImm {width : Nat} [NeZero width] {C F : Type}

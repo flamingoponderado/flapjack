@@ -166,7 +166,10 @@ private theorem cutResGeneric_add_clock {stateWidth resultWidth : Nat}
 
 /-- HOL `cut_res_add_clock` at its independent live-map, result-word and
     state-word carriers, with HOL's `ck + clock` addition order and one
-    conjunction hypothesis. -/
+    conjunction hypothesis. Length note: HOL is 9 lines from the Theorem line
+    through QED (969-977); Lean is 12 lines for the theorem plus the 36-line
+    private `cutResGeneric_add_clock` helper (48 lines total, about 5.3x,
+    disclosed over 2x). -/
 @[hol "cakeml/pancake/semantics/loopPropsScript.sml" "cut_res_add_clock"
   (fmap_as_finite_support := [globals]) (words_as_type_indexed_bitvec)]
 theorem cutResAddClockGenericHOL {stateWidth resultWidth : Nat}

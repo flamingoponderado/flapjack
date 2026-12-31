@@ -953,8 +953,8 @@ the substitution. The inference models are equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
 unspecified and Lean makes a choice. The theorem carries the tWfs premise.
 Length note: HOL is 26 lines from the Theorem line through QED (4204-4229),
-Lean is 20 lines for the theorem plus the private Wfs walk in Structural.lean
-(174 lines total, about 6.7x), disclosed over 2x. -/
+Lean is 20 lines for the theorem plus the 159-line private Wfs walk in
+Structural.lean (179 lines total, about 6.9x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_wfs"
   (fmap_as_finite_support_relation := [InferState.subst])]
 theorem inferDWfs :

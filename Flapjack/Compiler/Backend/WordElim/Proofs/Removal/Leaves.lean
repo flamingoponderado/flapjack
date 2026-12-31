@@ -252,7 +252,8 @@ theorem wordRemoval_LocValue {width : Nat} [NeZero width] {C : Type} {F : Type}
     have hlook := hcodeRel l1 hsub
     have hmemT : sptMem l1 removedState.code := by
       obtain ⟨value, hvalue⟩ := (sptMem_iff_lookup l1 s.code).mp hmem
-      exact (sptMem_iff_lookup l1 removedState.code).mpr ⟨value, by rw [hlook]; exact hvalue⟩
+      exact (sptMem_iff_lookup l1 removedState.code).mpr
+        ⟨value, by simpa [hlook] using hvalue⟩
     simp only [hmem] at hEval
     rcases hEval with ⟨rfl, rfl⟩
     have hsubLoc : (match destWordLoc (.loc l1 0 : WordLocW width) with

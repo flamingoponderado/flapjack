@@ -244,7 +244,7 @@ constraint completion against a nonempty right-hand list decomposes into its
 head constraint and tail completion. The constraint models are equal to HOL's
 definitions for well-formed substitutions only. Outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 9
-lines from the Theorem line through QED, Lean is 35 lines (about 3.9x). -/
+lines from the Theorem line through QED, Lean is 36 lines (about 4.0x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_cons2_success"
   (fmap_as_finite_support := [subst])]
 theorem addConstraintsCons2Success (l : LocErrInfo) (ts1 : List InferT)

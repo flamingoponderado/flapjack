@@ -243,7 +243,8 @@ private theorem globalLookupRel (vr : Value → Value → Prop)
 /-- Original `simple_state_rel_get_global` (`closPropsScript.sml:2054`): a
 related target global slot is reflected by the source slot, with related
 payloads in the `SOME (SOME _)` case. Length note: HOL is 15 lines
-(2054-2068), Lean is 30 lines including the private list helper (2.0x). -/
+(2054-2068); Lean is 41 lines for the theorem plus the 10-line private list
+helper (51 lines total, about 3.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_state_rel_get_global"
   (fmap_as_finite_support := [refs, code])]
 theorem simpleStateRel_getGlobal {C D F : Type} (vr : Value → Value → Prop)
@@ -329,7 +330,7 @@ theorem simpleValRel_Boolv (vr : Value → Value → Prop) (b : Bool) (v1 : Valu
 
 /-- Original `simple_val_rel_alt` (`closPropsScript.sml:1945`): the expanded
 simple value relation also gives Boolean and unit clauses. Length note: HOL is
-20 lines (1945-1964), Lean is 54 lines (about 2.7x, disclosed over 2x). -/
+20 lines (1945-1964), Lean is 47 lines (about 2.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_alt"]
 theorem simpleValRel_alt (vr : Value → Value → Prop) :
     simpleValRel vr ↔

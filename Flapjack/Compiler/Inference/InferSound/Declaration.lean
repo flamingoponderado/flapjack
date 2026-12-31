@@ -1640,7 +1640,7 @@ leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem
 has no `t_wfs` premise, as in HOL. Runs of declarations that use the
 substitution start from `init_infer_state`, so the substitutions involved are
 well formed as a consequence. Length note: HOL is 586 lines from the Theorem
-line through QED (136-721). The Lean file totals 1658 lines including private
+line through QED (136-721). The Lean file totals 1660 lines including private
 helpers, witnesses and case proofs (about 2.8x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "infer_d_sound"
   (fmap_as_finite_support_relation := [InferState.subst])]

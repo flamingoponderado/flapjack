@@ -116,8 +116,8 @@ theorem holFmapAsFiniteSupportExistentialWitness_initialCondition_ctMap
      `parse_prog` means the source parser returns `none`, and a successful
      `parse_prog` returns the same declarations. This is the compilerProof
      variant of the parser corollary, and follows directly from
-     `parse_prog_correct0`. Length note: HOL is 6 lines (49-54), Lean is 12
-     lines (2.0x). -/
+     `parse_prog_correct0`. Length note: HOL is 6 lines (49-54), Lean is 10
+     lines (about 1.7x). -/
 @[hol "cakeml/compiler/proofs/compilerProofScript.sml" "parse_prog_correct"]
 theorem parseProgCorrect (s : List (Token × Locs)) (y1 : Locs)
     (y2 : List HolChar) (x1 : List (Token × Locs)) (a : List AstHOL.Dec)

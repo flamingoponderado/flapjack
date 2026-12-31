@@ -61,7 +61,10 @@ theorem stateRelChangeFfiHOL {width : Nat} {σ : Type} [NeZero width]
 
 /-- HOL `state_rel_change_ffi` with an independent replacement FFI host type:
     replacing both states' FFI fields with the same `x : γ ffi_state` preserves
-    `state_rel`, since the relation only equates the two FFI fields. -/
+    `state_rel`, since the relation only equates the two FFI fields. Length
+    note: HOL is 6 lines from the Theorem line through QED (1564-1569); Lean
+    is 11 lines for the theorem plus the 16-line `panStateWithFfi` helper
+    (27 lines total, about 4.5x, disclosed over 2x). -/
 @[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_change_ffi"
   (fmap_as_finite_support_relation :=
     [PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,

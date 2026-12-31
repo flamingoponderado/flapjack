@@ -199,7 +199,9 @@ theorem lookupCodeFpermCodeHOL {width : Nat} [NeZero width] (f g : MlS)
   exact hraw
 
 /-- HOL `lookup_code_fperm_code` at generic parameter-list and return-shape
-    types and with independent code/argument word widths. -/
+    types and with independent code/argument word widths. Length note: HOL is
+    8 lines from the Theorem line through QED (1687-1694); Lean is 41 lines
+    (about 5.1x, disclosed over 2x). -/
 @[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "lookup_code_fperm_code"
   (fmap_as_finite_support_relation := [code])
   (words_as_type_indexed_bitvec)]

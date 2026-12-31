@@ -117,7 +117,7 @@ set of type identifiers of a type or list of types. The canonical finite-map
 generalization model uses the same map representation as the tagged
 `generalise_def`.
 Length note: HOL is 17 lines from the Theorem line through QED (3951-3967);
-Lean is 137 lines in this file including the mutual recursion and witnesses
+Lean is 138 lines in this file including the mutual recursion and witnesses
 (about 8.1x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_inf_set_tids"
   (fmap_as_finite_support_parameters := [c, f])]

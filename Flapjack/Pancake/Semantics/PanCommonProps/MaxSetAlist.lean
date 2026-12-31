@@ -72,7 +72,9 @@ private theorem mapFst_filterMap_lookup {α β : Type} (keys : List α)
     ((keys.filterMap fun k => (fm.lookup k).map fun v => (k, v)).map Prod.fst) = keys := by
   revert hkeys
   induction keys with
-  | nil => intro _; simp
+  | nil =>
+      intro _
+      simp
   | cons k ks ih =>
       intro hkeys
       have hk : fm.lookup k ≠ none := hkeys k List.mem_cons_self
@@ -126,13 +128,23 @@ private theorem lookup_updateListEq_of_mem_nodup {α β : Type} [DecidableEq α]
 /-- Exact port of HOL `fmap_to_alist_eq_fm`
     (`cakeml/pancake/semantics/pan_commonPropsScript.sml:813`):
     `FEMPTY |++ MAP (λ(x,y).(x,y)) (fmap_to_alist fm) = fm`.  The Lean
-    conclusion is the single canonical finite-map equality, witnessed at the
-    lookup level by `holFmapAsFiniteSupportEqualityWitness_fmapToAlistEqFm`. -/
+    conclusion is the single canonical finite-map equality, with HOL's
+    `MAP (λ(x,y).(x,y))` written as
+    `(fmapToAlist fm).map (fun (x, y) => (x, y))`, witnessed at the
+    lookup level by `holFmapAsFiniteSupportEqualityWitness_fmapToAlistEqFm`.
+    Length note: HOL is 13 lines from the Theorem line through QED
+    (813-825); Lean is 54 lines for the theorem and 146 lines in this module's
+    helper-and-proof section including the private helpers, `fmapToAlist` and
+    the witness (about 11.2x, disclosed over 2x). -/
 @[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fmap_to_alist_eq_fm"
   (fmap_as_finite_support_equality)]
 theorem fmapToAlistEqFm {α β : Type} [DecidableEq α]
     (fm : HolFiniteMapExact α β) :
-    HolFiniteMapExact.updateListEq HolFiniteMapExact.empty (fmapToAlist fm) = fm := by
+    HolFiniteMapExact.updateListEq HolFiniteMapExact.empty
+      ((fmapToAlist fm).map (fun (x, y) => (x, y))) = fm := by
+  have hmap : (fmapToAlist fm).map (fun (x, y) => (x, y)) = fmapToAlist fm :=
+    List.map_id'' (fun p => by cases p with | mk _ _ => rfl) (fmapToAlist fm)
+  rw [hmap]
   apply holFiniteMapExactExt
   funext key
   have hkeys := mapFst_fmapToAlist fm
@@ -186,7 +198,7 @@ theorem fmapToAlistEqFm {α β : Type} [DecidableEq α]
 theorem holFmapAsFiniteSupportEqualityWitness_fmapToAlistEqFm
     {α β : Type} [DecidableEq α] (fm : HolFiniteMapExact α β) (key : α) :
     (HolFiniteMapExact.updateListEq HolFiniteMapExact.empty
-      (fmapToAlist fm)).lookup key = fm.lookup key := by
+      ((fmapToAlist fm).map (fun (x, y) => (x, y)))).lookup key = fm.lookup key := by
   rw [fmapToAlistEqFm]
 
 end Flapjack

@@ -94,7 +94,9 @@ theorem stateRelLookupCodeHOL {width : Nat} {σ : Type} [NeZero width]
 /-- HOL `state_rel_lookup_code` with two independent word dimensions: the
     state's code/program width and the argument values' width. `lookup_code` is
     generic in the argument value carrier; the type relation `state_rel` still
-    relates the two states at their shared state width. -/
+    relates the two states at their shared state width. Length note: HOL is
+    9 lines from the Theorem line through QED (934-942); Lean is 33 lines
+    (about 3.7x, disclosed over 2x). -/
 @[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_lookup_code"
   (fmap_as_finite_support_relation :=
     [PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
