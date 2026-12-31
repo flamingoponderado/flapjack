@@ -291,21 +291,25 @@ theorem typePeDetermCanonInferE (loc : LocErrInfo) (ienv : Env) (p : Pat)
   have hsubSTids : infSetTidsSubst tids s :=
     (tUnifySetTids tids).1 st'.subst t t' hwSt' s
       ⟨hsubSt'Tids, htSub, ht'Sub, hunify⟩
-  have hinst1First : ∀ q ∈ inst1, infSetTidsSubset tids q.1 := by
-    intro q hq
+  have hinst1First : ∀ t ∈ inst1.map Prod.fst, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
     rcases List.mem_map.mp (by simpa [inst1] using hq) with ⟨k, _hk, rfl⟩
     exact infSetTidsSubsetUvar tids k
-  have hinst1Second : ∀ q ∈ inst1, infSetTidsSubset tids q.2 := by
-    intro q hq
+  have hinst1Second : ∀ t ∈ inst1.map Prod.snd, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
     rcases List.mem_map.mp (by simpa [inst1] using hq) with ⟨k, _hk, rfl⟩
     rw [infSetTidsSubsetApp]
     exact ⟨primTidsOfMem hprim (by decide), by simp⟩
-  have hinst2First : ∀ q ∈ inst2, infSetTidsSubset tids q.1 := by
-    intro q hq
+  have hinst2First : ∀ t ∈ inst2.map Prod.fst, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
     rcases List.mem_map.mp (by simpa [inst2] using hq) with ⟨k, _hk, rfl⟩
     exact infSetTidsSubsetUvar tids k
-  have hinst2Second : ∀ q ∈ inst2, infSetTidsSubset tids q.2 := by
-    intro q hq
+  have hinst2Second : ∀ t ∈ inst2.map Prod.snd, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
     rcases List.mem_map.mp (by simpa [inst2] using hq) with ⟨k, _hk, rfl⟩
     rw [infSetTidsSubsetApp]
     exact ⟨primTidsOfMem hprim (by decide), by simp⟩

@@ -1,0 +1,3 @@
+max_set_MAX_LIST_typed=∀(xs :num list). MAX_SET (set xs) = MAX_LIST xs
+max_set_count_length_typed=∀(n :num). MAX_SET (count n) = n − (1 :num)
+fmap_to_alist_eq_fm_typed=∀(fm :α |-> β). (FEMPTY :α |-> β) |++ MAP (λ((x :α),(y :β)). (x,y)) (fmap_to_alist fm) = fm

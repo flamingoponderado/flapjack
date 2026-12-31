@@ -14560,6 +14560,12 @@ run_probe pan_common_props_remainder_typed_probeScript.sml pan_common_props_rema
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
+run_probe pan_common_props_max_alist_typed_probeScript.sml \
+  pan_common_props_max_alist_typed_probe.out \
+  max_set_MAX_LIST_typed max_set_count_length_typed fmap_to_alist_eq_fm_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
+
 # Typed source typing for typeSystem's tscheme_inst2_def and weak_tenv_def.
 run_probe type_system_weak_tenv_typed_probeScript.sml type_system_weak_tenv_typed_probe.out \
   tscheme_inst2_def_typed weak_tenv_def_typed \

@@ -350,8 +350,8 @@ with tUnifySetTids (28.8x). -/
 theorem pureAddConstraintsSetTids (s1 : HolFiniteMapExact Nat InferT)
     (ls : List (InferT × InferT)) (s2 : HolFiniteMapExact Nat InferT)
     (tids : Nat → Prop)
-    (h : tWfs s1 ∧ (∀ p ∈ ls, infSetTidsSubset tids p.1) ∧
-      (∀ p ∈ ls, infSetTidsSubset tids p.2) ∧ infSetTidsSubst tids s1 ∧
+    (h : tWfs s1 ∧ (∀ t ∈ ls.map Prod.fst, infSetTidsSubset tids t) ∧
+      (∀ t ∈ ls.map Prod.snd, infSetTidsSubset tids t) ∧ infSetTidsSubst tids s1 ∧
       pureAddConstraints s1 ls s2) :
     infSetTidsSubst tids s2 := by
   induction ls generalizing s1 with
@@ -363,13 +363,18 @@ theorem pureAddConstraintsSetTids (s1 : HolFiniteMapExact Nat InferT)
   | cons p rest ih =>
     rcases p with ⟨a, b⟩
     rcases h with ⟨hw, h1, h2, hsub, hp⟩
-    have ha := h1 (a, b) (by simp)
-    have hb := h2 (a, b) (by simp)
+    have ha := h1 a (List.mem_map.mpr ⟨(a, b), by simp, rfl⟩)
+    have hb := h2 b (List.mem_map.mpr ⟨(a, b), by simp, rfl⟩)
     simp only [pureAddConstraints] at hp
     rcases hp with ⟨mid, huni, hrest⟩
     have hmid := tUnifyModelSetTids s1 a b mid tids ⟨hw, hsub, ha, hb, huni⟩
     have hwmid := tUnifyWfs s1 a b mid ⟨hw, huni⟩
-    exact ih mid ⟨hwmid, (fun p hp => h1 p (by simp [hp])),
-      (fun p hp => h2 p (by simp [hp])), hmid, hrest⟩
+    exact ih mid ⟨hwmid,
+      (fun t ht => h1 t (by
+        obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
+        exact List.mem_map.mpr ⟨q, by simp [hq], rfl⟩)),
+      (fun t ht => h2 t (by
+        obtain ⟨q, hq, rfl⟩ := List.mem_map.mp ht
+        exact List.mem_map.mpr ⟨q, by simp [hq], rfl⟩)), hmid, hrest⟩
 
 end Flapjack.Compiler.Inference.InferProps

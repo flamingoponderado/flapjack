@@ -94,9 +94,11 @@ theorem stateRelLookupCodeHOL {width : Nat} {σ : Type} [NeZero width]
 /-- HOL `state_rel_lookup_code` with two independent word dimensions: the
     state's code/program width and the argument values' width. `lookup_code` is
     generic in the argument value carrier; the type relation `state_rel` still
-    relates the two states at their shared state width. Length note: HOL is
-    9 lines from the Theorem line through QED (934-942); Lean is 33 lines
-    (about 3.7x, disclosed over 2x). -/
+    relates the two states at their shared state width. HOL binds its `ls`
+    flag first and has one `newlocals` product binder. The split into the
+    canonical `callee` finite map and `returnShape` is stated here and in the
+    manifest row. Length note: HOL is 9 lines from the Theorem line through QED
+    (934-942). Lean is 33 lines (about 3.7x, disclosed over 2x). -/
 @[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_lookup_code"
   (fmap_as_finite_support_relation :=
     [PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
@@ -105,8 +107,8 @@ theorem stateRelLookupCodeHOL {width : Nat} {σ : Type} [NeZero width]
   (words_as_type_indexed_bitvec)]
 theorem stateRelLookupCodeGenericHOL {width valueWidth : Nat}
     [NeZero width] [NeZero valueWidth] {σ : Type}
-    (context : PanGlobalsContextExact width)
-    (source target : PanSemStateFiniteExact width σ) (flag : Bool)
+    (flag : Bool) (context : PanGlobalsContextExact width)
+    (source target : PanSemStateFiniteExact width σ)
     (name : MlS) (arguments : List (ValueHOL valueWidth)) (body : ProgHOL width)
     (callee : HolFiniteMapExact MlS (ValueHOL valueWidth)) (returnShape : ShapeHOL) :
     panGlobalsStateRelHOLExact flag context source target ∧

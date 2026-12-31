@@ -32,16 +32,16 @@ val _ = show "infer_d_wfs_typed" inferPropsTheory.infer_d_wfs;
 
 val _ = capture "add_constraints_nil2_success_typed" "add_constraints_nil2_success"
   (Parse.Term `
-    (add_constraints l ts1 [] st = ((M_success x :(unit, locs option # mlstring) exc), st')) =
+    (add_constraints l ts1 [] st = (M_success x, st')) =
       (ts1 = [] /\ st = st')`);
 
 val _ = capture "add_constraints_cons2_success_typed" "add_constraints_cons2_success"
   (Parse.Term `
     (add_constraints l ts1 (t2 :: ts2) st =
-        ((M_success x :(unit, locs option # mlstring) exc), st')) =
+        (M_success x, st')) =
       (?t1 tl1 st''. ts1 = t1 :: tl1 /\
-        add_constraint l t1 t2 st = ((M_success () :(unit, locs option # mlstring) exc), st'') /\
-        add_constraints l tl1 ts2 st'' = ((M_success x :(unit, locs option # mlstring) exc), st'))`);
+        add_constraint l t1 t2 st = (M_success (), st'') /\
+        add_constraints l tl1 ts2 st'' = (M_success x, st'))`);
 
 val _ = capture "constrain_op_op_case_typed" "constrain_op_op_case" op_case_term;
 

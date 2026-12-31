@@ -237,14 +237,14 @@ theorem yieldsTAddConstraintsModel {tids : Nat → Prop} {Pre : Prop}
   rcases (addConstraintsSuccess l ts1 ts2 s s' x).1 hrun with
     ⟨_, hx, _, _, hpure⟩
   cases hx
-  have everyZip1 : ∀ p ∈ ts1.zip ts2, infSetTidsSubset tids p.1 := by
-    intro p hp
-    rcases p with ⟨a, b⟩
-    exact h1 hpre a (List.of_mem_zip hp).1
-  have everyZip2 : ∀ p ∈ ts1.zip ts2, infSetTidsSubset tids p.2 := by
-    intro p hp
-    rcases p with ⟨a, b⟩
-    exact h2 hpre b (List.of_mem_zip hp).2
+  have everyZip1 : ∀ t ∈ (ts1.zip ts2).map Prod.fst, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
+    exact h1 hpre p.1 (List.of_mem_zip hp).1
+  have everyZip2 : ∀ t ∈ (ts1.zip ts2).map Prod.snd, infSetTidsSubset tids t := by
+    intro t ht
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
+    exact h2 hpre p.2 (List.of_mem_zip hp).2
   refine ⟨hpost hpre, ?_⟩
   exact ⟨pureAddConstraintsSetTids s.subst (ts1.zip ts2) s'.subst tids
       ⟨hinv.2, everyZip1, everyZip2, hinv.1, hpure⟩,
