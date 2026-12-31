@@ -11267,7 +11267,7 @@ not a cross-language equivalence proof.
 
 `infer_sound_probe.out` captures the typed source statements of the local
 helper theorems `letrec_lemma2`, `sub_completion_empty` and `generalise_none`
-at the top of `inferSoundScript.sml`, plus the exported
+at the top of `inferSoundScript.sml`, the exported `infer_d_sound`,
 `db_subst_infer_subst_swap2` and `db_subst_infer_subst_swap`; the local
 theorems are parsed from their exact source statements with `show_types` on
 rather than replayed. Regenerate with

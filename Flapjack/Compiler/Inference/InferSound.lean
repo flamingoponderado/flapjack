@@ -142,6 +142,9 @@ theorem holFmapAsFiniteSupportParamWitness_letrecLemma2_s0
 /-- Original `letrec_lemma2`: if normalization under `s` determines equality of
 every two types and the fresh-uvar list matches the inferred types under `s`,
 then the converted letrec bindings agree under `s'` (Lean's `s0`).
+The walkstar model used here is equal to HOL's definition for well-formed
+substitutions only. Outside t_wfs HOL leaves t_walkstar unspecified and Lean
+makes a choice. This lemma carries no t_wfs premise, as in HOL.
 Length note: HOL is 21 lines from the Theorem line through QED (13-33);
 Lean is 40 lines (about 1.9x). -/
 @[hol "cakeml/compiler/inference/proofs/inferSoundScript.sml" "letrec_lemma2"

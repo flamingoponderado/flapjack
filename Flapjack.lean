@@ -4345,6 +4345,7 @@ import Flapjack.Compiler.Inference.EnvRel.Soundness
 import Flapjack.Compiler.Inference.InferESound
 import Flapjack.Compiler.Inference.InferESound.Expression
 import Flapjack.Compiler.Inference.InferSound
+import Flapjack.Compiler.Inference.InferSound.Declaration
 import Flapjack.Compiler.Inference.Infer.HOLState
 import Flapjack.Compiler.Inference.Infer.Operations
 import Flapjack.Compiler.Inference.Infer.Duplicates
