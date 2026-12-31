@@ -118,7 +118,7 @@ private theorem lookup_updateListEq_constMap {α β : Type} [DecidableEq α]
       exact (HolFiniteMapExact.lookup_updateListEq_some k m _ w).2
         (Or.inr ⟨hnoneOrig, hlook⟩)
 
-private theorem tWalkstar_updateListEq_uvar_of_mem
+theorem tWalkstar_updateListEq_uvar_of_mem
     (s : HolFiniteMapExact Nat InferT) (keys : List Nat) (tag : Nat)
     (hnodup : keys.Nodup)
     (hw' : tWfs (s.updateListEq (keys.map (fun x => (x, InferT.app [] tag)))))
@@ -164,7 +164,7 @@ private theorem pureAddConstraintsConstEntries
     simp only [pureAddConstraints]
     exact ⟨s.updateEq (k, .app [] tag), huni, hrec⟩
 
-private theorem subCompletionConstEntries
+theorem subCompletionConstEntries
     (s : HolFiniteMapExact Nat InferT) (nextUvar tag : Nat) (hw : tWfs s)
     (keys : List Nat) (hnodup : keys.Nodup)
     (hkeysMem : ∀ k, k ∈ keys ↔ k < nextUvar ∧ s.lookup k = none)
@@ -234,7 +234,7 @@ private theorem subCompletionConstEntries
       ⟨hw', hcheckS_dom, hcheckTuv⟩
   exact ⟨⟨hpure, hcov, hcheck⟩, hw', hcov, hkeyLook, hnonKeyLook⟩
 
-private theorem convertEnv_entry_eq_of_eq {α : Type}
+theorem convertEnv_entry_eq_of_eq {α : Type}
     (s1 s2 : HolFiniteMapExact Nat InferT) (env : List (α × InferT))
     (h : convertEnv s1 env = convertEnv s2 env) {entry : α × InferT}
     (hentry : entry ∈ env) :
