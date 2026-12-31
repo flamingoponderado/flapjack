@@ -15,10 +15,9 @@ val _ = Globals.show_types := true;
 val _ = new_theory "flapjack_infer_props_rest_probe";
 
 val op_case_term = Parse.Term `
-  (!l op ts st.
-    constrain_op l op ts st = (case op of
-        Opapp => let x = () in constrain_op l op ts st
-      | _ => constrain_op l op ts st))`;
+  constrain_op l op ts st = (case op of
+      Opapp => let x = () in constrain_op l op ts st
+    | _ => constrain_op l op ts st)`;
 
 fun show label th = if null (hyp th) then
   (print (label ^ "="); print_term (concl th); print "\n")
@@ -33,18 +32,16 @@ val _ = show "infer_d_wfs_typed" inferPropsTheory.infer_d_wfs;
 
 val _ = capture "add_constraints_nil2_success_typed" "add_constraints_nil2_success"
   (Parse.Term `
-  (!l ts1 st st' x.
     (add_constraints l ts1 [] st = ((M_success x :(unit, locs option # mlstring) exc), st')) =
-      (ts1 = [] /\ st = st'))`);
+      (ts1 = [] /\ st = st')`);
 
 val _ = capture "add_constraints_cons2_success_typed" "add_constraints_cons2_success"
   (Parse.Term `
-  (!l ts1 t2 ts2 st st' x.
     (add_constraints l ts1 (t2 :: ts2) st =
         ((M_success x :(unit, locs option # mlstring) exc), st')) =
       (?t1 tl1 st''. ts1 = t1 :: tl1 /\
         add_constraint l t1 t2 st = ((M_success () :(unit, locs option # mlstring) exc), st'') /\
-        add_constraints l tl1 ts2 st'' = ((M_success x :(unit, locs option # mlstring) exc), st')))`);
+        add_constraints l tl1 ts2 st'' = ((M_success x :(unit, locs option # mlstring) exc), st'))`);
 
 val _ = capture "constrain_op_op_case_typed" "constrain_op_op_case" op_case_term;
 

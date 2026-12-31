@@ -229,7 +229,7 @@ lines from the Theorem line through QED, Lean is 10 lines (1.4x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_nil2_success"
   (fmap_as_finite_support := [subst])]
 theorem addConstraintsNil2Success (l : LocErrInfo) (ts1 : List InferT)
-    (st st' : InferState) (x : Unit) :
+    (st : InferState) (x : Unit) (st' : InferState) :
     (addConstraintsModel l ts1 [] st = (.success x, st')) ↔
       ts1 = [] ∧ st = st' := by
   cases ts1 with
@@ -248,7 +248,8 @@ lines from the Theorem line through QED, Lean is 35 lines (about 3.9x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_cons2_success"
   (fmap_as_finite_support := [subst])]
 theorem addConstraintsCons2Success (l : LocErrInfo) (ts1 : List InferT)
-    (t2 : InferT) (ts2 : List InferT) (st st' : InferState) (x : Unit) :
+    (t2 : InferT) (ts2 : List InferT) (st : InferState) (x : Unit)
+    (st' : InferState) :
     (addConstraintsModel l ts1 (t2 :: ts2) st = (.success x, st')) ↔
       ∃ (t1 : InferT) (tl1 : List InferT) (st'' : InferState),
         ts1 = t1 :: tl1 ∧

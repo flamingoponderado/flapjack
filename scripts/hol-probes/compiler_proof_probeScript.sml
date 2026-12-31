@@ -13,7 +13,6 @@ val _ = new_theory "flapjack_compiler_proof_probe";
 
 val _ = print "infertype_prog_correct_typed=";
 val _ = print_term (Parse.Term `
-  !st ienv p.
   env_rel st.tenv ienv ∧
   st.type_ids = count start_type_id ∧
   inf_set_tids_ienv (count start_type_id) ienv ∧
