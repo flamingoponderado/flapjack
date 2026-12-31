@@ -155,4 +155,100 @@ theorem wordSemEnvToList_insert_zero {width : Nat} [NeZero width]
   unfold wordSemEnvToList
   simp only [hlist, hsort, hrearr]
 
+open Classical in
+/-- HOL `evaluate_SeqTempImmNot` (`word_bignumProofScript.sml:476`): the
+register-immediate variant that writes the complement of the source register
+or immediate. HOL's `ARB` word locations are the shared `holArb`. `holFapply`
+renders `store ' key` and the guard keeps its membership and word-value form.
+Length note: HOL is 14 lines (476-489). Lean is 85 lines (about 6.1x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml"
+  "evaluate_SeqTempImmNot"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem evaluate_seqTempImmNot {width : Nat} [NeZero width] {C F : Type}
+    (i : Nat) (ri : WordRegImm (BitVec width))
+    (p : WordLangProgHOL (BitVec width)) (t : WordSemStateFiniteExact width C F) :
+    WordSemStateFiniteExact.evaluate (seqTempImmNot i ri p) t =
+      if (∀ r : Nat, ri = .reg r →
+          (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom ∧
+            ∃ w : BitVec width,
+              holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w) then
+        WordSemStateFiniteExact.evaluate p
+          (WordSemStateFiniteExact.setVar i
+            (match ri with
+             | .reg r =>
+                 match holFapply t.store (.temp (BitVec.ofNat 5 r)) with
+                 | .word w => .word (~~~w)
+                 | .loc _ _ => holArb (WordLocW width)
+             | .imm w => .word (~~~w)) t)
+      else WordSemStateFiniteExact.evaluate (seqTempImmNot i ri p) t := by
+  have hseq := (WordSemStateFiniteExact.evaluate_def_rebound (width := width)
+    (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hasg := (WordSemStateFiniteExact.evaluate_def_rebound (width := width)
+    (C := C) (F := F)).2.2.2.2.2.1
+  cases ri with
+  | reg r =>
+      simp only [seqTempImmNot]
+      conv_lhs => rw [evaluate_seqTemp]
+      have hcond :
+          (∀ r' : Nat,
+            (WordRegImm.reg r : WordRegImm (BitVec width)) = WordRegImm.reg r' →
+              (.temp (BitVec.ofNat 5 r')) ∈ t.store.dom ∧
+                ∃ w : BitVec width,
+                  holFapply t.store (.temp (BitVec.ofNat 5 r')) = .word w) ↔
+          ((.temp (BitVec.ofNat 5 r)) ∈ t.store.dom ∧
+            ∃ w : BitVec width,
+              holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w) := by
+        constructor
+        · intro h
+          exact h r rfl
+        · intro h r' hr
+          cases hr
+          exact h
+      rw [hcond]
+      cases hl : t.store.lookup (.temp (BitVec.ofNat 5 r)) with
+      | none =>
+          have hdom : (.temp (BitVec.ofNat 5 r)) ∉ t.store.dom := by
+            simp [HolFiniteMapExact.dom, hl]
+          simp [hdom, hl, holFapply]
+      | some v =>
+          cases v with
+          | word w =>
+              have hdom : (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom := by
+                simp [HolFiniteMapExact.dom, hl]
+              have hfw : holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w :=
+                holFapply_of_lookup hl
+              have hguard : (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom ∧
+                  ∃ w' : BitVec width,
+                    holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w' :=
+                ⟨hdom, w, hfw⟩
+              rw [ite_eq_left hdom, ite_eq_left hguard, hfw]
+              simp [hseq, hasg, WordSemStateFiniteExact.wordExp,
+                WordSemStateFiniteExact.getVar, WordSemStateFiniteExact.setVar,
+                sptLookup_sptInsert_same, theWords, wordOpHOL, wordOp, sptInsertShadow]
+          | loc l1 l2 =>
+              have hdom : (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom := by
+                simp [HolFiniteMapExact.dom, hl]
+              have hfw : holFapply t.store (.temp (BitVec.ofNat 5 r)) = .loc l1 l2 :=
+                holFapply_of_lookup hl
+              have hguard : ¬ ((.temp (BitVec.ofNat 5 r)) ∈ t.store.dom ∧
+                  ∃ w : BitVec width,
+                    holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w) := by
+                rintro ⟨_, w, hw⟩
+                rw [hfw] at hw
+                cases hw
+              rw [ite_eq_left hdom, ite_eq_right hguard]
+              rw [evaluate_seqTemp, ite_eq_left hdom]
+  | imm w =>
+      simp only [seqTempImmNot]
+      have hguard : (∀ r : Nat,
+          (WordRegImm.imm w : WordRegImm (BitVec width)) = .reg r →
+            (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom ∧
+              ∃ w' : BitVec width,
+                holFapply t.store (.temp (BitVec.ofNat 5 r)) = .word w') := by
+        intro r hr
+        cases hr
+      rw [ite_eq_left hguard, hseq, hasg]
+      simp [WordSemStateFiniteExact.wordExp, WordSemStateFiniteExact.setVar]
+
 end Flapjack.Compiler.Backend.WordBignum

@@ -181830,5 +181830,16 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Source comparison with the exported typed capture evaluate_better_ind_typed in clos_props_typed_probe.out: HOL's free variables P1 :exp list -> state -> bool and P2 :v list -> state -> bool become explicit Lean parameters P1 P2 before the statement, in first-occurrence order; the state type variables γ and 'ffi are C and F. HOL states the conjunction of the two induction-premise implications (P1 and P2 cases) implying the conjunction of the two universal conclusions ∀xs s1. P1 xs s1 and ∀args s1. P2 args s1. Lean keeps the two implications, both clock≤ and equal-clock size-decrease hypotheses and conclusions, renders exp3_alt_size as exp3AltSizeHOL, LENGTH as List.length, and bool predicates as Prop. The same-module witness holFmapAsFiniteSupportWitness covers the closure state's canonical refs/code finite maps. Proof performs the HOL complete induction on clock and then on the expression/argument measure with the sum-indexed predicate Q. Length note: HOL is 32 lines (69-100); the Lean module is 120 lines including docstring, proof and witness (about 3.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_SeqTempImmNot",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateLemmas.lean",
+  "lean_name": "evaluate_seqTempImmNot",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_SeqTempImmNot_typed in word_bignum_proof_typed_probe.out: HOL's free variables i ri p t bind in first-occurrence order, and Lean keeps them as explicit parameters i ri p t. The guard universally quantifies r with ri = Reg r implying Temp (n2w r) IN FDOM t.store and ∃w. t.store ' Temp (n2w r) = Word w; Lean renders n2w r at word5 as BitVec.ofNat 5 r, FDOM as dom, store-apply as holFapply and the existential word type as BitVec width. Both branches evaluate p with set_var i on the true branch, whose value matches HOL's case over ri: Imm w gives Word (~w), and Reg r gives the store value with Word w => Word (~w) and Loc v1 v2 => ARB, the shared holArb (WordLocW width). The false branch is the unchanged SeqTempImmNot evaluation. Proof splits ri into reg and imm, applies evaluate_seqTemp to the reg body, cases on store lookup for none/word/loc, and uses the evaluate_def_rebound seq/assign equations and spt insert shadowing. Length note: HOL is 14 lines (476-489); Lean is 85 lines (about 6.1x, disclosed over 2x). The store/fpRegs finite maps and positive word width are covered by the qualifiers. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate."
 }
 ]
