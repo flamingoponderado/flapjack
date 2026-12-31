@@ -28,7 +28,7 @@ theorem clockSizeLexInduction {α σ : Type _} [SizeOf α] (clock : σ → Nat)
 
 namespace LoopSemStateFiniteExact
 
-theorem cutState_clock {width : Nat} [NeZero width] {F : Type} {live : NumSet}
+theorem cutState_clock {width : Nat} [NeZero width] {F δ : Type} {live : Spt δ}
     {s s1 : LoopSemStateFiniteExact width F} (h : cutState live s = some s1) :
     s1.clock = s.clock :=
   cutState_some_clock h

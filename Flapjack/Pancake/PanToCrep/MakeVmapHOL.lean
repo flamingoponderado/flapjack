@@ -86,4 +86,38 @@ theorem holFmapAsFiniteSupportResultWitness_panToCrepMakeVmapHOLExact
   simp only [panToCrepMakeVmapHOLExact, panToCrepMakeVmapRaw, HolFiniteMapExact.lookup_updateList,
     HolFiniteMapExact.empty]
 
+/-- Raw-function counterpart of the key-generic `pan_to_crep$make_vmap_def` port.
+    It uses the `DecidableEq` equality fold over the same ordered entries. -/
+def panToCrepMakeVmapRawGeneric {α : Type} [DecidableEq α]
+    (params : List (α × ShapeHOL)) : α → Option (ShapeHOL × List Nat) :=
+  let pvars := params.map Prod.fst
+  let shs := params.map Prod.snd
+  let ns := List.range (sizeOfShapeHOL (.comb shs))
+  let cvars := shs.zip (withShapeHOL shs ns)
+  FUPDATE_LIST_HOL (fun _ => none) (pvars.zip cvars)
+
+/-- HOL `pan_to_crep$make_vmap_def` with HOL's generic key type `α`:
+    `make_vmap params = FEMPTY |++ ZIP (MAP FST params, cvars)` on the canonical
+    finite-support carrier, using `DecidableEq α` for HOL equality. This is the
+    faithful generic port; the `MlS`-specialised `panToCrepMakeVmapHOLExact`
+    remains for existing callers. -/
+@[hol "cakeml/pancake/pan_to_crepScript.sml" "make_vmap_def"
+  (fmap_as_finite_support_result)]
+def panToCrepMakeVmapExactHOL {α : Type} [DecidableEq α]
+    (params : List (α × ShapeHOL)) :
+    HolFiniteMapExact α (ShapeHOL × List Nat) :=
+  let pvars := params.map Prod.fst
+  let shs := params.map Prod.snd
+  let ns := List.range (sizeOfShapeHOL (.comb shs))
+  let cvars := shs.zip (withShapeHOL shs ns)
+  HolFiniteMapExact.updateListEq HolFiniteMapExact.empty (pvars.zip cvars)
+
+/-- Standalone finite-map result witness for the generic `make_vmap_def` port. -/
+theorem holFmapAsFiniteSupportResultWitness_panToCrepMakeVmapExactHOL
+    {α : Type} [DecidableEq α] (params : List (α × ShapeHOL)) (key : α) :
+    (panToCrepMakeVmapExactHOL params).lookup key =
+      panToCrepMakeVmapRawGeneric params key := by
+  simp only [panToCrepMakeVmapExactHOL, panToCrepMakeVmapRawGeneric,
+    HolFiniteMapExact.lookup_updateListEq, HolFiniteMapExact.empty]
+
 end Flapjack

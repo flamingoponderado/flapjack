@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.CrepToLoop.ContextExact
 public import Flapjack.Pancake.CrepToLoop.StateRel
 public import Flapjack.Pancake.CrepToLoop.Proofs.LocalListHelpers
+public import Flapjack.Misc.ListEl
 
 @[expose] public section
 
@@ -261,6 +262,44 @@ theorem initialProgMakeFuncsElExact {width : Nat} [NeZero width] :
       · exact hparamsN.symm
       · rfl
   rw [initialProgEL_eq_getElem prog n hn]
+  exact ⟨hshape, hn⟩
+
+/-- HOL `initial_prog_make_funcs_el` with its three independent type variables:
+    `prog : (α × β list × γ) list`, `start : α` and `n : num`. The total HOL
+    `EL` is rendered by `holEl`; the conclusion establishes the bound, so the
+    chosen `holEl` value agrees with the ordinary indexed element. -/
+@[hol "cakeml/pancake/proofs/crep_to_loopProofScript.sml"
+  "initial_prog_make_funcs_el" (total_function_inhabitants := [α, γ])]
+theorem initialProgMakeFuncsElGenericHOL {α β γ : Type} [Nonempty α] [Nonempty γ] :
+    ∀ (prog : List (α × List β × γ)) (start : α) (n : Nat),
+      (crepToLoopMakeFuncsExactHOL prog).lookup start =
+          some (n + firstLoopName, 0) →
+        (start, ([] : List β), (holEl n prog).2.2) = holEl n prog ∧
+          n < prog.length := by
+  intro prog start n hlookup
+  letI : DecidableEq α := fun a b => Classical.propDecidable (a = b)
+  rw [holFmapAsFiniteSupportResultWitness_crepToLoopMakeFuncsExactHOL prog start] at hlookup
+  have hentry : (start, (n + firstLoopName, 0)) ∈
+      (prog.zip (List.range prog.length)).map
+        (fun entry => (entry.1.1, (firstLoopName + entry.2,
+          entry.1.2.1.length))) :=
+    flookup_fupdateListHOL_reverse_mem _ _ _ hlookup
+  obtain ⟨i, hi, hname, hlabel, hparamsLength⟩ :=
+    makeFuncsExact_entry_mem prog start (n + firstLoopName) 0 hentry
+  have hindex : i = n := by omega
+  have hn : n < prog.length := by omega
+  have hnameN : start = (prog[n]'hn).1 := by
+    simpa [hindex] using hname
+  have hparamsLengthN : ((prog[n]'hn).2.1).length = 0 := by
+    simpa [hindex] using hparamsLength.symm
+  have hparamsN : (prog[n]'hn).2.1 = [] := List.eq_nil_of_length_eq_zero hparamsLengthN
+  have hshape : (start, ([] : List β), (prog[n]'hn).2.2) = prog[n]'hn := by
+    apply Prod.ext
+    · exact hnameN
+    · apply Prod.ext
+      · exact hparamsN.symm
+      · rfl
+  rw [holEl_eq_getElem n prog hn]
   exact ⟨hshape, hn⟩
 
 /-- Exact HOL `crep_to_loop_compile_prog_lab_min` (`crep_to_loopProofScript.sml:4398-4400`):

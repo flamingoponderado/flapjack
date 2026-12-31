@@ -206,8 +206,8 @@ private theorem lookup_removeWordCode_eq_none_of_not_mem {α β : Type}
 
 /-- HOL `word_removal_thm` (`word_elimProofScript.sml:1605-1663`): the
     top-level call on the closed-over code evaluates identically after removing
-    unreachable code according to the closure.  The HOL theorem has one
-    vacuous free variable `r : δ` (independent type variable), omitted per the
+    unreachable code according to the closure.  The HOL theorem has one unused
+    quantified variable `r : δ` (independent type variable), omitted per the
     unused-binder rule and noted in the manifest row.  The state carrier is the
     tagged `WordSemStateFiniteExact` with canonical `HolFiniteMapExact`
     `fpRegs`/`store` fields (same-module witness in `WordElimLemmaSupport`);
