@@ -11314,9 +11314,11 @@ using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
 
 `infer_complete_probe.out` captures the typed source statements of
-`generalise_no_uvars`, `type_pe_determ_canon_infer_e` and `ap_lemma` from
+`generalise_no_uvars`, `type_pe_determ_canon_infer_e`, `ap_lemma`,
+`infer_d_complete_canon` and `infer_ds_complete` from
 `inferCompleteScript.sml`. The probe replays the source definition of
-`type_pe_determ_canon` because `type_dCanonTheory` is not built in the oracle
+`type_pe_determ_canon` and the mutual `type_d_canon`/`type_ds_canon`
+inductive block because `type_dCanonTheory` is not built in the oracle
 checkout. Statement types are parsed from the exact source statements with
 `show_types` on. Regenerate with
 `HOL_PROBE_ONLY=infer_complete_probeScript.sml scripts/hol-probes/regenerate.sh`

@@ -86,7 +86,7 @@ private theorem holFmapAsFiniteSupportRelationWitness_InferState :
       (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
   Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
 
-private theorem ienvOk_of_false {n : Nat} {ienv : Env}
+theorem ienvOk_of_false {n : Nat} {ienv : Env}
     (h : ienvOk (fun _ => False) ienv) : ienvOk (fun k => k < n) ienv := by
   unfold ienvOk at h ⊢
   rcases h with ⟨hval, hctor, habbrev⟩
@@ -96,17 +96,17 @@ private theorem ienvOk_of_false {n : Nat} {ienv : Env}
   exact checkTMore5.1 value.2 (fun _ => False) value.1 (hval id value found)
     (fun k => k < n) (fun v hv => hv.elim)
 
-private theorem checkS_initInferState_lt (st : InferState) (n : Nat) :
+theorem checkS_initInferState_lt (st : InferState) (n : Nat) :
     checkS 0 (fun k => k < n) (initInferState st).subst := by
   simp only [initInferState]
   intro uv hlook
   simp [HolFiniteMapExact.holEmpty, HolFiniteMapExact.empty] at hlook
 
-private theorem checkS_initInferState (st : InferState) :
+theorem checkS_initInferState (st : InferState) :
     checkS 0 (fun k => k < (initInferState st).nextUvar) (initInferState st).subst := by
   simpa [initInferState] using checkS_initInferState_lt st 0
 
-private theorem setIds_eq_false_of_eq {a b : Nat} (h : a = b) :
+theorem setIds_eq_false_of_eq {a b : Nat} (h : a = b) :
     setIds a b = (fun _ : Nat => False) := by
   subst b
   apply Set.ext
@@ -118,7 +118,7 @@ private theorem setIds_eq_false_of_eq {a b : Nat} (h : a = b) :
   · intro h
     exact h.elim
 
-private theorem map_eq_imp_forall_mem {α β : Type} {xs : List α} {f g : α → β}
+theorem map_eq_imp_forall_mem {α β : Type} {xs : List α} {f g : α → β}
     (h : xs.map f = xs.map g) : ∀ x ∈ xs, f x = g x := by
   induction xs with
   | nil => simp
@@ -129,7 +129,7 @@ private theorem map_eq_imp_forall_mem {α β : Type} {xs : List α} {f g : α �
     · exact h.1
     · exact ih h.2 x hx
 
-private theorem every2_map_map {α β γ : Type} {rel : β → γ → Prop}
+theorem every2_map_map {α β γ : Type} {rel : β → γ → Prop}
     (l : List α) {f : α → β} {g : α → γ}
     (h : ∀ a ∈ l, rel (f a) (g a)) : every2 rel (l.map f) (l.map g) := by
   induction l with
@@ -137,7 +137,7 @@ private theorem every2_map_map {α β γ : Type} {rel : β → γ → Prop}
   | cons a rest ih =>
     exact every2.cons (h a (by simp)) (ih (fun x hx => h x (by simp [hx])))
 
-private theorem zipWith_eq_map_zip {α β γ : Type} (f : α → β → γ) :
+theorem zipWith_eq_map_zip {α β γ : Type} (f : α → β → γ) :
     ∀ (xs : List α) (ys : List β),
       List.zipWith f xs ys = (xs.zip ys).map (fun p => f p.1 p.2) := by
   intro xs
@@ -154,7 +154,7 @@ private theorem zipWith_eq_map_zip {α β γ : Type} (f : α → β → γ) :
         List.cons.injEq, true_and]
       exact ih ys
 
-private theorem mem_range_map_add (a n m : Nat) :
+theorem mem_range_map_add (a n m : Nat) :
     m ∈ (List.range n).map (fun i => a + i) ↔ a ≤ m ∧ m < a + n := by
   simp only [List.mem_map, List.mem_range]
   constructor
@@ -163,16 +163,16 @@ private theorem mem_range_map_add (a n m : Nat) :
   · rintro ⟨h1, h2⟩
     refine ⟨m - a, by omega, by omega⟩
 
-private theorem nodup_range_map_add (a n : Nat) :
+theorem nodup_range_map_add (a n : Nat) :
     ((List.range n).map (fun i => a + i)).Nodup :=
   List.nodup_range.map (fun x y h => by omega)
 
-private theorem envRelModel_ienvToTenv (ienv : Env)
+theorem envRelModel_ienvToTenv (ienv : Env)
     (h : ienvOk (fun _ => False) ienv) : envRelModel (ienvToTenv ienv) ienv := by
   have h' := envRelIenvToTenv ienv h
   simpa [envRelModel, ienvToTenv, ienvToTenvModel] using h'
 
-private theorem checkFreevarsMapVarLocal (tvs : List MlString) (id : Nat) :
+theorem checkFreevarsMapVarLocal (tvs : List MlString) (id : Nat) :
     checkFreevars 0 tvs (.app (tvs.map SemanticT.var) id) = true := by
   have hlist : checkFreevarsList 0 tvs (tvs.map SemanticT.var) = true := by
     rw [Flapjack.TypeSysProps.checkFreevarsListEqAll, List.all_eq_true]
@@ -182,7 +182,7 @@ private theorem checkFreevarsMapVarLocal (tvs : List MlString) (id : Nat) :
     simpa [checkFreevars] using List.contains_iff_mem.mpr hv
   simpa [checkFreevars] using hlist
 
-private theorem applySubstListSuccessLocal {α : Type} (ts : List InferT)
+theorem applySubstListSuccessLocal {α : Type} (ts : List InferT)
     (s : InferState) (v : List InferT) (s' : InferState) :
     (Flapjack.Compiler.Inference.Infer.Operations.applySubstList (error := α) ts s =
         (.success v, s')) ↔
@@ -198,7 +198,7 @@ private theorem applySubstListSuccessLocal {α : Type} (ts : List InferT)
   · rintro ⟨hs', hv⟩
     rw [← hv, ← hs']
 
-private theorem checkTDomainLocal {tvBound n : Nat} {s : HolFiniteMapExact Nat InferT}
+theorem checkTDomainLocal {tvBound n : Nat} {s : HolFiniteMapExact Nat InferT}
     {t : InferT} (ht : checkT 0 (fun k => k < n) t)
     (hdom : ∀ k < n, s.lookup k ≠ none) :
     checkT tvBound (fun k => k ∈ s.domain) t := by
@@ -209,7 +209,7 @@ private theorem checkTDomainLocal {tvBound n : Nat} {s : HolFiniteMapExact Nat I
   have h2 := checkTMore2.1 t 0 (fun k => k ∈ s.domain) h1 tvBound
   simpa using h2
 
-private theorem finalSubCheckedLocal (numTvs nextUvar : Nat) (orig : InferT)
+theorem finalSubCheckedLocal (numTvs nextUvar : Nat) (orig : InferT)
     (s : HolFiniteMapExact Nat InferT) (ec : List (InferT × InferT))
     (lastSub : HolFiniteMapExact Nat InferT)
     (hsub : subCompletion numTvs nextUvar s ec lastSub)
@@ -225,7 +225,7 @@ private theorem finalSubCheckedLocal (numTvs nextUvar : Nat) (orig : InferT)
     exact hvalues uv (by simpa [HolFiniteMapExact.domain] using huv)
   exact checkTWalkstar.1 orig numTvs lastSub ⟨hw, hchecked, hvals⟩
 
-private theorem goodStepLocal {tvs n : Nat} {s s' : HolFiniteMapExact Nat InferT}
+theorem goodStepLocal {tvs n : Nat} {s s' : HolFiniteMapExact Nat InferT}
     {a b : InferT} (hgood : GoodSubst tvs n s)
     (huni : tUnifyModel s a b = some s')
     (ha : checkT 0 (fun k => k < n) a) (hb : checkT 0 (fun k => k < n) b) :
@@ -237,7 +237,7 @@ private theorem goodStepLocal {tvs n : Nat} {s s' : HolFiniteMapExact Nat InferT
         checkTMore2.1 b 0 (fun k => k < n) hb tvs⟩
   exact ⟨hw, hcs⟩
 
-private theorem checkTListMapLocal {α : Type} (l : List α) (f : α → InferT)
+theorem checkTListMapLocal {α : Type} (l : List α) (f : α → InferT)
     (n : Nat) (uvs : Nat → Prop)
     (h : ∀ a ∈ l, checkT n uvs (f a)) : checkTList n uvs (l.map f) := by
   induction l with
@@ -246,7 +246,7 @@ private theorem checkTListMapLocal {α : Type} (l : List α) (f : α → InferT)
     rw [List.map_cons, checkTList_cons]
     exact ⟨h a (by simp), ih (fun x hx => h x (by simp [hx]))⟩
 
-private theorem checkTListMemLocal {n : Nat} {uvs : Nat → Prop} {t : InferT}
+theorem checkTListMemLocal {n : Nat} {uvs : Nat → Prop} {t : InferT}
     {ts : List InferT} (h : checkTList n uvs ts) (ht : t ∈ ts) :
     checkT n uvs t := by
   induction ts with
@@ -257,13 +257,13 @@ private theorem checkTListMemLocal {n : Nat} {uvs : Nat → Prop} {t : InferT}
     · exact h.1
     · exact ih h.2 hmem
 
-private theorem getElem_eq_of_eq {α : Type} {l1 l2 : List α} (h : l1 = l2) (n : Nat)
+theorem getElem_eq_of_eq {α : Type} {l1 l2 : List α} (h : l1 = l2) (n : Nat)
     (hi1 : n < l1.length) (hi2 : n < l2.length) :
     l1[n]'hi1 = l2[n]'hi2 := by
   subst l2
   rfl
 
-private theorem mapWalkGetElem {l1 l2 : List InferT}
+theorem mapWalkGetElem {l1 l2 : List InferT}
     {s : HolFiniteMapExact Nat InferT}
     (h : l1.map (tWalkstar s) = l2.map (tWalkstar s)) (n : Nat)
     (hi1 : n < l1.length) (hi2 : n < l2.length) :
@@ -272,7 +272,7 @@ private theorem mapWalkGetElem {l1 l2 : List InferT}
   simpa only [List.getElem?_map, List.getElem?_eq_getElem hi1,
     List.getElem?_eq_getElem hi2, Option.map_some, Option.some.injEq] using h'
 
-private theorem mapZipFst {α β γ : Type} (f : α → γ) (xs : List α) (ys : List β)
+theorem mapZipFst {α β γ : Type} (f : α → γ) (xs : List α) (ys : List β)
     (h : xs.length = ys.length) :
     (xs.zip ys).map (fun p => f p.1) = xs.map f := by
   induction xs generalizing ys with
@@ -288,7 +288,7 @@ private theorem mapZipFst {α β γ : Type} (f : α → γ) (xs : List α) (ys :
       simp only [List.zip_cons_cons, List.map_cons]
       rw [ih ys h]
 
-private theorem mapZipSnd {α β γ : Type} (f : β → γ) (xs : List α) (ys : List β)
+theorem mapZipSnd {α β γ : Type} (f : β → γ) (xs : List α) (ys : List β)
     (h : xs.length = ys.length) :
     (xs.zip ys).map (fun p => f p.2) = ys.map f := by
   induction xs generalizing ys with
@@ -304,7 +304,7 @@ private theorem mapZipSnd {α β γ : Type} (f : β → γ) (xs : List α) (ys :
       simp only [List.zip_cons_cons, List.map_cons]
       rw [ih ys h]
 
-private theorem zipBindings_mapFst (funs : List (MlString × β × γ))
+theorem zipBindings_mapFst (funs : List (MlString × β × γ))
     (uvars : List InferT) (h : uvars.length = funs.length) :
     ((funs.map Prod.fst).zip uvars).map
         (fun p : MlString × InferT => (p.1, ((0 : Nat), p.2))) =
@@ -323,7 +323,7 @@ private theorem zipBindings_mapFst (funs : List (MlString × β × γ))
       simp only [List.map_cons, List.zip_cons_cons, List.zipWith_cons_cons]
       rw [ih us h]
 
-private theorem zipFunsConvertEq {α β γ : Type}
+theorem zipFunsConvertEq {α β γ : Type}
     (funs : List (α × β × γ)) (uvars funsTs : List InferT)
     (s : HolFiniteMapExact Nat InferT)
     (hlen1 : uvars.length = funs.length)
@@ -357,7 +357,7 @@ private theorem zipFunsConvertEq {α β γ : Type}
           exact ⟨rfl, congrArg convertT hhead.symm⟩
         · exact ih us ts hlen1 hlen2 htail
 
-private theorem zipWith_convertFunsOutput {β γ : Type}
+theorem zipWith_convertFunsOutput {β γ : Type}
     (funs : List (MlString × β × γ)) (numGen : Nat)
     (uvars : List InferT) (lastSub : HolFiniteMapExact Nat InferT) :
     List.zipWith (fun entry (t : InferT) => (entry.1, (numGen, convertT t))) funs
@@ -374,7 +374,7 @@ private theorem zipWith_convertFunsOutput {β γ : Type}
     | cons u us =>
       simp [tenvAddTvs, convertEnv, ih]
 
-private theorem map_zipWith_funs_output {β γ : Type}
+theorem map_zipWith_funs_output {β γ : Type}
     (funs : List (MlString × β × γ)) (numGen : Nat) (us : List InferT) :
     (List.zipWith (fun entry (t : InferT) => (entry.1, (numGen, t))) funs us).map
       (fun p : MlString × (Nat × InferT) =>
@@ -388,7 +388,7 @@ private theorem map_zipWith_funs_output {β γ : Type}
     | nil => simp
     | cons u us => simp [ih]
 
-private theorem ienvToTenvLetrecOutput {β γ : Type}
+theorem ienvToTenvLetrecOutput {β γ : Type}
     (funs : List (MlString × β × γ)) (numGen : Nat)
     (uvars ts' : List InferT) (lastSub : HolFiniteMapExact Nat InferT)
     (hts : ts' = uvars.map (tWalkstar lastSub)) :
@@ -403,13 +403,13 @@ private theorem ienvToTenvLetrecOutput {β γ : Type}
   exact congrArg (fun l => ({ v := alistToNs l, c := nsEmpty, t := nsEmpty } : TypeEnv))
     (zipWith_convertFunsOutput funs numGen uvars lastSub)
 
-private theorem mapSndTenvAddTvsConvertEnv
+theorem mapSndTenvAddTvsConvertEnv
     (tvs : Nat) (s : HolFiniteMapExact Nat InferT) (bindings : List (MlString × InferT)) :
     (tenvAddTvs tvs (convertEnv s bindings)).map Prod.snd =
       bindings.map (fun entry => (tvs, convertT (tWalkstar s entry.2))) := by
   simp only [tenvAddTvs, convertEnv, List.map_map, Function.comp_def]
 
-private theorem zipConvertList (bindings : PatternBindings) (numTvs : Nat)
+theorem zipConvertList (bindings : PatternBindings) (numTvs : Nat)
     (lastSub : HolFiniteMapExact Nat InferT) :
     (List.zip (bindings.map Prod.fst)
         (((bindings.map Prod.snd).map (tWalkstar lastSub)).map
@@ -425,7 +425,7 @@ private theorem zipConvertList (bindings : PatternBindings) (numTvs : Nat)
       List.cons.injEq] at ih ⊢
     exact ⟨trivial, ih⟩
 
-private theorem ienvToTenvLetOutput (bindings : PatternBindings) (numTvs : Nat)
+theorem ienvToTenvLetOutput (bindings : PatternBindings) (numTvs : Nat)
     (ts' : List InferT) (lastSub : HolFiniteMapExact Nat InferT)
     (hts : ts' = (bindings.map Prod.snd).map (tWalkstar lastSub)) :
     ienvToTenv

@@ -10913,7 +10913,7 @@ run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
 
 run_probe infer_complete_probeScript.sml infer_complete_probe.out \
   generalise_no_uvars_typed type_pe_determ_canon_infer_e_typed \
-  ap_lemma_typed \
+  ap_lemma_typed infer_d_complete_canon_typed infer_ds_complete_typed \
   "$cake_dir/compiler/inference/proofs/inferCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 
