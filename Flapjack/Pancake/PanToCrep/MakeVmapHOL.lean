@@ -100,7 +100,9 @@ def panToCrepMakeVmapRawGeneric {α : Type} [DecidableEq α]
     `make_vmap params = FEMPTY |++ ZIP (MAP FST params, cvars)` on the canonical
     finite-support carrier, using `DecidableEq α` for HOL equality. This is the
     faithful generic port; the `MlS`-specialised `panToCrepMakeVmapHOLExact`
-    remains for existing callers. -/
+    remains for existing callers. Length note: HOL is 9 lines (327-335); Lean is
+    the 8-line definition plus the 7-line raw helper and 6-line witness (21
+    lines total, about 2.3x, disclosed over 2x). -/
 @[hol "cakeml/pancake/pan_to_crepScript.sml" "make_vmap_def"
   (fmap_as_finite_support_result)]
 def panToCrepMakeVmapExactHOL {α : Type} [DecidableEq α]

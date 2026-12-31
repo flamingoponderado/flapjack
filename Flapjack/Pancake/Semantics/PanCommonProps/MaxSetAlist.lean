@@ -20,7 +20,10 @@ noncomputable def maxSet (s : Set Nat) : Nat :=
 /-- Exact port of HOL `max_set_MAX_LIST`
     (`cakeml/pancake/semantics/pan_commonPropsScript.sml:631`):
     `MAX_SET (set xs) = MAX_LIST xs`.  `set xs` is the predicate set
-    `{x | x ∈ xs}`; `setToList` agrees with `SET_TO_LIST` on the finite domain. -/
+    `{x | x ∈ xs}`; `setToList` agrees with `SET_TO_LIST` on the finite domain.
+    Length note: HOL is 10 lines from the Theorem line through QED (631-640);
+    Lean is 19 lines for the theorem plus the 2-line `maxSet` helper (21 lines
+    total, about 2.1x, disclosed over 2x). -/
 @[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "max_set_MAX_LIST"]
 theorem maxSetSetOfMem (xs : List Nat) :
     maxSet {x : Nat | x ∈ xs} = maxList xs := by
