@@ -155322,6 +155322,17 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
+  "hol_name": "word_state_rel_inst_SOME",
+  "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/StateRel.lean",
+  "lean_name": "wordStateRel_inst_SOME",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison against word_state_rel_inst_SOME_typed: HOL explicitly binds reachable, s, t, i, s1 and t1 in that order (i : α inst, s t s1 t1 : (α, β, γ) state), and states word_state_rel reachable s t implies the conjoined premise inst i s = SOME s1 and inst i t = SOME t1 implies word_state_rel reachable s1 t1. Lean binds the same six in that order, keeps the conjunction as one hypothesis, and keeps both implications. The instruction is the tagged inst_def rendering over the tagged WordSemStateFiniteExact carrier, whose fpRegs/store fields are the HolFiniteMapExact maps named by fmap_as_finite_support (same-module witness in namespace WordElimStateRelSupport), and words use positive BitVecs. The proof follows HOL's Cases_on i: assignments delegate to the tagged word_state_rel_assign_SOME, arith and word-valued branches to word_state_rel_set_var_word, FP writes to word_state_rel_set_fp_var, memory loads to word_state_rel_set_var with the loaded location's reachability from untagged destWordLoc_memLoad_subset_reachable, and memory writes to untagged wordStateRel_memUpdate/wordStateRel_memStore/wordStateRel_memStoreByteAux/wordStateRel_memStore32, with destWordLoc_getVar_subset_reachable discharging the stored value's location. The local macros instClose and instUnfold factor the repeated branch split and the field-rewriting unfold. Length: the theorem is 322 lines including docstring against HOL's 64 lines (737-800, 5.0x); the untagged helpers and macros add 246 lines (568 total, 8.9x). Because inst is evaluated, the declaration inherits reals_as_rational_cuts through the reviewed inst_def rendering and SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
   "hol_name": "word_state_rel_assign_SOME",
   "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/StateRel.lean",
   "lean_name": "wordStateRel_assign_SOME",

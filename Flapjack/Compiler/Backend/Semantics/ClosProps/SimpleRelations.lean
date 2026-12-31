@@ -263,7 +263,10 @@ theorem simpleStateRel_getGlobal {C D F : Type} (vr : Value → Value → Prop)
   | none =>
     cases x with
     | none => rfl
-    | some inner => cases inner <;> simp [optionRel] at rel
+    | some inner =>
+      cases inner with
+      | none => simp [optionRel] at rel
+      | some _ => simp [optionRel] at rel
   | some left =>
     cases left with
     | none =>
@@ -349,8 +352,15 @@ theorem simpleValRel_alt (vr : Value → Value → Prop) :
       · intro rel
         have same := (simpleValRel_Boolv vr b2 (boolValue b1)
           ⟨hnum, hblock, hword, hbyte, href, hclos, hrec⟩).2 rel
-        cases b1 <;> cases b2 <;>
-          simp_all [boolValue, BackendCommon.trueTag, BackendCommon.falseTag]
+        cases b1 with
+        | false =>
+          cases b2 with
+          | false => rfl
+          | true => simp_all [boolValue, BackendCommon.trueTag, BackendCommon.falseTag]
+        | true =>
+          cases b2 with
+          | false => simp_all [boolValue, BackendCommon.trueTag, BackendCommon.falseTag]
+          | true => rfl
       · intro same
         subst b1
         cases b2 with

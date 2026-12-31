@@ -1137,8 +1137,9 @@ not followed) reaches `vwalk`, `walkstar` or `specifiedUnify` in
 `Flapjack.HOL.Unification`. A definition that reaches them but equals HOL's on
 every input belongs in `WFS_UNCONDITIONAL_DEFINITIONS` in that script instead,
 with the reason: `compatible` and `tCompat` conjoin `wfs` or `t_wfs` of both
-maps, `infer_d` resets the substitution to the empty map before using it, and
-`configOk` uses only the empty substitution. The checks find the dependency; they
+maps, `infer_d` resets the substitution to the empty map before using it,
+`configOk` uses only the empty substitution, and `initialCondition` uses it only
+at the fixed empty substitution. The checks find the dependency; they
 do not prove equality, under `t_wfs` or on every input, which remains a
 source-review obligation.
 
