@@ -79,7 +79,7 @@ walking under `s`. The inference models and walkstar are equal to HOL's
 definitions for well-formed substitutions only, and this theorem carries no
 `t_wfs` premise, as in HOL, and runs start from `init_infer_state`.
 Length note: HOL is 256 lines from the Theorem line through QED (309-564). The
-Lean theorem is 367 lines and this module totals 455 lines including helpers
+Lean theorem is 371 lines and this module totals 459 lines including helpers
 and the witness (about 1.8x). -/
 @[hol "cakeml/compiler/inference/proofs/inferCompleteScript.sml"
   "type_pe_determ_canon_infer_e"
