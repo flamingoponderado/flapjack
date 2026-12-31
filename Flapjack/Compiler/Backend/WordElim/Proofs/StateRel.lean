@@ -1508,4 +1508,261 @@ theorem wordStateRel_inst_SOME {width : Nat} [NeZero width] {C : Type} {F : Type
             hbe
           instClose hs ht hrel
 
+/-- Flapjack-only helper for `word_state_rel_alloc`: flushing both states to
+    the empty stack, locals and store keeps the relation. -/
+private theorem wordStateRel_flushState_true {width : Nat} [NeZero width]
+    {C : Type} {F : Type} (reachable : NumSet)
+    (s t : WordSemStateFiniteExact width C F)
+    (hrel : wordStateRel reachable s t) :
+    wordStateRel reachable (WordSemStateFiniteExact.flushState true s)
+      (WordSemStateFiniteExact.flushState true t) := by
+  have hfields := hrel
+  rw [wordStateRel] at hfields ⊢
+  rcases hfields with ⟨hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  refine ⟨rfl, hfpRegs, rfl, rfl, hmemory, hmdomain, hshMdomain, hpermute, hcompile,
+    hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler, hclock, htermdep, hbe,
+    hffi, rfl, hstackMax, hstackLimit, hstackSize, hcodeRel, ?_⟩
+  intro n hn
+  have hn' : n ∈ sptDomainSet
+      (findLocState (WordSemStateFiniteExact.flushState true s)) := hn
+  rw [domain_findLocState] at hn'
+  dsimp only [WordSemStateFiniteExact.flushState] at hn'
+  rcases hn' with ((hgl | hgs) | hgk) | hgm
+  · have hmem : sptMem n (Spt.ln : NumSet) :=
+      (sptDomainSet_mem (Spt.ln : NumSet) n).mp hgl
+    simp at hmem
+  · exfalso
+    obtain ⟨k, n1, hk⟩ :=
+      (domain_getStore n
+        (HolFiniteMapExact.empty : HolFiniteMapExact WordStoreHOL (WordLocW width))).mp hgs
+    simp [HolFiniteMapExact.empty] at hk
+  · have hmem : sptMem n (Spt.ln : NumSet) :=
+      (sptDomainSet_mem (Spt.ln : NumSet) n).mp hgk
+    simp at hmem
+  · exact hdomain n (by
+      show n ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inr hgm)
+
+/-- Flapjack-only helper for `word_state_rel_alloc`: the `alloc` state built by
+    `set_store AllocSize` and `push_env` keeps the relation, using
+    `get_store_update` and `stack_list_rearrange_lemma` for the location set. -/
+private theorem wordStateRel_allocPushState {width : Nat} [NeZero width]
+    {C : Type} {F : Type} (reachable : NumSet)
+    (s t : WordSemStateFiniteExact width C F)
+    (c : BitVec width) (names : WordLangCutsetsHOL)
+    (e1 e2 : Spt (WordLocW width))
+    (hrel : wordStateRel reachable s t)
+    (he1 : e1 = sptInter s.locals names.1)
+    (he2 : e2 = sptInter s.locals names.2) :
+    wordStateRel reachable
+      (WordSemStateFiniteExact.pushEnv (e1, e2) none
+        (WordSemStateFiniteExact.setStore .allocSize (.word c) s))
+      (WordSemStateFiniteExact.pushEnv (e1, e2) none
+        (WordSemStateFiniteExact.setStore .allocSize (.word c) t)) := by
+  have hfields := hrel
+  rw [wordStateRel] at hfields
+  rcases hfields with ⟨hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  have hlocalsDom : ∀ x, sptMem x (getLocals s.locals) → sptMem x reachable := by
+    intro x hx
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inl (Or.inl hx)))
+  have hstackDom : ∀ x, sptMem x (getStack s.stack) → sptMem x reachable := by
+    intro x hx
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inr hx))
+  have hnewStackSub := stackListRearrangeLemma s (fun x => sptMem x reachable)
+    names.2 none s.localsSize names.1 ⟨hlocalsDom, hstackDom⟩
+  rw [wordStateRel]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    first
+    | assumption
+    | (simp only [WordSemStateFiniteExact.pushEnv, WordSemStateFiniteExact.setStore,
+        hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain, hpermute,
+        hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler, hclock,
+        htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize]
+       done)
+    | (simpa only [WordSemStateFiniteExact.pushEnv,
+        WordSemStateFiniteExact.setStore] using hcodeRel)
+    | (intro n hn
+       have hn' : n ∈ sptDomainSet (findLocState
+           (WordSemStateFiniteExact.pushEnv (e1, e2) none
+             (WordSemStateFiniteExact.setStore .allocSize (.word c) s))) := hn
+       rw [domain_findLocState] at hn'
+       dsimp only [WordSemStateFiniteExact.pushEnv,
+         WordSemStateFiniteExact.setStore] at hn'
+       rcases hn' with ((hgl | hgs) | hgk) | hgm
+       · exact hlocalsDom n ((sptDomainSet_mem (getLocals s.locals) n).mp hgl)
+       · have hsupd := (getStore_update s.store .allocSize (.word c)) hgs
+         rcases hsupd with hold | hnew
+         · exact hdomain n (by
+             show n ∈ sptDomainSet (findLocState s)
+             rw [domain_findLocState s]
+             exact Or.inl (Or.inl (Or.inr hold)))
+         · simp [destWordLoc] at hnew
+       · have hgk' : n ∈ sptDomainSet (getStack (WordSemStackFrame.stackFrame
+             s.localsSize (sptToAList (sptInter s.locals names.1))
+             (wordSemEnvToList (sptInter s.locals names.2) s.permute).1 none
+             :: s.stack)) := by
+           simpa only [he1, he2] using hgk
+         exact hnewStackSub hgk'
+       · exact hdomain n (by
+           show n ∈ sptDomainSet (findLocState s)
+           rw [domain_findLocState s]
+           exact Or.inr hgm))
+
+/-- Exact HOL `word_state_rel_alloc` (`word_elimProofScript.sml:853-929`):
+    when `alloc` succeeds with a non-error result on the first related state, it
+    returns the same result on the second with a related state, and the result's
+    locations are reachable.  HOL's explicit quantifiers are `reachable s t res
+    c n s1`; the relation, non-error and `gc_no_new_locs` premises are one
+    conjunction hypothesis.  Length: the theorem is 142 lines including
+    docstring against HOL's 77 lines (853-929, 1.8x); its two untagged helpers
+    add 115 lines (257 total, 3.3x). -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_alloc"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_alloc {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (res : Option (WordSemResult width)) (c : BitVec width)
+    (n : WordLangCutsetsHOL) (s1 : WordSemStateFiniteExact width C F) :
+    (wordStateRel reachable s t ∧ res ≠ some .error ∧ gcNoNewLocs s.gcFun) →
+      WordSemStateFiniteExact.alloc c n s = (res, s1) →
+        ∃ t1, WordSemStateFiniteExact.alloc c n t = (res, t1) ∧
+          wordStateRel reachable s1 t1 ∧
+          (destResultLoc res : Set Nat) ⊆ sptDomainSet reachable := by
+  intro hprem halloc
+  rcases hprem with ⟨hrel, hresErr, hgcNoNew⟩
+  have hfields := hrel
+  rw [wordStateRel] at hfields
+  rcases hfields with ⟨hlocals, _⟩
+  cases hc1 : wordSemCutNames n.1 s.locals with
+  | none =>
+      have hcutS : wordSemCutEnvs n s.locals = none := by
+        simp only [wordSemCutEnvs, hc1]
+      simp only [WordSemStateFiniteExact.alloc, hcutS, Prod.mk.injEq] at halloc
+      exfalso
+      exact hresErr halloc.1.symm
+  | some e1 =>
+      cases hc2 : wordSemCutNames n.2 s.locals with
+      | none =>
+          have hcutS : wordSemCutEnvs n s.locals = none := by
+            simp only [wordSemCutEnvs, hc1, hc2]
+          simp only [WordSemStateFiniteExact.alloc, hcutS, Prod.mk.injEq] at halloc
+          exfalso
+          exact hresErr halloc.1.symm
+      | some e2 =>
+          have hcutS : wordSemCutEnvs n s.locals = some (e1, e2) := by
+            simp only [wordSemCutEnvs, hc1, hc2]
+          have he1 : e1 = sptInter s.locals n.1 := by
+            unfold wordSemCutNames at hc1
+            split at hc1
+            · simp only [Option.some.injEq] at hc1
+              exact hc1.symm
+            · simp at hc1
+          have he2 : e2 = sptInter s.locals n.2 := by
+            unfold wordSemCutNames at hc2
+            split at hc2
+            · simp only [Option.some.injEq] at hc2
+              exact hc2.symm
+            · simp at hc2
+          have hcutT : wordSemCutEnvs n t.locals = some (e1, e2) := by
+            rw [hlocals]
+            exact hcutS
+          let sState := WordSemStateFiniteExact.pushEnv (e1, e2) none
+            (WordSemStateFiniteExact.setStore .allocSize (.word c) s)
+          let tState := WordSemStateFiniteExact.pushEnv (e1, e2) none
+            (WordSemStateFiniteExact.setStore .allocSize (.word c) t)
+          have hpushRel : wordStateRel reachable sState tState :=
+            wordStateRel_allocPushState reachable s t c n e1 e2 hrel he1 he2
+          have hgcNoNewState : gcNoNewLocs sState.gcFun := by
+            simpa only [sState, WordSemStateFiniteExact.pushEnv,
+              WordSemStateFiniteExact.setStore] using hgcNoNew
+          have hsalloc : WordSemStateFiniteExact.alloc c n s = (res, s1) := halloc
+          simp only [WordSemStateFiniteExact.alloc, hcutS] at hsalloc
+          cases hgcS : WordSemStateFiniteExact.gc sState with
+          | none =>
+              simp only [sState] at hgcS
+              simp only [hgcS] at hsalloc
+              simp only [Prod.mk.injEq] at hsalloc
+              exfalso
+              exact hresErr hsalloc.1.symm
+          | some x =>
+              simp only [sState] at hgcS
+              have hgcPair := wordStateRel_gc reachable sState tState x
+                ⟨hpushRel, hgcNoNewState⟩ hgcS
+              rcases hgcPair with ⟨y, hgcT, hrelXY⟩
+              simp only [tState] at hgcT
+              simp only [hgcS] at hsalloc
+              cases hpopX : WordSemStateFiniteExact.popEnv x with
+              | none =>
+                  simp only [hpopX, Prod.mk.injEq] at hsalloc
+                  exfalso
+                  exact hresErr hsalloc.1.symm
+              | some sx =>
+                  have hpopPair := wordStateRel_popEnv reachable x y sx hrelXY hpopX
+                  rcases hpopPair with ⟨ty, hpopY, hrelPop⟩
+                  simp only [hpopX] at hsalloc
+                  cases hgetX : WordSemStateFiniteExact.getStore .allocSize sx with
+                  | none =>
+                      simp only [hgetX, Prod.mk.injEq] at hsalloc
+                      exfalso
+                      exact hresErr hsalloc.1.symm
+                  | some w =>
+                      have hgetY : WordSemStateFiniteExact.getStore .allocSize ty =
+                          some w := by
+                        rw [wordStateRel_getStore reachable sx ty .allocSize hrelPop]
+                        exact hgetX
+                      have hhas : WordSemStateFiniteExact.hasSpace w sx =
+                          WordSemStateFiniteExact.hasSpace w ty := by
+                        simp only [WordSemStateFiniteExact.hasSpace,
+                          wordStateRel_getStore reachable sx ty .nextFree hrelPop,
+                          wordStateRel_getStore reachable sx ty .triggerGC hrelPop]
+                      simp only [hgetX] at hsalloc
+                      cases hhasS : WordSemStateFiniteExact.hasSpace w sx with
+                      | none =>
+                          simp only [hhasS, Prod.mk.injEq] at hsalloc
+                          exfalso
+                          exact hresErr hsalloc.1.symm
+                      | some b =>
+                          cases b with
+                          | true =>
+                              simp only [hhasS, Prod.mk.injEq] at hsalloc
+                              rcases hsalloc with ⟨hresEq, hs1Eq⟩
+                              have htalloc : WordSemStateFiniteExact.alloc c n t =
+                                  (none, ty) := by
+                                simp only [WordSemStateFiniteExact.alloc, hcutT, hgcT,
+                                  hpopY, hgetY, hhas.symm, hhasS]
+                              obtain rfl : res = none := hresEq.symm
+                              obtain rfl : s1 = sx := hs1Eq.symm
+                              refine ⟨ty, htalloc, hrelPop, ?_⟩
+                              simp [destResultLoc]
+                          | false =>
+                              simp only [hhasS, Prod.mk.injEq] at hsalloc
+                              rcases hsalloc with ⟨hresEq, hs1Eq⟩
+                              have htalloc : WordSemStateFiniteExact.alloc c n t =
+                                  (some .notEnoughSpace,
+                                    WordSemStateFiniteExact.flushState true ty) := by
+                                simp only [WordSemStateFiniteExact.alloc, hcutT, hgcT,
+                                  hpopY, hgetY, hhas.symm, hhasS]
+                              obtain rfl : res = some .notEnoughSpace := hresEq.symm
+                              obtain rfl : s1 =
+                                  WordSemStateFiniteExact.flushState true sx := hs1Eq.symm
+                              have hrelFlush := wordStateRel_flushState_true reachable
+                                sx ty hrelPop
+                              refine ⟨WordSemStateFiniteExact.flushState true ty,
+                                htalloc, hrelFlush, ?_⟩
+                              simp [destResultLoc]
+
 end Flapjack.Compiler.Backend.WordElim

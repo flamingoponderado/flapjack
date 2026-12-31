@@ -340,23 +340,26 @@ theorem pushEnv_def2 {width : Nat} [NeZero width] {C : Type} {F : Type}
     and each cut set's locations come from `s.locals` through
     `get_num_wordloc_alist_thm`, `MEM_toAList` and `domain_get_locals_lookup`
     (the rearranged list is the same list up to membership by
-    `wordSemEnvToList_mem_iff`). -/
+    `wordSemEnvToList_mem_iff`).  HOL's typed capture binds the two right
+    trees with independent payload types (`locs : δ num_map`, `n : ε num_map`);
+    Lean keeps them independent as `Spt LocsType` and `Spt NType`. -/
 @[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "stack_list_rearrange_lemma"
   (words_as_type_indexed_bitvec)]
 theorem stackListRearrangeLemma {width : Nat} [NeZero width] {C : Type} {F : Type}
+    {LocsType NType : Type}
     (s : WordSemStateFiniteExact width C F) (dr : Nat → Prop)
-    (locs : Spt (WordLocW width)) (opt : Option (Nat × Nat × Nat)) (lsz : Option Nat)
-    (n : Spt (WordLocW width)) :
+    (locs : Spt LocsType) (opt : Option (Nat × Nat × Nat)) (lsz : Option Nat)
+    (n : Spt NType) :
     (sptDomainSet (getLocals s.locals) ⊆ dr ∧ sptDomainSet (getStack s.stack) ⊆ dr) →
       sptDomainSet (getStack (WordSemStackFrame.stackFrame lsz
           (sptToAList (sptInter s.locals n))
           (wordSemEnvToList (sptInter s.locals locs) s.permute).1 opt :: s.stack)) ⊆ dr := by
   intro ⟨hlocals, hstack⟩ location hmem
   rw [getStack_cons] at hmem
-  have hfromAList : ∀ (tree : Spt (WordLocW width)),
+  have hfromAList : ∀ {τ : Type} (tree : Spt τ),
       sptMem location (getNumWordlocAlist (sptToAList (sptInter s.locals tree))) →
         sptMem location (getLocals s.locals) := by
-    intro tree hmemTree
+    intro τ tree hmemTree
     obtain ⟨offset, hoffset⟩ :=
       (getNumWordlocAlist_thm location () (sptToAList (sptInter s.locals tree))).mpr hmemTree
     obtain ⟨entry, hentry, hval⟩ := List.mem_map.mp hoffset
