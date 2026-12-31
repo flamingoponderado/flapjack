@@ -181821,5 +181821,14 @@
   "lean_name": "valueInd",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the exported typed capture v_ind_typed in clos_props_typed_probe.out: HOL binds P :v -> bool and states the conjunction of the seven constructor clauses for Number, Word64, Block, ByteVector, RefPtr, Closure and Recclosure, with EVERY P on each list field, followed by ∀v. P v. Lean keeps the predicate binder, all seven clauses and their HOL binder order, renders EVERY P l as ∀x ∈ l, P x, keeps each clause's conjunction of list premises as HOL's conjunction, maps constructors to Value.number/word64/block/byteVector/refPtr/closure/recclosure and renders HOL's $o :num option by Option Nat. Proof applies the nested Value.rec recursor with a membership motive for List Value. Length note: HOL is 9 lines (536-544); the Lean module is 56 lines including docstring and proof (about 6.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "evaluate_better_ind",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/BetterInduction.lean",
+  "lean_name": "evaluateBetterInd",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["refs", "code"],
+  "reviewer": "Source comparison with the exported typed capture evaluate_better_ind_typed in clos_props_typed_probe.out: HOL's free variables P1 :exp list -> state -> bool and P2 :v list -> state -> bool become explicit Lean parameters P1 P2 before the statement, in first-occurrence order; the state type variables γ and 'ffi are C and F. HOL states the conjunction of the two induction-premise implications (P1 and P2 cases) implying the conjunction of the two universal conclusions ∀xs s1. P1 xs s1 and ∀args s1. P2 args s1. Lean keeps the two implications, both clock≤ and equal-clock size-decrease hypotheses and conclusions, renders exp3_alt_size as exp3AltSizeHOL, LENGTH as List.length, and bool predicates as Prop. The same-module witness holFmapAsFiniteSupportWitness covers the closure state's canonical refs/code finite maps. Proof performs the HOL complete induction on clock and then on the expression/argument measure with the sum-indexed predicate Q. Length note: HOL is 32 lines (69-100); the Lean module is 120 lines including docstring, proof and witness (about 3.8x, disclosed over 2x)."
 }
 ]
