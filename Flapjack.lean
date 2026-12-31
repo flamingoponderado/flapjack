@@ -5053,6 +5053,7 @@ import Flapjack.RiscV.LabDiagnostics
 import Flapjack.RiscV.WordDiagnostics
 import Flapjack.RiscV.WordToStackFailure
 import Flapjack.FfiHOL
+import Flapjack.FfiSimpleIO
 import Flapjack.FfiBridge
 import Flapjack.Compiler.Backend.RegAlloc.StateForeach
 import Flapjack.Compiler.Backend.RegAlloc.StateFilter

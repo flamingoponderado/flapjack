@@ -306,6 +306,11 @@ private theorem opSimpleConstraints_length (op : Op)
   | _ =>
     simp [Core.opSimpleConstraints, Core.opToString] at h ⊢
 
+/-- HOL's `constrain_op_error_msg_sanity`. The constraint models equal HOL's
+definitions for well-formed substitutions only, and HOL has no `t_wfs` premise
+here. Length note: HOL is 41 lines (811-851), the Lean theorem is 97 lines plus about
+230 lines of private failure-prefix helpers in the same module (about 8x
+overall, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferScript.sml" "constrain_op_error_msg_sanity"
   (fmap_as_finite_support := [subst])]
 theorem constrainOpErrorMsgSanity (l : LocErrInfo) (op : Op) (args : List InferT)

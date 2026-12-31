@@ -978,7 +978,8 @@ run_probe compiler_config_probeScript.sml compiler_config_probe.out \
   compiler_config_axiom compiler_read_limits_replay compiler_config_ok_shape "$cake_dir/compiler/compilerScript.sml" "$cake_dir/compiler"
 
 run_probe compiler_proof_probeScript.sml compiler_proof_probe.out \
-  infertype_prog_correct_typed "$cake_dir/compiler/proofs/compilerProofScript.sml" "$cake_dir/compiler"
+  infertype_prog_correct_typed compiler_parse_prog_correct_typed \
+  initial_condition_def_typed "$cake_dir/compiler/proofs/compilerProofScript.sml" "$cake_dir/compiler"
 
 run_probe backend_stack_frames_probeScript.sml backend_stack_frames_probe.out \
   stack_frames_def_typed stack_frames_thm_typed "$cake_dir/compiler/backend/proofs/backendProofScript.sml" "$cake_dir/compiler/backend"
@@ -2979,6 +2980,10 @@ run_probe lab_sem_is_loc_typed_probeScript.sml lab_sem_is_loc_typed_probe.out \
   "$cake_dir/compiler/backend/semantics"
 run_probe ffi_trace_oracle_typed_probeScript.sml ffi_trace_oracle_typed_probe.out \
   trace_oracle_def_typed "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
+run_probe simple_io_typed_probeScript.sml simple_io_typed_probe.out \
+  simpleIO_typed isEof_def_typed getChar_def_typed putChar_def_typed \
+  exit_def_typed simpleIO_oracle_def_typed \
+  "$cake_dir/semantics/ffi/simpleIOScript.sml" "$cake_dir/semantics/ffi"
 run_probe word_sem_is_word_typed_probeScript.sml word_sem_is_word_typed_probe.out \
   isWord_exists_typed "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
