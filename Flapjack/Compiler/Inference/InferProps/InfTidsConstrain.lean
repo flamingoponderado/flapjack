@@ -25,7 +25,7 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
   Flapjack.Translator.Monadic.MonadBase
 
 /-- The canonical state codec roundtrip, re-exported from the carrier module. -/
-theorem holFmapAsFiniteSupportWitness :
+private theorem holFmapAsFiniteSupportWitness :
     (∀ s : InferState, ofBroad (toBroad s) = s) ∧
     (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
   Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
@@ -69,9 +69,31 @@ private theorem tidsWfsMapStep {s m : HolFiniteMapExact Nat InferT} {a b : Infer
     (huni : tUnifyModel s a b = some m) (hw : tWfs s) : tWfs m :=
   tUnifyWfs s a b m ⟨hw, huni⟩
 
-set_option linter.unusedSimpArgs false in
-set_option linter.unusedTactic false in
-set_option linter.unreachableTactic false in
+macro "tids_step" tids:ident hprim:ident hts:ident baseSub:ident baseWfs:ident :
+    tactic =>
+  `(tactic| first
+    | assumption
+    | trivial
+    | rfl
+    | (rw [infSetTidsSubsetApp]
+       constructor)
+    | exact infSetTidsSubsetUvar $tids _
+    | exact infSetTidsSubsetVarDb $tids _
+    | (exact tidsOfPrimMem $hprim (by decide))
+    | (exact tidsOfTNumOf $hprim _)
+    | (exact tidsOfWordTc $hprim _)
+    | (refine $hts _ ?_
+       simp)
+    | exact $baseSub
+    | exact $baseWfs
+    | apply tidsSubstMapStep
+    | apply tidsWfsMapStep
+    | (intro t ht
+       contradiction)
+    | (simp only [List.forall_mem_cons, List.forall_mem_nil,
+       List.not_mem_nil])
+    | apply And.intro)
+
 private theorem constrainOpGoodT (l : LocErrInfo) (op : Op) (ts : List InferT)
     (t : InferT) (st st' : InferState) (tids : Nat → Prop)
     (h : constrainOpModel l op ts st = (.success t, st') ∧
@@ -119,203 +141,23 @@ private theorem constrainOpGoodT (l : LocErrInfo) (op : Op) (ts : List InferT)
     simp_all only [freshUvarSuccess, infSetTidsSubsetApp]
     try subst t
     try subst st'
-    try simp_all only [freshUvarSuccess, infSetTidsSubsetApp]
-    try dsimp only at *
+    try simp_all only [infSetTidsSubsetApp]
     have baseSub : infSetTidsSubst tids st.subst := hinv.1
     have baseWfs : tWfs st.subst := hinv.2
     constructor
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
-    all_goals
-      (first
-        | assumption
-        | trivial
-        | rfl
-        | (rw [infSetTidsSubsetApp]
-           constructor)
-        | exact infSetTidsSubsetUvar tids _
-        | exact infSetTidsSubsetVarDb tids _
-        | (exact tidsOfPrimMem hprim (by decide))
-        | (exact tidsOfTNumOf hprim _)
-        | (exact tidsOfWordTc hprim _)
-        | (apply hts
-           simp)
-        | exact baseSub
-        | exact baseWfs
-        | apply tidsSubstMapStep
-        | apply tidsWfsMapStep
-        | (intro t ht
-           contradiction)
-        | (simp only [List.forall_mem_cons, List.forall_mem_nil,
-           List.not_mem_nil])
-        | apply And.intro
-        | skip)
+    all_goals repeat' tids_step tids hprim hts baseSub baseWfs
+
+/-- The identifier-set walk for primitive-operator constraints. -/
+theorem yieldsTConstrainOpModel {tids : Nat → Prop} {Pre : Prop}
+    (l : LocErrInfo) (op : Op) (ts : List InferT)
+    (hpre : Pre → primTids true tids ∧ ∀ x ∈ ts, infSetTidsSubset tids x) :
+    YieldsT tids Pre (constrainOpModel l op ts)
+      (fun t => infSetTidsSubset tids t) := by
+  intro st t st' hrun hP hinv
+  rcases hpre hP with ⟨hprim, hts⟩
+  rcases constrainOpGoodT l op ts t st st' tids ⟨hrun, hinv.2, hts, hinv.1, hprim⟩
+    with ⟨ht, hinv'⟩
+  exact ⟨ht, hinv'⟩
 
 /-- Original `constrain_op_set_tids`: successful primitive-operator constraint
 inference returns a type inside the identifier set and keeps the substitution
@@ -323,8 +165,8 @@ inside it. The constraint model uses tUnifyModel, equal to HOL's definitions for
 well-formed substitutions only. Outside t_wfs HOL leaves t_unify unspecified and
 Lean makes a choice.
 Length note: HOL is 39 lines from the Theorem line through QED (3712-3750).
-The Lean files InfTidsYields and InfTidsConstrain total 764 lines including the
-shared helpers, the finite-disjunct tactic walk and witnesses (about 19.6x). -/
+The Lean files InfTidsYields and InfTidsConstrain total 696 lines including the
+shared helpers, the finite-disjunct tactic walk and witnesses (about 17.8x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_set_tids"
   (fmap_as_finite_support := [subst])]
 theorem constrainOpSetTids (l : LocErrInfo) (op : Op) (ts : List InferT)

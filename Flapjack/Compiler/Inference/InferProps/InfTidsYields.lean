@@ -61,6 +61,78 @@ theorem infSetTidsSubsetApp (tids : Nat → Prop) (ts : List InferT) (tc : Nat) 
     · obtain ⟨t, ht, hit⟩ := (infSetTidsList_iff ts id).mp hlistid
       exact hts t ht id hit
 
+/-- Every primitive type identifier belongs to a positive primitive set. -/
+theorem primTidsOfMem {tids : Nat → Prop} (h : primTids true tids) {n : Nat}
+    (hn : n ∈ TlistNum :: TboolNum :: primTypeNums) : tids n :=
+  (h n hn).mpr rfl
+
+/-- A primitive nullary application is inside the identifier set. -/
+theorem primTidsAppSubset {tids : Nat → Prop} (h : primTids true tids) {n : Nat}
+    (hn : n ∈ TlistNum :: TboolNum :: primTypeNums) :
+    infSetTidsSubset tids (.app [] n) := by
+  rw [infSetTidsSubsetApp]
+  exact ⟨primTidsOfMem h hn, by simp⟩
+
+/-- A source type substitution preserves the identifier set when every
+substituted type and every source type is inside it. -/
+theorem typeSubstListSubsetOf {tids : Nat → Prop}
+    (subst : List (MlString × InferT)) (ts : List SemanticT)
+    (hsubst : ∀ p ∈ subst, infSetTidsSubset tids p.2)
+    (hset : ∀ t ∈ ts, infSetTidsSubset tids (unconvertT t)) :
+    ∀ t ∈ ts.map (inferTypeSubst subst), infSetTidsSubset tids t := by
+  intro t ht
+  rcases List.mem_map.mp ht with ⟨orig, horig, rfl⟩
+  intro id hid
+  rcases infSetTidsInferTypeSubstSubset subst orig id hid with h1 | ⟨s, hs, hid'⟩
+  · exact hset orig horig id (by simpa [infSetTidsUnconvert] using h1)
+  · rcases List.mem_map.mp hs with ⟨p, hp, rfl⟩
+    exact hsubst p hp id hid'
+
+/-- A de Bruijn substitution preserves the identifier set when every
+substituted type and the original type are inside it. -/
+theorem inferDeBruijnSubstSubsetOf {tids : Nat → Prop} (subst : List InferT)
+    (t : InferT) (hsubst : ∀ s ∈ subst, infSetTidsSubset tids s)
+    (ht : infSetTidsSubset tids t) :
+    infSetTidsSubset tids (inferDeBruijnSubst subst t) := by
+  intro id hid
+  rcases infSetTidsInferDeBruijnSubstSubset subst t id hid with h | ⟨s, hs, hids⟩
+  · exact ht id h
+  · exact hsubst s hs id hids
+
+/-- Widening the identifier-set predicate preserves the environment bound. -/
+theorem infSetTidsIenvMono {tids tids' : Nat → Prop} {env : Infer.Env}
+    (hsub : ∀ id, tids id → tids' id) (h : infSetTidsIenv tids env) :
+    infSetTidsIenv tids' env := by
+  rcases h with ⟨ht, hc, hv⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro id entry found id' hid
+    exact hsub id' (ht id entry found id' hid)
+  · intro id entry found
+    rcases hc id entry found with ⟨hall, ht2⟩
+    exact ⟨fun t mem id' hid => hsub id' (hall t mem id' hid), hsub _ ht2⟩
+  · intro id entry found id' hid
+    exact hsub id' (hv id entry found id' hid)
+
+/-- Every element of a `zipWith` comes from a pair of list members. -/
+theorem zipWithMember {α β γ : Type} (f : α → β → γ) :
+    ∀ (xs : List α) (ys : List β) {z : γ}, z ∈ xs.zipWith f ys →
+      ∃ x y, x ∈ xs ∧ y ∈ ys ∧ f x y = z := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro ys z hz
+    simp [List.zipWith] at hz
+  | cons x xs ih =>
+    intro ys z hz
+    cases ys with
+    | nil => simp [List.zipWith] at hz
+    | cons y ys =>
+      simp only [List.zipWith, List.mem_cons] at hz
+      rcases hz with rfl | hz
+      · exact ⟨x, y, by simp, by simp, rfl⟩
+      · obtain ⟨x', y', hx', hy', hf⟩ := ih ys hz
+        exact ⟨x', y', by simp [hx'], by simp [hy'], hf⟩
+
 /-- The identifier-set substitution invariant: every range value satisfies
 `tids` and the substitution is well formed. -/
 abbrev TidsInv (tids : Nat → Prop) (s : InferState) : Prop :=
@@ -131,6 +203,15 @@ theorem yieldsTFreshUvars {tids : Nat → Prop} {Pre : Prop} {ε : Type} (n : Na
   refine ⟨hpost s hpre, ?_⟩
   simpa [TidsInv] using hinv
 
+theorem yieldsTFreshUvarsSubset {tids : Nat → Prop} {Pre : Prop} {ε : Type}
+    (n : Nat) :
+    YieldsT tids Pre (freshUvars (ε := ε) n)
+      (fun ts => ∀ t ∈ ts, infSetTidsSubset tids t) := by
+  apply yieldsTFreshUvars
+  intro s _ t ht
+  rcases List.mem_map.mp ht with ⟨k, _, rfl⟩
+  exact infSetTidsSubsetUvar tids _
+
 theorem yieldsTAddConstraintModel {tids : Nat → Prop} {Pre : Prop}
     {Post : Unit → Prop} (l : LocErrInfo) (a b : InferT)
     (ha : Pre → infSetTidsSubset tids a)
@@ -169,7 +250,7 @@ theorem yieldsTAddConstraintsModel {tids : Nat → Prop} {Pre : Prop}
       ⟨hinv.2, everyZip1, everyZip2, hinv.1, hpure⟩,
     pureAddConstraintsWfs s.subst (ts1.zip ts2) s'.subst ⟨hpure, hinv.2⟩⟩
 
-private theorem applySubstListSuccessSetTids {ε : Type} (ts : List InferT)
+theorem applySubstListSuccess {ε : Type} (ts : List InferT)
     (s : InferState) (v : List InferT) (s' : InferState) :
     (Operations.applySubstList (error := ε) ts s = (.success v, s')) ↔
       s' = s ∧ v = ts.map (tWalkstar s.subst) := by
@@ -188,7 +269,7 @@ theorem yieldsTApplySubstList {tids : Nat → Prop} {Pre : Prop}
     YieldsT tids Pre (Operations.applySubstList (error := ε) ts)
       (fun ts' => ∀ t ∈ ts', infSetTidsSubset tids t) := by
   intro s x s' hrun hpre hinv
-  rcases (applySubstListSuccessSetTids ts s x s').1 hrun with ⟨hs', hv⟩
+  rcases (applySubstListSuccess ts s x s').1 hrun with ⟨hs', hv⟩
   refine ⟨?_, ?_⟩
   · intro t ht
     rw [hv] at ht
@@ -198,9 +279,10 @@ theorem yieldsTApplySubstList {tids : Nat → Prop} {Pre : Prop}
   · rw [hs']
     exact hinv
 
-theorem yieldsTCheckDups {tids : Nat → Prop} {Pre : Prop} {α : Type}
-    (l : LocErrInfo) (f : α → Option Locs × MlString) (ls : List α) :
-    YieldsT tids Pre (checkDups (state := InferState) l f ls) (fun _ => True) := by
+theorem yieldsTCheckDups {tids : Nat → Prop} {Pre : Prop} {α error : Type}
+    (l : LocErrInfo) (f : α → error) (ls : List α) :
+    YieldsT tids Pre (checkDups (state := InferState) (error := error) l f ls)
+      (fun _ => True) := by
   intro s x s' hrun _ hinv
   rcases (checkDups_success l f ls s x s').1 hrun with ⟨hs', _⟩
   rw [hs']
@@ -218,7 +300,7 @@ private theorem nsAllBindAny {M N V : Type} [DecidableEq M] [DecidableEq N]
   · rw [nsLookup_nsBind.2 id x v e same] at found
     exact h.2 id value found
 
-private theorem nsAllAppendAny {M N V : Type} [DecidableEq M] [DecidableEq N]
+theorem nsAllAppendAny {M N V : Type} [DecidableEq M] [DecidableEq N]
     (P : Ident M N → V → Prop) (e1 e2 : Namespace M N V)
     (h : nsAll P e1 ∧ nsAll P e2) : nsAll P (nsAppend e1 e2) := by
   intro id value found
@@ -244,7 +326,7 @@ private theorem nsAllAppendAny {M N V : Type} [DecidableEq M] [DecidableEq N]
           apply h.1 (.long name rest) value
           simpa [nsAppend, nsLookup, List.lookup_append, hlook] using found
 
-private theorem nsAllAlistToNsAny {M N V : Type} [DecidableEq M] [DecidableEq N]
+theorem nsAllAlistToNsAny {M N V : Type} [DecidableEq M] [DecidableEq N]
     (R : Ident M N → V → Prop) (l : List (N × V)) :
     (∀ entry ∈ l, R (.short entry.1) entry.2) → nsAll R (alistToNs l) := by
   intro all id v found
@@ -388,6 +470,14 @@ theorem yieldsTTypeNameCheckSubstList {tids : Nat → Prop} {Pre : Prop}
     exact typeNameSubstInferSubstSetTids hprim hienv orig
   · rw [← hs]
     exact hinv
+
+theorem yieldsTRetBind {tids : Nat → Prop} {Pre : Prop} {α β ε : Type}
+    {v : α} {next : α → M InferState β ε} {Post : β → Prop}
+    (hnext : YieldsT tids Pre (next v) Post) :
+    YieldsT tids Pre
+      (bind (ret (state := InferState) (exception := ε) v) next) Post := by
+  intro s x s' hrun hpre hinv
+  exact hnext s x s' hrun hpre hinv
 
 theorem yieldsTBind {tids : Nat → Prop} {Pre : Prop} {α β ε : Type}
     {op : M InferState α ε} {next : α → M InferState β ε}
