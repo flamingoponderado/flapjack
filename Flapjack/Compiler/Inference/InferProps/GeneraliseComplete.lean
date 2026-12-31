@@ -1094,7 +1094,8 @@ fresh variables with unit or de Bruijn values complete against the extended map.
 The constraint relation uses tUnifyModel and tWalkstar, equal to HOL's definitions
 for well-formed substitutions only. This theorem carries HOL's t_wfs s premise.
 Length note: HOL is 31 lines from the Theorem line through QED, Lean is 19 lines
-using the existing private generaliseCompleteLemma2 helper (about 0.6x). -/
+for the wrapper plus the 41-line private generaliseCompleteLemma2 helper
+(60 lines total, about 1.9x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete_lemma2"
   (fmap_as_finite_support_parameters := [s])]
 theorem generaliseCompleteLemma2HOL (s : HolFiniteMapExact Nat InferT)
@@ -1130,25 +1131,29 @@ theorem holFmapAsFiniteSupportParamWitness_generaliseCompleteLemma4HOL_s
 substituting an empty-map variable table commutes with walking under the extended
 map. The normalizer equals HOL's definition for well-formed substitutions only.
 This theorem carries the t_wfs s premise and HOL's t_wfs extended-map premise.
-Length note: HOL is 36 lines from the Theorem line through QED, Lean is 16 lines
-for the wrapper plus the existing private generaliseCompleteLemma4 helper
-(about 0.4x for the wrapper). -/
+Length note: HOL is 36 lines from the Theorem line through QED (2388-2423),
+Lean is 16 lines for the wrapper plus the 52-line private
+generaliseCompleteLemma4 helper (68 lines total, about 1.9x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete_lemma4"
   (fmap_as_finite_support_parameters := [s])]
 theorem generaliseCompleteLemma4HOL (s : HolFiniteMapExact Nat InferT) :
     tWfs s → ∀ (t : Nat) (s' : List (Nat × Nat)),
       (tWfs (s.updateListEq (s'.map (fun p => (p.1, InferT.varDb p.2)))) ∧
         (s'.map Prod.fst).Nodup ∧
-        Disjoint s.domain (HolFiniteMapExact.empty.updateListEq s').domain) →
+        Disjoint s.domain (HolFiniteMapExact.empty.updateListEq
+          (s'.map (fun p => (p.1, InferT.varDb p.2)))).domain) →
       inferSubstVar (HolFiniteMapExact.empty.updateListEq s') (tVwalk s t) =
         tVwalk (s.updateListEq (s'.map (fun p => (p.1, InferT.varDb p.2)))) t := by
   intro hw t s' h
   rcases h with ⟨hw1, hnodup, hdisj⟩
   have hdisj' : ∀ k ∈ s'.map Prod.fst, k ∉ s.domain := by
     intro k hk hmem
-    have hdom : k ∈ (HolFiniteMapExact.empty.updateListEq s').domain := by
+    have hk' : k ∈ (s'.map (fun p => (p.1, InferT.varDb p.2))).map Prod.fst := by
+      simpa [List.map_map, Function.comp_def] using hk
+    have hdom : k ∈ (HolFiniteMapExact.empty.updateListEq
+        (s'.map (fun p => (p.1, InferT.varDb p.2)))).domain := by
       rw [domain_updateListEq]
-      exact Set.mem_union_right _ (by simpa using hk)
+      exact Set.mem_union_right _ (by simpa using hk')
     exact (Set.disjoint_left.mp hdisj hmem) hdom
   exact generaliseCompleteLemma4 s hw t s' hw1 hnodup hdisj'
 
@@ -1166,24 +1171,28 @@ substituting an empty-map variable table commutes with normalisation under the
 extended map. The normalizer equals HOL's definition for well-formed substitutions
 only. This theorem carries the t_wfs s premise and HOL's t_wfs extended-map premise.
 Length note: HOL is 28 lines from the Theorem line through QED (2425-2452),
-Lean is 16 lines for the wrapper plus the existing private
-generaliseCompleteLemma5 helper (about 0.6x for the wrapper). -/
+Lean is 16 lines for the wrapper plus the 52-line private
+generaliseCompleteLemma5 helper (68 lines total, about 2.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete_lemma5"
   (fmap_as_finite_support_parameters := [s])]
 theorem generaliseCompleteLemma5HOL (s : HolFiniteMapExact Nat InferT) :
     tWfs s → ∀ (t : InferT) (s' : List (Nat × Nat)),
       tWfs (s.updateListEq (s'.map (fun p => (p.1, InferT.varDb p.2)))) →
       ((s'.map Prod.fst).Nodup ∧
-        Disjoint s.domain (HolFiniteMapExact.empty.updateListEq s').domain) →
+        Disjoint s.domain (HolFiniteMapExact.empty.updateListEq
+          (s'.map (fun p => (p.1, InferT.varDb p.2)))).domain) →
       inferSubst (HolFiniteMapExact.empty.updateListEq s') (tWalkstar s t) =
         tWalkstar (s.updateListEq (s'.map (fun p => (p.1, InferT.varDb p.2)))) t := by
   intro hw t s' hw1 h
   rcases h with ⟨hnodup, hdisj⟩
   have hdisj' : ∀ k ∈ s'.map Prod.fst, k ∉ s.domain := by
     intro k hk hmem
-    have hdom : k ∈ (HolFiniteMapExact.empty.updateListEq s').domain := by
+    have hk' : k ∈ (s'.map (fun p => (p.1, InferT.varDb p.2))).map Prod.fst := by
+      simpa [List.map_map, Function.comp_def] using hk
+    have hdom : k ∈ (HolFiniteMapExact.empty.updateListEq
+        (s'.map (fun p => (p.1, InferT.varDb p.2)))).domain := by
       rw [domain_updateListEq]
-      exact Set.mem_union_right _ (by simpa using hk)
+      exact Set.mem_union_right _ (by simpa using hk')
     exact (Set.disjoint_left.mp hdisj hmem) hdom
   exact generaliseCompleteLemma5 s hw t s' hw1 hnodup hdisj'
 

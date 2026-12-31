@@ -135,6 +135,8 @@ private theorem lookup_updateListEq_of_mem_nodup {α β : Type} [DecidableEq α]
     `MAP (λ(x,y).(x,y))` written as
     `(fmapToAlist fm).map (fun (x, y) => (x, y))`, witnessed at the
     lookup level by `holFmapAsFiniteSupportEqualityWitness_fmapToAlistEqFm`.
+    The enumeration order is Lean's `setToList` choice and does not affect
+    the resulting map or this equality.
     Length note: HOL is 13 lines from the Theorem line through QED
     (813-825); Lean is 54 lines for the theorem and 146 lines in this module's
     helper-and-proof section including the private helpers, `fmapToAlist` and

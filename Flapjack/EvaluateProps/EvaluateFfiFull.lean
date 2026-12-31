@@ -190,8 +190,8 @@ theorem evaluateCallFFIRelImp {σ τ υ : Type} :
 /-- Original local `evaluate_decs_call_FFI_rel`: evaluating declarations
 preserves the FFI call relation. The proof inherits the rational-cut assumption
 (SOUNDNESS item 8). Length note: HOL is 9 lines from the Theorem line through
-QED (127-135), Lean is 4 lines using the existing private evaluateDecsFfiFull
-helper (about 0.4x). -/
+QED (127-135), Lean is 4 lines for the wrapper plus the 35-line private
+evaluateDecsFfiFull helper (39 lines total, about 4.3x, disclosed over 2x). -/
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_decs_call_FFI_rel"]
 theorem evaluateDecsCallFFIRel {σ : Type} (st : State σ) (env : SemEnv Value)
     (ds : List Dec) :

@@ -5,6 +5,7 @@ import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.StoreConsts
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.ShareInst
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Ffi
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Control
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Call
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Lemma
 import Flapjack.SemanticPrimitivesProps.RecursiveFunctions
 import Flapjack.SemanticPrimitivesProps.ResultMap
@@ -4430,6 +4431,9 @@ import Flapjack.Compiler.Inference.InferComplete.Generalise
 import Flapjack.Compiler.Inference.InferComplete.CanonInferE
 import Flapjack.Compiler.Inference.InferComplete.ApLemma
 import Flapjack.Compiler.Inference.InferComplete.Declaration
+import Flapjack.Compiler.Inference.InferComplete.DeclarationCommon
+import Flapjack.Compiler.Inference.InferComplete.DeclarationLet
+import Flapjack.Compiler.Inference.InferComplete.DeclarationLetrec
 import Flapjack.Compiler.Inference.InferEComplete
 import Flapjack.Compiler.Inference.InferEComplete.PureConstraints
 import Flapjack.Compiler.Inference.InferEComplete.SubstCheck
@@ -4536,6 +4540,7 @@ import Flapjack.Compiler.Inference.InferProps.InfTidsConstrain
 import Flapjack.Compiler.Inference.InferProps.InfTidsInferP
 import Flapjack.Compiler.Inference.InferProps.InfTidsInferE
 import Flapjack.Compiler.Inference.InferProps.InfTidsInferD
+import Flapjack.Compiler.Inference.InferProps.InfTidsYields
 import Flapjack.Compiler.Inference.InferProps.Success
 import Flapjack.Compiler.Inference.InferProps.SuccessEqns
 import Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess

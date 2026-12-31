@@ -399,7 +399,13 @@ private theorem inferDeclModelInfSetTids (ienv : Infer.Env) (d : Dec) :
     have hsubA : infSetTidsSubst (fun id => id < st1.nextId) sA.subst :=
       pureAddConstraintsSetTids sF.subst (uvars.zip funsTs) sA.subst
         (fun id => id < st1.nextId)
-        ⟨hwF, fun p hp => (hpairs p hp).1, fun p hp => (hpairs p hp).2,
+        ⟨hwF,
+          fun t ht => by
+            obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
+            exact (hpairs p hp).1,
+          fun t ht => by
+            obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
+            exact (hpairs p hp).2,
           hsubF, hpure⟩
     have hwA : tWfs sA.subst :=
       pureAddConstraintsWfs sF.subst (uvars.zip funsTs) sA.subst ⟨hpure, hwF⟩

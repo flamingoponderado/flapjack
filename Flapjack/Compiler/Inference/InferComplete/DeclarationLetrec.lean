@@ -306,13 +306,15 @@ theorem inferDCompleteCanonLetrec (n : Nat) (env : TypeEnv)
   have hPureSet : infSetTidsSubst baseTids stF'.subst := by
     refine pureAddConstraintsSetTids stF.subst (uvars.zip funsTs) stF'.subst
       baseTids ⟨hwStF, ?_, ?_, hFunsSet.2, hpureStF'⟩
-    · intro p hp
+    · intro t ht
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
       have ha : p.1 ∈ uvars := (List.of_mem_zip hp).1
       simp only [uvars, List.mem_map] at ha
       rcases ha with ⟨i, _hi, hpi⟩
       rw [← hpi]
       exact infSetTidsSubsetUvar baseTids i
-    · intro p hp
+    · intro t ht
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
       exact hFunsSet.1 p.2 (List.of_mem_zip hp).2
   have hSubLastSet : infSetTidsSubst baseTids lastSub :=
     hinfTids ⟨hzero, hPureSet⟩
