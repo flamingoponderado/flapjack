@@ -181813,5 +181813,13 @@
   "lean_name": "valueRel_toList_byte2",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with v_rel_to_list_byte2_typed in clos_props_typed_probe.out: the same simple_val_rel and vr x y premises with binders y x ns, concluding the biconditional of valueToList x = SOME (MAP (Number o $&) ns) conjoined with EVERY (lambda n. n < 256) ns against the y side. Lean keeps the binder order, renders EVERY as forall n in ns, n < 256, and conjoins the identical bound predicate on both sides. The proof applies v_rel_to_list_byte1 to the decoder biconditional and keeps the bound conjunct."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_ind",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/ValueInduction.lean",
+  "lean_name": "valueInd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the exported typed capture v_ind_typed in clos_props_typed_probe.out: HOL binds P :v -> bool and states the conjunction of the seven constructor clauses for Number, Word64, Block, ByteVector, RefPtr, Closure and Recclosure, with EVERY P on each list field, followed by ∀v. P v. Lean keeps the predicate binder, all seven clauses and their HOL binder order, renders EVERY P l as ∀x ∈ l, P x, keeps each clause's conjunction of list premises as HOL's conjunction, maps constructors to Value.number/word64/block/byteVector/refPtr/closure/recclosure and renders HOL's $o :num option by Option Nat. Proof applies the nested Value.rec recursor with a membership motive for List Value. Length note: HOL is 9 lines (536-544); the Lean module is 56 lines including docstring and proof (about 6.2x, disclosed over 2x)."
 }
 ]

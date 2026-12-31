@@ -2045,6 +2045,7 @@ import Flapjack.Compiler.Backend.Semantics.ClosProps.FnAnnotations
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InstallConst
 import Flapjack.Compiler.Backend.Semantics.ClosProps.NoMtiSyntactic
 import Flapjack.Compiler.Backend.Semantics.ClosProps.StateClock
+import Flapjack.Compiler.Backend.Semantics.ClosProps.ValueInduction
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InitialState
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ListPairLemmas
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ResultRelation
