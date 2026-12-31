@@ -11331,6 +11331,19 @@ Regenerate with
 using the pinned CakeML and HOL revisions. This is source-review evidence,
 not a cross-language equivalence proof.
 
+`infer_props_rest_probe.out` captures the typed source statements of the
+remaining `inferPropsScript.sml` declarations: the exported
+`check_dup_ctors_thm`, `constrain_op_wfs` and `infer_d_wfs`, and the local
+statements `add_constraints_nil2_success`, `add_constraints_cons2_success`,
+`constrain_op_op_case`, `fst_lem`, `pure_add_constraints_append2`,
+`t_walkstar_check'`, `t_walkstar_uncheck_lem`, `generalise_complete_lemma`,
+`generalise_complete_lemma2`, `generalise_complete_lemma4`,
+`generalise_complete_lemma5` and `t_unify_check_s_help`. Statement types are
+parsed from the exact source statements with `show_types` on. Regenerate with
+`HOL_PROBE_ONLY=infer_props_rest_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
+
 `infer_complete_probe.out` captures the typed source statements of
 `generalise_no_uvars`, `type_pe_determ_canon_infer_e`, `ap_lemma`,
 `infer_d_complete_canon` and `infer_ds_complete` from

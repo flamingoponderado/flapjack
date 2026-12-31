@@ -883,29 +883,6 @@ private theorem typeOf_eq_app_tNumOf (p : PrimType) :
     | w64 => rfl
   | float64T => rfl
 
-private def WfsRel (s s' : InferState) : Prop :=
-  tWfs s.subst → tWfs s'.subst
-
-private theorem wfsStep : InferStep WfsRel where
-  refl := by
-    intro s h
-    exact h
-  trans := by
-    intro a b c h1 h2 h
-    exact h2 (h1 h)
-  fresh := by
-    intro s h
-    simpa [WfsRel] using h
-  unify := by
-    intro s t1 t2 m hm h
-    exact tUnifyWfs s.subst t1 t2 m ⟨h, hm⟩
-
-private theorem constrainOpWfs (l : LocErrInfo) (op : Op) (ts : List InferT)
-    (st : InferState) (t : InferT) (st' : InferState)
-    (h : constrainOpModel l op ts st = (.success t, st')) :
-    tWfs st.subst → tWfs st'.subst :=
-  keepsConstrainOpModel wfsStep l op ts st t st' h
-
 private theorem tWfs_step_unify {s0 s1 : HolFiniteMapExact Nat InferT}
     {a b : InferT} (hw : tWfs s0)
     (huni : tUnifyModel s0 a b = some s1) : tWfs s1 :=
@@ -1015,7 +992,8 @@ local macro "op_sound" n:num : tactic => do
     have hwS : tWfs ($sI) :=
       subCompletionWfs (numTvs ($tenvI)) (($st'I)).nextUvar (($st'I)).subst
         ($cI) ($sI)
-        ⟨constrainOpWfs ($lI) ($opI) ($tsI) ($stI) ($tI) ($st'I) ($hrunI) ($hwI),
+        ⟨constrainOpWfs ($lI) ($opI) ($tsI) ($tI) ($stI) ($st'I)
+            ⟨($hrunI), ($hwI)⟩,
           ($hsubI)⟩
     subst $opI
     subst $tsI

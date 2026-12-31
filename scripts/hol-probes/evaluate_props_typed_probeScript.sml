@@ -171,3 +171,4 @@ fun capture label name =
 
 val _ = capture "add_lemma_source_statement_typed" "add_lemma";
 val _ = capture "with_clock_ffi_source_statement_typed" "with_clock_ffi";
+val _ = capture "evaluate_decs_call_FFI_rel_source_statement_typed" "evaluate_decs_call_FFI_rel";

@@ -220,4 +220,67 @@ theorem addConstraintsSuccess (l : LocErrInfo) (ts1 ts2 : List InferT)
           refine ⟨(), st', htail, ?_⟩
           simp [ret]
 
+/-- Original local `add_constraints_nil2_success` (`inferPropsScript.sml:468`):
+constraint completion against an empty right-hand list succeeds exactly for an
+empty left-hand list and unchanged state. The constraint models are equal to
+HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 7
+lines from the Theorem line through QED, Lean is 10 lines (1.4x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_nil2_success"
+  (fmap_as_finite_support := [subst])]
+theorem addConstraintsNil2Success (l : LocErrInfo) (ts1 : List InferT)
+    (st st' : InferState) (x : Unit) :
+    (addConstraintsModel l ts1 [] st = (.success x, st')) ↔
+      ts1 = [] ∧ st = st' := by
+  cases ts1 with
+  | nil =>
+    cases x
+    simp [addConstraintsModel, ret]
+  | cons t ts =>
+    simp [addConstraintsModel, failwith]
+
+/-- Original local `add_constraints_cons2_success` (`inferPropsScript.sml:476`):
+constraint completion against a nonempty right-hand list decomposes into its
+head constraint and tail completion. The constraint models are equal to HOL's
+definitions for well-formed substitutions only. Outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 9
+lines from the Theorem line through QED, Lean is 35 lines (about 3.9x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "add_constraints_cons2_success"
+  (fmap_as_finite_support := [subst])]
+theorem addConstraintsCons2Success (l : LocErrInfo) (ts1 : List InferT)
+    (t2 : InferT) (ts2 : List InferT) (st st' : InferState) (x : Unit) :
+    (addConstraintsModel l ts1 (t2 :: ts2) st = (.success x, st')) ↔
+      ∃ (t1 : InferT) (tl1 : List InferT) (st'' : InferState),
+        ts1 = t1 :: tl1 ∧
+        addConstraintModel l t1 t2 st = (.success (), st'') ∧
+        addConstraintsModel l tl1 ts2 st'' = (.success x, st') := by
+  cases ts1 with
+  | nil =>
+    simp [addConstraintsModel, failwith]
+  | cons t1 tl1 =>
+    simp only [addConstraintsModel]
+    constructor
+    · intro h
+      rw [bindSuccess] at h
+      rcases h with ⟨u, st1, hhead, htail⟩
+      cases x
+      rw [bindSuccess] at htail
+      rcases htail with ⟨u2, st2, hcons, hret⟩
+      cases u
+      cases u2
+      simp only [ret, Prod.mk.injEq] at hret
+      rcases hret with ⟨_, hst⟩
+      cases hst
+      exact ⟨t1, tl1, st1, rfl, hhead, hcons⟩
+    · rintro ⟨t1', tl1', st1, hts, hhead, htail⟩
+      simp only [List.cons.injEq] at hts
+      rcases hts with ⟨rfl, rfl⟩
+      cases x
+      refine ((bindSuccess (addConstraintModel l t1 t2)
+        (fun _ => bind (addConstraintsModel l tl1 ts2) (fun _ => ret ()))
+        st () st').2 ?_)
+      refine ⟨(), st1, hhead, ?_⟩
+      exact ((bindSuccess (addConstraintsModel l tl1 ts2)
+        (fun _ => ret ()) st1 () st').2 ⟨(), st', htail, rfl⟩)
+
 end Flapjack.Compiler.Inference.InferProps.Success

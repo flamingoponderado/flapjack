@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Inference.InferProps.Keeps
 public import Flapjack.Compiler.Inference.InferProps.Constraints
 public import Flapjack.Compiler.Inference.Infer.Declaration
+public import Flapjack.HOL.Unification.Subst.Empty
 public import Flapjack.Translator.Monadic.MonadBase
 
 @[expose] public section
@@ -28,6 +29,12 @@ open Flapjack.AstHOL Flapjack.Misc.Location Flapjack.NamespaceHOL
 
 /-- Re-exported canonical codec witness for the `InferState.subst` field. -/
 theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
+/-- Same-module relation witness for theorems that traverse `InferState.subst`. -/
+theorem holFmapAsFiniteSupportRelationWitness_InferState :
     (∀ s : InferState, ofBroad (toBroad s) = s) ∧
     (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
   Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
@@ -780,5 +787,195 @@ theorem inferDeclNextIdMono :
     have hrel : NextIdLeRel st st' :=
       keepsInferDeclsModelNextIdLe ienv ds st ts st' h
     exact hrel
+
+private theorem tWfsHolEmptyStructural :
+    tWfs (HolFiniteMapExact.holEmpty : HolFiniteMapExact Nat InferT) := by
+  unfold tWfs
+  have encEmpty :
+      (HolFiniteMapExact.holEmpty : HolFiniteMapExact Nat InferT).map2
+        (fun p => encodeInferT p.2) = HolFiniteMapExact.holEmpty := by
+    apply HolFiniteMapExact.ext_lookup
+    intro key
+    rfl
+  rw [encEmpty]
+  exact Flapjack.HOL.Unification.wfsEmpty
+
+private theorem keepsInitStateWfs {ε : Type} :
+    Keeps WfsRel (initState (ε := ε)) := by
+  intro s x s' h
+  simp only [initState] at h
+  cases h
+  intro _
+  simpa [initInferState] using tWfsHolEmptyStructural
+
+private theorem keepsGetNextUvarWfs {ε : Type} :
+    Keeps WfsRel (getNextUvar (ε := ε)) := by
+  intro s x s' h
+  simp only [getNextUvar] at h
+  cases h
+  exact wfsStep.refl s
+
+private theorem keepsFreshIdsWfs {ε : Type} (n : Nat) :
+    Keeps WfsRel (freshIds (ε := ε) n) := by
+  intro s x s' h
+  simp only [freshIds] at h
+  cases h
+  intro hw
+  simpa using hw
+
+mutual
+private theorem keepsInferDeclModelWfs
+    (ienv : Flapjack.Compiler.Inference.Infer.Env) (d : Dec) :
+    Keeps WfsRel (inferDeclModel ienv d) := by
+  cases d with
+  | dlet locs p e =>
+    simp only [inferDeclModel]
+    apply keepsBind wfsStep
+    · exact keepsInitStateWfs
+    · intro u
+      cases u
+      apply keepsBind wfsStep
+      · exact keepsGetNextUvarWfs
+      · intro n
+        apply keepsBind wfsStep
+        · exact keepsInferExpModel wfsStep _ ienv e
+        · intro t1
+          apply keepsBind wfsStep
+          · exact keepsInferPatternModel wfsStep _ ienv p
+          · intro p1
+            rcases p1 with ⟨t2, bindings⟩
+            apply keepsIgnoreBind wfsStep
+            · exact keepsCheckDups wfsStep _ _ _
+            · apply keepsBind wfsStep
+              · exact keepsAddConstraintModel wfsStep _ t1 t2
+              · intro u2
+                cases u2
+                apply keepsBind wfsStep
+                · exact keepsApplySubstList wfsStep _
+                · intro ts
+                  apply keepsIgnoreBind wfsStep
+                  · exact keepsGuard wfsStep _ _ _
+                  · exact keepsRet wfsStep _
+  | dletrec locs funs =>
+    simp only [inferDeclModel]
+    apply keepsIgnoreBind wfsStep
+    · exact keepsCheckDups wfsStep _ _ _
+    · apply keepsBind wfsStep
+      · exact keepsInitStateWfs
+      · intro u
+        cases u
+        apply keepsBind wfsStep
+        · exact keepsGetNextUvarWfs
+        · intro next
+          apply keepsBind wfsStep
+          · exact keepsFreshUvars wfsStep funs.length
+          · intro uvars
+            apply keepsBind wfsStep
+            · exact keepsRet wfsStep _
+            · intro env'
+              apply keepsBind wfsStep
+              · exact keepsInferFunsModel wfsStep _ _ funs
+              · intro funsTs
+                apply keepsBind wfsStep
+                · exact keepsAddConstraintsModel wfsStep _ uvars funsTs
+                · intro u2
+                  cases u2
+                  apply keepsBind wfsStep
+                  · exact keepsApplySubstList wfsStep uvars
+                  · intro ts
+                    exact keepsRet wfsStep _
+  | dtype locs tdefs =>
+    simp only [inferDeclModel]
+    apply keepsBind wfsStep
+    · exact keepsFreshIdsWfs _
+    · intro tids
+      apply keepsBind wfsStep
+      · exact keepsRet wfsStep _
+      · intro ienvT1
+        apply keepsBind wfsStep
+        · exact keepsRet wfsStep _
+        · intro ienvT2
+          apply keepsIgnoreBind wfsStep
+          · exact keepsCheckTypeDefinition wfsStep _ ienvT2 tdefs
+          · exact keepsRet wfsStep _
+  | dtabbrev locs tvs tn t =>
+    simp only [inferDeclModel]
+    apply keepsIgnoreBind wfsStep
+    · exact keepsCheckDups wfsStep _ _ _
+    · apply keepsBind wfsStep
+      · exact keepsTypeNameCheckSubst wfsStep _ _ _ _ _
+      · intro t'
+        exact keepsRet wfsStep _
+  | dexn locs cn ts =>
+    simp only [inferDeclModel]
+    apply keepsBind wfsStep
+    · exact keepsTypeNameCheckSubstList wfsStep _ _ _ _ _
+    · intro ts'
+      exact keepsRet wfsStep _
+  | denv _n =>
+    simp only [inferDeclModel]
+    exact keepsFailwith wfsStep _ _
+  | dmod mn ds =>
+    simp only [inferDeclModel]
+    apply keepsBind wfsStep
+    · exact keepsInferDeclsModelWfs ienv ds
+    · intro ienv'
+      exact keepsRet wfsStep _
+  | dlocal lds ds =>
+    simp only [inferDeclModel]
+    apply keepsBind wfsStep
+    · exact keepsInferDeclsModelWfs ienv lds
+    · intro ienv'
+      exact keepsInferDeclsModelWfs _ ds
+termination_by sizeOf d
+
+private theorem keepsInferDeclsModelWfs
+    (ienv : Flapjack.Compiler.Inference.Infer.Env) (ds : List Dec) :
+    Keeps WfsRel (inferDeclsModel ienv ds) := by
+  cases ds with
+  | nil =>
+    simp only [inferDeclsModel]
+    exact keepsRet wfsStep _
+  | cons d ds =>
+    simp only [inferDeclsModel]
+    apply keepsBind wfsStep
+    · exact keepsInferDeclModelWfs ienv d
+    · intro ienv'
+      apply keepsBind wfsStep
+      · exact keepsInferDeclsModelWfs _ ds
+      · intro ienv''
+        exact keepsRet wfsStep _
+termination_by sizeOf ds
+end
+
+/-- Original `infer_d_wfs`: declaration inference preserves well-formedness of
+the substitution. The inference models are equal to HOL's definitions for
+well-formed substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar
+unspecified and Lean makes a choice. The theorem carries the tWfs premise.
+Length note: HOL is 26 lines from the Theorem line through QED (4204-4229),
+Lean is 20 lines for the theorem plus the private Wfs walk in Structural.lean
+(174 lines total, about 6.7x), disclosed over 2x. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_wfs"
+  (fmap_as_finite_support_relation := [InferState.subst])]
+theorem inferDWfs :
+    (∀ (d : Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (st : InferState) (ienv' : Flapjack.Compiler.Inference.Infer.Env)
+      (st' : InferState),
+      inferDeclModel ienv d st = (.success ienv', st') ∧ tWfs st.subst →
+      tWfs st'.subst) ∧
+    ∀ (ds : List Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)
+      (st : InferState) (ienv' : Flapjack.Compiler.Inference.Infer.Env)
+      (st' : InferState),
+      inferDeclsModel ienv ds st = (.success ienv', st') ∧ tWfs st.subst →
+      tWfs st'.subst := by
+  constructor
+  · intro d ienv st ienv' st' h
+    have hrel : WfsRel st st' :=
+      keepsInferDeclModelWfs ienv d st ienv' st' h.1
+    exact hrel h.2
+  · intro ds ienv st ienv' st' h
+    have hrel : WfsRel st st' :=
+      keepsInferDeclsModelWfs ienv ds st ienv' st' h.1
+    exact hrel h.2
 
 end Flapjack.Compiler.Inference.InferProps.Structural

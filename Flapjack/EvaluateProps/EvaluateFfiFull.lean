@@ -187,6 +187,17 @@ theorem evaluateCallFFIRelImp {σ τ υ : Type} :
     simpa only [h] using evaluateMatchFfiFull st env value clauses errorValue
   · intro st env ds st' result h; simpa only [h] using evaluateDecsFfiFull st env ds
 
+/-- Original local `evaluate_decs_call_FFI_rel`: evaluating declarations
+preserves the FFI call relation. The proof inherits the rational-cut assumption
+(SOUNDNESS item 8). Length note: HOL is 9 lines from the Theorem line through
+QED (127-135), Lean is 4 lines using the existing private evaluateDecsFfiFull
+helper (about 0.4x). -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_decs_call_FFI_rel"]
+theorem evaluateDecsCallFFIRel {σ : Type} (st : State σ) (env : SemEnv Value)
+    (ds : List Dec) :
+    Relation.ReflTransGen callFFIRelHOL st.ffi (evaluateDecs st env ds).1.ffi :=
+  evaluateDecsFfiFull st env ds
+
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_decs_call_FFI_rel_imp"]
 theorem evaluateDecsCallFFIRelImp {σ : Type} (st : State σ) (env : SemEnv Value)
     (ds : List Dec) (st' : State σ) (result : Result (SemEnv Value) Value)

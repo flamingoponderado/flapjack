@@ -10920,6 +10920,17 @@ run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
   "$cake_dir/compiler/inference/proofs/type_eDetermScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe infer_props_rest_probeScript.sml infer_props_rest_probe.out \
+  check_dup_ctors_thm_typed constrain_op_wfs_typed infer_d_wfs_typed \
+  add_constraints_nil2_success_typed add_constraints_cons2_success_typed \
+  constrain_op_op_case_typed fst_lem_typed pure_add_constraints_append2_typed \
+  t_walkstar_check_prime_typed t_walkstar_uncheck_lem_typed \
+  generalise_complete_lemma_typed generalise_complete_lemma2_typed \
+  generalise_complete_lemma4_typed generalise_complete_lemma5_typed \
+  t_unify_check_s_help_typed \
+  "$cake_dir/compiler/inference/inferPropsScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe infer_complete_probeScript.sml infer_complete_probe.out \
   generalise_no_uvars_typed type_pe_determ_canon_infer_e_typed \
   ap_lemma_typed infer_d_complete_canon_typed infer_ds_complete_typed \
@@ -11512,6 +11523,7 @@ run_probe evaluate_props_typed_probeScript.sml evaluate_props_typed_probe.out \
   evaluate_Apps_Rerr_typed evaluate_Apps_f_err_typed \
   evaluate_Apps_Funs_typed evaluate_Apps_Funs_timeout_typed evaluate_Apps_typed \
   add_lemma_source_statement_typed with_clock_ffi_source_statement_typed \
+  evaluate_decs_call_FFI_rel_source_statement_typed \
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
