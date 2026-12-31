@@ -1132,8 +1132,8 @@ substituting an empty-map variable table commutes with walking under the extende
 map. The normalizer equals HOL's definition for well-formed substitutions only.
 This theorem carries the t_wfs s premise and HOL's t_wfs extended-map premise.
 Length note: HOL is 36 lines from the Theorem line through QED (2388-2423),
-Lean is 16 lines for the wrapper plus the 52-line private
-generaliseCompleteLemma4 helper (68 lines total, about 1.9x). -/
+Lean is 20 lines for the wrapper plus the 52-line private
+generaliseCompleteLemma4 helper (72 lines total, about 2.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete_lemma4"
   (fmap_as_finite_support_parameters := [s])]
 theorem generaliseCompleteLemma4HOL (s : HolFiniteMapExact Nat InferT) :
@@ -1171,8 +1171,8 @@ substituting an empty-map variable table commutes with normalisation under the
 extended map. The normalizer equals HOL's definition for well-formed substitutions
 only. This theorem carries the t_wfs s premise and HOL's t_wfs extended-map premise.
 Length note: HOL is 28 lines from the Theorem line through QED (2425-2452),
-Lean is 16 lines for the wrapper plus the 52-line private
-generaliseCompleteLemma5 helper (68 lines total, about 2.4x, disclosed over 2x). -/
+Lean is 20 lines for the wrapper plus the 52-line private
+generaliseCompleteLemma5 helper (72 lines total, about 2.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_complete_lemma5"
   (fmap_as_finite_support_parameters := [s])]
 theorem generaliseCompleteLemma5HOL (s : HolFiniteMapExact Nat InferT) :

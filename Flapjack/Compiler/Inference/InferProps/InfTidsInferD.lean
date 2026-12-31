@@ -673,8 +673,8 @@ predicate `fun id => id < n`. `infer_d` equals HOL's definition on every input:
 it resets the substitution to the empty map before using it, so no ill-formed
 substitution reaches `t_unify` or `t_walkstar`.
 Length note: HOL is 176 lines from the Theorem line through QED (4027-4202).
-The Lean theorem is 20 lines and this file totals 694 lines including helpers
-(about 3.9x, disclosed over 2x). -/
+The Lean theorem is 20 lines and this file totals 700 lines including helpers
+(about 4.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "infer_d_inf_set_tids"]
 theorem inferDeclInfSetTids :
     (∀ (d : Dec) (ienv : Flapjack.Compiler.Inference.Infer.Env)

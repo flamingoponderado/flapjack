@@ -297,8 +297,8 @@ HOL's definition for well-formed substitutions only. Outside t_wfs HOL leaves
 t_unify unspecified and Lean makes a choice.
 Length note: HOL is 27 lines from the Theorem line through QED (3550-3576),
 with pure_add_constraints_set_tids (13 lines) the pair is 40 lines. The Lean
-file totals 375 lines including the encoded closed-term walk, both theorems
-and witnesses (about 9.4x the pair). -/
+file totals 380 lines including the encoded closed-term walk, both theorems
+and witnesses (about 9.5x the pair). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_unify_set_tids"
   (fmap_as_finite_support_parameters := [s, s0])]
 theorem tUnifySetTids (tids : Nat → Prop) :
@@ -343,8 +343,8 @@ theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsSetTids_s2
 well-formed substitution stays inside the identifier set. The constraint model
 uses tUnifyModel, equal to HOL's definitions for well-formed substitutions
 only. Outside t_wfs HOL leaves t_unify unspecified and Lean makes a choice.
-Length note: HOL is 13 lines (3578-3590). The Lean file totals 375 lines shared
-with tUnifySetTids (28.8x). -/
+Length note: HOL is 13 lines (3578-3590). The Lean file totals 380 lines shared
+with tUnifySetTids (29.2x). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_set_tids"
   (fmap_as_finite_support_parameters := [s1, s2])]
 theorem pureAddConstraintsSetTids (s1 : HolFiniteMapExact Nat InferT)
