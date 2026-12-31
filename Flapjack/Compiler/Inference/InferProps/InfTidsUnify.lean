@@ -26,7 +26,8 @@ private def closedTids (tids : Nat → Prop) : Term Atom → Prop
   | .const _ => True
   | .pair a b => closedTids tids a ∧ closedTids tids b
 
-private theorem infSetTidsList_iff (ts : List InferT) (id : Nat) :
+/-- Membership form of the list identifier union. -/
+theorem infSetTidsList_iff (ts : List InferT) (id : Nat) :
     infSetTidsList ts id ↔ ∃ t ∈ ts, infSetTids t id := by
   induction ts with
   | nil => simp [infSetTidsList]
@@ -300,22 +301,22 @@ file totals 371 lines including the encoded closed-term walk, both theorems
 and witnesses (about 9.3x the pair). -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_unify_set_tids"
   (fmap_as_finite_support_parameters := [s, s0])]
-theorem tUnifySetTids :
+theorem tUnifySetTids (tids : Nat → Prop) :
     (∀ (s : HolFiniteMapExact Nat InferT) (t1 t2 : InferT),
-      tWfs s → ∀ (s0 : HolFiniteMapExact Nat InferT) (tids : Nat → Prop),
+      tWfs s → ∀ (s0 : HolFiniteMapExact Nat InferT),
         (infSetTidsSubst tids s ∧ infSetTidsSubset tids t1 ∧
           infSetTidsSubset tids t2 ∧ tUnifyModel s t1 t2 = some s0) →
           infSetTidsSubst tids s0) ∧
     (∀ (s : HolFiniteMapExact Nat InferT) (ts1 ts2 : List InferT),
-      tWfs s → ∀ (s0 : HolFiniteMapExact Nat InferT) (tids : Nat → Prop),
+      tWfs s → ∀ (s0 : HolFiniteMapExact Nat InferT),
         (infSetTidsSubst tids s ∧ (∀ t ∈ ts1, infSetTidsSubset tids t) ∧
           (∀ t ∈ ts2, infSetTidsSubset tids t) ∧
           tsUnifyModel s ts1 ts2 = some s0) →
           infSetTidsSubst tids s0) := by
   constructor
-  · intro s t1 t2 hw s0 tids h
+  · intro s t1 t2 hw s0 h
     exact tUnifyModelSetTids s t1 t2 s0 tids ⟨hw, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
-  · intro s ts1 ts2 hw s0 tids h
+  · intro s ts1 ts2 hw s0 h
     exact tsUnifyModelSetTids s ts1 ts2 s0 tids ⟨hw, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
 /-- The canonical input substitution survives the broad-map codec. -/

@@ -4519,6 +4519,7 @@ import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 import Flapjack.Compiler.Inference.InferProps.EnvMonotone
 import Flapjack.Compiler.Inference.InferProps.InfTidsBounds
 import Flapjack.Compiler.Inference.InferProps.InfTidsUnify
+import Flapjack.Compiler.Inference.InferProps.InfTidsConstrain
 import Flapjack.Compiler.Inference.InferProps.Success
 import Flapjack.Compiler.Inference.InferProps.SuccessEqns
 import Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess
