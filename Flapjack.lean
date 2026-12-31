@@ -4518,6 +4518,7 @@ import Flapjack.Compiler.Inference.InferProps.CheckVars
 import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 import Flapjack.Compiler.Inference.InferProps.EnvMonotone
 import Flapjack.Compiler.Inference.InferProps.InfTidsBounds
+import Flapjack.Compiler.Inference.InferProps.InfTidsUnify
 import Flapjack.Compiler.Inference.InferProps.Success
 import Flapjack.Compiler.Inference.InferProps.SuccessEqns
 import Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess
@@ -4528,6 +4529,7 @@ import Flapjack.Compiler.Inference.InferProps.Structural
 import Flapjack.Compiler.Inference.InferProps.CheckT
 import Flapjack.Compiler.Inference.InferProps.CheckS
 import Flapjack.Compiler.Inference.InferProps.GeneraliseComplete
+import Flapjack.Compiler.Inference.InferProps.GeneraliseInfTids
 import Flapjack.Compiler.Inference.InferProps.DeclCheck
 import Flapjack.Compiler.Inference.Unify.Walk.ToVar
 import Flapjack.Compiler.Inference.Unify.Walk.Idempotence

@@ -14768,6 +14768,9 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   type_name_check_subst_thm_typed type_name_check_subst_comp_thm_typed \
   generalise_subst_typed generalise_subst_empty_typed \
   add_constraints_success_typed \
+  t_unify_set_tids_typed pure_add_constraints_set_tids_typed \
+  infer_p_inf_set_tids_typed constrain_op_set_tids_typed infer_e_inf_set_tids_typed \
+  generalise_inf_set_tids_typed infer_d_inf_set_tids_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
 
 # Typed captures for the panStatic HOL-shaped carriers and the map-free
