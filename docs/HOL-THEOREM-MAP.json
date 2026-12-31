@@ -181789,5 +181789,29 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with evaluate_SeqTempImm_typed in word_bignum_proof_typed_probe.out: HOL's equation for SeqTempImm i ri p checks the all-register guard Temp (n2w r) IN FDOM t.store for Reg arguments and otherwise evaluates p with set_var i of the immediate word or store temp value. Lean keeps the same equation and free-variable order i, ri, p, t, renders the guard as the quantified implication over r with WordRegImm, FDOM membership as membership in t.store.dom, and the store application as the reviewed holFapply. The state carrier fpRegs/store use canonical HolFiniteMapExact with the same-module witness in WordSemEvaluateLemmasSupport, and the positive word width uses BitVec with NeZero. The proof cases on ri and uses evaluate_seqTemp for Reg and the rebound sequence/assignment clauses for Imm. Inherits the reviewed reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8) through the evaluator; the lemma is a dependent, not itself qualified. Length note: HOL is 12 lines from the Theorem line through QED (463-474); Lean is 39 lines (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_ByteVector",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byteVector",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_ByteVector_typed in clos_props_typed_probe.out: simple_val_rel vr implies for all lv x with vr x lv and all wss : word8 list list, v_to_list x = SOME (MAP ByteVector wss) iff v_to_list lv = SOME (MAP ByteVector wss). Lean keeps binder order vr, lv, x, wss with the simpleValRel premise before the nested quantifiers and the vr x lv premise as an arrow; word8 is the fixed BitVec 8 carrier, ByteVector is Value.byteVector, MAP is List.map, v_to_list is valueToList and equality is iff. The proof uses valueToList_related, the byte-vector constructor view on both sides and related_mapped_left/right, splitting on both decoders."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_byte1",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byte1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_byte1_typed in clos_props_typed_probe.out: simple_val_rel vr implies for all y x with vr x y and all ns : num list, v_to_list x = SOME (MAP (Number o $&) ns) iff v_to_list y = SOME (MAP (Number o $&) ns). Lean keeps the binder order vr, y, x, ns, renders num as Nat, $& as the Nat-to-Int number coercion and MAP (Number o $&) as ns.map (fun n : Nat => Value.number n), with valueToList and iff for v_to_list and equality. The proof mirrors the byte-vector case with the number constructor on both sides and related_mapped_left/right."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_byte2",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byte2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_byte2_typed in clos_props_typed_probe.out: the same simple_val_rel and vr x y premises with binders y x ns, concluding the biconditional of valueToList x = SOME (MAP (Number o $&) ns) conjoined with EVERY (lambda n. n < 256) ns against the y side. Lean keeps the binder order, renders EVERY as forall n in ns, n < 256, and conjoins the identical bound predicate on both sides. The proof applies v_rel_to_list_byte1 to the decoder biconditional and keeps the bound conjunct."
 }
 ]
