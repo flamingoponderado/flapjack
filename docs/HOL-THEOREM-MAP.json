@@ -149185,6 +149185,16 @@
   },
   {
     "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+    "hol_name": "env_to_list_insert_0_LN",
+    "hol_line": 356,
+    "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateLemmas.lean",
+    "lean_name": "wordSemEnvToList_insert_zero",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison against env_to_list_insert_0_LN_typed: env_to_list (insert 0 ret_val LN) p = ([(0,ret_val)], fun n => p (n + 1)), with ret_val : WordLocW width and p : Nat -> Nat -> Nat in HOL free-variable order. Lean renders insert/LN/toAList/sort/rearrange/env_to_list by the exact tagged sptInsert, Spt.ln, sptToAList, Basis.Pure.MlList.sort and wordSemEnvToList over WordLocW width, and proves the singleton toAList, singleton sort, and singleton rearrange (both BIJ branches give the same singleton) before unfolding env_to_list. Only the positive word width translation is recorded. Length note: HOL is 11 lines (356-366), Lean is 20 lines (about 1.8x)."
+  },
+  {
+    "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
     "hol_name": "word_list_APPEND",
     "hol_line": 499,
     "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/HeapLemmas.lean",
