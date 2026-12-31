@@ -17,9 +17,13 @@ namespace Flapjack.Compiler.Inference.EnvRel
 open Flapjack.Compiler.Inference.Infer Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.Unify
 
-/-- Source-shaped scheme approximation. This remains untagged: `tWalkstar`
-    agrees with the source equations on well-formed substitutions, but its
-    off-guard choice is not established as HOL’s chosen value. -/
+/-- Source-shaped scheme approximation. Its clauses are HOL's
+    `tscheme_approx_def`, with `s` as the canonical finite-map parameter. The
+    model equals HOL's definition on well-formed substitutions only (`t_wfs`),
+    because outside well-formedness HOL leaves the walker/normalizer choice
+    unspecified and Lean makes a choice. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "tscheme_approx_def"
+  (fmap_as_finite_support_parameters := [s]) (equal_on_wfs_substitutions)]
 noncomputable def tschemeApproxModel (maxTvs : Nat) (s : HolFiniteMapExact Nat InferT)
     (left right : Nat × InferT) : Prop :=
   ∃ subst : List InferT, subst.length = right.1 ∧
@@ -34,6 +38,14 @@ private theorem finiteMapParamWitness (s : HolFiniteMapExact Nat InferT) (key : 
       FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
   cases s
   exact ⟨rfl, rfl, rfl⟩
+
+/-- The canonical map parameter witness for the approximation definition. -/
+theorem holFmapAsFiniteSupportParamWitness_tschemeApproxModel_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitness s key
 
 /-- The canonical map parameter witness for the approximation reflexivity
 theorem. -/

@@ -2,6 +2,11 @@ module
 
 public import Flapjack.Compiler.Inference.InferProps
 public import Flapjack.Compiler.Inference.EnvRel.Relation
+public import Flapjack.Compiler.Inference.Infer.Program
+public import Flapjack.Compiler.Inference.InferSound.Declaration
+public import Flapjack.Compiler.Inference.InferComplete.Declaration
+public import Flapjack.Compiler.Inference.TypeDCanon
+public import Flapjack.SemanticsHOL.Typed
 public import Flapjack.Compiler.Repl.ReplTypes
 public import Flapjack.Compiler.Compiler
 public import Flapjack.Compiler.Backend.BackendProof.ReadLimits
@@ -15,6 +20,12 @@ public import Flapjack.Compiler.Backend.LabToTarget.InitializationContracts
 namespace Flapjack.Compiler.Proofs.CompilerProof
 open Flapjack.NamespaceHOL Flapjack.Compiler.Inference.InferProps
   Flapjack.Compiler.Inference.Infer Flapjack.PrimTypesHOL Flapjack.TypeSystemHOL
+  Flapjack.SemanticsHOL Flapjack.Compiler.Inference.Infer.Program
+  Flapjack.Compiler.Inference.Infer.Declaration
+  Flapjack.Compiler.Inference.InferSound Flapjack.Compiler.Inference.InferComplete
+  Flapjack.Compiler.Inference.TypeDCanon Flapjack.Compiler.Inference.EnvRel
+  Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
+  Flapjack.Translator.Monadic.MonadBase
 
 /-- The top-level compiler configuration requirements, including the initial
 inference environment and target machine contracts. The environment relation
@@ -90,5 +101,72 @@ theorem typeConfigOk :
       Flapjack.Compiler.Inference.EnvRel.envRelCompleteModel HolFiniteMapExact.holEmpty initConfig primTenv .empty) ∧
       infSetTidsIenv primTypeIds initConfig := by
   exact ⟨Flapjack.Compiler.Repl.ReplTypes.envRelInitConfig, primitiveInferenceIds⟩
+
+open Classical in
+/-- Original `infertype_prog_correct`: declaration-list inference succeeds
+exactly when the source state type-checks the program. No finite-map carrier
+appears in the statement. `envRelModel` is the source environment relation at
+its fixed empty substitution. Length note: HOL is 32 lines from the Theorem
+line through QED (56-87). Lean is 59 lines (about 1.8x). -/
+@[hol "cakeml/compiler/proofs/compilerProofScript.sml" "infertype_prog_correct"]
+theorem infertypeProgCorrect {σ : Type} (st : SourceState σ)
+    (ienv : Env) (p : List AstHOL.Dec)
+    (h : envRelModel st.tenv ienv ∧
+      st.typeIds = (fun id => id < startTypeId) ∧
+      infSetTidsIenv (fun id => id < startTypeId) ienv ∧
+      setTidsTenv (fun id => id < startTypeId) st.tenv) :
+    ∃ (c' : Env) (x : Option Locs × MlString),
+      infertypeProg ienv p =
+        (if canTypeProg st p then
+          (Exc.success c' : Exc Env (Option Locs × MlString))
+        else (Exc.failure x : Exc Env (Option Locs × MlString))) := by
+  rcases h with ⟨hrel, hids, htids, hset⟩
+  by_cases hcan : canTypeProg st p
+  · have hcanTrue : canTypeProg st p := hcan
+    rcases hcan with ⟨newIds, newEnv, hdisj, htyped⟩
+    let idsSet : Set Nat := { id | newIds id }
+    have hdisjNew : Disjoint idsSet { id | id < startTypeId } := by
+      rw [Set.disjoint_left]
+      intro a ha hb
+      exact hdisj a (by
+        rw [hids]
+        exact hb) (by simpa [idsSet] using ha)
+    have htids' : infSetTidsIenv
+        (fun id => id < (initialInferState startTypeId).nextId) ienv := by
+      simpa [initialInferState] using htids
+    have hset' : setTidsTenv
+        (fun id => id < (initialInferState startTypeId).nextId) st.tenv := by
+      simpa [initialInferState] using hset
+    have hstart : startTypeId ≤
+        (initialInferState startTypeId).nextId := by
+      simp [initialInferState]
+    obtain ⟨_, _, ienv', st2, hrun, _, _, _⟩ :=
+      inferDsComplete st.tenv p idsSet newEnv ienv (initialInferState startTypeId)
+        ⟨by simpa [idsSet] using htyped, hrel, htids', hset', hdisjNew, hstart⟩
+    refine ⟨extendDecIenv ienv' ienv, (none, default), ?_⟩
+    rw [ite_eq_left hcanTrue]
+    unfold infertypeProg
+    rw [hrun]
+  · cases hres : inferDeclsModel ienv p (initialInferState startTypeId) with
+    | mk res st2 =>
+      cases res with
+      | success ienv' =>
+        have htyped := inferDSound.2 p st.tenv ienv (initialInferState startTypeId)
+          st2 ienv' ⟨hres, hrel, by simp [initialInferState]⟩
+        have htyped' : TypeDs true st.tenv p (setIds startTypeId st2.nextId)
+            (ienvToTenv ienv') := by
+          simpa [initialInferState] using htyped
+        have hcan' : canTypeProg st p := by
+          refine ⟨setIds startTypeId st2.nextId, ienvToTenv ienv', ?_, htyped'⟩
+          intro id hid hsetId
+          rw [hids] at hid
+          have hge : startTypeId ≤ id := hsetId.1
+          omega
+        exact absurd hcan' hcan
+      | failure err =>
+        refine ⟨ienv, err, ?_⟩
+        rw [ite_eq_right hcan]
+        unfold infertypeProg
+        rw [hres]
 
 end Flapjack.Compiler.Proofs.CompilerProof

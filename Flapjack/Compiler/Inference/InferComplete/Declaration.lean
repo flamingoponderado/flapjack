@@ -514,7 +514,7 @@ models equal HOL's definitions on well-formed substitutions only; this theorem
 has no `t_wfs` premise, as in HOL.
 Length note: HOL is 765 lines from the Theorem line through QED (610-1374).
 The four Lean modules Declaration.lean, DeclarationCommon.lean,
-DeclarationLet.lean and DeclarationLetrec.lean total 2109 lines including
+DeclarationLet.lean and DeclarationLetrec.lean total 2113 lines including
 helpers and witnesses (about 2.8x), disclosed over 2x. -/
 @[hol "cakeml/compiler/inference/proofs/inferCompleteScript.sml"
   "infer_d_complete_canon"
@@ -551,7 +551,7 @@ theorem inferDCompleteCanon :
       ⟨hrel, htids, hnext, hstart⟩
 
 /-- Original `infer_ds_complete`: successful declaration-list typing yields a
-completing declaration-list inference run, a remapping bijection and a related
+completing declaration-list inference run, a remapping function and a related
 canonical output environment. The inference and completion models equal HOL's
 definitions on well-formed substitutions only; this theorem has no `t_wfs`
 premise, as in HOL.

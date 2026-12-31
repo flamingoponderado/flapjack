@@ -13,8 +13,20 @@ open Flapjack.NamespaceHOL Flapjack.TypeSystemHOL
   Flapjack.Compiler.Inference.Infer Flapjack.Compiler.Inference.InferProps
   Flapjack.TypeSoundInvariants
 
-/-- Source-shaped soundness relation. Untagged because scheme approximation
-    uses a normalizer whose off-well-formedness choice is not source-reviewed. -/
+private theorem finiteMapParamWitness (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Source-shaped soundness relation. Its clauses are HOL's
+    `env_rel_sound_def`, with the explicit finite-map parameter `s`. The
+    model equals HOL's definition on well-formed substitutions only (`t_wfs`),
+    because scheme approximation normalizes through the walker whose equations
+    are conditional on well-formedness. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_sound_def"
+  (fmap_as_finite_support_parameters := [s]) (equal_on_wfs_substitutions)]
 noncomputable def envRelSoundModel (s : HolFiniteMapExact Nat InferT)
     (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp) : Prop :=
   ienv.infT = tenv.t ∧ ienv.infC = tenv.c ∧
@@ -23,7 +35,21 @@ noncomputable def envRelSoundModel (s : HolFiniteMapExact Nat InferT)
         lookupVar x tenvE tenv = some (tvs, t) ∧
         tschemeApproxModel (numTvs tenvE) s ts (tvs, unconvertT t)
 
-/-- Source-shaped completeness relation, with the same normalizer boundary. -/
+/-- The canonical map parameter witness for the soundness relation. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelSoundModel_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitness s key
+
+/-- Source-shaped completeness relation. Its clauses are HOL's
+    `env_rel_complete_def`, with the explicit finite-map parameter `s`. The
+    model equals HOL's definition on well-formed substitutions only (`t_wfs`),
+    because scheme approximation normalizes through the walker whose equations
+    are conditional on well-formedness. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "env_rel_complete_def"
+  (fmap_as_finite_support_parameters := [s]) (equal_on_wfs_substitutions)]
 noncomputable def envRelCompleteModel (s : HolFiniteMapExact Nat InferT)
     (ienv : Env) (tenv : TypeEnv) (tenvE : TenvValExp) : Prop :=
   ienv.infT = tenv.t ∧ ienv.infC = tenv.c ∧
@@ -32,8 +58,20 @@ noncomputable def envRelCompleteModel (s : HolFiniteMapExact Nat InferT)
       ∃ tvs2 t2, nsLookup ienv.infV x = some (tvs2, t2) ∧
         tschemeApproxModel (numTvs tenvE) s (tvs, unconvertT t) (tvs2, t2)
 
-/-- Source-shaped top-level environment relation. The two general relations
-    above remain untagged pending source review of the normalizer boundary. -/
+/-- The canonical map parameter witness for the completeness relation. -/
+theorem holFmapAsFiniteSupportParamWitness_envRelCompleteModel_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  finiteMapParamWitness s key
+
+/-- Source-shaped top-level environment relation, with HOL's fixed `FEMPTY`
+    substitution rendered by `HolFiniteMapExact.holEmpty`. It remains untagged:
+    its signature exposes no finite-map carrier for `fmap_as_finite_support_empty`,
+    and `equal_on_wfs_substitutions` requires an accompanying
+    finite-map parameter/field qualifier. It only uses the empty substitution,
+    where `tWalkstar` is the identity, so it agrees with HOL on every input. -/
 noncomputable def envRelModel (tenv : TypeEnv) (ienv : Env) : Prop :=
   ienvOk (fun _ => False) ienv ∧ tenvOk tenv ∧
     (∀ x, nsLookupMod ienv.infV x = none ↔ nsLookupMod tenv.v x = none) ∧
