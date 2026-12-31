@@ -185,7 +185,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         rw [reads.ffi]
                         exact hcall
                       refine ⟨flushState true t, ?_, ?_, by simp [destResultLoc]⟩
-                      · simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStore]
+                      · simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                          WordSemStateFiniteExact.shMemStore]
                       · exact wordStateRel_flushState_true reachable s t hrel
                   | ret newFfi bytes =>
                       simp only [hcall] at h
@@ -238,7 +239,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         rw [reads.ffi]
                         exact hcall
                       refine ⟨flushState true t, ?_, ?_, by simp [destResultLoc]⟩
-                      · simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStoreByte]
+                      · simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                          WordSemStateFiniteExact.shMemStoreByte]
                       · exact wordStateRel_flushState_true reachable s t hrel
                   | ret newFfi bytes =>
                       simp only [hcall] at h
@@ -253,7 +255,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         exact hcall
                       refine ⟨{ t with ffi := newFfi }, ?_,
                         wordStateRel_setFfi reachable s t newFfi hrel, by simp [destResultLoc]⟩
-                      simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStoreByte]
+                      simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                        WordSemStateFiniteExact.shMemStoreByte]
   | store16 =>
       simp only [WordSemStateFiniteExact.shareInst] at h ⊢
       cases hv : getVar v s with
@@ -291,7 +294,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         rw [reads.ffi]
                         exact hcall
                       refine ⟨flushState true t, ?_, ?_, by simp [destResultLoc]⟩
-                      · simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStore16]
+                      · simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                          WordSemStateFiniteExact.shMemStore16]
                       · exact wordStateRel_flushState_true reachable s t hrel
                   | ret newFfi bytes =>
                       simp only [hcall] at h
@@ -306,7 +310,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         exact hcall
                       refine ⟨{ t with ffi := newFfi }, ?_,
                         wordStateRel_setFfi reachable s t newFfi hrel, by simp [destResultLoc]⟩
-                      simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStore16]
+                      simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                        WordSemStateFiniteExact.shMemStore16]
   | store32 =>
       simp only [WordSemStateFiniteExact.shareInst] at h ⊢
       cases hv : getVar v s with
@@ -344,7 +349,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         rw [reads.ffi]
                         exact hcall
                       refine ⟨flushState true t, ?_, ?_, by simp [destResultLoc]⟩
-                      · simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStore32]
+                      · simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                          WordSemStateFiniteExact.shMemStore32]
                       · exact wordStateRel_flushState_true reachable s t hrel
                   | ret newFfi bytes =>
                       simp only [hcall] at h
@@ -359,7 +365,8 @@ private theorem shareInst_related {width : Nat} [NeZero width] {C : Type} {F : T
                         exact hcall
                       refine ⟨{ t with ffi := newFfi }, ?_,
                         wordStateRel_setFfi reachable s t newFfi hrel, by simp [destResultLoc]⟩
-                      simp only [hvT, hdomT, hcallT, ↓reduceIte, WordSemStateFiniteExact.shMemStore32]
+                      simp only [hvT, hdomT, hcallT, ↓reduceIte,
+                        WordSemStateFiniteExact.shMemStore32]
 
 theorem wordRemoval_ShareInst {width : Nat} [NeZero width] {C : Type} {F : Type}
     (op : WordMemOp) (v : Nat) (exp : WordLangExpHOL (BitVec width))

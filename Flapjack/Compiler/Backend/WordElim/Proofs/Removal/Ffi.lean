@@ -338,12 +338,14 @@ theorem wordRemoval_FFI {width : Nat} [NeZero width] {C : Type} {F : Type}
                                                       s.be hmemDom
                                                   have hLocalsFromCut :=
                                                     cutEnv_getLocals_subset names s.locals env hcut
-                                                  have hLocalsSubset : sptDomainSet (getLocals env) ⊆
-                                                      sptDomainSet reachable := by
+                                                  have hLocalsSubset :
+                                                      sptDomainSet (getLocals env) ⊆
+                                                        sptDomainSet reachable := by
                                                     intro n hn
                                                     have hmem : sptMem n (getLocals env) :=
                                                       (sptDomainSet_mem _ n).mp hn
-                                                    have hmemLocal : sptMem n (getLocals s.locals) :=
+                                                    have hmemLocal :
+                                                        sptMem n (getLocals s.locals) :=
                                                       (sptDomainSet_mem _ n).mp
                                                         (hLocalsFromCut ((sptDomainSet_mem _ n).mpr
                                                           hmem))

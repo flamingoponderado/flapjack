@@ -62,7 +62,8 @@ theorem wordRemoval_StoreConsts {width : Nat} [NeZero width] {C : Type} {F : Typ
                     have hcaT : wordSemConstAddresses a words removedState.mdomain = true := by
                       rw [hmdomainT]
                       exact hca
-                    have hnotT : ¬ (¬ wordSemConstAddresses a words removedState.mdomain = true) := by
+                    have hnotT :
+                        ¬ (¬ wordSemConstAddresses a words removedState.mdomain = true) := by
                       intro h
                       exact h hcaT
                     let tMem : WordSemStateFiniteExact width C F :=
@@ -96,8 +97,9 @@ theorem wordRemoval_StoreConsts {width : Nat} [NeZero width] {C : Type} {F : Typ
                     have hrel2 := wordStateRel_unsetVar reachable sMem tMem t2 hrel1
                     have hrel3 := wordStateRel_unsetVar reachable (unsetVar t2 sMem)
                       (unsetVar t2 tMem) t1 hrel2
-                    have hrel4 := wordStateRel_setVar_word reachable (unsetVar t1 (unsetVar t2 sMem))
-                      (unsetVar t1 (unsetVar t2 tMem)) offset off hrel3
+                    have hrel4 := wordStateRel_setVar_word reachable
+                      (unsetVar t1 (unsetVar t2 sMem)) (unsetVar t1 (unsetVar t2 tMem))
+                      offset off hrel3
                     have hrel5 := wordStateRel_setVar_word reachable spost rpost addr
                       (a + wordSemBytesInWord * BitVec.ofNat width words.length) hrel4
                     refine ⟨rState, hEvalT, ?_, ?_⟩

@@ -397,7 +397,9 @@ theorem wordRemoval_Return {width : Nat} [NeZero width] {C : Type} {F : Type}
                 cases value with
                 | word w => simp [destWordLoc] at hdest
                 | loc block offset =>
-                    have hlocEq : destWordLoc (.loc block offset : WordLocW width) = some block := rfl
+                    have hlocEq :
+                        destWordLoc (.loc block offset : WordLocW width) = some block :=
+                      rfl
                     rw [hlocEq] at hdest
                     obtain rfl := Option.some.inj hdest
                     obtain ⟨key, hkey⟩ := getVars_locals ms s ys
