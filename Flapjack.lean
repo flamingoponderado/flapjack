@@ -3770,6 +3770,7 @@ import Flapjack.EvaluateProps.NoEval
 import Flapjack.EvaluateProps.ClockIoConsequences
 import Flapjack.EvaluateProps.StampSet
 import Flapjack.EvaluateProps.FfiIntro
+import Flapjack.EvaluateProps.History
 import Flapjack.Compiler.Inference.InferT.Display
 import Flapjack.Compiler.Inference.Infer.TypesOutput
 import Flapjack.Misc.Grammar
