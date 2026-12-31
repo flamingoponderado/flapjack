@@ -827,7 +827,6 @@ theorem keepsConstrainOpModel (step : InferStep R) (l : LocErrInfo) (op : Op)
     Keeps R (constrainOpModel l op ts) := by
   intro s x s' h
   unfold constrainOpModel at h
-  dsimp only at h
   split at h
   · split at h
     · simp [failwith] at h
