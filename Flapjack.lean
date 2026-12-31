@@ -5,6 +5,7 @@ import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.StoreConsts
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.ShareInst
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Ffi
 import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Control
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Lemma
 import Flapjack.SemanticPrimitivesProps.RecursiveFunctions
 import Flapjack.SemanticPrimitivesProps.ResultMap
 import Flapjack.SemanticPrimitivesHOL.StoreSource

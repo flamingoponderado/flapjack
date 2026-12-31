@@ -248,8 +248,18 @@ theorem wordRemoval_MustTerminate {width : Nat} [NeZero width] {C : Type} {F : T
 theorem wordRemoval_If {width : Nat} [NeZero width] {C : Type} {F : Type}
     (cmp : Cmp) (r1 : Nat) (ri : WordRegImm (BitVec width))
     (c1 c2 : WordLangProgHOL (BitVec width)) (s : WordSemStateFiniteExact width C F)
-    (ih1 : removalPost (width := width) (C := C) (F := F) c1 s)
-    (ih2 : removalPost (width := width) (C := C) (F := F) c2 s) :
+    (ih1 : ∀ (v3 v4 : Option (WordLocW width)) (x y : WordLocW width) (v : Bool),
+      (WordSemStateFiniteExact.getVar r1 s, WordSemStateFiniteExact.getVarImm ri s) =
+          (v3, v4) ∧
+        v3 = some x ∧ v4 = some y ∧ wordSemWordCmp cmp x y = some v ∧
+          v = true →
+      removalPost (width := width) (C := C) (F := F) c1 s)
+    (ih2 : ∀ (v3 v4 : Option (WordLocW width)) (x y : WordLocW width) (v : Bool),
+      (WordSemStateFiniteExact.getVar r1 s, WordSemStateFiniteExact.getVarImm ri s) =
+          (v3, v4) ∧
+        v3 = some x ∧ v4 = some y ∧ wordSemWordCmp cmp x y = some v ∧
+          ¬ v = true →
+      removalPost (width := width) (C := C) (F := F) c2 s) :
     removalPost (width := width) (C := C) (F := F) (.ite cmp r1 ri c1 c2) s := by
   intro result newState reachable removedState hprem
   rcases hprem with ⟨hEval, hresErr, hrel, hgc, hni, hcodeS, hcodeT, hdomain, hclosed⟩
@@ -295,14 +305,18 @@ theorem wordRemoval_If {width : Nat} [NeZero width] {C : Type} {F : Type}
               cases b with
               | true =>
                   simp only [hv1, hv2, hcmp] at hEval ⊢
+                  have hpost := ih1 (some x) (some y) x y true
+                    ⟨by rw [hv1, hv2], rfl, rfl, hcmp, rfl⟩
                   obtain ⟨s1, hev1T, hrel1, hdest1⟩ :=
-                    ih1 result newState reachable removedState
+                    hpost result newState reachable removedState
                       ⟨hEval, hresErr, hrel, hgc, hni1, hcodeS, hcodeT, hdomain1, hclosed⟩
                   exact ⟨s1, hev1T, hrel1, hdest1⟩
               | false =>
                   simp only [hv1, hv2, hcmp] at hEval ⊢
+                  have hpost := ih2 (some x) (some y) x y false
+                    ⟨by rw [hv1, hv2], rfl, rfl, hcmp, by decide⟩
                   obtain ⟨s1, hev1T, hrel1, hdest1⟩ :=
-                    ih2 result newState reachable removedState
+                    hpost result newState reachable removedState
                       ⟨hEval, hresErr, hrel, hgc, hni2, hcodeS, hcodeT, hdomain2, hclosed⟩
                   exact ⟨s1, hev1T, hrel1, hdest1⟩
 
