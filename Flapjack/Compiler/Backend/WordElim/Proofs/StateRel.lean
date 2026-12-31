@@ -825,7 +825,7 @@ theorem wordStateRel_inst_NONE {width : Nat} [NeZero width] {C : Type} {F : Type
 /-- Flapjack-only helper for `wordStateRel_inst_SOME`: a variable read that
     yields a location gives a location already in `reachable`, from the
     relation's domain conjunct and `domain_get_locals_lookup`. -/
-private theorem destWordLoc_getVar_subset_reachable {width : Nat} [NeZero width]
+theorem destWordLoc_getVar_subset_reachable {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F) {v : Nat} {x : WordLocW width}
     (hrel : wordStateRel reachable s t)
@@ -853,7 +853,7 @@ private theorem destWordLoc_getVar_subset_reachable {width : Nat} [NeZero width]
 /-- Flapjack-only helper for `wordStateRel_inst_SOME`: a memory load that
     yields a location gives a location already in `reachable`, from the
     relation's domain conjunct and `domain_get_memory`. -/
-private theorem destWordLoc_memLoad_subset_reachable {width : Nat} [NeZero width]
+theorem destWordLoc_memLoad_subset_reachable {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F) {a : BitVec width} {x : WordLocW width}
     (hrel : wordStateRel reachable s t)
@@ -935,7 +935,7 @@ theorem wordStateRel_memUpdate {width : Nat} [NeZero width] {C : Type} {F : Type
     cell by a `Word` in both states, with the same function in both, keeps the
     relation; the right memory is expressed through `s.memory` because the
     byte-store helpers rewrite equal memories first. -/
-private theorem wordStateRel_memWordUpdateSame {width : Nat} [NeZero width]
+theorem wordStateRel_memWordUpdateSame {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F)
     (k : BitVec width) (w : BitVec width)
@@ -953,7 +953,7 @@ private theorem wordStateRel_memWordUpdateSame {width : Nat} [NeZero width]
 /-- Flapjack-only helper for `wordStateRel_inst_SOME`'s byte store: a
     successful `mem_store_byte_aux` on both states writes the same `Word` at
     the aligned address, so the relation is preserved. -/
-private theorem wordStateRel_memStoreByteAux {width : Nat} [NeZero width]
+theorem wordStateRel_memStoreByteAux {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F)
     (address : BitVec width) (byte : BitVec 8)
@@ -986,7 +986,7 @@ private theorem wordStateRel_memStoreByteAux {width : Nat} [NeZero width]
 /-- Flapjack-only helper for `wordStateRel_inst_SOME`'s 32-bit store: a
     successful `mem_store_32` on both states writes the same `Word` at the
     aligned address, so the relation is preserved. -/
-private theorem wordStateRel_memStore32 {width : Nat} [NeZero width]
+theorem wordStateRel_memStore32 {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F)
     (address : BitVec width) (hw : BitVec 32)
@@ -1022,7 +1022,7 @@ private theorem wordStateRel_memStore32 {width : Nat} [NeZero width]
 /-- Flapjack-only helper for `wordStateRel_inst_SOME`: a successful `mem_store`
     on both states, with the same value whose locations are reachable, keeps
     the relation. -/
-private theorem wordStateRel_memStore {width : Nat} [NeZero width] {C : Type} {F : Type}
+theorem wordStateRel_memStore {width : Nat} [NeZero width] {C : Type} {F : Type}
     (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
     (address : BitVec width) (value : WordLocW width)
     {s1 t1 : WordSemStateFiniteExact width C F}
@@ -1510,7 +1510,7 @@ theorem wordStateRel_inst_SOME {width : Nat} [NeZero width] {C : Type} {F : Type
 
 /-- Flapjack-only helper for `word_state_rel_alloc`: flushing both states to
     the empty stack, locals and store keeps the relation. -/
-private theorem wordStateRel_flushState_true {width : Nat} [NeZero width]
+theorem wordStateRel_flushState_true {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F)
     (hrel : wordStateRel reachable s t) :
@@ -1550,7 +1550,7 @@ private theorem wordStateRel_flushState_true {width : Nat} [NeZero width]
 /-- Flapjack-only helper for `word_state_rel_alloc`: the `alloc` state built by
     `set_store AllocSize` and `push_env` keeps the relation, using
     `get_store_update` and `stack_list_rearrange_lemma` for the location set. -/
-private theorem wordStateRel_allocPushState {width : Nat} [NeZero width]
+theorem wordStateRel_allocPushState {width : Nat} [NeZero width]
     {C : Type} {F : Type} (reachable : NumSet)
     (s t : WordSemStateFiniteExact width C F)
     (c : BitVec width) (names : WordLangCutsetsHOL)
