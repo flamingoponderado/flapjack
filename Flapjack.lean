@@ -878,6 +878,7 @@ import Flapjack.Compiler.Backend.WordBignum.Proofs.EvaluateLemmas
 import Flapjack.Compiler.Backend.WordBignum.Proofs.HeapLemmas
 import Flapjack.Compiler.Backend.WordBignum.Proofs.EvaluateRegs
 import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.LoadStore
 import Flapjack.Compiler.Backend.WordBignum.Proofs.MultiwordLemmas
 import Flapjack.Compiler.Backend.WordBignum.Proofs.FiniteMapLemmas
 import Flapjack.Compiler.Backend.WordBignum.Generate
