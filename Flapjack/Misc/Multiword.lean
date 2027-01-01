@@ -87,6 +87,62 @@ theorem mw2i_i2mw {width : Nat} [NeZero width] (i : Int) : mw2i (i2mw i : Bool �
     rw [Int.negSucc_eq]
     simp
 
+/-- HOL `mw_ok_def` (`multiwordScript.sml`): a nonempty word list is
+well-formed when its last word is nonzero. HOL's Boolean implication is stated
+as a proposition; `LAST` uses the reviewed total `holLast` rendering. -/
+@[hol "HOL/examples/machine-code/multiword/multiwordScript.sml" "mw_ok_def"
+  (words_as_type_indexed_bitvec)]
+noncomputable def mwOk {width : Nat} [NeZero width] (xs : List (BitVec width)) : Prop :=
+  xs ≠ [] → holLast xs ≠ 0
+
+/-- HOL `mw_ok_n2mw` (`multiwordScript.sml`): every little-endian encoding
+`n2mw n` is a well-formed word list.
+Length note: HOL is 15 lines (262-276). Lean is 41 lines (about 2.7x,
+disclosed over 2x). -/
+@[hol "HOL/examples/machine-code/multiword/multiwordScript.sml" "mw_ok_n2mw"
+  (words_as_type_indexed_bitvec)]
+theorem mwOk_n2mw {width : Nat} [NeZero width] (n : Nat) :
+    mwOk (n2mw n : List (BitVec width)) := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+      unfold mwOk
+      rw [n2mw]
+      split
+      · rename_i hn
+        intro hne
+        exact absurd rfl hne
+      · rename_i hn
+        intro _
+        rw [holLast_cons]
+        by_cases ht : n2mw (width := width) (n / 2 ^ width) = []
+        · rw [ite_eq_left ht]
+          have hdiv : n / 2 ^ width = 0 := by
+            by_cases hd : n / 2 ^ width = 0
+            · exact hd
+            · rw [n2mw] at ht
+              simp [hd] at ht
+          have hlt : n < 2 ^ width := by
+            by_cases hlt : n < 2 ^ width
+            · exact hlt
+            · have hle : 2 ^ width ≤ n := Nat.le_of_not_lt hlt
+              have hpos : 0 < n / 2 ^ width := Nat.div_pos hle (Nat.two_pow_pos width)
+              omega
+          intro hzero
+          have hzero' : (BitVec.ofNat width (n % 2 ^ width)).toNat = 0 := by
+            rw [hzero]
+            simp
+          rw [BitVec.toNat_ofNat,
+            Nat.mod_eq_of_lt (Nat.mod_lt n (Nat.two_pow_pos width)),
+            Nat.mod_eq_of_lt hlt] at hzero'
+          have hnpos : 0 < n := Nat.pos_of_ne_zero hn
+          omega
+        · rw [ite_eq_right ht]
+          have hlt := Nat.div_lt_self (Nat.pos_of_ne_zero hn)
+            (Nat.one_lt_two_pow (NeZero.ne width))
+          have ih' := ih (n / 2 ^ width) hlt
+          unfold mwOk at ih'
+          exact ih' ht
+
 /-- HOL's boolean-to-natural embedding. -/
 @[hol "HOL/examples/machine-code/multiword/multiwordScript.sml" "b2n_def"]
 def b2n : Bool → Nat

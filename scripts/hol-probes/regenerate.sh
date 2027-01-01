@@ -14458,8 +14458,8 @@ run_probe word_bignum_proof_typed_probeScript.sml word_bignum_proof_typed_probe.
   state_eq_lemma_typed clock_write_simp_typed dec_clock_write_simp_typed \
   reg_write_simp_typed array_write_simp_typed delete_vars_simp_typed \
   reg_read_lemma1_typed reg_read_lemma2_typed array_read_lemma_typed clock_read_lemma_typed \
-  i2mw_NOT_NIL_typed mw_ok_SND_i2mw_typed address_size_def_typed \
-  reg_imm_size_def_typed mini_size_def_typed \
+  i2mw_NOT_NIL_typed mw_ok_SND_i2mw_typed mw_ok_def_typed mw_ok_n2mw_typed \
+  address_size_def_typed reg_imm_size_def_typed mini_size_def_typed \
   "$cake_dir/compiler/backend/proofs/word_bignumProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 

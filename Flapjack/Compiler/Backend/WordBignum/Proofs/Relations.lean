@@ -425,96 +425,96 @@ theorem compile_LESS_mini_size {width : Nat} [NeZero width]
     (k l1 l2 : Nat) (yy5 : CodeAcc width) (code : Mini (BitVec width))
     (xx1 : WordLangProgHOL (BitVec width)) (xx2 xx3 : Nat) (xx5 : CodeAcc width) :
     compile k l1 l2 yy5 code = (xx1, xx2, xx3, xx5) →
-      ∀ x : CodeEntry width, x ∈ xx5.2 → x ∉ yy5.2 →
+      ∀ x : CodeEntry width, (x ∈ xx5.2 ∧ x ∉ yy5.2) →
         miniSizeHOL (fun _ : BitVec width => 0) x.1 <
           miniSizeHOL (fun _ : BitVec width => 0) code := by
   induction code generalizing k l1 l2 yy5 xx1 xx2 xx3 xx5 with
   | skip =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_skip] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | «continue» =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_continue] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | recurse save names =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_recurse] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | assign destination value =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_assign] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | delete registers =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_delete] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | swap =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_swap] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | load destination index address =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_load] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | store value index =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_store] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | add out carry left right carryIn =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_add] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | sub out carry left right carryIn =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_sub] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | mul out carry left right =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_mul] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | div out carry left right divisor =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_div] at h
       simp only [Prod.mk.injEq] at h
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       exact absurd hmem hnot
   | seq a b iha ihb =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_seq] at h
       rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
       rw [ha] at h
@@ -526,14 +526,14 @@ theorem compile_LESS_mini_size {width : Nat} [NeZero width]
       rcases h with ⟨_, _, _, hcs⟩
       rw [← hcs] at hmem
       by_cases hca : x ∈ ca.2
-      · have hxa := iha k l1 l2 yy5 a' la ia ca ha x hca hnot
+      · have hxa := iha k l1 l2 yy5 a' la ia ca ha x ⟨hca, hnot⟩
         simp only [miniSizeHOL]
         omega
-      · have hxb := ihb k la ia ca b' lb ib cb hb x hmem hca
+      · have hxb := ihb k la ia ca b' lb ib cb hb x ⟨hmem, hca⟩
         simp only [miniSizeHOL]
         omega
   | ite operator first right a b iha ihb =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_ite] at h
       rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
       rw [ha] at h
@@ -548,14 +548,14 @@ theorem compile_LESS_mini_size {width : Nat} [NeZero width]
         rcases h with ⟨_, _, _, hcs⟩
         rw [← hcs] at hmem
         by_cases hca : x ∈ ca.2
-        · have hxa := iha k l1 l2 yy5 a' la ia ca ha x hca hnot
+        · have hxa := iha k l1 l2 yy5 a' la ia ca ha x ⟨hca, hnot⟩
           simp only [miniSizeHOL]
           omega
-        · have hxb := ihb k la ia ca b' lb ib cb hb x hmem hca
+        · have hxb := ihb k la ia ca b' lb ib cb hb x ⟨hmem, hca⟩
           simp only [miniSizeHOL]
           omega
   | loop recs live body ih =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_loop] at h
       cases hc : hasCompiled body yy5 with
       | inl existing =>
@@ -581,13 +581,13 @@ theorem compile_LESS_mini_size {width : Nat} [NeZero width]
             simp only [miniSizeHOL]
             omega
           · have hbody := ih index 2 1 (codeAccNext yy5) body' lb ib cb hb
-              x hcb hnot
+              x ⟨hcb, hnot⟩
             simp only [miniSizeHOL] at hbody ⊢
             omega
   | loopBody body ih =>
-      intro h x hmem hnot
+      intro h x ⟨hmem, hnot⟩
       rw [compile_loopBody] at h
-      have hbody := ih k l1 l2 yy5 xx1 xx2 xx3 xx5 h x hmem hnot
+      have hbody := ih k l1 l2 yy5 xx1 xx2 xx3 xx5 h x ⟨hmem, hnot⟩
       simp only [miniSizeHOL] at hbody ⊢
       omega
 
@@ -631,7 +631,7 @@ private theorem goodCode_install_loop {width : Nat} [NeZero width]
           intro hm
           exact hnone_entries (body, val) hm rfl
         have hlt := compile_LESS_mini_size index 2 1 (codeAccNext yy5) body
-          body' lb ib cb hbody (body, val) hmem hnotmem
+          body' lb ib cb hbody (body, val) ⟨hmem, hnotmem⟩
         simp only at hlt
         omega
   have hcbInst : codeSubset cb (install (body, index, body') cb) := by

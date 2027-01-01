@@ -34,4 +34,16 @@ theorem i2mw_snd_ne_nil {width : Nat} [NeZero width] (i : Int) :
   simp only [n2mw_ne_nil]
   omega
 
+/-- HOL `mw_ok_SND_i2mw` (`word_bignumProofScript.sml:2275`): the magnitude
+part of `i2mw` is a well-formed word list. `SND` is the second projection and
+`mw_ok` is the reviewed `mwOk` definition.
+Length note: HOL is 5 lines (2275-2279). Lean is 5 lines (about 1.0x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "mw_ok_SND_i2mw"
+  (words_as_type_indexed_bitvec)]
+theorem mw_ok_SND_i2mw {width : Nat} [NeZero width] (fg : Int) :
+    Misc.Multiword.mwOk
+      ((Misc.Multiword.i2mw fg).2 : List (BitVec width)) := by
+  unfold Misc.Multiword.i2mw
+  exact Misc.Multiword.mwOk_n2mw (width := width) fg.natAbs
+
 end Flapjack.Compiler.Backend.WordBignum
