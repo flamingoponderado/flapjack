@@ -11813,6 +11813,125 @@
   "reviewer": "Compared source lines 55-64 and full_gc_typed: polymorphic roots and heap, the initial heap-length check, move and scan calls, and all six final status checks and output fields match. The data-only example is captured from HOL and kernel-replayed in Lean; this definition does not prove collector correctness."
 },
 {
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_inv_def",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcInvTuple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_inv_def_typed in copying_gc_local_typed_probe.out with source lines 69-94: tuple argument (h1,h2,a,n,heap,c,limit) then heap0 and roots0, with the same clause group and order: a+n=limit; a=heap_length(h1++h2); filtered non-forward length n; c; heap_length heap=limit; heap_ok heap0 limit; heaps_similar; EVERY isDataElement h1 and h2; BIJ heap_map1 heap (FDOM (heap_map 0 heap)) (heap_addresses 0 (h1++h2)); and the FLOOKUP existential with reachable_addresses and child-pointer domain membership. gcInvTuple takes the HOL state tuple and unpacks it to the curried source-shaped gcInv clauses. The internal heap_map/heap_map1 observations use the canonical HolFiniteMapExact heapMap/heapMap1 translation as throughout the collectors; no qualifier is recorded because the tagged signature names no finite-map carrier. Definition only; no proof. The sweep A flag on gcInvTuple is the definition-body false positive: the captured conjunction is a definition body rather than a premise, and the Lean signature is a Prop-valued definition over the state tuple."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "DRESTRICT_heap_map",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "drestrict_heapMap",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap", "Flapjack.HolFiniteMapExact.drestrict"],
+  "reviewer": "Compared DRESTRICT_heap_map_typed with source lines 96-107: explicit heap and k then free n in HOL first-occurrence order, premise n<k, and conclusion DRESTRICT (heap_map k heap) (COMPL {n}) = heap_map k heap. Lean renders DRESTRICT by the reviewed Flapjack.HolFiniteMapExact.drestrict producer, COMPL by set complement on Nat, and heap_map by the imported tagged heapMap producer; both imported map producers are listed in the result-observations qualifier with their reviewed result rows and canonical witnesses. Length note: HOL is 12 lines (96-107); Lean is 16 lines plus the new heapMap_keys_ge helper and existing forwarding-map codec (about 4.4x with the helper, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "IN_FRANGE",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "forwardPointer_mem_frange",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared IN_FRANGE_typed with source lines 108-115: explicit heap and n then free ptr, d and l in HOL first-occurrence order; membership of ForwardPointer ptr d l in heap implies ptr in FRANGE (heap_map n heap). Lean renders FRANGE membership through holFrange and inFrange over the imported tagged heapMap producer, which is listed in the result-observations qualifier with its reviewed result row and canonical witness. Length note: HOL is 8 lines (108-115); Lean is 12 lines plus the new heap-map lookup helpers (about 6x with the helpers, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "notInHeapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_typed from the source-local Q.prove statement and source lines 126-133: forall xs n, n + heap_length xs is not in heap_addresses n xs, with independent heap-address and payload carriers. The proof follows from the reviewed heap-address upper bound."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMove_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Source comparison with gc_move_thm_typed and source lines 134-216: free h1 h2 a n heap c limit heap0 roots0 x in HOL first-occurrence order, one conjunction premise gc_inv (h1,h2,a,n,heap,c,limit) heap0 roots0 together with the pointer validity condition, and all existential conjuncts in HOL order (root rename via ADDR_APPLY heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). FDOM is defined lookup and SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. The unused independent-type HOL existential x3 is omitted as vacuous and documented beside the declaration. Length note: HOL is 83 lines (134-216); Lean is 31 lines reusing the existing move-invariant helper proofs (about 6.8x with those helpers, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_list_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveList_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Source comparison with gc_move_list_thm_typed and source lines 217-248: explicit xs h2 a n heap c then free h1 limit heap0 roots0 in HOL order, one conjunction premise gc_inv and the pointer validity condition, and all existential conjuncts in HOL order (root rename via ADDR_MAP heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). FDOM is defined lookup and SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 32 lines (217-248); Lean is 29 lines plus the existing gcInv_moveList and shared move helpers (about 4x total, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_list_APPEND_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveList_append_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_lemma_typed with source lines 275-284: explicit ys xs a n heap c limit ys3 xs3 a3 n3 heap3 c3 in HOL order, the run equality premise and the existential append xs3 = xs ++ xs1 for the copied heap. Length note: HOL is 10 lines (275-284); Lean is 12 lines plus the existing gcMoveList_preserves_prefix helper (26 lines total, about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_loop_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveLoop_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_loop_thm_typed with source lines 285-365: explicit h1 h2 a n heap c then free limit heap0 roots0 in HOL order, the gc_inv premise, and the existential loop result with SUBMAP and the empty-pending final gc_inv. SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 81 lines (285-365); Lean is 19 lines plus the existing scan helpers (about 2.5x total, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_inv_init",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcInv_init",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_inv_init_typed with source lines 366-376: free limit heap roots in HOL first-occurrence order, the empty initial state tuple ([],[],0,limit,heap,T,limit), and the iff reading of HOL's equality with heap_ok heap limit. gcInvTuple unfolds to the source-shaped clauses and the proof follows the source's empty-heap simplification."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared full_gc_thm_typed with source lines 377-410: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential heap2 a2 heap3 with output root rename via ADDR_MAP heap_map1, FDOM membership and final gc_inv. FDOM is defined lookup over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 34 lines (377-410); Lean is 19 lines reusing fullGc_invariant and the shared move/loop helpers (disclosed, with those helpers well over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "heap_lookup_IMP_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "heapLookup_imp_heapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source-local Q.prove statement captured as heap_lookup_IMP_heap_addresses_typed with source lines 411-419: explicit xs n x j in HOL order, premise heap_lookup j xs = SOME x and conclusion n + j in heap_addresses n xs. The Lean statement retains the generalized shifted form stated in the source before the script's later zero specialisation; the proof uses heapLookup_split and the heap-address append law."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_LENGTH",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_LENGTH",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared full_gc_LENGTH_typed with source lines 419-428: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential roots2 heap2 with full_gc output equal to (roots2,heap2,heap_length heap2,T). The unused independent-type HOL existential a2 is omitted as vacuous and documented beside the declaration. Length note: HOL is 10 lines (419-428); Lean is 16 lines plus the shared fullGc_invariant helper (about 6x total, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_ok",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared full_gc_ok_typed with source lines 429-476: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential roots2 heap2 a2 with the full_gc run equality, a2 <= limit, roots_ok on heap2 ++ heap_expand (limit - a2) and heap_ok on that heap. Length note: HOL is 48 lines (429-476); Lean is 42 lines plus the two related-heap helpers above (45 lines) and the shared fullGc_invariant/range/related helpers (about 206 lines total, about 4.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_related",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_related",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "fmap_as_finite_support_existentials": ["f"],
+  "reviewer": "Compared full_gc_related_typed with source lines 477-556: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and existential heap2, a2 and finite-map binder f with the full_gc root rename via ADDR_MAP (FAPPLY f), FDOM f as the reachable-address predicate over defined lookup, FRANGE f as existential lookup into the live data-element address predicate, the filtered heap length equation, gc_related f heap (heap2 ++ heap_expand (limit - a2)) and EVERY isDataElement heap2. The existential binder f is the canonical HolFiniteMapExact translation with its scope preserved, and the same-module codec witness holFmapAsFiniteSupportExistentialWitness_fullGc_related_f establishes its lookup and finite-support roundtrip. Length note: HOL is 80 lines (477-556); Lean is 28 lines plus the shared fullGc_invariant and gcInv_final helpers and witness (about 256 lines total, about 3.2x, disclosed over 2x)."
+},
+{
   "hol_path": "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml",
   "hol_name": "loc_ok_word_addr",
   "lean_path": "Flapjack/Compiler/Backend/DataToWord/Proofs/Gc/RootsValid.lean",

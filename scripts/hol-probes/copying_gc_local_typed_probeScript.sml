@@ -405,3 +405,18 @@ fun capture_val_quote label name =
 
 
 val _ = capture "heap_addresses_SNOC_typed" "heap_addresses_SNOC";
+val _ = capture "gc_inv_def_typed" "gc_inv_def";
+val _ = capture "DRESTRICT_heap_map_typed" "DRESTRICT_heap_map";
+val _ = capture "IN_FRANGE_typed" "IN_FRANGE";
+val _ = capture_qprove "NOT_IN_heap_addresses_typed" "NOT_IN_heap_addresses";
+val _ = capture "gc_move_thm_typed" "gc_move_thm";
+val _ = capture "gc_move_list_thm_typed" "gc_move_list_thm";
+val _ = capture "gc_move_list_APPEND_lemma_typed" "gc_move_list_APPEND_lemma";
+val _ = capture "gc_move_loop_thm_typed" "gc_move_loop_thm";
+val _ = capture "gc_inv_init_typed" "gc_inv_init";
+val _ = capture "full_gc_thm_typed" "full_gc_thm";
+val _ = capture_qprove "heap_lookup_IMP_heap_addresses_typed"
+  "heap_lookup_IMP_heap_addresses";
+val _ = capture "full_gc_LENGTH_typed" "full_gc_LENGTH";
+val _ = capture "full_gc_ok_typed" "full_gc_ok";
+val _ = capture "full_gc_related_typed" "full_gc_related";

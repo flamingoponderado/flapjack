@@ -11054,10 +11054,15 @@ HOL_PROBE_ONLY=<probe>_probeScript.sml scripts/hol-probes/regenerate.sh`.
 `gc_combined_datatype_typed_probe.out`, `copying_gc_local_typed_probe.out`,
 `gc_shared_local_typed_probe.out`, `target_props_local_typed_probe.out`,
 `word_sem_local_typed_probe.out`, `stack_props_local_typed_probe.out` and
-`lab_sem_local_typed_probe.out` (1+1+2+2+3+2+1 rows) capture the reviewed
+`lab_sem_local_typed_probe.out` (1+15+2+2+3+2+1 rows) capture the reviewed
 compiler/backend semantics and GC rows that earlier probes did not cover
-(task 187): the `gen_state` datatype (gc_combined); `heap_addresses_SNOC`
-(copying_gc); `heap_length_heap_filter_INSERT`, `heap_lookup_IMP_heap_filter`
+(task 187): the `gen_state` datatype (gc_combined); `heap_addresses_SNOC`,
+`gc_inv_def`, `DRESTRICT_heap_map`, `IN_FRANGE`, `NOT_IN_heap_addresses`,
+`gc_move_thm`, `gc_move_list_thm`, `gc_move_list_APPEND_lemma`,
+`gc_move_loop_thm`, `gc_inv_init`, `full_gc_thm`,
+`heap_lookup_IMP_heap_addresses`, `full_gc_LENGTH`, `full_gc_ok` and
+`full_gc_related` (copying_gc);
+`heap_length_heap_filter_INSERT`, `heap_lookup_IMP_heap_filter`
 (gc_shared); `enc_ok_not_empty`, `shift_interfer_intro` (targetProps);
 `termdep_rw`, `inst_clock` and the multi-line `gc_fun_type` Type abbreviation
 (wordSem; the generator now reads a `Type` body that continues on the following

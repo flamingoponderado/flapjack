@@ -14034,7 +14034,11 @@ run_probe gc_combined_datatype_typed_probeScript.sml gc_combined_datatype_typed_
   "$cake_dir/compiler/backend/gc"
 
 run_probe copying_gc_local_typed_probeScript.sml copying_gc_local_typed_probe.out \
-  heap_addresses_SNOC_typed \
+  heap_addresses_SNOC_typed gc_inv_def_typed DRESTRICT_heap_map_typed \
+  IN_FRANGE_typed NOT_IN_heap_addresses_typed gc_move_thm_typed \
+  gc_move_list_thm_typed gc_move_list_APPEND_lemma_typed gc_move_loop_thm_typed \
+  gc_inv_init_typed full_gc_thm_typed heap_lookup_IMP_heap_addresses_typed \
+  full_gc_LENGTH_typed full_gc_ok_typed full_gc_related_typed \
   "$cake_dir/compiler/backend/gc/copying_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 

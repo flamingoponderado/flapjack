@@ -337,7 +337,7 @@
     {"bytes": 1801, "out": "compiler_proof_probe.out", "rows": 3, "sha256": "4debf764ee885730bd953cbd275cdcb993e2742d573c9ffa95cdb6712a905079"},
     {"bytes": 89, "out": "consume_tok_probe.out", "rows": 2, "sha256": "3628b5bb6e2556bdd180085e91e22086ceaafbea5cc4491bcc8821cfcda4b837"},
     {"bytes": 4906, "out": "context_free_tree_probe.out", "rows": 19, "sha256": "5b5142d91aa71bd74e5ebdd767ea7ab4623ba653fe9a8381ddf0c24da4503542"},
-    {"bytes": 175, "out": "copying_gc_local_typed_probe.out", "rows": 1, "sha256": "0d550127321646aa41ab458ec082e8a5c549ef5a42145de7c5d959aedbd083a8"},
+    {"bytes": 6758, "out": "copying_gc_local_typed_probe.out", "rows": 15, "sha256": "29740248dc11cde6c532afb84a62143d9d0e09d51d88afdb2ea07af4175df225"},
     {"bytes": 9471, "out": "copying_gc_probe.out", "rows": 21, "sha256": "d5f6108f30bec801987c49402759dc587f32a39eab88e16752b456634c28d392"},
     {"bytes": 69, "out": "crep_alookup_compile_probe.out", "rows": 3, "sha256": "db8a1cf1b9ebd7cc3b245a46b5eee16e7c7b09ab0dff4f0b428522faaf6339cf"},
     {"bytes": 109, "out": "crep_arith_dest_const_probe.out", "rows": 7, "sha256": "1a9b24af8aa746dfd51294f8e224d19296129dc31aa8b043a5380b83efb12522"},

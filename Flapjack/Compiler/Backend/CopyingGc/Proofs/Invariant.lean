@@ -5,9 +5,12 @@ public import Flapjack.Compiler.Backend.GcShared.HeapSimilarity
 public import Flapjack.Compiler.Backend.GcShared.Reachability
 public import Flapjack.Compiler.Backend.GcShared.Related
 public import Flapjack.Compiler.Backend.GcShared.Filter
+public import Flapjack.Compiler.Backend.GcShared.HeapLookupFacts
 public import Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Reachability
 public import Flapjack.Compiler.Backend.GcShared.ForwardPtr
 public import Flapjack.Compiler.Backend.CopyingGc.Proofs.Append
+public import Flapjack.FiniteMap.DrestrictExact
+public import Flapjack.Misc.FiniteMapRange
 
 @[expose] public section
 
@@ -37,16 +40,30 @@ def gcInv {α β : Type}
       reachableAddresses roots0 heap0 i ∧
       ∀ ptr value, .pointer ptr value ∈ xs → j < heapLength h1 → f.lookup ptr ≠ none
 
-/-- The empty initial copying state satisfies the invariant exactly when the
-initial heap is well formed. This is a Flapjack proof about `gcInv`, which is
-not yet tagged as the original HOL definition. -/
-theorem gcInv_init {α β : Type} (heap : List (HeapElement α β))
-    (roots : List (HeapAddress α)) (limit : Nat) :
-    gcInv [] [] 0 limit heap true limit heap roots ↔ heapOk heap limit := by
+/-- HOL `gc_inv_def` in its tuple-argument shape. The clauses are those of the
+curried source-shaped `gcInv`, which uses the canonical finite-support
+forwarding map `heapMap` internally. -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_inv_def"]
+def gcInvTuple {α β : Type}
+    (state : List (HeapElement α β) × List (HeapElement α β) × Nat × Nat ×
+      List (HeapElement α β) × Bool × Nat)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α)) : Prop :=
+  match state with
+  | (h1, h2, a, n, heap, ok, limit) => gcInv h1 h2 a n heap ok limit heap0 roots0
+
+/-- HOL `gc_inv_init` ([local]): the empty initial copying state satisfies the
+invariant exactly when the initial heap is well formed. The free variables are
+bound in HOL first-occurrence order `limit heap roots`. -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_inv_init"]
+theorem gcInv_init {α β : Type} (limit : Nat) (heap : List (HeapElement α β))
+    (roots : List (HeapAddress α)) :
+    gcInvTuple ([], [], 0, limit, heap, true, limit) heap roots ↔ heapOk heap limit := by
   constructor
   · intro invariant
+    change gcInv [] [] 0 limit heap true limit heap roots at invariant
     exact invariant.2.2.2.2.2.1
   · intro good
+    change gcInv [] [] 0 limit heap true limit heap roots
     have noForward := good.2.1
     have emptyMap : ∀ key, (heapMap 0 heap).lookup key = none := by
       intro key
@@ -203,6 +220,137 @@ theorem heapAddresses_snoc {α β : Type} (xs : List (HeapElement α β))
   rw [heapAddresses_append]
   funext p
   simp [heapAddresses, Nat.add_comm]
+
+/-- Flapjack helper: every key defined in `heapMap offset heap` is at least
+`offset`. -/
+private theorem heapMap_keys_ge {α β : Type} (heap : List (HeapElement α β))
+    (offset key : Nat) (defined : (heapMap offset heap).lookup key ≠ none) :
+    offset ≤ key := by
+  induction heap generalizing offset with
+  | nil => simp [heapMap, HolFiniteMapExact.empty] at defined
+  | cons head tail ih =>
+    cases head with
+    | forwardPointer ptr d len =>
+      change ((heapMap (offset + len + 1) tail).update
+        (offset, ptr)).lookup key ≠ none at defined
+      by_cases same : offset = key
+      · omega
+      · have beq : (offset == key) = false := by simp [same]
+        have next : (heapMap (offset + len + 1) tail).lookup key ≠ none := by
+          simpa [HolFiniteMapExact.update, FUPDATE, beq] using defined
+        have ge := ih (offset + len + 1) next
+        omega
+    | unused len =>
+      have next : (heapMap (offset + (len + 1)) tail).lookup key ≠ none := by
+        simpa [heapMap, elLength] using defined
+      have ge := ih (offset + (len + 1)) next
+      omega
+    | dataElement ptrs len data =>
+      have next : (heapMap (offset + (len + 1)) tail).lookup key ≠ none := by
+        simpa [heapMap, elLength] using defined
+      have ge := ih (offset + (len + 1)) next
+      omega
+
+/-- Flapjack helper: a forwarding pointer in a heap supplies a defined key of
+its forwarding map whose image is that pointer. -/
+private theorem heapMap_lookup_of_forwardPointer_mem {α β : Type}
+    (heap : List (HeapElement α β)) (offset ptr : Nat) (d : α) (len : Nat)
+    (member : .forwardPointer ptr d len ∈ heap) :
+    ∃ key, (heapMap offset heap).lookup key = some ptr := by
+  induction heap generalizing offset with
+  | nil => simp at member
+  | cons head tail ih =>
+    cases head with
+    | forwardPointer p value l =>
+      simp only [List.mem_cons, HeapElement.forwardPointer.injEq] at member
+      rcases member with ⟨rfl, rfl, rfl⟩ | tailMember
+      · refine ⟨offset, ?_⟩
+        simp [heapMap, HolFiniteMapExact.update, FUPDATE]
+      · obtain ⟨key, found⟩ := ih (offset + l + 1) tailMember
+        have ge := heapMap_keys_ge tail (offset + l + 1) key (by rw [found]; simp)
+        have beq : (offset == key) = false := by
+          have ne : offset ≠ key := by omega
+          simp [ne]
+        refine ⟨key, ?_⟩
+        simpa [heapMap, HolFiniteMapExact.update, FUPDATE, beq] using found
+    | unused n =>
+      simp only [List.mem_cons] at member
+      rcases member with impossible | tailMember
+      · cases impossible
+      · obtain ⟨key, found⟩ := ih (offset + (n + 1)) tailMember
+        exact ⟨key, by simpa [heapMap, elLength] using found⟩
+    | dataElement ptrs n data =>
+      simp only [List.mem_cons] at member
+      rcases member with impossible | tailMember
+      · cases impossible
+      · obtain ⟨key, found⟩ := ih (offset + (n + 1)) tailMember
+        exact ⟨key, by simpa [heapMap, elLength] using found⟩
+
+/-- HOL `DRESTRICT_heap_map` ([local]): restricting the forwarding map away
+from a fresh lower key leaves it unchanged. Length note: HOL is 12 lines
+(96-107); Lean is 16 lines plus the new `heapMap_keys_ge` helper and existing
+forwarding-map codec (about 4.4x with the helper, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "DRESTRICT_heap_map"
+  (fmap_as_finite_support_result_observations :=
+    [heapMap, Flapjack.HolFiniteMapExact.drestrict])]
+theorem drestrict_heapMap {α β : Type} (heap : List (HeapElement α β))
+    (k : Nat) (n : Nat) (premise : n < k) :
+    HolFiniteMapExact.drestrict (heapMap k heap) ({n} : Set Nat)ᶜ = heapMap k heap := by
+  apply HolFiniteMapExact.ext_lookup
+  intro key
+  rw [Flapjack.HolFiniteMapExact.flookupDrestrict]
+  by_cases member : key ∈ ({n} : Set Nat)ᶜ
+  · simp [member]
+  · have eq : key = n := by simpa using member
+    subst key
+    have absent : (heapMap k heap).lookup n = none := by
+      cases found : (heapMap k heap).lookup n with
+      | none => rfl
+      | some value =>
+        have ge := heapMap_keys_ge heap k n (by rw [found]; simp)
+        omega
+    simp [member, absent]
+
+/-- HOL `IN_FRANGE` ([local], copying_gcScript): a forwarding pointer stored in
+the heap lies in the range of its forwarding map. The result-observation
+qualifier covers the imported `heapMap` result. Length note: HOL is 8 lines
+(108-115); Lean is 12 lines plus the new heap-map lookup helpers (about 6x
+with the helpers, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "IN_FRANGE"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem forwardPointer_mem_frange {α β : Type} (heap : List (HeapElement α β))
+    (n : Nat) (ptr : Nat) (d : α) (l : Nat)
+    (premise : .forwardPointer ptr d l ∈ heap) :
+    ptr ∈ holFrange (heapMap n heap) := by
+  obtain ⟨key, found⟩ := heapMap_lookup_of_forwardPointer_mem heap n ptr d l premise
+  rw [inFrange]
+  refine ⟨key, ?_, holFapply_of_lookup found⟩
+  change (heapMap n heap).lookup key ≠ none
+  rw [found]
+  simp
+
+/-- HOL `NOT_IN_heap_addresses` ([local], copying_gcScript): a heap's end is
+not one of its element starting addresses. -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "NOT_IN_heap_addresses"]
+theorem notInHeapAddresses {α β : Type} (xs : List (HeapElement α β)) (n : Nat) :
+    ¬ heapAddresses n xs (n + heapLength xs) := by
+  intro member
+  have bound := heapAddresses_less_heapLength xs n (n + heapLength xs) member
+  omega
+
+/-- HOL `heap_lookup_IMP_heap_addresses` (source-local lemma): a successful
+lookup selects an element whose shifted starting offset is in the address set.
+The source states the generalized shifted form before its specialisation to
+zero. -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "heap_lookup_IMP_heap_addresses"]
+theorem heapLookup_imp_heapAddresses {α β : Type} (xs : List (HeapElement α β))
+    (n : Nat) (x : HeapElement α β) (j : Nat)
+    (premise : heapLookup j xs = some x) :
+    heapAddresses n xs (n + j) := by
+  obtain ⟨before, after, rfl, rfl⟩ := heapLookup_split xs j x premise
+  rw [heapAddresses_append]
+  right
+  simp [heapAddresses]
 
 /-- The address immediately after a heap is fresh. This Flapjack proof step
 follows from the source heap-address upper bound. -/
@@ -739,7 +887,7 @@ theorem fullGc_invariant {α β : Type} (roots : List (HeapAddress α))
       fullGc (roots, heap, limit) = (addrMap (heapMap1 heap3) roots, heap2, a2, true) ∧
       (∀ ptr u, .pointer ptr u ∈ roots → (heapMap 0 heap3).lookup ptr ≠ none) ∧
       gcInv heap2 [] a2 (limit - a2) heap3 true limit heap roots := by
-  have initial := (gcInv_init heap roots limit).mpr heapGood
+  have initial := (gcInv_init limit heap roots).mpr heapGood
   have valid : ∀ ptr u, .pointer ptr u ∈ roots →
       isSomeDataOrForward (heapLookup ptr heap) ∧ reachableAddresses roots heap ptr := by
     intro ptr u member
@@ -970,14 +1118,264 @@ theorem fullGc_relation_clauses {α β : Type} (roots : List (HeapAddress α))
   · exact invariant.2.2.2.2.2.2.2.1
   · simpa using invariant.2.1.symm
 
-/-- Full collection establishes the original heap relation, reachable-domain
-and filtered-length properties. This source-shaped result remains untagged
-until the invariant's internal and existential finite-map representations
-can be recorded by the HOL reference infrastructure. -/
+/-- HOL `gc_move_thm` ([local], copying_gcScript): moving one root preserves
+the invariant, extends the forwarding map, preserves lookup observability and
+renames the root through the final map. The unused HOL existential `x3` of
+independent type is omitted as vacuous. Length note: HOL is 83 lines
+(134-216); Lean is 31 lines reusing the existing move-invariant helper proofs
+(about 6.8x with those helpers, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMove_thm {α β : Type} (h1 h2 : List (HeapElement α β)) (a n : Nat)
+    (heap : List (HeapElement α β)) (c : Bool) (limit : Nat)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (x : HeapAddress α)
+    (premise : gcInvTuple (h1, h2, a, n, heap, c, limit) heap0 roots0 ∧
+      (∀ (ptr : Nat) (u : α), x = .pointer ptr u →
+        isSomeDataOrForward (heapLookup ptr heap) ∧
+          reachableAddresses roots0 heap0 ptr)) :
+    ∃ h23 a3 n3 heap3 c3,
+      gcMove (x, h2, a, n, heap, c, limit) =
+        (addrApply (heapMap1 heap3) x, h23, a3, n3, heap3, c3) ∧
+      (∀ (ptr : Nat) (u : α), x = .pointer ptr u →
+        (heapMap 0 heap3).lookup ptr ≠ none) ∧
+      (∀ ptr : Nat, isSomeDataOrForward (heapLookup ptr heap) ↔
+        isSomeDataOrForward (heapLookup ptr heap3)) ∧
+      (∀ (i j : Nat), (heapMap 0 heap).lookup i = some j →
+        (heapMap 0 heap3).lookup i = some j) ∧
+      gcInvTuple (h1, h23, a3, n3, heap3, c3, limit) heap0 roots0 := by
+  obtain ⟨invariant, valid⟩ := premise
+  have oldInv : gcInv h1 h2 a n heap c limit heap0 roots0 := by
+    simpa [gcInvTuple] using invariant
+  obtain ⟨h23, a3, n3, heap3, c3, run, domain, observation, submap, nextInv⟩ :=
+    gcInv_move x h1 h2 heap heap0 a n limit c roots0 oldInv valid
+  refine ⟨h23, a3, n3, heap3, c3, run, domain, observation, submap, ?_⟩
+  simpa [gcInvTuple] using nextInv
+
+/-- HOL `gc_move_list_thm` ([local], copying_gcScript): moving a list of
+valid roots renames them through the final map and preserves the invariant.
+Length note: HOL is 32 lines (217-248); Lean is 29 lines plus the existing
+gcInv_moveList and shared move helpers (about 4x total, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_list_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α))
+    (h2 : List (HeapElement α β)) (a n : Nat) (heap : List (HeapElement α β))
+    (c : Bool) (h1 : List (HeapElement α β)) (limit : Nat)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInvTuple (h1, h2, a, n, heap, c, limit) heap0 roots0 ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ xs →
+        isSomeDataOrForward (heapLookup ptr heap) ∧
+          reachableAddresses roots0 heap0 ptr)) :
+    ∃ h23 a3 n3 heap3 c3,
+      gcMoveList (xs, h2, a, n, heap, c, limit) =
+        (addrMap (heapMap1 heap3) xs, h23, a3, n3, heap3, c3) ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ xs →
+        (heapMap 0 heap3).lookup ptr ≠ none) ∧
+      (∀ ptr : Nat, isSomeDataOrForward (heapLookup ptr heap) ↔
+        isSomeDataOrForward (heapLookup ptr heap3)) ∧
+      (∀ (i j : Nat), (heapMap 0 heap).lookup i = some j →
+        (heapMap 0 heap3).lookup i = some j) ∧
+      gcInvTuple (h1, h23, a3, n3, heap3, c3, limit) heap0 roots0 := by
+  obtain ⟨invariant, valid⟩ := premise
+  have oldInv : gcInv h1 h2 a n heap c limit heap0 roots0 := by
+    simpa [gcInvTuple] using invariant
+  obtain ⟨h23, a3, n3, heap3, c3, run, domain, observation, submap, nextInv⟩ :=
+    gcInv_moveList xs h1 h2 heap heap0 a n limit c roots0 oldInv valid
+  refine ⟨h23, a3, n3, heap3, c3, run, domain, observation, submap, ?_⟩
+  simpa [gcInvTuple] using nextInv
+
+/-- HOL `gc_move_list_APPEND_lemma` ([local], copying_gcScript): a root-list
+traversal appends some copied elements to its input copied heap. Length note:
+HOL is 10 lines (275-284); Lean is 12 lines plus the existing
+gcMoveList_preserves_prefix helper (26 lines total, about 2.6x, disclosed). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_list_APPEND_lemma"]
+theorem gcMoveList_append_lemma {α β : Type}
+    (ys : List (HeapAddress α)) (xs : List (HeapElement α β))
+    (a n : Nat) (heap : List (HeapElement α β)) (c : Bool) (limit : Nat)
+    (ys3 : List (HeapAddress α)) (xs3 : List (HeapElement α β))
+    (a3 n3 : Nat) (heap3 : List (HeapElement α β)) (c3 : Bool)
+    (premise : gcMoveList (ys, xs, a, n, heap, c, limit) =
+      (ys3, xs3, a3, n3, heap3, c3)) :
+    ∃ xs1 : List (HeapElement α β), xs3 = xs ++ xs1 := by
+  exact gcMoveList_preserves_prefix ys ys3 xs xs3 heap heap3 a n limit a3 n3 c c3 premise
+
+/-- HOL `gc_move_loop_thm` ([local], copying_gcScript): scanning all pending
+elements preserves the invariant and extends the forwarding map. Length note:
+HOL is 81 lines (285-365); Lean is 19 lines plus the existing scan helpers
+(about 2.5x total, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_loop_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveLoop_thm {α β : Type} (h1 h2 : List (HeapElement α β))
+    (a n : Nat) (heap : List (HeapElement α β)) (c : Bool) (limit : Nat)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInvTuple (h1, h2, a, n, heap, c, limit) heap0 roots0) :
+    ∃ h13 a3 n3 heap3 c3,
+      gcMoveLoop (h1, h2, a, n, heap, c, limit) = (h13, a3, n3, heap3, c3) ∧
+      (∀ (i j : Nat), (heapMap 0 heap).lookup i = some j →
+        (heapMap 0 heap3).lookup i = some j) ∧
+      gcInvTuple (h13, [], a3, n3, heap3, c3, limit) heap0 roots0 := by
+  have oldInv : gcInv h1 h2 a n heap c limit heap0 roots0 := by
+    simpa [gcInvTuple] using premise
+  obtain ⟨h13, a3, n3, heap3, c3, run, submap, nextInv⟩ :=
+    gcInv_moveLoop h1 h2 heap heap0 a n limit c roots0 oldInv
+  refine ⟨h13, a3, n3, heap3, c3, run, submap, ?_⟩
+  simpa [gcInvTuple] using nextInv
+
+/-- HOL `full_gc_thm`: a well-formed input heap and valid roots run full
+copying collection to renamed roots, extend the forwarding map and obtain the
+final invariant with empty pending queues. Length note: HOL is 34 lines
+(377-410); Lean is 19 lines reusing fullGc_invariant and the shared move/loop
+helpers (disclosed, with those helpers well over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem fullGc_thm {α β : Type} (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (limit : Nat)
+    (premise : rootsOk roots heap ∧ heapOk heap limit) :
+    ∃ heap2 a2 heap3,
+      fullGc (roots, heap, limit) =
+        (addrMap (heapMap1 heap3) roots, heap2, a2, true) ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ roots →
+        (heapMap 0 heap3).lookup ptr ≠ none) ∧
+      gcInvTuple (heap2, [], a2, limit - a2, heap3, true, limit) heap roots := by
+  obtain ⟨rootOk, heapGood⟩ := premise
+  obtain ⟨heap2, a2, heap3, run, domain, invariant⟩ :=
+    fullGc_invariant roots heap limit rootOk heapGood
+  refine ⟨heap2, a2, heap3, run, domain, ?_⟩
+  simpa [gcInvTuple] using invariant
+
+/-- HOL `full_gc_LENGTH`: a successful full collection returns the copied heap
+length as its allocation position. The unused HOL existential `a2` of
+independent type is omitted as vacuous. Length note: HOL is 10 lines
+(419-428); Lean is 16 lines plus the shared fullGc_invariant helper (about
+6x total, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_LENGTH"]
+theorem fullGc_LENGTH {α β : Type} (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (limit : Nat)
+    (premise : rootsOk roots heap ∧ heapOk heap limit) :
+    ∃ roots2 : List (HeapAddress α), ∃ heap2 : List (HeapElement α β),
+      fullGc (roots, heap, limit) = (roots2, heap2, heapLength heap2, true) := by
+  obtain ⟨rootOk, heapGood⟩ := premise
+  obtain ⟨heap2, a2, heap3, run, _, invariant⟩ :=
+    fullGc_invariant roots heap limit rootOk heapGood
+  have allocated : a2 = heapLength heap2 := by simpa using invariant.2.1
+  refine ⟨addrMap (heapMap1 heap3) roots, heap2, ?_⟩
+  rw [allocated] at run
+  exact run
+
+/-- Flapjack helper for `full_gc_ok`: renamed roots point to data elements in
+a heap related by the forwarding map. -/
+private theorem rootsOk_of_gcRelated {α β : Type} (roots : List (HeapAddress α))
+    (heap heap2 : List (HeapElement α β)) (f : HolFiniteMapExact Nat Nat)
+    (related : gcRelated f heap heap2)
+    (domain : ∀ (ptr : Nat) (u : α), .pointer ptr u ∈ roots → f.lookup ptr ≠ none) :
+    rootsOk (addrMap (holFapply f) roots) heap2 := by
+  intro ptr u member
+  obtain ⟨old, oldMember, mapped⟩ := mem_addrMap roots (holFapply f) ptr u member
+  rw [← mapped]
+  exact related.1 old (domain old u oldMember)
+
+/-- Flapjack helper for `full_gc_ok`: a related heap whose data-address set is
+the forwarding-map range is well formed when its length matches the limit and
+it has no forwarding pointers. -/
+private theorem heapOk_of_gcRelated {α β : Type} (heap heap2 : List (HeapElement α β))
+    (f : HolFiniteMapExact Nat Nat) (limit : Nat)
+    (related : gcRelated f heap heap2)
+    (range : (fun target => ∃ ptr, f.lookup ptr = some target) =
+      (fun target => isSomeDataElement (heapLookup target heap2)))
+    (size : heapLength heap2 = limit) (noForward : heap2.filter isForwardPointer = []) :
+    heapOk heap2 limit := by
+  refine ⟨size, noForward, ?_⟩
+  intro xs len payload ptr u pair
+  obtain ⟨member, childMember⟩ := pair
+  obtain ⟨target, found⟩ := mem_imp_heapLookup heap2 (.dataElement xs len payload) member
+  have present : isSomeDataElement (heapLookup target heap2) := ⟨xs, len, payload, found⟩
+  obtain ⟨old, lookup⟩ := (congrFun range target).mpr present
+  have defined : f.lookup old ≠ none := by rw [lookup]; simp
+  obtain ⟨oldRoots, oldLen, oldData, oldFound⟩ := related.2.2.1 old defined
+  obtain ⟨mappedFound, oldChildren⟩ :=
+    related.2.2.2 old oldRoots oldLen oldData defined oldFound
+  have mappedEq : holFapply f old = target := holFapply_of_lookup lookup
+  rw [mappedEq] at mappedFound
+  have same : HeapElement.dataElement (addrMap (holFapply f) oldRoots) oldLen oldData =
+      .dataElement xs len payload := Option.some.inj (mappedFound.symm.trans found)
+  cases same
+  obtain ⟨child, originalMember, childEq⟩ := mem_addrMap oldRoots (holFapply f) ptr u childMember
+  rw [← childEq]
+  exact related.1 child (oldChildren child u originalMember)
+
+/-- HOL `full_gc_ok`: a well-formed input heap and valid roots yield a
+successful full collection with bounded allocation and a well-formed live heap
+consisting of copied data plus free space. Length note: HOL is 48 lines
+(429-476); Lean is 42 lines plus the two related-heap helpers above (45 lines)
+and the shared fullGc_invariant/range/related helpers (about 206 lines total,
+about 4.3x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_ok"]
+theorem fullGc_ok {α β : Type} (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (limit : Nat)
+    (premise : rootsOk roots heap ∧ heapOk heap limit) :
+    ∃ roots2 heap2 a2,
+      fullGc (roots, heap, limit) = (roots2, heap2, a2, true) ∧
+      a2 ≤ limit ∧
+      rootsOk roots2 (heap2 ++ heapExpand (limit - a2)) ∧
+      heapOk (heap2 ++ heapExpand (limit - a2)) limit := by
+  obtain ⟨rootOk, heapGood⟩ := premise
+  obtain ⟨heap2, a2, heap3, run, rootDomain, invariant⟩ :=
+    fullGc_invariant roots heap limit rootOk heapGood
+  let f := heapMap 0 heap3
+  have related := gcInv_final_related heap2 heap3 heap a2 (limit - a2) limit true roots invariant
+  have range := gcInv_final_range heap2 heap3 heap a2 (limit - a2) limit true roots invariant
+  have lengthEq : heapLength heap2 = a2 := by simpa using invariant.2.1.symm
+  have allData : ∀ element ∈ heap2, isDataElement element := invariant.2.2.2.2.2.2.2.1
+  have expandedRel : gcRelated f heap (heap2 ++ heapExpand (limit - a2)) :=
+    (DataToWord.Proofs.Memory.gcRelated_append_heapExpand f heap heap2 (limit - a2)).mpr related
+  have expandedRange : (fun target => ∃ ptr, f.lookup ptr = some target) =
+      (fun target => isSomeDataElement
+        (heapLookup target (heap2 ++ heapExpand (limit - a2)))) := by
+    change (fun target => ∃ ptr, (heapMap 0 heap3).lookup ptr = some target) = _
+    rw [range]
+    funext target
+    exact propext
+      (DataToWord.Proofs.Memory.isSomeDataElement_heapLookup_expand target heap2 (limit - a2)).symm
+  have within : a2 ≤ limit := by
+    rw [← invariant.1]
+    exact Nat.le_add_right _ _
+  have expandedSize : heapLength (heap2 ++ heapExpand (limit - a2)) = limit := by
+    rw [heapLength_append, heapLength_heapExpand, lengthEq]
+    exact invariant.1
+  have noForward : (heap2 ++ heapExpand (limit - a2)).filter isForwardPointer = [] := by
+    have h2filter := filter_isForwardPointer_eq_nil heap2 allData
+    have expFilter :
+        (heapExpand (limit - a2) : List (HeapElement α β)).filter isForwardPointer = [] := by
+      cases limit - a2 <;> simp [heapExpand, isForwardPointer]
+    simp [List.filter_append, h2filter, expFilter]
+  refine ⟨addrMap (heapMap1 heap3) roots, heap2, a2, run, within, ?_, ?_⟩
+  · exact rootsOk_of_gcRelated roots heap (heap2 ++ heapExpand (limit - a2)) f
+      expandedRel rootDomain
+  · exact heapOk_of_gcRelated heap (heap2 ++ heapExpand (limit - a2)) f limit
+      expandedRel expandedRange expandedSize noForward
+
+/-- Canonical-map witness for the `full_gc_related` existential binder `f`. -/
+theorem holFmapAsFiniteSupportExistentialWitness_fullGc_related_f
+    (f : HolFiniteMapExact Nat Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup = f.lookup ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- HOL `full_gc_related`: full collection establishes the abstract heap
+relation with an existential finite-support forwarding map `f`, its domain and
+range equalities, the filtered heap length and copied data-element shape.
+Length note: HOL is 80 lines (477-556); Lean is 28 lines plus the shared
+fullGc_invariant and gcInv_final helpers and witness (about 256 lines total,
+about 3.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_related"
+  (fmap_as_finite_support_existentials := [f])]
 theorem fullGc_related {α β : Type} (roots : List (HeapAddress α))
     (heap : List (HeapElement α β)) (limit : Nat)
-    (rootOk : rootsOk roots heap) (heapGood : heapOk heap limit) :
-    ∃ (heap2 : List (HeapElement α β)) (a2 : Nat) (f : HolFiniteMapExact Nat Nat),
+    (premise : rootsOk roots heap ∧ heapOk heap limit) :
+    ∃ (heap2 : List (HeapElement α β)) (a2 : Nat),
+      ∃ (f : HolFiniteMapExact Nat Nat),
       fullGc (roots, heap, limit) = (addrMap (holFapply f) roots, heap2, a2, true) ∧
       (fun ptr => f.lookup ptr ≠ none) = reachableAddresses roots heap ∧
       (fun target => ∃ ptr, f.lookup ptr = some target) =
@@ -985,7 +1383,9 @@ theorem fullGc_related {α β : Type} (roots : List (HeapAddress α))
       heapLength heap2 = heapLength (heapFilter (fun ptr => f.lookup ptr ≠ none) heap) ∧
       gcRelated f heap (heap2 ++ heapExpand (limit - a2)) ∧
       (∀ element ∈ heap2, isDataElement element) := by
-  obtain ⟨heap2, a2, heap3, run, rootDomain, invariant⟩ := fullGc_invariant roots heap limit rootOk heapGood
+  obtain ⟨rootOk, heapGood⟩ := premise
+  obtain ⟨heap2, a2, heap3, run, rootDomain, invariant⟩ :=
+    fullGc_invariant roots heap limit rootOk heapGood
   refine ⟨heap2, a2, heapMap 0 heap3, run, ?_, ?_, ?_, ?_, ?_⟩
   · exact gcInv_final_domain heap2 heap3 heap a2 (limit - a2) limit true roots invariant rootDomain
   · exact gcInv_final_range heap2 heap3 heap a2 (limit - a2) limit true roots invariant
