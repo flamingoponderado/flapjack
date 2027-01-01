@@ -276,7 +276,7 @@ theorem gcInv_fresh_bijection {α β : Type} (conf : Config β) (state : GcState
     exact injective i j ⟨hi, hj⟩ heq
   have bij := CopyingGc.finiteMap_bij_insert (heapMap 0 (before ++ .dataElement addresses len payload :: after))
     oldTargets (heapLength before) target sourceFresh targetFresh mapsInto injective' surjective
-  have newMap := heapMap_replace_data before after target len addresses payload value
+  have newMap := heapMap_replace_data target before value len after addresses payload
   rw [← newMap] at bij
   obtain ⟨newInto, newInjective, newSurjective⟩ := bij
   refine ⟨?_, ?_, ?_⟩
@@ -342,7 +342,7 @@ theorem gcInv_fresh_new_lookup {α β : Type} (conf : Config β) (state : GcStat
     exact heapLookup_prefix before0 after0 _
   have allocated := invariant.1
   refine ⟨before, after, heapEq, ptrEq, ?_, original, ?_⟩
-  · rw [ptrEq, heapMap_replace_data before after _ len addresses payload value]
+  · rw [ptrEq, heapMap_replace_data _ before value len after addresses payload]
     simp [HolFiniteMapExact.lookup_update, FUPDATE]
   · cases ref : conf.isRef payload with
     | false =>
@@ -715,7 +715,7 @@ theorem gcInv_fresh_post {α β : Type} (conf : Config β) (state : GcState α �
         exact False.elim (notFinal final)
     · have oldLookup : (heapMap 0 state.heap).lookup i = some j := by
         rw [heapEq]
-        rw [heapMap_replace_data before after _ len addresses payload value] at lookup
+        rw [heapMap_replace_data _ before value len after addresses payload] at lookup
         simpa [HolFiniteMapExact.lookup_update, FUPDATE, Ne.symm same] using lookup
       have prior := gcInv_fresh_old_lookup conf state heap0 roots0 before after len i j value addresses payload invariant heapEq oldLookup
       cases ref : conf.isRef payload <;> simpa [ref, List.append_assoc] using prior
@@ -783,7 +783,7 @@ theorem gcInv_move {α β : Type} (conf : Config β) (state : GcState α β)
         simpa [ptrEq] using reachable
       have mapped : (heapMap 0 forwarded).lookup ptr = some target := by
         dsimp only [forwarded]
-        rw [ptrEq, heapMap_replace_data before after target len addresses payload value]
+        rw [ptrEq, heapMap_replace_data target before value len after addresses payload]
         simp [HolFiniteMapExact.lookup_update, FUPDATE]
       have mapApply : heapMap1 next.heap ptr = target := by
         rw [nextHeap]

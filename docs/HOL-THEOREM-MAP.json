@@ -11358,7 +11358,7 @@
   "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
   "lean_name": "heapLength_heapFilterAux",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared heap_length_heap_filter_aux_typed: filtering by a base set enlarged with all element addresses preserves heap word length, with independent heap payload types and binder order n heap x."
+  "reviewer": "Compared heap_length_heap_filter_aux_typed: filtering by a base set enlarged with all element addresses preserves heap word length, with independent heap payload types and binder order n heap x. Length note: HOL is 13 lines (765-777); Lean is 28 lines (about 2.2x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
@@ -11374,7 +11374,7 @@
   "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
   "lean_name": "heapFilterAux_add_sing",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared heap_filter_aux_ADD_SING_typed, captured from HOL's source statement after its Q.SPEC 0 and SIMP_RULE std_ss specialization to base zero: heap_filter_aux n {e+n} heap = heap_filter_aux 0 {e} heap with binder order n e heap and independent heap payload types."
+  "reviewer": "Compared heap_filter_aux_ADD_SING_typed, captured from HOL's source statement after its Q.SPEC 0 and SIMP_RULE std_ss specialization to base zero: heap_filter_aux n {e+n} heap = heap_filter_aux 0 {e} heap with binder order n e heap and independent heap payload types. Length note: HOL is 7 lines (706-712); Lean is 16 lines (about 2.3x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
@@ -182020,5 +182020,158 @@
   "reviewer": "Source comparison with mw_ok_SND_i2mw_typed in word_bignum_proof_typed_probe.out: HOL's free variable fg : int is the only binder and the statement is mw_ok (SND (i2mw fg)). Lean binds fg : Int, renders mw_ok as the tagged mwOk, SND as the second projection .2, i2mw as the reviewed i2mw at BitVec width with NeZero, and the bool # α word list result as Bool × List (BitVec width); no finite-map carrier is involved. Proof unfolds i2mw to the magnitude n2mw fg.natAbs and applies mwOk_n2mw. Length note: HOL is 5 lines (2275-2279); Lean is 5 lines (about 1.0x)."
 },
 {"hol_path": "HOL/examples/machine-code/hoare-triple/tailrecScript.sml", "hol_name": "TAILREC_PRE_def", "lean_path": "Flapjack/Misc/Tailrec.lean", "lean_name": "TailrecPre", "statement_status": "reviewed_exact", "reviewer": "Source comparison against TAILREC_PRE_def_typed in tailrec_typed_probe.out: HOL binds f1, guard, precondition, x over one type α and defines TAILREC_PRE f1 guard precondition x as (∀ k, (∀ m, m < k ⇒ guard (FUNPOW f1 m x)) ⇒ precondition (FUNPOW f1 k x)) ∧ ∃ n, ¬ guard (FUNPOW f1 n x). Lean keeps that binder order and both clauses, renders HOL's bool-valued guard and precondition as α → Bool with guard (...) = true and = false for HOL's formula and negation, and renders FUNPOW f1 m x as (step^[m]) x. No hypothesis or carrier changes; the definition body is the same formula."},
-{"hol_path": "HOL/examples/machine-code/hoare-triple/tailrecScript.sml", "hol_name": "SHORT_TAILREC_PRE_def", "lean_path": "Flapjack/Misc/Tailrec.lean", "lean_name": "shortTailrecPre", "statement_status": "reviewed_exact", "reviewer": "Source comparison against SHORT_TAILREC_PRE_def_typed in tailrec_typed_probe.out: HOL binds f : α → (α + β) # bool and defines SHORT_TAILREC_PRE f as TAILREC_PRE (OUTL ∘ FST ∘ f) (ISL ∘ FST ∘ f) (SND ∘ f). Lean's shortStep, shortGuard and shortPrecondition are the three components (OUTL/FST, ISL/FST, SND), and shortTailrecPre f x is the Bool indicator of TailrecPre (shortStep f) (shortGuard f) (shortPrecondition f) x, with shortTailrecPre_eq_true_iff giving the truth equivalence. HOL's OUTL of an INR is unspecified while shortStep returns x there; that never matters because TAILREC_PRE stops at the first false guard and shortGuard is false on an INR, so the step value at an INR is never inspected. The Bool result renders HOL's bool-valued predicate; no other carrier, clause or hypothesis differs."}
+{"hol_path": "HOL/examples/machine-code/hoare-triple/tailrecScript.sml", "hol_name": "SHORT_TAILREC_PRE_def", "lean_path": "Flapjack/Misc/Tailrec.lean", "lean_name": "shortTailrecPre", "statement_status": "reviewed_exact", "reviewer": "Source comparison against SHORT_TAILREC_PRE_def_typed in tailrec_typed_probe.out: HOL binds f : α → (α + β) # bool and defines SHORT_TAILREC_PRE f as TAILREC_PRE (OUTL ∘ FST ∘ f) (ISL ∘ FST ∘ f) (SND ∘ f). Lean's shortStep, shortGuard and shortPrecondition are the three components (OUTL/FST, ISL/FST, SND), and shortTailrecPre f x is the Bool indicator of TailrecPre (shortStep f) (shortGuard f) (shortPrecondition f) x, with shortTailrecPre_eq_true_iff giving the truth equivalence. HOL's OUTL of an INR is unspecified while shortStep returns x there; that never matters because TAILREC_PRE stops at the first false guard and shortGuard is false on an INR, so the step value at an INR is never inspected. The Bool result renders HOL's bool-valued predicate; no other carrier, clause or hypothesis differs."},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMove_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_IMP_typed: explicit x x' state state' with free conf last, and all six conjuncts in HOL order (h1, r3, r2, r1 equal; h2 prefix and r4 suffix rendered as List.IsPrefix state.h2 state'.h2 and List.IsSuffix state.r4 state'.r4 as in the reviewed gc_move_list_IMP row)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_map_ForwardPointer_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Properties.lean",
+  "lean_name": "heapMap_replace_data",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared heap_map_ForwardPointer_lemma_typed: explicit ptr followed by free ha a l hb ys d in first-occurrence order, the same heap_map definitions and update at (heap_length ha, ptr), rendered with the reviewed heapMap producer and HolFiniteMapExact.update; independent heap address and payload carriers."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "isSomeDataOrForward_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapSimilarity.lean",
+  "lean_name": "isSomeDataOrForward_replace'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeDataOrForward_lemma_typed: the gen_gc duplicate keeps HOL's explicit ha ptr and free ys l d hb a u order, DataElement and ForwardPointer cons forms, and the same iff as the already-tagged gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "not_in_heapAddresses_self",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_typed: forall xs n, n + heap_length xs is not in heap_addresses n xs, with independent heap carriers; proved from the reviewed bound lemma."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses_gt",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "not_in_heapAddresses_gt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_gt_typed: explicit xs m n p with the third HOL variable n inferred at the independent unused type gamma, premise heap_length xs + p <= m, and conclusion not heap_addresses p xs m."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "IMP_if_equal",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc.lean",
+  "lean_name": "imp_if_equal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IMP_if_equal_typed: explicit b1 b2 and x1 x2 y1 y2 at one independent type, one conjunction premise with b1 = b2, bool implication to each branch equality, and the conditional equality conclusion."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_length_heap_expand",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapLength_heapExpand'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_length_heap_expand_typed: the gen_gc duplicate has the same forall l and heap_length (heap_expand l) = l over independent heap carriers as the already-tagged gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "ADDR_MAP_EQ",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/AddressMap.lean",
+  "lean_name": "addrMap_eq'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ADDR_MAP_EQ_typed: explicit xs followed by free f g, agreement on every Pointer p d in xs, and ADDR_MAP f xs = ADDR_MAP g xs; same statement as the reviewed gc_shared rule."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_APPEND_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMoveList_append_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_lemma_typed: explicit ys state, free conf ys' state', and the existential h2' r4' with state'.h2 = state.h2 ++ h2' and state'.r4 = r4' ++ state.r4."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_addresses_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapAddresses_append'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_addresses_APPEND_typed: the gen_gc duplicate keeps forall xs ys n and the UNION rendered as the same pointwise disjunction of address predicates as the reviewed gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_addresses_APPEND_IN",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapAddresses_append_in",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_addresses_APPEND_IN_typed: explicit xs ys n j, membership in heap_addresses n (xs ++ ys) implies membership in either heap with the second base shifted by heap_length xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "GREATER_IMP_heap_lookup",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_greater_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared GREATER_IMP_heap_lookup_typed: explicit ys xs j, premise heap_length (xs ++ ys) <= j + heap_length ys, and lookup in the concatenation equal to the relative lookup in ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_IMP_heap_addresses_GEN",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_imp_heapAddresses_gen",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_IMP_heap_addresses_GEN_typed: explicit xs n x j, a successful relative lookup yields n + j in heap_addresses n xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_AND_APPEND_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_and_append_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_AND_APPEND_IMP_typed: explicit xs n ys d d1 and one conjunction premise giving the same successful lookup at n in xs and xs ++ ys, with conclusion d1 = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_AND_PREPEND_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_and_prepend_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_AND_PREPEND_IMP_typed: explicit n xs ys d d1 and one conjunction premise comparing the lookup at n in ys with the lookup at heap_length xs + n in xs ++ ys, concluding d1 = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "FILTER_isForward_heap_expand_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "filter_heapExpand_isForward",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FILTER_isForward_heap_expand_lemma_typed: forall n, filtering heap_expand n by isForwardPointer yields the empty list over independent heap carriers."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_CONS_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_cons_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_CONS_IMP_typed: free variables in first-occurrence order j ys z x, premise heap_lookup j ys = SOME z, and conclusion with offset j + heap_length [x] in x :: ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_PREPEND_EXTEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_prepend_extend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_PREPEND_EXTEND_typed: explicit xs j ys z, a successful lookup at j in ys gives the same element at heap_length xs + j in xs ++ ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "IN_heap_addresses_LESS",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "in_heapAddresses_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IN_heap_addresses_LESS_typed: explicit heap n k, membership in heap_addresses k heap gives k <= n and n < k + heap_length heap, matching the existing base and upper bound lemmas."
+}
 ]

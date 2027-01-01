@@ -101,7 +101,7 @@ theorem heapMap_forward_submap {α β : Type} (before after : List (HeapElement 
     subst key
     rw [absent] at old
     contradiction
-  rw [heapMap_replace_data before after target len roots data value]
+  rw [heapMap_replace_data target before value len after roots data]
   simp [HolFiniteMapExact.lookup_update, FUPDATE, ne, old]
 
 /-- Fresh forwarding leaves the total map application unchanged at every
@@ -301,7 +301,7 @@ theorem gcInv_move_fresh_bij {α β : Type}
       (fun p => heapAddresses 0 (h1 ++ h2) p ∨ p = a) := by
     rw [← List.append_assoc, heapAddresses_snoc]
     simp [← allocated]
-  have newMap := heapMap_replace_data before after a len ys data value
+  have newMap := heapMap_replace_data a before value len after ys data
   have bij := finiteMap_bij_insert (heapMap 0 (before ++ .dataElement ys len data :: after))
     (heapAddresses 0 (h1 ++ h2)) (heapLength before) a sourceFresh targetFresh
     mapsInto injective surjective
@@ -340,7 +340,7 @@ theorem gcInv_move_fresh_new_entry {α β : Type}
     simpa using heapLookup_prefix (h1 ++ h2) [] (.dataElement ys len data)
   have mapped : (heapMap 0 (before ++ .forwardPointer a value len :: after)).lookup
       (heapLength before) = some a := by
-    rw [heapMap_replace_data before after a len ys data value]
+    rw [heapMap_replace_data a before value len after ys data]
     simp [HolFiniteMapExact.lookup_update, FUPDATE]
   refine ⟨mapped, ys, len, data, originalFound, ?_, reachable, ?_⟩
   · simpa [notBefore] using copiedFound
@@ -364,7 +364,7 @@ theorem gcInv_move_fresh_old_entry {α β : Type}
       ∀ ptr u, .pointer ptr u ∈ xs → j < heapLength h1 →
         (heapMap 0 (before ++ .forwardPointer a value len :: after)).lookup ptr ≠ none := by
   have oldLookup : (heapMap 0 (before ++ .dataElement ys len data :: after)).lookup i = some j := by
-    rw [heapMap_replace_data before after a len ys data value] at newLookup
+    rw [heapMap_replace_data a before value len after ys data] at newLookup
     simpa [HolFiniteMapExact.lookup_update, FUPDATE, Ne.symm different] using newLookup
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, entries⟩ := invariant
   obtain ⟨xs, size, payload, oldFound, copiedFound, reach, children⟩ := entries i j oldLookup

@@ -16,6 +16,13 @@ theorem heapLength_heapExpand {α β : Type} (n : Nat) :
     heapLength (heapExpand n : List (HeapElement α β)) = n := by
   cases n <;> simp [heapExpand, heapLength, elLength]
 
+/-- Original gen_gcScript `heap_length_heap_expand`: the same statement as the
+gc_shared rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_length_heap_expand"]
+theorem heapLength_heapExpand' {α β : Type} (l : Nat) :
+    heapLength (heapExpand l : List (HeapElement α β)) = l :=
+  Flapjack.Compiler.Backend.heapLength_heapExpand l
+
 /-- Filtering by a predicate that covers every element address retains the
 heap. Shared by the GC proofs; no separately named HOL original. -/
 theorem heapFilterAux_of_covers {α β : Type} (heap : List (HeapElement α β))
@@ -53,7 +60,8 @@ theorem heapLength_heapFilter_addresses {α β : Type} (heap : List (HeapElement
 
 /-- Shifting the base and the selected address by the same offset does not
 change the filtered heap. HOL stores this at base zero after specializing its
-general base-indexed induction. -/
+general base-indexed induction. Length note: HOL is 7 lines (706-712); Lean is
+16 lines (about 2.3x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_filter_aux_ADD_SING"]
 theorem heapFilterAux_add_sing {α β : Type} (n e : Nat) (heap : List (HeapElement α β)) :
     heapFilterAux n (fun p => p = e + n) heap = heapFilterAux 0 (fun p => p = e) heap := by
@@ -85,7 +93,8 @@ theorem heapFilterAux_sing_zero {α β : Type} (heap : List (HeapElement α β))
     simp [heapFilterAux, nonzero, ih (n + elLength head) (by omega)]
 
 /-- Filtering a heap by a base set enlarged with all element addresses keeps
-the total word length. -/
+the total word length. Length note: HOL is 13 lines (765-777); Lean is 28
+lines (about 2.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_length_heap_filter_aux"]
 theorem heapLength_heapFilterAux {α β : Type} (n : Nat) (heap : List (HeapElement α β))
     (x : Nat → Prop) :

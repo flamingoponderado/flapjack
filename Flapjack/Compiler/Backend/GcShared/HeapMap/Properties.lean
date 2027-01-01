@@ -117,23 +117,26 @@ private theorem heapMapLookup_replace_data {α β : Type} (before suffix : List 
         have ne : base ≠ key := Ne.symm atBase
         simpa [heapMapLookup, heapLength, elLength, FUPDATE, ne, Nat.add_assoc] using recEq
 
-/-- Replacing a data element by a same-sized forwarding pointer updates its
-starting-address entry and leaves every other forwarding-map lookup unchanged.
-This Flapjack lemma isolates a step of the copying collector proof. -/
-theorem heapMap_replace_data {α β : Type} (before suffix : List (HeapElement α β))
-    (target len : Nat) (roots : List (HeapAddress α)) (data : β) (value : α) :
-    heapMap 0 (before ++ .forwardPointer target value len :: suffix) =
-      (heapMap 0 (before ++ .dataElement roots len data :: suffix)).update
-        (heapLength before, target) := by
+/-- Original `heap_map_ForwardPointer_lemma`: replacing a data element by a
+same-sized forwarding pointer updates its starting-address entry and leaves
+every other forwarding-map lookup unchanged. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_map_ForwardPointer_lemma"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem heapMap_replace_data {α β : Type} (ptr : Nat) (ha : List (HeapElement α β))
+    (a : α) (l : Nat) (hb : List (HeapElement α β))
+    (ys : List (HeapAddress α)) (d : β) :
+    heapMap 0 (ha ++ .forwardPointer ptr a l :: hb) =
+      (heapMap 0 (ha ++ .dataElement ys l d :: hb)).update
+        (heapLength ha, ptr) := by
   apply HolFiniteMapExact.ext_lookup
   intro key
   simp only [holFmapAsFiniteSupportResultWitness_heapMap, HolFiniteMapExact.lookup_update]
-  have lookupEq : (heapMap 0 (before ++ .dataElement roots len data :: suffix)).lookup =
-      heapMapLookup 0 (before ++ .dataElement roots len data :: suffix) := by
+  have lookupEq : (heapMap 0 (ha ++ .dataElement ys l d :: hb)).lookup =
+      heapMapLookup 0 (ha ++ .dataElement ys l d :: hb) := by
     funext address
     exact holFmapAsFiniteSupportResultWitness_heapMap 0 _ address
   rw [lookupEq]
-  simpa using heapMapLookup_replace_data before suffix 0 key target len roots data value
+  simpa using heapMapLookup_replace_data ha hb 0 key ptr l ys d a
 
 private theorem heapMapLookup_data_address {α β : Type} (before suffix : List (HeapElement α β))
     (base len : Nat) (roots : List (HeapAddress α)) (data : β) :

@@ -54,6 +54,16 @@ theorem isSomeDataOrForward_replace {α β : Type} (ha hb : List (HeapElement α
           isSomeDataElement, isSomeForwardPointer]
       · simp [heapLookup, zero, elLength, inside]
 
+/-- Original gen_gcScript `isSomeDataOrForward_lemma`: the same statement as
+the gc_shared rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "isSomeDataOrForward_lemma"]
+theorem isSomeDataOrForward_replace' {α β : Type} (ha : List (HeapElement α β))
+    (ptr : Nat) (ys : List (HeapAddress α)) (l : Nat) (d : β)
+    (hb : List (HeapElement α β)) (a : Nat) (u : α) :
+    isSomeDataOrForward (heapLookup ptr (ha ++ .dataElement ys l d :: hb)) ↔
+      isSomeDataOrForward (heapLookup ptr (ha ++ .forwardPointer a u l :: hb)) := by
+  simpa [List.append_assoc] using isSomeDataOrForward_replace ha hb ptr a l ys d u
+
 /-- A forwarded element preserves the original data element's size; all
 other elements remain unchanged. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heaps_similar_def"]

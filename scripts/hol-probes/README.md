@@ -11382,3 +11382,10 @@ is replayed from the pinned source over `ffiTheory` and the `llist` library;
 `exit_def` result-state type as an independent type variable. Regenerate with
 `HOL_PROBE_ONLY=simple_io_typed_probeScript.sml scripts/hol-probes/regenerate.sh`.
 This is source-review evidence, not a cross-language equivalence proof.
+
+`gen_gc_local_typed_probe.out` captures typed HOL statements from the pinned
+`gen_gcScript.sml` for its source-local heap lookup, address, filter and
+bookkeeping lemmas (parsed verbatim from the source) and for the exported
+main theorems. Regenerate with `HOL_PROBE_ONLY=gen_gc_local_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh`. This is source-review evidence, not a
+cross-language equivalence proof.
