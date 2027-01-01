@@ -28,7 +28,11 @@ private theorem oracleCodeEntries_eq_flatten {C : Type} (oracle : CompileOracle 
     simp only [List.flatMap_cons, List.map_cons, List.flatten_cons, ih]
 
 /-- Original `evaluate_code`: evaluation advances the oracle by a finite shift
-and installs exactly the oracle's auxiliary code entries. -/
+and installs exactly the oracle's auxiliary code entries.
+Length note: HOL is 12 lines (825-836); Lean is 38 lines (theorem and proof
+with the shared witness and flatten helper), about 3.2x. The oracle-code
+induction is in ClosSem/EvaluateOracleAdvance.lean (865 lines; HOL proves it
+in evaluate_code_lemma). -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "evaluate_code"
   (fmap_as_finite_support := [refs, code])]
 theorem evaluate_code {C F : Type} (xs : List ClosLang.Exp) (env : List ClosSem.Value)
@@ -52,7 +56,11 @@ theorem evaluate_code {C F : Type} (xs : List ClosLang.Exp) (env : List ClosSem.
   exact hkey.1 (hdisj key hkey.2)
 
 /-- Original `evaluate_app_code`: closure application advances the oracle by a
-finite shift and installs exactly the oracle's auxiliary code entries. -/
+finite shift and installs exactly the oracle's auxiliary code entries.
+Length note: HOL is 12 lines (838-849); Lean is 40 lines (theorem and proof
+with the shared witness and flatten helper), about 3.3x. The oracle-code
+induction is in ClosSem/EvaluateOracleAdvance.lean (865 lines; HOL proves it
+in evaluate_code_lemma). -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "evaluate_app_code"
   (fmap_as_finite_support := [refs, code])]
 theorem evaluate_app_code {C F : Type} (lopt : Option Nat) (f : ClosSem.Value)
