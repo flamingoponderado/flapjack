@@ -2380,7 +2380,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_genGc_related_f
 has the reachable source domain and live target range, preserves filtered
 length, and relates every copied object. The existential finite-map binder
 `f` is the canonical `HolFiniteMapExact` translation, covered by the
-existential qualifier and its codec witness. -/
+existential qualifier and its codec witness. Length note: HOL is 136 lines
+(1798-1933). Lean is 23 lines plus the gcInv_final/isFinal and witness helpers
+written for it (about 304 lines total, about 2.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_related"
   (fmap_as_finite_support_existentials := [f])]
 theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
@@ -2390,8 +2392,10 @@ theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddre
       genGc conf (roots, heap) = (addrMap (holFapply f) roots, state) ∧
       (fun ptr => f.lookup ptr ≠ none) = reachableAddresses roots heap ∧
       (fun target => ∃ ptr, f.lookup ptr = some target) =
-        (fun target => isSomeDataElement (heapLookup target (state.h1 ++ heapExpand state.n ++ state.r1))) ∧
-      heapLength (state.h1 ++ state.r1) = heapLength (heapFilter (fun ptr => f.lookup ptr ≠ none) heap) ∧
+        (fun target => isSomeDataElement
+          (heapLookup target (state.h1 ++ heapExpand state.n ++ state.r1))) ∧
+      heapLength (state.h1 ++ state.r1) =
+        heapLength (heapFilter (fun ptr => f.lookup ptr ≠ none) heap) ∧
       gcRelated f heap (state.h1 ++ heapExpand state.n ++ state.r1) ∧
       ∀ element ∈ state.h1 ++ state.r1, isDataElement element := by
   obtain ⟨rootOk, heapGood⟩ := premise
