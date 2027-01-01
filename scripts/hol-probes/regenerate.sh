@@ -12613,6 +12613,7 @@ run_probe gen_gc_more_typed_probeScript.sml gen_gc_more_typed_probe.out \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 run_probe gen_gc_local_typed_probeScript.sml gen_gc_local_typed_probe.out \
+  heaps_similar_lemma_356_typed \
   gc_move_IMP_typed heap_map_ForwardPointer_lemma_typed isSomeDataOrForward_lemma_typed \
   NOT_IN_heap_addresses_typed NOT_IN_heap_addresses_gt_typed IMP_if_equal_typed \
   heap_length_heap_expand_typed ADDR_MAP_EQ_typed gc_move_list_APPEND_lemma_typed \
@@ -13714,7 +13715,9 @@ run_probe word_props_local_typed_probeScript.sml word_props_local_typed_probe.ou
   "$cake_dir/compiler/backend/semantics/wordPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 run_probe gen_gc_partial_local_typed_probeScript.sml gen_gc_partial_local_typed_probe.out \
-  gc_move_data_r1_typed gc_move_ref_list_IMP_typed partial_gc_IMP_typed \
+  gc_move_data_r1_typed gc_move_data_r1_796_typed gc_move_data_r1_884_typed \
+  gc_move_ref_list_heap_length_643_typed el_length_to_gen_heap_element_902_typed \
+  gc_move_ref_list_IMP_typed partial_gc_IMP_typed \
   partial_gc_IMP_exported_typed to_gen_heap_list_heap_length_typed has_old_ptr_APPEND_typed \
   heap_segment_length_typed gc_move_list_APPEND_typed gc_move_list_r1_typed \
   to_gen_heap_address_11_typed MAP_to_gen_heap_address_11_typed gc_forward_ptr_data_pres_typed \

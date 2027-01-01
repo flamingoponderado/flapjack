@@ -335,9 +335,10 @@ fun capture_val_quote label name =
 
 
 (*
- * gen_gc_partialScript.sml declares `Theorem gc_move_data_r1[local]` three
- * times (796, 884, 1137); the reviewed row is the 1137 occurrence, which is
- * the one the manifest tag cites. Capture that exact declaration.
+ * gen_gc_partialScript.sml declares several names more than once. Capture
+ * the duplicate declarations at their exact source lines: gc_move_data_r1 at
+ * 796, 884 and 1137; gc_move_ref_list_heap_length at 643; and
+ * el_length_to_gen_heap_element at 902.
  *)
 fun statement_at lineno =
   let
@@ -353,6 +354,10 @@ fun capture_at label lineno =
   in (print (label ^ "="); print_term tm; print "\n") end;
 
 val _ = capture_at "gc_move_data_r1_typed" 1137;
+val _ = capture_at "gc_move_data_r1_796_typed" 796;
+val _ = capture_at "gc_move_data_r1_884_typed" 884;
+val _ = capture_at "gc_move_ref_list_heap_length_643_typed" 643;
+val _ = capture_at "el_length_to_gen_heap_element_902_typed" 902;
 
 val _ = capture "gc_move_ref_list_IMP_typed" "gc_move_ref_list_IMP";
 val _ = capture "partial_gc_IMP_typed" "partial_gc_IMP";

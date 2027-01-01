@@ -77,6 +77,20 @@ fun capture label name =
   let val tm = Parse.Term [QUOTE (statement_of name)]
   in (print (label ^ "="); print_term tm; print "\n") end;
 
+fun statement_at lineno =
+  let
+    val body = List.drop (source_lines, lineno)
+    fun take [] = []
+      | take (l :: rest) =
+          if String.isPrefix "Proof" (strip_leading l) then []
+          else l :: take rest
+  in String.concatWith "\n" (take body) end;
+
+fun capture_at label lineno =
+  let val tm = Parse.Term [QUOTE (statement_at lineno)]
+  in (print (label ^ "="); print_term tm; print "\n") end;
+
+val _ = capture_at "heaps_similar_lemma_356_typed" 356;
 val _ = capture "gc_move_IMP_typed" "gc_move_IMP";
 val _ = capture "heap_map_ForwardPointer_lemma_typed" "heap_map_ForwardPointer_lemma";
 val _ = capture "isSomeDataOrForward_lemma_typed" "isSomeDataOrForward_lemma";

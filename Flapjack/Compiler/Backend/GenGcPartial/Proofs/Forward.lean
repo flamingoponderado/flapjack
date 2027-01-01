@@ -83,8 +83,9 @@ theorem gcMoveList_heapLength {α β : Type} (roots roots1 : List (HeapAddress �
 /-- Reference-object traversal preserves the heap's word length. The local HOL
 proof has not yet been replayed. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_ref_list_heap_length" 1123]
-theorem gcMoveRefList_heapLength {α β γ : Type} (conf : Config γ)
+theorem gcMoveRefList_heapLength {α β γ : Type}
     (refs refs1 : List (HeapElement α β)) (state state1 : GcState α γ)
+    (conf : Config γ)
     (run : gcMoveRefList conf state refs = (refs1, state1)) :
     heapLength state.heap = heapLength state1.heap := by
   induction refs generalizing state refs1 state1 with
@@ -103,6 +104,18 @@ theorem gcMoveRefList_heapLength {α β γ : Type} (conf : Config γ)
       obtain ⟨_, rfl⟩ := run
       exact (gcMoveList_heapLength roots roots1 conf state middle headRun).trans
         (ih (state := middle) (refs1 := tail1) (state1 := final) tailRun)
+
+/-- HOL `gc_move_ref_list_heap_length` (source line 643): the duplicate
+declaration with the same explicit binder order `h x state state'` and free
+`conf`. Length note: HOL is 12 lines (643-654); Lean is a 6-line wrapper plus
+the 21-line 1123 proof (27 lines, about 2.3x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_ref_list_heap_length" 643]
+theorem gcMoveRefList_heapLength_643 {α β γ : Type}
+    (refs refs1 : List (HeapElement α β)) (state state1 : GcState α γ)
+    (conf : Config γ)
+    (run : gcMoveRefList conf state refs = (refs1, state1)) :
+    heapLength state.heap = heapLength state1.heap :=
+  gcMoveRefList_heapLength refs refs1 state state1 conf run
 
 /-- Traversing roots preserves the number of roots, including failure. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_length"]

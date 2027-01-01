@@ -2382,9 +2382,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_genGc_related_f
 has the reachable source domain and live target range, preserves filtered
 length, and relates every copied object. The existential finite-map binder
 `f` is the canonical `HolFiniteMapExact` translation, covered by the
-existential qualifier and its codec witness. Length note: HOL is 136 lines; Lean is 26 lines plus 1875 lines of untagged
-helper proofs (51 declarations, including genGc_invariant) = 1901 lines (about
-14.0x, disclosed over 2x). -/
+existential qualifier and its codec witness. Length note: HOL is 136 lines;
+Lean is 26 lines plus 1875 lines of untagged helper proofs (51 declarations,
+including genGc_invariant) = 1901 lines (about 14.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_related"
   (fmap_as_finite_support_existentials := [f])]
 theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddress α))

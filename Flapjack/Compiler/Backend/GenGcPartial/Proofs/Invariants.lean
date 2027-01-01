@@ -174,6 +174,15 @@ theorem elLength_toGenHeapElement {α β γ : Type} (conf : Config γ)
   cases element
   all_goals simp [toGenHeapElement, elLength]
 
+/-- HOL `el_length_to_gen_heap_element` ([local], source line 902): the same
+statement in the explicit-binder order `h` then free `conf`. Length note: HOL
+is 5 lines (902-906); Lean is 4 lines plus the 5-line 1775 proof (about 1.8x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "el_length_to_gen_heap_element" 902]
+theorem elLength_toGenHeapElement_local {α β γ : Type} (element : HeapElement α β)
+    (conf : Config γ) :
+    elLength (toGenHeapElement conf element) = elLength element :=
+  elLength_toGenHeapElement conf element
+
 /-- Moving one root preserves the collector relation (HOL `gc_move_inv`).
 
 The HOL proof is four lines of `every_case_tac` automation; the faithful
@@ -813,26 +822,27 @@ theorem map_toGenHeapAddress_11 {α β : Type} (x y : List (HeapAddress α))
   · intro h
     rw [h]
 
-/-- HOL `gc_move_list_APPEND` ([local]): moving a concatenated root list splits into the two
+/-- HOL `gc_move_list_APPEND` ([local]) for the major collector's
+`gen_gc$gc_move_list`: moving a concatenated root list splits into the two
 successive moves, with the results concatenated. Length note: HOL is 12 lines
 (759-770); Lean is 26 lines (about 2.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_APPEND"]
-theorem gcMoveList_append {α β : Type} (conf : Config β) (state0 : GcState α β)
+theorem gcMoveList_append {α β : Type} (conf : GenGc.Config β) (state0 : GcState α β)
     (xs ys : List (HeapAddress α)) (roots' : List (HeapAddress α)) (state' : GcState α β)
-    (h : gcMoveList conf state0 (xs ++ ys) = (roots', state')) :
-    ∃ roots1 roots2 state1,
-      gcMoveList conf state0 xs = (roots1, state1) ∧
-      gcMoveList conf state1 ys = (roots2, state') ∧
+    (h : GenGc.gcMoveList conf state0 (xs ++ ys) = (roots', state')) :
+    ∃ roots1 roots2, ∃ state1 : GcState α β,
+      GenGc.gcMoveList conf state0 xs = (roots1, state1) ∧
+      GenGc.gcMoveList conf state1 ys = (roots2, state') ∧
       roots' = roots1 ++ roots2 := by
   induction xs generalizing state0 roots' state' with
   | nil => exact ⟨[], roots', state0, rfl, h, by simp⟩
   | cons root roots ih =>
       rw [List.cons_append] at h
-      simp only [gcMoveList] at h
-      rcases h1 : gcMove conf state0 root with ⟨root1, state1⟩
+      simp only [GenGc.gcMoveList] at h
+      rcases h1 : GenGc.gcMove conf state0 root with ⟨root1, state1⟩
       rw [h1] at h
       dsimp only at h
-      rcases h2 : gcMoveList conf state1 (roots ++ ys) with ⟨roots2, state2⟩
+      rcases h2 : GenGc.gcMoveList conf state1 (roots ++ ys) with ⟨roots2, state2⟩
       rw [h2] at h
       dsimp only at h
       simp only [Prod.mk.injEq] at h
@@ -840,7 +850,7 @@ theorem gcMoveList_append {α β : Type} (conf : Config β) (state0 : GcState α
       rw [← hr, ← hs]
       obtain ⟨roots1, roots2', state1', h3, h4, h5⟩ := ih state1 roots2 state2 h2
       refine ⟨root1 :: roots1, roots2', state1', ?_, h4, ?_⟩
-      · simp [gcMoveList, h1, h3]
+      · simp [GenGc.gcMoveList, h1, h3]
       · rw [h5]
         rfl
 
@@ -2032,9 +2042,10 @@ in the major collector's heap.
 The HOL proof is about eighty lines of automation; the faithful rendering below
 adds the address-recognition and forwarding-map lemmas above, which have no
 HOL original. `FAPPLY f` is rendered with the canonical `holFapply`, covered by
-the finite-map parameter qualifier for `f`. Length note: HOL is 77 lines; Lean is 67 lines plus 211 lines of untagged
-helper proofs (12 declarations, including heapLookup_toGenHeapList) = 278
-lines (about 3.6x, disclosed over 2x). -/
+the finite-map parameter qualifier for `f`. Length note: HOL is 77 lines;
+Lean is 67 lines plus 211 lines of untagged helper proofs (12 declarations,
+including heapLookup_toGenHeapList) = 278 lines (about 3.6x, disclosed over
+2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
   "heap_lookup_by_f_isSomeData_lemma"
   (fmap_as_finite_support_parameters := [f])]
@@ -2145,9 +2156,9 @@ open Classical in
 /-- HOL `partial_gc_IMP` (`gen_gc_partialScript.sml:3204`): a successful partial
 collection exposes the old segment, preserves the root count, bounds the copied
 and reference heaps by the source heap, and relates every copied reference
-element to the current generation. Length note: HOL is 99 lines; Lean is 226 lines plus 31 lines of untagged
-helper proofs (1 declaration, including simpleRel_setRefs) = 257 lines (about
-2.6x, disclosed over 2x). -/
+element to the current generation. Length note: HOL is 99 lines; Lean is 226
+lines plus 31 lines of untagged helper proofs (1 declaration, including
+simpleRel_setRefs) = 257 lines (about 2.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_IMP" 3204]
 theorem partialGc_IMP_ok {α β : Type} (conf : Config β)
     (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
