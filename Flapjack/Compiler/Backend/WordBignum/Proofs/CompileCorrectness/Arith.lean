@@ -581,4 +581,433 @@ theorem compilePost_sub {width : Nat} [NeZero width] {β C F : Type}
   · simp [t2, tE, tD, tD1, tC, tB, tA, WordSemStateFiniteExact.setStore,
       WordSemStateFiniteExact.setVar]
 
+theorem compilePost_mul {width : Nat} [NeZero width] {β C F : Type}
+    (rec : Option (Mini (BitVec width))) (s : MiniState width)
+    (n1 n2 n3 n4 : Nat)
+    (hpreE : n3 ∈ s.regs.dom ∧ n4 ∈ s.regs.dom ∧ n1 ≠ n2) :
+    CompilePost (width := width) (β := β) (C := C) (F := F) rec s
+      (.mul n1 n2 n3 n4)
+      (.inr (regWrite n1
+        (some (singleMul (holFapply s.regs n3) (holFapply s.regs n4) 0).1)
+        (regWrite n2
+          (some (singleMul (holFapply s.regs n3) (holFapply s.regs n4) 0).2) s))) := by
+  intro n l i cs p1c l1 i1 cs1 cs2 t1 retVal p9 t0 frame hpre
+  rcases hpre with ⟨hcomp, hrel, hpos, hsyn, hsub, hrec, hloop, hget, hgood⟩
+  obtain ⟨hn3dom, hn4dom, _hn12⟩ := hpreE
+  have hsyn' := hsyn
+  simp only [syntaxOk, syntaxOkAux] at hsyn'
+  obtain ⟨hn1lt, hn2lt, _⟩ := hsyn'
+  rw [compile_mul] at hcomp
+  simp only [Prod.mk.injEq] at hcomp
+  rcases hcomp with ⟨hp1, hl1, hi1, hcs1⟩
+  subst p1c
+  subst l1
+  subst i1
+  subst cs1
+  let left := holFapply s.regs n3
+  let right := holFapply s.regs n4
+  let lowWord := BitVec.ofNat width (left.toNat * right.toNat)
+  let highWord := BitVec.ofNat width ((left.toNat * right.toNat) / 2 ^ width)
+  have hlow : left * right = lowWord := by
+    dsimp only [lowWord]
+    apply BitVec.eq_of_toNat_eq
+    simp [BitVec.toNat_mul]
+  have hsingle : singleMul left right 0 = (lowWord, highWord) := by
+    dsimp only [singleMul]
+    rw [hlow]
+    simp [highWord]
+  let sets : WordLangProgHOL (BitVec width) :=
+    .seq (.set (.temp (BitVec.ofNat 5 n2)) (.var i))
+      (.set (.temp (BitVec.ofNat 5 n1)) (.var (i + 1)))
+  let rest2 : WordLangProgHOL (BitVec width) :=
+    .seq (.inst (.arith (.longMul i (i + 1) (i + 2) (i + 3)))) sets
+  let rest1 : WordLangProgHOL (BitVec width) := seqTemp (i + 2) n3 rest2
+  let prog : WordLangProgHOL (BitVec width) := seqTemp (i + 3) n4 rest1
+  let tA := WordSemStateFiniteExact.setVar (i + 3) (.word right) t1
+  let tB := WordSemStateFiniteExact.setVar (i + 2) (.word left) tA
+  let tHigh := WordSemStateFiniteExact.setVar i (.word highWord) tB
+  let tD := WordSemStateFiniteExact.setVar (i + 1) (.word lowWord) tHigh
+  let tE := WordSemStateFiniteExact.setStore
+    (.temp (BitVec.ofNat 5 n2)) (.word highWord) tD
+  let t2 := WordSemStateFiniteExact.setStore
+    (.temp (BitVec.ofNat 5 n1)) (.word lowWord) tE
+  have hrelA : stateRel s tA cs2 t0 frame :=
+    stateRel_setVar s t1 cs2 t0 frame (i + 3) (.word right) hrel
+  have hrelB : stateRel s tB cs2 t0 frame :=
+    stateRel_setVar s tA cs2 t0 frame (i + 2) (.word left) hrelA
+  have hevalT1 : WordSemStateFiniteExact.evaluate prog t1 =
+      WordSemStateFiniteExact.evaluate rest1 tA := by
+    dsimp only [prog]
+    simpa only [tA, right] using
+      evaluate_seqTemp_val s t1 cs2 t0 frame hrel (i + 3) n4 rest1 hn4dom
+  have hevalT2 : WordSemStateFiniteExact.evaluate rest1 tA =
+      WordSemStateFiniteExact.evaluate rest2 tB := by
+    dsimp only [rest1]
+    simpa only [tA, tB, left] using
+      evaluate_seqTemp_val s tA cs2 t0 frame hrelA (i + 2) n3 rest2 hn3dom
+  have hgetLeft : WordSemStateFiniteExact.getVar (i + 2) tB =
+      some (.word left) := by
+    simp [tB, WordSemStateFiniteExact.getVarSetVar]
+  have hgetRight : WordSemStateFiniteExact.getVar (i + 3) tB =
+      some (.word right) := by
+    simp [tB, tA, WordSemStateFiniteExact.getVarSetVar]
+  have hevalInst : WordSemStateFiniteExact.evaluate
+      (.inst (.arith (.longMul i (i + 1) (i + 2) (i + 3)))) tB =
+      (none, tD) := by
+    have h := evaluate_longMul_inst i (i + 1) (i + 2) (i + 3) tB
+      left right hgetLeft hgetRight
+    simpa [tD, tHigh, lowWord, highWord] using h
+  have hgetHigh : WordSemStateFiniteExact.getVar i tD =
+      some (.word highWord) := by
+    simp [tD, tHigh, WordSemStateFiniteExact.getVarSetVar]
+  have hgetLow : WordSemStateFiniteExact.getVar (i + 1) tD =
+      some (.word lowWord) := by
+    simp [tD, WordSemStateFiniteExact.getVarSetVar]
+  have hwordHigh : WordSemStateFiniteExact.wordExp tD (.var i) =
+      some (.word highWord) := by
+    simp only [WordSemStateFiniteExact.wordExp, hgetHigh]
+  have hguard1 : ¬ ((.temp (BitVec.ofNat 5 n2) : WordStoreHOL) = .handler ∨
+      (.temp (BitVec.ofNat 5 n2) : WordStoreHOL) = .bitmapBase) := by
+    simp
+  have hevalSet1 : WordSemStateFiniteExact.evaluate
+      (.set (.temp (BitVec.ofNat 5 n2)) (.var i)) tD = (none, tE) := by
+    rw [evaluate_set_rebound, ite_eq_right hguard1, hwordHigh]
+  have hgetLowE : WordSemStateFiniteExact.getVar (i + 1) tE =
+      some (.word lowWord) := by
+    simpa [tE, WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.getVar]
+      using hgetLow
+  have hwordLowE : WordSemStateFiniteExact.wordExp tE (.var (i + 1)) =
+      some (.word lowWord) := by
+    simp only [WordSemStateFiniteExact.wordExp, hgetLowE]
+  have hguard2 : ¬ ((.temp (BitVec.ofNat 5 n1) : WordStoreHOL) = .handler ∨
+      (.temp (BitVec.ofNat 5 n1) : WordStoreHOL) = .bitmapBase) := by
+    simp
+  have hevalSet2 : WordSemStateFiniteExact.evaluate
+      (.set (.temp (BitVec.ofNat 5 n1)) (.var (i + 1))) tE = (none, t2) := by
+    rw [evaluate_set_rebound, ite_eq_right hguard2, hwordLowE]
+  have hevalSets : WordSemStateFiniteExact.evaluate sets tD = (none, t2) := by
+    simp only [sets, evaluate_seq_rebound, hevalSet1, hevalSet2]
+  have hevalRest2 : WordSemStateFiniteExact.evaluate rest2 tB = (none, t2) := by
+    dsimp only [rest2]
+    rw [evaluate_seq_rebound, hevalInst]
+    exact hevalSets
+  have hevalProg : WordSemStateFiniteExact.evaluate prog t1 = (none, t2) := by
+    rw [hevalT1, hevalT2, hevalRest2]
+  have hEvalFinal : WordSemStateFiniteExact.evaluate (.seq prog p9) t1 =
+      WordSemStateFiniteExact.evaluate p9 t2 := by
+    rw [evaluate_seq_rebound, hevalProg]
+  have hrelHigh : stateRel s tHigh cs2 t0 frame :=
+    stateRel_setVar s tB cs2 t0 frame i (.word highWord) hrelB
+  have hrelD : stateRel s tD cs2 t0 frame :=
+    stateRel_setVar s tHigh cs2 t0 frame (i + 1) (.word lowWord) hrelHigh
+  have hrelMid : stateRel (regWrite n2 (some highWord) s)
+      (WordSemStateFiniteExact.setStore (.temp (BitVec.ofNat 5 n2))
+        (.word highWord) tD) cs2 t0 frame :=
+    stateRel_regWrite_setStore s tD cs2 t0 frame n2 highWord hn2lt hrelD
+  have hrelFinal : stateRel
+      (regWrite n1 (some lowWord) (regWrite n2 (some highWord) s))
+      (WordSemStateFiniteExact.setStore (.temp (BitVec.ofNat 5 n1))
+        (.word lowWord) (WordSemStateFiniteExact.setStore
+          (.temp (BitVec.ofNat 5 n2)) (.word highWord) tD)) cs2 t0 frame :=
+    stateRel_regWrite_setStore (regWrite n2 (some highWord) s)
+      (WordSemStateFiniteExact.setStore (.temp (BitVec.ofNat 5 n2))
+        (.word highWord) tD) cs2 t0 frame n1 lowWord hn1lt hrelMid
+  refine ⟨t2, WordSemStateFiniteExact.evaluate p9 t2, hEvalFinal, ?_⟩
+  dsimp only
+  refine ⟨rfl, by omega, ?_, ?_, ?_, ?_⟩
+  · simp [t2, tE, tD, tHigh, tB, tA, WordSemStateFiniteExact.setStore,
+      WordSemStateFiniteExact.setVar]
+  · have hlocals : t2.locals =
+        sptInsert (i + 1) (.word lowWord)
+          (sptInsert i (.word highWord)
+            (sptInsert (i + 2) (.word left)
+              (sptInsert (i + 3) (.word right) t1.locals))) := by
+      simp [t2, tE, tD, tHigh, tB, tA, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar]
+    have h00 : (0 : Nat) ≠ i := by omega
+    have h01 : (0 : Nat) ≠ i + 1 := by omega
+    have h02 : (0 : Nat) ≠ i + 2 := by omega
+    have h03 : (0 : Nat) ≠ i + 3 := by omega
+    simp only [WordSemStateFiniteExact.getVar, hlocals]
+    rw [sptLookup_sptInsert_ne (i + 1) 0 (WordLocW.word lowWord) _ h01]
+    rw [sptLookup_sptInsert_ne i 0 (WordLocW.word highWord) _ h00]
+    rw [sptLookup_sptInsert_ne (i + 2) 0 (WordLocW.word left) _ h02]
+    rw [sptLookup_sptInsert_ne (i + 3) 0 (WordLocW.word right) t1.locals h03]
+    simpa [WordSemStateFiniteExact.getVar] using hget
+  · have hsingle' : singleMul (holFapply s.regs n3) (holFapply s.regs n4) 0 =
+        (lowWord, highWord) := by
+      simpa only [left, right] using hsingle
+    simp only [hsingle']
+    simpa [t2, tE] using hrelFinal
+  · simp [t2, tE, tD, tHigh, tB, tA, WordSemStateFiniteExact.setStore,
+      WordSemStateFiniteExact.setVar]
+
+private theorem nodup_five_consecutive (i : Nat) :
+    [i, i + 1, i + 2, i + 3, i + 4].Nodup := by
+  simp [List.nodup_cons, List.mem_cons]
+
+private theorem tempNe28 {a : Nat} (ha : a < 32) (h : a ≠ 28) :
+    (.temp (BitVec.ofNat 5 a) : WordStoreHOL) ≠ .temp (BitVec.ofNat 5 28) := by
+  intro heq
+  exact h ((temp_eq_iff ha (by omega)).mp heq)
+
+private theorem setStore28_lookup_ne {width : Nat} [NeZero width] {C F : Type}
+    (t : WordSemStateFiniteExact width C F) (w : BitVec width)
+    (key : WordStoreHOL)
+    (hne : key ≠ (.temp (BitVec.ofNat 5 28) : WordStoreHOL)) :
+    (WordSemStateFiniteExact.setStore (.temp (BitVec.ofNat 5 28)) (.word w) t).store.lookup
+      key = t.store.lookup key := by
+  unfold WordSemStateFiniteExact.setStore
+  simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, hne, ite_false]
+
+theorem compilePost_div {width : Nat} [NeZero width] {β C F : Type}
+    (rec : Option (Mini (BitVec width))) (s : MiniState width)
+    (n1 n2 n3 n4 n5 : Nat)
+    (hpreE : n3 ∈ s.regs.dom ∧ n4 ∈ s.regs.dom ∧ n5 ∈ s.regs.dom ∧
+      n1 ≠ n2 ∧ singleDivPre (holFapply s.regs n3) (holFapply s.regs n4)
+        (holFapply s.regs n5)) :
+    CompilePost (width := width) (β := β) (C := C) (F := F) rec s
+      (.div n1 n2 n3 n4 n5)
+      (.inr (regWrite n1
+        (some (singleDiv (holFapply s.regs n3) (holFapply s.regs n4)
+          (holFapply s.regs n5)).1)
+        (regWrite n2
+          (some (singleDiv (holFapply s.regs n3) (holFapply s.regs n4)
+            (holFapply s.regs n5)).2) s))) := by
+  intro n l i cs p1c l1 i1 cs1 cs2 t1 retVal p9 t0 frame hpre
+  rcases hpre with ⟨hcomp, hrel, hpos, hsyn, hsub, hrec, hloop, hget, hgood⟩
+  obtain ⟨hn3dom, hn4dom, hn5dom, hn12, hdivpre⟩ := hpreE
+  have hsyn' := hsyn
+  simp only [syntaxOk, syntaxOkAux] at hsyn'
+  obtain ⟨hn1lt, hn2lt, _⟩ := hsyn'
+  rw [compile_div] at hcomp
+  simp only [Prod.mk.injEq] at hcomp
+  rcases hcomp with ⟨hp1, hl1, hi1, hcs1⟩
+  subst p1c
+  subst l1
+  subst i1
+  subst cs1
+  let div3 := holFapply s.regs n3
+  let div4 := holFapply s.regs n4
+  let div5 := holFapply s.regs n5
+  let q := (singleDiv div3 div4 div5).1
+  let r := (singleDiv div3 div4 div5).2
+  have hsd : singleDiv div3 div4 div5 = (q, r) := by simp [q, r]
+  have hrel_copy := hrel
+  obtain ⟨hc, ha, hr, hcodeRel, hdivAssum, htd, h1, h2, h3, h4, h5, h6, h7, h8,
+    h9, h10, h11, h12, h13, h14⟩ := hrel_copy
+  have hprem : 0 < i ∧ 0 < i + 1 ∧ 0 < i + 2 ∧ 0 < i + 3 ∧ 0 < i + 4 ∧
+      [i, i + 1, i + 2, i + 3, i + 4].Nodup ∧ t1.code = t1.code ∧
+      t1.termdep ≠ 0 ∧ WordSemStateFiniteExact.getVar 0 t1 = some retVal ∧
+      singleDivPre div3 div4 div5 := by
+    refine ⟨by omega, by omega, by omega, by omega, by omega, ?_, rfl, htd, hget,
+      hdivpre⟩
+    exact nodup_five_consecutive i
+  obtain ⟨max, hDivEval0⟩ := hdivAssum t1 n l i (i + 1) (i + 2) (i + 3) (i + 4)
+    div3 div4 div5 retVal hprem
+  let t3 : WordSemStateFiniteExact width C F :=
+    { t1 with permute := (fun k => t1.permute (k + 1)), locals := .ln, stackMax := max }
+  let tCall := WordSemStateFiniteExact.setVar 0 retVal
+    (WordSemStateFiniteExact.setVar (i + 1) (.word r)
+      (WordSemStateFiniteExact.setVar i (.word q)
+        (WordSemStateFiniteExact.setStore (.temp (BitVec.ofNat 5 28))
+          (.word r) t3)))
+  let sets : WordLangProgHOL (BitVec width) :=
+    .seq (.set (.temp (BitVec.ofNat 5 n1)) (.var i))
+      (.set (.temp (BitVec.ofNat 5 n2)) (.var (i + 1)))
+  let dcode : WordLangProgHOL (BitVec width) :=
+    divCode n l i (i + 1) (i + 2) (i + 3) (i + 4)
+  let rest3 : WordLangProgHOL (BitVec width) := .seq dcode sets
+  let rest2 : WordLangProgHOL (BitVec width) := seqTemp (i + 2) n3 rest3
+  let rest1 : WordLangProgHOL (BitVec width) := seqTemp (i + 3) n4 rest2
+  let prog : WordLangProgHOL (BitVec width) := seqTemp (i + 4) n5 rest1
+  let tA := WordSemStateFiniteExact.setVar (i + 4) (.word div5) t1
+  let tB := WordSemStateFiniteExact.setVar (i + 3) (.word div4) tA
+  let tC := WordSemStateFiniteExact.setVar (i + 2) (.word div3) tB
+  let tE := WordSemStateFiniteExact.setStore
+    (.temp (BitVec.ofNat 5 n1)) (.word q) tCall
+  let t2 := WordSemStateFiniteExact.setStore
+    (.temp (BitVec.ofNat 5 n2)) (.word r) tE
+  have hDivEval : WordSemStateFiniteExact.evaluate dcode tC = (none, tCall) := by
+    have h := hDivEval0
+    simp only [hsd, dcode, tCall, tC, tB, tA, t3,
+      WordSemStateFiniteExact.setVar] at h ⊢
+    exact h
+  have hrelA : stateRel s tA cs2 t0 frame :=
+    stateRel_setVar s t1 cs2 t0 frame (i + 4) (.word div5) hrel
+  have hrelB : stateRel s tB cs2 t0 frame :=
+    stateRel_setVar s tA cs2 t0 frame (i + 3) (.word div4) hrelA
+  have hrelC : stateRel s tC cs2 t0 frame :=
+    stateRel_setVar s tB cs2 t0 frame (i + 2) (.word div3) hrelB
+  have hevalT1 : WordSemStateFiniteExact.evaluate prog t1 =
+      WordSemStateFiniteExact.evaluate rest1 tA := by
+    dsimp only [prog]
+    simpa only [tA, div5] using
+      evaluate_seqTemp_val s t1 cs2 t0 frame hrel (i + 4) n5 rest1 hn5dom
+  have hevalT2 : WordSemStateFiniteExact.evaluate rest1 tA =
+      WordSemStateFiniteExact.evaluate rest2 tB := by
+    dsimp only [rest1]
+    simpa only [tA, tB, div4] using
+      evaluate_seqTemp_val s tA cs2 t0 frame hrelA (i + 3) n4 rest2 hn4dom
+  have hevalT3 : WordSemStateFiniteExact.evaluate rest2 tB =
+      WordSemStateFiniteExact.evaluate rest3 tC := by
+    dsimp only [rest2]
+    simpa only [tB, tC, div3] using
+      evaluate_seqTemp_val s tB cs2 t0 frame hrelB (i + 2) n3 rest3 hn3dom
+  have hgetQ : WordSemStateFiniteExact.getVar i tCall = some (.word q) := by
+    have hi0 : i ≠ 0 := by omega
+    have hi1 : i ≠ i + 1 := by omega
+    simp only [WordSemStateFiniteExact.getVar, tCall, t3,
+      WordSemStateFiniteExact.setVar, WordSemStateFiniteExact.setStore]
+    rw [sptLookup_sptInsert_ne 0 i retVal
+      (sptInsert (i + 1) (WordLocW.word r) (sptInsert i (WordLocW.word q) .ln)) hi0]
+    rw [sptLookup_sptInsert_ne (i + 1) i (WordLocW.word r)
+      (sptInsert i (WordLocW.word q) .ln) hi1]
+    exact sptLookup_sptInsert_same i (WordLocW.word q) .ln
+  have hgetR : WordSemStateFiniteExact.getVar (i + 1) tCall = some (.word r) := by
+    have hi10 : i + 1 ≠ 0 := by omega
+    simp only [WordSemStateFiniteExact.getVar, tCall, t3,
+      WordSemStateFiniteExact.setVar, WordSemStateFiniteExact.setStore]
+    rw [sptLookup_sptInsert_ne 0 (i + 1) retVal
+      (sptInsert (i + 1) (WordLocW.word r) (sptInsert i (WordLocW.word q) .ln)) hi10]
+    exact sptLookup_sptInsert_same (i + 1) (WordLocW.word r)
+      (sptInsert i (WordLocW.word q) .ln)
+  have hwordQ : WordSemStateFiniteExact.wordExp tCall (.var i) =
+      some (.word q) := by
+    simp only [WordSemStateFiniteExact.wordExp, hgetQ]
+  have hguard1 : ¬ ((.temp (BitVec.ofNat 5 n1) : WordStoreHOL) = .handler ∨
+      (.temp (BitVec.ofNat 5 n1) : WordStoreHOL) = .bitmapBase) := by
+    simp
+  have hevalSet1 : WordSemStateFiniteExact.evaluate
+      (.set (.temp (BitVec.ofNat 5 n1)) (.var i)) tCall = (none, tE) := by
+    rw [evaluate_set_rebound, ite_eq_right hguard1, hwordQ]
+  have hgetRE : WordSemStateFiniteExact.getVar (i + 1) tE = some (.word r) := by
+    simpa [tE, WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.getVar]
+      using hgetR
+  have hwordRE : WordSemStateFiniteExact.wordExp tE (.var (i + 1)) =
+      some (.word r) := by
+    simp only [WordSemStateFiniteExact.wordExp, hgetRE]
+  have hguard2 : ¬ ((.temp (BitVec.ofNat 5 n2) : WordStoreHOL) = .handler ∨
+      (.temp (BitVec.ofNat 5 n2) : WordStoreHOL) = .bitmapBase) := by
+    simp
+  have hevalSet2 : WordSemStateFiniteExact.evaluate
+      (.set (.temp (BitVec.ofNat 5 n2)) (.var (i + 1))) tE = (none, t2) := by
+    rw [evaluate_set_rebound, ite_eq_right hguard2, hwordRE]
+  have hevalSets : WordSemStateFiniteExact.evaluate sets tCall = (none, t2) := by
+    simp only [sets, evaluate_seq_rebound, hevalSet1, hevalSet2]
+  have hevalRest3 : WordSemStateFiniteExact.evaluate rest3 tC = (none, t2) := by
+    dsimp only [rest3]
+    rw [evaluate_seq_rebound, hDivEval]
+    exact hevalSets
+  have hevalProg : WordSemStateFiniteExact.evaluate prog t1 = (none, t2) := by
+    rw [hevalT1, hevalT2, hevalT3, hevalRest3]
+  have hEvalFinal : WordSemStateFiniteExact.evaluate (.seq prog p9) t1 =
+      WordSemStateFiniteExact.evaluate p9 t2 := by
+    rw [evaluate_seq_rebound, hevalProg]
+  have hcallStore : tCall.store =
+      (WordSemStateFiniteExact.setStore
+        (.temp (BitVec.ofNat 5 28)) (.word r) t1).store := by
+    simp [tCall, t3, WordSemStateFiniteExact.setVar,
+      WordSemStateFiniteExact.setStore]
+  have hcallMemory : tCall.memory = t1.memory := by
+    simp [tCall, t3, WordSemStateFiniteExact.setVar,
+      WordSemStateFiniteExact.setStore]
+  have hcallDomain : tCall.mdomain = t1.mdomain := by
+    simp [tCall, t3, WordSemStateFiniteExact.setVar,
+      WordSemStateFiniteExact.setStore]
+  have hcallCode : tCall.code = t1.code := by
+    simp [tCall, t3, WordSemStateFiniteExact.setVar,
+      WordSemStateFiniteExact.setStore]
+  have hcallTermdep : tCall.termdep = t1.termdep := by
+    simp [tCall, t3, WordSemStateFiniteExact.setVar,
+      WordSemStateFiniteExact.setStore]
+  have hrelCall : stateRel s tCall cs2 t0 frame := by
+    have hIn1 : tempIn1 ≠ (.temp (BitVec.ofNat 5 28) : WordStoreHOL) := by
+      unfold tempIn1
+      exact tempNe28 (a := 31) (by omega) (by omega)
+    have hIn2 : tempIn2 ≠ (.temp (BitVec.ofNat 5 28) : WordStoreHOL) := by
+      unfold tempIn2
+      exact tempNe28 (a := 30) (by omega) (by omega)
+    have hOut : tempOut ≠ (.temp (BitVec.ofNat 5 28) : WordStoreHOL) := by
+      unfold tempOut
+      exact tempNe28 (a := 29) (by omega) (by omega)
+    have hlook1 : tCall.store.lookup tempIn1 = t1.store.lookup tempIn1 := by
+      rw [hcallStore]
+      exact setStore28_lookup_ne t1 r tempIn1 hIn1
+    have hlook2 : tCall.store.lookup tempIn2 = t1.store.lookup tempIn2 := by
+      rw [hcallStore]
+      exact setStore28_lookup_ne t1 r tempIn2 hIn2
+    have hlook3 : tCall.store.lookup tempOut = t1.store.lookup tempOut := by
+      rw [hcallStore]
+      exact setStore28_lookup_ne t1 r tempOut hOut
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+      ?_, ?_, ?_⟩
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using hc
+    · simpa [hlook1, hlook2, hlook3, hcallMemory, hcallDomain] using ha
+    · intro a v hv
+      obtain ⟨halt, hstore⟩ := hr a v hv
+      have hne : (.temp (BitVec.ofNat 5 a) : WordStoreHOL) ≠
+          .temp (BitVec.ofNat 5 28) := tempNe28 (by omega) (by omega)
+      have hlook : tCall.store.lookup (.temp (BitVec.ofNat 5 a)) =
+          t1.store.lookup (.temp (BitVec.ofNat 5 a)) := by
+        rw [hcallStore]
+        exact setStore28_lookup_ne t1 r _ hne
+      exact ⟨halt, by simpa [hlook] using hstore⟩
+    · simpa [hcallCode] using hcodeRel
+    · simpa [hcallCode] using hdivAssum
+    · simpa [hcallTermdep] using htd
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h1
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h2
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h3
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h4
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h5
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h6
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h7
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h8
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h9
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h10
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h11
+    · simpa [tCall, t3, WordSemStateFiniteExact.setVar,
+        WordSemStateFiniteExact.setStore] using h12
+    · simpa [hlook3] using h13
+    · intro name hname
+      have hne : name ≠ (.temp (BitVec.ofNat 5 28) : WordStoreHOL) :=
+        fun heq => hname (BitVec.ofNat 5 28) heq
+      have hlook : tCall.store.lookup name = t1.store.lookup name := by
+        rw [hcallStore]
+        exact setStore28_lookup_ne t1 r name hne
+      simpa [hlook] using h14 name hname
+  have hrelFinal : stateRel
+      (regWrite n1 (some q) (regWrite n2 (some r) s)) t2 cs2 t0 frame :=
+    stateRel_regWrite2_setStore_lowCarry s tCall cs2 t0 frame n1 n2 q r
+      hn1lt hn2lt hn12 hrelCall
+  refine ⟨t2, WordSemStateFiniteExact.evaluate p9 t2, hEvalFinal, ?_⟩
+  dsimp only
+  refine ⟨rfl, by omega, ?_, ?_, ?_, ?_⟩
+  · simp [t2, tE, tCall, t3, WordSemStateFiniteExact.setStore,
+      WordSemStateFiniteExact.setVar]
+  · have hlocals : t2.locals =
+        sptInsert 0 retVal
+          (sptInsert (i + 1) (.word r) (sptInsert i (.word q) .ln)) := by
+      simp [t2, tE, tCall, t3, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar]
+    simp only [WordSemStateFiniteExact.getVar, hlocals]
+    exact sptLookup_sptInsert_same 0 retVal
+      (sptInsert (i + 1) (.word r) (sptInsert i (.word q) .ln))
+  · simpa [t2, tE, div3, div4, div5, q, r] using hrelFinal
+  · simp [t2, tE, tCall, t3, WordSemStateFiniteExact.setStore,
+      WordSemStateFiniteExact.setVar]
+
 end Flapjack.Compiler.Backend.WordBignum
