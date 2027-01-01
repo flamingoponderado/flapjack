@@ -198,18 +198,48 @@ theorem gcMoveRefList_heapLength' {α β γ : Type} (conf : Config γ)
       simp only [heapLength, List.map_cons, List.sum_cons, elLength]
       rw [tailEq]
 
+/-- Original gen_gc_partialScript declaration `gc_forward_ptr_lookup_DataElement`
+(also present under the gen_gc path). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_forward_ptr_lookup_DataElement"]
+theorem gcForwardPtr_lookup_dataElement' {α β : Type} (hs : List (HeapElement α β))
+    (n : Nat) (x : Nat) (a : α) (heap : List (HeapElement α β))
+    (n1 : Nat) (xs : List (HeapAddress α)) (l' : Nat) (d : β)
+    (premise : gcForwardPtr n hs x a true = (heap, true) ∧
+      heapLookup n1 heap = some (.dataElement xs l' d)) :
+    heapLookup n1 hs = some (.dataElement xs l' d) := by
+  obtain ⟨run, found⟩ := premise
+  exact Flapjack.Compiler.Backend.gcForwardPtr_lookup_dataElement hs n x a heap n1 xs l' d
+    run found
+
+/-- Original gen_gc_partialScript declaration `gc_forward_ptr_APPEND` (also
+present under the data_to_word_gcProof path, with the same statement). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_forward_ptr_APPEND"]
+theorem gcForwardPtr_append' {α β : Type} (x0 : List (HeapElement α β)) (n : Nat)
+    (a1 : Nat) (a : α) (x1 : List (HeapElement α β))
+    (heap1 : List (HeapElement α β))
+    (run : gcForwardPtr n (x0 ++ x1) a1 a true = (heap1, true)) :
+    if n < heapLength x0 then
+      ∃ y0, gcForwardPtr n x0 a1 a true = (y0, true) ∧ heap1 = y0 ++ x1
+    else
+      ∃ y1, gcForwardPtr (n - heapLength x0) x1 a1 a true = (y1, true) ∧
+        heap1 = x0 ++ y1 :=
+  Flapjack.Compiler.Backend.gcForwardPtr_append x0 n a1 a x1 heap1 run
+
 /-- HOL `gc_forward_ptr_APPEND_APPEND` (`[local]`): an update confined to
     the middle segment of a three-way split rewrites only that segment and
     preserves its word length. -/
-theorem gcForwardPtr_appendAppend {α β : Type} (x0 x1 x2 : List (HeapElement α β))
-    (n a1 : Nat) (a : α) (heap1 : List (HeapElement α β))
-    (run : gcForwardPtr n (x0 ++ x1 ++ x2) a1 a true = (heap1, true))
-    (lower : heapLength x0 ≤ n) (upper : n < heapLength (x0 ++ x1)) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_forward_ptr_APPEND_APPEND"]
+theorem gcForwardPtr_appendAppend {α β : Type} (n : Nat)
+    (x0 x1 x2 : List (HeapElement α β)) (a1 : Nat) (a : α)
+    (heap1 : List (HeapElement α β))
+    (premise : gcForwardPtr n (x0 ++ x1 ++ x2) a1 a true = (heap1, true) ∧
+      heapLength x0 ≤ n ∧ n < heapLength (x0 ++ x1)) :
     ∃ y, heap1 = x0 ++ y ++ x2 ∧ heapLength y = heapLength x1 := by
-  have outer := gcForwardPtr_append (x0 ++ x1) n a1 a x2 heap1 run
+  obtain ⟨run, lower, upper⟩ := premise
+  have outer := gcForwardPtr_append' (x0 ++ x1) n a1 a x2 heap1 run
   rw [ite_eq_left upper] at outer
   obtain ⟨y0, runY0, heapEq⟩ := outer
-  have inner := gcForwardPtr_append x0 n a1 a x1 y0 runY0
+  have inner := gcForwardPtr_append' x0 n a1 a x1 y0 runY0
   have hnot : ¬ n < heapLength x0 := by omega
   rw [ite_eq_right hnot] at inner
   obtain ⟨y1, runY1, eqY1⟩ := inner
@@ -219,18 +249,20 @@ theorem gcForwardPtr_appendAppend {α β : Type} (x0 x1 x2 : List (HeapElement �
 
 /-- HOL `heap_segment_gc_forward_ptr` (`[local]`): an update that stays inside
     the `(k, l)` segment leaves the segment's outer parts unchanged. -/
-theorem heapSegment_gcForwardPtr {α β : Type} (heap heap1 : List (HeapElement α β))
-    (k l n a1 : Nat) (a : α) (x0 x1 x2 : List (HeapElement α β))
-    (segment : heapSegment (k, l) heap = some (x0, x1, x2))
-    (run : gcForwardPtr n heap a1 a true = (heap1, true))
-    (lower : k ≤ n) (upper : n < l) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_segment_gc_forward_ptr"]
+theorem heapSegment_gcForwardPtr {α β : Type} (k l : Nat)
+    (heap : List (HeapElement α β)) (x0 x1 x2 : List (HeapElement α β))
+    (n a1 : Nat) (a : α) (heap1 : List (HeapElement α β))
+    (premise : heapSegment (k, l) heap = some (x0, x1, x2) ∧
+      gcForwardPtr n heap a1 a true = (heap1, true) ∧ k ≤ n ∧ n < l) :
     ∃ y, heapSegment (k, l) heap1 = some (x0, y, x2) := by
+  obtain ⟨segment, run, lower, upper⟩ := premise
   obtain ⟨heapEq, firstLen, midLen, _⟩ := heapSegment_imp heap k l x0 x1 x2 segment
   rw [← heapEq] at run
   have lower' : heapLength x0 ≤ n := by omega
   have upper' : n < heapLength (x0 ++ x1) := by omega
   obtain ⟨y, heap1Eq, yLen⟩ :=
-    gcForwardPtr_appendAppend x0 x1 x2 n a1 a heap1 run lower' upper'
+    gcForwardPtr_appendAppend n x0 x1 x2 a1 a heap1 ⟨run, lower', upper'⟩
   have hlk : ¬ l < heapLength x0 := by omega
   have hsub : l - heapLength x0 = heapLength y := by
     rw [heapLength_append] at midLen

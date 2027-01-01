@@ -62,14 +62,17 @@ noncomputable def simpleRel {α β : Type} (conf : Config α) (s1 s2 : GcState �
   (hasBadRef conf s2 → hasBadRef conf s1)
 
 /-- The source relation is reflexive (HOL `simple_rel_refl`, `[local]`). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "simple_rel_refl"]
 theorem simpleRel_refl {α β : Type} (conf : Config α) (state : GcState β α) :
     simpleRel conf state state := by
   simp [simpleRel]
 
 /-- The source relation is transitive (HOL `simple_rel_trans`, `[local]`). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "simple_rel_trans"]
 theorem simpleRel_trans {α β : Type} (conf : Config α) (x1 x2 x3 : GcState β α)
-    (h12 : simpleRel conf x1 x2) (h23 : simpleRel conf x2 x3) :
+    (h : simpleRel conf x1 x2 ∧ simpleRel conf x2 x3) :
     simpleRel conf x1 x3 := by
+  obtain ⟨h12, h23⟩ := h
   simp only [simpleRel] at h12 h23 ⊢
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h12
   obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8⟩ := h23
@@ -145,6 +148,16 @@ theorem isSomeDataElement_toGenHeapElement {α β γ : Type} (conf : Config γ)
     isSomeDataElement (heapLookup ptr (heap.map (toGenHeapElement conf))) ↔
       isSomeDataElement (heapLookup ptr heap) := by
   simpa [toGenHeapList] using isSomeDataElement_toGenHeapList conf heap ptr
+
+/-- HOL `heap_lookup_to_gen_heap_element` ([local]): the same translated lookup
+equivalence under the source declaration's own name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
+  "heap_lookup_to_gen_heap_element"]
+theorem heapLookup_toGenHeapElement {α β γ : Type}
+    (heapCurrent : List (HeapElement α β)) (i : Nat) (conf : Config γ) :
+    isSomeDataElement (heapLookup i (heapCurrent.map (toGenHeapElement conf))) ↔
+      isSomeDataElement (heapLookup i heapCurrent) :=
+  isSomeDataElement_toGenHeapElement conf heapCurrent i
 
 /-- Translating a heap list preserves its encoded word length. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_length_to_gen_heap_element"]
@@ -321,10 +334,10 @@ theorem gcMove_inv {α β : Type} (root root' : HeapAddress α) (s1 s2 : GcState
                         | some triple =>
                             obtain ⟨x0, x1, x2⟩ := triple
                             obtain ⟨y, hseg⟩ :=
-                              heapSegment_gcForwardPtr s1.heap
+                              heapSegment_gcForwardPtr conf.genStart conf.refsStart s1.heap
+                                x0 x1 x2 ptr s1.a d
                                 (before ++ .forwardPointer s1.a d len :: after)
-                                conf.genStart conf.refsStart ptr s1.a d x0 x1 x2 seg runTrue
-                                hbounds.1 hbounds.2
+                                ⟨seg, runTrue, hbounds.1, hbounds.2⟩
                             rw [hseg]
                             simp only [seg] at balSeg
                             exact balSeg
@@ -372,7 +385,7 @@ theorem gcMoveList_inv {α β : Type} (roots roots' : List (HeapAddress α))
         gcMove_inv root rootMid s1 middle conf ⟨headRun, middleOk⟩
       have rest : simpleRel conf middle final :=
         ih (s1 := middle) (roots' := tail) (s2 := final) tailRun ok
-      exact simpleRel_trans conf s1 middle final head rest
+      exact simpleRel_trans conf s1 middle final ⟨head, rest⟩
 
 /-- Moving a list of reference elements preserves the collector relation (HOL
 `gc_move_ref_list_inv`). -/
@@ -411,7 +424,7 @@ theorem gcMoveRefList_inv {α β γ : Type} (refs refs' : List (HeapElement α �
             gcMoveList_inv pointers pointersMid s1 middle conf ⟨headRun, middleOk⟩
           have rest : simpleRel conf middle final :=
             ih (s1 := middle) (refs' := tail1) (s2 := final) tailRun ok
-          exact simpleRel_trans conf s1 middle final head rest
+          exact simpleRel_trans conf s1 middle final ⟨head, rest⟩
 
 /-- Scanning copied data preserves the collector relation (HOL
 `gc_move_data_inv`).  The HOL proof is about twenty lines of `every_case_tac`
@@ -541,8 +554,9 @@ theorem gcMoveData_inv {α β : Type} (conf : Config β) (s1 s2 : GcState α β)
         · obtain ⟨xs, size, data, ptr, ge, lt, lu, isref⟩ := hsecond
           rw [nextHeap] at lu
           exact Or.inr ⟨xs, size, data, ptr, ge, lt, lu, isref⟩
-    have rel12 : simpleRel conf state next := simpleRel_trans conf state middle next rel1 rel2
-    exact simpleRel_trans conf state next s2 rel12 rel3
+    have rel12 : simpleRel conf state next :=
+      simpleRel_trans conf state middle next ⟨rel1, rel2⟩
+    exact simpleRel_trans conf state next s2 ⟨rel12, rel3⟩
   | case4 state head tail heap bounded notData =>
     intro s2 run ok
     cases head with
@@ -560,6 +574,7 @@ theorem gcMoveData_inv {α β : Type} (conf : Config β) (s1 s2 : GcState α β)
 
 /-- HOL `roots_ok_APPEND`, a local helper: a root list whose concatenation is
 valid is valid on both halves. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "roots_ok_APPEND"]
 theorem rootsOk_append {α β γ : Type} (left right : List (HeapAddress α))
     (heap : List (HeapElement β γ)) :
     rootsOk (left ++ right) heap → rootsOk left heap ∧ rootsOk right heap := by
@@ -572,6 +587,7 @@ theorem rootsOk_append {α β γ : Type} (left right : List (HeapAddress α))
 
 /-- HOL `roots_ok_CONS`, a local helper: the tail of a valid root list is
 valid. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "roots_ok_CONS"]
 theorem rootsOk_cons {α β γ : Type} (head : HeapAddress α) (tail : List (HeapAddress α))
     (heap : List (HeapElement β γ)) :
     rootsOk (head :: tail) heap → rootsOk tail heap := by
@@ -580,6 +596,7 @@ theorem rootsOk_cons {α β γ : Type} (head : HeapAddress α) (tail : List (Hea
 
 /-- HOL `heap_segment_length`, a local helper: splitting at the two heap-length
 boundaries returns the three original heaps. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_segment_length"]
 theorem heapSegment_length {α β : Type} (h1 h2 h3 : List (HeapElement α β)) :
     heapSegment (heapLength h1, heapLength h1 + heapLength h2) (h1 ++ h2 ++ h3) =
       some (h1, h2, h3) := by
@@ -589,7 +606,8 @@ theorem heapSegment_length {α β : Type} (h1 h2 h3 : List (HeapElement α β)) 
 
 /-- HOL `APPEND_LENGTH_IMP`, a local helper: concatenations of equal length
 have equal halves. -/
-theorem appendLengthImp {α : Type} (a b c d : List α)
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "APPEND_LENGTH_IMP"]
+theorem appendLengthImp {α : Type} (a c b d : List α)
     (h : a ++ b = c ++ d ∧ a.length = c.length) : a = c ∧ b = d := by
   obtain ⟨heq, hlen⟩ := h
   have htake : a = c := by
@@ -602,7 +620,8 @@ theorem appendLengthImp {α : Type} (a b c d : List α)
 
 /-- HOL `ADDR_MAP_ID`, a local helper: an address renaming that fixes every
 pointer in the list leaves the list unchanged. -/
-theorem addrMap_id {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α))
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "ADDR_MAP_ID"]
+theorem addrMap_id {α : Type} (xs : List (HeapAddress α)) (f : Nat → Nat)
     (h : ∀ x u, .pointer x u ∈ xs → x = f x) : xs = addrMap f xs := by
   induction xs with
   | nil => rfl
@@ -623,7 +642,9 @@ theorem addrMap_id {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α))
           exact congrArg (List.cons (.pointer address value)) (ih htail)
 
 /-- HOL `heap_lookup_GT_FALSE`, a local helper: a lookup past the heap length
-cannot return a data element. -/
+cannot return a data element. Length note: HOL is 12 lines (1803-1814); Lean is
+26 lines (about 2.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_GT_FALSE"]
 theorem heapLookup_gt_false {α β : Type} (xs : List (HeapElement α β)) (n : Nat)
     (h : ¬ n < heapLength xs) : ¬ isSomeDataElement (heapLookup n xs) := by
   induction xs generalizing n with
@@ -651,8 +672,11 @@ theorem heapLookup_gt_false {α β : Type} (xs : List (HeapElement α β)) (n : 
           refine ih (n - elLength head) ?_ hsome
           omega
 
-theorem refsToRoots_append {α β γ : Type} (conf : Config β)
-    (xs ys : List (HeapElement α γ)) :
+/-- HOL `refs_to_roots_APPEND` ([local]): extracting reference roots distributes
+over concatenation. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "refs_to_roots_APPEND"]
+theorem refsToRoots_append {α β γ : Type} (xs ys : List (HeapElement α γ))
+    (conf : Config β) :
     refsToRoots conf (xs ++ ys) = refsToRoots conf xs ++ refsToRoots conf ys := by
   induction xs with
   | nil => rfl
@@ -663,10 +687,16 @@ theorem refsToRoots_append {α β γ : Type} (conf : Config β)
       | dataElement ptrs len payload =>
           simp only [refsToRoots, List.cons_append, List.append_assoc, ih]
 
-theorem hasOldPtr_append {α β γ : Type} (conf : Config α)
-    (xs ys : List (HeapElement β γ)) :
-    ∀ ptr, hasOldPtr conf (xs ++ ys) ptr ↔ hasOldPtr conf xs ptr ∨ hasOldPtr conf ys ptr := by
-  intro ptr
+/-- HOL `has_old_ptr_APPEND` ([local]): old-generation pointers of a
+concatenation are the union of those of the two heaps. Length note: HOL is
+7 lines (391-397); Lean is 18 lines (about 2.6x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "has_old_ptr_APPEND"]
+theorem hasOldPtr_append {α β γ : Type} (xs ys : List (HeapElement β γ))
+    (conf : Config α) :
+    hasOldPtr conf (xs ++ ys) =
+      fun ptr => hasOldPtr conf xs ptr ∨ hasOldPtr conf ys ptr := by
+  funext ptr
+  apply propext
   constructor
   · intro h
     obtain ⟨ptrs, len, payload, value, member, ptrMem, outside⟩ := h
@@ -680,11 +710,14 @@ theorem hasOldPtr_append {α β γ : Type} (conf : Config α)
     · exact ⟨ptrs, len, payload, value, List.mem_append_left _ member, ptrMem, outside⟩
     · exact ⟨ptrs, len, payload, value, List.mem_append_right _ member, ptrMem, outside⟩
 
-/-- HOL `MAP_to_gen_heap_address_11`: the address translation is injective. The HOL proof is a
-one-line `Cases \\ Cases_on y \\ fs [to_gen_heap_address_def] \\ rw [] \\ fs []`; this explicit
-case split of the two constructors and the three translation branches is the faithful rendering
-of the same case analysis (about 60x the HOL length, noted per the explicit-case-split rule). -/
-theorem toGenHeapAddress_11 {α β : Type} (conf : Config β) (x y : HeapAddress α)
+/-- HOL `to_gen_heap_address_11`: the address translation is injective. The HOL
+proof is a one-line `Cases \\ Cases_on y \\ fs [to_gen_heap_address_def] \\ rw
+[] \\ fs []`; this explicit case split of the two constructors and the three
+translation branches is the faithful rendering of the same case analysis.
+Length note: HOL is 7 lines (908-914); Lean is 72 lines (about 10.3x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "to_gen_heap_address_11"]
+theorem toGenHeapAddress_11 {α β : Type} (x y : HeapAddress α) (conf : Config β)
     (h : toGenHeapAddress conf x = toGenHeapAddress conf y) : x = y := by
   cases x with
   | data a =>
@@ -757,8 +790,33 @@ theorem toGenHeapAddress_11 {α β : Type} (conf : Config β) (x y : HeapAddress
                   injection hreal with hval
                   rw [hptr_eq, hval]
 
+/-- HOL `MAP_to_gen_heap_address_11` ([local]): mapping the injective address
+translation is injective on address lists. Length note: HOL is 8 lines
+(916-923); Lean is 18 lines (about 2.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "MAP_to_gen_heap_address_11"]
+theorem map_toGenHeapAddress_11 {α β : Type} (x y : List (HeapAddress α))
+    (conf : Config β) :
+    (x.map (toGenHeapAddress conf) = y.map (toGenHeapAddress conf)) ↔ x = y := by
+  constructor
+  · intro h
+    induction x generalizing y with
+    | nil =>
+      cases y with
+      | nil => rfl
+      | cons head tail => simp at h
+    | cons head tail ih =>
+      cases y with
+      | nil => simp at h
+      | cons head' tail' =>
+        simp only [List.map_cons, List.cons.injEq] at h
+        rw [toGenHeapAddress_11 head head' conf h.1, ih tail' h.2]
+  · intro h
+    rw [h]
+
 /-- HOL `gc_move_list_APPEND` ([local]): moving a concatenated root list splits into the two
-successive moves, with the results concatenated. -/
+successive moves, with the results concatenated. Length note: HOL is 12 lines
+(759-770); Lean is 26 lines (about 2.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_APPEND"]
 theorem gcMoveList_append {α β : Type} (conf : Config β) (state0 : GcState α β)
     (xs ys : List (HeapAddress α)) (roots' : List (HeapAddress α)) (state' : GcState α β)
     (h : gcMoveList conf state0 (xs ++ ys) = (roots', state')) :
@@ -787,10 +845,12 @@ theorem gcMoveList_append {α β : Type} (conf : Config β) (state0 : GcState α
         rfl
 
 /-- HOL `gc_forward_ptr_data_pres` ([local]): forwarding preserves data-element membership, up
-to the element found at the forwarded offset. -/
-theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : Nat) (dd : β)
-    (x : List (HeapElement α β)) (a : Nat) (ptr : Nat) (d : α) (ok : Bool)
-    (x' : List (HeapElement α β)) (ok' : Bool)
+to the element found at the forwarded offset. Length note: HOL is 15 lines
+(925-939); Lean is 37 lines (about 2.5x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_forward_ptr_data_pres"]
+theorem gcForwardPtr_data_pres {α β : Type} (x : List (HeapElement α β))
+    (a ptr : Nat) (d : α) (ok : Bool) (x' : List (HeapElement α β)) (ok' : Bool)
+    (xs : List (HeapAddress α)) (l : Nat) (dd : β)
     (h : gcForwardPtr a x ptr d ok = (x', ok')) :
     (HeapElement.dataElement xs l dd ∈ x ↔
       HeapElement.dataElement xs l dd ∈ x' ∨ heapLookup a x = some (.dataElement xs l dd)) := by
@@ -828,7 +888,8 @@ theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : 
 
 /-- HOL `FILTER_isForward_to_gen` ([local]): if the translated heap list has no forwarding
 pointers then neither does the source list. -/
-theorem filter_isForward_toGen {α β γ : Type} (conf : Config γ) (xs : List (HeapElement α β))
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "FILTER_isForward_to_gen"]
+theorem filter_isForward_toGen {α β γ : Type} (xs : List (HeapElement α β)) (conf : Config γ)
     (h : (toGenHeapList conf xs).filter isForwardPointer = []) :
     xs.filter isForwardPointer = [] := by
   induction xs with
@@ -848,6 +909,7 @@ theorem filter_isForward_toGen {α β γ : Type} (conf : Config γ) (xs : List (
 
 /-- HOL `isSomeData_to_gen_heap_IMP` ([local]): a data element found in the translated heap
 list is also found in the source heap. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "isSomeData_to_gen_heap_IMP"]
 theorem isSomeData_toGenHeap_imp {α β γ : Type} (xs : List (HeapElement α β)) (ptr : Nat)
     (conf : Config γ) (ys : List (HeapAddress (DataSort (HeapAddress α) α))) (l : Nat) (d : β)
     (h : heapLookup ptr (toGenHeapList conf xs) = some (.dataElement ys l d)) :
@@ -857,20 +919,22 @@ theorem isSomeData_toGenHeap_imp {α β γ : Type} (xs : List (HeapElement α β
 
 /-- HOL `to_gen_heap_element_isSomeData` ([local]): the translated heap list finds a data
 element only where the source heap does. -/
-theorem toGenHeapElement_isSomeData {α β γ : Type} (conf : Config γ)
-    (xs : List (HeapElement α β)) (n : Nat)
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "to_gen_heap_element_isSomeData"]
+theorem toGenHeapElement_isSomeData {α β : Type} (xs : List (HeapElement α β))
+    (n : Nat) (conf : Config β)
     (h : isSomeDataElement (heapLookup n (toGenHeapList conf xs))) :
     isSomeDataElement (heapLookup n xs) := by
   simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf xs n).mp h
 
 /-- HOL `MEM_heap_old` ([local]): a lookup below the current-generation start finds an
 element of the old-generation segment. -/
-theorem mem_heapOld {α β : Type} (heap : List (HeapElement α β))
-    (heapOld heapCurrent heapRefs : List (HeapElement α β)) (n m i : Nat)
-    (x : HeapElement α β)
-    (segment : heapSegment (n, m) heap = some (heapOld, heapCurrent, heapRefs))
-    (_ordered : n ≤ m) (below : i < n) (found : heapLookup i heap = some x) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "MEM_heap_old"]
+theorem mem_heapOld {α β : Type} (n m i : Nat) (x : HeapElement α β)
+    (heap heapOld heapCurrent heapRefs : List (HeapElement α β))
+    (premise : heapSegment (n, m) heap = some (heapOld, heapCurrent, heapRefs) ∧
+      n ≤ m ∧ i < n ∧ heapLookup i heap = some x) :
     x ∈ heapOld := by
+  obtain ⟨segment, _ordered, below, found⟩ := premise
   obtain ⟨whole, firstLen, _, _⟩ :=
     heapSegment_imp heap n m heapOld heapCurrent heapRefs segment
   have hbelow : i < heapLength heapOld := by
@@ -884,42 +948,59 @@ theorem mem_heapOld {α β : Type} (heap : List (HeapElement α β))
 
 /-- HOL `heap_lookup_old_IMP_ALT` ([local]): an old-generation object found before
 collection is still found in the collected old segment. -/
-theorem heapLookup_old_alt {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
-    (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α)) (state1 : GcState α β)
-    (x : Nat) (ys : List (HeapElement α β))
-    (run : partialGc conf (roots, heap) = (roots1, state1)) (invariant : genInv conf heap)
-    (someData : isSomeDataElement (heapLookup x heap)) (before : x < conf.genStart) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_old_IMP_ALT"]
+theorem heapLookup_old_alt {α β : Type} (ys : List (HeapElement α β))
+    (conf : Config β) (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
+    (roots1 : List (HeapAddress α)) (state1 : GcState α β) (x : Nat)
+    (premise : partialGc conf (roots, heap) = (roots1, state1) ∧
+      genInv conf heap ∧ isSomeDataElement (heapLookup x heap) ∧
+      x < conf.genStart) :
     isSomeDataElement (heapLookup x (state1.old ++ ys)) := by
+  obtain ⟨run, invariant, someData, before⟩ := premise
   obtain ⟨children, len, data, found⟩ := someData
   exact ⟨children, len, data,
     heapLookup_old conf roots roots1 heap state1 x ys children len data run invariant found before⟩
 
 /-- HOL `heap_lookup_refs_IMP_ALT` ([local]): a reference-region object is still found after
 collection, with its size and payload preserved. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_refs_IMP_ALT"]
 theorem heapLookup_refs_alt {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
     (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α)) (state1 : GcState α β)
     (x : Nat)
-    (run : partialGc conf (roots, heap) = (roots1, state1)) (invariant : genInv conf heap)
-    (someData : isSomeDataElement (heapLookup x heap))
-    (prefixSize : heapLength (state1.old ++ state1.h1 ++ heapExpand state1.n) = conf.refsStart)
-    (after : conf.refsStart ≤ x) :
+    (premise : partialGc conf (roots, heap) = (roots1, state1) ∧
+      genInv conf heap ∧ isSomeDataElement (heapLookup x heap) ∧
+      heapLength (state1.old ++ state1.h1 ++ heapExpand state1.n) = conf.refsStart ∧
+      conf.refsStart ≤ x) :
     isSomeDataElement
       (heapLookup x (state1.old ++ state1.h1 ++ heapExpand state1.n ++ state1.r1)) := by
+  obtain ⟨run, invariant, someData, prefixSize, after⟩ := premise
   obtain ⟨children, len, data, found⟩ := someData
   obtain ⟨children1, refFound⟩ :=
     heapLookup_refs conf roots roots1 heap state1 x children len data run invariant found prefixSize
       after
   exact ⟨children1, len, data, refFound⟩
 
-/-- HOL `new_f_FDOM` ([local]): the domain of the partial collector's forwarding map. HOL's
-`FDOM` membership is rendered as `lookup x ≠ none`, and `x IN IMAGE ($+ gen_start) (FDOM f)`
-as `f.lookup (x - gen_start) ≠ none` (the `else` branch implies `gen_start ≤ x`). -/
+/-- Canonical-map witness for the `new_f_FDOM` parameter binder `f`. -/
+theorem holFmapAsFiniteSupportParamWitness_newForwardMap_fdom_f
+    (f : HolFiniteMapExact Nat Nat) (key : Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- HOL `new_f_FDOM` ([local]): the domain of the partial collector's forwarding
+map. `FDOM` membership is defined lookup and the image under adding `gen_start`
+is its explicit existential key form. Length note: HOL is 18 lines (1534-1551);
+Lean is 55 lines (about 3.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "new_f_FDOM"
+  (fmap_as_finite_support_parameters := [f])]
 theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
     (heap : List (HeapElement α β)) (x : Nat)
     (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap)) :
     ((newForwardMap f conf heap).lookup x ≠ none) ↔
       (if x < conf.genStart ∨ conf.refsStart ≤ x then isSomeDataElement (heapLookup x heap)
-        else f.lookup (x - conf.genStart) ≠ none) := by
+        else ∃ k, f.lookup k ≠ none ∧ conf.genStart + k = x) := by
   have holdSplit : (x ∈ fOldPtrs conf heap) ↔
       (isSomeDataElement (heapLookup x heap) ∧ (x < conf.genStart ∨ conf.refsStart ≤ x)) := by
     simp [fOldPtrs]
@@ -950,6 +1031,16 @@ theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (co
           · omega
           · exact hrefs hr
         rw [ite_eq_right hnotb]
+        have himage : (∃ k, f.lookup k ≠ none ∧ conf.genStart + k = x) ↔
+            f.lookup (x - conf.genStart) ≠ none := by
+          constructor
+          · rintro ⟨k, hk, rfl⟩
+            have sub : conf.genStart + k - conf.genStart = k := by omega
+            simpa [sub] using hk
+          · intro hx
+            refine ⟨x - conf.genStart, ?_, by omega⟩
+            simpa [Nat.add_sub_cancel' hge] using hx
+        rw [himage]
         cases hf : f.lookup (x - conf.genStart) with
         | none => simp
         | some value => simp
@@ -960,76 +1051,95 @@ theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (co
         exact hold (holdSplit.mpr ⟨hs, Or.inl (by omega)⟩)
       exact ⟨fun h => absurd h (by simp), fun h => absurd h hnot⟩
 
-/-- HOL `new_f_FAPPLY` ([local]): applying the forwarding map. The HOL value
-`f ' (x - gen_start)` is rendered as `(f.lookup (x - gen_start)).getD 0`; the domain
-hypothesis guarantees the key is present, so the default is never used. -/
-theorem newForwardMap_fapply {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
-    (heap : List (HeapElement α β)) (x : Nat)
-    (defined : (newForwardMap f conf heap).lookup x ≠ none)
-    (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap)) :
-    (newForwardMap f conf heap).lookup x =
-      some (if x < conf.genStart ∨ conf.refsStart ≤ x then x
-        else conf.genStart + (f.lookup (x - conf.genStart)).getD 0) := by
+/-- Canonical-map witness for the `new_f_FAPPLY` parameter binder `f`. -/
+theorem holFmapAsFiniteSupportParamWitness_newForwardMap_fapply_f
+    (f : HolFiniteMapExact Nat Nat) (key : Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- HOL `new_f_FAPPLY` ([local]): applying the forwarding map, with HOL's total
+`FAPPLY` rendered by `holFapply` on both maps. Length note: HOL is 19 lines
+(1553-1571); Lean is 61 lines (about 3.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "new_f_FAPPLY"
+  (fmap_as_finite_support_parameters := [f])]
+theorem newForwardMap_fapply {α β γ : Type} (x : Nat) (f : HolFiniteMapExact Nat Nat)
+    (conf : Config α) (heap : List (HeapElement β γ))
+    (premise : (newForwardMap f conf heap).lookup x ≠ none ∧
+      (∀ i, f.lookup i ≠ none →
+        isSomeDataElement (heapLookup (i + conf.genStart) heap))) :
+    holFapply (newForwardMap f conf heap) x =
+      if x < conf.genStart ∨ conf.refsStart ≤ x then x
+      else conf.genStart + holFapply f (x - conf.genStart) := by
+  obtain ⟨defined, valid⟩ := premise
   have holdSplit : (x ∈ fOldPtrs conf heap) ↔
       (isSomeDataElement (heapLookup x heap) ∧ (x < conf.genStart ∨ conf.refsStart ≤ x)) := by
     simp [fOldPtrs]
-  show newForwardLookup f.lookup conf heap x = _
-  by_cases hold : x ∈ fOldPtrs conf heap
-  · rw [ite_eq_left (holdSplit.mp hold).2]
-    unfold newForwardLookup
-    rw [ite_eq_left hold]
-  · unfold newForwardLookup
-    rw [ite_eq_right hold]
-    by_cases hge : conf.genStart ≤ x
-    · rw [ite_eq_left hge]
-      by_cases hrefs : conf.refsStart ≤ x
-      · have hsome : f.lookup (x - conf.genStart) ≠ none := by
-          intro hnone
-          apply defined
-          change newForwardLookup f.lookup conf heap x = none
-          unfold newForwardLookup
-          rw [ite_eq_right hold, ite_eq_left hge]
-          rw [hnone]
-          rfl
-        have hv := valid (x - conf.genStart) hsome
-        rw [Nat.sub_add_cancel hge] at hv
-        exact absurd (holdSplit.mpr ⟨hv, Or.inr hrefs⟩) hold
-      · have hnotb : ¬ (x < conf.genStart ∨ conf.refsStart ≤ x) := by
-          intro h
-          rcases h with hlow | hr
-          · omega
-          · exact hrefs hr
-        rw [ite_eq_right hnotb]
-        have hsome : f.lookup (x - conf.genStart) ≠ none := by
-          intro hnone
-          apply defined
-          change newForwardLookup f.lookup conf heap x = none
-          unfold newForwardLookup
-          rw [ite_eq_right hold, ite_eq_left hge]
-          rw [hnone]
-          rfl
-        cases hf : f.lookup (x - conf.genStart) with
-        | none => exact absurd hf hsome
-        | some value => simp
-    · have hlow : x < conf.genStart := by omega
-      rw [ite_eq_left (Or.inl hlow)]
-      exfalso
-      apply defined
-      change newForwardLookup f.lookup conf heap x = none
+  have hlook : (newForwardMap f conf heap).lookup x =
+      some (if x < conf.genStart ∨ conf.refsStart ≤ x then x
+        else conf.genStart + holFapply f (x - conf.genStart)) := by
+    show newForwardLookup f.lookup conf heap x = _
+    by_cases hold : x ∈ fOldPtrs conf heap
+    · rw [ite_eq_left (holdSplit.mp hold).2]
       unfold newForwardLookup
-      rw [ite_eq_right hold, ite_eq_right hge]
+      rw [ite_eq_left hold]
+    · unfold newForwardLookup
+      rw [ite_eq_right hold]
+      by_cases hge : conf.genStart ≤ x
+      · rw [ite_eq_left hge]
+        by_cases hrefs : conf.refsStart ≤ x
+        · have hsome : f.lookup (x - conf.genStart) ≠ none := by
+            intro hnone
+            apply defined
+            change newForwardLookup f.lookup conf heap x = none
+            unfold newForwardLookup
+            rw [ite_eq_right hold, ite_eq_left hge]
+            rw [hnone]
+            rfl
+          have hv := valid (x - conf.genStart) hsome
+          rw [Nat.sub_add_cancel hge] at hv
+          exact absurd (holdSplit.mpr ⟨hv, Or.inr hrefs⟩) hold
+        · have hnotb : ¬ (x < conf.genStart ∨ conf.refsStart ≤ x) := by
+            intro h
+            rcases h with hlow | hr
+            · omega
+            · exact hrefs hr
+          rw [ite_eq_right hnotb]
+          have hsome : f.lookup (x - conf.genStart) ≠ none := by
+            intro hnone
+            apply defined
+            change newForwardLookup f.lookup conf heap x = none
+            unfold newForwardLookup
+            rw [ite_eq_right hold, ite_eq_left hge]
+            rw [hnone]
+            rfl
+          cases hf : f.lookup (x - conf.genStart) with
+          | none => exact absurd hf hsome
+          | some value => simp [hf, holFapply]
+      · have hlow : x < conf.genStart := by omega
+        rw [ite_eq_left (Or.inl hlow)]
+        exfalso
+        apply defined
+        change newForwardLookup f.lookup conf heap x = none
+        unfold newForwardLookup
+        rw [ite_eq_right hold, ite_eq_right hge]
+  simp [holFapply, hlook]
 
 /-- HOL `MEM_to_gen_heap_IMP_MEM` ([local]): a pointer occurring in a translated data
 element comes from a pointer inside the generation, with the translated address and value. -/
-theorem mem_toGenHeap_imp_mem {α β γ : Type} (conf : Config γ)
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "MEM_to_gen_heap_IMP_MEM"]
+theorem mem_toGenHeap_imp_mem {α β γ : Type}
     (heapCurrent : List (HeapElement α β))
     (xs : List (HeapAddress (DataSort (HeapAddress α) α))) (l : Nat) (d : β) (ptr : Nat)
-    (u : DataSort (HeapAddress α) α)
-    (member : .dataElement xs l d ∈ toGenHeapList conf heapCurrent)
-    (ptrMember : .pointer ptr u ∈ xs) :
+    (u : DataSort (HeapAddress α) α) (conf : Config γ)
+    (premise : .dataElement xs l d ∈ toGenHeapList conf heapCurrent ∧
+      .pointer ptr u ∈ xs) :
     ∃ xs' u' ptr', .dataElement xs' l d ∈ heapCurrent ∧ .pointer ptr' u' ∈ xs' ∧
       xs = xs'.map (toGenHeapAddress conf) ∧ ptr = ptr' - conf.genStart ∧ u = .real u' ∧
       ptr' < conf.refsStart ∧ conf.genStart ≤ ptr' := by
+  obtain ⟨member, ptrMember⟩ := premise
   obtain ⟨element, elementMem, elementEq⟩ := List.mem_map.mp member
   cases element with
   | unused n => simp [toGenHeapElement] at elementEq
@@ -1081,7 +1191,10 @@ theorem heapLookup_dataElement_step {α β : Type} (pointers : List (HeapAddress
   simp [heapLookup, elLength, hzero, hinside]
 
 /-- HOL `gc_move_ref_list_IMP` ([local]): moving the reference list preserves the generation
-segments and reference lists, the heap length, and data-element lookups. -/
+segments and reference lists, the heap length, and data-element lookups.
+Length note: HOL is 29 lines (152-180); Lean is 64 lines (about 2.2x, disclosed
+over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_ref_list_IMP"]
 theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState α γ)
     (refs : List (HeapElement α β)) (state1 : GcState α γ) (refs1 : List (HeapElement α β))
     (run : gcMoveRefList conf state refs = (refs1, state1)) :
@@ -1150,15 +1263,19 @@ theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState 
 /-- HOL `partial_gc_IMP` ([local]): a successful partial collection records the old
 segment, preserves the reference-list size and the root count, and keeps every
 data-element lookup of the reference segment. -/
-theorem partialGc_IMP {α β : Type} (conf : Config β) (roots roots1 : List (HeapAddress α))
-    (heap heapOld heapCurrent heapRefs : List (HeapElement α β)) (state1 : GcState α β)
-    (run : partialGc conf (roots, heap) = (roots1, state1))
-    (segment : heapSegment (conf.genStart, conf.refsStart) heap =
-      some (heapOld, heapCurrent, heapRefs)) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_IMP" 202]
+theorem partialGc_IMP {α β : Type} (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α))
+    (state1 : GcState α β) (heapOld heapCurrent heapRefs : List (HeapElement α β))
+    (conf : Config β)
+    (premise : partialGc conf (roots, heap) = (roots1, state1) ∧
+      heapSegment (conf.genStart, conf.refsStart) heap =
+        some (heapOld, heapCurrent, heapRefs)) :
     state1.old = heapOld ∧ heapLength state1.r1 = heapLength heapRefs ∧
       roots.length = roots1.length ∧
       (∀ ptr, isSomeDataElement (heapLookup ptr heapRefs) →
         isSomeDataElement (heapLookup ptr state1.r1)) := by
+  obtain ⟨run, segment⟩ := premise
   obtain ⟨oldEq, related⟩ :=
     partialGc_regions conf roots roots1 heap heapOld heapCurrent heapRefs state1 segment run
   have hmapGen : ∀ left right : List (HeapElement α β),
@@ -1210,7 +1327,8 @@ inductive RootsRefs {α β : Type} : List (HeapElement α β) → List (HeapAddr
       RootsRefs refs roots → RootsRefs (.forwardPointer p a n :: refs) roots
 
 /-- HOL `LENGTH_ADDR_MAP` ([local]): renaming addresses preserves the root count. -/
-theorem length_addrMap {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α)) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "LENGTH_ADDR_MAP"]
+theorem length_addrMap {α : Type} (xs : List (HeapAddress α)) (f : Nat → Nat) :
     (addrMap f xs).length = xs.length := by
   induction xs with
   | nil => rfl
@@ -1220,10 +1338,12 @@ theorem length_addrMap {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α)
 
 /-- HOL `ptr_Real_lemma` ([local]): an in-generation pointer is translated to the shifted
 address and the real value. -/
-theorem ptr_real_lemma {α β : Type} (conf : Config β) (ptr : Nat) (u : α)
-    (ys : List (HeapAddress α)) (member : .pointer ptr u ∈ ys) (low : conf.genStart ≤ ptr)
-    (high : ptr < conf.refsStart) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "ptr_Real_lemma"]
+theorem ptr_real_lemma {α β : Type} (ys : List (HeapAddress α)) (ptr : Nat) (u : α)
+    (conf : Config β)
+    (premise : .pointer ptr u ∈ ys ∧ conf.genStart ≤ ptr ∧ ptr < conf.refsStart) :
     .pointer (ptr - conf.genStart) (.real u) ∈ ys.map (toGenHeapAddress conf) := by
+  obtain ⟨member, low, high⟩ := premise
   have hmap : toGenHeapAddress conf (.pointer ptr u) =
       .pointer (ptr - conf.genStart) (.real u) := by
     simp only [toGenHeapAddress]
@@ -1299,12 +1419,16 @@ theorem mem_refsToRoots_imp_mem {α β : Type} (conf : Config β) (ptr : Nat)
 
 /-- HOL `gc_move_ref_list_isSomeDataElement` ([local]): the lookup-preservation conjunct of
 `gc_move_ref_list_IMP`, stated separately. -/
-theorem gcMoveRefList_isSomeDataElement {α β γ : Type} (conf : Config γ)
-    (refs : List (HeapElement α β)) (ptr : Nat) (state : GcState α γ) (state1 : GcState α γ)
-    (refs1 : List (HeapElement α β)) (run : gcMoveRefList conf state refs = (refs1, state1))
-    (someData : isSomeDataElement (heapLookup ptr refs)) :
-    isSomeDataElement (heapLookup ptr refs1) :=
-  (gcMoveRefList_IMP conf state refs state1 refs1 run).2.2.2.2 ptr someData
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
+  "gc_move_ref_list_isSomeDataElement"]
+theorem gcMoveRefList_isSomeDataElement {α β γ : Type}
+    (refs : List (HeapElement α β)) (ptr : Nat) (state : GcState α γ)
+    (state1 : GcState α γ) (refs1 : List (HeapElement α β)) (conf : Config γ)
+    (premise : gcMoveRefList conf state refs = (refs1, state1) ∧
+      isSomeDataElement (heapLookup ptr refs)) :
+    isSomeDataElement (heapLookup ptr refs1) := by
+  obtain ⟨run, someData⟩ := premise
+  exact (gcMoveRefList_IMP conf state refs state1 refs1 run).2.2.2.2 ptr someData
 
 /-- Flapjack helper: the free-space expansion never contains a data element. -/
 theorem not_isSomeData_heapExpand {α β : Type} (n k : Nat) :
@@ -1324,8 +1448,11 @@ theorem not_isSomeData_heapExpand {α β : Type} (n k : Nat) :
 
 /-- HOL `isSomeData_to_gen_heap_IMP_isSomeData` ([local]): a data element found in the
 translated heap prefix is found in the source prefix. -/
-theorem isSomeData_toGenHeap_imp_isSomeData {α β γ : Type} (conf : Config γ)
-    (heap : List (HeapElement α β)) (state1 : GcState α γ) (ptr : Nat)
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
+  "isSomeData_to_gen_heap_IMP_isSomeData"]
+theorem isSomeData_toGenHeap_imp_isSomeData {α β γ δ ε : Type}
+    (heap : List (HeapElement α β)) (ptr : Nat) (conf : Config γ)
+    (state1 : GcState δ ε)
     (someData : isSomeDataElement
       (heapLookup ptr (toGenHeapList conf heap ++ heapExpand state1.n))) :
     isSomeDataElement (heapLookup ptr (heap ++ heapExpand state1.n)) := by
@@ -1350,31 +1477,51 @@ theorem isSomeData_toGenHeap_imp_isSomeData {α β γ : Type} (conf : Config γ)
 
 /-- HOL `partial_gc_refs_isSomeDataElement_isSomeDataElement` ([local]): the lookup-preservation
 conjunct of `partial_gc_IMP`, stated separately. -/
-theorem partialGc_refs_isSomeDataElement {α β : Type} (conf : Config β)
-    (roots roots1 : List (HeapAddress α)) (ptr : Nat) (heap : List (HeapElement α β))
-    (state1 : GcState α β) (heapCurrent heapRefs : List (HeapElement α β))
-    (run : partialGc conf (roots, heap) = (roots1, state1))
-    (segment : heapSegment (conf.genStart, conf.refsStart) heap =
-      some (state1.old, heapCurrent, heapRefs))
-    (someData : isSomeDataElement (heapLookup ptr heapRefs)) :
-    isSomeDataElement (heapLookup ptr state1.r1) :=
-  (partialGc_IMP conf roots roots1 heap state1.old heapCurrent heapRefs state1 run segment).2.2.2
-    ptr someData
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
+  "partial_gc_refs_isSomeDataElement_isSomeDataElement"]
+theorem partialGc_refs_isSomeDataElement {α β : Type} (ptr : Nat)
+    (heap : List (HeapElement α β)) (state1 : GcState α β)
+    (heapCurrent heapRefs : List (HeapElement α β)) (conf : Config β)
+    (roots roots1 : List (HeapAddress α))
+    (premise : partialGc conf (roots, heap) = (roots1, state1) ∧
+      heapSegment (conf.genStart, conf.refsStart) heap =
+        some (state1.old, heapCurrent, heapRefs) ∧
+      isSomeDataElement (heapLookup ptr heapRefs)) :
+    isSomeDataElement (heapLookup ptr state1.r1) := by
+  obtain ⟨run, segment, someData⟩ := premise
+  exact (partialGc_IMP roots heap roots1 state1 state1.old heapCurrent heapRefs conf
+    ⟨run, segment⟩).2.2.2 ptr someData
+
+/-- Canonical-map witness for the `new_f_old_parts` parameter binder `f`. -/
+theorem holFmapAsFiniteSupportParamWitness_newForwardMap_oldParts_f
+    (f : HolFiniteMapExact Nat Nat) (key : Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- HOL `new_f_old_parts` ([local]): outside the collected generation the forwarding map
 returns the address unchanged. -/
-theorem newForwardMap_oldParts {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
-    (heap : List (HeapElement α β)) (n : Nat)
-    (defined : (newForwardMap f conf heap).lookup n ≠ none)
-    (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap))
-    (outside : n < conf.genStart ∨ conf.refsStart ≤ n) :
-    (newForwardMap f conf heap).lookup n = some n := by
-  rw [newForwardMap_fapply f conf heap n defined valid, ite_eq_left outside]
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "new_f_old_parts"
+  (fmap_as_finite_support_parameters := [f])]
+theorem newForwardMap_oldParts {α β γ : Type} (n : Nat)
+    (f : HolFiniteMapExact Nat Nat) (conf : Config α) (heap : List (HeapElement β γ))
+    (premise : (newForwardMap f conf heap).lookup n ≠ none ∧
+      (∀ i, f.lookup i ≠ none →
+        isSomeDataElement (heapLookup (i + conf.genStart) heap)) ∧
+      (n < conf.genStart ∨ conf.refsStart ≤ n)) :
+    holFapply (newForwardMap f conf heap) n = n := by
+  obtain ⟨defined, valid, outside⟩ := premise
+  have hf := newForwardMap_fapply n f conf heap ⟨defined, valid⟩
+  simpa [outside] using hf
 
 /-- HOL `gc_move_with_refs` ([local]): moving a root commutes with replacing the reference
-list. -/
-theorem gcMove_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
-    (refs : List (HeapElement α β)) (l : HeapAddress α) :
+list. Length note: HOL is 9 lines (1053-1061); Lean is 19 lines (about 2.1x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_with_refs"]
+theorem gcMove_with_refs {α β : Type} (l : HeapAddress α)
+    (conf : Config β) (state : GcState α β) (refs : List (HeapElement α β)) :
     gcMove conf { state with r1 := refs } l =
       (let (xs, s) := gcMove conf state l
        (xs, { s with r1 := refs })) := by
@@ -1417,8 +1564,9 @@ theorem gcMove_with_refs' {α β : Type} (conf : Config β) (state : GcState α 
 
 /-- HOL `gc_move_list_with_refs` ([local]): moving a root list commutes with replacing
 the reference list. -/
-theorem gcMoveList_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
-    (refs : List (HeapElement α β)) (l : List (HeapAddress α)) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_with_refs"]
+theorem gcMoveList_with_refs {α β : Type} (l : List (HeapAddress α))
+    (state : GcState α β) (conf : Config β) (refs : List (HeapElement α β)) :
     gcMoveList conf { state with r1 := refs } l =
       (let (xs, s) := gcMoveList conf state l
        (xs, { s with r1 := refs })) := by
@@ -1426,8 +1574,7 @@ theorem gcMoveList_with_refs {α β : Type} (conf : Config β) (state : GcState 
   | nil => rfl
   | cons root roots ih =>
       simp only [gcMoveList]
-      rw [gcMove_with_refs]
-      rw [ih]
+      rw [gcMove_with_refs, ih]
 
 /-- HOL `gc_move_list_with_refs'` ([local]): the same commutation with both reference
 fields replaced. -/
@@ -1445,7 +1592,7 @@ theorem gcMoveList_with_refs' {α β : Type} (conf : Config β) (state : GcState
 
 /-- Flapjack helper: every translated pointer of a reference data element occurs in the
 extracted reference roots. -/
-theorem mem_refsToRoots_of_dataElement {α β : Type} (conf : Config β)
+theorem mem_refsToRoots_of_dataElement {α β γ : Type} (conf : Config γ)
     (refs : List (HeapElement α β)) (xs : List (HeapAddress α)) (l : Nat) (d : β)
     (dataMem : .dataElement xs l d ∈ refs) :
     ∀ a ∈ xs.map (toGenHeapAddress conf), a ∈ refsToRoots conf refs := by
@@ -1470,27 +1617,31 @@ theorem mem_refsToRoots_of_dataElement {α β : Type} (conf : Config β)
 
 /-- HOL `refs_root_IMP_isSomeData` ([local]): an in-generation pointer of a reference
 data element names a data element of the copied heap. -/
-theorem refs_root_imp_isSomeData {α β : Type} (conf : Config β) (state1 : GcState α β)
-    (refs : List (HeapElement α β)) (xs : List (HeapAddress α)) (l : Nat) (d : β)
-    (ptr : Nat) (u : α)
-    (dataMem : .dataElement xs l d ∈ refs) (ptrMem : .pointer ptr u ∈ xs)
-    (rootsOkH : rootsOk (refsToRoots conf refs)
-      (toGenHeapList conf state1.h1 ++ heapExpand state1.n))
-    (high : ptr < conf.refsStart) (low : ¬ ptr < conf.genStart) :
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "refs_root_IMP_isSomeData"]
+theorem refs_root_imp_isSomeData {α β γ δ : Type} (state1 : GcState α β)
+    (conf : Config β) (refs : List (HeapElement γ δ)) (xs : List (HeapAddress γ))
+    (l : Nat) (d : δ) (ptr : Nat) (u : γ)
+    (premise : .dataElement xs l d ∈ refs ∧ .pointer ptr u ∈ xs ∧
+      rootsOk (refsToRoots conf refs)
+        (toGenHeapList conf state1.h1 ++ heapExpand state1.n) ∧
+      ptr < conf.refsStart ∧ ¬ ptr < conf.genStart) :
     isSomeDataElement (heapLookup (ptr - conf.genStart) (state1.h1 ++ heapExpand state1.n)) := by
+  obtain ⟨dataMem, ptrMem, rootsOkH, high, low⟩ := premise
   have htrans : .pointer (ptr - conf.genStart) (.real u) ∈ xs.map (toGenHeapAddress conf) :=
-    ptr_real_lemma conf ptr u xs ptrMem (by omega) high
+    ptr_real_lemma xs ptr u conf ⟨ptrMem, by omega, high⟩
   have hmember : .pointer (ptr - conf.genStart) (.real u) ∈ refsToRoots conf refs :=
     mem_refsToRoots_of_dataElement conf refs xs l d dataMem _ htrans
   obtain ⟨ys, len', payload', hlookup⟩ := rootsOkH _ _ hmember
-  exact isSomeData_toGenHeap_imp_isSomeData conf state1.h1 state1 (ptr - conf.genStart)
+  exact isSomeData_toGenHeap_imp_isSomeData state1.h1 (ptr - conf.genStart) conf state1
     ⟨ys, len', payload', hlookup⟩
 
 /-- HOL `IMP_gen_inv` ([local]): heap validity together with the generation constraints
 implies the collector invariant. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "IMP_gen_inv"]
 theorem imp_genInv {α β : Type} (heap : List (HeapElement α β)) (conf : Config β)
-    (ok : heapOk heap conf.limit) (genOk : heapGenOk heap conf) :
+    (premise : heapOk heap conf.limit ∧ heapGenOk heap conf) :
     genInv conf heap := by
+  obtain ⟨ok, genOk⟩ := premise
   obtain ⟨_, noForward, _⟩ := ok
   obtain ⟨old, current, refs, lower, upper, dataOld, dataRefs, segment, ptrBound, nonRefOld,
     nonRefCurrent, refRefs⟩ := genOk
@@ -1521,7 +1672,9 @@ theorem imp_genInv {α β : Type} (heap : List (HeapElement α β)) (conf : Conf
     exact ptrBound ptr xs len payload value hmem
 
 /-- HOL `gc_move_data_with_refs` ([local]): scanning the copied data commutes with replacing
-the reference list. -/
+the reference list. Length note: HOL is 12 lines (1098-1109); Lean is 49 lines
+(about 4.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_with_refs"]
 theorem gcMoveData_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
     (refs : List (HeapElement α β)) :
     gcMoveData conf { state with r1 := refs } = { gcMoveData conf state with r1 := refs } := by
@@ -1540,7 +1693,7 @@ theorem gcMoveData_with_refs {α β : Type} (conf : Config β) (state : GcState 
             r4 := state.r4, r3 := state.r3, r2 := state.r2, r1 := refs, a := state.a,
             n := state.n, ok := state.ok, heap := state.heap, heap0 := state.heap0 } roots =
           (roots1, { middle with r1 := refs }) := by
-        have hlist := gcMoveList_with_refs conf state refs roots
+        have hlist := gcMoveList_with_refs roots state conf refs
         rw [move] at hlist
         rw [heap] at hlist
         simpa using hlist
@@ -1769,10 +1922,10 @@ pointer list from its translated, renamed image. -/
 theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
     (conf : Config γ) (heap : List (HeapElement α β)) (xs ptrs : List (HeapAddress α))
     (trans : ptrs.map (toGenHeapAddress conf) =
-      addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs))
+      addrMap (holFapply f) (toGenRoots conf xs))
     (someData : ∀ u ptr, .pointer ptr u ∈ xs → isSomeDataElement (heapLookup ptr heap))
     (inDom : ∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none) :
-    addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs = ptrs := by
+    addrMap (holFapply (newForwardMap f conf heap)) xs = ptrs := by
   induction xs generalizing ptrs with
   | nil =>
     cases ptrs with
@@ -1794,7 +1947,7 @@ theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
       simp [toGenRoots] at hl
     | cons q qs =>
       have htrans : toGenHeapAddress conf q :: qs.map (toGenHeapAddress conf) =
-          addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf (head :: tail)) := by
+          addrMap (holFapply f) (toGenRoots conf (head :: tail)) := by
         simpa using trans
       have someDataTail : ∀ u ptr, .pointer ptr u ∈ tail →
           isSomeDataElement (heapLookup ptr heap) := by
@@ -1819,9 +1972,8 @@ theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
           injection htrans with hq hrest
           have hq' : q = .pointer p v := toGenHeapAddress_data_protected_inv conf q p v hq
           have hold : p ∈ fOldPtrs conf heap := ⟨someData v p (by simp), out⟩
-          have hp : ((newForwardMap f conf heap).lookup p).getD 0 = p := by
-            rw [newForwardMap_atOldPtr f conf heap p hold]
-            rfl
+          have hp : holFapply (newForwardMap f conf heap) p = p :=
+            holFapply_of_lookup (newForwardMap_atOldPtr f conf heap p hold)
           have ih' := ih qs hrest someDataTail inDomTail
           simp [addrMap, hq', hp, ih']
         · have low : conf.genStart ≤ p := Nat.le_of_not_lt (fun hlt => out (Or.inl hlt))
@@ -1829,7 +1981,7 @@ theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
           have hmember : .pointer (p - conf.genStart) (.real v) ∈
               toGenRoots conf (.pointer p v :: tail) := by
             simpa [toGenRoots] using
-              ptr_real_lemma conf p v (.pointer p v :: tail) (by simp) low high
+              ptr_real_lemma (.pointer p v :: tail) p v conf ⟨by simp, low, high⟩
           have hsome : f.lookup (p - conf.genStart) ≠ none := inDom _ _ hmember
           simp only [toGenRoots, List.map_cons] at htrans
           rw [toGenHeapAddress_gen conf p v low high] at htrans
@@ -1837,35 +1989,62 @@ theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
           injection htrans with hq hrest
           obtain ⟨a, hq', alow, _ahigh, adiff⟩ :=
             toGenHeapAddress_pointer_inv conf q _ v hq
-          have hp : ((newForwardMap f conf heap).lookup p).getD 0 = a := by
-            rw [newForwardMap_atGenPtr_getD f conf heap p low high hsome, ← adiff]
-            exact Nat.add_sub_cancel' alow
-          have ih' := ih qs hrest someDataTail inDomTail
-          simp [addrMap, hq', hp, ih']
+          cases hf : f.lookup (p - conf.genStart) with
+          | none => exact absurd hf hsome
+          | some value =>
+            have hval : holFapply f (p - conf.genStart) = value :=
+              holFapply_of_lookup hf
+            have hadiff : a - conf.genStart = value := by
+              rw [hval] at adiff
+              exact adiff
+            have hlook := newForwardMap_atGenPtr_getD f conf heap p low high hsome
+            rw [hf] at hlook
+            simp only [Option.getD_some] at hlook
+            have hadd : conf.genStart + value = a := by omega
+            rw [hadd] at hlook
+            have hp : holFapply (newForwardMap f conf heap) p = a :=
+              holFapply_of_lookup hlook
+            have ih' := ih qs hrest someDataTail inDomTail
+            simp [addrMap, hq', hp, ih']
+
+/-- Canonical-map witness for the `heap_lookup_by_f_isSomeData_lemma` parameter
+binder `f`. -/
+theorem holFmapAsFiniteSupportParamWitness_heapLookup_by_f_isSomeData_lemma_f
+    (f : HolFiniteMapExact Nat Nat) (key : Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- HOL `heap_lookup_by_f_isSomeData_lemma` ([local]): renaming a data element's
 pointers by the partial collector's forwarding map matches the translated lookup
 in the major collector's heap.
 
-The HOL proof is about fifty lines of automation; the faithful rendering below
+The HOL proof is about eighty lines of automation; the faithful rendering below
 adds the address-recognition and forwarding-map lemmas above, which have no
-HOL original.
-
-Two `heapExpand` occurrences are instantiated at different element types: the
-HOL statement uses one term for both, while the Lean translation of the heap
-element changes the address type (`toGenHeapElement`). -/
+HOL original. `FAPPLY f` is rendered with the canonical `holFapply`, covered by
+the finite-map parameter qualifier for `f`. Length note: HOL is 77 lines
+(2031-2107); Lean is 271 lines including the address and map helpers (about
+3.5x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
+  "heap_lookup_by_f_isSomeData_lemma"
+  (fmap_as_finite_support_parameters := [f])]
 theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapElement α β))
     (x : Nat) (xs : List (HeapAddress α)) (state1 : GcState α β)
     (heap : List (HeapElement α β)) (conf : Config γ) (f : HolFiniteMapExact Nat Nat)
     (l : Nat) (d : β)
-    (found : heapLookup x (toGenHeapList conf h1 ++
-        heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) =
-      some (.dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d))
-    (someData : ∀ u ptr, .pointer ptr u ∈ xs → isSomeDataElement (heapLookup ptr heap))
-    (inDom : ∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none) :
-    heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n ++ state1.r1) =
+    (premise :
+      heapLookup x (toGenHeapList conf h1 ++
+        (heapExpand state1.n : List (HeapElement (DataSort (HeapAddress α) α) β))) =
+      some (.dataElement (addrMap (holFapply f) (toGenRoots conf xs)) l d) ∧
+      (∀ u ptr, .pointer ptr u ∈ xs →
+        isSomeDataElement (heapLookup ptr heap)) ∧
+      (∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none)) :
+    heapLookup x (h1 ++ (heapExpand state1.n : List (HeapElement α β)) ++ state1.r1) =
       some (.dataElement
-        (addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs) l d) := by
+        (addrMap (holFapply (newForwardMap f conf heap)) xs) l d) := by
+  obtain ⟨found, someData, inDom⟩ := premise
   have hx : x < heapLength (toGenHeapList conf h1 ++
       heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) :=
     heapLookup_less _ x _ found
@@ -1889,7 +2068,7 @@ theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapEleme
     simp only [toGenHeapList, List.map_append, map_toGenHeapElement_heapExpand]
   have hfound : (heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n)).map
         (toGenHeapElement conf) =
-      some (.dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d) := by
+      some (.dataElement (addrMap (holFapply f) (toGenRoots conf xs)) l d) := by
     rw [← htrans]
     exact found
   obtain ⟨el, hel⟩ : ∃ el, heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n) =
@@ -1900,7 +2079,7 @@ theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapEleme
       simp at hfound
     | some el => exact ⟨el, rfl⟩
   have helmap : toGenHeapElement conf el =
-      .dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d := by
+      .dataElement (addrMap (holFapply f) (toGenRoots conf xs)) l d := by
     rw [hel] at hfound
     simpa using hfound
   cases el with
@@ -1911,8 +2090,278 @@ theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapEleme
   | dataElement ptrs len payload =>
     simp only [toGenHeapElement] at helmap
     injection helmap with hptrs hlen' hpayload
-    have haddr : addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs = ptrs :=
+    have haddr : addrMap (holFapply (newForwardMap f conf heap)) xs = ptrs :=
       addrMap_newForwardMap f conf heap xs ptrs hptrs someData inDom
     rw [hprefix, hel, haddr, hlen', hpayload]
+
+/-- Flapjack proof infrastructure: replacing the two reference fields of a
+state preserves the collector relation when the moved references are related
+to the old remembered references. -/
+private theorem simpleRel_setRefs {α β : Type} (conf : Config β) (s : GcState α β)
+    (refs refs1 : List (HeapElement α β)) (r1Empty : s.r1 = []) (r2Eq : s.r2 = refs)
+    (sim : List.Forall₂ (similarData conf) refs refs1) :
+    simpleRel conf s { s with r1 := refs1, r2 := [] } := by
+  classical
+  have hlen := (similarData_lengths conf refs refs1 sim).2
+  have hlenNil : heapLength ([] : List (HeapElement α β)) = 0 := rfl
+  unfold simpleRel
+  refine ⟨rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro h
+    simpa using h
+  · intro h
+    simpa using h
+  · rfl
+  · rfl
+  · intro bal
+    rcases bal with ⟨hfwd, hseg⟩
+    constructor
+    · simpa using hfwd
+    · cases seg : heapSegment (conf.genStart, conf.refsStart) s.heap with
+      | none =>
+          rw [seg] at hseg
+          exact False.elim hseg
+      | some parts =>
+          obtain ⟨old, current, refsH⟩ := parts
+          rw [seg] at hseg
+          simp only [r1Empty, r2Eq, List.filter_nil, hlenNil, hlen] at hseg
+          simp only [List.filter_nil, hlenNil]
+          simpa only [Nat.zero_add, Nat.add_zero] using hseg
+  · intro bad
+    simpa [hasBadRef] using bad
+
+open Classical in
+/-- HOL `partial_gc_IMP` (`gen_gc_partialScript.sml:3204`): a successful partial
+collection exposes the old segment, preserves the root count, bounds the copied
+and reference heaps by the source heap, and relates every copied reference
+element to the current generation. Length note: HOL is 99 lines (3204-3302);
+Lean is 242 lines including the `simpleRel_setRefs` helper (about 2.4x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_IMP" 3204]
+theorem partialGc_IMP_ok {α β : Type} (conf : Config β)
+    (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
+    (roots1 : List (HeapAddress α)) (state1 : GcState α β)
+    (premise : partialGc conf (roots, heap) = (roots1, state1) ∧ state1.ok = true) :
+    state1.a = conf.genStart + heapLength state1.h1 ∧
+      roots1.length = roots.length ∧
+      heapLength state1.old = conf.genStart ∧
+      heapLength (state1.old ++ state1.h1 ++ heapExpand state1.n) = conf.refsStart ∧
+      (heap.filter isForwardPointer = [] →
+        heapLength ((state1.old ++ state1.h1 ++ state1.r1).filter
+            (fun e => decide (isDataElement e))) ≤
+          heapLength (heap.filter (fun e => decide (isDataElement e)))) ∧
+      List.Forall isDataElement state1.h1 ∧
+      ∃ curr refs, heapSegment (conf.genStart, conf.refsStart) heap =
+          some (state1.old, curr, refs) ∧
+        List.Forall₂ (similarData conf) refs state1.r1 ∧
+        ∀ xs l d, .dataElement xs l d ∈ state1.h1 ∧ conf.isRef d = true →
+          ∃ xs' l' d', .dataElement xs' l' d' ∈ curr ∧ conf.isRef d' = true := by
+  obtain ⟨run, ok⟩ := premise
+  classical
+  cases segment : heapSegment (conf.genStart, conf.refsStart) heap with
+  | none =>
+      simp [partialGc, segment] at run
+      obtain ⟨_, rfl⟩ := run
+      simp at ok
+  | some parts =>
+      obtain ⟨old, current, refs⟩ := parts
+      simp only [partialGc, segment] at run
+      let initial : GcState α β := { emptyGcState with
+        heap := heap, old := old, r2 := refs, a := conf.genStart, n := heapLength current }
+      change (let (roots', next) := gcMoveList conf initial roots
+        let (refs1, afterRefs) := gcMoveRefList conf next refs
+        (roots', gcMoveData conf { afterRefs with r1 := refs1, r2 := [] })) =
+          (roots1, state1) at run
+      cases rootRun : gcMoveList conf initial roots with
+      | mk roots' st1 =>
+        cases refRun : gcMoveRefList conf st1 refs with
+        | mk refs1 st2 =>
+          simp only [rootRun, refRun, Prod.mk.injEq] at run
+          obtain ⟨hroots, hstate⟩ := run
+          subst roots1
+          subst state1
+          set st3 : GcState α β := { st2 with r1 := refs1, r2 := [] } with hst3
+          set s4 : GcState α β := gcMoveData conf st3 with hs4
+          set df : HeapElement α β → Bool := fun e => decide (isDataElement e) with hdf
+          have hdata : gcMoveData conf st3 = s4 := hs4.symm
+          have ok4 : s4.ok = true := by
+            rw [hs4, hst3]
+            exact ok
+          have ok3 : st3.ok = true := gcMoveData_ok' conf st3 s4 ⟨hdata, ok4⟩
+          have ok2 : st2.ok = true := by
+            have h := ok3
+            rw [hst3] at h
+            simpa using h
+          have ok1 : st1.ok = true :=
+            gcMoveRefList_ok' conf refs refs1 st1 st2 ⟨refRun, ok2⟩
+          have rootImp := gcMoveList_IMP roots roots' initial st1 conf rootRun
+          obtain ⟨rootLen, old1, _, _, _, r2_1, r1_1⟩ := rootImp
+          have refImp := gcMoveRefList_IMP conf st1 refs st2 refs1 refRun
+          obtain ⟨old2, r1_2, r2_2, _, _⟩ := refImp
+          have dataImp := gcMoveData_IMP conf st3 s4 hdata
+          obtain ⟨old3, r1_3, r2_3, _, _⟩ := dataImp
+          have hst1R1 : st1.r1 = [] := by
+            simpa [initial, emptyGcState] using r1_1
+          have hst1R2 : st1.r2 = refs := by
+            simpa [initial] using r2_1
+          have hst2R1 : st2.r1 = [] := by
+            rw [r1_2, hst1R1]
+          have hst2R2 : st2.r2 = refs := by
+            rw [r2_2, hst1R2]
+          have hst2Old : st2.old = old := by
+            rw [old2]
+            simpa [initial] using old1
+          have hst3R1 : st3.r1 = refs1 := by
+            rw [hst3]
+          have hst3R2 : st3.r2 = [] := by
+            rw [hst3]
+          have hst3Old : st3.old = st2.old := by
+            rw [hst3]
+          have s4R1 : s4.r1 = refs1 := by
+            rw [r1_3, hst3R1]
+          have s4R2 : s4.r2 = [] := by
+            rw [r2_3, hst3R2]
+          have s4Old : s4.old = old := by
+            rw [old3, hst3Old, hst2Old]
+          have h4h2 : s4.h2 = [] := by
+            have h := gcMoveData_h2 conf st3 (by rw [hdata]; exact ok4)
+            simpa [hs4] using h
+          obtain ⟨heapEq, oldLen, prefixLen, _⟩ :=
+            heapSegment_imp heap conf.genStart conf.refsStart old current refs segment
+          have hprefixSum : conf.genStart + heapLength current = conf.refsStart := by
+            simpa [heapLength_append, oldLen] using prefixLen
+          have hsimRefs : List.Forall₂ (similarData conf) refs refs1 :=
+            gcMoveRefList_similar conf refs refs1 st1 st2 refRun
+          have rel0 : simpleRel conf initial st1 :=
+            gcMoveList_inv roots roots' initial st1 conf ⟨rootRun, ok1⟩
+          have rel1 : simpleRel conf st1 st2 :=
+            gcMoveRefList_inv refs refs1 st1 st2 conf ⟨refRun, ok2⟩
+          have rel2 : simpleRel conf st2 st3 := by
+            rw [hst3]
+            exact simpleRel_setRefs conf st2 refs refs1 hst2R1 hst2R2 hsimRefs
+          have relD : simpleRel conf st3 s4 :=
+            gcMoveData_inv conf st3 s4 ⟨hdata, ok4⟩
+          have rel01 : simpleRel conf initial st3 :=
+            simpleRel_trans conf initial st1 st3
+              ⟨rel0, simpleRel_trans conf st1 st2 st3 ⟨rel1, rel2⟩⟩
+          have rel : simpleRel conf initial s4 :=
+            simpleRel_trans conf initial st3 s4 ⟨rel01, relD⟩
+          simp only [simpleRel] at rel
+          rw [← hdf] at rel
+          obtain ⟨_, relLen, relA, relH1, relDataLen, _, relBal, relBad⟩ := rel
+          refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · have hA := relA (by simp [initial, emptyGcState, heapLength])
+            simpa [h4h2, heapLength] using hA
+          · exact rootLen.symm
+          · simpa [s4Old] using oldLen
+          · have hinitLen :
+                heapLength (initial.h1 ++ initial.h2 ++ heapExpand initial.n) =
+                  heapLength current := by
+              simp [initial, emptyGcState, heapLength_heapExpand]
+            have hrelLen := relLen.trans hinitLen
+            have hbody : heapLength (s4.h1 ++ heapExpand s4.n) = heapLength current := by
+              simpa [h4h2] using hrelLen
+            rw [List.append_assoc, heapLength_append, s4Old, oldLen, hbody]
+            exact hprefixSum
+          · intro noFwd
+            have hlenNil : heapLength ([] : List (HeapElement α β)) = 0 := rfl
+            have balInit : balancedState conf initial := by
+              unfold balancedState
+              constructor
+              · simp [initial, emptyGcState, noFwd, heapLength, List.map_nil,
+                  List.sum_nil]
+              · simp only [initial, emptyGcState, segment, List.filter_nil, heapLength,
+                  List.map_nil, List.sum_nil, Nat.zero_add]
+                omega
+            have bal4 : balancedState conf s4 := relBal balInit
+            unfold balancedState at bal4
+            rw [← hdf] at bal4
+            obtain ⟨balFwd, balSeg⟩ := bal4
+            have h5 := relDataLen
+            simp only [initial, h4h2, List.append_nil, heapLength_append] at h5
+            have balFwdLen :
+                heapLength (s4.heap.filter isForwardPointer) = heapLength s4.h1 := by
+              simpa [h4h2, hlenNil] using balFwd
+            have hDataEq := h5
+            rw [← balFwdLen] at hDataEq
+            have hforall : List.Forall isDataElement s4.h1 :=
+              relH1 (by simp [initial, emptyGcState])
+            have hfilterH1 : s4.h1.filter df = s4.h1 := by
+              apply List.filter_eq_self.mpr
+              intro e he
+              exact decide_eq_true (List.forall_iff_forall_mem.mp hforall e he)
+            have hfilterL : (s4.old ++ s4.h1 ++ s4.r1).filter df =
+                s4.old.filter df ++ s4.h1 ++ s4.r1.filter df := by
+              simp only [List.filter_append, hfilterH1]
+            have hLhsLen : heapLength ((s4.old ++ s4.h1 ++ s4.r1).filter df) =
+                heapLength (s4.old.filter df) + heapLength s4.h1 +
+                  heapLength (s4.r1.filter df) := by
+              rw [hfilterL, heapLength_append, heapLength_append]
+            cases hseg4 : heapSegment (conf.genStart, conf.refsStart) s4.heap with
+            | none =>
+                rw [hseg4] at balSeg
+                exact False.elim balSeg
+            | some segParts =>
+                obtain ⟨segOld, segCurr, segRefs⟩ := segParts
+                rw [hseg4] at balSeg
+                have hseg4Imp := heapSegment_imp s4.heap conf.genStart conf.refsStart
+                  segOld segCurr segRefs hseg4
+                have hseg4Len : heapLength (s4.heap.filter df) =
+                    heapLength (segOld.filter df) + heapLength (segCurr.filter df) +
+                      heapLength (segRefs.filter df) := by
+                  rw [← hseg4Imp.1]
+                  simp only [List.filter_append, heapLength_append]
+                have hbalSeg := balSeg
+                simp only [s4R2, List.filter_nil, hlenNil, Nat.add_zero] at hbalSeg
+                have hsegLow :
+                    heapLength (segOld.filter df) + heapLength (segRefs.filter df) ≤
+                      heapLength (s4.heap.filter df) := by
+                  rw [hseg4Len]
+                  omega
+                have h1fwd : heapLength s4.h1 =
+                    heapLength (s4.heap.filter isForwardPointer) := balFwdLen.symm
+                have hmain : heapLength (s4.old.filter df) + heapLength s4.h1 +
+                    heapLength (s4.r1.filter df) ≤
+                    heapLength (s4.heap.filter df) +
+                      heapLength (s4.heap.filter isForwardPointer) := by
+                  omega
+                rw [hLhsLen]
+                calc heapLength (s4.old.filter df) + heapLength s4.h1 +
+                    heapLength (s4.r1.filter df) ≤
+                    heapLength (s4.heap.filter df) +
+                      heapLength (s4.heap.filter isForwardPointer) := hmain
+                  _ = heapLength (heap.filter df) := hDataEq.symm
+          · exact relH1 (by simp [initial, emptyGcState])
+          · refine ⟨current, refs, ?_, ?_, ?_⟩
+            · simp [s4Old]
+            · rw [s4R1]
+              exact hsimRefs
+            · intro xs l d hmem
+              obtain ⟨hmemH1, isRefD⟩ := hmem
+              have bad4 : hasBadRef conf s4 := by
+                unfold hasBadRef
+                left
+                exact ⟨xs, l, d, List.mem_append_left _ hmemH1, isRefD⟩
+              have badInit : hasBadRef conf initial := relBad bad4
+              unfold hasBadRef at badInit
+              rcases badInit with hfirst | hsecond
+              · obtain ⟨_, _, _, hmem0, _⟩ := hfirst
+                simp [initial, emptyGcState] at hmem0
+              · obtain ⟨xs0, l0, d0, ptr, low, high, lookup, isref0⟩ := hsecond
+                simp only [initial] at lookup
+                have hnotOld : ¬ ptr < heapLength old := by
+                  rw [oldLen]
+                  omega
+                have hlookOld : heapLookup ptr heap =
+                    heapLookup (ptr - heapLength old) (current ++ refs) := by
+                  rw [← heapEq, List.append_assoc]
+                  exact heapLookup_append_right old ptr (current ++ refs) hnotOld
+                rw [hlookOld] at lookup
+                have hinside : ptr - heapLength old < heapLength current := by
+                  omega
+                rw [heapLookup_append_left current (ptr - heapLength old) refs hinside]
+                  at lookup
+                exact ⟨xs0, l0, d0,
+                  heapLookup_mem current (ptr - heapLength old)
+                    (.dataElement xs0 l0 d0) lookup, isref0⟩
 
 end Flapjack.Compiler.Backend.GenGcPartial

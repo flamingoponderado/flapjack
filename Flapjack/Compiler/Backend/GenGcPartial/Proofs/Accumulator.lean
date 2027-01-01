@@ -234,6 +234,15 @@ theorem gcMoveList_r1 {α β : Type} (conf : Config β) (state : GcState α β)
     rw [run] at head
     exact (ih state1).trans head
 
+/-- HOL `gc_move_list_r1` ([local]): a successful root-list move preserves r1. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_r1"]
+theorem gcMoveList_r1_run {α β : Type} (s0 : GcState α β) (xs : List (HeapAddress α))
+    (ys : List (HeapAddress α)) (s1 : GcState α β) (conf : Config β)
+    (run : gcMoveList conf s0 xs = (ys, s1)) : s1.r1 = s0.r1 := by
+  have h := gcMoveList_r1 conf s0 xs
+  rw [run] at h
+  exact h
+
 /-- Copied-data scanning leaves scanned references unchanged. The local HOL
 proof has not yet been replayed. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_r1" 1137]

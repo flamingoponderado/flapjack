@@ -13701,7 +13701,24 @@ run_probe word_props_local_typed_probeScript.sml word_props_local_typed_probe.ou
   "$cake_dir/compiler/backend/semantics/wordPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 run_probe gen_gc_partial_local_typed_probeScript.sml gen_gc_partial_local_typed_probe.out \
-  gc_move_data_r1_typed \
+  gc_move_data_r1_typed gc_move_ref_list_IMP_typed partial_gc_IMP_typed \
+  partial_gc_IMP_exported_typed to_gen_heap_list_heap_length_typed has_old_ptr_APPEND_typed \
+  heap_segment_length_typed gc_move_list_APPEND_typed gc_move_list_r1_typed \
+  to_gen_heap_address_11_typed MAP_to_gen_heap_address_11_typed gc_forward_ptr_data_pres_typed \
+  gc_move_with_refs_typed gc_move_list_with_refs_typed gc_move_data_with_refs_typed \
+  APPEND_LENGTH_IMP_typed roots_ok_APPEND_typed roots_ok_CONS_typed MEM_to_gen_heap_IMP_MEM_typed \
+  new_f_FDOM_typed new_f_FAPPLY_typed heap_lookup_old_IMP_ALT_typed \
+  heap_lookup_refs_IMP_ALT_typed ADDR_MAP_ID_typed MEM_heap_old_typed \
+  FILTER_isForward_to_gen_typed isSomeData_to_gen_heap_IMP_typed refs_to_roots_APPEND_typed \
+  to_gen_heap_element_isSomeData_typed heap_lookup_GT_FALSE_typed \
+  heap_lookup_to_gen_heap_element_typed gc_move_ref_list_isSomeDataElement_typed \
+  ptr_Real_lemma_typed partial_gc_refs_isSomeDataElement_isSomeDataElement_typed \
+  isSomeData_to_gen_heap_IMP_isSomeData_typed refs_root_IMP_isSomeData_typed \
+  ADDR_MAP_APPEND_LENGTH_IMP_typed heap_lookup_by_f_isSomeData_lemma_typed \
+  LENGTH_ADDR_MAP_typed heap_lookup_similar_data_IMP_typed new_f_old_parts_typed \
+  IMP_gen_inv_typed simple_rel_refl_typed simple_rel_trans_typed \
+  gc_forward_ptr_lookup_DataElement_typed gc_forward_ptr_APPEND_typed \
+  gc_forward_ptr_APPEND_APPEND_typed heap_segment_gc_forward_ptr_typed \
   "$cake_dir/compiler/backend/gc/gen_gc_partialScript.sml" \
   "$cake_dir/compiler/backend/gc"
 run_probe flat_pattern_typed_probeScript.sml flat_pattern_typed_probe.out \

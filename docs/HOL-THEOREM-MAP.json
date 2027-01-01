@@ -182308,5 +182308,389 @@
   "statement_status": "reviewed_fmap_as_finite_support_existentials",
   "fmap_as_finite_support_existentials": ["f"],
   "reviewer": "Source comparison with gen_gc_related_typed: explicit conf roots heap, one conjunction premise roots_ok and heap_ok, and existential state and finite-map binder f with gen_gc rename via ADDR_MAP (FAPPLY f), FDOM f as the reachable-address predicate over defined lookup, FRANGE f as existential lookup into the live data-element address predicate, filtered heap length equation, gc_related f heap fullheap, and EVERY isDataElement. The existential binder f is the canonical HolFiniteMapExact translation, its scope is preserved, and the same-module codec witness holFmapAsFiniteSupportExistentialWitness_genGc_related_f establishes its lookup and finite-support roundtrip. Length note: HOL is 136 lines (1798-1933). Lean is 23 lines plus the gcInv_final/isFinal and witness helpers written for it (about 304 lines total, about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_r1",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean",
+  "lean_name": "gcMoveList_r1_run",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_r1_typed with source lines 872-882: a successful gcMoveList preserves r1; Lean binds s0 xs ys s1 with free conf last and keeps the single run hypothesis and r1 equality."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_lookup_DataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_lookup_dataElement'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_lookup_DataElement_typed with source lines 3008-3026: explicit hs n x a heap n1 then free xs l' d in HOL order, one conjunction premise for the forward run and lookup, and the same unchanged heap_lookup result."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_append'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_APPEND_typed with source lines 3028-3049: explicit x0 n a1 a x1 heap1, the same run hypothesis and the same if-then-else existential split at heapLength x0."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_APPEND_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_appendAppend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_APPEND_APPEND_typed with source lines 3051-3062: free variables n x0 x1 x2 a1 a heap1 in capture order, one conjunction premise with both bounds, and the existential middle segment with equal heapLength."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_segment_gc_forward_ptr",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "heapSegment_gcForwardPtr",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_segment_gc_forward_ptr_typed with source lines 3064-3081: free variables k l heap x0 x1 x2 n a1 a heap1 in capture order, one conjunction premise with segment, forward run and bounds, and the existential middle segment."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "simple_rel_refl",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "simpleRel_refl",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared simple_rel_refl_typed with source lines 2996-3000: free conf state in capture order, simpleRel conf state state unchanged."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "simple_rel_trans",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "simpleRel_trans",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared simple_rel_trans_typed with source lines 3002-3006: free conf x1 x2 x3 in capture order, one conjunction premise simpleRel conf x1 x2 and simpleRel conf x2 x3, and simpleRel conf x1 x3."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "roots_ok_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "rootsOk_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared roots_ok_APPEND_typed with source lines 1336-1343: explicit left right heap in HOL order, rootsOk (left ++ right) heap implies both halves."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "roots_ok_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "rootsOk_cons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared roots_ok_CONS_typed with source lines 1345-1351: explicit head tail heap in HOL order and rootsOk tail heap from rootsOk (head :: tail) heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_segment_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapSegment_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_segment_length_typed with source lines 452-459: explicit h1 h2 h3 and heapSegment at the two heapLength boundaries returns some (h1, h2, h3)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "APPEND_LENGTH_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "appendLengthImp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared APPEND_LENGTH_IMP_typed with source lines 1325-1334: explicit a c b d in HOL order, ONE conjunction premise a ++ b = c ++ d and lengths equal, and a = c and b = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ADDR_MAP_ID",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "addrMap_id",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ADDR_MAP_ID_typed with source lines 1685-1694: free xs f in capture order, the fixed-pointer premise over all MEM Pointer x u xs, and xs = addrMap f xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_GT_FALSE",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_gt_false",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_GT_FALSE_typed with source lines 1803-1814: explicit xs n, not n < heapLength xs implies not isSomeDataElement (heapLookup n xs). Length note: HOL is 12 lines (1803-1814); Lean is 26 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "refs_to_roots_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "refsToRoots_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared refs_to_roots_APPEND_typed with source lines 1743-1750: explicit xs ys with free conf last, and refsToRoots conf (xs ++ ys) = refsToRoots conf xs ++ refsToRoots conf ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "has_old_ptr_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "hasOldPtr_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared has_old_ptr_APPEND_typed with source lines 391-397: explicit xs ys with free conf last, expressing HOL set union of the two old-pointer predicates as disjunction. Length note: HOL is 7 lines (391-397); Lean is 18 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_address_11",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "toGenHeapAddress_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_address_11_typed with source lines 908-914: explicit x y with free conf last, and injectivity of toGenHeapAddress. Length note: HOL is 7 lines (908-914); Lean is 72 lines (about 10.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MAP_to_gen_heap_address_11",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "map_toGenHeapAddress_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MAP_to_gen_heap_address_11_typed with source lines 916-923: explicit x y with free conf last, and map injectivity iff x = y. Length note: HOL is 8 lines (916-923); Lean is 18 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveList_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_typed with source lines 759-770: explicit conf state0 xs ys roots' state' in HOL order, one successful run premise, and the existential two consecutive moves whose result lists concatenate. Length note: HOL is 12 lines (759-770); Lean is 26 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_data_pres",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcForwardPtr_data_pres",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_data_pres_typed with source lines 925-939: explicit x a ptr d ok x' ok' then free xs l dd, one run premise, and the membership iff with the lookup term. Length note: HOL is 15 lines (925-939); Lean is 37 lines (about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "FILTER_isForward_to_gen",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "filter_isForward_toGen",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FILTER_isForward_to_gen_typed with source lines 1711-1720: explicit xs with free conf last, and empty forwarding filter of toGenHeapList conf xs implies empty source forwarding filter."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "isSomeData_to_gen_heap_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "isSomeData_toGenHeap_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeData_to_gen_heap_IMP_typed with source lines 1722-1741: explicit xs ptr conf ys l d in HOL order, one lookup equality premise in the translated heap, and isSomeDataElement in the source heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_element_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "toGenHeapElement_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_element_isSomeData_typed with source lines 1781-1801: explicit xs n with free conf last, and isSomeDataElement in the mapped heap implies it in the source heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MEM_heap_old",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "mem_heapOld",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MEM_heap_old_typed with source lines 1696-1709: explicit n m i x then free heap heap_old heap_current heap_refs, one conjunction premise with the segment split, order and lookup, and membership in heap_old."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_old_IMP_ALT",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_old_alt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_old_IMP_ALT_typed with source lines 1610-1619: explicit ys then free conf roots heap roots1 state1 x, one conjunction premise partial run, genInv, lookup and x < genStart, and isSomeDataElement in state1.old ++ ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_refs_IMP_ALT",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_refs_alt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_refs_IMP_ALT_typed with source lines 1673-1683: free conf roots heap roots1 state1 x in capture order, one conjunction premise with run, genInv, lookup, prefix length and refsStart <= x, and isSomeDataElement in the reconstructed heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_FDOM",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_fdom",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_FDOM_typed and source lines 1534-1551: f is the canonical HolFiniteMapExact map parameter, with FDOM membership rendered by lookup is not none and IMAGE ($+ gen_start) by the explicit existential key form; same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_fdom_f covers f. Length note: HOL is 18 lines (1534-1551); Lean is 55 lines (about 3.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_FAPPLY",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_fapply",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_FAPPLY_typed and source lines 1553-1571: FAPPLY f is rendered by holFapply on the canonical HolFiniteMapExact parameter f and on the computed newForwardMap, with the same if branches; same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_fapply_f covers f. Length note: HOL is 19 lines (1553-1571); Lean is 61 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MEM_to_gen_heap_IMP_MEM",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "mem_toGenHeap_imp_mem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MEM_to_gen_heap_IMP_MEM_typed with source lines 1462-1495: explicit heap_current xs l d ptr u then free conf in capture order, one conjunction premise with data-element and pointer membership, and the existential source element, pointer, shifted address and Real payload with bounds."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_ref_list_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveRefList_IMP",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_ref_list_IMP_typed with source lines 152-180: explicit conf state refs state1 refs1, one run hypothesis, and the five-conjunct conclusion old, r1, r2, heapLength and data-element lookup preservation. Length note: HOL is 29 lines (152-180); Lean is 64 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_IMP",
+  "hol_line": 202,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_IMP",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared partial_gc_IMP_typed (the local theorem at line 202) with source lines 202-225: explicit roots heap roots1 state1 heap_old heap_current heap_refs with free conf last, one conjunction premise with the partial run and segment split, and the four-conjunct old, reference size, root length and lookup conclusion."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "LENGTH_ADDR_MAP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "length_addrMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared LENGTH_ADDR_MAP_typed with source lines 2120-2125: explicit xs f and (addrMap f xs).length = xs.length."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ptr_Real_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "ptr_real_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ptr_Real_lemma_typed with source lines 1898-1911: explicit ys ptr with free u conf in capture order, one conjunction premise with Pointer membership and generation bounds, and membership of the shifted Real pointer in the mapped list."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_ref_list_isSomeDataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveRefList_isSomeDataElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_ref_list_isSomeDataElement_typed with source lines 1876-1896: explicit refs ptr state state1 refs1 with free conf last, one conjunction premise of run and lookup, and lookup preservation."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "isSomeData_to_gen_heap_IMP_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "isSomeData_toGenHeap_imp_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeData_to_gen_heap_IMP_isSomeData_typed with source lines 1952-1970: explicit heap ptr with free conf state1 and independent types in capture order, and isSomeDataElement in the translated heap ++ expansion implies it in the source heap ++ expansion."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_refs_isSomeDataElement_isSomeDataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_refs_isSomeDataElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared partial_gc_refs_isSomeDataElement_isSomeDataElement_typed with source lines 1913-1950: explicit ptr heap state1 heap_current heap_refs then free conf roots roots1 in capture order, one conjunction premise of partial run, segment and reference lookup, and preservation in state1.r1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_old_parts",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_oldParts",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_old_parts_typed and source lines 2161-2169: holFapply on the computed newForwardMap equals the unchanged address outside the generated range; f is the canonical HolFiniteMapExact parameter, covered by same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_oldParts_f, with one conjunction premise."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMove_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_with_refs_typed with source lines 1053-1061: explicit l with free conf state refs in capture order, and moving a root commutes with updating r1. Length note: HOL is 9 lines (1053-1061); Lean is 19 lines (about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveList_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_with_refs_typed with source lines 1074-1083: explicit l state conf refs in HOL order, and moving a root list commutes with updating r1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "refs_root_IMP_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "refs_root_imp_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared refs_root_IMP_isSomeData_typed with source lines 1972-2000: explicit state1 conf refs then free xs l d ptr u in capture order, one conjunction premise with data and pointer membership, rootsOk of refsToRoots and bounds, and isSomeDataElement in the shifted copied heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "IMP_gen_inv",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "imp_genInv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IMP_gen_inv_typed with source lines 2203-2222: explicit heap conf, one conjunction premise heapOk heap limit and heapGenOk heap conf, and genInv conf heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_data_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveData_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_with_refs_typed with source lines 1098-1109: explicit conf state refs and gcMoveData commutes with updating r1. Length note: HOL is 12 lines (1098-1109); Lean is 49 lines (about 4.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_by_f_isSomeData_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_by_f_isSomeData_lemma",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with heap_lookup_by_f_isSomeData_lemma_typed and source lines 2031-2107: explicit h1 x xs state1 heap conf then free f l d in capture order, one conjunction premise with the translated lookup using ADDR_MAP (FAPPLY f), source-pointer lookups and ADDR_MAP-domain membership, and the final lookup in h1 ++ expansion ++ state1.r1 with FAPPLY (new_f f conf heap). Lean renders FAPPLY by holFapply and new_f by the tagged newForwardMap; same-module witness holFmapAsFiniteSupportParamWitness_heapLookup_by_f_isSomeData_lemma_f covers f. Length note: HOL is 77 lines (2031-2107); Lean is 271 lines including the address and map helpers (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_IMP",
+  "hol_line": 3204,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_IMP_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with partial_gc_IMP_exported_typed (the exported main theorem at line 3204, distinct from the local line-202 theorem) and source lines 3204-3302: explicit conf roots heap roots1 state1, one conjunction premise of the partial_gc run and state1.ok, and the seven-conjunct conclusion a equation, LENGTH roots1 = LENGTH roots, old length, prefix length, filter length inequality under empty forwarding filter, EVERY isDataElement state1.h1, and the existential segment with similarData and reference-payload preservation. Length note: HOL is 99 lines (3204-3302); Lean is 242 lines including the simpleRel_setRefs helper (about 2.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_list_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "toGenHeapList_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_list_heap_length_typed with source lines 282-290: explicit xs with free conf last, and heapLength (toGenHeapList conf xs) = heapLength xs under the source declaration name."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_similar_data_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "heapLookup_similarData",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with heap_lookup_similar_data_IMP_typed and source lines 2127-2159: explicit h1 h2 n conf xs1 l d then free f, one conjunction premise of LIST_REL similar_data, lookup and ADDR_MAP (FAPPLY f) of refs_to_roots, and the existential matching DataElement with renamed child roots; LIST_REL renders Forall2, similar_data similarData and FAPPLY holFapply. Same-module witness holFmapAsFiniteSupportParamWitness_heapLookup_similarData_f covers the HolFiniteMapExact parameter f."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ADDR_MAP_APPEND_LENGTH_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "addrMap_appendLength",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with ADDR_MAP_APPEND_LENGTH_IMP_typed and source lines 2002-2029: explicit roots heap_refs roots1 r1 then free f conf in capture order, one conjunction premise of ADDR_MAP (FAPPLY f) on the concatenated roots and refs and equal root lengths, and the split conclusions for roots and refs; ADDR_MAP renders addrMap with holFapply. Same-module witness holFmapAsFiniteSupportParamWitness_addrMap_appendLength_f covers the HolFiniteMapExact parameter f."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_to_gen_heap_element",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_toGenHeapElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_to_gen_heap_element_typed with source lines 1777-1785: explicit heap_current i with free conf last, and the iff between isSomeDataElement of the translated toGenHeapList lookup and the source lookup."
 }
 ]
