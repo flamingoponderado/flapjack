@@ -1006,6 +1006,233 @@ theorem gcInv_refs_scan_children {α β : Type} (conf : Config β) (state : GcSt
     obtain ⟨rootValue, root, rootMember, path⟩ := parentReach
     exact ⟨rootValue, root, rootMember, path.tail ⟨xs, len, payload, u, oldFound, member⟩⟩
 
+/-- Flapjack helper: looking up after a prepended heap skips that heap. -/
+private theorem heapLookup_shift_append {α β : Type}
+    (xs ys : List (HeapElement α β)) (j : Nat) :
+    heapLookup (heapLength xs + j) (xs ++ ys) = heapLookup j ys := by
+  rw [heapLookup_append]
+  have notBelow : ¬ (heapLength xs + j < heapLength xs) := by omega
+  have sub : heapLength xs + j - heapLength xs = j := by omega
+  simp [notBelow, sub]
+
+/-- Flapjack helper: once a data element has a global full-heap offset in the
+forwarding-map target and is not final, its pointer children resolve through
+the copy relation. This is proof infrastructure, and the HOL statement is
+`pointers_ok`. -/
+private theorem pointers_ok_global {α β : Type} (conf : Config β) (state : GcState α β)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (xs : List (HeapAddress α)) (l : Nat) (d : β) (ptr : Nat) (u : α)
+    (invariant : gcInv conf state heap0 roots0)
+    (member : .pointer ptr u ∈ xs) (j : Nat) (notFinal : ¬ isFinal conf state j)
+    (globalFound : heapLookup j
+      (state.h1 ++ state.h2 ++ heapExpand state.n ++
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1)) =
+      some (.dataElement xs l d))
+    (targetMember : heapAddresses 0 (state.h1 ++ state.h2) j ∨
+      heapAddresses (state.a + state.n)
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) j) :
+    isSomeDataOrForward (heapLookup ptr state.heap) := by
+  obtain ⟨_, _, _, _, _, heapGood, similar, _, _, _, _, _, _, _, bij, entries⟩ := invariant
+  obtain ⟨_, ⟨_, surjective⟩⟩ := bij
+  obtain ⟨i, defined, mapEq⟩ := surjective j targetMember
+  cases lookup : (heapMap 0 state.heap).lookup i with
+  | none => exact False.elim (defined lookup)
+  | some dest =>
+    have destEq : dest = j := by
+      change holFapply (heapMap 0 state.heap) i = j at mapEq
+      rw [holFapply_of_lookup lookup] at mapEq
+      exact mapEq
+    obtain ⟨oldXs, oldLen, oldData, oldFound, newFound, _, _⟩ := entries i dest lookup
+    subst dest
+    simp only [notFinal, ↓reduceIte] at newFound
+    have equalElements : HeapElement.dataElement oldXs oldLen oldData =
+        .dataElement xs l d := by
+      apply Option.some.inj
+      exact newFound.symm.trans (by simpa [List.append_assoc] using globalFound)
+    cases equalElements
+    have oldMember : .dataElement xs l d ∈ heap0 := heapLookup_mem heap0 i _ oldFound
+    have originalData : isSomeDataElement (heapLookup ptr heap0) :=
+      heapGood.2.2 xs l d ptr u ⟨oldMember, member⟩
+    exact heapSimilar_data_imp_dataOrForward heap0 state.heap ptr similar originalData
+
+/-- Original `pointers_ok`: every child pointer of a copied data element still
+in h2 or r2 resolves to a data or forwarding element in the current heap.
+Length note: HOL is 49 lines (939-987). Lean is 150 lines including the
+private shift and shared-global helpers (about 3.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "pointers_ok"]
+theorem pointers_ok {α β : Type} (state : GcState α β) (xs : List (HeapAddress α))
+    (l : Nat) (d : β) (ptr : Nat) (u : α) (conf : Config β)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInv conf state heap0 roots0 ∧
+      (.dataElement xs l d ∈ state.h2 ∨ .dataElement xs l d ∈ state.r2) ∧
+      .pointer ptr u ∈ xs) :
+    isSomeDataOrForward (heapLookup ptr state.heap) := by
+  obtain ⟨invariant, memSegment, member⟩ := premise
+  have originalInvariant : gcInv conf state heap0 roots0 := invariant
+  obtain ⟨allocated, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := invariant
+  by_cases inH2 : .dataElement xs l d ∈ state.h2
+  · obtain ⟨j, found⟩ := mem_imp_heapLookup state.h2 (.dataElement xs l d) inH2
+    have jlt := heapLookup_less state.h2 j _ found
+    have hlen12 : heapLength state.h1 + heapLength state.h2 = state.a := by
+      rw [← heapLength_append]
+      exact allocated
+    let g := heapLength state.h1 + j
+    have eqHeap : state.h1 ++ state.h2 ++ heapExpand state.n ++
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) =
+        state.h1 ++ (state.h2 ++ (heapExpand state.n ++
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1))) := by
+      simp [List.append_assoc]
+    have globalFound : heapLookup g
+        (state.h1 ++ state.h2 ++ heapExpand state.n ++
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1)) =
+        some (.dataElement xs l d) := by
+      rw [eqHeap]
+      dsimp only [g]
+      rw [heapLookup_shift_append, heapLookup_append]
+      simp [jlt, found]
+    have targetMember : heapAddresses 0 (state.h1 ++ state.h2) g ∨
+        heapAddresses (state.a + state.n)
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) g := by
+      left
+      have lookupMem := heapLookup_imp_heapAddresses_gen state.h2 (heapLength state.h1)
+        (.dataElement xs l d) j found
+      have eq := congrFun (Flapjack.Compiler.Backend.heapAddresses_append
+        state.h1 state.h2 0) g
+      apply eq.mpr
+      exact Or.inr (by simpa [g, Nat.zero_add] using lookupMem)
+    have notFinal : ¬ isFinal conf state g := by
+      intro final
+      simp only [isFinal, g] at final
+      omega
+    exact pointers_ok_global conf state heap0 roots0 xs l d ptr u originalInvariant
+      member g notFinal globalFound targetMember
+  · have inR2 : .dataElement xs l d ∈ state.r2 := by
+      rcases memSegment with h2mem | r2mem
+      · exact False.elim (inH2 h2mem)
+      · exact r2mem
+    obtain ⟨j, found⟩ := mem_imp_heapLookup state.r2 (.dataElement xs l d) inR2
+    have jlt := heapLookup_less state.r2 j _ found
+    have hlen12 : heapLength state.h1 + heapLength state.h2 = state.a := by
+      rw [← heapLength_append]
+      exact allocated
+    let front := state.h1 ++ state.h2 ++ heapExpand state.n ++ state.r4 ++ state.r3
+    let g := state.a + state.n + heapLength state.r4 + heapLength state.r3 + j
+    have frontLen : heapLength front = state.a + state.n +
+        heapLength state.r4 + heapLength state.r3 := by
+      dsimp only [front]
+      simp [heapLength_append, heapLength_heapExpand]
+      omega
+    have hg : g = heapLength front + j := by
+      dsimp only [g]
+      omega
+    have eqHeap : state.h1 ++ state.h2 ++ heapExpand state.n ++
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) =
+        front ++ (state.r2 ++ state.r1) := by
+      dsimp only [front]
+      simp [List.append_assoc]
+    have refLookup : heapLookup (heapLength (state.r4 ++ state.r3) + j)
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) =
+        some (.dataElement xs l d) := by
+      have eqRefs : state.r4 ++ state.r3 ++ state.r2 ++ state.r1 =
+          (state.r4 ++ state.r3) ++ (state.r2 ++ state.r1) := by
+        simp [List.append_assoc]
+      rw [eqRefs, heapLookup_shift_append, heapLookup_append]
+      simp [jlt, found]
+    have globalFound : heapLookup g
+        (state.h1 ++ state.h2 ++ heapExpand state.n ++
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1)) =
+        some (.dataElement xs l d) := by
+      rw [eqHeap, hg, heapLookup_shift_append, heapLookup_append]
+      simp [jlt, found]
+    have targetMember : heapAddresses 0 (state.h1 ++ state.h2) g ∨
+        heapAddresses (state.a + state.n)
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) g := by
+      right
+      have lookupMem := heapLookup_imp_heapAddresses_gen
+        (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) (state.a + state.n)
+        (.dataElement xs l d) (heapLength (state.r4 ++ state.r3) + j) refLookup
+      have hexp : heapLength (state.r4 ++ state.r3) = heapLength state.r4 +
+          heapLength state.r3 := heapLength_append _ _
+      have eqAddr : state.a + state.n + (heapLength (state.r4 ++ state.r3) + j) = g := by
+        rw [hexp]
+        dsimp only [g]
+        omega
+      rw [eqAddr] at lookupMem
+      exact lookupMem
+    have notFinal : ¬ isFinal conf state g := by
+      intro final
+      simp only [isFinal, g] at final
+      omega
+    exact pointers_ok_global conf state heap0 roots0 xs l d ptr u originalInvariant
+      member g notFinal globalFound targetMember
+
+/-- Original `reachable_addresses_gc_inv_r4`: a pointer stored in the next
+reference object at the head of r4 is reachable in the source heap. Length
+note: HOL is 24 lines (1382-1405). Lean is 62 lines (about 2.6x, disclosed
+over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "reachable_addresses_gc_inv_r4"]
+theorem reachableAddresses_gcInv_r4 {α β : Type} (conf : Config α)
+    (state : GcState β α) (heap : List (HeapElement β α))
+    (roots0 : List (HeapAddress β)) (l : List (HeapAddress β)) (n : Nat)
+    (b : α) (t : List (HeapElement β α)) (ptr : Nat) (u : β)
+    (premise : gcInv conf state heap roots0 ∧
+      state.r4 = .dataElement l n b :: t ∧ .pointer ptr u ∈ l) :
+    reachableAddresses roots0 heap ptr := by
+  obtain ⟨invariant, r4Head, member⟩ := premise
+  obtain ⟨allocated, _, _, _, _, _, _, _, _, _, _, _, _, _, bij, entries⟩ := invariant
+  obtain ⟨_, ⟨_, surjective⟩⟩ := bij
+  let boundary := state.a + state.n
+  have atBoundary : heapAddresses (state.a + state.n)
+      (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) boundary := by
+    rw [r4Head]
+    simp [heapAddresses, boundary]
+  obtain ⟨i, defined, mapEq⟩ := surjective boundary (Or.inr atBoundary)
+  cases lookup : (heapMap 0 state.heap).lookup i with
+  | none => exact False.elim (defined lookup)
+  | some j =>
+    have jEq : j = boundary := by
+      change holFapply (heapMap 0 state.heap) i = boundary at mapEq
+      rw [holFapply_of_lookup lookup] at mapEq
+      exact mapEq
+    obtain ⟨oldXs, oldLen, oldData, oldFound, newFound, parentReach, _⟩ :=
+      entries i j lookup
+    subst j
+    have hlen12 : heapLength (state.h1 ++ state.h2) = state.a := allocated
+    have h1le : heapLength state.h1 ≤ state.a := by
+      rw [heapLength_append] at hlen12
+      omega
+    have r4Len : heapLength state.r4 = n + 1 + heapLength t := by
+      rw [r4Head]
+      simp [heapLength, elLength]
+    have notFinal : ¬ isFinal conf state boundary := by
+      intro final
+      simp only [isFinal] at final
+      omega
+    have prefixLen : heapLength (state.h1 ++ state.h2 ++ heapExpand state.n) =
+        boundary := by
+      simp only [heapLength_append, heapLength_heapExpand, hlen12]
+      simp [boundary]
+    have adjusted : heapLookup boundary
+        (state.h1 ++ state.h2 ++ heapExpand state.n ++
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1)) =
+        some (.dataElement l n b) := by
+      have eqHeap : state.h1 ++ state.h2 ++ heapExpand state.n ++
+          (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) =
+          (state.h1 ++ state.h2 ++ heapExpand state.n) ++
+            (.dataElement l n b :: (t ++ state.r3 ++ state.r2 ++ state.r1)) := by
+        rw [r4Head]
+        simp [List.append_assoc]
+      rw [eqHeap, ← prefixLen]
+      exact heapLookup_prefix _ _ _
+    simp only [notFinal, ↓reduceIte] at newFound
+    have equalElements : HeapElement.dataElement oldXs oldLen oldData =
+        .dataElement l n b := by
+      apply Option.some.inj
+      exact newFound.symm.trans (by simpa [List.append_assoc] using adjusted)
+    cases equalElements
+    exact impReachableAddresses roots0 heap i ptr u l n b
+      ⟨parentReach, member, oldFound⟩
+
 /-- Moving the children of the next data object preserves the major
 invariant and extends the forwarding map. -/
 theorem gcInv_data_scan_move {α β : Type} (conf : Config β) (state : GcState α β)
@@ -1522,6 +1749,19 @@ theorem gcInv_startRefs {α β : Type} (conf : Config β) (state : GcState α β
     · intro ptr value member final
       exact children ptr value member ((finalEq j).mp final)
 
+/-- Original `gc_move_loop_gc_inv`: moving a discovered reference queue to
+r2 while clearing r4 preserves the invariant. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_loop_gc_inv"]
+theorem gcMoveLoop_gcInv {α β : Type} (conf : Config α) (state : GcState β α)
+    (h : HeapElement β α) (t : List (HeapElement β α))
+    (heap0 : List (HeapElement β α)) (roots0 : List (HeapAddress β))
+    (premise : gcInv conf state heap0 roots0 ∧ state.r2 = [] ∧
+      state.r4 = h :: t ∧ state.r3 = []) :
+    gcInv conf { state with r2 := h :: t, r4 := [] } heap0 roots0 := by
+  obtain ⟨invariant, r2, r4, r3⟩ := premise
+  rw [← r4]
+  exact gcInv_startRefs conf state heap0 roots0 invariant r2 r3
+
 /-- Data scanning never shrinks the already scanned data segment. -/
 theorem gcMoveData_h1_monotone {α β : Type} (conf : Config β) (state : GcState α β) :
     heapLength state.h1 ≤ heapLength (gcMoveData conf state).h1 := by
@@ -1548,6 +1788,112 @@ theorem gcMoveData_h1_monotone {α β : Type} (conf : Config β) (state : GcStat
     | unused len => rw [gcMoveData]; simp [heap, bounded]
     | forwardPointer ptr value len => rw [gcMoveData]; simp [heap, bounded]
     | dataElement roots len payload => exact False.elim (notData roots len payload rfl)
+
+/-- Original `gc_move_data_heap_length`: data scanning never shrinks h1 or
+r1. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_data_heap_length"]
+theorem gcMoveData_heapLength {α β : Type} (conf : Config α)
+    (state state' : GcState β α) (run : state' = gcMoveData conf state) :
+    heapLength state.h1 ≤ heapLength state'.h1 ∧
+      heapLength state.r1 ≤ heapLength state'.r1 := by
+  subst state'
+  classical
+  induction state using gcMoveData.induct conf with
+  | case1 state empty =>
+    rw [gcMoveData]
+    simp [empty]
+  | case2 state head tail heap over =>
+    rw [gcMoveData]
+    simp [heap, over]
+  | case3 state tail roots len payload roots1 middle move heap bounded flag ih =>
+    have same := gcMoveList_h1 conf state roots
+    rw [move] at same
+    have refs := DataToWord.Proofs.Memory.gcMoveList_refsUnchanged conf state roots
+    rw [move] at refs
+    cases state with
+    | mk old h1 h2 r4 r3 r2 r1 a n status origHeap heap0 =>
+      simp only at heap
+      subst h2
+      rw [gcMoveData]
+      simp only [bounded, ↓reduceIte, move]
+      dsimp only [flag] at ih
+      simp only at same refs ih ⊢
+      rw [heapLength_append] at ih
+      rw [same] at ih ⊢
+      refine ⟨?_, ?_⟩
+      · omega
+      · rw [← refs.1]
+        exact ih.2
+  | case4 state head tail heap bounded notData =>
+    cases head with
+    | unused len =>
+      rw [gcMoveData]
+      simp [heap, bounded]
+    | forwardPointer ptr value len =>
+      rw [gcMoveData]
+      simp [heap, bounded]
+    | dataElement roots len payload => exact False.elim (notData roots len payload rfl)
+
+private theorem gcMoveRefs_heapLength_direct {α β : Type} (conf : Config β)
+    (state : GcState α β) :
+    heapLength state.h1 ≤ heapLength (gcMoveRefs conf state).h1 ∧
+      heapLength state.r1 ≤ heapLength (gcMoveRefs conf state).r1 := by
+  classical
+  induction state using gcMoveRefs.induct conf with
+  | case1 state empty =>
+    have unfold : gcMoveRefs conf state =
+        { state with r3 := [], r1 := state.r3 ++ state.r1 } := by
+      cases state with
+      | mk old h1 h2 r4 r3 r2 r1 a n status origHeap heap0 =>
+        simp only at empty
+        subst r2
+        rw [gcMoveRefs]
+    rw [unfold]
+    constructor
+    · exact Nat.le_refl _
+    · simp only [heapLength_append]
+      omega
+  | case2 state tail roots len payload heap roots1 middle move heapAgain ih =>
+    have unfold : gcMoveRefs conf state = gcMoveRefs conf
+        ({ middle with r2 := tail, r3 := middle.r3 ++ [.dataElement roots1 len payload] }) := by
+      cases state with
+      | mk old h1 h2 r4 r3 r2 r1 a n status origHeap heap0 =>
+        simp only at heap
+        subst r2
+        rw [gcMoveRefs]
+        simp only [move]
+    rw [unfold]
+    have imp := gcMoveList_imp roots roots1 state middle conf move
+    constructor
+    · rw [imp.1]
+      exact ih.1
+    · rw [imp.2.2.2.1]
+      exact ih.2
+  | case3 state head tail heap refsAgain notData =>
+    cases state with
+    | mk old h1 h2 r4 r3 r2 r1 a n status origHeap heap0 =>
+      simp only at heap
+      subst r2
+      cases head with
+      | unused len =>
+        rw [gcMoveRefs]
+        exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+      | forwardPointer ptr value len =>
+        rw [gcMoveRefs]
+        exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+      | dataElement roots len payload =>
+        exact False.elim (notData roots len payload rfl rfl (by rfl))
+
+/-- Original `gc_move_refs_heap_length`: reference scanning never shrinks h1
+or r1. Length note: HOL is 17 lines (1344-1360). Lean is 59 lines including the
+private direct helper (about 3.5x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_heap_length"]
+theorem gcMoveRefs_heapLength {α β : Type} (conf : Config α)
+    (state state' : GcState β α) (run : gcMoveRefs conf state = state') :
+    heapLength state.h1 ≤ heapLength state'.h1 ∧
+      heapLength state.r1 ≤ heapLength state'.r1 := by
+  rw [← run]
+  exact gcMoveRefs_heapLength_direct conf state
 
 /-- A valid scan of a nonempty pending data segment strictly advances the
 scanned segment. -/
@@ -2020,15 +2366,27 @@ theorem gcInv_final_filterLength {α β : Type} (conf : Config β) (state : GcSt
   rw [gcInv_final_filterTarget conf state heap roots invariant h2Empty] at filtered
   exact filtered
 
+/-- Canonical-map witness for the existential forwarding-map binder `f` of
+`gen_gc_related`. -/
+theorem holFmapAsFiniteSupportExistentialWitness_genGc_related_f
+    (f : HolFiniteMapExact Nat Nat) :
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).lookup = f.lookup ∧
+    (GcMapBroad.ofBroad (GcMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    GcMapBroad.ofBroad (GcMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
 /-- Major collection provides the full abstract relation: the forwarding map
 has the reachable source domain and live target range, preserves filtered
-length, and relates every copied object. This remains untagged because the
-existential HOL finite map is represented by `HolFiniteMapExact` and that
-representation has not yet been classified for this theorem. -/
+length, and relates every copied object. The existential finite-map binder
+`f` is the canonical `HolFiniteMapExact` translation, covered by the
+existential qualifier and its codec witness. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_related"
+  (fmap_as_finite_support_existentials := [f])]
 theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
-    (heap : List (HeapElement α β)) (rootOk : rootsOk roots heap)
-    (heapGood : heapOk heap conf.limit) :
-    ∃ (state : GcState α β) (f : HolFiniteMapExact Nat Nat),
+    (heap : List (HeapElement α β))
+    (premise : rootsOk roots heap ∧ heapOk heap conf.limit) :
+    ∃ (state : GcState α β), ∃ (f : HolFiniteMapExact Nat Nat),
       genGc conf (roots, heap) = (addrMap (holFapply f) roots, state) ∧
       (fun ptr => f.lookup ptr ≠ none) = reachableAddresses roots heap ∧
       (fun target => ∃ ptr, f.lookup ptr = some target) =
@@ -2036,6 +2394,7 @@ theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddre
       heapLength (state.h1 ++ state.r1) = heapLength (heapFilter (fun ptr => f.lookup ptr ≠ none) heap) ∧
       gcRelated f heap (state.h1 ++ heapExpand state.n ++ state.r1) ∧
       ∀ element ∈ state.h1 ++ state.r1, isDataElement element := by
+  obtain ⟨rootOk, heapGood⟩ := premise
   obtain ⟨state, run, rootDomain, invariant, h2, r4, r3, r2⟩ :=
     genGc_invariant conf roots heap rootOk heapGood
   refine ⟨state, heapMap 0 state.heap, run,

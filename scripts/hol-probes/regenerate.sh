@@ -12609,7 +12609,8 @@ run_probe gen_gc_local_typed_probeScript.sml gen_gc_local_typed_probe.out \
   reachable_addresses_gc_inv_r4_typed heap_lookup_AND_APPEND_IMP_typed \
   heap_lookup_AND_PREPEND_IMP_typed FILTER_isForward_heap_expand_lemma_typed \
   heap_lookup_CONS_IMP_typed heap_lookup_PREPEND_EXTEND_typed IN_heap_addresses_LESS_typed \
-  gc_move_thm_typed gc_move_data_thm_typed gc_move_refs_thm_typed gc_move_loop_thm_typed \
+  gc_move_list_thm_typed gc_move_thm_typed gc_move_data_thm_typed \
+  gc_move_refs_lemma_typed gc_move_refs_thm_typed gc_move_loop_thm_typed \
   gen_gc_thm_typed gen_gc_ok_typed gen_gc_a_typed gen_gc_related_typed \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"

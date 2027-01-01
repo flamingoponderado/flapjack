@@ -182173,5 +182173,140 @@
   "lean_name": "in_heapAddresses_less",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared IN_heap_addresses_LESS_typed: explicit heap n k, membership in heap_addresses k heap gives k <= n and n < k + heap_length heap, matching the existing base and upper bound lemmas."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMoveList_heapLength'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_heap_length_typed: explicit conf state state' xs ys with conf : Config alpha and state : GcState beta alpha (HOL inferred type variables), run premise, and both heap_length h1 and heap_length r1 inequalities."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_data_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveData_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_heap_length_typed: explicit conf state state', HOL Abbrev (state' = gc_move_data conf state) rendered as the equality premise, and both h1 and r1 heap_length inequalities."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveRefs_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_refs_heap_length_typed: explicit conf state state', run premise gc_move_refs conf state = state', and both h1 and r1 heap_length inequalities. Length note: HOL is 17 lines (1344-1360); Lean is 59 lines including the private direct helper (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_loop_gc_inv",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveLoop_gcInv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_loop_gc_inv_typed: explicit conf state h t with free heap0 roots0 after them, one conjunction premise gc_inv conf state heap0 roots0, state.r2 = [], state.r4 = h :: t, state.r3 = [], and conclusion gc_inv for state updated with r2 := h :: t and r4 := []."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "pointers_ok",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "pointers_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pointers_ok_typed: explicit state xs l d ptr u with free conf heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0, membership in h2 or r2, and pointer membership, with conclusion isSomeDataOrForward (heap_lookup ptr state.heap). Length note: HOL is 49 lines (939-987); Lean is 150 lines including the private shift and shared-global helpers (about 3.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "reachable_addresses_gc_inv_r4",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "reachableAddresses_gcInv_r4",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared reachable_addresses_gc_inv_r4_typed: free variables in first-occurrence order conf state heap roots0 l n b t ptr u, one conjunction premise gc_inv conf state heap roots0, state.r4 = DataElement l n b :: t, and MEM (Pointer ptr u) l, concluding reachable_addresses roots0 heap ptr. Length note: HOL is 24 lines (1382-1405); Lean is 62 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMove_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_thm_typed: explicit x state with free conf heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0 and the root validity condition, and all existential state' conjuncts in HOL order (root rename via ADDR_APPLY heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). SUBMAP is rendered as lookup preservation and FDOM membership as defined lookup over the reviewed canonical heapMap producer and heapMap1; the producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveList_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_list_thm_typed: explicit xs state with free conf heap0 roots0, one conjunction premise and the same existential state' conjuncts in HOL order as gc_move_thm (ADDR_MAP via heapMap1, FDOM defined lookup, DataOrForward equality, SUBMAP lookup preservation, gc_inv). The canonical heapMap producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_data_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveData_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_data_thm_typed: explicit conf state with free heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0, state.r3 = [] and state.r2 = [], and existential state' with the move equation, forwarding-map SUBMAP rendered as lookup preservation, gc_inv and the three empty-queue equations. The canonical heapMap producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveRefs_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_refs_lemma_typed: explicit state l n b xs' t state' with free conf heap0 roots0, one conjunction premise with gc_inv, head state.r2, the gc_move_list result equation and children validity, and the gc_inv conclusion for the updated scanned segment. Length note: HOL is 96 lines (1136-1231); Lean is 19 lines plus the pre-existing gcInv_refs_scan_step helpers (about 241 lines total, about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveRefs_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_refs_thm_typed: explicit conf state with free heap0 roots0, gc_inv premise, and existential state' with gc_move_refs equation, SUBMAP lookup preservation, gc_inv, empty r3 and r2, and r1 progress under nonempty r3; the stronger helper progress disjunct is restricted to the HOL implication by projecting its left disjunct. The canonical heapMap producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_loop_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveLoop_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_loop_thm_typed: explicit conf state clock with free heap roots0, one conjunction premise with the clock bound, empty r2 and r3 and gc_inv, and existential state' with loop equation, SUBMAP lookup preservation, gc_inv and all four empty queues. The canonical heapMap producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gen_gc_thm_typed: explicit conf roots heap with conf : Config alpha and roots/heap at address beta, one conjunction premise roots_ok and heap_ok, and the existential state with gen_gc rename via heapMap1, FDOM defined lookup, gc_inv and all four empty queues. The canonical heapMap producer is listed in the result-observations qualifier."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_ok",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gen_gc_ok_typed: explicit conf roots heap with conf : Config beta and roots/heap at address alpha, one conjunction premise roots_ok and heap_ok, and the existential state roots' heap' with heap' = h1 ++ heap_expand n ++ r1, gen_gc result, state.ok, state.a, roots_ok and heap_ok on heap'."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_a",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_a",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gen_gc_a_typed: free variables in first-occurrence order c xs heap ys s1, one conjunction premise with the gen_gc result, s1.ok, roots_ok and heap_ok, and conclusion s1.a = heap_length s1.h1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_related",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "genGc_related",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "fmap_as_finite_support_existentials": ["f"],
+  "reviewer": "Source comparison with gen_gc_related_typed: explicit conf roots heap, one conjunction premise roots_ok and heap_ok, and existential state and finite-map binder f with gen_gc rename via ADDR_MAP (FAPPLY f), FDOM f as the reachable-address predicate over defined lookup, FRANGE f as existential lookup into the live data-element address predicate, filtered heap length equation, gc_related f heap fullheap, and EVERY isDataElement. The existential binder f is the canonical HolFiniteMapExact translation, its scope is preserved, and the same-module codec witness holFmapAsFiniteSupportExistentialWitness_genGc_related_f establishes its lookup and finite-support roundtrip."
 }
 ]

@@ -360,4 +360,14 @@ theorem gcMoveList_imp {α β : Type} (roots roots' : List (HeapAddress α))
       r2Step.symm.trans rest.2.2.1, r1Step.symm.trans rest.2.2.2.1,
       h2Step.trans rest.2.2.2.2.1, r4Step.trans rest.2.2.2.2.2⟩
 
+/-- Original `gc_move_list_heap_length`: moving roots never shrinks h1 or r1. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_heap_length"]
+theorem gcMoveList_heapLength' {α β : Type} (conf : Config α)
+    (state state' : GcState β α) (xs ys : List (HeapAddress β))
+    (run : gcMoveList conf state xs = (ys, state')) :
+    heapLength state.h1 ≤ heapLength state'.h1 ∧
+      heapLength state.r1 ≤ heapLength state'.r1 := by
+  have imp := gcMoveList_imp xs ys state state' conf run
+  simp [imp.1, imp.2.2.2.1]
+
 end Flapjack.Compiler.Backend.GenGc
