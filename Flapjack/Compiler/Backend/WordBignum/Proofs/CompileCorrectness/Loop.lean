@@ -206,4 +206,222 @@ private theorem evaluate_loop_call {width : Nat} [NeZero width] {C F : Type}
   simp [hgv, hbad, hfind, hdom, hclk, hcut, envs, hEvalBody', hpop, hdomEq, hskip]
   rfl
 
+private theorem loopPost {width : Nat} [NeZero width] {β C F : Type}
+    (s1 s2 : MiniState width) (body : Mini (BitVec width)) (vs : List Nat)
+    (rec : Bool) (hclock : s1.clock ≠ 0)
+    (ih : CompilePost (width := width) (β := β) (C := C) (F := F)
+      (if rec then some body else none) (deleteVars vs (decClock s1))
+      (.loopBody body) (.inr s2))
+    (n l i : Nat) (t1 : WordSemStateFiniteExact width C F)
+    (cs2 : β × List (CodeEntry width)) (retVal : WordLocW width)
+    (p9 : WordLangProgHOL (BitVec width)) (t0 : WordSemStateFiniteExact width C F)
+    (frame : ((BitVec width × WordLocW width) → Prop) → Prop)
+    (hrel : stateRel s1 t1 cs2 t0 frame) (hpos : 0 < i)
+    (hsynAux : syntaxOkAux body)
+    (hget : WordSemStateFiniteExact.getVar 0 t1 = some retVal)
+    (hgood : goodDimindex width)
+    (idx : Nat) (pbody : WordLangProgHOL (BitVec width)) (lb ib : Nat)
+    (csBefore : CodeAcc width) (csb : CodeAcc width)
+    (hcompileBody : compile idx 2 1 csBefore body = (pbody, lb, ib, csb))
+    (hcodeSubsetBody : codeSubset csb cs2)
+    (hlookBody : sptLookup idx t1.code = some (1, .seq pbody (.return 0 [0]))) :
+    ∃ (t2 : WordSemStateFiniteExact width C F)
+      (res : Option (WordSemResult width) × WordSemStateFiniteExact width C F),
+      WordSemStateFiniteExact.evaluate
+          (.seq (.call (some ([i], ((.ls (), .ln) : WordLangCutsetsHOL),
+              (.skip : WordLangProgHOL (BitVec width)), n, l)) (some idx)
+              ([] : List Nat) none) p9) t1 = res ∧
+        res = WordSemStateFiniteExact.evaluate p9 t2 ∧
+        0 < i + 1 ∧ t2.stack = t1.stack ∧
+        WordSemStateFiniteExact.getVar 0 t2 = some retVal ∧
+        stateRel s2 t2 cs2 t0 frame ∧ t2.code = t1.code := by
+  let t5 : WordSemStateFiniteExact width C F :=
+    WordSemStateFiniteExact.callEnv [.loc n l] (sptLookup idx t1.stackSize)
+      (WordSemStateFiniteExact.pushEnv
+        (sptInsert 0 retVal (.ln : Spt (WordLocW width)),
+          (.ln : Spt (WordLocW width)))
+        none (WordSemStateFiniteExact.decClock t1))
+  have hcode5 : t5.code = t1.code := by
+    simp [t5, WordSemStateFiniteExact.callEnv, WordSemStateFiniteExact.pushEnv,
+      WordSemStateFiniteExact.decClock]
+  have hget5 : WordSemStateFiniteExact.getVar 0 t5 = some (.loc n l) := by
+    simp only [WordSemStateFiniteExact.getVar, t5, WordSemStateFiniteExact.callEnv]
+    rw [sptLookupFromList2]
+    simp [sptFromList, sptLookup]
+  have hrelS' : stateRel (deleteVars vs (decClock s1)) t5 cs2 t0 frame :=
+    stateRel_delete_vars vs (decClock s1) t5 cs2 t0 frame
+      (stateRel_after_callEnv_loop s1 t1 cs2 t0 frame [.loc n l]
+        (sptLookup idx t1.stackSize)
+        (sptInsert 0 retVal (.ln : Spt (WordLocW width)),
+          (.ln : Spt (WordLocW width))) hrel)
+  have hrecIh : ∀ body0 : Mini (BitVec width),
+      (if rec then some body else none) = some body0 →
+      ∃ (l' i' : Nat) (cs' : CodeAcc width)
+        (p1' : WordLangProgHOL (BitVec width)) (l1' i1' : Nat)
+        (cs1' : CodeAcc width),
+        compile idx l' i' cs' body0 = (p1', l1', i1', cs1') ∧
+          0 < i' ∧ syntaxOkAux body0 ∧ codeSubset cs1' cs2 ∧
+          sptLookup idx t5.code = some (1, .seq p1' (.return 0 [0])) := by
+    intro body0 hbody
+    cases hrecb : rec with
+    | false => simp [hrecb] at hbody
+    | true =>
+        simp [hrecb] at hbody
+        subst body0
+        refine ⟨2, 1, csBefore, pbody, lb, ib, csb, hcompileBody, by omega,
+          hsynAux, hcodeSubsetBody, ?_⟩
+        rw [hcode5]
+        exact hlookBody
+  have hloopIh : ∀ body0 : Mini (BitVec width),
+      Mini.loopBody body = Mini.loopBody body0 →
+      (.return 0 [0] : WordLangProgHOL (BitVec width)) = .return 0 [0] ∧
+        sptLookup idx t5.code = some (1, .seq pbody (.return 0 [0])) := by
+    intro body0 heq
+    cases heq
+    refine ⟨rfl, ?_⟩
+    rw [hcode5]
+    exact hlookBody
+  have hpin : compile idx 2 1 csBefore (.loopBody body) = (pbody, lb, ib, csb) ∧
+      stateRel (deleteVars vs (decClock s1)) t5 cs2 t0 frame ∧ 0 < 1 ∧
+      syntaxOk (.loopBody body) ∧ codeSubset csb cs2 ∧
+      (∀ body0 : Mini (BitVec width),
+        (if rec then some body else none) = some body0 →
+        ∃ (l' i' : Nat) (cs' : CodeAcc width)
+          (p1' : WordLangProgHOL (BitVec width)) (l1' i1' : Nat)
+          (cs1' : CodeAcc width),
+          compile idx l' i' cs' body0 = (p1', l1', i1', cs1') ∧
+            0 < i' ∧ syntaxOkAux body0 ∧ codeSubset cs1' cs2 ∧
+            sptLookup idx t5.code = some (1, .seq p1' (.return 0 [0]))) ∧
+      (∀ body0 : Mini (BitVec width), Mini.loopBody body = Mini.loopBody body0 →
+        (.return 0 [0] : WordLangProgHOL (BitVec width)) = .return 0 [0] ∧
+          sptLookup idx t5.code = some (1, .seq pbody (.return 0 [0]))) ∧
+      WordSemStateFiniteExact.getVar 0 t5 = some (.loc n l) ∧
+      goodDimindex width := by
+    refine ⟨?_, hrelS', by omega, ?_, hcodeSubsetBody, hrecIh, hloopIh, hget5,
+      hgood⟩
+    · rw [compile_loopBody]
+      exact hcompileBody
+    · simpa [syntaxOk] using hsynAux
+  obtain ⟨tBody, resBody, hEvalBodySeq, hMatchBody⟩ :=
+    ih idx 2 1 csBefore pbody lb ib csb cs2 t5 (.loc n l) (.return 0 [0]) t0 frame hpin
+  dsimp only at hMatchBody
+  obtain ⟨hresBody, _, hstackBody, hgetBody, hrelBody, hcodeBody⟩ := hMatchBody
+  have hretEval : WordSemStateFiniteExact.evaluate (.return 0 [0]) tBody =
+      (some (.result (.loc n l) [.loc n l]),
+        WordSemStateFiniteExact.flushState false tBody) := by
+    rw [evaluate_return_rebound]
+    have hgvars : WordSemStateFiniteExact.getVars [0] tBody = some [.loc n l] := by
+      simp [WordSemStateFiniteExact.getVars, hgetBody]
+    simp [hgetBody, hgvars]
+  have hEvalBody : WordSemStateFiniteExact.evaluate
+      (.seq pbody (.return 0 [0])) t5 =
+      (some (.result (.loc n l) [.loc n l]),
+        WordSemStateFiniteExact.flushState false tBody) := by
+    rw [hEvalBodySeq, hresBody, hretEval]
+  have hclk : t1.clock ≠ 0 := by
+    intro hz
+    exact hclock (hrel.1.trans hz)
+  have hCallEval := evaluate_loop_call (C := C) (F := F)
+    n l i idx pbody t1 tBody t5 retVal hclk hget hlookBody rfl hEvalBody hstackBody
+  let tFinal : WordSemStateFiniteExact width C F :=
+    WordSemStateFiniteExact.setVars [i] [.loc n l]
+      { tBody with
+        locals := sptInsert 0 retVal (.ln : Spt (WordLocW width))
+        localsSize := (WordSemStateFiniteExact.decClock t1).localsSize
+        stack := (WordSemStateFiniteExact.decClock t1).stack }
+  have hCallEval' : WordSemStateFiniteExact.evaluate
+      (.call (some ([i], ((.ls (), .ln) : WordLangCutsetsHOL),
+        (.skip : WordLangProgHOL (BitVec width)), n, l)) (some idx)
+        ([] : List Nat) none) t1 = (none, tFinal) := hCallEval
+  have hEvalFinal : WordSemStateFiniteExact.evaluate
+      (.seq (.call (some ([i], ((.ls (), .ln) : WordLangCutsetsHOL),
+          (.skip : WordLangProgHOL (BitVec width)), n, l)) (some idx)
+          ([] : List Nat) none) p9) t1 =
+      WordSemStateFiniteExact.evaluate p9 tFinal := by
+    rw [evaluate_seq_rebound]
+    simp only [hCallEval']
+  have hgetFinal : WordSemStateFiniteExact.getVar 0 tFinal = some retVal := by
+    have hne0 : (0 : Nat) ≠ i := by omega
+    have hlocals : tFinal.locals =
+        sptInsert i (.loc n l) (sptInsert 0 retVal (.ln : Spt (WordLocW width))) := by
+      simp [tFinal, WordSemStateFiniteExact.setVars,
+        LoopSemStateFiniteExact.sptAlistInsert]
+    simp only [WordSemStateFiniteExact.getVar, hlocals]
+    rw [sptLookup_sptInsert_ne i 0 (.loc n l : WordLocW width)
+      (sptInsert 0 retVal (.ln : Spt (WordLocW width))) hne0]
+    exact sptLookup_sptInsert_same 0 retVal (.ln : Spt (WordLocW width))
+  have hrelFinal : stateRel s2 tFinal cs2 t0 frame :=
+    stateRel_after_loop_return s2 tBody cs2 t0 frame
+      (sptInsert 0 retVal (.ln : Spt (WordLocW width)))
+      (WordSemStateFiniteExact.decClock t1).localsSize
+      (WordSemStateFiniteExact.decClock t1).stack [i] [.loc n l] hrelBody
+  have hcodeFinal : tFinal.code = t1.code := by
+    have h1 : tFinal.code = tBody.code := by
+      simp [tFinal, WordSemStateFiniteExact.setVars]
+    exact h1.trans (hcodeBody.trans hcode5)
+  refine ⟨tFinal, WordSemStateFiniteExact.evaluate p9 tFinal, hEvalFinal, ?_⟩
+  refine ⟨rfl, by omega, ?_, hgetFinal, ?_, hcodeFinal⟩
+  · simp [tFinal, WordSemStateFiniteExact.setVars, WordSemStateFiniteExact.decClock]
+  · simpa [tFinal] using hrelFinal
+
+theorem compilePost_loop {width : Nat} [NeZero width] {β C F : Type}
+    (r : Option (Mini (BitVec width))) (s1 s2 : MiniState width)
+    (body : Mini (BitVec width)) (vs : List Nat) (rec : Bool)
+    (hclock : s1.clock ≠ 0)
+    (ih : CompilePost (width := width) (β := β) (C := C) (F := F)
+      (if rec then some body else none) (deleteVars vs (decClock s1))
+      (.loopBody body) (.inr s2)) :
+    CompilePost (width := width) (β := β) (C := C) (F := F) r s1
+      (.loop rec vs body) (.inr s2) := by
+  intro n l i cs p1c l1c i1c cs1c cs2 t1 retVal p9 t0 frame hpre
+  rcases hpre with ⟨hcomp, hrel, hpos, hsyn, hsub, hrec, hloop, hget, hgood⟩
+  have hsynAux : syntaxOkAux body := by simpa [syntaxOk, syntaxOkAux] using hsyn
+  rw [compile_loop] at hcomp
+  cases hc : hasCompiled body cs with
+  | inl existing =>
+      rw [hc] at hcomp
+      simp only at hcomp
+      simp only [Prod.mk.injEq] at hcomp
+      rcases hcomp with ⟨hp1, hl1, hi1, hcs1⟩
+      subst p1c
+      subst l1c
+      subst i1c
+      subst cs1c
+      rw [hasCompiled_eq_HOL] at hc
+      obtain ⟨pbody, lb, ib, csBefore, csb, hcompileBody, hcodeSubsetBody,
+          hlookBody⟩ :=
+        has_compiled_lemma s1 t1 cs2 t0 frame body cs existing ⟨hrel, hc, hsub⟩
+      exact loopPost s1 s2 body vs rec hclock ih n l i t1 cs2 retVal p9 t0 frame
+        hrel hpos hsynAux hget hgood existing pbody lb ib csBefore csb
+        hcompileBody hcodeSubsetBody hlookBody
+  | inr index =>
+      rw [hc] at hcomp
+      simp only at hcomp
+      obtain ⟨cbody, clb, cib, ccs, hccomp⟩ :
+          ∃ (cb : WordLangProgHOL (BitVec width)) (a b : Nat) (c : CodeAcc width),
+            compile index 2 1 (codeAccNext cs) body = (cb, a, b, c) := by
+        rcases h : compile index 2 1 (codeAccNext cs) body with ⟨cb, a, b, c⟩
+        exact ⟨cb, a, b, c, rfl⟩
+      rw [hccomp] at hcomp
+      simp only at hcomp
+      simp only [Prod.mk.injEq] at hcomp
+      rcases hcomp with ⟨hp1, hl1, hi1, hcs1⟩
+      subst p1c
+      subst l1c
+      subst i1c
+      subst cs1c
+      have hhcInstHOL : hasCompiledHOL body (install (body, index, cbody) ccs) =
+          .inl index := by
+        rw [← hasCompiled_eq_HOL]
+        unfold hasCompiled install
+        rcases ccs with ⟨next, entries⟩
+        simp
+      obtain ⟨pbody, lb, ib, csBefore, csb, hcompileBody, hcodeSubsetBody,
+          hlookBody⟩ :=
+        has_compiled_lemma s1 t1 cs2 t0 frame body
+          (install (body, index, cbody) ccs) index ⟨hrel, hhcInstHOL, hsub⟩
+      exact loopPost s1 s2 body vs rec hclock ih n l i t1 cs2 retVal p9 t0 frame
+        hrel hpos hsynAux hget hgood index pbody lb ib csBefore csb
+        hcompileBody hcodeSubsetBody hlookBody
+
 end Flapjack.Compiler.Backend.WordBignum

@@ -79,7 +79,7 @@ private theorem evaluate_skip_rebound {width : Nat} [NeZero width] {C F : Type}
     WordSemStateFiniteExact.evaluate .skip s = (none, s) :=
   (WordSemStateFiniteExact.evaluate_def_rebound (width := width) (C := C) (F := F)).1 s
 
-private theorem compilePost_skip {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_skip {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s : MiniState width) :
     CompilePost (width := width) (β := β) (C := C) (F := F) r s .skip (.inr s) := by
   intro n l i cs p1 l1 i1 cs1 cs2 t1 retVal p9 t0 frame hpre
@@ -337,7 +337,7 @@ theorem stateRel_regWrite_setStore {width : Nat} [NeZero width] {β C F : Type}
     rw [setStore_lookup_ne t n w hne]
     exact h14 name hname
 
-private theorem compilePost_continue {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_continue {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s : MiniState width) :
     CompilePost (width := width) (β := β) (C := C) (F := F) r s .continue (.inl s) := by
   intro n l i cs p1 l1 i1 cs1 cs2 t1 retVal p9 t0 frame hpre
@@ -354,7 +354,7 @@ private theorem compilePost_continue {width : Nat} [NeZero width] {β C F : Type
       (evaluate_call_none_none_result_some (some n) [0] t1)
   · simp [hpos, hget, hrel]
 
-private theorem compilePost_delete {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_delete {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (vs : List Nat) (s : MiniState width) :
     CompilePost (width := width) (β := β) (C := C) (F := F) r s
       (.delete vs) (.inr (deleteVars vs s)) := by
@@ -372,7 +372,7 @@ private theorem compilePost_delete {width : Nat} [NeZero width] {β C F : Type}
   · rw [evaluate_seq_rebound, evaluate_skip_rebound]
   · simp [hpos, hget, hrel']
 
-private theorem compilePost_assign {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_assign {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s : MiniState width)
     (x : WordLangExpHOL (BitVec width)) (dest : Nat) (hpreE : evalExpPre s x) :
     CompilePost (width := width) (β := β) (C := C) (F := F) r s
@@ -444,7 +444,7 @@ private theorem syntaxOk_of_aux_of_not_loop {width : Nat} [NeZero width]
   | loopBody body => exact absurd rfl (hnot body)
   | _ => exact h
 
-private theorem compilePost_seq {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_seq {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s1 s2 : MiniState width)
     (s3 : Sum (MiniState width) (MiniState width))
     (a b : Mini (BitVec width))
@@ -983,7 +983,7 @@ private theorem compilePost_if_imm {width : Nat} [NeZero width] {β C F : Type}
           exact ⟨hresEq, by omega, hst.trans hstackT5, hget2, hrel2,
             hcd2.trans hcodeT5⟩
 
-private theorem compilePost_if {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_if {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s1 : MiniState width)
     (s2 : Sum (MiniState width) (MiniState width))
     (cmp : Cmp) (r1 : Nat) (ri : WordRegImm (BitVec width))
@@ -1098,7 +1098,7 @@ private theorem stateRel_decClock_callEnv {width : Nat} [NeZero width] {β C F :
     simpa [WordSemStateFiniteExact.callEnv,
       WordSemStateFiniteExact.decClock] using h14 name hname
 
-private theorem compilePost_loopBodyRet {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_loopBodyRet {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s1 s2 : MiniState width)
     (p : Mini (BitVec width))
     (ih : CompilePost (width := width) (β := β) (C := C) (F := F) r s1 p (.inr s2)) :
@@ -1119,7 +1119,7 @@ private theorem compilePost_loopBodyRet {width : Nat} [NeZero width] {β C F : T
   intro body heq
   exact absurd heq (hp_not_loop body)
 
-private theorem compilePost_loopBodyCont {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_loopBodyCont {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s1 s2 s3 : MiniState width)
     (p : Mini (BitVec width)) (hclock : s2.clock ≠ 0)
     (ih1 : CompilePost (width := width) (β := β) (C := C) (F := F) r s1 p (.inl s2))
@@ -1404,7 +1404,7 @@ private theorem stateRel_swap_exists {width : Nat} [NeZero width] {β C F : Type
     rw [hlookupSwap name hne1 hne2]
     exact h14 name hname
 
-private theorem compilePost_swap {width : Nat} [NeZero width] {β C F : Type}
+theorem compilePost_swap {width : Nat} [NeZero width] {β C F : Type}
     (r : Option (Mini (BitVec width))) (s : MiniState width) :
     CompilePost (width := width) (β := β) (C := C) (F := F) r s .swap
       (.inr (arrayWrite .in1 (s.arrays .in2) (arrayWrite .in2 (s.arrays .in1) s))) := by
