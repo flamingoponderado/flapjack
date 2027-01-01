@@ -175,7 +175,7 @@ private theorem evaluate_mustTerminate_rebound {width : Nat} [NeZero width] {C F
   (WordSemStateFiniteExact.evaluate_def_rebound (width := width) (C := C)
     (F := F)).2.2.2.2.2.2.2.2.2.2.2.1 s p
 
-private theorem evaluate_return_rebound {width : Nat} [NeZero width] {C F : Type}
+theorem evaluate_return_rebound {width : Nat} [NeZero width] {C F : Type}
     (s : WordSemStateFiniteExact width C F) (n : Nat) (ms : List Nat) :
     WordSemStateFiniteExact.evaluate (.return n ms) s =
       match WordSemStateFiniteExact.getVar n s,
