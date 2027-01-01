@@ -15,11 +15,13 @@ stated and checked separately. -/
 namespace Flapjack.Compiler.Backend.WordBignum
 
 open Flapjack
+open Flapjack.Misc
+open Flapjack.SetSep
 open Flapjack.Compiler.Encoders.Asm
 
 /-- The postcondition of HOL `compile_thm` for one source evaluation. This is
 Flapjack-only packaging of the theorem's conclusion, not a separate HOL
-declaration; the theorem keeps that shape. -/
+declaration; the theorem keeps the shape. -/
 def CompilePost {width : Nat} [NeZero width] {β C F : Type}
     (rec : Option (Mini (BitVec width))) (s1 : MiniState width)
     (prog : Mini (BitVec width)) (s2 : Sum (MiniState width) (MiniState width)) : Prop :=
@@ -1240,6 +1242,256 @@ private theorem compilePost_loopBodyCont {width : Nat} [NeZero width] {β C F : 
   dsimp only
   exact ⟨hres2, hpos2, hstack2.trans hstackCall, hget2', hrel3,
     hcode2'.trans hcodeCall⟩
+
+private theorem setStoreLookupSame {width : Nat} [NeZero width] {C F : Type}
+    (t : WordSemStateFiniteExact width C F) (key : WordStoreHOL) (value : WordLocW width) :
+    (WordSemStateFiniteExact.setStore key value t).store.lookup key = some value := by
+  unfold WordSemStateFiniteExact.setStore
+  simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, ite_true]
+
+private theorem setStoreLookupNe {width : Nat} [NeZero width] {C F : Type}
+    (t : WordSemStateFiniteExact width C F) (key : WordStoreHOL) (value : WordLocW width)
+    (other : WordStoreHOL) (hne : other ≠ key) :
+    (WordSemStateFiniteExact.setStore key value t).store.lookup other =
+      t.store.lookup other := by
+  unfold WordSemStateFiniteExact.setStore
+  simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL, hne, ite_false]
+
+private theorem tempIn1_ne_tempIn2 : tempIn1 ≠ tempIn2 := by
+  unfold tempIn1 tempIn2
+  decide
+
+private theorem tempIn1_ne_tempOut : tempIn1 ≠ tempOut := by
+  unfold tempIn1 tempOut
+  decide
+
+private theorem tempIn2_ne_tempOut : tempIn2 ≠ tempOut := by
+  unfold tempIn2 tempOut
+  decide
+
+private theorem stateRel_swap_exists {width : Nat} [NeZero width] {β C F : Type}
+    (s : MiniState width) (t : WordSemStateFiniteExact width C F)
+    (cs : β × List (CodeEntry width))
+    (t0 : WordSemStateFiniteExact width C F)
+    (frame : ((BitVec width × WordLocW width) → Prop) → Prop)
+    (i : Nat) (hrel : stateRel s t cs t0 frame) :
+    ∃ (a1 a2 a3 : BitVec width),
+      t.store.lookup tempIn1 = some (.word a1) ∧
+      t.store.lookup tempIn2 = some (.word a2) ∧
+      t.store.lookup tempOut = some (.word a3) ∧
+      stateRel (arrayWrite .in1 (s.arrays .in2) (arrayWrite .in2 (s.arrays .in1) s))
+        (WordSemStateFiniteExact.setStore tempIn2 (.word a1)
+          (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+            (WordSemStateFiniteExact.setVar i (.word a1) t)))
+        cs t0 frame := by
+  obtain ⟨hc, ha, hr, hcode, hdiv, htd, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10,
+    h11, h12, h13, h14⟩ := hrel
+  rcases ha with ⟨a1, a2, a3, rest1, rest2, hv1, hv2, hv3, hs1, hs2, hs3⟩
+  let tSwap := WordSemStateFiniteExact.setStore tempIn2 (.word a1)
+    (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+      (WordSemStateFiniteExact.setVar i (.word a1) t))
+  have hswapIn1 : tSwap.store.lookup tempIn1 = some (.word a2) := by
+    rw [show tSwap.store.lookup tempIn1 =
+      (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+        (WordSemStateFiniteExact.setVar i (.word a1) t)).store.lookup tempIn1 from ?_]
+    · exact setStoreLookupSame (WordSemStateFiniteExact.setVar i (.word a1) t)
+        tempIn1 (.word a2)
+    · exact setStoreLookupNe _ tempIn2 (.word a1) tempIn1 tempIn1_ne_tempIn2
+  have hswapIn2 : tSwap.store.lookup tempIn2 = some (.word a1) := by
+    exact setStoreLookupSame _ tempIn2 (.word a1)
+  have hswapOut : tSwap.store.lookup tempOut = some (.word a3) := by
+    rw [show tSwap.store.lookup tempOut =
+      (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+        (WordSemStateFiniteExact.setVar i (.word a1) t)).store.lookup tempOut from ?_]
+    · rw [show (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+          (WordSemStateFiniteExact.setVar i (.word a1) t)).store.lookup tempOut =
+          (WordSemStateFiniteExact.setVar i (.word a1) t).store.lookup tempOut from ?_]
+      · simpa [WordSemStateFiniteExact.setVar] using hv3
+      · exact setStoreLookupNe _ tempIn1 (.word a2) tempOut
+          (fun heq => tempIn1_ne_tempOut heq.symm)
+    · exact setStoreLookupNe _ tempIn2 (.word a1) tempOut
+        (fun heq => tempIn2_ne_tempOut heq.symm)
+  let heapSet : (BitVec width × WordLocW width → Prop) :=
+    fun2Set (t.memory, fun a => t.mdomain a = true)
+  have hs1' : Flapjack.SetSep.star
+      (Flapjack.SetSep.star
+        (Misc.wordList a2 ((s.arrays .in2).map (fun w : BitVec width => WordLocW.word w)))
+        (Misc.wordList a3 ((s.arrays .out).map (fun w : BitVec width => WordLocW.word w))))
+      rest2 heapSet := by
+    simpa [heapSet] using hs2
+  have hs2' : Flapjack.SetSep.star
+      (Flapjack.SetSep.star
+        (Misc.wordList a1 ((s.arrays .in1).map (fun w : BitVec width => WordLocW.word w)))
+        (Misc.wordList a3 ((s.arrays .out).map (fun w : BitVec width => WordLocW.word w))))
+      rest1 heapSet := by
+    simpa [heapSet] using hs1
+  have hs3' : Flapjack.SetSep.star
+      (Misc.wordList a3 ((s.arrays .out).map (fun w : BitVec width => WordLocW.word w)))
+      frame heapSet := by
+    simpa [heapSet] using hs3
+  have hlookupSwap : ∀ key : WordStoreHOL, key ≠ tempIn1 → key ≠ tempIn2 →
+      tSwap.store.lookup key = t.store.lookup key := by
+    intro key hne1 hne2
+    rw [show tSwap.store.lookup key =
+      (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+        (WordSemStateFiniteExact.setVar i (.word a1) t)).store.lookup key from ?_]
+    · rw [show (WordSemStateFiniteExact.setStore tempIn1 (.word a2)
+          (WordSemStateFiniteExact.setVar i (.word a1) t)).store.lookup key =
+          (WordSemStateFiniteExact.setVar i (.word a1) t).store.lookup key from ?_]
+      · simp [WordSemStateFiniteExact.setVar]
+      · exact setStoreLookupNe _ tempIn1 (.word a2) key hne1
+    · exact setStoreLookupNe _ tempIn2 (.word a1) key hne2
+
+  refine ⟨a1, a2, a3, hv1, hv2, hv3, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_⟩
+  · simpa [arrayWrite, WordSemStateFiniteExact.setStore,
+      WordSemStateFiniteExact.setVar] using hc
+  · refine ⟨a2, a1, a3, rest2, rest1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · exact hswapIn1
+    · exact hswapIn2
+    · exact hswapOut
+    · simpa [arrayWrite, tSwap, heapSet, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar] using hs1'
+    · simpa [arrayWrite, tSwap, heapSet, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar] using hs2'
+    · simpa [arrayWrite, tSwap, heapSet, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar] using hs3'
+  · intro a v hv
+    have hv' : s.regs.lookup a = some v := by
+      simpa [arrayWrite] using hv
+    have hoda := hr a v hv'
+    refine ⟨hoda.1, ?_⟩
+    have hne1 : (.temp (BitVec.ofNat 5 a) : WordStoreHOL) ≠ tempIn1 := by
+      simpa [tempIn1] using tempTempNe (a := a) (b := 31) (by omega) (by omega) (by omega)
+    have hne2 : (.temp (BitVec.ofNat 5 a) : WordStoreHOL) ≠ tempIn2 := by
+      simpa [tempIn2] using tempTempNe (a := a) (b := 30) (by omega) (by omega) (by omega)
+    rw [hlookupSwap _ hne1 hne2]
+    exact hoda.2
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using hcode
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using hdiv
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using htd
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h1
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h2
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h3
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h4
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h5
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h6
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h7
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h8
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h9
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h10
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h11
+  · simpa [WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar] using h12
+  · have hneOut1 : (.temp (BitVec.ofNat 5 29) : WordStoreHOL) ≠ tempIn1 := by
+      intro heq
+      exact tempIn1_ne_tempOut (by simpa [tempOut] using heq.symm)
+    have hneOut2 : (.temp (BitVec.ofNat 5 29) : WordStoreHOL) ≠ tempIn2 := by
+      intro heq
+      exact tempIn2_ne_tempOut (by simpa [tempOut] using heq.symm)
+    have h13' : tSwap.store.lookup tempOut = t.store.lookup tempOut := by
+      simpa [tempOut] using hlookupSwap (.temp (BitVec.ofNat 5 29)) hneOut1 hneOut2
+    rw [h13', h13]
+  · intro name hname
+    have hne1 : name ≠ tempIn1 := by
+      unfold tempIn1
+      exact hname (BitVec.ofNat 5 31)
+    have hne2 : name ≠ tempIn2 := by
+      unfold tempIn2
+      exact hname (BitVec.ofNat 5 30)
+    rw [hlookupSwap name hne1 hne2]
+    exact h14 name hname
+
+private theorem compilePost_swap {width : Nat} [NeZero width] {β C F : Type}
+    (r : Option (Mini (BitVec width))) (s : MiniState width) :
+    CompilePost (width := width) (β := β) (C := C) (F := F) r s .swap
+      (.inr (arrayWrite .in1 (s.arrays .in2) (arrayWrite .in2 (s.arrays .in1) s))) := by
+  intro n l i cs p1c l1 i1 cs1 cs2 t1 retVal p9 t0 frame hpre
+  rcases hpre with ⟨hcomp, hrel, hpos, hsyn, hsub, hrec, hloop, hget, hgood⟩
+  rw [compile_swap] at hcomp
+  simp only [Prod.mk.injEq] at hcomp
+  rcases hcomp with ⟨hp1, hl1, hi1, hcs1⟩
+  subst p1c
+  subst l1
+  subst i1
+  subst cs1
+  obtain ⟨a1, a2, a3, h1, h2, h3, hrelSwap⟩ :=
+    stateRel_swap_exists s t1 cs2 t0 frame i hrel
+  let tA := WordSemStateFiniteExact.setVar i (.word a1) t1
+  let tB := WordSemStateFiniteExact.setStore tempIn1 (.word a2) tA
+  let tC := WordSemStateFiniteExact.setStore tempIn2 (.word a1) tB
+  have hword1 : WordSemStateFiniteExact.wordExp t1 (.lookup tempIn1) =
+      some (.word a1) := by
+    simp [WordSemStateFiniteExact.wordExp, WordSemStateFiniteExact.getStore, h1]
+  have heval_assign : WordSemStateFiniteExact.evaluate
+      (.assign i (.lookup tempIn1)) t1 = (none, tA) := by
+    rw [evaluate_assign_rebound]
+    simp [hword1, tA]
+  have hguard1 : ¬ (tempIn1 = .handler ∨ tempIn1 = .bitmapBase) := by
+    simp [tempIn1]
+  have hword2 : WordSemStateFiniteExact.wordExp tA (.lookup tempIn2) =
+      some (.word a2) := by
+    simp [WordSemStateFiniteExact.wordExp, WordSemStateFiniteExact.getStore, tA,
+      WordSemStateFiniteExact.setVar, h2]
+  have heval_setin1 : WordSemStateFiniteExact.evaluate
+      (.set tempIn1 (.lookup tempIn2)) tA = (none, tB) := by
+    rw [evaluate_set_rebound]
+    rw [ite_eq_right hguard1]
+    simp [hword2, tB]
+  have hguard2 : ¬ (tempIn2 = .handler ∨ tempIn2 = .bitmapBase) := by
+    simp [tempIn2]
+  have hget_tA : WordSemStateFiniteExact.getVar i tA = some (.word a1) := by
+    simp [tA, WordSemStateFiniteExact.getVar, WordSemStateFiniteExact.setVar,
+      sptLookup_sptInsert_same]
+  have hget_tB : WordSemStateFiniteExact.getVar i tB = some (.word a1) := by
+    have hlocals : WordSemStateFiniteExact.getVar i tB =
+        WordSemStateFiniteExact.getVar i tA := by
+      simp [tB, WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.getVar]
+    rw [hlocals]
+    exact hget_tA
+  have hword3 : WordSemStateFiniteExact.wordExp tB (.var i) = some (.word a1) := by
+    simp [WordSemStateFiniteExact.wordExp, hget_tB]
+  have heval_setin2 : WordSemStateFiniteExact.evaluate
+      (.set tempIn2 (.var i)) tB = (none, tC) := by
+    rw [evaluate_set_rebound]
+    rw [ite_eq_right hguard2]
+    simp [hword3, tC]
+  have hrun_inner : WordSemStateFiniteExact.evaluate
+      (.seq (.set tempIn1 (.lookup tempIn2)) (.set tempIn2 (.var i))) tA =
+      (none, tC) := by
+    rw [evaluate_seq_rebound, heval_setin1]
+    simp only [heval_setin2]
+  have hrun_p1 : WordSemStateFiniteExact.evaluate
+      (.seq (.assign i (.lookup tempIn1))
+        (.seq (.set tempIn1 (.lookup tempIn2)) (.set tempIn2 (.var i)))) t1 =
+      (none, tC) := by
+    rw [evaluate_seq_rebound, heval_assign]
+    simp only [hrun_inner]
+  have hEvalOuter : WordSemStateFiniteExact.evaluate
+      (.seq (.seq (.assign i (.lookup tempIn1))
+        (.seq (.set tempIn1 (.lookup tempIn2)) (.set tempIn2 (.var i)))) p9) t1 =
+      WordSemStateFiniteExact.evaluate p9 tC := by
+    rw [evaluate_seq_rebound, hrun_p1]
+  have hstackT : tC.stack = t1.stack := by
+    simp [tC, tB, tA, WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar]
+  have hcodeT : tC.code = t1.code := by
+    simp [tC, tB, tA, WordSemStateFiniteExact.setStore, WordSemStateFiniteExact.setVar]
+  have hgetT : WordSemStateFiniteExact.getVar 0 tC = some retVal := by
+    have hlocalsC : tC.locals = sptInsert i (.word a1) t1.locals := by
+      simp [tC, tB, tA, WordSemStateFiniteExact.setStore,
+        WordSemStateFiniteExact.setVar]
+    have hne0 : (0 : Nat) ≠ i := by omega
+    simp only [WordSemStateFiniteExact.getVar, hlocalsC]
+    rw [sptLookup_sptInsert_ne i 0 (.word a1) t1.locals hne0]
+    simpa [WordSemStateFiniteExact.getVar] using hget
+  have hrelSwap' : stateRel
+      (arrayWrite .in1 (s.arrays .in2) (arrayWrite .in2 (s.arrays .in1) s))
+      tC cs2 t0 frame := by
+    simpa [tC, tB, tA] using hrelSwap
+  refine ⟨tC, WordSemStateFiniteExact.evaluate p9 tC, ?_, ?_⟩
+  · exact hEvalOuter
+  · dsimp only
+    exact ⟨rfl, by omega, hstackT, hgetT, hrelSwap', hcodeT⟩
 
 end Flapjack.Compiler.Backend.WordBignum
 
