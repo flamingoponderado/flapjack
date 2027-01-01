@@ -12835,7 +12835,8 @@ run_probe balanced_map_typed_probeScript.sml balanced_map_typed_probe.out \
   ratio_def_typed singleton_def_typed size_def_typed to_fmap_key_set_typed insert_def_typed insert_thm_typed \
   inv_props_typed invariant_eq_typed balanced_def_typed invariant_def_typed key_ordered_def_typed \
   structure_size_def_typed key_ordered_to_fmap_typed key_set_cmp_def_typed key_set_cmp2_def_typed \
-  key_set_cmp_thm_typed key_set_eq_typed key_set_equiv_typed key_set_nonempty_typed key_set_partition_typed \
+  key_set_cmp_thm_typed key_set_cmp2_thm_typed key_set_eq_typed key_set_equiv_typed \
+  key_set_nonempty_typed key_set_partition_typed \
   lookup_thm_typed member_eq_lookup_typed null_thm_typed bal_def_typed balL_def_typed balR_def_typed \
   doubleL_def_typed doubleR_def_typed rotateL_def_typed rotateR_def_typed singleL_def_typed singleR_def_typed \
   balanceL_balL_typed balanceL_thm_typed balanceR_balR_typed balanceR_thm_typed doubleL_thm_typed \
@@ -14919,6 +14920,8 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
 # Typed captures for balanced_map's delete family (task 273).
 run_probe balanced_map_delete_probeScript.sml balanced_map_delete_probe.out \
   deleteFindMax_def_typed deleteFindMin_def_typed glue_def_typed delete_def_typed \
+  deleteFindMin_thm_typed deleteFindMax_thm_typed glue_thm_typed delete_thm_typed \
+  lookup_delete_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 

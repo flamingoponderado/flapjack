@@ -2731,6 +2731,7 @@ import Flapjack.Misc.BalancedMap.Invariants
 import Flapjack.Misc.BalancedMap.CompareSubmap
 import Flapjack.Misc.BalancedMap.FromList
 import Flapjack.Misc.BalancedMap.KeySetComparison
+import Flapjack.Misc.BalancedMap.DeleteCorrect
 import Flapjack.Misc.BalancedMap.KeySets
 import Flapjack.Misc.BalancedMap.Rotations
 import Flapjack.Misc.BalancedMap.Semantics

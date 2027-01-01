@@ -34,6 +34,7 @@ key_ordered_to_fmap_typed=∀(cmp :α -> α -> ordering) (k :α) (t :(α, β) ba
 key_set_cmp_def_typed=∀(cmp :α -> β -> γ) (k :α) (ks :β -> bool) (res :γ). key_set_cmp cmp k ks res ⇔ ∀(k' :β). k' ∈ ks ⇒ cmp k k' = res
 key_set_cmp2_def_typed=∀(cmp :α -> β -> γ) (ks1 :α -> bool) (ks2 :β -> bool) (res :γ). key_set_cmp2 cmp ks1 ks2 res ⇔ ∀(k1 :α) (k2 :β). k1 ∈ ks1 ∧ k2 ∈ ks2 ⇒ cmp k1 k2 = res
 key_set_cmp_thm_typed=∀(cmp :α -> α -> ordering) (k :α) (k' :α) (res :ordering). good_cmp cmp ⇒ (key_set_cmp cmp k (key_set cmp k') res ⇔ cmp k k' = res)
+key_set_cmp2_thm_typed=∀(cmp :α -> α -> ordering) (k :α) (k' :α) (res :ordering). good_cmp cmp ⇒ (key_set_cmp2 cmp (key_set cmp k) (key_set cmp k') res ⇔ cmp k k' = res)
 key_set_eq_typed=∀(cmp :α -> α -> ordering) (k1 :α) (k2 :α). good_cmp cmp ⇒ (key_set cmp k1 = key_set cmp k2 ⇔ cmp k1 k2 = Equal)
 key_set_equiv_typed=∀(cmp :α -> α -> ordering). good_cmp cmp ⇒ (∀(k :α). k ∈ key_set cmp k) ∧ (∀(k1 :α) (k2 :α). k1 ∈ key_set cmp k2 ⇒ k2 ∈ key_set cmp k1) ∧ ∀(k1 :α) (k2 :α) (k3 :α). k1 ∈ key_set cmp k2 ∧ k2 ∈ key_set cmp k3 ⇒ k1 ∈ key_set cmp k3
 key_set_nonempty_typed=good_cmp (cmp :α -> α -> ordering) ⇒ key_set cmp (k :α) ≠ (∅ :α -> bool)

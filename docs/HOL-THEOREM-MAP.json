@@ -183078,5 +183078,67 @@
   "lean_name": "heapsSimilar_forward_356",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared heaps_similar_lemma_356_typed in gen_gc_local_typed_probe.out with source lines 356-368: explicit ha heap0 hb ptr ys l d a l in HOL order, retaining the first duplicate l as the unused binders _l of independent type gamma and the second l as the shared length; the data-element similarity premise implies similarity of the forwarding-pointer replacement. Length note: HOL is 13 lines (356-368); Lean is 25 lines (about 1.9x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "key_set_cmp2_thm",
+  "lean_path": "Flapjack/Misc/BalancedMap/KeySetComparison.lean",
+  "lean_name": "keySetCmp2Thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against key_set_cmp2_thm_typed in balanced_map_typed_probe.out (balanced_mapScript.sml:308-324): cmp, key, key', result explicit in HOL order, the single good_cmp premise, and both directions of the key_set_cmp2/key_set equivalence are retained. Lean renders key_set_cmp2 and key_set with the tagged definitions at the same key and set carriers, keeping every good_cmp clause separately. Length note: HOL is 17 lines; Lean is 22 lines (about 1.3x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "deleteFindMin",
+  "lean_path": "Flapjack/Misc/BalancedMap/DeleteCorrect/FindMin.lean",
+  "lean_name": "deleteFindMinThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.HolFiniteMapExact.drestrict"],
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "deleteFindMin",
+  "reviewer": "Source comparison against deleteFindMin_thm_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:1703-1832): explicit t t' k v then the free cmp, one conjunction premise good_cmp, invariant, ¬null (rendered null tree = false), and the deleteFindMin run equation; conclusions preserve invariant, key_ordered Less, FLOOKUP at key_set = SOME value, and to_fmap DRESTRICT/domain-delete. to_fmap and total_function_inhabitants are represented by the reviewed toFmap producer and the canonical HolFiniteMapExact.drestrict carrier; total_function_inhabitants records the κ, ν Nonempty instances rendering HOL ARB through the tagged producer deleteFindMin, with inherited_from deleteFindMin. Length note: HOL is 130 lines (1703-1832); Lean is 133 lines plus 149 lines of untagged delete-family helper declarations (282 lines total, about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "deleteFindMax",
+  "lean_path": "Flapjack/Misc/BalancedMap/DeleteCorrect/FindMax.lean",
+  "lean_name": "deleteFindMaxThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.HolFiniteMapExact.drestrict"],
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "deleteFindMax",
+  "reviewer": "Source comparison against deleteFindMax_thm_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:1834-1962): explicit t t' k v then the free cmp, one conjunction premise with good_cmp, invariant, ¬null rendered null tree = false, and the deleteFindMax run equation; conclusions preserve invariant, key_ordered Greater, FLOOKUP at key_set = SOME value, and to_fmap DRESTRICT/domain-delete. The finite maps use the reviewed toFmap producer and canonical HolFiniteMapExact.drestrict; total_function_inhabitants records the κ, ν Nonempty instances rendering HOL ARB through the tagged producer deleteFindMax, with inherited_from deleteFindMax. Length note: HOL is 129 lines (1834-1962); Lean is 136 lines plus 149 lines of untagged delete-family helper declarations (285 lines total, about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "glue_thm",
+  "lean_path": "Flapjack/Misc/BalancedMap/DeleteCorrect/Glue.lean",
+  "lean_name": "glueThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "glue",
+  "reviewer": "Source comparison against glue_thm_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:1966-2069): explicit l r then free cmp, one conjunction premise with good_cmp, both invariants, the key_set_cmp2 separation over defined lookup domains, and balanced sizes; conclusions are invariant of glue and to_fmap glue = FUNION of the two input maps (reviewed left-biased union). to_fmap is the reviewed canonical producer; total_function_inhabitants records κ, ν Nonempty instances used by glue, inherited_from glue (the tagged producer carrying the transitively rendered ARB). Length note: HOL is 104 lines (1966-2069); Lean is 160 lines plus 69 lines of untagged delete-family helper declarations (229 lines total, about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "delete_thm",
+  "lean_path": "Flapjack/Misc/BalancedMap/DeleteCorrect.lean",
+  "lean_name": "deleteThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.HolFiniteMapExact.drestrict"],
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "delete",
+  "reviewer": "Source comparison against delete_thm_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:2071-2117): explicit t then free cmp, k (first-occurrence order), one conjunction premise good_cmp and invariant; conclusions preserve invariant of delete cmp k t and to_fmap delete = DRESTRICT (to_fmap t) (FDOM (to_fmap t) DELETE key_set cmp k), rendered with the reviewed toFmap producer and canonical HolFiniteMapExact.drestrict on domain minus {keySet}. total_function_inhabitants records the κ, ν Nonempty instances used by delete, inherited_from the tagged delete producer. Length note: HOL is 47 lines (2071-2117); Lean is 183 lines plus 170 lines of untagged delete-family helper declarations (353 lines total, about 7.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "lookup_delete",
+  "lean_path": "Flapjack/Misc/BalancedMap/DeleteCorrect.lean",
+  "lean_name": "lookupDelete",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "delete",
+  "reviewer": "Source comparison against lookup_delete_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:2119-2125): free cmp, t, k, k' in first-occurrence order, one conjunction premise good_cmp and invariant, and lookup cmp k (delete cmp k' t) equal to if cmp k k' = Equal then NONE else lookup cmp k t. The conclusion has no finite-map producer in its signature; total_function_inhabitants records the κ, ν Nonempty instances used by delete cmp k' t, inherited_from the tagged delete producer. Length note: HOL is 7 lines (2119-2125); Lean is 19 lines plus the 18-line shared drestrict_domain_erase_lookup helper (37 lines, about 5.3x, disclosed over 2x); it reuses the tagged deleteThm and lookupThm."
 }
 ]

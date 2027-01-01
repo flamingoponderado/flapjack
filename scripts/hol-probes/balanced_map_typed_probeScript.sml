@@ -200,6 +200,7 @@ val _ = (print "key_ordered_to_fmap_typed="; print_term key_ordered_to_fmap_stat
 val _ = emit "key_set_cmp_def_typed" "key_set_cmp_def";
 val _ = emit "key_set_cmp2_def_typed" "key_set_cmp2_def";
 val _ = emit "key_set_cmp_thm_typed" "key_set_cmp_thm";
+val _ = emit "key_set_cmp2_thm_typed" "key_set_cmp2_thm";
 val _ = emit "key_set_eq_typed" "key_set_eq";
 val _ = emit "key_set_equiv_typed" "key_set_equiv";
 (* local theorem: typed statement parse *)
