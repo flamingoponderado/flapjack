@@ -165107,7 +165107,7 @@
   "lean_path": "Flapjack/Misc/BalancedMap/Union.lean",
   "lean_name": "insertR",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture insertR_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:551-558. HOL: Tip -> singleton; Bin s k' v' l r -> case cmp k k' of Less => balanceR k' v' (insertR cmp k v l) r | Greater => balanceL k' v' l (insertR cmp k v r) | Equal => Bin s k v l r. Lean keeps the three comparator branches, the unchanged cached size on Equal, and structural recursion. No qualifier applies: the carriers are the reviewed exact balanced_map (Map), ordering and Option translations, and no ARB/inhabitant rendering occurs."
+  "reviewer": "Source comparison against the typed capture insertR_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:551-558. HOL: Tip -> singleton; Bin s k' v' l r -> case cmp k k' of Less => balanceL k' v' (insertR cmp k v l) r | Greater => balanceR k' v' l (insertR cmp k v r) | Equal => Bin s k' v' l r. Lean keeps the three comparator branches, the unchanged cached size and stored key/value on Equal, and structural recursion. No qualifier applies: the carriers are the reviewed exact balanced_map (Map), ordering and Option translations, and no ARB/inhabitant rendering occurs."
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
@@ -183196,5 +183196,44 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
   "reviewer": "Source comparison against trim_thm_typed in balanced_map_trim_correct_probe.out (balanced_mapScript.sml:2178-2214): explicit t, lk, hk, cmp, one conjunction premise good_cmp ∧ invariant cmp t, and conclusions invariant cmp (trim cmp lk hk t), bounded_root cmp lk hk (trim cmp lk hk t), to_fmap cmp (trim cmp lk hk t) SUBMAP to_fmap cmp t, and equality of restrict_domain on both semantic maps. Lean trimThm preserves the same binder order, single premise and all four conclusions; toFmap and restrictDomain are the reviewed canonical finite-map producers recorded in the observation qualifier. Length note: HOL is 37 lines (2178-2214); Lean is 467 lines including the untagged restriction, order and submap helper lemmas above and the three trim-walk inductions (about 12.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "lookup_insert",
+  "hol_line": 1579,
+  "lean_path": "Flapjack/Misc/BalancedMap/InsertAuxCorrect.lean",
+  "lean_name": "lookupInsert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lookup_insert_typed in balanced_map_insert_aux_probe.out (balanced_mapScript.sml:1579-1585): free cmp, t, k, k', v in first-occurrence order, one conjunction premise good_cmp cmp ∧ invariant cmp t, and lookup cmp k (insert cmp k' v t) equal to if cmp k k' = Equal then SOME v else lookup cmp k t. Lean keeps the same binder order, single premise, comparator equality test and branches; lookupThm/insertThm/keySetEq supply the proof. Length note: HOL is 6 lines (1579-1584), Lean is 20 lines (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "insertR_thm",
+  "hol_line": 1590,
+  "lean_path": "Flapjack/Misc/BalancedMap/InsertAuxCorrect.lean",
+  "lean_name": "insertRThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against insertR_thm_typed in balanced_map_insert_aux_probe.out (balanced_mapScript.sml:1590-1641): explicit t then free cmp, k, v, one conjunction premise good_cmp cmp ∧ invariant cmp t, and conclusions invariant cmp (insertR cmp k v t) and to_fmap cmp (insertR cmp k v t) equal to if key_set cmp k ∈ FDOM (to_fmap cmp t) then to_fmap cmp t else to_fmap cmp t |+ (key_set cmp k,v). Lean preserves the same binder order, single premise and conditional update; toFmap is the reviewed canonical producer listed in the observation qualifier. The definition insertR was also corrected to HOL's typed clauses (Less balanceL/left, Greater balanceR/right, Equal keeps root key/value). Length note: HOL is 52 lines (1590-1641), Lean is 234 lines for insertR_aux plus 97 lines of shared helpers/lookupInsert and a 13-line wrapper (344 lines total, about 6.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "insertMax_thm",
+  "hol_line": 1643,
+  "lean_path": "Flapjack/Misc/BalancedMap/InsertAuxCorrect.lean",
+  "lean_name": "insertMaxThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against insertMax_thm_typed in balanced_map_insert_aux_probe.out (balanced_mapScript.sml:1643-1669): explicit t then free cmp, k, v, one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ (∀ k1, k1 ∈ FDOM (to_fmap cmp t) ⇒ key_set_cmp cmp k k1 Greater), and conclusions invariant cmp (insertMax k v t) and to_fmap cmp (insertMax k v t) = to_fmap cmp t |+ (key_set cmp k,v). Lean keeps the same one conjunction, binder order, one-sided key-set ordering predicate and update equality; toFmap is the reviewed canonical producer in the observation qualifier. Length note: HOL is 27 lines (1643-1669), Lean is 93 lines for insertMax_aux plus the 73-line shared helper block and 13-line wrapper (179 lines total, about 6.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "insertMin_thm",
+  "hol_line": 1671,
+  "lean_path": "Flapjack/Misc/BalancedMap/InsertAuxCorrect.lean",
+  "lean_name": "insertMinThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against insertMin_thm_typed in balanced_map_insert_aux_probe.out (balanced_mapScript.sml:1671-1701): explicit t then free cmp, k, v, one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ (∀ k1, k1 ∈ FDOM (to_fmap cmp t) ⇒ key_set_cmp cmp k k1 Less), and conclusions invariant cmp (insertMin k v t) and to_fmap cmp (insertMin k v t) = to_fmap cmp t |+ (key_set cmp k,v). Lean keeps the same one conjunction, binder order, one-sided key-set ordering predicate and update equality; toFmap is the reviewed canonical producer in the observation qualifier. Length note: HOL is 31 lines (1671-1701), Lean is 78 lines for insertMin_aux plus the 73-line shared helper block and 13-line wrapper (164 lines total, about 5.3x, disclosed over 2x)."
 }
 ]

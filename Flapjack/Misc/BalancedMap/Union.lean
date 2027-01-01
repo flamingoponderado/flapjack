@@ -47,9 +47,9 @@ def insertR {κ ν : Type} (cmp : κ → κ → Ordering) (k : κ) (v : ν) :
   | .tip => singleton k v
   | .bin s k' v' l r =>
       match cmp k k' with
-      | .lt => balanceR k' v' (insertR cmp k v l) r
-      | .gt => balanceL k' v' l (insertR cmp k v r)
-      | .eq => .bin s k v l r
+      | .lt => balanceL k' v' (insertR cmp k v l) r
+      | .gt => balanceR k' v' l (insertR cmp k v r)
+      | .eq => .bin s k' v' l r
 
 /-- Exact port of HOL `trim_help_greater_def` (`balanced_mapScript.sml:609-616`):
     drop every key at or below `lo`, keeping the cached sizes of the kept bins. -/

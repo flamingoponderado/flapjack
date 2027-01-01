@@ -93,6 +93,7 @@
     {"bytes": 1510, "out": "balanced_map_fold_probe.out", "rows": 6, "sha256": "40c081d941277e0e7adc284575a2b2eaca31f5c2b3f3a6efa7079e1fdd84952c"},
     {"bytes": 197, "out": "balanced_map_fromlist_typed_probe.out", "rows": 1, "sha256": "1e639b2c8e1137fe13f8f26620fcb334f2e9aecbde7365a6b4727ea37d90c674"},
     {"bytes": 1049, "out": "balanced_map_heterogeneous_probe.out", "rows": 7, "sha256": "b22dfaf39086dcb631ba25370baed35552f7e7a9cc24725bd9f571bd0cb52c5c"},
+    {"bytes": 1151, "out": "balanced_map_insert_aux_probe.out", "rows": 4, "sha256": "586d9feadcfec3ff3510a2f603a20b951879918bbe6aa850f17403d070a2f31c"},
     {"bytes": 1915, "out": "balanced_map_insert_correct_probe.out", "rows": 22, "sha256": "f05a4bff206aee12bba366770d1baa5fc8e840b9bbb2983c9d14e4e35c11922f"},
     {"bytes": 1319, "out": "balanced_map_insert_probe.out", "rows": 17, "sha256": "c89c4aeddfc721f2bfa934cbc0343788444238cda056610468bf6bf8c366fbe9"},
     {"bytes": 2289, "out": "balanced_map_invariant_eq_probe.out", "rows": 15, "sha256": "27a8418e057edbbeb739fe721764014622e0b9a092f5f11b0253ba933e57b7f7"},
