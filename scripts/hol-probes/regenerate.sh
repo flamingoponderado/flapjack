@@ -770,6 +770,19 @@ run_probe tmc_program_word_probeScript.sml tmc_program_word_probe.out \
 run_probe bvl_inline_frontend_probeScript.sml bvl_inline_frontend_probe.out \
   inline size letop optimise_def_typed optimise_eq_typed compile_inc_def_typed compile_prog_def_typed "$cake_dir/compiler/backend/bvl_inlineScript.sml" "$cake_dir/compiler/backend"
 
+run_probe bvl_inline_proof_local_typed_probeScript.sml bvl_inline_proof_local_typed_probe.out \
+  FST_EQ_LEMMA_typed remove_ticks_CONS_typed tick_inline_all_acc_typed \
+  tick_compile_prog_IMP_typed subspt_union_lemma_typed tick_inline_all_domain_typed \
+  exp_rel_swap_lemma_typed exp_rel_rw_typed exp_rel_rw_1077_typed \
+  lookup_tick_inline_all_typed \
+  subspt_tick_inline_typed semantics_tick_inline_typed let_op_sing_thm_typed \
+  semantics_let_op_typed remove_ticks_mk_tick_typed is_small_aux_0_typed \
+  is_small_aux_CONS_typed is_small_aux_remove_ticks_typed is_rec_CONS_typed \
+  is_rec_remove_ticks_typed must_inline_remove_ticks_typed \
+  map_fromAList_HASH_typed inline_ticks_typed comp_lemma_typed \
+  "$cake_dir/compiler/backend/proofs/bvl_inlineProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"
+
 run_probe bvl_inline_proof_shape_probeScript.sml bvl_inline_proof_shape_probe.out \
   var_list_code_labels_imp_typed let_op_code_labels_typed let_op_sing_code_labels_typed remove_ticks_code_labels_typed optimise_get_code_labels_typed tick_inline_code_labels_typed tick_inline_all_code_labels_typed compile_prog_get_code_labels_typed MAP_FST_MAP_optimise_typed compile_prog_names_typed handle_ok_optimise_typed compile_prog_handle_ok_typed map_fromAList_typed state_cc_compile_inc_eq_typed state_co_compile_inc_eq_typed semantics_remove_ticks_typed compile_prog_semantics_typed let_op_cc_def_typed let_opt_def_typed let_opt_remove_def_typed let_state_rel_def_typed evaluate_let_op_typed let_evaluate_Call_replay_typed let_do_app_lemma_replay_typed bvl_inline_cc_def_typed bvl_inline_co_def_typed evaluate_add_clock_initial_state_typed bvl_semantics_def_typed \
   "$cake_dir/compiler/backend/proofs/bvl_inlineProofScript.sml" "$cake_dir/compiler/backend/proofs"

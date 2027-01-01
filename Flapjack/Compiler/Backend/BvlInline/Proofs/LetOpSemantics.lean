@@ -80,23 +80,42 @@ theorem letOp_initialObservation {C F : Type} (splitSeq : Bool) (limit start clo
 
 /-- The combined let-operation and handler transformation preserves the
 complete behavior of any non-failing initial program, including divergent
-I/O traces. Untagged pending review of the evaluator and semantic carriers. -/
-theorem letOp_semantics {C F : Type} (splitSeq : Bool) (limit start : Nat)
-    (ffi : HolFfiState F) (program : Spt (Nat × Bvl.Exp))
-    (oracle : CompileOracle C) (compiler : Compiler C)
-    (nonFail : BvlSem.semantics ffi program oracle (letOpCompiler splitSeq limit compiler) start ≠ .fail) :
+I/O traces. The statement follows the typed HOL local theorem and its mapping
+of the oracle and compiler callbacks. -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "semantics_let_op"]
+theorem letOp_semantics {C F : Type} (ffi : HolFfiState F)
+    (program : Spt (Nat × Bvl.Exp)) (oracle : CompileOracle C)
+    (splitSeq : Bool) (limit : Nat) (compiler : Compiler C) (start : Nat)
+    (nonFail : BvlSem.semantics ffi program oracle
+      (letOpCompiler splitSeq limit compiler) start ≠ .fail) :
     BvlSem.semantics ffi
-      (sptMap (fun (arity, body) => (arity, letOpTransform splitSeq limit arity body)) program)
-      (letOpOracle splitSeq limit oracle) compiler start =
-    BvlSem.semantics ffi program oracle (letOpCompiler splitSeq limit compiler) start := by
+        (sptMap (letOpt splitSeq limit) program)
+        ((Prod.map id (List.map (Prod.map id (letOpt splitSeq limit)))) ∘ oracle)
+        compiler start =
+      BvlSem.semantics ffi program oracle
+        (letOpCompiler splitSeq limit compiler) start := by
   have safe := (BvlSem.semantics_ne_fail_iff ffi program oracle
     (letOpCompiler splitSeq limit compiler) start).1 nonFail
+  have oracleEq :
+      (Prod.map id (List.map (Prod.map id (letOpt splitSeq limit)))) ∘ oracle =
+      letOpOracle splitSeq limit oracle := by
+    funext index
+    simp only [Function.comp_apply, letOpOracle, Prod.map, id]
+    congr 1
+  have transformEq :
+      (fun (arity, body) => (arity, letOpTransform splitSeq limit arity body)) =
+      letOpt splitSeq limit := by
+    funext entry
+    obtain ⟨arity, body⟩ := entry
+    rfl
   have observations : initialObservation ffi
       (sptMap (fun (arity, body) => (arity, letOpTransform splitSeq limit arity body)) program)
       (letOpOracle splitSeq limit oracle) compiler start =
       initialObservation ffi program oracle (letOpCompiler splitSeq limit compiler) start := by
     funext clock
     exact letOp_initialObservation splitSeq limit start clock ffi program oracle compiler (safe clock)
+  rw [oracleEq]
+  rw [← transformEq]
   simp only [semantics_eq_clockSemantics, observations]
 
 end Flapjack.Compiler.Backend.BvlInline.Proofs

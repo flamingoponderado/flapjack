@@ -22,4 +22,17 @@ theorem headLetOp (expression : Exp) :
     [@Flapjack.holHd Exp ⟨.var 0⟩ (letOp [expression])] = letOp [expression] := by
   simp [letOp, letOpList, Flapjack.holHd]
 
+/-- The singleton optimization selects HOL's head of the singleton let-op
+traversal. Proof length: HOL 4 lines, Lean 9 lines (about 2.3x). -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "let_op_sing_thm"]
+theorem let_op_sing_thm (x : Exp) :
+    letOpSing x = @Flapjack.holHd Exp ⟨.var 0⟩ (letOp [x]) := by
+  have h := headLetOp x
+  cases hL : letOp [x] with
+  | nil =>
+    rw [hL] at h
+    simp [Flapjack.holHd] at h
+  | cons result rest =>
+    simp [letOpSing, hL, Flapjack.holHd]
+
 end Flapjack.Compiler.Backend.BvlInline.Proofs

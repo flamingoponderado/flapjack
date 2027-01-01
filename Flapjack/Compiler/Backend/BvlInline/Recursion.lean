@@ -65,4 +65,12 @@ theorem must_inline_eq (name limit : Nat) (e : Exp) :
   | true => simp
   | false => simp
 
+/-- Original cons equation for the recursion test. -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_rec_CONS"]
+theorem is_rec_CONS (n : Nat) (x : Exp) (xs : List Exp) :
+    isRec n (x :: xs) = (isRec n [x] || isRec n xs) := by
+  cases xs with
+  | nil => simp [isRec, isRecList]
+  | cons y ys => simp [isRec, isRecList]
+
 end Flapjack.Compiler.Backend.BvlInline

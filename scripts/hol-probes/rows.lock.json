@@ -169,6 +169,7 @@
     {"bytes": 19619, "out": "bvl_handle_typed_probe.out", "rows": 21, "sha256": "8508d3d23891a4a76b8a61abe8b3a611615ebb03af1246b7ac63375ab15533d4"},
     {"bytes": 6148, "out": "bvl_inline_cake_bvi_probe.out", "rows": 1, "sha256": "321fa250e583ca25630e763036b800d17c061c670d3a42b14ada04d84aceaf1d"},
     {"bytes": 1238, "out": "bvl_inline_frontend_probe.out", "rows": 7, "sha256": "20f3103499a07e242557ef2b531d596b76d89696d4df0cf779029624a858a473"},
+    {"bytes": 7133, "out": "bvl_inline_proof_local_typed_probe.out", "rows": 24, "sha256": "c83591bec77911ab52649ce51cbd2ca99b84da343688470d2692d23367deeec1"},
     {"bytes": 11208, "out": "bvl_inline_proof_shape_probe.out", "rows": 28, "sha256": "983a0ad28ae4557aa2e01cb83b027674e70d310da98a281eccdeca56034a03d2"},
     {"bytes": 6589, "out": "bvl_inline_proof_typed_probe.out", "rows": 18, "sha256": "a52c47df209daaebdd5b2fdef73f4a65299d38bebe39813fe7cc13f145b9d600"},
     {"bytes": 1231, "out": "bvl_inline_source_probe.out", "rows": 8, "sha256": "ae90b11d671e851da70941c00fbbd36fadcda81f1ff071682e829dfecc3fb9d6"},

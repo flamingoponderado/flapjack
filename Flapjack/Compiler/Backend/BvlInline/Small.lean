@@ -83,4 +83,25 @@ theorem is_small_eq (limit : Nat) (e : Exp) :
     isSmall limit e = (isSmallSing limit e != 0) := by
   rfl
 
+/-- The zero budget dominates every expression list, the HOL source binds an
+unused `n` first. -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_small_aux_0"]
+theorem is_small_aux_0 (_n : Nat) (xs : List Exp) : isSmallAux 0 xs = 0 := by
+  cases xs with
+  | nil => simp [isSmallAux, isSmallList]
+  | cons x rest => simp [isSmallAux, isSmallList]
+
+/-- Original cons equation for the size-budget traversal. -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_small_aux_CONS"]
+theorem is_small_aux_CONS (n : Nat) (x : Exp) (xs : List Exp) :
+    isSmallAux n (x :: xs) =
+      if n = 0 then n else
+        let n := isSmallAux n [x]
+        if n = 0 then n else isSmallAux n xs := by
+  by_cases hn : n = 0
+  · subst n
+    simp [isSmallAux, isSmallList]
+  · rw [isSmallSing_equivalence.1 x n]
+    simp [isSmallAux, isSmallList, hn]
+
 end Flapjack.Compiler.Backend.BvlInline

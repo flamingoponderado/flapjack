@@ -10,19 +10,21 @@ namespace Flapjack.Compiler.Backend.BvlInline.Proofs
 open Flapjack.Compiler.Backend.BvlSem Flapjack.SemanticPrimitivesHOL
 
 /-- Tick inlining preserves the whole-program BVL behavior when the source
-does not fail. This corresponds to the local HOL semantics proof but remains
-untagged: the state containing the finite reference map is internal to the
-semantics and does not occur in this declaration's signature. -/
-theorem inline_semantics {C F : Type} (ffi : HolFfiState F)
-    (program : List (Nat × Nat × Bvl.Exp))
-    (oracle : CompileOracle (Spt (Nat × Bvl.Exp) × C)) (compiler : Compiler C)
-    (start limit : Nat)
-    (cacheEq : (oracle 0).1.1 = (tickCompileProg limit .ln program).1)
-    (distinct : (program.map Prod.fst).Nodup)
-    (nonFail : BvlSem.semantics ffi (sptFromAList program) oracle (inCc limit compiler) start ≠ .fail) :
+does not fail. The statement follows the typed HOL local theorem with its two
+conjunction premises and free-variable binder order. -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "semantics_tick_inline"]
+theorem inline_semantics {C F : Type}
+    (oracle : CompileOracle (Spt (Nat × Bvl.Exp) × C))
+    (limit : Nat) (program : List (Nat × Nat × Bvl.Exp))
+    (ffi : HolFfiState F) (compiler : Compiler C) (start : Nat)
+    (assumptions : (oracle 0).1.1 = (tickCompileProg limit .ln program).1 ∧
+      (program.map Prod.fst).Nodup)
+    (nonFail : BvlSem.semantics ffi (sptFromAList program) oracle
+      (inCc limit compiler) start ≠ .fail) :
     BvlSem.semantics ffi (sptFromAList (tickCompileProg limit .ln program).2)
       (inCo limit oracle) compiler start =
     BvlSem.semantics ffi (sptFromAList program) oracle (inCc limit compiler) start := by
+  obtain ⟨cacheEq, distinct⟩ := assumptions
   let source := initialObservation ffi (sptFromAList program) oracle (inCc limit compiler) start
   let target := initialObservation ffi (sptFromAList (tickCompileProg limit .ln program).2)
     (inCo limit oracle) compiler start
