@@ -98,4 +98,22 @@ theorem totOrd_numCmp : Flapjack.FiniteMap.Toto.totOrd numCmp := by
     rw [numCmp_lt_iff] at h1 h2 ⊢
     omega
 
+/-- HOL `option_compare` (overloaded as `option_cmp` in comparisonScript):
+    `NONE` sorts before `SOME`, and two present values compare by `cmp`. -/
+@[hol "HOL/src/sort/ternaryComparisonsScript.sml" "option_compare_def"]
+def optionCmp {α β : Type} (cmp : α → β → Ordering) : Option α → Option β → Ordering
+  | none, none => .eq
+  | none, some _ => .lt
+  | some _, none => .gt
+  | some x, some y => cmp x y
+
+/-- HOL `option_cmp2_def`: the reversed bound comparator, with `NONE` above
+    `SOME`, used by the balanced-map restriction bounds. -/
+@[hol "HOL/src/finite_maps/comparisonScript.sml" "option_cmp2_def"]
+def optionCmp2 {α β : Type} (cmp : α → β → Ordering) : Option α → Option β → Ordering
+  | none, none => .eq
+  | none, some _ => .gt
+  | some _, none => .lt
+  | some x, some y => cmp x y
+
 end Flapjack.FiniteMap.Comparison

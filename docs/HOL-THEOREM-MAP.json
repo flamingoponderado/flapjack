@@ -183140,5 +183140,61 @@
   "total_function_inhabitants": ["κ", "ν"],
   "inherited_from": "delete",
   "reviewer": "Source comparison against lookup_delete_typed in balanced_map_delete_probe.out (balanced_mapScript.sml:2119-2125): free cmp, t, k, k' in first-occurrence order, one conjunction premise good_cmp and invariant, and lookup cmp k (delete cmp k' t) equal to if cmp k k' = Equal then NONE else lookup cmp k t. The conclusion has no finite-map producer in its signature; total_function_inhabitants records the κ, ν Nonempty instances used by delete cmp k' t, inherited_from the tagged delete producer. Length note: HOL is 7 lines (2119-2125); Lean is 19 lines plus the 18-line shared drestrict_domain_erase_lookup helper (37 lines, about 5.3x, disclosed over 2x); it reuses the tagged deleteThm and lookupThm."
+},
+{
+  "hol_path": "HOL/src/sort/ternaryComparisonsScript.sml",
+  "hol_name": "option_compare_def",
+  "hol_line": 31,
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "optionCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against option_compare_def_typed in balanced_map_trim_correct_probe.out (ternaryComparisonsScript.sml:31-35): the four clauses compare NONE/NONE as Equal, NONE/SOME as Less, SOME/NONE as Greater and present values by cmp v1 v2, with independent input and target carriers. Lean optionCmp has the same four clauses and binder order; the comparisonScript overload option_cmp is this same HOL option_compare function."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "option_cmp2_def",
+  "hol_line": 47,
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "optionCmp2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against option_cmp2_def_typed in balanced_map_trim_correct_probe.out (comparisonScript.sml:47-51): NONE/NONE is Equal, NONE/SOME is Greater, SOME/NONE is Less and SOME/SOME delegates to cmp, with independent input and target carriers. Lean optionCmp2 reproduces the four clauses in HOL order with no added premise."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_set_def",
+  "hol_line": 2127,
+  "lean_path": "Flapjack/Misc/BalancedMap/Restrict.lean",
+  "lean_name": "restrictSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against restrict_set_def_typed in balanced_map_trim_correct_probe.out (balanced_mapScript.sml:2127-2131): restrict_set cmp lo hi is the set of keys k with option_cmp cmp lo (SOME k) = Less and option_cmp2 cmp (SOME k) hi = Less, for cmp : α -> α -> ordering and lo, hi : α option. Lean restrictSet keeps the same predicate, bound order and carrier; optionCmp and optionCmp2 are the reviewed comparator translations."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_def",
+  "hol_line": 2133,
+  "lean_path": "Flapjack/Misc/BalancedMap/Restrict.lean",
+  "lean_name": "restrictDomain",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison against restrict_domain_def_typed in balanced_map_trim_correct_probe.out (balanced_mapScript.sml:2133-2136): restrict_domain cmp lo hi m = DRESTRICT m (IMAGE (key_set cmp) (restrict_set cmp lo hi)) with m : (α -> bool) |-> β. Lean restrictDomain performs the same canonical drestrict at the Set.image of keySet cmp over restrictSet cmp lo hi; HolFiniteMapExact is the reviewed finite-map carrier and holFmapAsFiniteSupportResultWitness_restrictDomain relates its lookup unconditionally to the independent raw restriction lookup."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "bounded_root_def",
+  "hol_line": 2173,
+  "lean_path": "Flapjack/Misc/BalancedMap/Restrict.lean",
+  "lean_name": "boundedRoot",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bounded_root_def_typed in balanced_map_trim_correct_probe.out (balanced_mapScript.sml:2173-2176): bounded_root cmp lk hk t iff every Bin s k v l r equal to t has k in restrict_set cmp lk hk, for cmp : α -> α -> ordering, options lk/hk and t : (α, β) balanced_map. Lean boundedRoot keeps the same quantification, binders, equality antecedent and restrictSet membership, with the Map carrier and Ordering constructors as reviewed."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "trim_thm",
+  "hol_line": 2178,
+  "lean_path": "Flapjack/Misc/BalancedMap/TrimCorrect.lean",
+  "lean_name": "trimThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
+  "reviewer": "Source comparison against trim_thm_typed in balanced_map_trim_correct_probe.out (balanced_mapScript.sml:2178-2214): explicit t, lk, hk, cmp, one conjunction premise good_cmp ∧ invariant cmp t, and conclusions invariant cmp (trim cmp lk hk t), bounded_root cmp lk hk (trim cmp lk hk t), to_fmap cmp (trim cmp lk hk t) SUBMAP to_fmap cmp t, and equality of restrict_domain on both semantic maps. Lean trimThm preserves the same binder order, single premise and all four conclusions; toFmap and restrictDomain are the reviewed canonical finite-map producers recorded in the observation qualifier. Length note: HOL is 37 lines (2178-2214); Lean is 467 lines including the untagged restriction, order and submap helper lemmas above and the three trim-walk inductions (about 12.6x, disclosed over 2x)."
 }
 ]

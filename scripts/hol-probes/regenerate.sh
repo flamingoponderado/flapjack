@@ -14917,6 +14917,13 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map's trim correctness (task 273).
+run_probe balanced_map_trim_correct_probeScript.sml balanced_map_trim_correct_probe.out \
+  option_compare_def_typed option_cmp2_def_typed restrict_set_def_typed \
+  restrict_domain_def_typed bounded_root_def_typed trim_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's delete family (task 273).
 run_probe balanced_map_delete_probeScript.sml balanced_map_delete_probe.out \
   deleteFindMax_def_typed deleteFindMin_def_typed glue_def_typed delete_def_typed \
