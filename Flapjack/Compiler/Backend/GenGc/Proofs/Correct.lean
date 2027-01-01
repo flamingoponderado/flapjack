@@ -184,7 +184,10 @@ theorem genGc_kindInv {α β : Type} (wordConf : DataToWord.Config)
 /-- Original `gc_move_thm`: moving one root from a valid invariant state
 yields the renamed root, extends the forwarding map, preserves lookup
 observability and the invariant. The map observations are the canonical
-`heapMap` finite-map translation. -/
+`heapMap` finite-map translation.
+Length note: HOL is 405 lines; Lean is 19 lines plus 734 lines of untagged
+helper proofs (21 declarations, including gcInv_move) = 753 lines (about
+1.9x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMove_thm {α β : Type} (x : HeapAddress α) (state : GcState α β)
@@ -208,7 +211,10 @@ theorem gcMove_thm {α β : Type} (x : HeapAddress α) (state : GcState α β)
   exact ⟨next, run, domain, observation, submap, nextInv⟩
 
 /-- Original `gc_move_list_thm`: moving a list of valid roots renames them
-through the final forwarding map and preserves invariant and map extension. -/
+through the final forwarding map and preserves invariant and map extension.
+Length note: HOL is 40 lines; Lean is 17 lines plus 785 lines of untagged
+helper proofs (22 declarations, including gcInv_moveList) = 802 lines (about
+20.1x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α)) (state : GcState α β)
@@ -230,7 +236,10 @@ theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α)) (state : GcSt
   exact gcInv_moveList conf state heap0 roots0 xs invariant valid
 
 /-- Original `gc_move_data_thm`: scanning pending copied data preserves the
-invariant, extends the forwarding map and empties h2, r3 and r2. -/
+invariant, extends the forwarding map and empties h2, r3 and r2.
+Length note: HOL is 132 lines; Lean is 13 lines plus 1062 lines of untagged
+helper proofs (30 declarations, including gcInv_moveData) = 1075 lines (about
+8.1x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_data_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveData_thm {α β : Type} (conf : Config α) (state : GcState β α)
@@ -249,9 +258,9 @@ theorem gcMoveData_thm {α β : Type} (conf : Config α) (state : GcState β α)
 
 /-- Original `gc_move_refs_lemma`: scanning one reference object whose children
 were already moved preserves the invariant for the updated scanned segment.
-Length note: HOL is 96 lines (1136-1231). Lean is 19 lines plus the pre-existing
-`gcInv_refs_scan_step` helpers (about 241 lines total, about 2.5x, disclosed
-over 2x). -/
+Length note: HOL is 96 lines; Lean is 19 lines plus 1028 lines of untagged
+helper proofs (28 declarations, including gcInv_refs_scan_step) = 1047 lines
+(about 10.9x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_lemma"]
 theorem gcMoveRefs_lemma {α β : Type} (state : GcState α β)
     (l : List (HeapAddress α)) (n : Nat) (b : β) (xs' : List (HeapAddress α))
@@ -275,7 +284,10 @@ theorem gcMoveRefs_lemma {α β : Type} (state : GcState α β)
 
 /-- Original `gc_move_refs_thm`: reference scanning preserves the invariant,
 extends the forwarding map, empties r3 and r2, and makes r1 progress when r3
-was nonempty. -/
+was nonempty.
+Length note: HOL is 77 lines; Lean is 15 lines plus 1133 lines of untagged
+helper proofs (30 declarations, including gcInv_moveRefs) = 1148 lines (about
+14.9x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveRefs_thm {α β : Type} (conf : Config α) (state : GcState β α)
@@ -296,7 +308,10 @@ theorem gcMoveRefs_thm {α β : Type} (conf : Config α) (state : GcState β α)
 
 /-- Original `gc_move_loop_thm`: under the clock bound the scan loop preserves
 the invariant and map extension and clears all pending reference and data
-queues. -/
+queues.
+Length note: HOL is 142 lines; Lean is 14 lines plus 1563 lines of untagged
+helper proofs (42 declarations, including gcInv_moveLoop) = 1577 lines (about
+11.1x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_loop_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveLoop_thm {α β : Type} (conf : Config α) (state : GcState β α)
@@ -316,7 +331,10 @@ theorem gcMoveLoop_thm {α β : Type} (conf : Config α) (state : GcState β α)
 
 /-- Original `gen_gc_thm`: a well-formed input heap runs major collection to a
 renamed root list, extends the forwarding map and obtains the complete final
-invariant with empty pending queues. -/
+invariant with empty pending queues.
+Length note: HOL is 43 lines; Lean is 11 lines plus 1608 lines of untagged
+helper proofs (43 declarations, including genGc_invariant) = 1619 lines (about
+37.7x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem genGc_thm {α β : Type} (conf : Config α) (roots : List (HeapAddress β))
@@ -332,7 +350,10 @@ theorem genGc_thm {α β : Type} (conf : Config α) (roots : List (HeapAddress �
   exact genGc_invariant conf roots heap rootOk heapGood
 
 /-- Original `gen_gc_ok`: a well-formed input heap yields an ok final state
-whose assembled live heap is well-formed. -/
+whose assembled live heap is well-formed.
+Length note: HOL is 72 lines; Lean is 15 lines plus 1927 lines of untagged
+helper proofs (52 declarations, including genGc_abstract_structure) = 1942
+lines (about 27.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_ok"]
 theorem genGc_ok {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
     (heap : List (HeapElement α β))

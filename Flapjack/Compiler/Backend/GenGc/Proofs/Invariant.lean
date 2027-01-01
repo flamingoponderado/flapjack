@@ -1057,8 +1057,9 @@ private theorem pointers_ok_global {α β : Type} (conf : Config β) (state : Gc
 
 /-- Original `pointers_ok`: every child pointer of a copied data element still
 in h2 or r2 resolves to a data or forwarding element in the current heap.
-Length note: HOL is 49 lines (939-987). Lean is 150 lines including the
-private shift and shared-global helpers (about 3.1x, disclosed over 2x). -/
+Length note: HOL is 49 lines; Lean is 105 lines plus 42 lines of untagged
+helper proofs (2 declarations, including heapLookup_shift_append) = 147 lines
+(about 3.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "pointers_ok"]
 theorem pointers_ok {α β : Type} (state : GcState α β) (xs : List (HeapAddress α))
     (l : Nat) (d : β) (ptr : Nat) (u : α) (conf : Config β)
@@ -1167,9 +1168,9 @@ theorem pointers_ok {α β : Type} (state : GcState α β) (xs : List (HeapAddre
       member g notFinal globalFound targetMember
 
 /-- Original `reachable_addresses_gc_inv_r4`: a pointer stored in the next
-reference object at the head of r4 is reachable in the source heap. Length
-note: HOL is 24 lines (1382-1405). Lean is 62 lines (about 2.6x, disclosed
-over 2x). -/
+reference object at the head of r4 is reachable in the source heap.
+Length note: HOL is 24 lines; Lean is 61 lines (about 2.5x, disclosed over
+2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "reachable_addresses_gc_inv_r4"]
 theorem reachableAddresses_gcInv_r4 {α β : Type} (conf : Config α)
     (state : GcState β α) (heap : List (HeapElement β α))
@@ -1885,8 +1886,9 @@ private theorem gcMoveRefs_heapLength_direct {α β : Type} (conf : Config β)
         exact False.elim (notData roots len payload rfl rfl (by rfl))
 
 /-- Original `gc_move_refs_heap_length`: reference scanning never shrinks h1
-or r1. Length note: HOL is 17 lines (1344-1360). Lean is 59 lines including the
-private direct helper (about 3.5x, disclosed over 2x). -/
+or r1. Length note: HOL is 17 lines; Lean is 6 lines plus 49 lines of untagged helper
+proofs (1 declaration, including gcMoveRefs_heapLength_direct) = 55 lines
+(about 3.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_heap_length"]
 theorem gcMoveRefs_heapLength {α β : Type} (conf : Config α)
     (state state' : GcState β α) (run : gcMoveRefs conf state = state') :
@@ -2380,9 +2382,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_genGc_related_f
 has the reachable source domain and live target range, preserves filtered
 length, and relates every copied object. The existential finite-map binder
 `f` is the canonical `HolFiniteMapExact` translation, covered by the
-existential qualifier and its codec witness. Length note: HOL is 136 lines
-(1798-1933). Lean is 23 lines plus the gcInv_final/isFinal and witness helpers
-written for it (about 304 lines total, about 2.2x, disclosed over 2x). -/
+existential qualifier and its codec witness. Length note: HOL is 136 lines; Lean is 26 lines plus 1875 lines of untagged
+helper proofs (51 declarations, including genGc_invariant) = 1901 lines (about
+14.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_related"
   (fmap_as_finite_support_existentials := [f])]
 theorem genGc_related {α β : Type} (conf : Config β) (roots : List (HeapAddress α))

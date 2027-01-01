@@ -313,7 +313,7 @@ theorem has_compiled_lemma {width : Nat} [NeZero width] {β C F : Type}
 expression whose evaluation returns the mini evaluation as a word, at
 `good_dimindex` widths. The expression size `wordLang$exp_size (K 0)` is the
 reviewed `wordExpSizeHOL` over the exact expression carrier.
-Length note: HOL is 24 lines (429-452). Lean is 99 lines (about 4.1x,
+Length note: HOL is 24 lines (429-452); Lean is 102 lines (about 4.3x,
 disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "compile_exp_thm"
   (fmap_as_finite_support_relation := [MiniState.regs, WordSemStateFiniteExact.store])

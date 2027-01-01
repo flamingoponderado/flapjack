@@ -65,7 +65,8 @@ theorem must_inline_eq (name limit : Nat) (e : Exp) :
   | true => simp
   | false => simp
 
-/-- Original cons equation for the recursion test. -/
+/-- Original cons equation for the recursion test.
+Length note: HOL 3 lines; Lean 5 lines (about 1.7x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_rec_CONS"]
 theorem is_rec_CONS (n : Nat) (x : Exp) (xs : List Exp) :
     isRec n (x :: xs) = (isRec n [x] || isRec n xs) := by

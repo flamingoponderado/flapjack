@@ -199,8 +199,8 @@ decreasing_by
 end
 
 /-- Original invariance of the size-budget list traversal under tick removal.
-Proof length: HOL 7 lines, Lean 3 lines plus the 65-line mutual tick-removal
-helper block (about 9.7x with helpers). -/
+Length note: HOL 7 lines; Lean 3 lines plus the 64-line mutual tick-removal
+helper block, 67 lines total (about 9.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_small_aux_remove_ticks"]
 theorem is_small_aux_remove_ticks (limit : Nat) (d : List Bvl.Exp) :
     isSmallAux limit (removeTicks d) = isSmallAux limit d := by
@@ -272,15 +272,17 @@ decreasing_by
   all_goals omega
 end
 
-/-- Tick removal preserves the recursion test. Proof length: HOL 7 lines,
-Lean 3 lines plus the 65-line mutual tick-removal helper block (about 9.7x
-with helpers). -/
+/-- Tick removal preserves the recursion test.
+Length note: HOL 7 lines; Lean 3 lines plus the 64-line mutual tick-removal
+helper block, 67 lines total (about 9.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "is_rec_remove_ticks"]
 theorem is_rec_remove_ticks (p_1 : Nat) (xs : List Bvl.Exp) :
     isRec p_1 (removeTicks xs) = isRec p_1 xs := by
   simpa [isRec, removeTicks] using isRecList_removeTicksList p_1 xs
 
-/-- Tick removal does not change inlining eligibility after tick inlining. -/
+/-- Tick removal does not change inlining eligibility after tick inlining.
+Length note: HOL 10 lines; Lean 17 lines plus the two 64-line mutual
+tick-removal helper blocks, 145 lines total (about 14.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "must_inline_remove_ticks"]
 theorem must_inline_remove_ticks {α : Type} (p1 limit : Nat)
     (cs : Spt (α × Bvl.Exp)) (p2 : Bvl.Exp) :
@@ -330,8 +332,9 @@ private theorem lookup_union_insert_fresh (x : Nat) (y : Nat × Bvl.Exp)
       sptLookup_sptInsert_ne x key y acc hk]
 
 /-- Second source rewrite for the inlining relation, moving a fresh cache
-insertion across the accumulator union. Proof length: HOL 12 lines, Lean 8
-lines plus the 29-line shared lookup helpers (about 3.1x with helpers). -/
+insertion across the accumulator union. Length note: HOL 12 lines; Lean 8 lines plus the 13-line
+lookup_fromAList_none_of_notMem and 14-line lookup_union_insert_fresh helpers,
+35 lines total (about 2.9x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "exp_rel_rw" 1077]
 theorem exp_rel_rw_hash (x : Nat) (program : List (Nat × Nat × Bvl.Exp))
     (y : Nat × Bvl.Exp) (acc : Spt (Nat × Bvl.Exp))
@@ -343,7 +346,8 @@ theorem exp_rel_rw_hash (x : Nat) (program : List (Nat × Nat × Bvl.Exp))
     (lookup_union_insert_fresh x y program acc notMem)
 
 /-- Pair first-projection equality is exactly existence of a matching second
-component. -/
+component.
+Length note: HOL 3 lines; Lean 4 lines (about 1.3x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "FST_EQ_LEMMA"]
 theorem fstEqLemma {α β : Type} (x : α × β) (y : α) :
     x.1 = y ↔ ∃ y1 : β, x = (y, y1) := by
@@ -351,7 +355,7 @@ theorem fstEqLemma {α β : Type} (x : α × β) (y : α) :
   | mk first second => simp
 
 /-- Replacing one union operand by a lookup-equal tree preserves subspt
-inclusion of the union. Proof length: HOL 4 lines, Lean 13 lines (about 3.3x). -/
+inclusion of the union. Length note: HOL 4 lines; Lean 13 lines (about 3.3x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "subspt_union_lemma"]
 theorem subspt_union_lemma {α : Type} (t1 t2 : Spt α) (x : Spt α) (c : Spt α)
     (same : ∀ key : Nat, sptLookup key t1 = sptLookup key t2)
@@ -368,8 +372,8 @@ theorem subspt_union_lemma {α : Type} (t1 t2 : Spt α) (x : Spt α) (c : Spt α
   exact h1
 
 /-- Inlining a whole program only adds labels already present in the input
-program or its original code cache. Proof length: HOL 10 lines, Lean 51 lines
-(about 5.1x). -/
+program or its original code cache.
+Length note: HOL 10 lines; Lean 51 lines (about 5.1x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "tick_inline_all_domain"]
 theorem tick_inline_all_domain (limit : Nat) (cs0 : Spt (Nat × Bvl.Exp))
     (in1 : List (Nat × Nat × Bvl.Exp)) (cs1 : Spt (Nat × Bvl.Exp))
@@ -425,8 +429,9 @@ theorem tick_inline_all_domain (limit : Nat) (cs0 : Spt (Nat × Bvl.Exp))
 
 /-- The tick inlining result for an association-list lookup is present with the
 same arity and related to the original body through the union of the input
-program and accumulator. Proof length: HOL 53 lines, Lean 160 lines (about
-3.0x). -/
+program and accumulator. Length note: HOL 53 lines; Lean 160 lines plus the 13-line
+lookup_fromAList_none_of_notMem and 14-line lookup_union_insert_fresh helpers,
+187 lines total (about 3.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "lookup_tick_inline_all"]
 theorem lookup_tick_inline_all (cs0 : Spt (Nat × Bvl.Exp))
     (program : List (Nat × Nat × Bvl.Exp)) (acc : Spt (Nat × Bvl.Exp))
@@ -590,7 +595,10 @@ theorem lookup_tick_inline_all (cs0 : Spt (Nat × Bvl.Exp))
         simpa only [sptFromAList] using rel1
 
 /-- The inlining traversal keeps the cache contained in the association-list
-image of its accumulated output program. -/
+image of its accumulated output program.
+Length note: HOL 15 lines; Lean 106 lines plus the 13-line
+lookup_fromAList_none_of_notMem helper, 119 lines total (about 7.9x, disclosed
+over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "subspt_tick_inline"]
 theorem subspt_tick_inline (program : List (Nat × Nat × Bvl.Exp))
     (cs : Spt (Nat × Bvl.Exp)) (aux : List (Nat × Nat × Bvl.Exp))

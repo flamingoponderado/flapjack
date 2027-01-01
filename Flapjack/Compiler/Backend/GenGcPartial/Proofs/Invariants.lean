@@ -1193,8 +1193,9 @@ theorem heapLookup_dataElement_step {α β : Type} (pointers : List (HeapAddress
 
 /-- HOL `gc_move_ref_list_IMP` ([local]): moving the reference list preserves the generation
 segments and reference lists, the heap length, and data-element lookups.
-Length note: HOL is 29 lines (152-180); Lean is 64 lines (about 2.2x, disclosed
-over 2x). -/
+Length note: HOL is 29 lines; Lean is 64 lines plus 16 lines of untagged
+helper proofs (3 declarations, including heapLookup_dataElement_inside) = 80
+lines (about 2.8x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_ref_list_IMP"]
 theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState α γ)
     (refs : List (HeapElement α β)) (state1 : GcState α γ) (refs1 : List (HeapElement α β))
@@ -1263,7 +1264,10 @@ theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState 
 
 /-- HOL `partial_gc_IMP` ([local]): a successful partial collection records the old
 segment, preserves the reference-list size and the root count, and keeps every
-data-element lookup of the reference segment. -/
+data-element lookup of the reference segment.
+Length note: HOL is 24 lines; Lean is 38 lines plus 79 lines of untagged
+helper proofs (4 declarations, including similarData_elLength) = 117 lines
+(about 4.9x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_IMP" 202]
 theorem partialGc_IMP {α β : Type} (roots : List (HeapAddress α))
     (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α))
@@ -1448,7 +1452,10 @@ theorem not_isSomeData_heapExpand {α β : Type} (n k : Nat) :
       · simp [heapLookup, hk] at hd
 
 /-- HOL `isSomeData_to_gen_heap_IMP_isSomeData` ([local]): a data element found in the
-translated heap prefix is found in the source prefix. -/
+translated heap prefix is found in the source prefix.
+Length note: HOL is 19 lines; Lean is 24 lines plus 14 lines of untagged
+helper proofs (1 declaration, including not_isSomeData_heapExpand) = 38 lines
+(about 2.0x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
   "isSomeData_to_gen_heap_IMP_isSomeData"]
 theorem isSomeData_toGenHeap_imp_isSomeData {α β γ δ ε : Type}
@@ -2025,9 +2032,9 @@ in the major collector's heap.
 The HOL proof is about eighty lines of automation; the faithful rendering below
 adds the address-recognition and forwarding-map lemmas above, which have no
 HOL original. `FAPPLY f` is rendered with the canonical `holFapply`, covered by
-the finite-map parameter qualifier for `f`. Length note: HOL is 77 lines
-(2031-2107); Lean is 271 lines including the address and map helpers (about
-3.5x, disclosed over 2x). -/
+the finite-map parameter qualifier for `f`. Length note: HOL is 77 lines; Lean is 67 lines plus 211 lines of untagged
+helper proofs (12 declarations, including heapLookup_toGenHeapList) = 278
+lines (about 3.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml"
   "heap_lookup_by_f_isSomeData_lemma"
   (fmap_as_finite_support_parameters := [f])]
@@ -2138,9 +2145,9 @@ open Classical in
 /-- HOL `partial_gc_IMP` (`gen_gc_partialScript.sml:3204`): a successful partial
 collection exposes the old segment, preserves the root count, bounds the copied
 and reference heaps by the source heap, and relates every copied reference
-element to the current generation. Length note: HOL is 99 lines (3204-3302);
-Lean is 242 lines including the `simpleRel_setRefs` helper (about 2.4x,
-disclosed over 2x). -/
+element to the current generation. Length note: HOL is 99 lines; Lean is 226 lines plus 31 lines of untagged
+helper proofs (1 declaration, including simpleRel_setRefs) = 257 lines (about
+2.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_IMP" 3204]
 theorem partialGc_IMP_ok {α β : Type} (conf : Config β)
     (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
@@ -2228,7 +2235,9 @@ theorem partialGc_IMP_ok {α β : Type} (conf : Config β)
           have s4Old : s4.old = old := by
             rw [old3, hst3Old, hst2Old]
           have h4h2 : s4.h2 = [] := by
-            have h := gcMoveData_h2 conf st3 (by rw [hdata]; exact ok4)
+            have h := gcMoveData_h2 conf st3 (by
+              rw [hdata]
+              exact ok4)
             simpa [hs4] using h
           obtain ⟨heapEq, oldLen, prefixLen, _⟩ :=
             heapSegment_imp heap conf.genStart conf.refsStart old current refs segment

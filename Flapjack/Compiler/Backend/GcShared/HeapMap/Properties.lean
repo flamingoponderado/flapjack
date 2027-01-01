@@ -119,7 +119,10 @@ private theorem heapMapLookup_replace_data {α β : Type} (before suffix : List 
 
 /-- Original `heap_map_ForwardPointer_lemma`: replacing a data element by a
 same-sized forwarding pointer updates its starting-address entry and leaves
-every other forwarding-map lookup unchanged. -/
+every other forwarding-map lookup unchanged.
+Length note: HOL is 16 lines; Lean is 15 lines plus 26 lines of untagged
+helper proofs (2 declarations, including heapMapLookup_replace_data) = 41
+lines (about 2.6x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_map_ForwardPointer_lemma"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem heapMap_replace_data {α β : Type} (ptr : Nat) (ha : List (HeapElement α β))

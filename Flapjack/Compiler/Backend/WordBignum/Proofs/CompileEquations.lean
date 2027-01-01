@@ -215,8 +215,8 @@ successful compilation only appends to the installed-code accumulator and never
 lowers the temporary counter. `CodeAcc` is the source's `num # (mini # num #
 prog) list`, `compile` the total compiler, and `codeSubset` the association-list
 inclusion relation.
-Length note: HOL is 20 lines (380-399). Lean is 191 lines including the two
-private helpers (about 9.6x, disclosed over 2x). -/
+Length note: HOL is 20 lines (380-399); Lean is 190 lines including the two
+private helpers (about 9.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "compile_IMP_code_subset"
   (words_as_type_indexed_bitvec)]
 theorem compile_IMP_code_subset {width : Nat} [NeZero width]

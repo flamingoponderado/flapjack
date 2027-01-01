@@ -1936,7 +1936,10 @@ theorem heapLookup_similarData_raw {α β γ : Type} (conf : Config γ)
         simpa [heapLookup, zero, targetInside, ← equalLength, inside] using targetFound
 
 /-- HOL `heap_lookup_similar_data_IMP` ([local]): related reference heaps
-preserve lookup results and their renamed child roots. -/
+preserve lookup results and their renamed child roots.
+Length note: HOL is 33 lines; Lean is 12 lines plus 66 lines of untagged
+helper proofs (4 declarations, including heapLookup_similarData_raw) = 78
+lines (about 2.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_similar_data_IMP"
   (fmap_as_finite_support_parameters := [f])]
 theorem heapLookup_similarData {α β γ : Type}

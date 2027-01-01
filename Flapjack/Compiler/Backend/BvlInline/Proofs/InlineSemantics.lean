@@ -11,7 +11,10 @@ open Flapjack.Compiler.Backend.BvlSem Flapjack.SemanticPrimitivesHOL
 
 /-- Tick inlining preserves the whole-program BVL behavior when the source
 does not fail. The statement follows the typed HOL local theorem with its two
-conjunction premises and free-variable binder order. -/
+conjunction premises and free-variable binder order.
+Length note: HOL 210 lines; Lean 44 lines plus 146 lines of
+ClockedObservations/Semantics helpers (including semantics_eq_clockSemantics
+and clockSemantics_eq), 190 lines total (about 0.9x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "semantics_tick_inline"]
 theorem inline_semantics {C F : Type}
     (oracle : CompileOracle (Spt (Nat × Bvl.Exp) × C))

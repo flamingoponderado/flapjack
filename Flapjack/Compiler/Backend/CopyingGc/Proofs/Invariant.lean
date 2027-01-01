@@ -53,7 +53,8 @@ def gcInvTuple {α β : Type}
 
 /-- HOL `gc_inv_init` ([local]): the empty initial copying state satisfies the
 invariant exactly when the initial heap is well formed. The free variables are
-bound in HOL first-occurrence order `limit heap roots`. -/
+bound in HOL first-occurrence order `limit heap roots`.
+Length note: HOL is 10 lines; Lean is 20 lines (about 2.0x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_inv_init"]
 theorem gcInv_init {α β : Type} (limit : Nat) (heap : List (HeapElement α β))
     (roots : List (HeapAddress α)) :
@@ -267,7 +268,9 @@ private theorem heapMap_lookup_of_forwardPointer_mem {α β : Type}
       · refine ⟨offset, ?_⟩
         simp [heapMap, HolFiniteMapExact.update, FUPDATE]
       · obtain ⟨key, found⟩ := ih (offset + l + 1) tailMember
-        have ge := heapMap_keys_ge tail (offset + l + 1) key (by rw [found]; simp)
+        have ge := heapMap_keys_ge tail (offset + l + 1) key (by
+          rw [found]
+          simp)
         have beq : (offset == key) = false := by
           have ne : offset ≠ key := by omega
           simp [ne]
@@ -287,9 +290,9 @@ private theorem heapMap_lookup_of_forwardPointer_mem {α β : Type}
         exact ⟨key, by simpa [heapMap, elLength] using found⟩
 
 /-- HOL `DRESTRICT_heap_map` ([local]): restricting the forwarding map away
-from a fresh lower key leaves it unchanged. Length note: HOL is 12 lines
-(96-107); Lean is 16 lines plus the new `heapMap_keys_ge` helper and existing
-forwarding-map codec (about 4.4x with the helper, disclosed over 2x). -/
+from a fresh lower key leaves it unchanged. Length note: HOL is 11 lines; Lean is 17 lines plus 27 lines of untagged
+helper proofs (1 declaration, including heapMap_keys_ge) = 44 lines (about
+4.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "DRESTRICT_heap_map"
   (fmap_as_finite_support_result_observations :=
     [heapMap, Flapjack.HolFiniteMapExact.drestrict])]
@@ -307,15 +310,17 @@ theorem drestrict_heapMap {α β : Type} (heap : List (HeapElement α β))
       cases found : (heapMap k heap).lookup n with
       | none => rfl
       | some value =>
-        have ge := heapMap_keys_ge heap k n (by rw [found]; simp)
+        have ge := heapMap_keys_ge heap k n (by
+          rw [found]
+          simp)
         omega
     simp [member, absent]
 
 /-- HOL `IN_FRANGE` ([local], copying_gcScript): a forwarding pointer stored in
 the heap lies in the range of its forwarding map. The result-observation
-qualifier covers the imported `heapMap` result. Length note: HOL is 8 lines
-(108-115); Lean is 12 lines plus the new heap-map lookup helpers (about 6x
-with the helpers, disclosed over 2x). -/
+qualifier covers the imported `heapMap` result. Length note: HOL is 7 lines; Lean is 10 lines plus 59 lines of untagged helper
+proofs (2 declarations, including heapMap_lookup_of_forwardPointer_mem) = 69
+lines (about 9.9x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "IN_FRANGE"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem forwardPointer_mem_frange {α β : Type} (heap : List (HeapElement α β))
@@ -1122,9 +1127,9 @@ theorem fullGc_relation_clauses {α β : Type} (roots : List (HeapAddress α))
 /-- HOL `gc_move_thm` ([local], copying_gcScript): moving one root preserves
 the invariant, extends the forwarding map, preserves lookup observability and
 renames the root through the final map. The unused HOL existential `x3` of
-independent type is omitted as vacuous. Length note: HOL is 83 lines
-(134-216); Lean is 31 lines reusing the existing move-invariant helper proofs
-(about 6.8x with those helpers, disclosed over 2x). -/
+independent type is omitted as vacuous. Length note: HOL is 82 lines; Lean is 25 lines plus 348 lines of untagged
+helper proofs (13 declarations, including gcInv_move) = 373 lines (about 4.5x,
+disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMove_thm {α β : Type} (h1 h2 : List (HeapElement α β)) (a n : Nat)
@@ -1155,8 +1160,9 @@ theorem gcMove_thm {α β : Type} (h1 h2 : List (HeapElement α β)) (a n : Nat)
 
 /-- HOL `gc_move_list_thm` ([local], copying_gcScript): moving a list of
 valid roots renames them through the final map and preserves the invariant.
-Length note: HOL is 32 lines (217-248); Lean is 29 lines plus the existing
-gcInv_moveList and shared move helpers (about 4x total, disclosed over 2x). -/
+Length note: HOL is 29 lines; Lean is 25 lines plus 403 lines of untagged
+helper proofs (14 declarations, including gcInv_moveList) = 428 lines (about
+14.8x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_list_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α))
@@ -1186,9 +1192,9 @@ theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α))
   simpa [gcInvTuple] using nextInv
 
 /-- HOL `gc_move_list_APPEND_lemma` ([local], copying_gcScript): a root-list
-traversal appends some copied elements to its input copied heap. Length note:
-HOL is 10 lines (275-284); Lean is 12 lines plus the existing
-gcMoveList_preserves_prefix helper (26 lines total, about 2.6x, disclosed). -/
+traversal appends some copied elements to its input copied heap. Length note: HOL is 9 lines; Lean is 9 lines plus 11 lines of untagged helper
+proofs (1 declaration, including gcMoveList_preserves_prefix) = 20 lines
+(about 2.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_list_APPEND_lemma"]
 theorem gcMoveList_append_lemma {α β : Type}
     (ys : List (HeapAddress α)) (xs : List (HeapElement α β))
@@ -1201,9 +1207,9 @@ theorem gcMoveList_append_lemma {α β : Type}
   exact gcMoveList_preserves_prefix ys ys3 xs xs3 heap heap3 a n limit a3 n3 c c3 premise
 
 /-- HOL `gc_move_loop_thm` ([local], copying_gcScript): scanning all pending
-elements preserves the invariant and extends the forwarding map. Length note:
-HOL is 81 lines (285-365); Lean is 19 lines plus the existing scan helpers
-(about 2.5x total, disclosed over 2x). -/
+elements preserves the invariant and extends the forwarding map. Length note: HOL is 80 lines; Lean is 15 lines plus 588 lines of untagged
+helper proofs (20 declarations, including gcInv_moveLoop) = 603 lines (about
+7.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "gc_move_loop_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem gcMoveLoop_thm {α β : Type} (h1 h2 : List (HeapElement α β))
@@ -1224,9 +1230,9 @@ theorem gcMoveLoop_thm {α β : Type} (h1 h2 : List (HeapElement α β))
 
 /-- HOL `full_gc_thm`: a well-formed input heap and valid roots run full
 copying collection to renamed roots, extend the forwarding map and obtain the
-final invariant with empty pending queues. Length note: HOL is 34 lines
-(377-410); Lean is 19 lines plus the 45-line shared fullGc_invariant helper,
-64 lines total (about 1.9x, under 2x). -/
+final invariant with empty pending queues. Length note: HOL is 33 lines; Lean is 14 lines plus 629 lines of untagged
+helper proofs (21 declarations, including fullGc_invariant) = 643 lines (about
+19.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem fullGc_thm {α β : Type} (roots : List (HeapAddress α))
@@ -1246,9 +1252,9 @@ theorem fullGc_thm {α β : Type} (roots : List (HeapAddress α))
 
 /-- HOL `full_gc_LENGTH`: a successful full collection returns the copied heap
 length as its allocation position. The unused HOL existential `a2` of
-independent type is omitted as vacuous. Length note: HOL is 10 lines
-(419-428); Lean is 16 lines plus the shared fullGc_invariant helper (about
-6x total, disclosed over 2x). -/
+independent type is omitted as vacuous. Length note: HOL is 9 lines; Lean is 12 lines plus 629 lines of untagged
+helper proofs (21 declarations, including fullGc_invariant) = 641 lines (about
+71.2x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_LENGTH"]
 theorem fullGc_LENGTH {α β : Type} (roots : List (HeapAddress α))
     (heap : List (HeapElement α β)) (limit : Nat)
@@ -1291,7 +1297,9 @@ private theorem heapOk_of_gcRelated {α β : Type} (heap heap2 : List (HeapEleme
   obtain ⟨target, found⟩ := mem_imp_heapLookup heap2 (.dataElement xs len payload) member
   have present : isSomeDataElement (heapLookup target heap2) := ⟨xs, len, payload, found⟩
   obtain ⟨old, lookup⟩ := (congrFun range target).mpr present
-  have defined : f.lookup old ≠ none := by rw [lookup]; simp
+  have defined : f.lookup old ≠ none := by
+    rw [lookup]
+    simp
   obtain ⟨oldRoots, oldLen, oldData, oldFound⟩ := related.2.2.1 old defined
   obtain ⟨mappedFound, oldChildren⟩ :=
     related.2.2.2 old oldRoots oldLen oldData defined oldFound
@@ -1306,10 +1314,9 @@ private theorem heapOk_of_gcRelated {α β : Type} (heap heap2 : List (HeapEleme
 
 /-- HOL `full_gc_ok`: a well-formed input heap and valid roots yield a
 successful full collection with bounded allocation and a well-formed live heap
-consisting of copied data plus free space. Length note: HOL is 48 lines
-(429-476); Lean is 42 lines plus the two related-heap helpers above (45 lines)
-and the shared fullGc_invariant/range/related helpers (about 206 lines total,
-about 4.3x, disclosed over 2x). -/
+consisting of copied data plus free space. Length note: HOL is 47 lines; Lean is 43 lines plus 730 lines of untagged
+helper proofs (25 declarations, including gcInv_final_related) = 773 lines
+(about 16.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_ok"]
 theorem fullGc_ok {α β : Type} (roots : List (HeapAddress α))
     (heap : List (HeapElement α β)) (limit : Nat)
@@ -1347,7 +1354,9 @@ theorem fullGc_ok {α β : Type} (roots : List (HeapAddress α))
     have h2filter := filter_isForwardPointer_eq_nil heap2 allData
     have expFilter :
         (heapExpand (limit - a2) : List (HeapElement α β)).filter isForwardPointer = [] := by
-      cases limit - a2 <;> simp [heapExpand, isForwardPointer]
+      cases limit - a2 with
+      | zero => simp [heapExpand]
+      | succ n => simp [heapExpand, isForwardPointer]
     simp [List.filter_append, h2filter, expFilter]
   refine ⟨addrMap (heapMap1 heap3) roots, heap2, a2, run, within, ?_, ?_⟩
   · exact rootsOk_of_gcRelated roots heap (heap2 ++ heapExpand (limit - a2)) f
@@ -1367,9 +1376,9 @@ theorem holFmapAsFiniteSupportExistentialWitness_fullGc_related_f
 /-- HOL `full_gc_related`: full collection establishes the abstract heap
 relation with an existential finite-support forwarding map `f`, its domain and
 range equalities, the filtered heap length and copied data-element shape.
-Length note: HOL is 80 lines (477-556); Lean is 28 lines plus the shared
-fullGc_invariant and gcInv_final helpers and witness (about 256 lines total,
-about 3.2x, disclosed over 2x). -/
+Length note: HOL is 77 lines; Lean is 22 lines plus 789 lines of untagged
+helper proofs (25 declarations, including gcInv_final_related) = 811 lines
+(about 10.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_related"
   (fmap_as_finite_support_existentials := [f])]
 theorem fullGc_related {α β : Type} (roots : List (HeapAddress α))

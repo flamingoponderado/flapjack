@@ -72,17 +72,18 @@ theorem expRelSwap (source : Spt (Nat × Exp)) (xs ys : List Exp) (target : Spt 
   exact propext ⟨subsptExpRel source target xs ys subset,
     subsptExpRel target source xs ys reverse⟩
 
-/-- Extending the code lookup hypothesis across equal code trees. -/
+/-- Extending the code lookup hypothesis across equal code trees.
+Length note: HOL 6 lines; Lean 6 lines (about 1.0x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "exp_rel_swap_lemma"]
 theorem exp_rel_swap_lemma (x1 : Spt (Nat × Exp)) (x2 x3 : List Exp)
-    (y1 : Spt (Nat × Exp))
-    (related : ExpRel x1 x2 x3)
-    (same : ∀ k : Nat, sptLookup k x1 = sptLookup k y1) :
-    ExpRel y1 x2 x3 :=
-  (expRelSwap x1 x2 x3 y1 same).mp related
+    (related : ExpRel x1 x2 x3) :
+    ∀ y1 : Spt (Nat × Exp),
+      (∀ k : Nat, sptLookup k x1 = sptLookup k y1) → ExpRel y1 x2 x3 := by
+  intro y1 same
+  exact (expRelSwap x1 x2 x3 y1 same).mp related
 
 /-- First source rewrite for the inlining relation, moving a cached insertion
-out of the union. Proof length: HOL 8 lines, Lean 22 lines (about 2.8x). -/
+out of the union. Length note: HOL 8 lines; Lean 22 lines (about 2.8x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "exp_rel_rw" 751]
 theorem exp_rel_rw_751 (src_code : Spt (Nat × Exp)) (p1 : Nat) (p2 : Nat)
     (p3 : Exp) (in1 : List (Nat × Nat × Exp)) (exp exp2 : Exp) :

@@ -248,7 +248,10 @@ theorem gcForwardPtr_appendAppend {α β : Type} (n : Nat)
   · exact (gcForwardPtr_heapLength (n - heapLength x0) x1 a1 a true y1 true runY1).symm
 
 /-- HOL `heap_segment_gc_forward_ptr` (`[local]`): an update that stays inside
-    the `(k, l)` segment leaves the segment's outer parts unchanged. -/
+    the `(k, l)` segment leaves the segment's outer parts unchanged.
+Length note: HOL is 18 lines; Lean is 30 lines plus 11 lines of untagged
+helper proofs (1 declaration, including heapSplit_appendAt) = 41 lines (about
+2.3x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_segment_gc_forward_ptr"]
 theorem heapSegment_gcForwardPtr {α β : Type} (k l : Nat)
     (heap : List (HeapElement α β)) (x0 x1 x2 : List (HeapElement α β))

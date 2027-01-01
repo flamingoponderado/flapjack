@@ -81,7 +81,10 @@ theorem letOp_initialObservation {C F : Type} (splitSeq : Bool) (limit start clo
 /-- The combined let-operation and handler transformation preserves the
 complete behavior of any non-failing initial program, including divergent
 I/O traces. The statement follows the typed HOL local theorem and its mapping
-of the oracle and compiler callbacks. -/
+of the oracle and compiler callbacks.
+Length note: HOL 200 lines; Lean 34 lines plus 99 lines of helper declarations
+(letOp_initialObservation, semantics_eq_clockSemantics and the clock
+observation helpers), 133 lines total (about 0.7x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "semantics_let_op"]
 theorem letOp_semantics {C F : Type} (ffi : HolFfiState F)
     (program : Spt (Nat × Bvl.Exp)) (oracle : CompileOracle C)

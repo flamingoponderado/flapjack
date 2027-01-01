@@ -9,7 +9,8 @@ public import Flapjack.Compiler.Backend.BvlInline.Proofs.RecursionProduction
 namespace Flapjack.Compiler.Backend.BvlInline
 open Bvl
 
-/-- Accumulating a prefix is equivalent to prepending it after a run. -/
+/-- Accumulating a prefix is equivalent to prepending it after a run.
+Length note: HOL 9 lines; Lean 13 lines (about 1.4x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "tick_inline_all_acc"]
 theorem tickInlineAll_acc (limit : Nat) (cache : Spt (Nat × Exp))
     (program : List (Nat × Nat × Exp)) (acc : List (Nat × Nat × Exp)) :
@@ -72,8 +73,8 @@ theorem mapFstTickInlineAll (limit : Nat) (cache : Spt (Nat × Exp))
     simpa [run] using names.symm
 
 /-- A nonempty program compiles to a nonempty output with the same head label
-and the tail labels unchanged. Proof length: HOL 7 lines, Lean 17 lines
-(about 2.4x). -/
+and the tail labels unchanged.
+Length note: HOL 7 lines; Lean 17 lines (about 2.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "tick_compile_prog_IMP"]
 theorem tick_compile_prog_IMP (limit : Nat) (q0 : Spt (Nat × Exp))
     (k : Nat) (prog : Nat × Exp) (t : List (Nat × Nat × Exp))

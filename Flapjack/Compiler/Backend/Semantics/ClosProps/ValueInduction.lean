@@ -13,8 +13,8 @@ open Flapjack.Compiler.Backend.ClosSem Flapjack.Compiler.Backend.ClosLang
 principle with `EVERY P` on list fields rendered as membership universals.
 HOL's `P : v -> bool` is `P : Value → Prop`; constructors keep HOL's binder
 order and the seven conjuncts form one implication premise.
-Length note: HOL is 9 lines (536-544); the Lean module is 56 lines including
-docstring and proof (about 6.2x, disclosed over 2x). -/
+Length note: HOL is 8 lines (536-543); the Lean module is 56 lines including
+docstring and proof (7.0x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "v_ind"]
 theorem valueInd (P : Value → Prop) :
     (∀ (i : Int), P (.number i)) ∧

@@ -118,9 +118,9 @@ private theorem every_iff_lookup {κ ν : Type} (cmp : κ → κ → Ordering)
 
 /-- HOL `all_thm` (`mlmapScript.sml`): under `map_ok`, the ordered-map
 universal predicate is exactly universal quantification over successful
-lookups. Length note: HOL is 10 lines (461-470); Lean is 13 lines plus the
-shared keyOrdered_lookup (34 lines) and every_iff_lookup (68 lines) helpers,
-115 lines total (11.5x, disclosed over 2x). -/
+lookups. Length note: HOL is 10 lines (461-470); Lean is 9 lines plus the shared
+keyOrdered_lookup (34 lines) and every_iff_lookup (68 lines) helpers, 111
+lines total (11.1x, disclosed over 2x). -/
 @[hol "cakeml/basis/pure/mlmapScript.sml" "all_thm"]
 theorem all_thm {α β : Type} (t : Mlmap α β) (f : α → β → Bool) (h : mapOk t) :
     Mlmap.all f t = true ↔
@@ -204,9 +204,9 @@ private theorem exists_iff_lookup {κ ν : Type} (cmp : κ → κ → Ordering)
 
 /-- HOL `exists_thm` (`mlmapScript.sml`): under `map_ok`, the ordered-map
 existential predicate is exactly existential quantification over successful
-lookups. Length note: HOL is 10 lines (472-481); Lean is 14 lines plus the
-shared keyOrdered_lookup (34 lines) and exists_iff_lookup (69 lines) helpers,
-117 lines total (11.7x, disclosed over 2x). -/
+lookups. Length note: HOL is 10 lines (472-481); Lean is 9 lines plus the shared
+keyOrdered_lookup (34 lines) and exists_iff_lookup (69 lines) helpers, 112
+lines total (11.2x, disclosed over 2x). -/
 @[hol "cakeml/basis/pure/mlmapScript.sml" "exists_thm"]
 theorem exists_thm {α β : Type} (t : Mlmap α β) (f : α → β → Bool) (h : mapOk t) :
     Mlmap.«exists» f t = true ↔

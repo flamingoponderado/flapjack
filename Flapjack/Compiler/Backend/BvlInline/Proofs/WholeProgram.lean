@@ -16,7 +16,8 @@ theorem map_fromAList {α β : Type} (xs : List (Nat × α)) (f : α → β) :
     sptMap f (sptFromAList xs) = sptFromAList (xs.map fun (key, value) => (key, f value)) := by
   exact sptMap_sptFromAList f xs
 
-/-- Mapping over an association-list tree preserves the key component. -/
+/-- Mapping over an association-list tree preserves the key component.
+Length note: HOL 5 lines; Lean 8 lines (about 1.6x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "map_fromAList_HASH"]
 theorem map_fromAList_HASH {α β : Type} (f : β → α) (ls : List (Nat × β)) :
     sptMap f (sptFromAList ls) = sptFromAList (ls.map (Prod.map id f)) := by
@@ -69,8 +70,8 @@ theorem stateCo_compileInc {I C : Type} (limit : Nat) (splitSeq : Bool) (cutSize
 
 
 /-- Tick inlining followed by tick removal preserves the complete program
-behavior when the source does not fail. Proof length: HOL 11 lines, Lean 26
-lines (about 2.4x). -/
+behavior when the source does not fail.
+Length note: HOL 11 lines; Lean 26 lines (about 2.4x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "inline_ticks"]
 theorem inline_ticks {C F : Type}
     (oracle : CompileOracle (Spt (Nat × Bvl.Exp) × C))
@@ -100,8 +101,8 @@ theorem inline_ticks {C F : Type}
     assumptions nonFail
 
 /-- The source let and tick-removal entry transformations compose to the
-source let-after-tick-removal transformation. Proof length: HOL 4 lines,
-Lean 10 lines (about 2.5x). -/
+source let-after-tick-removal transformation.
+Length note: HOL 4 lines; Lean 10 lines (about 2.5x, disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "comp_lemma"]
 theorem comp_lemma {α : Type} (splitSeq : Bool) (limit : Nat) :
     ((Prod.map id (letOpt splitSeq limit)) :

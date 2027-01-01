@@ -234,7 +234,10 @@ theorem gcMoveList_r1 {α β : Type} (conf : Config β) (state : GcState α β)
     rw [run] at head
     exact (ih state1).trans head
 
-/-- HOL `gc_move_list_r1` ([local]): a successful root-list move preserves r1. -/
+/-- HOL `gc_move_list_r1` ([local]): a successful root-list move preserves r1.
+Length note: HOL is 11 lines; Lean is 6 lines plus 21 lines of untagged helper
+proofs (2 declarations, including gcMoveList_r1) = 27 lines (about 2.5x,
+disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_r1"]
 theorem gcMoveList_r1_run {α β : Type} (s0 : GcState α β) (xs : List (HeapAddress α))
     (ys : List (HeapAddress α)) (s1 : GcState α β) (conf : Config β)

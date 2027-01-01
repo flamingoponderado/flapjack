@@ -277,7 +277,10 @@ private theorem gcMove_r4_suffix {α β : Type} (conf : Config β) (state : GcSt
       all_goals simp [List.suffix_cons]
 
 /-- Original `gc_move_IMP`: moving one root preserves the copied bookkeeping
-fields and only extends the copied heap and reference queue. -/
+fields and only extends the copied heap and reference queue.
+Length note: HOL is 23 lines; Lean is 14 lines plus 60 lines of untagged
+helper proofs (5 declarations, including gcMove_r3) = 74 lines (about 3.2x,
+disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_IMP"]
 theorem gcMove_imp {α β : Type} (x x' : HeapAddress α)
     (state state' : GcState α β) (conf : Config β)
@@ -295,7 +298,8 @@ theorem gcMove_imp {α β : Type} (x x' : HeapAddress α)
   exact ⟨h1.symm, r3.symm, r2.symm, r1.symm, h2p, r4s⟩
 
 /-- Original `gc_move_list_APPEND_lemma`: a root-list traversal appends some
-heap elements to h2 and prepends some to r4. -/
+heap elements to h2 and prepends some to r4.
+Length note: HOL is 10 lines; Lean is 11 lines (about 1.1x). -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_APPEND_lemma"]
 theorem gcMoveList_append_lemma {α β : Type} (ys : List (HeapAddress α))
     (state : GcState α β) (conf : Config β) (ys' : List (HeapAddress α))
