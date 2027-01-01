@@ -27,6 +27,23 @@ theorem b2n_if (b : Bool) : b2n b = if !b then 0 else 1 := by
   · rfl
   · rfl
 
+/-- HOL `single_add_word_imp_0_1` (`word_bignumProofScript.sml:1895`): the
+carry word of `single_add_word`, being a `b2w` Boolean embedding, is `0` or `1`.
+Length note: HOL is 6 lines (1895-1900). Lean is 11 lines (about 1.8x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "single_add_word_imp_0_1"
+  (words_as_type_indexed_bitvec)]
+theorem single_add_word_imp_0_1 {width : Nat} [NeZero width]
+    (x1 x2 x3 y1 y2 : BitVec width) :
+    singleAddWord x1 x2 x3 = (y1, y2) → y2 ≠ 0 → y2 = 1 := by
+  intro h hne
+  rw [singleAddWord] at h
+  rcases hsingle : singleAdd x1 x2 (decide (x3 ≠ 0)) with ⟨z, carry⟩
+  rw [hsingle] at h
+  simp only at h
+  rcases h with ⟨rfl, rfl⟩
+  cases carry
+  all_goals simp [b2w, b2n] at hne ⊢
+
 /-- A list position below the length splits the list as a prefix of exactly that
 length, one element and a suffix. -/
 @[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "LESS_LENGTH_IMP_APPEND"]

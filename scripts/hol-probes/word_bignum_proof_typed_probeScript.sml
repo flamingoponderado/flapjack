@@ -372,6 +372,7 @@ val _ = capture "compile_LESS_mini_size_typed" "compile_LESS_mini_size";
 val _ = capture "MEM_compile_typed" "MEM_compile";
 val _ = capture "loop_app_EQ_typed" "loop_app_EQ";
 val _ = capture "true_pres_typed" "true_pres";
+val _ = capture "single_add_word_imp_0_1_typed" "single_add_word_imp_0_1";
 val _ = capture "dec_clock_thm_typed" "dec_clock_thm";
 val _ = capture "array_write_cancel_typed" "array_write_cancel";
 val _ = capture "reg_write_cancel_typed" "reg_write_cancel";

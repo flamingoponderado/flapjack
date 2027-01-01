@@ -14453,7 +14453,8 @@ run_probe word_bignum_proof_typed_probeScript.sml word_bignum_proof_typed_probe.
   list_store_FUPDATE_typed FLOOKUP_list_store_ignore_typed copy_vars_const_typed \
   lookup_list_update_ADD_2_typed copy_vars_ignore_typed copy_vars_IMP_typed \
   LIST_REL_lemma_typed compile_LESS_mini_size_typed MEM_compile_typed loop_app_EQ_typed \
-  true_pres_typed dec_clock_thm_typed array_write_cancel_typed reg_write_cancel_typed \
+  true_pres_typed single_add_word_imp_0_1_typed dec_clock_thm_typed \
+  array_write_cancel_typed reg_write_cancel_typed \
   state_eq_lemma_typed clock_write_simp_typed dec_clock_write_simp_typed \
   reg_write_simp_typed array_write_simp_typed delete_vars_simp_typed \
   reg_read_lemma1_typed reg_read_lemma2_typed array_read_lemma_typed clock_read_lemma_typed \

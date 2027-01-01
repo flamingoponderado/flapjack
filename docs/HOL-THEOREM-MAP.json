@@ -181903,5 +181903,14 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with compile_exp_thm_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order s1 t1 cs2 t0 frame x; the premise is the single conjunction state_rel s1 t1 cs2 t0 frame, eval_exp_pre s1 x and good_dimindex (:α), and the conclusion is word_exp t1 (compile_exp x) = SOME (Word (eval_exp s1 x)) at α word_loc option. Lean keeps the binder order, the conjunction and the conclusion, renders state_rel as stateRel, eval_exp_pre as evalExpPre, good_dimindex (:α) as goodDimindex width, word_exp as WordSemStateFiniteExact.wordExp, compile_exp as compileExp, eval_exp as evalExp, and SOME (Word w) as some (.word w); the positive width uses BitVec with NeZero. The statement names MiniState (regs) and WordSemStateFiniteExact (store) with the same-module relation witnesses. Proof does well-founded induction on the reviewed generated size wordExpSizeHOL (α := Unit) (fun _ => 0) matching HOL's completeInduct_on exp_size (K 0); sub-expression bounds come from wordMemImpExpSizeHOL, Var uses stateRel_IN_FDOM with the dom-to-lookup step, Op handles the two-argument list and all five binops via wordOpHOL/evalExp, Shift uses the pre-bound < 32 and goodDimindex, and the other constructors contradict evalExpPre. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through stateRel's divCodeAssum/evaluate closure. Length note: HOL is 24 lines (429-452); Lean is 99 lines (about 4.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "single_add_word_imp_0_1",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/WordArith.lean",
+  "lean_name": "single_add_word_imp_0_1",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with single_add_word_imp_0_1_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order x1 x2 x3 y1 y2, each at α word; the premises are the pair equation single_add_word x1 x2 x3 = (y1,y2) and y2 <> 0w, and the conclusion is y2 = 1w. Lean keeps the same binder order, implication structure and equation, renders single_add_word as the tagged singleAddWord, α word as BitVec width with NeZero, and 0w/1w as 0/1 at BitVec width; no finite-map carrier is involved. Proof unfolds singleAddWord and singleAdd, destructs the singleAdd result and its Boolean carry, and cases the two b2w/b2n values. Length note: HOL is 6 lines (1895-1900); Lean is 11 lines (about 1.8x)."
 }
 ]
