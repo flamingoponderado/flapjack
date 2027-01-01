@@ -392,6 +392,27 @@ theorem Corr_If {width : Nat} [NeZero width]
       simp
     exact Eval.ite none s c r ri p1 p2 f2 hreg hri ((ite_eq_right hne).symm ▸ (h2 hq'))
 
+/-- HOL `Corr_Loop_lemma` (`word_bignumProofScript.sml:1504`): a loop body
+covered by `Corr` gives the guarded loop evaluation for the non-recursive loop
+form. HOL's premise-bound `s` is separate from the conclusion state; the
+conclusion guard is `q` on the deleted, decremented state conjoined with a
+non-zero clock.
+Length note: HOL is 9 lines (1504-1512). Lean is 14 lines (about 1.6x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "Corr_Loop_lemma"
+  (fmap_as_finite_support := [regs]) (words_as_type_indexed_bitvec)]
+theorem Corr_Loop_lemma {width : Nat} [NeZero width]
+    (p : Mini (BitVec width)) (f : MiniState width → MiniState width)
+    (q : MiniState width → Bool) (vs : List Nat) (s : MiniState width) :
+    (∀ s, Corr (.loopBody p) s (.inr (f s)) (q s)) →
+      Corr (.loop false vs p) s (.inr (f (deleteVars vs (decClock s))))
+        (q (deleteVars vs (decClock s)) && decide (s.clock ≠ 0)) := by
+  intro h guard
+  rw [Bool.and_eq_true] at guard
+  obtain ⟨hq, hclk⟩ := guard
+  have heval := h (deleteVars vs (decClock s)) hq
+  exact Eval.loop none s p vs (f (deleteVars vs (decClock s))) false
+    (by simpa using heval) (of_decide_eq_true hclk)
+
 /-- Flapjack helper: a `holAlookup` is absent exactly when no entry has that
 key. -/
 private theorem holAlookup_none_iff_not_mem {α β : Type} [DecidableEq α]
