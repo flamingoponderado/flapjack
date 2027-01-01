@@ -1,6 +1,10 @@
 module
 
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.Semantics
+public import Flapjack.Misc.GeneratedSize
+public import Flapjack.Misc.List.Size
+public import Flapjack.Pancake.WordLang.GeneratedSize
+public import Flapjack.Pancake.PanLang.Exp
 
 @[expose] public section
 
@@ -26,6 +30,52 @@ theorem b2n_if (b : Bool) : b2n b = if !b then 0 else 1 := by
   cases b
   · rfl
   · rfl
+
+/-- HOL's generated `address_size`: every address constructor is nullary, so
+the size is `0` (pinned by `address_size_def_typed`). -/
+def addressSizeHOL (_ : Address) : Nat := 0
+
+/-- HOL's generated `reg_imm_size` over `WordRegImm (BitVec width)`: the register
+constructor contributes `1 + n` and the immediate contributes `1 + w2n w`
+(pinned by `reg_imm_size_def_typed`) and the size parameter `f` is unused. -/
+def regImmSizeHOL {width : Nat} [NeZero width] (_f : BitVec width → Nat) :
+    WordRegImm (BitVec width) → Nat
+  | .reg name => 1 + name
+  | .imm value => 1 + value.toNat
+
+/-- HOL's generated `mini_size` over the exact mini-language carrier
+(`mini_size_def_typed` in `word_bignum_proof_typed_probe.out`), with the
+generated `exp_size`, `address_size`, `cmp_size`, `reg_imm_size`, `list_size`
+and `bool_size` functions of the source datatypes. -/
+def miniSizeHOL {width : Nat} [NeZero width] (f : BitVec width → Nat) :
+    Mini (BitVec width) → Nat
+  | .skip => 0
+  | .assign destination value => 1 + (destination + wordExpSizeHOL f value)
+  | .delete registers => 1 + listSizeHOL (fun x : Nat => x) registers
+  | .seq first second => 1 + (miniSizeHOL f first + miniSizeHOL f second)
+  | .load first second address => 1 + (first + (second + addressSizeHOL address))
+  | .store first second => 1 + (first + second)
+  | .ite operator first right yes no =>
+      1 + (Flapjack.Pancake.PanLang.cmpSizeHOL operator +
+        (first + (regImmSizeHOL f right + (miniSizeHOL f yes + miniSizeHOL f no))))
+  | .swap => 0
+  | .add out carry left right carryIn =>
+      1 + (out + (carry + (left +
+        (regImmSizeHOL f right + regImmSizeHOL f carryIn))))
+  | .sub out carry left right carryIn =>
+      1 + (out + (carry + (left +
+        (regImmSizeHOL f right + regImmSizeHOL f carryIn))))
+  | .mul out carry left right => 1 + (out + (carry + (left + right)))
+  | .div out carry left right divisor =>
+      1 + (out + (carry + (left + (right + divisor))))
+  | .loop recursiveCalls live body =>
+      1 + (boolSizeHOL recursiveCalls +
+        (listSizeHOL (fun x : Nat => x) live + miniSizeHOL f body))
+  | .continue => 0
+  | .recurse save names =>
+      1 + (listSizeHOL (fun x : Nat => x) save +
+        listSizeHOL (fun x : Nat => x) names)
+  | .loopBody body => 1 + miniSizeHOL f body
 
 /-- HOL `single_add_word_imp_0_1` (`word_bignumProofScript.sml:1895`): the
 carry word of `single_add_word`, being a `b2w` Boolean embedding, is `0` or `1`.

@@ -181912,5 +181912,32 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with single_add_word_imp_0_1_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order x1 x2 x3 y1 y2, each at α word; the premises are the pair equation single_add_word x1 x2 x3 = (y1,y2) and y2 <> 0w, and the conclusion is y2 = 1w. Lean keeps the same binder order, implication structure and equation, renders single_add_word as the tagged singleAddWord, α word as BitVec width with NeZero, and 0w/1w as 0/1 at BitVec width; no finite-map carrier is involved. Proof unfolds singleAddWord and singleAdd, destructs the singleAdd result and its Boolean carry, and cases the two b2w/b2n values. Length note: HOL is 6 lines (1895-1900); Lean is 11 lines (about 1.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_LESS_mini_size",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "compile_LESS_mini_size",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_LESS_mini_size_typed in word_bignum_proof_typed_probe.out: HOL binds k l1 l2 yy5 code xx1 xx2 xx3 xx5 in that order, then assumes compile k l1 l2 yy5 code = (xx1,xx2,xx3,xx5) and concludes for every x of type mini # num # prog that MEM x (SND xx5) and not MEM x (SND yy5) imply mini_size (K 0) (FST x) < mini_size (K 0) code. Lean keeps the binder order, the tuple equality and membership hypothesis shape, renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL, the accumulator as CodeAcc width, MEM as list membership, FST and SND as projections, and mini_size (K 0) as miniSizeHOL (fun _ => 0). The generated size transcription is pinned by mini_size_def_typed, address_size_def_typed, reg_imm_size_def_typed and the reviewed wordExpSizeHOL/listSizeHOL/boolSizeHOL/cmpSizeHOL definitions. The positive word width uses BitVec with NeZero; there are no finite-map carriers. Proof inducts over code exactly on the compile recursion: nonrecursive constructors contradict a new entry because the accumulator is unchanged; seq/ite use the two child induction hypotheses by membership in the intermediate or final accumulator; loop inr splits the newly installed entry from the body accumulator; loopBody calls the body hypothesis. Length note: HOL is 20 lines (1260-1279); Lean is 169 lines (about 8.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "MEM_compile",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "MEM_compile",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with MEM_compile_typed in word_bignum_proof_typed_probe.out: HOL binds k l1 l2 yy5 code xx1 xx2 xx3 xx5 in that order and states good_code yy5 and compile k l1 l2 yy5 code = (xx1,xx2,xx3,xx5) imply good_code xx5. Lean keeps the binder order and the single conjunction premise, renders good_code as goodCode, compile as the tagged compile, mini as Mini (BitVec width), prog as WordLangProgHOL, accumulator as CodeAcc width and the tuple notation in HOL's component order; the positive width uses BitVec with NeZero and there are no finite-map carriers. Proof inducts over code; nonrecursive constructors preserve goodCode because the accumulator is unchanged; seq/ite chain the two child hypotheses; loop inr uses the helpers holAlookup_none_iff_not_mem, holAlookup_some_mem and goodCode_install_loop with compile_LESS_mini_size and the hasCompiled_inr_lookup_none helper to show the freshly installed body key is absent from the previous accumulator, then composes codeSubset; loopBody calls the body hypothesis. Length note: HOL is 45 lines (1281-1325); Lean is 245 lines including the three private helpers (about 5.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_NIL_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "compile_NIL_IMP",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_NIL_IMP_typed in word_bignum_proof_typed_probe.out: HOL's explicit quantifiers code xx1 xx2 xx3 xx5 come first, then the free variables k l1 l2 l in first-occurrence order in compile k l1 l2 (l,[]) code = (xx1,xx2,xx3,xx5); the conclusion quantifies prog n p2 and says membership (prog,n,p2) in SND xx5 implies there exist cs1 l2' i2 cs2 with compile n 2 1 cs1 prog = (p2,l2',i2,cs2) and code_subset cs2 xx5. Lean keeps that binder order, the empty-accumulator pair (l,[]), the membership and existential order, renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL, code_subset as codeSubset and the tuple components as in HOL; the positive width uses BitVec with NeZero and there are no finite-map carriers. Proof builds goodCode for the empty accumulator by vacuous membership and applies MEM_compile. Length note: HOL is 4 lines (1327-1330); Lean is 15 lines (about 3.8x, disclosed over 2x)."
 }
 ]

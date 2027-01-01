@@ -198,7 +198,7 @@ theorem hasCompiled_eq_hol {α β : Type} [DecidableEq α] :
         simp only [List.lookup_cons, hck, decide_false]
         simpa only [hasCompiled] using ih next
 
-private theorem hasCompiled_inr_lookup_none {α β : Type} [DecidableEq α]
+theorem hasCompiled_inr_lookup_none {α β : Type} [DecidableEq α]
     (code : α) (cs : Nat × List (α × Nat × β)) (index : Nat)
     (h : hasCompiled code cs = .inr index) :
     holAlookup cs.2 code = none := by
