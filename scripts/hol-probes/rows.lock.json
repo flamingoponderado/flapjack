@@ -626,7 +626,7 @@
     {"bytes": 1925, "out": "fun_big_step_equiv_typed_probe.out", "rows": 7, "sha256": "aebc23d4a648437a0477ca0f25129e4e2a8493db9bf6e10327f3be0fca45012c"},
     {"bytes": 985, "out": "fupdate_list_append_commutes_probe.out", "rows": 12, "sha256": "e23fd59730d9ae92b5cb9a373173aa34f617e9200a8f765494a572657636a4ae"},
     {"bytes": 55, "out": "gc_combined_datatype_typed_probe.out", "rows": 1, "sha256": "eb75f77ea4c52c83cd25dd57530d52324ef2a3dcf3950c3c392b66024042cd83"},
-    {"bytes": 394, "out": "gc_shared_local_typed_probe.out", "rows": 2, "sha256": "5242e1273b7ab64918d9ced09eaca00cd12aae00efd29b374b1c3713723b998b"},
+    {"bytes": 900, "out": "gc_shared_local_typed_probe.out", "rows": 5, "sha256": "a52786fc25b42d12fd98e791a025142886c405c019036e5cad965c52303f77e9"},
     {"bytes": 19367, "out": "gc_shared_typed_probe.out", "rows": 80, "sha256": "0261678a78a304ee0309a61350107fe06ca395a940fb6a9fb14c23d712350102"},
     {"bytes": 1600, "out": "gen_gc_more_typed_probe.out", "rows": 9, "sha256": "db089aeccbe106592bf7d78f8bea7f7d83e29bba64fda9c5dadd218446a62b71"},
     {"bytes": 109, "out": "gen_gc_partial_local_typed_probe.out", "rows": 1, "sha256": "4e987078f9ce1a9534e5abfd31d4eee5fb05476d9cc0caf6b6f2a1032e3d4aea"},

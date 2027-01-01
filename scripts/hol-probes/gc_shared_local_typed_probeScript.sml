@@ -406,3 +406,9 @@ fun capture_val_quote label name =
 
 val _ = capture "heap_length_heap_filter_INSERT_typed" "heap_length_heap_filter_INSERT";
 val _ = capture "heap_lookup_IMP_heap_filter_typed" "heap_lookup_IMP_heap_filter";
+val _ = capture "heap_filter_aux_SING_ZERO_typed" "heap_filter_aux_SING_ZERO";
+val _ = capture "heap_length_heap_filter_aux_typed" "heap_length_heap_filter_aux";
+val raw_add_sing =
+  Parse.Term [QUOTE "!k n e heap. heap_filter_aux (k+n) {e+n} heap = heap_filter_aux k {e} heap"];
+val _ = term_label "heap_filter_aux_ADD_SING_typed"
+  (concl (mk_oracle_thm "probe" ([], raw_add_sing) |> Q.SPEC `0` |> SIMP_RULE std_ss []));

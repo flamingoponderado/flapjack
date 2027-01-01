@@ -14008,6 +14008,8 @@ run_probe copying_gc_local_typed_probeScript.sml copying_gc_local_typed_probe.ou
 
 run_probe gc_shared_local_typed_probeScript.sml gc_shared_local_typed_probe.out \
   heap_length_heap_filter_INSERT_typed heap_lookup_IMP_heap_filter_typed \
+  heap_filter_aux_SING_ZERO_typed heap_length_heap_filter_aux_typed \
+  heap_filter_aux_ADD_SING_typed \
   "$cake_dir/compiler/backend/gc/gc_sharedScript.sml" \
   "$cake_dir/compiler/backend/gc"
 

@@ -1,2 +1,5 @@
 heap_length_heap_filter_INSERT_typed=∀(heap :(α, β) heap_element list). (e :num) ∉ (s :num -> bool) ⇒ heap_length (heap_filter (e INSERT s) heap) = heap_length (heap_filter {e} heap) + heap_length (heap_filter s heap)
 heap_lookup_IMP_heap_filter_typed=∀(heap :(α, β) heap_element list) (e :num) (x :(α, β) heap_element). heap_lookup e heap = SOME x ⇒ heap_filter {e} heap = [x]
+heap_filter_aux_SING_ZERO_typed=∀(heap :(α, β) heap_element list) (n :num). (0 :num) < n ⇒ heap_filter_aux n {(0 :num)} heap = ([] :(α, β) heap_element list)
+heap_length_heap_filter_aux_typed=∀(n :num) (heap :(α, β) heap_element list) (x :num -> bool). heap_length (heap_filter_aux n (x ∪ heap_addresses n heap) heap) = heap_length heap
+heap_filter_aux_ADD_SING_typed=∀(n :num) (e :num) (heap :(α, β) heap_element list). heap_filter_aux n {e + n} heap = heap_filter_aux (0 :num) {e} heap

@@ -11354,6 +11354,30 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_length_heap_filter_aux",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapLength_heapFilterAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_length_heap_filter_aux_typed: filtering by a base set enlarged with all element addresses preserves heap word length, with independent heap payload types and binder order n heap x."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_filter_aux_SING_ZERO",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapFilterAux_sing_zero",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_filter_aux_SING_ZERO_typed: a positive base filtered by the singleton address zero returns the empty heap, with binder order heap n and independent heap payload types."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_filter_aux_ADD_SING",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapFilterAux_add_sing",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_filter_aux_ADD_SING_typed, captured from HOL's source statement after its Q.SPEC 0 and SIMP_RULE std_ss specialization to base zero: heap_filter_aux n {e+n} heap = heap_filter_aux 0 {e} heap with binder order n e heap and independent heap payload types."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
   "hol_name": "heap_length_heap_filter_eq",
   "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
   "lean_name": "heapLength_heapFilter_eq",
