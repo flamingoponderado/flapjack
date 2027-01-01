@@ -775,6 +775,7 @@ import Flapjack.Compiler.Backend.ClosKnown.Proofs.TraversalCodeBagTotal
 import Flapjack.Compiler.Backend.ClosKnown.Proofs.CompileSemantics
 import Flapjack.Compiler.Backend.Semantics.ClosProps.AdjustOracle
 import Flapjack.Compiler.Backend.Semantics.ClosProps.AdjustOracleSimulation
+import Flapjack.Compiler.Backend.Semantics.ClosProps.EvaluateCode
 import Flapjack.Compiler.Backend.Semantics.ClosProps.DestClosure
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ClosureAccess
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InstallStep

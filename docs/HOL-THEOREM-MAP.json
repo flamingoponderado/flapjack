@@ -2127,6 +2127,20 @@
   "reviewer": "Compared evaluate_add_clock_type and the source: final and initial states, result, expressions and environment keep their HOL binder order; the full evaluation and non-timeout premise implies the original universally quantified clock update. Closure state refs and code use canonical finite support. The faithful evaluator inherits reals_as_rational_cuts and SOUNDNESS item 8."
  },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCode.lean", "lean_name": "evaluate_code",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_code_typed in clos_props_typed_probe.out: HOL binds xs, env, s, res, s1 with one evaluation equation, then exists n with the shifted oracle, the let ls = FLAT (MAP (SND o SND) (GENLIST s.compile_oracle n)), code update by |++, ALL_DISTINCT (MAP FST ls), and DISJOINT (FDOM s.code) (set (MAP FST ls)). Lean keeps that order, renders shift_seq as holShiftSeq, FLAT/MAP/GENLIST with List.flatten/List.map/Flapjack.genlist, |++ as updateListEq, FDOM as the canonical carrier domain, ALL_DISTINCT as Nodup and DISJOINT as the tagged holDisjoint over the key predicates; refs and code use the canonical finite-map carrier and checked state roundtrip witness. The evaluator inherits reals_as_rational_cuts and the HOL real-agreement assumption in SOUNDNESS item 8. Length note: HOL is 12 lines (825-836); Lean is 38 lines (theorem and proof with the shared witness and flatten helper), about 3.2x."
+ },
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_app_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCode.lean", "lean_name": "evaluate_app_code",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_app_code_typed in clos_props_typed_probe.out: HOL binds lopt, f, args, s, res, s1 with one evaluate_app equation, then exists n with the shifted oracle, the let ls = FLAT (MAP (SND o SND) (GENLIST s.compile_oracle n)), code update by |++, ALL_DISTINCT (MAP FST ls), and DISJOINT (FDOM s.code) (set (MAP FST ls)). Lean keeps that order, renders shift_seq as holShiftSeq, FLAT/MAP/GENLIST with List.flatten/List.map/Flapjack.genlist, |++ as updateListEq, FDOM as the canonical carrier domain, ALL_DISTINCT as Nodup and DISJOINT as the tagged holDisjoint over the key predicates; refs and code use the canonical finite-map carrier and checked state roundtrip witness. The evaluator inherits reals_as_rational_cuts and the HOL real-agreement assumption in SOUNDNESS item 8. Length note: HOL is 12 lines (838-849); Lean is 40 lines (theorem and proof with the shared witness and flatten helper), about 3.3x."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml", "hol_name": "every_error_result_def",
   "lean_path": "Flapjack/SemanticPrimitivesProps/ResultRelation.lean", "lean_name": "everyErrorResult",
   "statement_status": "reviewed_exact",
