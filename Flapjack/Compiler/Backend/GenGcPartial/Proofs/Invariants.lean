@@ -922,8 +922,9 @@ element only where the source heap does. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "to_gen_heap_element_isSomeData"]
 theorem toGenHeapElement_isSomeData {α β : Type} (xs : List (HeapElement α β))
     (n : Nat) (conf : Config β)
-    (h : isSomeDataElement (heapLookup n (toGenHeapList conf xs))) :
+    (h : isSomeDataElement (heapLookup n (xs.map (toGenHeapElement conf)))) :
     isSomeDataElement (heapLookup n xs) := by
+  change isSomeDataElement (heapLookup n (toGenHeapList conf xs)) at h
   simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf xs n).mp h
 
 /-- HOL `MEM_heap_old` ([local]): a lookup below the current-generation start finds an
@@ -1134,7 +1135,7 @@ theorem mem_toGenHeap_imp_mem {α β γ : Type}
     (heapCurrent : List (HeapElement α β))
     (xs : List (HeapAddress (DataSort (HeapAddress α) α))) (l : Nat) (d : β) (ptr : Nat)
     (u : DataSort (HeapAddress α) α) (conf : Config γ)
-    (premise : .dataElement xs l d ∈ toGenHeapList conf heapCurrent ∧
+    (premise : .dataElement xs l d ∈ heapCurrent.map (toGenHeapElement conf) ∧
       .pointer ptr u ∈ xs) :
     ∃ xs' u' ptr', .dataElement xs' l d ∈ heapCurrent ∧ .pointer ptr' u' ∈ xs' ∧
       xs = xs'.map (toGenHeapAddress conf) ∧ ptr = ptr' - conf.genStart ∧ u = .real u' ∧
@@ -2035,16 +2036,20 @@ theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapEleme
     (heap : List (HeapElement α β)) (conf : Config γ) (f : HolFiniteMapExact Nat Nat)
     (l : Nat) (d : β)
     (premise :
-      heapLookup x (toGenHeapList conf h1 ++
+      heapLookup x (h1.map (toGenHeapElement conf) ++
         (heapExpand state1.n : List (HeapElement (DataSort (HeapAddress α) α) β))) =
-      some (.dataElement (addrMap (holFapply f) (toGenRoots conf xs)) l d) ∧
+      some (.dataElement (addrMap (holFapply f) (xs.map (toGenHeapAddress conf))) l d) ∧
       (∀ u ptr, .pointer ptr u ∈ xs →
         isSomeDataElement (heapLookup ptr heap)) ∧
-      (∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none)) :
+      (∀ ptr u, .pointer ptr u ∈ xs.map (toGenHeapAddress conf) → f.lookup ptr ≠ none)) :
     heapLookup x (h1 ++ (heapExpand state1.n : List (HeapElement α β)) ++ state1.r1) =
       some (.dataElement
         (addrMap (holFapply (newForwardMap f conf heap)) xs) l d) := by
   obtain ⟨found, someData, inDom⟩ := premise
+  change heapLookup x (toGenHeapList conf h1 ++
+    (heapExpand state1.n : List (HeapElement (DataSort (HeapAddress α) α) β))) =
+    some (.dataElement (addrMap (holFapply f) (toGenRoots conf xs)) l d) at found
+  change (∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none) at inDom
   have hx : x < heapLength (toGenHeapList conf h1 ++
       heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) :=
     heapLookup_less _ x _ found
