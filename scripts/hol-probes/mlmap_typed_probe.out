@@ -22,3 +22,18 @@ cmp_of_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). cmp_
 cmp_of_insert_typed=cmp_of (insert (t :(α, β) map) (k :α) (v :β) :(α, β) map) = cmp_of t
 cmp_of_delete_typed=cmp_of (delete (t :(α, β) map) (k :α) :(α, β) map) = cmp_of t
 cmp_of_empty_typed=cmp_of (empty (cmp :α -> α -> ordering) :(α, β) map) = cmp
+lookup_delete_typed=map_ok (t :(α, β) map) ⇒ (lookup (delete t (k1 :α) :(α, β) map) (k2 :α) :β option) = if k1 = k2 then (NONE :β option) else (lookup t k2 :β option)
+fmap_FLOOKUP_EQ_typed=(f1 :α |-> β) = (f2 :α |-> β) ⇔ FLOOKUP f1 = FLOOKUP f2
+delete_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (delete t (k :α) :(α, β) map) ∧ (to_fmap (delete t k :(α, β) map) :α |-> β) = (to_fmap t :α |-> β) \\ k
+union_thm_typed=map_ok (t1 :(α, β) map) ∧ map_ok (t2 :(α, β) map) ∧ cmp_of t1 = cmp_of t2 ⇒ map_ok (union t1 t2 :(α, β) map) ∧ cmp_of (union t1 t2 :(α, β) map) = cmp_of t1 ∧ (to_fmap (union t1 t2 :(α, β) map) :α |-> β) = (to_fmap t1 :α |-> β) ⊌ (to_fmap t2 :α |-> β)
+FMERGE_WITH_KEY_MAP_KEYS_typed=FMERGE_WITH_KEY (g :(α -> bool) -> β -> β -> β) (MAP_KEYS (λ(x :α). {x}) (m1 :α |-> β)) (MAP_KEYS (λ(x :α). {x}) (m2 :α |-> β)) = MAP_KEYS (λ(x :α). {x}) (FMERGE_WITH_KEY (λ(k :α) (x :β) (y :β). g {k} x y) m1 m2)
+unionWithKey_thm_typed=map_ok (t1 :(α, β) map) ∧ map_ok (t2 :(α, β) map) ∧ cmp_of t1 = cmp_of t2 ⇒ map_ok (unionWithKey (f :α -> β -> β -> β) t1 t2 :(α, β) map) ∧ cmp_of (unionWithKey f t1 t2 :(α, β) map) = cmp_of t1 ∧ (to_fmap (unionWithKey f t1 t2 :(α, β) map) :α |-> β) = FMERGE_WITH_KEY f (to_fmap t1 :α |-> β) (to_fmap t2 :α |-> β)
+unionWith_thm_typed=map_ok (t1 :(α, β) map) ∧ map_ok (t2 :(α, β) map) ∧ cmp_of t1 = cmp_of t2 ⇒ map_ok (unionWith (f :β -> β -> β) t1 t2 :(α, β) map) ∧ cmp_of (unionWith f t1 t2 :(α, β) map) = cmp_of t1 ∧ (to_fmap (unionWith f t1 t2 :(α, β) map) :α |-> β) = FMERGE_WITH_KEY (λ(k :α) (x :β) (y :β). f x y) (to_fmap t1 :α |-> β) (to_fmap t2 :α |-> β)
+all_thm_typed=map_ok (t :(α, β) map) ⇒ (all (f :α -> β -> bool) t ⇔ ∀(k :α) (v :β). (lookup t k :β option) = SOME v ⇒ f k v)
+exists_thm_typed=map_ok (t :(α, β) map) ⇒ (exists (f :α -> β -> bool) t ⇔ ∃(k :α) (v :β). (lookup t k :β option) = SOME v ∧ f k v)
+FDIFF_MAP_KEYS_typed=(∀(x :α -> bool). x ∈ (ks :(α -> bool) -> bool) ⇒ SING x) ⇒ FDIFF (MAP_KEYS (λ(x :α). {x}) (m :α |-> β)) ks = MAP_KEYS (λ(x :α). {x}) (FDIFF m (BIGUNION ks))
+filterWithKey_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (filterWithKey (f :α -> β -> bool) t) ∧ (to_fmap (filterWithKey f t) :α |-> β) = FDIFF (to_fmap t :α |-> β) {k | (k,v) | FLOOKUP (to_fmap t :α |-> β) k = SOME v ∧ ¬f k v}
+filter_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (filter (f :β -> bool) t) ∧ (to_fmap (filter f t) :α |-> β) = FDIFF (to_fmap t :α |-> β) {k | (k,v) | FLOOKUP (to_fmap t :α |-> β) k = SOME v ∧ ¬f v}
+filterWithKey_all_typed=map_ok (t :(α, β) map) ⇒ all (f :α -> β -> bool) (filterWithKey f t)
+MAP_FST_toAscList_typed=map_ok (t :(α, β) map) ⇒ SORTED (λ(x :α) (y :α). cmp_of t x y = Less) (MAP (FST :α # β -> α) (toAscList t :(α # β) list)) ∧ ALL_DISTINCT (MAP (FST :α # β -> α) (toAscList t :(α # β) list)) ∧ FDOM (to_fmap t :α |-> β) = set (MAP (FST :α # β -> α) (toAscList t :(α # β) list))
+MEM_toAscList_typed=map_ok (t :(α, β) map) ∧ MEM ((k :α),(v :β)) (toAscList t :(α # β) list) ⇒ FLOOKUP (to_fmap t :α |-> β) k = SOME v

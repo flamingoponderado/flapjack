@@ -11896,7 +11896,7 @@
   "lean_name": "fullGc_thm",
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["heapMap"],
-  "reviewer": "Compared full_gc_thm_typed with source lines 377-410: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential heap2 a2 heap3 with output root rename via ADDR_MAP heap_map1, FDOM membership and final gc_inv. FDOM is defined lookup over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 34 lines (377-410); Lean is 19 lines reusing fullGc_invariant and the shared move/loop helpers (disclosed, with those helpers well over 2x)."
+  "reviewer": "Compared full_gc_thm_typed with source lines 377-410: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential heap2 a2 heap3 with output root rename via ADDR_MAP heap_map1, FDOM membership and final gc_inv. FDOM is defined lookup over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 34 lines (377-410); Lean is 19 lines plus the 45-line shared fullGc_invariant helper, 64 lines total (about 1.9x, under 2x)."
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
@@ -165533,6 +165533,31 @@
   "lean_name": "cmpOf_empty",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against the typed capture cmp_of_empty_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:189-193. HOL cmp_of (empty cmp) = cmp. Lean keeps the equation over cmp : α -> α -> ordering with the result at Mlmap α β; empty stores its argument comparator, so the goal is definitional. No qualifier applies."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "fmap_FLOOKUP_EQ",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "fmapLookupEq",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "reviewer": "Source comparison with fmap_FLOOKUP_EQ_typed (scripts/hol-probes/mlmap_typed_probe.out, source-local statement at mlmapScript.sml:195-203): f1 and f2 are canonical finite-map binders and the statement is f1 = f2 iff lookup f1 = lookup f2. Lean states (f1 f2 : HolFiniteMapExact α β) and f1 = f2 ↔ f1.lookup = f2.lookup; HOL FLOOKUP is rendered by the canonical lookup function and both map parameters are bare entries in the relation qualifier. No further hypothesis or carrier change is added."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "all_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapProofs.lean",
+  "lean_name": "all_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with all_thm_typed in mlmap_typed_probe.out and source lines 461-470: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion all f t iff ∀ k v, lookup t k = SOME v implies f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and all f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (461-470); Lean is 13 lines plus the shared keyOrdered_lookup (34 lines) and every_iff_lookup (68 lines) helpers, 115 lines total (11.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "exists_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapProofs.lean",
+  "lean_name": "exists_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with exists_thm_typed in mlmap_typed_probe.out and source lines 472-481: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion exists f t iff ∃ k v, lookup t k = SOME v ∧ f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and exists f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (472-481); Lean is 14 lines plus the shared keyOrdered_lookup (34 lines) and exists_iff_lookup (69 lines) helpers, 117 lines total (11.7x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/pancake/panStaticScript.sml",

@@ -14923,6 +14923,11 @@ run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
   map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
   exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
   cmp_of_insert_typed cmp_of_delete_typed cmp_of_empty_typed \
+  lookup_delete_typed fmap_FLOOKUP_EQ_typed delete_thm_typed union_thm_typed \
+  FMERGE_WITH_KEY_MAP_KEYS_typed unionWithKey_thm_typed unionWith_thm_typed \
+  all_thm_typed exists_thm_typed FDIFF_MAP_KEYS_typed filterWithKey_thm_typed \
+  filter_thm_typed filterWithKey_all_typed MAP_FST_toAscList_typed \
+  MEM_toAscList_typed \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
 
 # Typed captures for CakeML's number-tree encoder/decoder (task 273).

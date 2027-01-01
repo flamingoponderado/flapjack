@@ -38,7 +38,7 @@ def gcInv {α β : Type}
       heapLookup j (h1 ++ h2) = some (.dataElement
         (if j < heapLength h1 then addrMap (heapMap1 heap) xs else xs) len data) ∧
       reachableAddresses roots0 heap0 i ∧
-      ∀ ptr value, .pointer ptr value ∈ xs → j < heapLength h1 → f.lookup ptr ≠ none
+      ∀ ptr value, (.pointer ptr value ∈ xs ∧ j < heapLength h1) → f.lookup ptr ≠ none
 
 /-- HOL `gc_inv_def` in its tuple-argument shape. The clauses are those of the
 curried source-shaped `gcInv`, which uses the canonical finite-support
@@ -470,7 +470,7 @@ theorem gcInv_move_fresh_new_entry {α β : Type}
         (if a < heapLength h1 then
           addrMap (heapMap1 (before ++ .forwardPointer a value len :: after)) xs else xs) size payload) ∧
       reachableAddresses roots0 heap0 (heapLength before) ∧
-      ∀ ptr u, .pointer ptr u ∈ xs → a < heapLength h1 →
+      ∀ ptr u, (.pointer ptr u ∈ xs ∧ a < heapLength h1) →
         (heapMap 0 (before ++ .forwardPointer a value len :: after)).lookup ptr ≠ none := by
   have allocated := invariant.2.1
   have similar := invariant.2.2.2.2.2.2.1
@@ -492,8 +492,8 @@ theorem gcInv_move_fresh_new_entry {α β : Type}
     simp [HolFiniteMapExact.lookup_update, FUPDATE]
   refine ⟨mapped, ys, len, data, originalFound, ?_, reachable, ?_⟩
   · simpa [notBefore] using copiedFound
-  · intro ptr u member less
-    exact False.elim (notBefore less)
+  · intro ptr u premise
+    exact False.elim (notBefore premise.2)
 
 /-- Every pre-existing forwarding entry retains its original and copied heap
 correspondence after a fresh copy. This is the old-entry case of the copying
@@ -509,7 +509,7 @@ theorem gcInv_move_fresh_old_entry {α β : Type}
         (if j < heapLength h1 then addrMap (heapMap1 (before ++ .forwardPointer a value len :: after)) xs
           else xs) size payload) ∧
       reachableAddresses roots0 heap0 i ∧
-      ∀ ptr u, .pointer ptr u ∈ xs → j < heapLength h1 →
+      ∀ ptr u, (.pointer ptr u ∈ xs ∧ j < heapLength h1) →
         (heapMap 0 (before ++ .forwardPointer a value len :: after)).lookup ptr ≠ none := by
   have oldLookup : (heapMap 0 (before ++ .dataElement ys len data :: after)).lookup i = some j := by
     rw [heapMap_replace_data a before value len after ys data] at newLookup
@@ -522,14 +522,15 @@ theorem gcInv_move_fresh_old_entry {α β : Type}
     intro less
     apply addrMap_eq
     intro ptr u member
-    exact heapMap1_forward_old before after ys len a data value ptr (children ptr u member less)
+    exact heapMap1_forward_old before after ys len a data value ptr
+      (children ptr u ⟨member, less⟩)
   refine ⟨xs, size, payload, oldFound, ?_, reach, ?_⟩
   · have extended := heapLookup_extend (h1 ++ h2) [.dataElement ys len data] j _ copiedFound
     by_cases less : j < heapLength h1
     · simpa [List.append_assoc, less, mappedEq less] using extended
     · simpa [List.append_assoc, less] using extended
-  · intro ptr u member less
-    have oldDefined := children ptr u member less
+  · intro ptr u premise
+    have oldDefined := children ptr u premise
     cases found : (heapMap 0 (before ++ .dataElement ys len data :: after)).lookup ptr with
     | none => exact False.elim (oldDefined found)
     | some mapped =>
@@ -811,11 +812,11 @@ theorem gcInv_scan_shift {α β : Type} (h1 tail heap heap0 : List (HeapElement 
             rw [newBound]; omega
           have sameLookup := heapLookup_scan_replace_ne h1 tail ys (addrMap (heapMap1 heap) ys) len data j atHead
           simpa [List.append_assoc, before, notBeforeNew, ← sameLookup] using copiedFound
-    · intro ptr u member scanned
+    · intro ptr u premise
       by_cases before : j < heapLength h1
-      · exact oldChildren ptr u member before
+      · exact oldChildren ptr u ⟨premise.1, before⟩
       · have upper : j < heapLength h1 + (len + 1) := by
-          simpa [heapLength, List.map_append, List.sum_append, elLength] using scanned
+          simpa [heapLength, List.map_append, List.sum_append, elLength] using premise.2
         have atHead : j = heapLength h1 := by
           by_contra ne
           have inside : j - heapLength h1 < len + 1 := by omega
@@ -828,7 +829,7 @@ theorem gcInv_scan_shift {α β : Type} (h1 tail heap heap0 : List (HeapElement 
         have eq : HeapElement.dataElement xs size payload = .dataElement ys len data :=
           Option.some.inj (copiedFound.symm.trans expected)
         cases eq
-        exact children ptr u member
+        exact children ptr u premise.1
 
 /-- Scanning all pending copied elements preserves the source-shaped
 collector invariant and extends the forwarding map. This theorem is untagged
@@ -959,7 +960,7 @@ theorem gcInv_final_domain {α β : Type} (heap2 heap3 heap : List (HeapElement 
         have equal : HeapElement.dataElement xs size payload = .dataElement edgeRoots edgeLen edgeData :=
           Option.some.inj (oldFound.symm.trans edgeFound)
         cases equal
-        exact children target edgeValue edgeMember below
+        exact children target edgeValue ⟨edgeMember, below⟩
 
 /-- At the end of scanning, the forwarding-map range is exactly the set of
 data-element addresses in the copied heap. This is a Flapjack consequence of
@@ -1020,7 +1021,7 @@ theorem gcInv_final_related {α β : Type} (heap2 heap3 heap : List (HeapElement
       refine ⟨xs, len, payload, oldFound, ?_, ?_⟩
       · simpa [mapValue, below] using newFound
       · intro ptr value member
-        exact childDomain ptr value member below
+        exact childDomain ptr value ⟨member, below⟩
   refine ⟨?_, injective, ?_, ?_⟩
   · intro i defined
     obtain ⟨xs, len, payload, _, found, _⟩ := entry i defined
@@ -1224,8 +1225,8 @@ theorem gcMoveLoop_thm {α β : Type} (h1 h2 : List (HeapElement α β))
 /-- HOL `full_gc_thm`: a well-formed input heap and valid roots run full
 copying collection to renamed roots, extend the forwarding map and obtain the
 final invariant with empty pending queues. Length note: HOL is 34 lines
-(377-410); Lean is 19 lines reusing fullGc_invariant and the shared move/loop
-helpers (disclosed, with those helpers well over 2x). -/
+(377-410); Lean is 19 lines plus the 45-line shared fullGc_invariant helper,
+64 lines total (about 1.9x, under 2x). -/
 @[hol "cakeml/compiler/backend/gc/copying_gcScript.sml" "full_gc_thm"
   (fmap_as_finite_support_result_observations := [heapMap])]
 theorem fullGc_thm {α β : Type} (roots : List (HeapAddress α))

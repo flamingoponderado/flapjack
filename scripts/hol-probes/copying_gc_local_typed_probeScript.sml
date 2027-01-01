@@ -20,6 +20,11 @@ fun emit label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun emit_exported label name =
+  case DB.lookup {Thy="copying_gc",Name=name} of
+    NONE => raise Fail ("missing export " ^ name)
+  | SOME (th,_) => emit label th;
+
 fun dt_label label name =
   let
     fun try n =
@@ -405,7 +410,7 @@ fun capture_val_quote label name =
 
 
 val _ = capture "heap_addresses_SNOC_typed" "heap_addresses_SNOC";
-val _ = capture "gc_inv_def_typed" "gc_inv_def";
+val _ = emit_exported "gc_inv_def_typed" "gc_inv_def";
 val _ = capture "DRESTRICT_heap_map_typed" "DRESTRICT_heap_map";
 val _ = capture "IN_FRANGE_typed" "IN_FRANGE";
 val _ = capture_qprove "NOT_IN_heap_addresses_typed" "NOT_IN_heap_addresses";
