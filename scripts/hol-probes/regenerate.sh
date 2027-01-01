@@ -13746,6 +13746,15 @@ run_probe set_sep_typed_probeScript.sml set_sep_typed_probe.out \
   "$hol_dir/examples/machine-code/hoare-triple/set_sepScript.sml" \
   "$hol_dir/examples/machine-code/hoare-triple"
 
+run_probe tailrec_typed_probeScript.sml tailrec_typed_probe.out \
+  TAILREC_PRE_def_typed TAILREC_def_typed SHORT_TAILREC_def_typed \
+  SHORT_TAILREC_PRE_def_typed TAILREC_PRE_THM_typed TAILREC_PRE_INDUCT_typed \
+  TAILREC_THM_typed TAILREC_PRE_IMP_typed TAILREC_EQ_THM_typed \
+  SHORT_TAILREC_THM_typed SHORT_TAILREC_PRE_INDUCT_typed \
+  SHORT_TAILREC_SIM_typed \
+  "$hol_dir/examples/machine-code/hoare-triple/tailrecScript.sml" \
+  "$hol_dir/examples/machine-code/hoare-triple"
+
 run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   sumID_def_typed mktokLf_def_typed mkNd_def_typed bindNT0_def_typed \
   bindNT_def_typed mk_linfix_def_typed mk_rinfix_def_typed peg_linfix_def_typed \

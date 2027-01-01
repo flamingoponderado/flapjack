@@ -1,25 +1,35 @@
 module
 
+public import Flapjack.HolRef
 public import Flapjack.Misc.OptionLeast.TailRec
 public import Mathlib.Logic.Function.Iterate
 
 @[expose] public section
 
 /-! Tail-recursion predicates and a total model of the short tail-recursion
-specification used by the bignum proof. The definitions are Flapjack
-infrastructure. They follow HOL's `tailrecScript.sml` and agree with the HOL
-functions on terminating inputs. -/
+specification used by the bignum proof. `TailrecPre` and `shortTailrecPre` are
+the tagged ports of HOL's `TAILREC_PRE_def` and `SHORT_TAILREC_PRE_def`.
+`shortTailrec` is untagged: HOL's `SHORT_TAILREC` is built on `WHILE`, which is
+unspecified on divergent input, and no approved qualifier records that choice;
+on terminating inputs the selected total model agrees with HOL's function. -/
 namespace Flapjack
 
-/-- HOL `TAILREC_PRE` as a proposition: every guarded iterate satisfies the
-precondition and some iterate leaves the guard. -/
+/-- Original `TAILREC_PRE_def`: every guarded iterate satisfies the
+precondition and some iterate leaves the guard. Binder order is step, guard,
+precondition, x, HOL's `bool` predicates are rendered as `α → Bool`, with
+`guard (...) = true` for HOL's `guard (...)` and `= false` for its negation.
+`FUNPOW step` is Lean's iterate `step^[·]`. Clause by clause: for every k, if
+the guard holds at all iterates below k then the precondition holds at the k-th
+iterate, and some iterate fails the guard. -/
+@[hol "HOL/examples/machine-code/hoare-triple/tailrecScript.sml" "TAILREC_PRE_def"]
 def TailrecPre {α : Type} (step : α → α) (guard : α → Bool)
     (precondition : α → Bool) (x : α) : Prop :=
   (∀ k, (∀ m, m < k → guard ((step^[m]) x) = true) →
     precondition ((step^[k]) x) = true) ∧
   ∃ n, guard ((step^[n]) x) = false
 
-/-- The precondition holds at the initial point. -/
+/-- The precondition holds at the initial point. Flapjack proof helper derived
+from the k = 0 clause, it is not a separate HOL declaration. -/
 theorem TailrecPre_pre {α : Type} {step : α → α} {guard : α → Bool}
     {precondition : α → Bool} {x : α}
     (h : TailrecPre step guard precondition x) : precondition x = true := by
@@ -27,7 +37,8 @@ theorem TailrecPre_pre {α : Type} {step : α → α} {guard : α → Bool}
     intro m hm
     exact absurd hm (Nat.not_lt_zero m))
 
-/-- A guarded tail-recursion precondition is inherited by one step. -/
+/-- A guarded tail-recursion precondition is inherited by one step. Flapjack
+proof helper, HOL's `TAILREC_PRE_THM` is the whole equation, not this step. -/
 theorem TailrecPre_step {α : Type} {step : α → α} {guard : α → Bool}
     {precondition : α → Bool} {x : α}
     (h : TailrecPre step guard precondition x) (hg : guard x = true) :
@@ -52,7 +63,10 @@ theorem TailrecPre_step {α : Type} {step : α → α} {guard : α → Bool}
       exact absurd hxfalse (by simp)
     | succ n => exact ⟨n, by simpa [Function.iterate_succ_apply] using hn⟩
 
-/-- Induction on a guarded tail-recursion precondition. -/
+/-- Induction on a guarded tail-recursion precondition. Flapjack proof helper
+rearranged from HOL's `TAILREC_PRE_INDUCT`: the guard is `Bool`, so the premises
+use `guard x = true`/`false`, and the redundant precondition conjunct is
+derived from `TailrecPre_pre`, it is not the exact HOL statement. -/
 theorem TailrecPre_ind {α : Type} {step : α → α} {guard : α → Bool}
     {precondition : α → Bool} {P : α → Prop}
     (base : ∀ x, TailrecPre step guard precondition x → guard x = false → P x)
@@ -83,23 +97,38 @@ theorem TailrecPre_ind {α : Type} {step : α → α} {guard : α → Bool}
         exact stepCase y hy htrue (ih (step y) hstep hg')
   exact aux n x hx hn
 
-/-- The one-step state function for HOL's short tail-recursion. -/
+/-- The one-step state function for HOL's short tail-recursion
+(`OUTL ∘ FST ∘ f`). HOL's `OUTL` of an `INR` is unspecified, while this
+returns `x` there. That never matters: `TailrecPre` stops at the first false
+guard, and `shortGuard` is false on an `INR`, so the step value at an `INR` is
+never inspected. -/
 def shortStep {α β : Type} (f : α → (α ⊕ β) × Bool) (x : α) : α :=
   match (f x).1 with
   | .inl y => y
   | .inr _ => x
 
-/-- The guard for HOL's short tail-recursion: continue on a left injection. -/
+/-- The guard for HOL's short tail-recursion (`ISL ∘ FST ∘ f`): continue on a
+left injection. -/
 def shortGuard {α β : Type} (f : α → (α ⊕ β) × Bool) (x : α) : Bool :=
   match (f x).1 with
   | .inl _ => true
   | .inr _ => false
 
-/-- The side condition for HOL's short tail-recursion. -/
+/-- The side condition for HOL's short tail-recursion (`SND ∘ f`). -/
 def shortPrecondition {α β : Type} (f : α → (α ⊕ β) × Bool) (x : α) : Bool :=
   (f x).2
 
-/-- HOL `SHORT_TAILREC_PRE` as a Boolean rendering. -/
+/-- Original `SHORT_TAILREC_PRE_def`, compared clause by clause. HOL defines
+`SHORT_TAILREC_PRE f` as `TAILREC_PRE (OUTL ∘ FST ∘ f) (ISL ∘ FST ∘ f)
+(SND ∘ f)`, its three components are `shortStep`, `shortGuard` and
+`shortPrecondition`. The HOL `bool`-valued predicate is rendered as the `Bool`
+indicator of the proposition `TailrecPre (shortStep f) (shortGuard f)
+(shortPrecondition f)`, `shortTailrecPre_eq_true_iff` states the truth
+correspondence. HOL's `OUTL` of an `INR` is unspecified, and `shortStep`
+returns `x` there. That never matters, because `TAILREC_PRE` stops at the first
+false guard (`shortGuard` is false on an `INR`). -/
+@[hol "HOL/examples/machine-code/hoare-triple/tailrecScript.sml"
+  "SHORT_TAILREC_PRE_def"]
 noncomputable def shortTailrecPre {α β : Type} (f : α → (α ⊕ β) × Bool)
     (x : α) : Bool := by
   classical
@@ -107,7 +136,8 @@ noncomputable def shortTailrecPre {α β : Type} (f : α → (α ⊕ β) × Bool
     then true else false
 
 /-- The Boolean short-tail-recursion precondition holds exactly for the
-propositional tail-recursion predicate. -/
+propositional tail-recursion predicate. Flapjack helper connecting the `Bool`
+indicator with the formula, HOL states the function equality instead. -/
 theorem shortTailrecPre_eq_true_iff {α β : Type} (f : α → (α ⊕ β) × Bool)
     (x : α) :
     shortTailrecPre f x = true ↔
@@ -118,9 +148,11 @@ theorem shortTailrecPre_eq_true_iff {α β : Type} (f : α → (α ⊕ β) × Bo
   · simp [h]
   · simp [h]
 
-/-- A total selected solution of HOL's short tail-recursion equation. On
-terminating inputs it agrees with HOL's `SHORT_TAILREC`. On divergent inputs it
-selects a fixed result, like the unspecified `WHILE` choice in HOL. -/
+/-- A total selected solution of HOL's short tail-recursion equation. This
+declaration is untagged: HOL's `SHORT_TAILREC` is built on `WHILE`, which is
+unspecified on divergent input, and no approved qualifier records that choice.
+On terminating inputs it agrees with HOL's `SHORT_TAILREC`, on divergent inputs
+it selects a fixed result, like the unspecified `WHILE` choice in HOL. -/
 noncomputable def shortTailrec {α β : Type} [Nonempty β]
     (f : α → (α ⊕ β) × Bool) (x : α) : β :=
   Flapjack.HOL.tailRecModel (fun y => (f y).1) x

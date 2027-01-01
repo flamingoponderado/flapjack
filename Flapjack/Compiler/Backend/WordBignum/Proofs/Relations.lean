@@ -395,11 +395,13 @@ theorem Corr_If {width : Nat} [NeZero width]
 
 /-- HOL `Corr_LoopBody` (`word_bignumProofScript.sml:1483`): a guarded body
 evaluation produces the guarded loop-body evaluation along the short
-tail-recursive result. The total `shortTailrec` model agrees with HOL's
-`SHORT_TAILREC` on terminating inputs. The `shortTailrecPre` guard supplies
-termination. Length note: HOL is 15 lines (1483-1497). Lean is 248 lines
-(including the shared Tailrec.lean model and induction helpers), about 16.5x
-(disclosed over 2x). -/
+tail-recursive result. `shortTailrecPre` and `TailrecPre` are the tagged ports
+of HOL's `SHORT_TAILREC_PRE_def` and `TAILREC_PRE_def`. The total `shortTailrec`
+model agrees with HOL's `SHORT_TAILREC` on terminating inputs, it stays untagged
+because HOL's `SHORT_TAILREC` is unspecified on divergent `WHILE` input. The
+`shortTailrecPre` guard supplies termination. Length note: HOL is 15 lines
+(1483-1497). Lean is 248 lines (including the shared Tailrec.lean model and
+induction helpers), about 16.5x (disclosed over 2x). -/
 @[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "Corr_LoopBody"
   (fmap_as_finite_support := [regs]) (words_as_type_indexed_bitvec)]
 theorem Corr_LoopBody {width : Nat} [NeZero width]

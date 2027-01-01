@@ -10801,6 +10801,18 @@ the theory DB. The repository's `hol4/` mirror only carries
 `CAKEML=<cakeml tree> HOL4=<HOL tree> HOL_PROBE_ONLY=set_sep_typed_probeScript.sml
 scripts/hol-probes/regenerate.sh`.
 
+`tailrec_typed_probe.out` (12 rows) captures the typed `tailrecScript.sml`
+definitions and theorems used by the bignum proof and the reviewed
+`TAILREC_PRE_def` and `SHORT_TAILREC_PRE_def` rows: `TAILREC_PRE_def`,
+`TAILREC_def`, `SHORT_TAILREC_def`, `SHORT_TAILREC_PRE_def`, `TAILREC_PRE_THM`,
+`TAILREC_PRE_INDUCT`, `TAILREC_THM`, `TAILREC_PRE_IMP`, `TAILREC_EQ_THM`,
+`SHORT_TAILREC_THM`, `SHORT_TAILREC_PRE_INDUCT`, and `SHORT_TAILREC_SIM`.
+`tailrecTheory` is built in the pinned HOL installation under
+`examples/machine-code/hoare-triple`; all declarations are exported and read
+from the theory DB. Regenerate with
+`CAKEML=<cakeml tree> HOL4=<HOL tree> HOL_PROBE_ONLY=tailrec_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh`.
+
 `data_to_word_memory_local_typed_probe.out` (11 rows) captures the typed
 statements of the remaining reviewed `data_to_word_memoryProofScript.sml` rows
 that the earlier `data_to_word_memory_proof_typed_probe.out` did not cover
