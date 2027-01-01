@@ -181852,5 +181852,19 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with evaluate_SaveRegs_typed in word_bignum_proof_typed_probe.out: binders save_regs t7 vals in HOL order; the single premise conjunction is LIST_REL (fun n v. lookup (n + 2) t7.locals = SOME (Word v)) save_regs vals, ALL_DISTINCT save_regs and EVERY (fun n. n < max_var_name) save_regs. Lean keeps the order, renders lookup as sptLookup, LIST_REL as List.Forall₂, ALL_DISTINCT as Nodup, EVERY as a membership universal and the pinned max_var_name as 25; the conclusion evaluates saveRegs save_regs at t7 to (none, t7 with store := listStore save_regs (vals.map .word) t7.store), with HOL's MAP Word as List.map WordLocW.word, list_store as listStore and HD's total case as holHd. Proof inducts over save_regs, evaluates the set clause with evaluate_def_rebound, applies the induction hypothesis to the store-updated state and uses listStore_FUPDATE to commute the saved head update. The saveRegs/fpRegs/store finite maps and positive BitVec width use the qualifiers. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate. Length note: HOL is 20 lines (597-616); Lean is 63 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_LoadRegs",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateRegs.lean",
+  "lean_name": "evaluate_loadRegs",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_LoadRegs_typed in word_bignum_proof_typed_probe.out: HOL's explicit binders save_regs vals t1 come first, then the free variables in first-occurrence order s1 cs2 t0 frame p; the premise is HOL's single conjunction of state_rel s1 t1 cs2 t0 frame, EVERY (fun n. n < max_var_name) save_regs, ALL_DISTINCT save_regs and EVERY2 (fun n v. FLOOKUP s1.regs n = SOME v) save_regs vals. Lean keeps that order and shape, renders max_var_name as 25, EVERY as a membership universal, ALL_DISTINCT as Nodup, EVERY2 as List.Forall₂, FLOOKUP as .lookup, SOME Word as some (.word v), LoadRegs as loadRegs, list_update as listUpdateSpt over the reviewed Spt carrier and MAP Word as List.map WordLocW.word. The conclusion evaluates loadRegs saveRegs p at t1 and equates it with evaluation of p at t1 with locals updated by listUpdateSpt of the shifted keys and word payloads. The statement names both finite-map carriers MiniState (regs) and WordSemStateFiniteExact (store); the same-module witnesses holFmapAsFiniteSupportRelationWitness_MiniState and holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact cover them, and the positive width uses BitVec with NeZero. Proof inducts over saveRegs generalizing t1 vals; a private stateRel_setVar lemma re-establishes stateRel after setVar (stateRel never reads locals), and a private listUpdateSpt_insert_head lemma commutes the head sptInsert past listUpdateSpt using sptInsert_swap and the distinctness premise. The get step uses evaluate_def_rebound with getStore and the state_rel register conjunct; List.Forall₂.length_eq supplies the equal-length side condition. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate. Length note: HOL is 32 lines (542-573); Lean is 119 lines including the two private helpers (about 3.7x, disclosed over 2x)."
 }
 ]
