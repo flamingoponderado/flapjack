@@ -977,6 +977,10 @@ run_probe infer_generalise_typed_probeScript.sml infer_generalise_typed_probe.ou
 run_probe compiler_config_probeScript.sml compiler_config_probe.out \
   compiler_config_axiom compiler_read_limits_replay compiler_config_ok_shape "$cake_dir/compiler/compilerScript.sml" "$cake_dir/compiler"
 
+run_probe compiler_proof_probeScript.sml compiler_proof_probe.out \
+  infertype_prog_correct_typed compiler_parse_prog_correct_typed \
+  initial_condition_def_typed "$cake_dir/compiler/proofs/compilerProofScript.sml" "$cake_dir/compiler"
+
 run_probe backend_stack_frames_probeScript.sml backend_stack_frames_probe.out \
   stack_frames_def_typed stack_frames_thm_typed "$cake_dir/compiler/backend/proofs/backendProofScript.sml" "$cake_dir/compiler/backend"
 
@@ -2976,6 +2980,10 @@ run_probe lab_sem_is_loc_typed_probeScript.sml lab_sem_is_loc_typed_probe.out \
   "$cake_dir/compiler/backend/semantics"
 run_probe ffi_trace_oracle_typed_probeScript.sml ffi_trace_oracle_typed_probe.out \
   trace_oracle_def_typed "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
+run_probe simple_io_typed_probeScript.sml simple_io_typed_probe.out \
+  simpleIO_typed isEof_def_typed getChar_def_typed putChar_def_typed \
+  exit_def_typed simpleIO_oracle_def_typed \
+  "$cake_dir/semantics/ffi/simpleIOScript.sml" "$cake_dir/semantics/ffi"
 run_probe word_sem_is_word_typed_probeScript.sml word_sem_is_word_typed_probe.out \
   isWord_exists_typed "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
@@ -10845,6 +10853,12 @@ run_probe env_rel_init_probeScript.sml env_rel_init_probe.out \
   "$cake_dir/compiler/inference/proofs/envRelScript.sml" \
   "$cake_dir/compiler/inference"
 
+run_probe env_rel_defs_probeScript.sml env_rel_defs_probe.out \
+  tscheme_approx_def_typed env_rel_sound_def_typed \
+  env_rel_complete_def_typed env_rel_def_typed \
+  "$cake_dir/compiler/inference/proofs/envRelScript.sml" \
+  "$cake_dir/compiler/inference"
+
 run_probe env_rel_sound_probeScript.sml env_rel_sound_probe.out \
   tscheme_approx_refl_typed tscheme_approx_trans_typed \
   tscheme_approx_thm_typed tscheme_approx_weakening_typed \
@@ -10873,6 +10887,7 @@ run_probe infer_e_sound_probeScript.sml infer_e_sound_probe.out \
 run_probe infer_sound_probeScript.sml infer_sound_probe.out \
   letrec_lemma2_typed sub_completion_empty_typed generalise_none_typed \
   db_subst_infer_subst_swap2_typed db_subst_infer_subst_swap_typed \
+  infer_d_sound_typed \
   "$cake_dir/compiler/inference/proofs/inferSoundScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -10908,6 +10923,23 @@ run_probe type_eDeterm_probeScript.sml type_eDeterm_probe.out \
   infer_e_type_pe_determ_typed env_rel_sound_weaken_typed \
   type_pe_determ_infer_e_typed infer_funs_complete_typed \
   "$cake_dir/compiler/inference/proofs/type_eDetermScript.sml" \
+  "$cake_dir/compiler/inference"
+
+run_probe infer_props_rest_probeScript.sml infer_props_rest_probe.out \
+  check_dup_ctors_thm_typed constrain_op_wfs_typed infer_d_wfs_typed \
+  add_constraints_nil2_success_typed add_constraints_cons2_success_typed \
+  constrain_op_op_case_typed fst_lem_typed pure_add_constraints_append2_typed \
+  t_walkstar_check_prime_typed t_walkstar_uncheck_lem_typed \
+  generalise_complete_lemma_typed generalise_complete_lemma2_typed \
+  generalise_complete_lemma4_typed generalise_complete_lemma5_typed \
+  t_unify_check_s_help_typed \
+  "$cake_dir/compiler/inference/inferPropsScript.sml" \
+  "$cake_dir/compiler/inference"
+
+run_probe infer_complete_probeScript.sml infer_complete_probe.out \
+  generalise_no_uvars_typed type_pe_determ_canon_infer_e_typed \
+  ap_lemma_typed infer_d_complete_canon_typed infer_ds_complete_typed \
+  "$cake_dir/compiler/inference/proofs/inferCompleteScript.sml" \
   "$cake_dir/compiler/inference"
 
 run_probe type_sound_env_probeScript.sml type_sound_env_probe.out \
@@ -11484,7 +11516,7 @@ run_probe word_simp_proof_typed_probeScript.sml word_simp_proof_typed_probe.out 
 run_probe evaluate_props_typed_probeScript.sml evaluate_props_typed_probe.out \
   evaluate_nil_typed evaluate_next_type_stamp_mono_typed evaluate_next_exn_stamp_mono_typed evaluate_refs_length_mono_typed eval_no_eval_simulation_typed evaluate_length_typed evaluate_sing_typed evaluate_decs_cons_typed \
   evaluate_decs_append_typed call_FFI_rel_def_typed call_FFI_LENGTH_typed call_FFI_rel_consts_typed RTC_call_FFI_rel_consts_typed io_events_mono_def_typed io_events_mono_refl_typed io_events_mono_trans_typed \
-  io_events_mono_antisym_typed call_FFI_rel_io_events_mono_typed do_app_call_FFI_rel_typed do_app_io_events_mono_typed evaluate_call_FFI_rel_typed evaluate_io_events_mono_typed evaluate_call_FFI_rel_imp_typed evaluate_decs_call_FFI_rel_imp_typed \
+  io_events_mono_antisym_typed call_FFI_rel_io_events_mono_typed do_app_call_FFI_rel_typed do_app_io_events_mono_typed evaluate_call_FFI_rel_typed evaluate_io_events_mono_typed evaluate_call_FFI_rel_imp_typed evaluate_decs_call_FFI_rel_imp_typed evaluate_history_irrelevance_typed evaluate_add_history_typed \
   evaluate_io_events_mono_imp_typed is_clock_io_mono_def_typed is_clock_io_mono_return_typed is_clock_io_mono_err_typed is_clock_io_mono_cong_typed is_clock_io_mono_extra_typed is_clock_io_mono_extra_mono_typed adj_clock_def_typed \
   dec_inc_clock_typed is_clock_io_mono_check_typed is_clock_io_mono_bind_typed do_app_refs_length_typed is_clock_io_mono_do_app_simple_typed is_clock_io_mono_acc_safe_typed is_clock_io_mono_if_safe_typed is_clock_io_mono_option_case_safe_typed \
   is_clock_io_mono_match_case_safe_typed is_clock_io_mono_match_case_pair_safe_typed is_clock_io_mono_evaluate_typed is_clock_io_mono_evaluate_decs_typed evaluate_add_to_clock_typed evaluate_match_add_to_clock_typed evaluate_decs_add_to_clock_typed evaluate_add_to_clock_io_events_mono_typed \
@@ -11496,6 +11528,7 @@ run_probe evaluate_props_typed_probeScript.sml evaluate_props_typed_probe.out \
   evaluate_Apps_Rerr_typed evaluate_Apps_f_err_typed \
   evaluate_Apps_Funs_typed evaluate_Apps_Funs_timeout_typed evaluate_Apps_typed \
   add_lemma_source_statement_typed with_clock_ffi_source_statement_typed \
+  evaluate_decs_call_FFI_rel_source_statement_typed \
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -14527,6 +14560,12 @@ run_probe pan_common_props_remainder_typed_probeScript.sml pan_common_props_rema
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
+run_probe pan_common_props_max_alist_typed_probeScript.sml \
+  pan_common_props_max_alist_typed_probe.out \
+  max_set_MAX_LIST_typed max_set_count_length_typed fmap_to_alist_eq_fm_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
+
 # Typed source typing for typeSystem's tscheme_inst2_def and weak_tenv_def.
 run_probe type_system_weak_tenv_typed_probeScript.sml type_system_weak_tenv_typed_probe.out \
   tscheme_inst2_def_typed weak_tenv_def_typed \
@@ -14767,6 +14806,9 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   type_name_check_subst_thm_typed type_name_check_subst_comp_thm_typed \
   generalise_subst_typed generalise_subst_empty_typed \
   add_constraints_success_typed \
+  t_unify_set_tids_typed pure_add_constraints_set_tids_typed \
+  infer_p_inf_set_tids_typed constrain_op_set_tids_typed infer_e_inf_set_tids_typed \
+  generalise_inf_set_tids_typed infer_d_inf_set_tids_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
 
 # Typed captures for the panStatic HOL-shaped carriers and the map-free

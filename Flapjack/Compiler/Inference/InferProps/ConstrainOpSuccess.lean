@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Inference.Infer.Primitive
 public import Flapjack.Compiler.Inference.InferProps.Success
 public import Flapjack.Compiler.Inference.InferProps.SuccessEqns
+public import Flapjack.Compiler.Inference.InferProps.Keeps
 
 @[expose] public section
 
@@ -1050,5 +1051,48 @@ theorem constrainOpSuccess (l : LocErrInfo) (op : Op) (ts : List InferT)
         | cons t3 ts3 =>
           close_op_fail
   all_goals close_op_fail
+
+/-- Original local `constrain_op_op_case` (`inferPropsScript.sml:531`): the
+operator case splits into the application branch with a unit binding and the
+default branch, both reducing to the same constraint call. Length note: HOL is
+7 lines from the Theorem line through QED, Lean is 10 lines (about 1.4x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_op_case"]
+theorem constrainOpOpCase (l : LocErrInfo) (op : Op) (ts : List InferT)
+    (st : InferState) :
+    constrainOpModel l op ts st =
+      (match op with
+        | .opapp =>
+          let _x : Unit := ()
+          constrainOpModel l op ts st
+        | _ => constrainOpModel l op ts st) := by
+  cases op
+  all_goals rfl
+
+/-- Original `constrain_op_wfs`: a successful primitive-operator constraint
+preserves well-formedness of the substitution. HOL's unused `tvs` binder is
+omitted as vacuous for the statement. The constraint model is equal to HOL's
+definition for well-formed substitutions only. Outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries the
+tWfs premise. Length note: HOL is 21 lines from the Theorem line through QED
+(1842-1862), Lean is 17 lines using the shared Keeps walk (about 0.8x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "constrain_op_wfs"
+  (fmap_as_finite_support_relation := [InferState.subst])]
+theorem constrainOpWfs (l : LocErrInfo) (op : Op) (ts : List InferT)
+    (t : InferT) (st st' : InferState)
+    (h : constrainOpModel l op ts st = (.success t, st') ∧ tWfs st.subst) :
+    tWfs st'.subst := by
+  rcases h with ⟨hrun, hw⟩
+  let R : InferState → InferState → Prop := fun s s' => tWfs s.subst → tWfs s'.subst
+  have step : Flapjack.Compiler.Inference.InferProps.InferStep R := {
+    refl := fun s h => h
+    trans := fun _ _ _ h1 h2 h => h2 (h1 h)
+    fresh := by
+      intro s h
+      simpa using h
+    unify := by
+      intro s t1 t2 m hm h
+      exact tUnifyWfs s.subst t1 t2 m ⟨h, hm⟩ }
+  exact (Flapjack.Compiler.Inference.InferProps.keepsConstrainOpModel
+    step l op ts st t st' hrun) hw
 
 end Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess

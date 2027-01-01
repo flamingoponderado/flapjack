@@ -479,6 +479,26 @@
   "reviewer": "Independent source comparison and inf_set_tids_extend_dec_ienv_replay_typed confirm the free-variable order, both inference-environment bounds, numeric ordering premise and extended-environment conclusion. The three namespace carriers and extension order match HOL."
  },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/inferCompleteScript.sml", "hol_name": "generalise_no_uvars",
+  "lean_path": "Flapjack/Compiler/Inference/InferComplete/Generalise.lean", "lean_name": "generaliseNoUvars",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with the exported typed capture generalise_no_uvars_typed: (!(t :infer_t) (m n :num) (s :num |-> num) (dbvars :num). check_t dbvars {} t ⇒ generalise m n s t = (0,s,t)) ∧ ∀(ts :infer_t list) (m n :num) (s :num |-> num) (dbvars :num). EVERY (check_t dbvars {}) ts ⇒ generalise_list m n s ts = (0,s,ts). Lean generaliseNoUvars keeps both binder orders t m n s dbvars and ts m n s dbvars, renders check_t dbvars {} as checkT dbvars (fun _ => False), EVERY as ∀ x ∈ ts, generalise/generalise_list as the canonical generaliseMap/generaliseListMap, and bounds s by HolFiniteMapExact Nat Nat with the same-module codec witness holFmapAsFiniteSupportParamWitness_generaliseNoUvars_s. Proof is mutual structural recursion over the type and list, matching HOL's infer_t_induction. Length note: HOL is 23 lines (15-37); Lean theorem 13 lines, module totals 94 lines including helpers and witness (about 4.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferCompleteScript.sml", "hol_name": "type_pe_determ_canon_infer_e",
+  "lean_path": "Flapjack/Compiler/Inference/InferComplete/CanonInferE.lean", "lean_name": "typePeDetermCanonInferE",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst", "s"],
+  "reviewer": "Source comparison with the exported typed capture type_pe_determ_canon_infer_e_typed: explicit binders loc ienv p e st st' t t' new_bindings s in HOL order, then free variables tenv and ss in first-occurrence order. The nine-premise conjunction in HOL order contains ALL_DISTINCT (MAP FST new_bindings) as Nodup, env_rel_sound FEMPTY ienv tenv Empty as envRelSoundModel HolFiniteMapExact.holEmpty ienv tenv .empty, ienv_ok {} ienv, start_type_id ≤ ss.next_id, inf_set_tids_ienv (count ss.next_id) ienv, both inference runs from init_infer_state ss, t_unify st'.subst t t' = SOME s, and type_pe_determ_canon ss.next_id tenv Empty p e; the conclusion EVERY check_t on new_bindings is a membership universal. The probe replays the source definition of type_pe_determ_canon because type_dCanonTheory is not built in the oracle checkout, and prints inferred types with show_types. Lean keeps the explicit binder order and all premises in one hypothesis, renders M_success as Exc.success, count n pointwise as fun id => id < n, and uses the canonical finite-map carrier with the same-module relation witness holFmapAsFiniteSupportRelationWitness_InferState for InferState.subst and the bare map binder s. Proof builds the two constant completions s1/s2 of unconstrained variables below st'.nextUvar, applies infer_e_sound and infer_p_sound, proves the canonical identifier bounds with infer_p/e_inf_set_tids, tUnifySetTids, pureAddConstraintsSetTids, tWalkstarSetTids and check monotonicity, applies type_pe_determ_canon to equate the converted binding environments, and derives a contradiction with t_vars_check_t, t_walkstar_diff and check_t_less. The inference, unification and walkstar models equal HOL only on well-formed substitutions; no t_wfs premise is added, as in HOL, and runs start from init_infer_state so the substitutions involved are well formed as a consequence. Length note: HOL is 256 lines (309-564); Lean theorem 371 lines, module totals 459 lines including helpers and witness (about 1.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferCompleteScript.sml", "hol_name": "ap_lemma",
+  "lean_path": "Flapjack/Compiler/Inference/InferComplete/ApLemma.lean", "lean_name": "apLemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the exported typed capture ap_lemma_typed: HOL's local theorem !f. x = y ==> f x = f y; the typed capture prints ∀(f : α -> β). (x : α) = (y : α) ⇒ f x = f y. Lean apLemma binds independent type variables α and β, explicit f and free x y in first-occurrence order, keeps the implication premise x = y and the conclusion f x = f y, and proves it by congrArg. Length note: HOL is 5 lines from the Theorem line through QED (572-576); Lean theorem is 3 lines (about 0.6x)."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/type_dCanonScript.sml", "hol_name": "type_d_canon_tenv_ok",
   "lean_path": "Flapjack/Compiler/Inference/TypeDCanon/WellFormed.lean", "lean_name": "typeDCanonTenvOk",
   "statement_status": "reviewed_exact",
@@ -1489,6 +1509,21 @@
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Independent source comparison confirms all ten conjuncts and arguments. compiler_config_ok_shape captures the shared word and independent machine carriers using four typed predicate stubs; their actual equations were compared separately. The environment relation uses the fixed empty substitution, where the reviewed walkstar-empty theorem gives the source normalizer result. The dependency closure inherits reals_as_rational_cuts and SOUNDNESS item 8."
  },
+{
+  "hol_path": "cakeml/compiler/proofs/compilerProofScript.sml", "hol_name": "initial_condition_def",
+  "lean_path": "Flapjack/Compiler/Proofs/CompilerProof.lean", "lean_name": "initialCondition",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_existentials": ["ctMap"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with initial_condition_def_typed in compiler_proof_probe.out, which replays the definition over the loaded original theories with the source config record and typed stubs for the unbuilt compilerProof and type_dCanon predicates because compilerProofTheory is unbuilt: explicit binders st cc mc in HOL order with st : semantics$state, cc : α compiler$config (shared word dimension α) and mc : (α, β, γ) machine_config. All conjuncts keep HOL order: (st.sem_st, st.sem_env) = THE (prim_sem_env st.sem_st.ffi) rendered primSemEnvThe; the existential ctMap : stamp |-> mlstring list # t list # num with type_sound_invariant st.sem_st st.sem_env ctMap FEMPTY {} st.tenv and FRANGE ((SND o SND) o_f ctMap) subset st.type_ids rendered over HolFiniteMapExact with HolFiniteMapExact.empty, (∅ : Set Nat), HolFiniteMapExact.range and composeFun entry.2.2; env_rel st.tenv cc.inferencer_config rendered envRelModel at its fixed empty substitution; type_ids = count start_type_id rendered as fun id => id < startTypeId; set_tids_tenv and inf_set_tids_ienv; the five false flag equalities; backend_config_ok, mc_conf_ok and mc_init_ok. The existential binder ctMap has the same-module canonical roundtrip witness holFmapAsFiniteSupportExistentialWitness_initialCondition_ctMap. words_as_type_indexed_bitvec records the positive shared width; downstream dependencies inherit reals_as_rational_cuts and SOUNDNESS item 8. Length note: HOL is 19 lines (28-46); the Lean definition is 25 lines plus the 8-line canonical witness (about 1.7x)."
+},
+{
+  "hol_path": "cakeml/compiler/proofs/compilerProofScript.sml", "hol_name": "parse_prog_correct",
+  "lean_path": "Flapjack/Compiler/Proofs/CompilerProof.lean", "lean_name": "parseProgCorrect",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture compiler_parse_prog_correct_typed in compiler_proof_probe.out: free variables s y1 y2 x1 a x2 in HOL first-occurrence order with s, x1 : List (Token × Locs), y1 : Locs, y2 and the second x2 component : List HolChar, a : List AstHOL.Dec and x2 : Option (Locs × List HolChar). Both implication conjuncts keep HOL's failure and success equations: parse_prog s = Failure y1 y2 implies parse s = NONE, and parse_prog s = Success x1 a x2 implies parse s = SOME a. Failure/Success render as .failure/.success, NONE/SOME as none/some, and the conclusion omits the parserProof s' = [] extra conclusion. The proof applies the two conjuncts of parserProof parse_prog_correct0 directly. No statement difference. Length note: HOL is 6 lines (49-54); Lean is 10 lines (about 1.7x)."
+},
 {
   "hol_path": "cakeml/compiler/backend/data_to_wordScript.sml", "hol_name": "assign_LenEq_def",
   "lean_path": "Flapjack/Compiler/Backend/DataToWord/Control.lean", "lean_name": "assignLenEq",
@@ -3205,6 +3240,18 @@
   "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared HOL submap_rel_def_typed and independent review: state record equality, SUBMAP_DEF lookup condition, oracle label projection, and FDOM as HolFiniteMapExact.domain match. The refs and code fields use the canonical finite-map carrier and checked state roundtrip witness."
  },
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "SUBMAP_refs_clocks_eqs",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SubmapRel.lean", "lean_name": "submapRefsClocksEqs",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "reviewer": "Source comparison with SUBMAP_refs_clocks_eqs_typed in clos_props_typed_probe.out: ∀ s1 s2 : state, SUBMAP_rel s1 s2 ⇒ s1.refs = s2.refs ∧ s1.clock = s2.clock. Lean binds s1 s2 in order, renders SUBMAP_rel as the tagged CodeExtension over State with canonical refs/code carriers, and proves both conjuncts from the code-only state update in CodeExtension. The refs and code fields use the canonical finite-map carrier and checked state roundtrip witness. Length note: HOL is 5 lines (3426-3430), Lean is 8 lines (about 1.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "SUBMAP_dec_clock",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SubmapRel.lean", "lean_name": "submapDecClock",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "reviewer": "Source comparison with SUBMAP_dec_clock_typed in clos_props_typed_probe.out: ∀ s1 s2 : state, SUBMAP_rel s1 s2 ⇒ SUBMAP_rel (dec_clock 1 s1) (dec_clock 1 s2). Lean keeps the binder order, the tagged CodeExtension relation and decClock 1, proves the code update equality by applying decClock to both sides, keeps the submap component unchanged, and preserves the oracle monotonicity component because decClock touches only the clock. The refs and code fields use the canonical finite-map carrier and checked state roundtrip witness. Length note: HOL is 5 lines (3432-3436), Lean is 7 lines (about 1.4x)."
+},
 {
   "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_code_SUBMAP",
   "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean", "lean_name": "evaluate_codeSubmap",
@@ -19653,6 +19700,14 @@
     "lean_name": "simpleValRel",
     "statement_status": "reviewed_exact",
     "reviewer": "Compared simple_value_relation_typed: arbitrary value relation, scalar iff clauses, block field list relation, and both source-closure conditions preserve all types, binder order, hypotheses and conclusions. Fixed word64 and word8 lists use reviewed value carrier."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+    "hol_name": "simple_val_rel_alt",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean",
+    "lean_name": "simpleValRel_alt",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with simple_val_rel_alt_typed in clos_props_typed_probe.out: simple_val_rel vr iff the seven definition clauses plus the Boolean clause vr (Boolv b1) (Boolv b2) iff b1 = b2 and the unit clause vr Unit Unit iff True. Lean keeps the same clause order, quantified variables and types, renders LIST_REL as List.Forall₂, Boolv/Unit as boolValue/unitValue, and derives the Boolean and unit clauses from the block clause and simpleValRel_Boolv. No hypothesis or carrier difference. Length note: HOL is 20 lines (1945-1964), Lean is 47 lines (about 2.4x, disclosed over 2x)."
   },
 {
     "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
@@ -78848,7 +78903,16 @@
     "lean_path": "Flapjack/Pancake/CrepToLoop/Proofs/MakeFuncsLemmas.lean",
     "lean_name": "initialProgMakeFuncsElExact",
     "statement_status": "documented_mismatch",
-    "reviewer": "codewhale source comparison (2026-11-14, task 169): tag withdrawn. The typed capture initial_prog_make_funcs_el_typed gives prog : (\u03b1 # \u03b2 list # \u03b3) list and start : \u03b1 with the name, parameter-list and program types independent. Lean fixes them to MlS, List Nat and CrepProgHOL width; the lookup equation holds at that instance only."
+    "reviewer": "Old MlS/List Nat/CrepProgHOL-width instance retained untagged for callers; the faithful generic port is initialProgMakeFuncsElGenericHOL in the same file. HOL's name, parameter-list and program types are independent, so this fixed instance is not an exact port."
+  },
+{
+    "hol_path": "cakeml/pancake/proofs/crep_to_loopProofScript.sml",
+    "hol_name": "initial_prog_make_funcs_el",
+    "lean_path": "Flapjack/Pancake/CrepToLoop/Proofs/MakeFuncsLemmas.lean",
+    "lean_name": "initialProgMakeFuncsElGenericHOL",
+    "statement_status": "reviewed_total_function_inhabitants",
+    "total_function_inhabitants": ["α", "γ"],
+    "reviewer": "Source comparison with initial_prog_make_funcs_el_typed in pancake_crep_to_loop_proof_typed_probe.out: HOL quantifies prog : (α # β list # γ) list, start : α and n : num with the name, parameter-list and program types independent, and uses total EL in the conclusion. Lean keeps the three independent type variables, the lookup premise FLOOKUP (make_funcs prog) start = SOME (n + first_name, 0), and the same conjunction conclusion; EL is rendered by the reviewed holEl and total_function_inhabitants records that the Nonempty instances on α and γ render HOL's unspecified EL value. The conclusion proves n < LENGTH prog, so holEl agrees with the indexed element. The old MlS/List Nat/CrepProgHOL-width initialProgMakeFuncsElExact remains untagged for callers."
   },
 {
     "hol_path": "cakeml/pancake/proofs/crep_to_loopProofScript.sml",
@@ -81430,7 +81494,16 @@
     "lean_path": "Flapjack/Pancake/PanToCrep/MakeVmapHOL.lean",
     "lean_name": "panToCrepMakeVmapHOLExact",
     "statement_status": "documented_mismatch",
-    "reviewer": "Tag withdrawn (task 149): the typed capture make_vmap_def_typed in scripts/hol-probes/pan_to_crep_typed_probe.out gives params :(α # shape) list and result α |-> shape # num list, so HOL's variable-name type α is generic, while this definition fixes it to MlS. Generalising the key would need [BEq α] [LawfulBEq α] for HolFiniteMapExact.updateList, whereas the accepted rendering of HOL equality on a generic key type is [DecidableEq α]; the definition is the α = MlS instance. A faithful port needs a key-generic finite-map update that follows the DecidableEq convention."
+    "reviewer": "Old MlS-specialised instance retained untagged for existing callers; the faithful key-generic port is panToCrepMakeVmapExactHOL in the same file. The typed capture make_vmap_def_typed gives params : (α # shape) list and result α |-> shape # num list, so this MlS-only definition is not an exact port."
+  },
+{
+    "hol_path": "cakeml/pancake/pan_to_crepScript.sml",
+    "hol_name": "make_vmap_def",
+    "lean_path": "Flapjack/Pancake/PanToCrep/MakeVmapHOL.lean",
+    "lean_name": "panToCrepMakeVmapExactHOL",
+    "statement_status": "reviewed_fmap_as_finite_support_result",
+    "fmap_as_finite_support_result": true,
+    "reviewer": "Source comparison with make_vmap_def_typed in scripts/hol-probes/pan_to_crep_typed_probe.out: HOL quantifies params : (α # shape) list generically over the key type α and returns α |-> shape # num list. Lean keeps α generic with [DecidableEq α] as HOL equality, maps MAP FST/MAP SND to List.map Prod.fst/Prod.snd, GENLIST I to List.range, Comb to .comb, with_shape to withShapeHOL, size_of_shape to sizeOfShapeHOL, and FEMPTY |++ to HolFiniteMapExact.updateListEq over HolFiniteMapExact.empty. The standalone result carrier is justified by the same-module holFmapAsFiniteSupportResultWitness_panToCrepMakeVmapExactHOL, whose lookup compares against the independent raw FUPDATE_LIST_HOL construction panToCrepMakeVmapRawGeneric. The older MlS-specialised panToCrepMakeVmapHOLExact remains untagged for existing callers. Length note: HOL is 9 lines (327-335); Lean is the 8-line definition plus the 7-line raw helper and 6-line witness (21 lines total, about 2.3x, disclosed over 2x)."
   },
 {
     "lean_path": "Flapjack/Pancake/PanToTarget.lean",
@@ -90904,7 +90977,17 @@
     "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
     "hol_name": "lookup_code_fperm_code",
     "statement_status": "documented_mismatch",
-    "reviewer": "codewhale source comparison (2026-11-14, task 169): tag withdrawn. The typed capture lookup_code_fperm_code_typed in pancake_pan_globals_proof_typed_probe.out gives code : mlstring |-> (\u03b2 # shape) list # \u03b1 prog # \u03b4 and args : \u03b3 v list, with the value type \u03b3 independent of the code map's word type and the parameter-list and return-shape components generic. Lean's lookupCodeFpermCodeHOL uses the executed lookupCodeCanonicalHOL, which is width-indexed (ValueHOL width) and fixes the payload to List (MlS \u00d7 ShapeHOL) \u00d7 ProgHOL width \u00d7 ShapeHOL. The equation holds at the used instance, but a faithful port needs a value carrier generic in its word dimension."
+    "reviewer": "Old width-specialised instance retained untagged for callers; the faithful generic port is lookupCodeFpermCodeGenericHOL in the same file. HOL has independent value/word dimensions and generic parameter-list and return-shape types, so this fixed instance is not an exact port."
+  },
+{
+    "lean_path": "Flapjack/Pancake/Proofs/PanGlobals/FpermCode.lean",
+    "lean_name": "lookupCodeFpermCodeGenericHOL",
+    "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
+    "hol_name": "lookup_code_fperm_code",
+    "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_relation": ["code"],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with lookup_code_fperm_code_typed in pancake_pan_globals_proof_typed_probe.out: HOL quantifies code : mlstring |-> (β # shape) list # α prog # δ and args : γ v list, with independent value word type γ and generic parameter-list/return-shape types β and δ. Lean keeps independent code width and valueWidth, generic β/δ with [DecidableEq β], and the same fpermCodeHOL/fperm_name/fperm renaming equation at the canonical finite-map and ValueHOL carriers. The finite-map relation qualifier names the standalone code binder, and the standard words qualifier records the two positive BitVec widths. The older width-specialised lookupCodeFpermCodeHOL remains untagged for callers. Length note: HOL is 8 lines from the Theorem line through QED (1687-1694); Lean is 41 lines (about 5.1x, disclosed over 2x)."
   },
 {
     "lean_path": "Flapjack/Pancake/Proofs/PanGlobals/FpermEvaluate/Assembly.lean",
@@ -93069,7 +93152,24 @@
     "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
     "hol_name": "state_rel_lookup_code",
     "statement_status": "documented_mismatch",
-    "reviewer": "codewhale source comparison (2026-11-14, task 169): tag withdrawn. The typed capture state_rel_lookup_code_typed in pancake_pan_globals_proof_typed_probe.out gives lookup_code s.code fname (args :\u03b3 v list) with the value type \u03b3 independent of the state's word type, while Lean's stateRelLookupCodeHOL uses lookupCodeHOLFinite, which fixes the arguments to List (ValueHOL width). The compiled-body conclusion holds at that instance, but the source statement is more general."
+    "reviewer": "Old width-specialised instance retained untagged for callers; the faithful two-width port is stateRelLookupCodeGenericHOL in the same file. The typed capture gives args : γ v list with γ independent of the state word type, so this fixed-width statement is not an exact port."
+  },
+{
+    "lean_path": "Flapjack/Pancake/Proofs/PanGlobals/StateRelationCode.lean",
+    "lean_name": "stateRelLookupCodeGenericHOL",
+    "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
+    "hol_name": "state_rel_lookup_code",
+    "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_relation": [
+      "PanSemStateFiniteExact.locals",
+      "PanSemStateFiniteExact.globals",
+      "PanSemStateFiniteExact.code",
+      "PanSemStateFiniteExact.eshapes",
+      "PanGlobalsContextExact.globals",
+      "callee"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with state_rel_lookup_code_typed in pancake_pan_globals_proof_typed_probe.out: HOL's state_rel relates two states at their shared word type while lookup_code's argument list is γ v list with γ independent of that word type. Lean keeps two independent positive widths (width and valueWidth) and binds flag first in HOL's first-occurrence order ls ctxt s t fname args prog newlocals, followed by context source target name arguments body callee returnShape; lookupCodeHOLFinite uses ValueHOL valueWidth while the code map payload stays ProgHOL width. HOL's single newlocals product binder (mlstring |-> γ v) # shape is split into the canonical callee map and returnShape, as stated beside the theorem and in this row. The state_rel conjuncts and the two lookup premises/conclusions match HOL, including the callee map and return shape. The finite-map relation qualifier names the traversed state fields, context globals, and the standalone callee map binder; the same-module canonical witnesses are present. The older width-specialised stateRelLookupCodeHOL remains untagged for callers. Length note: HOL is 9 lines from the Theorem line through QED (934-942); Lean is 33 lines (about 3.7x, disclosed over 2x)."
   },
 {
     "hol_path": null,
@@ -93298,7 +93398,23 @@
     "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
     "hol_name": "state_rel_change_ffi",
     "statement_status": "documented_mismatch",
-    "reviewer": "codewhale source comparison (2026-11-14, task 169): tag withdrawn. The typed capture state_rel_change_ffi_typed in pancake_pan_globals_proof_typed_probe.out gives (s :(\u03b1, \u03b2) state) with the replacement (x :\u03b3 ffi_state), so HOL's record update changes the state's FFI carrier and the implication relates states of different hosts. Lean's PanSemStateFiniteExact width \u03c3 fixes the FFI host at \u03c3 and states the implication for that instance only. Same class as the accepted isValidValueSimps2 withdrawal; a faithful port needs a state carrier polymorphic in the FFI host."
+    "reviewer": "Old fixed-host instance retained untagged for callers; the faithful cross-host port is stateRelChangeFfiGenericHOL in the same file. HOL's update changes the FFI host type, so this same-host statement is not an exact port."
+  },
+{
+    "lean_path": "Flapjack/Pancake/Proofs/PanGlobals/StateRelationFfi.lean",
+    "lean_name": "stateRelChangeFfiGenericHOL",
+    "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
+    "hol_name": "state_rel_change_ffi",
+    "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_relation": [
+      "PanSemStateFiniteExact.locals",
+      "PanSemStateFiniteExact.globals",
+      "PanSemStateFiniteExact.code",
+      "PanSemStateFiniteExact.eshapes",
+      "PanGlobalsContextExact.globals"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with state_rel_change_ffi_typed in pancake_pan_globals_proof_typed_probe.out: HOL relates states at (α, β) and replaces both FFI fields with the same x : γ ffi_state, yielding states at (α, γ). Lean binds flag first to match HOL's ls' ctxt s t x order, keeps the state word width and context shared while binding the source/target FFI host β and replacement host γ independently; panStateWithFfi rebuilds the exact state carrier with the new host, matching the dependent record update. The relation is preserved because its only FFI clause is equality of the two states' FFI fields, with all other conjuncts unchanged. The finite-map relation and word qualifiers name the traversed canonical fields and the positive width. The old fixed-host stateRelChangeFfiHOL remains untagged for callers. Length note: HOL is 6 lines from the Theorem line through QED (1564-1569); Lean is 11 lines for the theorem plus the 16-line panStateWithFfi helper (27 lines total, about 4.5x, disclosed over 2x)."
   },
 {
     "hol_path": null,
@@ -142822,6 +142938,30 @@
   "reviewer": "Compared HOL source and env_rel_empty_statement_typed, an inferred reconstructed statement rather than a proof replay: the complete relation holds without premises for the two original all-empty environment records. Lean unfolds env_rel one level and exposes the canonical empty map; both normalizers are identity at this map."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_def",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxModel",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with tscheme_approx_def_typed in env_rel_defs_probe.out: HOL binds max_tvs, s, tvs, t, tvs', t' and defines tscheme_approx max_tvs s (tvs,t) (tvs',t') by an existential substitution list with its length tvs', EVERY check_t (max_tvs + tvs) (FDOM s) on the list, and for every instantiation subst of length tvs equality of t_walkstar s after infer_deBruijn_subst on both terms. Lean keeps the maxTvs-then-s order and the two pair arguments left and right, and the same clauses with List.length, List.map, checkT, inferDeBruijnSubst, s.domain for FDOM s and tWalkstar. The same-module witness holFmapAsFiniteSupportParamWitness_tschemeApproxModel_s states the lookup/finiteSupport codec roundtrip for s. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs; the clauses and binder order are unchanged."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_sound_def",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Relation.lean", "lean_name": "envRelSoundModel",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with env_rel_sound_def_typed in env_rel_defs_probe.out: HOL binds s, ienv, tenv, tenvE and expands env_rel_sound s ienv tenv tenvE to ienv.inf_t = tenv.t, ienv.inf_c = tenv.c and, for every x and ts with nsLookup ienv.inf_v x = SOME ts, the existential tvs' t' with check_freevars (tvs' + num_tvs tenvE) [] t', lookup_var x tenvE tenv = SOME (tvs',t') and tscheme_approx (num_tvs tenvE) s ts (tvs', unconvert_t t'). Lean keeps the binder order and clauses with tschemeApproxModel, checkFreevars, lookupVar, unconvertT and numTvs. The same-module witness holFmapAsFiniteSupportParamWitness_envRelSoundModel_s states the lookup/finiteSupport codec roundtrip for s. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs; the clauses and binder order are unchanged."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "env_rel_complete_def",
+  "lean_path": "Flapjack/Compiler/Inference/EnvRel/Relation.lean", "lean_name": "envRelCompleteModel",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "equal_on_wfs_substitutions": true,
+  "reviewer": "Source comparison with env_rel_complete_def_typed in env_rel_defs_probe.out: HOL binds s, ienv, tenv, tenvE and expands env_rel_complete s ienv tenv tenvE to ienv.inf_t = tenv.t, ienv.inf_c = tenv.c and, for every x, tvs, t with lookup_var x tenvE tenv = SOME (tvs,t), the conjunct (exists n. check_freevars n [] t) and the existential tvs' t' with nsLookup ienv.inf_v x = SOME (tvs',t') and tscheme_approx (num_tvs tenvE) s (tvs, unconvert_t t) (tvs', t'). Lean keeps the binder order and clauses with tschemeApproxModel, checkFreevars, lookupVar, unconvertT and numTvs. The same-module witness holFmapAsFiniteSupportParamWitness_envRelCompleteModel_s states the lookup/finiteSupport codec roundtrip for s. Domain: equal_on_wfs_substitutions records that this definition equals HOL's under t_wfs only, because HOL's defining equations for the walker, normalizer and unifier are conditional on wfs; the clauses and binder order are unchanged."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml", "hol_name": "tscheme_approx_refl",
   "lean_path": "Flapjack/Compiler/Inference/EnvRel/Approx.lean", "lean_name": "tschemeApproxModelRefl",
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
@@ -142969,6 +143109,121 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.HolFiniteMapExact.holEmpty"],
   "reviewer": "Compared HOL source and env_rel_lift_statement_typed, which captures the inferred reconstructed statement rather than replaying its proof: arbitrary declarative and inference environments and module name retain the original relation premise and complete lifted relation. Lean expands env_rel_def one level in both premise and conclusion to expose its fixed empty maps; both normalizers are identity there."
+},
+{
+  "hol_path": "cakeml/compiler/proofs/compilerProofScript.sml", "hol_name": "infertype_prog_correct",
+  "lean_path": "Flapjack/Compiler/Proofs/CompilerProof.lean", "lean_name": "infertypeProgCorrect",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture infertype_prog_correct_typed in compiler_proof_probe.out: free variables st ienv p in first-occurrence order with the independent FFI state type variable as {σ : Type}; the premise is one conjunction of env_rel st.tenv ienv, st.type_ids = count start_type_id, inf_set_tids_ienv (count start_type_id) ienv, and set_tids_tenv (count start_type_id) st.tenv. The conclusion existentially binds c' and x and states infertype_prog ienv p = if can_type_prog st p then M_success c' else M_failure x. Lean keeps the binder order, renders count as fun id => id < startTypeId and M_success/M_failure as Exc.success/Exc.failure, and uses HOL's classical decision on the canTypeProg proposition. No finite-map carrier or real-number rendering appears in the signature. envRelModel is the source relation at its fixed empty substitution. Length note: HOL is 32 lines from the Theorem line through QED (56-87); Lean is 59 lines (about 1.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "infer_d_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Structural.lean", "lean_name": "inferDWfs",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "reviewer": "Source comparison with infer_d_wfs_typed in infer_props_rest_probe.out: two conjuncts for infer_d and infer_ds with binders d ienv st ienv' st' and ds ienv st ienv' st'; each premise is the successful run equality conjoined with t_wfs st.subst and the conclusion is t_wfs st'.subst. Lean keeps both binder orders, the success equations and the same conclusion. The relation qualifier names InferState.subst with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState. The inference models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem carries HOL's t_wfs premise. Proof uses the private Wfs walk in Structural.lean mirroring the next-id walk. Length note: HOL is 26 lines from the Theorem line through QED (4204-4229); Lean is 20 lines for the theorem plus the 159-line private Wfs walk in Structural.lean (179 lines total, about 6.9x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "constrain_op_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/ConstrainOpSuccess.lean", "lean_name": "constrainOpWfs",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "reviewer": "Source comparison with constrain_op_wfs_typed in infer_props_rest_probe.out: HOL binds l, the unused polymorphic tvs, op, ts, t, st, st'; the premise is the successful constrain_op run equality conjoined with t_wfs st.subst and the conclusion is t_wfs st'.subst. The unused tvs binder is omitted as vacuous for the statement and documented beside the Lean theorem. Lean keeps the remaining binder order, the success equation, the conjoined tWfs premise and conclusion. The relation qualifier names InferState.subst with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState. The constraint model equals HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem carries the t_wfs premise. Length note: HOL is 21 lines from the Theorem line through QED (1842-1862); Lean is 17 lines using the shared Keeps walk (about 0.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "t_walkstar_check'",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/VwalkCheck.lean", "lean_name": "tWalkstarCheckPrime",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with t_walkstar_check_prime_typed in infer_props_rest_probe.out: HOL binds s, assumes t_wfs s, then binds t tvs uvs and assumes the conjunction check_s tvs (uvs union FDOM s) s and check_t tvs (uvs union FDOM s) t, concluding check_t tvs uvs (t_walkstar s t). Lean keeps the nested binder order and premise shape, renders uvs union FDOM s as fun v => uvs v or v in s.domain, and uses tWalkstar. The same-module witness holFmapAsFiniteSupportParamWitness_tWalkstarCheckPrime_s states the lookup/finiteSupport codec roundtrip for s. The normalizer equals HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice. This theorem carries HOL's t_wfs premise. Length note: HOL is 38 lines from the Theorem line through QED (1203-1240); Lean is 8 lines using the existing private tWalkstarCheckType helper (about 0.2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "t_walkstar_uncheck_lem",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/VwalkCheck.lean", "lean_name": "tWalkstarUncheckLemma",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with t_walkstar_uncheck_lem_typed in infer_props_rest_probe.out: HOL binds s, assumes t_wfs s, then binds t max_tvs uvs and assumes check_t max_tvs uvs (t_walkstar s t), concluding check_t max_tvs (uvs union FDOM s) t. Lean keeps the nested binder order and premise shape, renders uvs union FDOM s as fun v => uvs v or v in s.domain, and uses tWalkstar. The same-module witness holFmapAsFiniteSupportParamWitness_tWalkstarUncheckLemma_s states the lookup/finiteSupport codec roundtrip for s. The normalizer equals HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice. This theorem carries HOL's t_wfs premise. Length note: HOL is 22 lines from the Theorem line through QED (1253-1274); Lean is 7 lines using the existing private tWalkstarUncheckType helper (about 0.3x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "pure_add_constraints_append2",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Constraints.lean", "lean_name": "pureAddConstraintsAppend2",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with pure_add_constraints_append2_typed in infer_props_rest_probe.out: binders s1 ts s2 t1 t2; the single conjunction premise is t_wfs s1, pure_add_constraints s1 ts s2 and t_walkstar s1 t1 = t_walkstar s1 t2, and the conclusion is t_walkstar s2 t1 = t_walkstar s2 t2. Lean keeps the binder order, conjunction premise and conclusion with tWalkstar and pureAddConstraints. The same-module witnesses holFmapAsFiniteSupportParamWitness_pureAddConstraintsAppend2_s1 and _s2 state the lookup/finiteSupport codec roundtrips for both maps. The constraint-completion relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem carries HOL's t_wfs s1 premise. Length note: HOL is 15 lines from the Theorem line through QED; Lean is 21 lines (1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "add_constraints_nil2_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean", "lean_name": "addConstraintsNil2Success",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with add_constraints_nil2_success_typed in infer_props_rest_probe.out: free variables l ts1 st x st' in first-occurrence order; the biconditional equates successful add_constraints l ts1 [] st = (M_success x, st') with ts1 = [] and st = st'. Lean keeps the binder order, the Unit result payload and both sides of the biconditional, rendering add_constraints as addConstraintsModel and M_success as Exc.success. The subst field uses the canonical HolFiniteMapExact carrier with the same-module witness holFmapAsFiniteSupportWitness. The constraint models equal HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 7 lines from the Theorem line through QED; Lean is 10 lines (1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "add_constraints_cons2_success",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/Success.lean", "lean_name": "addConstraintsCons2Success",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with add_constraints_cons2_success_typed in infer_props_rest_probe.out: free variables l ts1 t2 ts2 st x st' in first-occurrence order; the biconditional equates successful add_constraints l ts1 (t2 :: ts2) st = (M_success x, st') with the existential t1 tl1 st'' such that ts1 = t1 :: tl1, successful add_constraint l t1 t2 st = (M_success (), st'') and successful add_constraints l tl1 ts2 st'' = (M_success x, st'). Lean keeps the binder order, existential order, Unit success payload and all three conjuncts. The subst field uses the canonical HolFiniteMapExact carrier with the same-module witness holFmapAsFiniteSupportWitness. The constraint models equal HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. Length note: HOL is 9 lines from the Theorem line through QED; Lean is 36 lines (about 4.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "check_dup_ctors_thm",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/TypeDefinitionCheck.lean", "lean_name": "checkDupCtorsThmInferProps",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with check_dup_ctors_thm_typed in infer_props_rest_probe.out: binders tvs tn condefs; HOL states check_dup_ctors (tvs,tn,condefs) iff ALL_DISTINCT (MAP FST condefs). Lean keeps the binder order and renders the Bool-valued ALL_DISTINCT as decide (condefs.map Prod.fst).Nodup, the same rendering already reviewed for the identical typeSoundScript check_dup_ctors_thm. No finite-map carrier or real-number rendering appears in the signature. Length note: HOL is 15 lines from the Theorem line through QED; Lean is 3 lines (0.2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "fst_lem",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps.lean", "lean_name": "fstLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fst_lem_typed in infer_props_rest_probe.out: HOL states (FST : alpha # beta -> alpha) = lambda((x : alpha),(y : beta)). x. Lean keeps the two independent type variables as {alpha beta : Type}, renders HOL products as Lean Prod and FST as Prod.fst, and writes the tuple-destructuring lambda with the same pair pattern (renaming the unused second binder to _y). No finite-map carrier or real-number rendering appears in the signature. Length note: HOL is 7 lines from the Theorem line through QED; Lean is 2 lines (about 0.3x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "constrain_op_op_case",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/ConstrainOpSuccess.lean", "lean_name": "constrainOpOpCase",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with constrain_op_op_case_typed in infer_props_rest_probe.out: binders l op ts st; the source equation splits on op with the Opapp branch binding a unit x and the wildcard branch, both calling constrain_op l op ts st. Lean keeps the binder order and the two-branch match on op, rendering constrain_op as constrainOpModel and M_success as Exc.success; the stored HOL capture expands the wildcard to all Op constructors while Lean keeps the source two-branch match. The equation holds definitionally for both HOL and Lean. No finite-map carrier or real-number rendering appears in the signature. Length note: HOL is 7 lines from the Theorem line through QED, Lean is 10 lines (about 1.4x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml", "hol_name": "evaluate_decs_call_FFI_rel",
+  "lean_path": "Flapjack/EvaluateProps/EvaluateFfiFull.lean", "lean_name": "evaluateDecsCallFFIRel",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_decs_call_FFI_rel_source_statement_typed in evaluate_props_typed_probe.out: binders s e d with the single independent FFI state type variable; HOL concludes RTC call_FFI_rel s.ffi (FST (evaluate_decs s e d)).ffi. Lean keeps the binder order, renders the FFI state carrier as State σ, call_FFI_rel as callFFIRelHOL, RTC as Relation.ReflTransGen and FST as the pair's .1 projection, and uses the existing private evaluateDecsFfiFull proof helper. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluateDecs. Length note: HOL is 9 lines from the Theorem line through QED (127-135); Lean is 4 lines for the wrapper plus the 35-line private evaluateDecsFfiFull helper (39 lines total, about 4.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "t_unify_check_s_help",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/UnifyCheck.lean", "lean_name": "tUnifyCheckSHelp",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s2"],
+  "reviewer": "Source comparison with t_unify_check_s_help_typed in infer_props_rest_probe.out: two conjuncts with the nested HOL quantification over s t1 t2, premise t_wfs s, then tvs uvs s' and the conjunction check_s tvs uvs s, check_t on the inputs, and t_unify (or ts_unify) = SOME s'; Lean keeps the nested quantifier shape, renders EVERY check_t as forall membership and the models as tUnifyModel/tsUnifyModel. The same-module witnesses holFmapAsFiniteSupportParamWitness_tUnifyCheckSHelp_s and _s2 cover the canonical finite-map binders s and s2. The unification models equal HOL's definitions for well-formed substitutions only, outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; both conjuncts carry HOL's t_wfs premise. Length note: HOL is 51 lines from the Theorem line through QED (1285-1335), Lean is 20 lines for the theorem plus the private tsUnifyModelCheck helper (52 lines total, about 1x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "generalise_complete_lemma",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean", "lean_name": "generaliseCompleteLemmaHOL",
+  "statement_status": "reviewed_fmap_as_finite_support_empty",
+  "fmap_as_finite_support_empty": true,
+  "reviewer": "Source comparison with generalise_complete_lemma_typed in infer_props_rest_probe.out: binders tvs ts with independent key type alpha; the premise bounds every FDOM entry of FEMPTY |++ ts by tvs, and the conclusion bounds every FDOM entry of FEMPTY |++ MAP (varDb . snd) ts, with FAPPLY observations. Lean keeps the binder order and both quantified implications, renders FEMPTY by the constant HolFiniteMapExact.empty covered by fmap_as_finite_support_empty, and renders FAPPLY by holFapply and FDOM by the carrier domain. The same-module witness holFmapAsFiniteSupportEmptyWitness_generaliseCompleteLemmaHOL states the unconditional lookup correspondence of the empty carrier. The Lean statement also carries the [DecidableEq alpha] instance required by the reviewed updateListEq carrier (HOL total equality). No other statement difference. Length note: HOL is 13 lines from the Theorem line through QED, Lean is 47 lines (about 3.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "generalise_complete_lemma2",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean", "lean_name": "generaliseCompleteLemma2HOL",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with generalise_complete_lemma2_typed in infer_props_rest_probe.out: binders s ts; the single conjunction premise is t_wfs s, ALL_DISTINCT (MAP FST ts), EVERY over the mapped values with unit-application or de Bruijn forms, and DISJOINT (FDOM s) (FDOM (FEMPTY |++ ts)); the conclusion is pure_add_constraints s (MAP to (Infer_Tuvar uv, t)) (s |++ ts). Lean keeps both binders, the conjunction premise order and the conclusion, renders ALL_DISTINCT as Nodup, DISJOINT as Disjoint over carrier domains, |++ as updateListEq and the tuple map as the explicit InferT.uvar pair map. The same-module witness holFmapAsFiniteSupportParamWitness_generaliseCompleteLemma2HOL_s covers the canonical map parameter s. The constraint relation uses tUnifyModel and tWalkstar, equal to HOL's definitions for well-formed substitutions only, outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; the theorem carries HOL's t_wfs s premise. Length note: HOL is 31 lines from the Theorem line through QED, Lean is 19 lines for the wrapper plus the 41-line private generaliseCompleteLemma2 helper (60 lines total, about 1.9x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "generalise_complete_lemma4",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean", "lean_name": "generaliseCompleteLemma4HOL",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with generalise_complete_lemma4_typed in infer_props_rest_probe.out: HOL binds s, assumes t_wfs s, then binds t and the variable-list s' and assumes the conjunction t_wfs of the extended map, ALL_DISTINCT (MAP FST s') and DISJOINT of s and the domain of FEMPTY |++ MAP (fun (uv,tv) => (uv,varDb tv)) s' (HOL's mapped finite map domain), concluding infer_subst_var (FEMPTY |++ s') (t_vwalk s t) = t_vwalk (s |++ MAP varDb s') t. Lean keeps the nested binder order, conjunction premise and conclusion, renders |++ by updateListEq, DISJOINT as Disjoint over s.domain and the mapped map's domain, t_vwalk by tVwalk and both explicit maps. The same-module witness holFmapAsFiniteSupportParamWitness_generaliseCompleteLemma4HOL_s covers s. The normalizer equals HOL's definition for well-formed substitutions only; the theorem carries both t_wfs premises. Length note: HOL is 36 lines from the Theorem line through QED (2388-2423), Lean is 20 lines for the wrapper plus the 52-line private generaliseCompleteLemma4 helper (72 lines total, about 2.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "generalise_complete_lemma5",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseComplete.lean", "lean_name": "generaliseCompleteLemma5HOL",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Source comparison with generalise_complete_lemma5_typed in infer_props_rest_probe.out: HOL binds s, assumes t_wfs s, then binds t and the variable-list s'; the curried premises are t_wfs of the extended map and then the conjunction ALL_DISTINCT (MAP FST s') and DISJOINT of s and the domain of FEMPTY |++ MAP (fun (uv,tv) => (uv,varDb tv)) s' (HOL's mapped finite map domain), concluding infer_subst (FEMPTY |++ s') (t_walkstar s t) = t_walkstar (s |++ MAP varDb s') t. Lean keeps the nested binder order, the curried premises and the conclusion, renders |++ by updateListEq, DISJOINT as Disjoint over s.domain and the mapped map's domain, t_walkstar by tWalkstar and both explicit maps. The same-module witness holFmapAsFiniteSupportParamWitness_generaliseCompleteLemma5HOL_s covers s. The normalizer equals HOL's definition for well-formed substitutions only; the theorem carries both t_wfs premises. Length note: HOL is 28 lines from the Theorem line through QED (2425-2452), Lean is 20 lines for the wrapper plus the 52-line private generaliseCompleteLemma5 helper (72 lines total, about 2.6x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/compiler/proofs/compilerProofScript.sml", "hol_name": "type_config_ok",
@@ -148991,6 +149246,16 @@
   },
   {
     "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+    "hol_name": "env_to_list_insert_0_LN",
+    "hol_line": 356,
+    "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateLemmas.lean",
+    "lean_name": "wordSemEnvToList_insert_zero",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison against env_to_list_insert_0_LN_typed: env_to_list (insert 0 ret_val LN) p = ([(0,ret_val)], fun n => p (n + 1)), with ret_val : WordLocW width and p : Nat -> Nat -> Nat in HOL free-variable order. Lean renders insert/LN/toAList/sort/rearrange/env_to_list by the exact tagged sptInsert, Spt.ln, sptToAList, Basis.Pure.MlList.sort and wordSemEnvToList over WordLocW width, and proves the singleton toAList, singleton sort, and singleton rearrange (both BIJ branches give the same singleton) before unfolding env_to_list. Only the positive word width translation is recorded. Length note: HOL is 11 lines (356-366), Lean is 20 lines (about 1.8x)."
+  },
+  {
+    "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
     "hol_name": "word_list_APPEND",
     "hol_line": 499,
     "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/HeapLemmas.lean",
@@ -149424,6 +149689,7 @@
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "simple_state_rel_update_thunks", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean", "lean_name": "simpleStateRel_update_thunks", "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"], "reviewer": "Compared simple_state_rel_update_thunks_typed: HOL states the single conjunction premise simple_state_rel vr sr ∧ sr s t ∧ vr v w and concludes sr over the thunk updates at p with the same mode m. Lean keeps ONE conjunction hypothesis, the binder order vr, sr, s, t, v, w, p, m, the shared mode carrier and the updateEq rendering of FUPDATE."}
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "simple_state_rel_update_globals", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean", "lean_name": "simpleStateRel_update_globals", "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"], "reviewer": "Compared simple_state_rel_update_globals_typed: HOL states the single conjunction premise simple_state_rel vr sr ∧ sr s t ∧ LIST_REL (OPTREL vr) xs ys and concludes sr over the global lists. Lean keeps ONE conjunction hypothesis, the binder order vr, sr, s, t, xs, ys, renders OPTREL as optionRel and LIST_REL as List.Forall₂, matching the tagged simpleStateRel's globals conjunct."}
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "simple_state_rel_FLOOKUP_refs_IMP", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean", "lean_name": "simpleStateRel_lookup_refs", "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"], "reviewer": "Compared simple_state_rel_FLOOKUP_refs_IMP_typed: HOL states the single conjunction premise simple_state_rel vr sr ∧ sr s t ∧ FLOOKUP t.refs p = x and concludes the four-way case over x: NONE gives NONE, ValueArray gives a related source array, ByteArray gives the same bytes, Thunk gives a related payload. Lean keeps ONE conjunction hypothesis, the binder order vr, sr, s, t, p, x, renders FLOOKUP as the canonical refs.lookup and writes the four arms literally, reading the matching conjuncts of the tagged simpleStateRel."}
+,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "simple_state_rel_get_global", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean", "lean_name": "simpleStateRel_getGlobal", "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"], "reviewer": "Source comparison with simple_state_rel_get_global_typed in clos_props_typed_probe.out: simple_state_rel vr sr and sr s t and get_global n t.globals = x imply the three-way case on x: NONE gives get_global n s.globals = NONE, SOME NONE gives get_global n s.globals = SOME NONE, and SOME (SOME y) gives some source x with get_global n s.globals = SOME (SOME x) and vr x y. Lean keeps binder order vr sr s t n x, renders get_global as getGlobal and the state relation as simpleStateRel with the canonical refs and code carriers, and uses the same list relation and option relation through the private globalLookupRel helper. No statement difference. Length note: HOL is 15 lines (2054-2068); Lean is 41 lines for the theorem plus the 10-line private list helper (51 lines total, about 3.4x, disclosed over 2x)."}
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "stage_partial_app", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DestClosure.lean", "lean_name": "stagePartialApp", "statement_status": "reviewed_exact", "reviewer": "Compared stage_partial_app_typed: HOL binds c, max_app, v, rest, used in order of first occurrence and states ONE conjunction premise is_closure c ∧ dest_closure max_app NONE v (rest ++ used) = SOME (Partial_app (clo_add_partial_args rest c)) ⇒ dest_closure max_app NONE c rest = SOME (Partial_app (clo_add_partial_args rest c)). Lean keeps that binder order, the single conjunction premise and the same conclusion; staging holds because the partial branch of the argument-prefixed closure repeats the same check and arity bound."}
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "dest_closure_full_addargs", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DestClosure.lean", "lean_name": "destClosure_full_addargs", "statement_status": "reviewed_exact", "reviewer": "Compared dest_closure_full_addargs_typed: HOL binds max_app, c, vs, b, env, r, more in order of first occurrence and states ONE conjunction premise dest_closure max_app NONE c vs = SOME (Full_app b env r) ∧ LENGTH more + LENGTH vs ≤ max_app ⇒ dest_closure max_app NONE c (more ++ vs) = SOME (Full_app b env (more ++ r)). Lean keeps the order, one conjunction and the same conclusion; the take/drop split only extends the remainder because the needed count stays inside the argument list."}
 ,{"hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "dest_closure_partial_twice", "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DestClosure.lean", "lean_name": "destClosure_partial_twice", "statement_status": "reviewed_exact", "reviewer": "Compared dest_closure_partial_twice_typed: HOL states ∀max_app f args1 args2 cl res with ONE three-conjunct premise LENGTH args1 + LENGTH args2 ≤ max_app ∧ dest_closure max_app NONE f (args1 ++ args2) = res ∧ dest_closure max_app NONE f args2 = SOME (Partial_app cl) ⇒ dest_closure max_app NONE cl args1 = res. Lean keeps HOL's binder order and the single conjunction premise; the argument-prefixed partial closure reproduces the same check, arity bound and take/drop split."}
@@ -155117,6 +155383,27 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
+  "hol_name": "word_state_rel_inst_SOME",
+  "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/StateRel.lean",
+  "lean_name": "wordStateRel_inst_SOME",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison against word_state_rel_inst_SOME_typed: HOL explicitly binds reachable, s, t, i, s1 and t1 in that order (i : α inst, s t s1 t1 : (α, β, γ) state), and states word_state_rel reachable s t implies the conjoined premise inst i s = SOME s1 and inst i t = SOME t1 implies word_state_rel reachable s1 t1. Lean binds the same six in that order, keeps the conjunction as one hypothesis, and keeps both implications. The instruction is the tagged inst_def rendering over the tagged WordSemStateFiniteExact carrier, whose fpRegs/store fields are the HolFiniteMapExact maps named by fmap_as_finite_support (same-module witness in namespace WordElimStateRelSupport), and words use positive BitVecs. The proof follows HOL's Cases_on i: assignments delegate to the tagged word_state_rel_assign_SOME, arith and word-valued branches to word_state_rel_set_var_word, FP writes to word_state_rel_set_fp_var, memory loads to word_state_rel_set_var with the loaded location's reachability from untagged destWordLoc_memLoad_subset_reachable, and memory writes to untagged wordStateRel_memUpdate/wordStateRel_memStore/wordStateRel_memStoreByteAux/wordStateRel_memStore32, with destWordLoc_getVar_subset_reachable discharging the stored value's location. The local macros instClose and instUnfold factor the repeated branch split and the field-rewriting unfold. Length: the theorem is 322 lines including docstring against HOL's 64 lines (737-800, 5.0x); the untagged helpers and macros add 246 lines (568 total, 8.9x). Because inst is evaluated, the declaration inherits reals_as_rational_cuts through the reviewed inst_def rendering and SOUNDNESS item 8."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
+  "hol_name": "word_state_rel_alloc",
+  "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/StateRel.lean",
+  "lean_name": "wordStateRel_alloc",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison against word_state_rel_alloc_typed: HOL explicitly binds reachable, s, t, res, c, n and s1 in that order (reachable : num_set, s t s1 : (α, β, γ) state, res : α result option, c : α word, n : num_set # num_set), with the single conjunction premise word_state_rel reachable s t /\\ res ≠ SOME Error /\\ gc_no_new_locs s.gc_fun, then alloc c n s = (res, s1) implies an exists t1 with alloc c n t = (res, t1), word_state_rel reachable s1 t1, and dest_result_loc res subset of domain reachable. Lean binds the same seven in that order, keeps the conjunction premise whole, and keeps the existential and all three conclusions; destResultLoc is the tagged predicate (Nat -> Prop), rendered as a Set Nat subset of sptDomainSet reachable. The state carrier is the tagged WordSemStateFiniteExact with HolFiniteMapExact fpRegs/store fields named by fmap_as_finite_support (same-module witness in WordElimStateRelSupport); words use positive BitVecs. The proof follows HOL: the cut results agree from locals equality, the set_store AllocSize/push_env states stay related using getStore_update and stackListRearrangeLemma (whose independent right payload types fixed for the typed capture), gc/pop_env transfer by the tagged word_state_rel_gc and word_state_rel_pop_env, getStore and hasSpace agree from the relation, and the two success branches use the related popped state or an untagged flushState_true helper. Length: the theorem is 142 lines including docstring against HOL's 77 lines (853-929, 1.8x); the two untagged helpers add 115 lines (257 total, 3.3x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
   "hol_name": "word_state_rel_assign_SOME",
   "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/StateRel.lean",
   "lean_name": "wordStateRel_assign_SOME",
@@ -155141,7 +155428,7 @@
   "lean_name": "stackListRearrangeLemma",
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison against stack_list_rearrange_lemma_typed: HOL's explicit quantifiers are s, dr, locs, opt and lsz, with the free variable n bound last, and the theorem states that domain (get_locals s.locals) and domain (get_stack s.stack) being inside dr implies the domain of the stack obtained by pushing StackFrame lsz (toAList (inter s.locals n)) (list_rearrange (s.permute 0) (sort key_val_compare (toAList (inter s.locals locs)))) opt is inside dr. Lean binds the same six in that order and keeps the same premise conjunction and conclusion; dr is a Nat predicate as in the tagged get_stack_hd_thm, the cut sets are sptToAList (sptInter s.locals n) and (wordSemEnvToList (sptInter s.locals locs) s.permute).1, which is the tagged env_to_list_def rendering that push_env uses, and the frame is the tagged StackFrame carrier. The proof follows HOL: get_stack of the frame splits into the two cut sets plus the tail, and each cut set's locations are traced back through get_num_wordloc_alist_thm, MEM_toAList and domain_get_locals_lookup, with wordSemEnvToList_mem_iff supplying the rearrangement membership. Words use positive BitVecs. Two signature-sweep flags are documented false positives. The A flag (HOL premise conjunction count 1, Lean 0) is because HOL's two conjunct premises are parenthesized as a single Lean hypothesis, which the sweep does not count as top level. The C flag arises because the sweep's quantifier regex stops at the first ')' inside HOL's type annotation (s :(α, β, γ) state), so it treats only s as explicit and then matches the substring 'F' of StackFrame as a free variable; Lean's actual order is the type binders, then HOL's explicit s, dr, locs, opt, lsz, then the free n."
+  "reviewer": "Source comparison against stack_list_rearrange_lemma_typed: HOL's explicit quantifiers are s, dr, locs, opt and lsz, with the free variable n bound last, and the theorem states that domain (get_locals s.locals) and domain (get_stack s.stack) being inside dr implies the domain of the stack obtained by pushing StackFrame lsz (toAList (inter s.locals n)) (list_rearrange (s.permute 0) (sort key_val_compare (toAList (inter s.locals locs)))) opt is inside dr. Lean binds the same six in that order and keeps the same premise conjunction and conclusion; dr is a Nat predicate as in the tagged get_stack_hd_thm, the cut sets are sptToAList (sptInter s.locals n) and (wordSemEnvToList (sptInter s.locals locs) s.permute).1, which is the tagged env_to_list_def rendering that push_env uses, and the frame is the tagged StackFrame carrier. The proof follows HOL: get_stack of the frame splits into the two cut sets plus the tail, and each cut set's locations are traced back through get_num_wordloc_alist_thm, MEM_toAList and domain_get_locals_lookup, with wordSemEnvToList_mem_iff supplying the rearrangement membership. The typed capture binds the two right trees with independent payload types (locs : δ num_map, n : ε num_map); Lean keeps them independent as Spt LocsType and Spt NType. Words use positive BitVecs. Two signature-sweep flags are documented false positives. The A flag (HOL premise conjunction count 1, Lean 0) is because HOL's two conjunct premises are parenthesized as a single Lean hypothesis, which the sweep does not count as top level. The C flag arises because the sweep's quantifier regex stops at the first ')' inside HOL's type annotation (s :(α, β, γ) state), so it treats only s as explicit and then matches the substring 'F' of StackFrame as a free variable; Lean's actual order is the type binders, then HOL's explicit s, dr, locs, opt, lsz, then the free n."
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
@@ -155615,6 +155902,68 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["s"],
   "reviewer": "Source comparison with the exported typed capture t_walkstar_set_tids_typed: ∀(s :num |-> infer_t) (t :infer_t) (t' :infer_t). t_wfs s ∧ inf_set_tids_subst (tids :num -> bool) s ∧ inf_set_tids_subset tids t ∧ t_walkstar s t = t' ⇒ inf_set_tids_subset tids t'. Lean tWalkstarSetTids keeps the binder order s t t' followed by the free HOL variable tids, keeps HOL's four-conjunct premise as one hypothesis, and renders the conclusion as infSetTidsSubset tids t'. Proof is 55 lines against HOL's 14 (Q27: about 4x, disclosed): induction over t_walkstar_ind, with the app case of the variable walk going through the tagged tWalkSetTids. The signature sweep flags this row under A because the conjunction premise is kept as one hypothesis; no conjunct is dropped. Round 3 statement update: HOL's conjunction premise is kept as one Lean hypothesis (AGENTS.md B1), destructured in the proof."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "t_unify_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsUnify.lean",
+  "lean_name": "tUnifySetTids",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s", "s0"],
+  "reviewer": "Source comparison with the exported typed capture t_unify_set_tids_typed: the theorem is the conjunction of the type case ∀(s :num |-> infer_t) (t1 :infer_t) (t2 :infer_t). t_wfs s ⇒ ∀(s' :num |-> infer_t). inf_set_tids_subst tids s ∧ inf_set_tids_subset tids t1 ∧ inf_set_tids_subset tids t2 ∧ t_unify s t1 t2 = SOME s' ⇒ inf_set_tids_subst tids s' and the list case ∀(s) (ts1 ts2). t_wfs s ⇒ ∀s'. inf_set_tids_subst tids s ∧ EVERY (inf_set_tids_subset tids) ts1 ∧ EVERY (inf_set_tids_subset tids) ts2 ∧ ts_unify s ts1 ts2 = SOME s' ⇒ inf_set_tids_subst tids s'. Lean tUnifySetTids binds the shared free HOL variable tids as one outer parameter, then keeps the binder order s t1 t2, the tWfs s implication, then s' (alpha-renamed s0 to avoid a prime-suffixed witness name) in each conjunct, keeps each HOL conjunction as one hypothesis, renders t_unify/ts_unify as tUnifyModel/tsUnifyModel, EVERY as ∀ t ∈ ts, and bounds s and s0 as canonical HolFiniteMapExact carriers with same-module codec witnesses holFmapAsFiniteSupportParamWitness_tUnifySetTids_s and _s0. Proof follows the encoded unifier: closedTids on Term Atom mirrors infSetTidsSubset via closedTids_encodeType/closedTids_encodeList, closedSubst on encodeSubst mirrors infSetTidsSubst, tunifyAuxClosed preserves it by tunifyAuxInd using vwalkEq/tunifyAuxEquation, and tsUnifyModelSetTids inducts on both lists with tUnifyWfs. The unification model is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_unify unspecified and Lean makes a choice. The signature sweep flags this row under A because HOL's premise conjunction sits inside the two-conjunct conclusion; no conjunct is dropped. Length note: HOL is 27 lines (3550-3576); with pure_add_constraints_set_tids (13 lines) the pair is 40; the Lean file totals 380 lines including helpers and witnesses (about 9.5x the pair)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "pure_add_constraints_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsUnify.lean",
+  "lean_name": "pureAddConstraintsSetTids",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["s1", "s2"],
+  "reviewer": "Source comparison with the exported typed capture pure_add_constraints_set_tids_typed: ∀(s1 :num |-> infer_t) (ls :(infer_t # infer_t) list) (s2 :num |-> infer_t). t_wfs s1 ∧ EVERY (inf_set_tids_subset (tids :num -> bool)) (MAP FST ls) ∧ EVERY (inf_set_tids_subset tids) (MAP SND ls) ∧ inf_set_tids_subst tids s1 ∧ pure_add_constraints s1 ls s2 ⇒ inf_set_tids_subst tids s2. Lean pureAddConstraintsSetTids keeps the binder order s1 ls s2 and binds the free HOL variable tids after them, keeps HOL's four-conjunct premise as one hypothesis, renders EVERY over MAP FST/MAP SND as ∀ t ∈ ls.map Prod.fst and ∀ t ∈ ls.map Prod.snd (using Prod.fst/Prod.snd projections), and bounds s1 and s2 as canonical HolFiniteMapExact carriers with witnesses _s1 and _s2. Proof inducts on ls using tUnifyModelSetTids and tUnifyWfs. The constraint model uses tUnifyModel, equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify unspecified and Lean makes a choice. Length note: HOL is 13 lines (3578-3590); the Lean file totals 380 lines shared with tUnifySetTids (29.2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "generalise_inf_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/GeneraliseInfTids.lean",
+  "lean_name": "generaliseInfSetTids",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["c", "f"],
+  "reviewer": "Source comparison with the exported typed capture generalise_inf_set_tids_typed: the conjunction of ∀(d :infer_t) (a b :num) (c :num |-> num) (e :num) (f :num |-> num) (g :infer_t). generalise a b c d = (e,f,g) ⇒ inf_set_tids g = inf_set_tids d and ∀(d :infer_t list) (a b :num) (c :num |-> num) (e :num) (f :num |-> num) (g :infer_t list). generalise_list a b c d = (e,f,g) ⇒ LIST_REL (inv_image $= inf_set_tids) d g. Lean generaliseInfSetTids keeps both binder orders d a b c e f g, renders generalise/generalise_list as the canonical generaliseMap/generaliseListMap and LIST_REL (inv_image $= inf_set_tids) as List.Forall₂ (fun x y => infSetTids x = infSetTids y). The maps c and f use the canonical HolFiniteMapExact carrier with same-module codec witnesses holFmapAsFiniteSupportParamWitness_generaliseInfSetTids_c and _f. Proof is mutual structural recursion on the type and list, matching HOL's induction; the de Bruijn, variable and wildcard cases preserve the empty identifier set, the application case uses the list relation to equate infSetTidsList. The signature sweep flags this row under A because HOL's premise conjunction sits inside the two-conjunct conclusion; no conjunct is dropped. Length note: HOL is 17 lines (3951-3967); the Lean file totals 138 lines including helpers and witnesses (about 8.1x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "constrain_op_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsConstrain.lean",
+  "lean_name": "constrainOpSetTids",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with the exported typed capture constrain_op_set_tids_typed: constrain_op (l :loc_err_info) (op :op) (ts :infer_t list) (st :infer_st) = ((M_success t :infer_t), st') ∧ EVERY (inf_set_tids_subset tids) ts ∧ inf_set_tids_subst tids st.subst ∧ t_wfs st.subst ∧ prim_tids T tids ⇒ inf_set_tids_subset tids t ∧ inf_set_tids_subst tids st'.subst. Lean constrainOpSetTids keeps the first-occurrence binder order l op ts st t st' tids, keeps the whole HOL premise conjunction as one hypothesis, renders EVERY as ∀ x ∈ ts, prim_tids T as primTids true, and the operator constraint as constrainOpModel. The fmap_as_finite_support qualifier names the owning InferState.subst field with the module re-exported canonical witness holFmapAsFiniteSupportWitness. Proof uses constrainOpSuccess to enumerate the successful disjuncts and a finite-pass tactic walk with tidsSubstMapStep/tidsWfsMapStep based on the tagged t_unify_set_tids and tUnifyWfs, plus primitive tag facts. The constraint model uses tUnifyModel, equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify unspecified and Lean makes a choice. The signature sweep does not flag this row. Length note: HOL is 39 lines (3712-3750); the Lean files InfTidsYields and InfTidsConstrain total 696 lines including shared helpers, the shared tids_step macro and the finite-pass tactic walk (about 17.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_p_inf_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsInferP.lean",
+  "lean_name": "inferPInfSetTids",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with the exported typed capture infer_p_inf_set_tids_typed: the conjunction of ∀(l :loc_err_info) (cenv :inf_env) (p :pat) (st :infer_st) (t :infer_t) (env :(mlstring # infer_t) list) (st' :infer_st). infer_p l cenv p st = ((M_success (t,env)),st') ⇒ prim_tids T (tids :num -> bool) ∧ inf_set_tids_ienv tids cenv ∧ inf_set_tids_subst tids st.subst ∧ t_wfs st.subst ⇒ inf_set_tids_subset tids t ∧ EVERY (inf_set_tids_subset tids ∘ SND) env ∧ inf_set_tids_subst tids st'.subst and the analogous infer_ps conjunct. Lean inferPInfSetTids binds the shared free HOL variable tids as one outer parameter, keeps both binder orders l cenv p st t env st' and l cenv ps st ts env st', keeps HOL's four-conjunct premise as one hypothesis in order, renders EVERY (inf_set_tids_subset tids ∘ SND) env as ∀ e ∈ env, infSetTidsSubset tids e.2, and renders infer_p/infer_ps/subst through the owning InferState carrier with module witness holFmapAsFiniteSupportWitness. Proof is a mutual structural YieldsT walk over the pattern and list recursors using the shared InfTidsYields combinators and typeSubstListSubsetOf. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; the t_wfs st.subst premise is HOL's own, so the runs only use well-formed substitutions, where the models equal HOL's definitions. Length note: HOL is 115 lines (3596-3710); the Lean theorem is 30 lines and the module totals 281 lines including helpers and witness (about 2.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_e_inf_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsInferE.lean",
+  "lean_name": "inferEInfSetTids",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with the exported typed capture infer_e_inf_set_tids_typed: the conjunction of ∀(l :loc_err_info) (cenv :inf_env) (p :exp) (st :infer_st) (t :infer_t) (st' :infer_st). infer_e l cenv p st = ((M_success t),st') ⇒ prim_tids T (tids :num -> bool) ∧ inf_set_tids_ienv tids cenv ∧ inf_set_tids_subst tids st.subst ∧ t_wfs st.subst ⇒ inf_set_tids_subset tids t ∧ inf_set_tids_subst tids st'.subst, the infer_es conjunct with EVERY (inf_set_tids_subset tids) ts, the infer_pes conjunct with the extra inf_set_tids_subset tids t1/t2 premises and only the substitution conclusion, and the infer_funs conjunct. Lean inferEInfSetTids binds the shared free HOL variable tids as one outer parameter, keeps all four binder orders l cenv p st t st', l cenv ps st ts st', l cenv ps t1 t2 st st', l cenv funs st ts st', keeps each HOL premise conjunction as one hypothesis in HOL order, renders EVERY as ∀ t ∈ ts, and renders the inference models and subst fields through InferState with module re-exported witness. Proof is a mutual structural YieldsT walk over the expression, list, pattern-clause and function-list recursors using the shared InfTidsYields combinators, constrainOpSetTids and the tagged infer_p set-tids theorem. The underlying inference model definitions are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice; the t_wfs st.subst premise is HOL's own, so the runs only use well-formed substitutions, where the models equal HOL's definitions. Length note: HOL is 198 lines (3752-3949); the Lean theorem is 54 lines and the module totals 625 lines including helpers and witness (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+  "hol_name": "infer_d_inf_set_tids",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/InfTidsInferD.lean",
+  "lean_name": "inferDeclInfSetTids",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the exported typed capture infer_d_inf_set_tids_typed: the conjunction of ∀(d :dec) (ienv :inf_env) (st :infer_st) (ienv' :inf_env) (st' :infer_st). infer_d ienv d st = ((M_success ienv'),st') ∧ start_type_id ≤ st.next_id ∧ inf_set_tids_ienv (count st.next_id) ienv ⇒ inf_set_tids_ienv (count st'.next_id) ienv' and the infer_ds conjunct. Lean inferDeclInfSetTids keeps both binder orders d ienv st ienv' st' and ds ienv st ienv' st' and HOL's three-part premise as one hypothesis in order. HOL's count n is the predicate {m | m < n}, rendered as fun id => id < n pointwise. Proof is a mutual structural walk over the declaration and declaration-list recursors using the tagged infer_p/e set-tids theorems, tUnifySetTids, pureAddConstraintsSetTids, tWalkstarSetTids, generaliseInfSetTids, typeNameCheckSubstThm, setTidsSubsetTypeNameSubst, the constructor-environment identifier bound and infSetTidsExtendDecIenv. infer_d equals HOL's definition on every input: it resets the substitution to the empty map before using it, so no ill-formed substitution reaches t_unify or t_walkstar; no extra t_wfs premise is added, as in HOL. No fmap qualifier is needed because the statement never exposes a subst map field. Length note: HOL is 176 lines (4027-4202); the Lean theorem is 20 lines and the module totals 700 lines including helpers (about 4.0x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
@@ -157400,6 +157749,42 @@
   "lean_name": "traceOracle",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared trace_oracle_def_typed (scripts/hol-probes/ffi_trace_oracle_typed_probe.out): ∀ s io_trace conf input. trace_oracle s io_trace conf input = case LHD io_trace of NONE => Oracle_final FFI_failed | SOME (IO_event s' conf' bytes2) => if s = s' ∧ MAP FST bytes2 = input ∧ conf = conf' then Oracle_return (THE (LTL io_trace)) (MAP SND bytes2) else Oracle_final FFI_failed. Lean keeps the same binder order and carrier types (ffiname, io_event llist, two word8 lists) and returns the io_event llist oracle_result; LHD/LTL are HolLList.lhd/HolLList.ltl, THE is the reviewed holThe with the trace type's own inhabitedness supplied inside the body, MAP FST/MAP SND are List.map Prod.fst/Prod.snd, and the conjunction keeps the source order s = s', bytes input, configuration. No quantifier, hypothesis, or side condition is added."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "simpleIO",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "SimpleIO",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with simpleIO_typed in simple_io_typed_probe.out (replayed from the pinned source over ffiTheory and llist because simpleIOTheory is unbuilt): recordtype.simpleIO::word8 llist -> word8 llist -> simpleIO with fields input and output in that order. Lean structures SimpleIO with input and output : HolLList (BitVec 8); fixed word8 is BitVec 8 and HOL llist is HolLList. No field or constructor is changed. Length note: HOL is 3 lines (8-10); Lean is 4 lines."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "isEof_def",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "simpleIOIsEof",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with isEof_def_typed in simple_io_typed_probe.out: ∀ st : simpleIO, conf input : word8 list. isEof st conf input = case input of [] => Oracle_final FFI_failed | x::xs => Oracle_return st ((if st.input = [||] then 1w else 0w)::xs). Lean keeps binder order and types (SimpleIO, two List (BitVec 8)); [], Oracle_final FFI_failed and Oracle_return render as match [], .final .failed and .ret; [||] is HolLList.lnil; 1w/0w are fixed (1 : BitVec 8)/0. The unused condition flag x is preserved. Length note: HOL is 6 lines (12-17); Lean is 7 lines (about 1.2x)."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "getChar_def",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "simpleIOGetChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with getChar_def_typed in simple_io_typed_probe.out: ∀ st : simpleIO, conf input : word8 list. getChar st conf input = case input of [] => Oracle_final FFI_failed | x::xs => case LHD st.input of NONE => Oracle_final FFI_failed | SOME y => Oracle_return (st with input := THE (LTL st.input)) (y::xs). Lean keeps binder order, types and case order; LHD/LTL are HolLList.lhd/HolLList.ltl; THE is the reviewed holThe with a local Nonempty instance supplied by HolLList.lnil, as in traceOracle; the record update keeps input and the returned bytes are y::xs. The unused head x is preserved. Length note: HOL is 10 lines (19-28); Lean is 11 lines (about 1.1x)."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "putChar_def",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "simpleIOPutChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with putChar_def_typed in simple_io_typed_probe.out: ∀ st : simpleIO, conf input : word8 list. putChar st conf input = case input of [] => Oracle_final FFI_failed | x::v1 => Oracle_return (st with output := x:::st.output) input. Lean keeps binder order and types; x:::st.output is HolLList.lcons x st.output; the return payload is the unchanged input list; the match binds the unused tail as _. Length note: HOL is 6 lines (30-35); Lean is 6 lines (1.0x)."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "exit_def",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "simpleIOExit",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with exit_def_typed in simple_io_typed_probe.out: ∀ st : simpleIO, conf input : word8 list. (exit st conf input : α oracle_result) = (Oracle_final FFI_diverged : α oracle_result). Lean keeps the same three term binders with the independent result-state type α, returning HolOracleResult α = .final .diverged; the unused st/conf/input arguments are retained. No word or finite-map carrier appears. Length note: HOL is 3 lines (37-39); Lean is 4 lines (about 1.3x)."
+},
+{
+  "hol_path": "cakeml/semantics/ffi/simpleIOScript.sml", "hol_name": "simpleIO_oracle_def",
+  "lean_path": "Flapjack/FfiSimpleIO.lean", "lean_name": "simpleIOOracle",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with simpleIO_oracle_def_typed in simple_io_typed_probe.out: ∀ s : string, st : simpleIO, conf input : word8 list. simpleIO_oracle s st conf input = if s = \"isEof\" then isEof st conf input else if s = \"getChar\" then getChar st conf input else if s = \"putChar\" then putChar st conf input else if s = \"exit\" then exit st conf input else Oracle_final FFI_failed. HOL string is char list, rendered as List HolChar; each literal is (ofString ...).explode; the comparisons keep the source order, all calls use the SimpleIO result, and the final branch is .final .failed. No hypothesis or side condition is added. Length note: HOL is 8 lines (41-48); Lean is 8 lines (1.0x)."
 },
 {
   "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
@@ -181090,6 +181475,13 @@
   "reviewer": "Source comparison with letrec_lemma2_typed in infer_sound_probe.out: HOL binds funs_ts, l (independent alpha # beta # gamma), l', s and s' (named s0 in Lean to avoid a prime-suffixed witness name), with one conjunction premise of (forall t1 t2. t_walkstar s t1 = t_walkstar s t2 implies t_walkstar s' t1 = t_walkstar s' t2), LENGTH funs_ts = LENGTH l, LENGTH funs_ts = LENGTH l' and the MAP equality, concluding the MAP2 equality with convert_t/t_walkstar at s0. Lean renders MAP2 as List.zipWith and keeps the result element type SemanticT on the converted fresh-uvar side. The same-module witnesses holFmapAsFiniteSupportParamWitness_letrecLemma2_s and _s0 cover the canonical maps. The walkstar model used here is equal to HOL's definition for well-formed substitutions only; outside t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice; this lemma carries no t_wfs premise. Length note: HOL is 21 lines from the Theorem line through QED (13-33); Lean is 40 lines (about 1.9x)."
 },
 {
+  "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "infer_d_sound",
+  "lean_path": "Flapjack/Compiler/Inference/InferSound/Declaration.lean", "lean_name": "inferDSound",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "reviewer": "Source comparison with infer_d_sound_typed in infer_sound_probe.out: two conjuncts, for one declaration d (and a list ds) with binders tenv ienv st1 st2 ienv' in HOL order. Each conjunct has the single conjunction premise infer_d (or infer_ds) ienv d st1 = (M_success ienv', st2) ∧ env_rel tenv ienv ∧ start_type_id ≤ st1.next_id and concludes type_d T tenv d (set_ids st1.next_id st2.next_id) (ienv_to_tenv ienv') (or type_ds for ds). Lean renders T as true, M_success as Exc.success, env_rel as envRelModel, set_ids as setIds, ienv_to_tenv as ienvToTenv and uses inferDeclModel/inferDeclsModel and TypeD/TypeDs. The fmap_as_finite_support_relation qualifier names the InferState.subst field, with same-module carrier witness holFmapAsFiniteSupportRelationWitness_InferState; there are no standalone map binders or existential maps in this statement. The inference, unification and walkstar models are equal to HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves t_unify/t_walkstar unspecified and Lean makes a choice. This theorem has no t_wfs premise, as in HOL; runs that use the substitution start from init_infer_state, so the substitutions involved are well formed as a consequence. Proof: private mutual inferDSoundDecl/inferDSoundDecls induction on the declaration structure, with dlet using inferESound, inferPSound, generaliseComplete, generaliseSubstExist, inferPEComplete, inferETypePEDeterm and the success laws; dletrec using inferFunsModelSound, inferFunsComplete, envRelSoundMerge0, generaliseComplete and generaliseSubstExist; dtype, dtabbrev, dexn, dmod and dlocal handled from their checks and the source constructors; small private helpers cover check lists, dependent getElem rewrites, finite-map witnesses and the output-environment conversions. Length note: HOL is 586 lines from the Theorem line through QED (136-721); the Lean file totals 1660 lines including private helpers, witnesses and case proofs (about 2.8x), disclosed over 2x."
+},
+{
   "hol_path": "cakeml/compiler/inference/proofs/inferSoundScript.sml", "hol_name": "sub_completion_empty",
   "lean_path": "Flapjack/Compiler/Inference/InferSound.lean", "lean_name": "subCompletionEmpty",
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
@@ -181292,5 +181684,110 @@
   "fmap_as_finite_support_relation": ["InferState.subst"],
   "fmap_as_finite_support_existentials": ["s"],
   "reviewer": "Source comparison with infer_funs_complete_typed in type_eDeterm_probe.out: free variables ienv, tenv, bindings, tvs, funs, loc, ss in first-occurrence order; the four premises are one conjunction including env_rel_complete FEMPTY ienv tenv Empty, tenv_ok, ienv_ok {}, and type_funs tenv (bind_var_list 0 bindings (bind_tvar tvs Empty)) funs bindings. The existentials are funs_ts, st, st', constr and final completion s. MAP2 for the function environment is rendered with List.zipWith, COUNT_LIST with List.range, and ZIP with List.zip; the init_infer_state update retains (initInferState ss).nextUvar + LENGTH funs, and MAP SND bindings equals the mapped converted funs_ts. InferState.subst has the same-module relation witness holFmapAsFiniteSupportRelationWitness_InferState; existential s has witness holFmapAsFiniteSupportExistentialWitness_inferFunsComplete_s. HolFiniteMapExact.holEmpty is the canonical FEMPTY rendering. tUnifyModel/tWalkstar/completion/evaluation models equal HOL only under tWfs; this theorem has no t_wfs premise, as in HOL; the runs start from init_infer_state, so the substitutions involved are well formed as a consequence. The proof builds the initial extension with extendMultiProps, discharges infer_e_complete's TypeFuns branch via envRelCompleteBindList, and swaps constraints to obtain the final state and completion. No other statement difference. Length note: HOL is 185 lines from the Theorem line through QED (452-636). Lean is 556 lines including private helpers and witnesses (about 3.0x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferCompleteScript.sml", "hol_name": "infer_d_complete_canon",
+  "lean_path": "Flapjack/Compiler/Inference/InferComplete/Declaration.lean", "lean_name": "inferDCompleteCanon",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "reviewer": "Source comparison with the typed capture infer_d_complete_canon_typed in infer_complete_probe.out: two conjuncts with explicit binders d n tenv ids tenv' ienv st1 and ds n tenv ids tenv' ienv st1 in HOL order. The premise is one conjunction of type_d_canon/type_ds_canon, env_rel, inf_set_tids_ienv (count n) as membership below n, st1.next_id = n, and start_type_id <= n; the conclusion existentially binds ienv' st2 with env_rel tenv' ienv', next_id = st1.next_id + ids, and infer_d/infer_ds success. Lean keeps the binder order, M_success as Exc.success, count n as fun id => id < n, and represents the inference and completion models with the canonical finite-map carrier. The relation qualifier names InferState.subst with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState. The declaration inference, completion, unification, unification-model and walkstar models equal HOL's definitions on well-formed substitutions only; the theorem adds no t_wfs premise, as in HOL. The proof covers all TypeDCanon/TypeDsCanon constructors in Declaration.lean, with the large Dlet and Dletrec cases in DeclarationLet.lean and DeclarationLetrec.lean and shared list/environment helpers in DeclarationCommon.lean. Length note: HOL is 765 lines from the Theorem line through QED (610-1374); the four Lean modules total 2115 lines including helpers and witnesses (about 2.8x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/proofs/inferCompleteScript.sml", "hol_name": "infer_ds_complete",
+  "lean_path": "Flapjack/Compiler/Inference/InferComplete/Declaration.lean", "lean_name": "inferDsComplete",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["InferState.subst"],
+  "reviewer": "Source comparison with the typed capture infer_ds_complete_typed in infer_complete_probe.out: binders tenv ds ids tenv' ienv st1 in first-occurrence order; ids is a Set Nat (Lean's rendering of HOL num -> bool), type_ds true tenv ds ids tenv', env_rel tenv ienv, inf_set_tids_ienv (count st1.next_id) ienv, set_tids_tenv (count st1.next_id) tenv, DISJOINT ids (count st1.next_id) as Disjoint ids (fun id => id < st1.next_id), and start_type_id <= st1.next_id form one conjunction premise. The conclusion existentially binds g mapped_tenv' ienv' st2 and conjoins infer_ds success, tenv_equiv (remap_tenv g tenv') mapped_tenv', env_rel mapped_tenv' ienv', and st2.next_id = st1.next_id + CARD ids, rendered with ids.ncard; the proof applies type_d_type_d_canon with the identity map and then infer_d_complete_canon, choosing the remapping function extendBij id g ids st1.nextId as g. The relation qualifier names InferState.subst with the same-module witness holFmapAsFiniteSupportRelationWitness_InferState. The inference and completion models equal HOL's definitions on well-formed substitutions only; no t_wfs premise is added, as in HOL. Length note: HOL is 69 lines from the Theorem line through QED (1376-1444); Lean is 55 lines (about 0.8x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml", "hol_name": "evaluate_history_irrelevance",
+  "lean_path": "Flapjack/EvaluateProps/History.lean", "lean_name": "evaluateHistoryIrrelevance",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_history_irrelevance_typed in evaluate_props_typed_probe.out: three conjuncts over evaluate/evaluate_match/evaluate_decs, each with HOL binder order (state, environment, expression list or value/pes/err_v or declarations, result state, result), the single run equation premise, and the existential new_io with the equation st'.ffi.io_events = st.ffi.io_events ++ new_io and the forall l replay conclusion. Lean keeps the curried evaluator, HolIoEvent, the independent FFI type variable, the literal record update st with ffi := st.ffi with ioEvents := l in the statement, and the short-circuit implication shape; the proof-only helper replayState merely names that update and is not a representation qualifier. The proof follows full_evaluate_ind with one case per constructor in the same module; there is no statement difference. Evaluation inherits reals_as_rational_cuts through the evaluator dispatcher; see SOUNDNESS item 8. Length note: HOL is 34 lines from the Theorem line through QED (1190-1223); the Lean file is 1470 lines including the induction predicates and private constructor helpers (about 43x overall, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml", "hol_name": "evaluate_add_history",
+  "lean_path": "Flapjack/EvaluateProps/History.lean", "lean_name": "evaluateAddHistory",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_add_history_typed in evaluate_props_typed_probe.out: two conjuncts for evaluate and evaluate_match, each universally quantifying state, environment, expression list or value/pes/err_v, result state and result; the premise evaluates from st with ffi.io_events := [] and the conclusion relates evaluate st env ... to the result with ffi.io_events := st.ffi.io_events ++ st'.ffi.io_events. Lean keeps HOL's binder order, the literal record updates in the statement, the single equation premise and the event-list concatenation; the proof applies the expression and match conjuncts of evaluateHistoryIrrelevance to the empty-log run and replays at the original state history. There is no statement difference. Evaluation inherits reals_as_rational_cuts through the evaluator dispatcher; see SOUNDNESS item 8. Length note: HOL is 20 lines from the Theorem line through QED (1225-1244); Lean is 42 lines using evaluateHistoryIrrelevance (about 2.1x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/inference/inferScript.sml", "hol_name": "constrain_op_error_msg_sanity",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Primitive.lean", "lean_name": "constrainOpErrorMsgSanity",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["subst"],
+  "reviewer": "Source comparison with constrain_op_error_msg_sanity_typed in infer_defs_typed_probe.out: explicit binders l op args s l' s' msg in HOL order, the single conjunction premise LENGTH args = SND (op_to_string op) and constrain_op l op args s = M_failure (l', msg), and the disjunction IS_PREFIX (explode msg) \"Type mismatch\" \\/ IS_PREFIX (explode msg) \"Unsafe\" \\/ IS_PREFIX (explode msg) \"Thunk\". Lean keeps the binder order, arrow premise shape, option location and mlstring message carriers, renders LENGTH as List.length, SND as .2, op_to_string as Core.opToString, M_failure as Exc.failure, and HOL's IS_PREFIX reversal as (ofString \"...\").explode <+: msg.explode with the three prefixes in the same order. The InferState carrier with its HolFiniteMapExact subst field is covered by the existing same-module witness holFmapAsFiniteSupportWitness; tUnifyModel and tWalkstar equal HOL's definitions on well-formed substitutions only, and this theorem adds no t_wfs premise, as HOL has none. The proof splits the simple branch using opSimpleConstraints length and addConstraintsModel failure prefix lemmas, handles each non-simple constrainOpModel branch by the corresponding failwith or monadic failure prefix helper, and discharges the arity fallback branch from hlen and the split pattern hypotheses. No statement difference. Length note: HOL is 41 lines from the Theorem line through QED (811-851); the Lean theorem is 95 lines plus the 230 lines of private failure-prefix helpers in the same module (325 lines total, about 7.9x overall, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
+  "hol_name": "word_removal_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/Removal/Lemma.lean",
+  "lean_name": "wordRemovalLemma",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "set_as_list_canonical": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with word_removal_lemma_typed in word_elim_proof_typed_probe.out: HOL binds program, state, result, new_state, reachable and removed_state in that order, with one conjunction premise in HOL's order (evaluate, non-error, word_state_rel, gc_no_new_locs, no_install, both no_install_code conjuncts, find_word_ref domain subset and code_closed) and the exists s with evaluate removed_state = (result, s), word_state_rel reachable new_state s and dest_result_loc result subset domain reachable. Lean binds the same six in that order, keeps the whole conjunction as one hypothesis and the exists and three conclusions in HOL's order; evaluate is the tagged wordSem evaluate, find_word_ref is findWordRef, no_install is noInstallSubprogsHOL and word_state_rel is the tagged wordStateRel. The state carrier is the tagged WordSemStateFiniteExact whose fpRegs/store fields are the canonical HolFiniteMapExact maps, named by fmap_as_finite_support with the same-module witness holFmapAsFiniteSupportWitness in namespace WordElimLemmaSupport; words use positive BitVecs. set_as_list_canonical records the canonical enumeration order of the set-to-list users the statement depends on. The proof is the assembled rebound evaluate_ind over the untagged case lemmas in the Removal/ files (Leaves, StoreConsts, ShareInst, Ffi, Control, Call) and the helper definitions in Common.lean; each case lemma is a direct translation of the corresponding HOL Resume case. Because evaluate reaches the tagged inst rendering, the declaration inherits reals_as_rational_cuts (SOUNDNESS item 8). Length note: HOL is 671 lines from the Theorem line through QED including all Resume cases (931-1601); Lean is 4323 lines across all Removal/ files including the untagged case lemmas, relation helpers and docstrings (about 6.4x), disclosed over 2x."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_elimProofScript.sml",
+  "hol_name": "word_removal_thm",
+  "lean_path": "Flapjack/Compiler/Backend/WordElim/Proofs/Removal/Lemma.lean",
+  "lean_name": "wordRemovalThm",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "set_as_list_canonical": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with word_removal_thm_typed in word_elim_proof_typed_probe.out: HOL explicitly quantifies start, state, result, new_state, r, reachable and code1, where r : delta is one unused quantified variable of an independent type; Lean omits r per the unused-binder rule and binds start, state, result, new_state, reachable and code1 in HOL's remaining order. The premise is one conjunction in HOL's order: evaluate (Call NONE (SOME start) [0] NONE) = (result, new_state), non-error, state.code = fromAlist code1, find_loc_state domain subset domain reachable, gc_no_new_locs, reachable = closure_spt (insert start () LN) (analyse_word_code code1), ALL_DISTINCT (MAP FST code1) and no_install_code; the conclusion is exists s with the same call evaluated from state with code replaced by fromAlist (remove_word_code reachable code1) returning (result, s). Lean keeps the conjunction and existential, renders fromAList as sptFromAList, closure_spt as closureTotal, remove_word_code as removeWordCode, ALL_DISTINCT MAP FST as Nodup, find_loc_state as findLocState and domain as sptDomainSet. The state carrier is the tagged WordSemStateFiniteExact with canonical HolFiniteMapExact fpRegs/store fields named by fmap_as_finite_support (same-module witness wordRemovalLemma's WordElimLemmaSupport witness), words use positive BitVecs, and set_as_list_canonical records the canonical enumeration order of find_loc_state's set-to-list users. The proof applies wordRemovalLemma with removedState := state with code := sptFromAList (removeWordCode reachable code1): wordStateRel holds by the helper lookup_removeWordCode_of_reachable, codeClosed by closureTotal_reachable and transitivity of isReachable, the reference domain by closureTotal_reachable at the root start, and no_install_code on the removed code by the two lookup helpers for removeWordCode. Because evaluate reaches the tagged inst rendering, the declaration inherits reals_as_rational_cuts (SOUNDNESS item 8). Length note: HOL is 59 lines from the Theorem line through QED (1605-1663); Lean is 159 lines including the two lookup helper lemmas and docstring (about 2.7x), disclosed over 2x. The signature-sweep E flag from the omitted vacuous r is documented here."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/loopPropsScript.sml",
+  "hol_name": "cut_res_add_clock",
+  "lean_path": "Flapjack/Pancake/Semantics/LoopProps/EvaluateClockExact.lean",
+  "lean_name": "cutResAddClockGenericHOL",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["globals"],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with cut_res_add_clock_typed and cut_res_add_clock_vars in loop_props_local_typed_probe.out: HOL binds ck, r, q, s, res, l in that order, with l : δ sptree$num_map, res/q : α result option and s/r : (β, γ) state, and concludes the ck + clock update equation under the single conjunction premise cut_res l (res,s) = (q,r) \\/\\ q <> SOME TimeOut. Lean keeps the same binder order and single conjunction, with independent stateWidth (β), resultWidth (α) and live-map value type δ; cutResGeneric is the generic HOL cut_res shape and cutState is the generic live-map cut_state. The loop state carrier's globals finite map uses canonical HolFiniteMapExact with its same-module witness, and the positive state/result word widths use BitVec widths with NeZero. The older width-specialised cutResAddClockHOL remains untagged for callers. Binder order follows HOL's free_vars order in cut_res_add_clock_vars (ck,r,q,s,res,l); the signature sweep D flag is a false positive because the typed capture prints the free variables in a different textual order. Length note: HOL is 9 lines from the Theorem line through QED (969-977); Lean is 12 lines for the theorem plus the 36-line private cutResGeneric_add_clock helper (48 lines total, about 5.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_set_MAX_LIST",
+  "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps/MaxSetAlist.lean",
+  "lean_name": "maxSetSetOfMem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pan_commonPropsScript.sml:631 and the typed replay max_set_MAX_LIST_typed in pan_common_props_max_alist_typed_probe.out: HOL states MAX_SET (set xs) = MAX_LIST xs for every num list xs. Lean keeps the xs binder and renders set xs as the predicate set {x | x in xs}, MAX_LIST as the tagged maxList, and MAX_SET as the untagged maxSet helper. On every finite set maxSet equals HOL MAX_SET forced by MAX_SET_DEF: maxSet enumerates the finite set with the canonical setToList and takes maxList, with zero for the empty set; the infinite-set case is unspecified in HOL. The proof bounds maxList in both directions using mem_setToList and maxList_ge_of_mem. Length note: HOL is 10 lines from the Theorem line through QED (631-640); Lean is 19 lines for the theorem plus the 2-line maxSet helper (21 lines total, about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "max_set_count_length",
+  "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps/MaxSetAlist.lean",
+  "lean_name": "maxSetCountLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pan_commonPropsScript.sml:699 and the typed replay max_set_count_length_typed in pan_common_props_max_alist_typed_probe.out: HOL states MAX_SET (count n) = n - 1. Lean keeps the n binder and renders count n as Set.Iio n, maxSet as the finite-set MAX_SET rendering, and n - 1 as Nat subtraction. The proof rewrites Set.Iio n to {x | x in List.range n}, applies maxSetSetOfMem and the tagged maxList_range; n = 0 gives maxSet empty = 0 as in HOL."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "fmap_to_alist_eq_fm",
+  "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps/MaxSetAlist.lean",
+  "lean_name": "fmapToAlistEqFm",
+  "statement_status": "reviewed_fmap_as_finite_support_equality",
+  "fmap_as_finite_support_equality": true,
+  "reviewer": "source comparison with pan_commonPropsScript.sml:813 and the typed replay fmap_to_alist_eq_fm_typed in pan_common_props_max_alist_typed_probe.out: HOL states FEMPTY |++ MAP (lambda (x,y). (x,y)) (fmap_to_alist fm) = fm. Lean keeps the fm binder at the canonical finite-support carrier HolFiniteMapExact with HOL equality rendered by [DecidableEq], renders FEMPTY |++ as updateListEq over HolFiniteMapExact.empty, states HOL's MAP (lambda (x,y). (x,y)) explicitly as (fmapToAlist fm).map (fun (x, y) => (x, y)), and defines fmapToAlist by mapping every defined key from the canonical setToList domain to its lookup value. The enumeration order is Lean's choice and does not affect the result. The single equality conclusion is witnessed by the same-module holFmapAsFiniteSupportEqualityWitness_fmapToAlistEqFm, which states the same lookup equality at one universally bound key without mentioning the tagged theorem. Qualifier fmap_as_finite_support_equality records only the canonical finite-map representation; the helper fmapToAlist is Flapjack infrastructure for the map equality. Length note: HOL is 13 lines from the Theorem line through QED (813-825); Lean is 54 lines for the theorem and 146 lines in this module's helper-and-proof section including the private helpers, fmapToAlist and the witness (about 11.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_SeqTempImm",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateLemmas.lean",
+  "lean_name": "evaluate_seqTempImm",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_SeqTempImm_typed in word_bignum_proof_typed_probe.out: HOL's equation for SeqTempImm i ri p checks the all-register guard Temp (n2w r) IN FDOM t.store for Reg arguments and otherwise evaluates p with set_var i of the immediate word or store temp value. Lean keeps the same equation and free-variable order i, ri, p, t, renders the guard as the quantified implication over r with WordRegImm, FDOM membership as membership in t.store.dom, and the store application as the reviewed holFapply. The state carrier fpRegs/store use canonical HolFiniteMapExact with the same-module witness in WordSemEvaluateLemmasSupport, and the positive word width uses BitVec with NeZero. The proof cases on ri and uses evaluate_seqTemp for Reg and the rebound sequence/assignment clauses for Imm. Inherits the reviewed reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8) through the evaluator; the lemma is a dependent, not itself qualified. Length note: HOL is 12 lines from the Theorem line through QED (463-474); Lean is 39 lines (about 3.3x, disclosed over 2x)."
 }
 ]

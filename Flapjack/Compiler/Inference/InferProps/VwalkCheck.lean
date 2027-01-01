@@ -207,6 +207,32 @@ theorem tWalkstarCheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
   obtain ⟨hw, hs, ht⟩ := h
   exact tWalkstarCheckType s hw t tvs uvs hs ht
 
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarCheckPrime_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original local `t_walkstar_check'` (`inferPropsScript.sml:1203`): the
+general form of checked-type preservation under normalisation. The model's
+normalizer equals HOL's definition for well-formed substitutions only. Outside
+t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice. This theorem
+carries the tWfs s premise. Length note: HOL is 38 lines from the Theorem line
+through QED (1203-1240), Lean is 8 lines using the existing private
+tWalkstarCheckType helper (about 0.2x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_check'" 1203
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarCheckPrime (s : HolFiniteMapExact Nat InferT)
+    (hw : tWfs s) :
+    ∀ (t : InferT) (tvs : Nat) (uvs : Nat → Prop),
+      (checkS tvs (fun v => uvs v ∨ v ∈ s.domain) s ∧
+        checkT tvs (fun v => uvs v ∨ v ∈ s.domain) t) →
+      checkT tvs uvs (tWalkstar s t) := by
+  intro t tvs uvs h
+  exact tWalkstarCheckType s hw t tvs uvs h.1 h.2
+
 /-- A walk that stops at a de Bruijn index came from a bound variable. -/
 private theorem tVwalkVarDbDom (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
     (n k : Nat) (hv : tVwalk s n = .varDb k) : n ∈ s.domain := by
@@ -329,6 +355,31 @@ theorem tWalkstarUncheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
       checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) t := by
   intro h
   obtain ⟨ht, hw⟩ := h
+  exact tWalkstarUncheckType s hw t maxTvs uvs ht
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarUncheckLemma_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original local `t_walkstar_uncheck_lem` (`inferPropsScript.sml:1253`): the
+general form recovering a checked type from its normalisation. The model's
+normalizer equals HOL's definition for well-formed substitutions only. Outside
+t_wfs HOL leaves t_walkstar unspecified and Lean makes a choice. This theorem
+carries the tWfs s premise. Length note: HOL is 22 lines from the Theorem line
+through QED (1253-1274), Lean is 7 lines using the existing private
+tWalkstarUncheckType helper (about 0.3x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_uncheck_lem" 1253
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarUncheckLemma (s : HolFiniteMapExact Nat InferT)
+    (hw : tWfs s) :
+    ∀ (t : InferT) (maxTvs : Nat) (uvs : Nat → Prop),
+      checkT maxTvs uvs (tWalkstar s t) →
+      checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) t := by
+  intro t maxTvs uvs ht
   exact tWalkstarUncheckType s hw t maxTvs uvs ht
 
 /-- The canonical inference substitution survives the broad-map codec. -/

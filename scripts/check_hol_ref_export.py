@@ -123,6 +123,7 @@ WFS_UNCONDITIONAL_DEFINITIONS = {
     ("Flapjack/Compiler/Inference/Infer/Declaration.lean", "inferDeclsModel"),
     # Applies the normalizer to the fixed empty substitution only.
     ("Flapjack/Compiler/Proofs/CompilerProof.lean", "configOk"),
+    ("Flapjack/Compiler/Proofs/CompilerProof.lean", "initialCondition"),
 }
 
 

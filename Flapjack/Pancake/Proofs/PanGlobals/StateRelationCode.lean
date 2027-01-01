@@ -28,10 +28,11 @@ open Flapjack.Pancake.PanLang
 /-- Flapjack-only inverse of `lookupCodeHOLFinite_eq_some`: a raw
     `lookupCodeHOLExact` result carrying the canonical callee map rebuilds the
     finite lookup. HOL's `lookup_code_def` rewrites the same equation. -/
-private theorem lookupCodeHOLFinite_of_exact {width : Nat} [NeZero width]
-    (code : MlS → Option (List (MlS × ShapeHOL) × ProgHOL width × ShapeHOL))
-    (fname : MlS) (values : List (ValueHOL width)) (body : ProgHOL width)
-    (callee : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL)
+private theorem lookupCodeHOLFinite_of_exact {stateWidth valueWidth : Nat}
+    [NeZero stateWidth] [NeZero valueWidth]
+    (code : MlS → Option (List (MlS × ShapeHOL) × ProgHOL stateWidth × ShapeHOL))
+    (fname : MlS) (values : List (ValueHOL valueWidth)) (body : ProgHOL stateWidth)
+    (callee : HolFiniteMapExact MlS (ValueHOL valueWidth)) (returnShape : ShapeHOL)
     (h : lookupCodeHOLExact code fname values =
       some (body, callee.lookup, returnShape)) :
     PanSemStateFiniteExact.lookupCodeHOLFinite code fname values =
@@ -62,6 +63,54 @@ theorem stateRelLookupCodeHOL {width : Nat} {σ : Type} [NeZero width]
     (source target : PanSemStateFiniteExact width σ) (flag : Bool)
     (name : MlS) (arguments : List (ValueHOL width)) (body : ProgHOL width)
     (callee : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL) :
+    panGlobalsStateRelHOLExact flag context source target ∧
+      PanSemStateFiniteExact.lookupCodeHOLFinite source.code.lookup name arguments =
+        some (body, callee, returnShape) →
+    PanSemStateFiniteExact.lookupCodeHOLFinite target.code.lookup name arguments =
+      some (compileProgExactHOL context body, callee, returnShape) := by
+  intro ⟨hrel, heval⟩
+  rcases hrel with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hcode, _⟩
+  have hraw := PanSemStateFiniteExact.lookupCodeHOLFinite_eq_some
+    source.code.lookup name arguments body callee returnShape heval
+  cases hs : source.code.lookup name with
+  | none => simp [lookupCodeHOLExact, hs] at hraw
+  | some entry =>
+    rcases entry with ⟨parameters, program, resultShape⟩
+    have ht := hcode name parameters program resultShape hs
+    simp only [lookupCodeHOLExact, hs] at hraw
+    split at hraw
+    · rename_i hvalid
+      simp only [Option.some.injEq, Prod.mk.injEq] at hraw
+      rcases hraw with ⟨hb, hl, hr⟩
+      subst body
+      subst returnShape
+      have htRaw : lookupCodeHOLExact target.code.lookup name arguments =
+          some (compileProgExactHOL context program, callee.lookup, resultShape) := by
+        simp [lookupCodeHOLExact, ht, hvalid, hl]
+      exact lookupCodeHOLFinite_of_exact target.code.lookup name arguments
+        (compileProgExactHOL context program) callee resultShape htRaw
+    · simp at hraw
+
+/-- HOL `state_rel_lookup_code` with two independent word dimensions: the
+    state's code/program width and the argument values' width. `lookup_code` is
+    generic in the argument value carrier; the type relation `state_rel` still
+    relates the two states at their shared state width. HOL binds its `ls`
+    flag first and has one `newlocals` product binder. The split into the
+    canonical `callee` finite map and `returnShape` is stated here and in the
+    manifest row. Length note: HOL is 9 lines from the Theorem line through QED
+    (934-942). Lean is 33 lines (about 3.7x, disclosed over 2x). -/
+@[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "state_rel_lookup_code"
+  (fmap_as_finite_support_relation :=
+    [PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+     PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes,
+     PanGlobalsContextExact.globals, callee])
+  (words_as_type_indexed_bitvec)]
+theorem stateRelLookupCodeGenericHOL {width valueWidth : Nat}
+    [NeZero width] [NeZero valueWidth] {σ : Type}
+    (flag : Bool) (context : PanGlobalsContextExact width)
+    (source target : PanSemStateFiniteExact width σ)
+    (name : MlS) (arguments : List (ValueHOL valueWidth)) (body : ProgHOL width)
+    (callee : HolFiniteMapExact MlS (ValueHOL valueWidth)) (returnShape : ShapeHOL) :
     panGlobalsStateRelHOLExact flag context source target ∧
       PanSemStateFiniteExact.lookupCodeHOLFinite source.code.lookup name arguments =
         some (body, callee, returnShape) →

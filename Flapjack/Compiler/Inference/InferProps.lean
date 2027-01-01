@@ -255,6 +255,13 @@ noncomputable def infSetTidsIenv (tids : Nat → Prop) (ienv : Infer.Env) : Prop
     tids entry.2.2) ienv.infC ∧
   nsAll (fun _ entry => infSetTidsSubset tids entry.2) ienv.infV
 
+/-- Original local `fst_lem` (`inferPropsScript.sml:2454`): the product first
+projection is the tuple-destructuring lambda. Length note: HOL is 7 lines from
+the Theorem line through QED, Lean is 2 lines (about 0.3x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "fst_lem"]
+theorem fstLem {α β : Type} :
+    (Prod.fst : α × β → α) = fun ((x, _y) : α × β) => x := rfl
+
 /-- Original `eta2_thm` (a `[local]` theorem): second-order eta. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "eta2_thm"]
 theorem eta2_thm {α β γ δ : Type} (f : γ → δ → α → β) (a : γ) (b : δ) :

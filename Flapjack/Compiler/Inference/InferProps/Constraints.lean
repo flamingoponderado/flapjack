@@ -94,7 +94,37 @@ private theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsApply_s2
   cases s2
   exact ⟨rfl, rfl, rfl⟩
 
-private theorem pureAddConstraintsAppend2 (s1 : HolFiniteMapExact Nat InferT)
+/-- The canonical input substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsAppend2_s1
+    (s1 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).lookup key = s1.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1)).finiteSupport =
+        s1.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s1) = s1 := by
+  cases s1
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The canonical output substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_pureAddConstraintsAppend2_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport =
+        s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 := by
+  cases s2
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original local `pure_add_constraints_append2` (`inferPropsScript.sml:815`):
+equal norms stay equal after completing one constraint list. The
+constraint-completion relation uses `tUnifyModel` and `tWalkstar`, equal to
+HOL's definitions for well-formed substitutions only. Outside t_wfs HOL leaves
+t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries the
+tWfs s1 premise.
+Length note: HOL is 15 lines from the Theorem line through QED, Lean is 21
+lines (1.4x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_append2"
+  (fmap_as_finite_support_parameters := [s1, s2])]
+theorem pureAddConstraintsAppend2 (s1 : HolFiniteMapExact Nat InferT)
     (ts : List (InferT × InferT)) (s2 : HolFiniteMapExact Nat InferT)
     (t1 t2 : InferT)
     (h : tWfs s1 ∧ pureAddConstraints s1 ts s2 ∧
@@ -122,8 +152,8 @@ constraint-completion relation uses `tUnifyModel` and `tWalkstar`, equal to
 HOL's definitions for well-formed substitutions only; outside t_wfs HOL leaves
 t_unify/t_walkstar unspecified and Lean makes a choice. The theorem carries
 the tWfs s1 premise.
-Length note: HOL is 13 lines from the Theorem line through QED; Lean is 40
-lines including the private helper `pureAddConstraintsAppend2` (3.1x); the
+Length note: HOL is 13 lines from the Theorem line through QED, Lean is 40
+lines including the tagged helper `pureAddConstraintsAppend2` (3.1x), the
 theorem is 19. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "pure_add_constraints_apply"
   (fmap_as_finite_support_parameters := [s1, s2])]

@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
 public import Flapjack.Compiler.Inference.Infer.Completion
 public import Flapjack.Compiler.Inference.Unify.EncodingInvariant
+public import Flapjack.Compiler.Inference.Unify.ListUnification
 public import Flapjack.Compiler.Inference.Unify.Unification.Soundness
 
 @[expose] public section
@@ -306,5 +307,87 @@ theorem pureAddConstraintsCheckS (s1 : HolFiniteMapExact Nat InferT) (tvs : Nat)
       ⟨huni, hw, hcs, hhead.1, hhead.2⟩
     have hwmid := tUnifyWfs s1 a b mid ⟨hw, huni⟩
     exact ih mid ⟨hrest, hwmid, htail, hmid⟩
+
+/-- The canonical input substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyCheckSHelp_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The canonical result substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tUnifyCheckSHelp_s2
+    (s2 : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).lookup key = s2.lookup key ∧
+      (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2)).finiteSupport = s2.finiteSupport ∧
+      FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s2) = s2 := by
+  cases s2
+  exact ⟨rfl, rfl, rfl⟩
+
+private theorem tsUnifyModelCheck (s : HolFiniteMapExact Nat InferT)
+    (ts1 ts2 : List InferT) (tvs : Nat) (uvs : Nat → Prop)
+    (s2 : HolFiniteMapExact Nat InferT)
+    (h : tWfs s ∧ checkS tvs uvs s ∧ (∀ t ∈ ts1, checkT tvs uvs t) ∧
+      (∀ t ∈ ts2, checkT tvs uvs t) ∧ tsUnifyModel s ts1 ts2 = some s2) :
+    checkS tvs uvs s2 := by
+  induction ts1 generalizing s ts2 with
+  | nil =>
+    cases ts2 with
+    | nil =>
+      rcases h with ⟨_, hs, _, _, huni⟩
+      simp only [tsUnifyModel, Option.some.injEq] at huni
+      subst huni
+      exact hs
+    | cons b bs => simp [tsUnifyModel] at h
+  | cons a as ih =>
+    cases ts2 with
+    | nil => simp [tsUnifyModel] at h
+    | cons b bs =>
+      rcases h with ⟨hw, hs, hts1, hts2, huniAll⟩
+      have ha := hts1 a (by simp)
+      have has : ∀ t ∈ as, checkT tvs uvs t := fun t ht => hts1 t (by simp [ht])
+      have hb := hts2 b (by simp)
+      have hbs : ∀ t ∈ bs, checkT tvs uvs t := fun t ht => hts2 t (by simp [ht])
+      simp only [tsUnifyModel] at huniAll
+      cases huni : tUnifyModel s a b with
+      | none => simp [huni] at huniAll
+      | some mid =>
+        simp only [huni, Option.bind_some] at huniAll
+        have hmid := tUnifyModelCheck s a b tvs uvs mid ⟨hw, hs, ha, hb, huni⟩
+        have hwmid := tUnifyWfs s a b mid ⟨hw, huni⟩
+        exact ih mid bs ⟨hwmid, hmid, has, hbs, huniAll⟩
+
+/-- Original local `t_unify_check_s_help` (`inferPropsScript.sml:1285`): the
+mutual induction form of checked-substitution preservation for single and list
+unification. The unification models equal HOL's definitions for well-formed
+substitutions only. Outside t_wfs HOL leaves t_unify/t_walkstar unspecified and
+Lean makes a choice. Both conjuncts carry HOL's t_wfs premise.
+Length note: HOL is 51 lines from the Theorem line through QED (1285-1335);
+Lean is 20 lines for the theorem plus the private tsUnifyModelCheck helper (52
+lines total, about 1x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_unify_check_s_help"
+  (fmap_as_finite_support_parameters := [s, s2])]
+theorem tUnifyCheckSHelp :
+    (∀ (s : HolFiniteMapExact Nat InferT) (t1 t2 : InferT),
+      tWfs s → ∀ (tvs : Nat) (uvs : Nat → Prop)
+        (s2 : HolFiniteMapExact Nat InferT),
+        (checkS tvs uvs s ∧ checkT tvs uvs t1 ∧ checkT tvs uvs t2 ∧
+          tUnifyModel s t1 t2 = some s2) → checkS tvs uvs s2) ∧
+    ∀ (s : HolFiniteMapExact Nat InferT) (ts1 ts2 : List InferT),
+      tWfs s → ∀ (tvs : Nat) (uvs : Nat → Prop)
+        (s2 : HolFiniteMapExact Nat InferT),
+        (checkS tvs uvs s ∧ (∀ t ∈ ts1, checkT tvs uvs t) ∧
+          (∀ t ∈ ts2, checkT tvs uvs t) ∧ tsUnifyModel s ts1 ts2 = some s2) →
+        checkS tvs uvs s2 := by
+  constructor
+  · intro s t1 t2 hw tvs uvs s2 h
+    rcases h with ⟨hs, h1, h2, huni⟩
+    exact tUnifyModelCheck s t1 t2 tvs uvs s2 ⟨hw, hs, h1, h2, huni⟩
+  · intro s ts1 ts2 hw tvs uvs s2 h
+    rcases h with ⟨hs, h1, h2, huni⟩
+    exact tsUnifyModelCheck s ts1 ts2 tvs uvs s2
+      ⟨hw, hs, h1, h2, huni⟩
 
 end Flapjack.Compiler.Inference.InferProps

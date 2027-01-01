@@ -80,7 +80,8 @@ theorem shMemOp_upd_clock (op : WordMemOp) (v : Nat) (a : BitVec width)
   cases op <;> simp only [shMemOp, shMemLoad, shMemStore] <;>
     (repeat' split) <;> first | rfl | (simp_all; done)
 
-theorem cutState_upd_clock (live : NumSet) (t : LoopSemStateFiniteExact width F) (c : Nat) :
+theorem cutState_upd_clock {δ : Type} (live : Spt δ) (t : LoopSemStateFiniteExact width F)
+    (c : Nat) :
     cutState live { t with clock := c } = (cutState live t).map ({ · with clock := c }) := by
   unfold cutState; split <;> rfl
 
@@ -123,6 +124,64 @@ theorem cutResAddClockHOL (ck : Nat) (r : LoopSemStateFiniteExact width F)
       (q, { r with clock := ck + r.clock }) := by
   obtain ⟨heq, hne⟩ := h
   have := cutRes_add_clock live res s r q ck heq hne
+  rw [Nat.add_comm s.clock ck, Nat.add_comm r.clock ck] at this
+  exact this
+
+private theorem cutResGeneric_add_clock {stateWidth resultWidth : Nat}
+    [NeZero stateWidth] [NeZero resultWidth] {F δ : Type} (live : Spt δ)
+    (r : Option (LoopResultExact resultWidth))
+    (t st : LoopSemStateFiniteExact stateWidth F)
+    (r' : Option (LoopResultExact resultWidth)) (ck : Nat)
+    (h : cutResGeneric live (r, t) = (r', st)) (hne : r' ≠ some .timeOut) :
+    cutResGeneric live (r, { t with clock := t.clock + ck }) =
+      (r', { st with clock := st.clock + ck }) := by
+  cases r with
+  | some v =>
+      simp only [cutResGeneric, Prod.mk.injEq] at h ⊢
+      obtain ⟨rfl, rfl⟩ := h
+      simp
+  | none =>
+      simp only [cutResGeneric] at h ⊢
+      rw [cutState_upd_clock]
+      cases hc : cutState live t with
+      | none =>
+          rw [hc] at h
+          simp only [Option.map, Prod.mk.injEq] at h ⊢
+          obtain ⟨rfl, rfl⟩ := h
+          simp
+      | some s1 =>
+          rw [hc] at h
+          simp only [Option.map] at h ⊢
+          have hs1 := cutState_clock hc
+          by_cases hz : s1.clock = 0
+          · simp only [hz, ite_true, Prod.mk.injEq] at h
+            exact absurd h.1.symm hne
+          · simp only [hz, ite_false, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl⟩ := h
+            have hz' : t.clock + ck ≠ 0 := by omega
+            simp only [hz', ite_false, decClock, Prod.mk.injEq, true_and]
+            cases s1
+            simp only [LoopSemStateFiniteExact.mk.injEq, true_and, and_true] at hs1 hz ⊢
+            omega
+
+/-- HOL `cut_res_add_clock` at its independent live-map, result-word and
+    state-word carriers, with HOL's `ck + clock` addition order and one
+    conjunction hypothesis. Length note: HOL is 9 lines from the Theorem line
+    through QED (969-977); Lean is 12 lines for the theorem plus the 36-line
+    private `cutResGeneric_add_clock` helper (48 lines total, about 5.3x,
+    disclosed over 2x). -/
+@[hol "cakeml/pancake/semantics/loopPropsScript.sml" "cut_res_add_clock"
+  (fmap_as_finite_support := [globals]) (words_as_type_indexed_bitvec)]
+theorem cutResAddClockGenericHOL {stateWidth resultWidth : Nat}
+    [NeZero stateWidth] [NeZero resultWidth] {F δ : Type}
+    (ck : Nat) (r : LoopSemStateFiniteExact stateWidth F)
+    (q : Option (LoopResultExact resultWidth)) (s : LoopSemStateFiniteExact stateWidth F)
+    (res : Option (LoopResultExact resultWidth)) (live : Spt δ)
+    (h : cutResGeneric live (res, s) = (q, r) ∧ q ≠ some .timeOut) :
+    cutResGeneric live (res, { s with clock := ck + s.clock }) =
+      (q, { r with clock := ck + r.clock }) := by
+  obtain ⟨heq, hne⟩ := h
+  have := cutResGeneric_add_clock live res s r q ck heq hne
   rw [Nat.add_comm s.clock ck, Nat.add_comm r.clock ck] at this
   exact this
 

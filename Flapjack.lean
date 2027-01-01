@@ -1,4 +1,12 @@
 import Flapjack.SemanticPrimitivesHOL
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Common
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Leaves
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.StoreConsts
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.ShareInst
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Ffi
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Control
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Call
+import Flapjack.Compiler.Backend.WordElim.Proofs.Removal.Lemma
 import Flapjack.SemanticPrimitivesProps.RecursiveFunctions
 import Flapjack.SemanticPrimitivesProps.ResultMap
 import Flapjack.SemanticPrimitivesHOL.StoreSource
@@ -3684,6 +3692,7 @@ import Flapjack.Pancake.Semantics.PanProps.SemanticsWrapper
 import Flapjack.Pancake.Semantics.PanProps.SemanticsWrapperEquality
 import Flapjack.Pancake.Semantics.PanProps.PanSemIsWrapper
 import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
+import Flapjack.Pancake.Semantics.PanCommonProps.MaxSetAlist
 import Flapjack.Pancake.Semantics.PanCommonProps.ZipFiniteMapExact
 import Flapjack.Pancake.Proofs.PanStructs.SemanticsEq
 import Flapjack.Pancake.Proofs.PanStructs.CompileTopSemanticsDeclsExact
@@ -3770,6 +3779,7 @@ import Flapjack.EvaluateProps.NoEval
 import Flapjack.EvaluateProps.ClockIoConsequences
 import Flapjack.EvaluateProps.StampSet
 import Flapjack.EvaluateProps.FfiIntro
+import Flapjack.EvaluateProps.History
 import Flapjack.Compiler.Inference.InferT.Display
 import Flapjack.Compiler.Inference.Infer.TypesOutput
 import Flapjack.Misc.Grammar
@@ -4345,6 +4355,7 @@ import Flapjack.Compiler.Inference.EnvRel.Soundness
 import Flapjack.Compiler.Inference.InferESound
 import Flapjack.Compiler.Inference.InferESound.Expression
 import Flapjack.Compiler.Inference.InferSound
+import Flapjack.Compiler.Inference.InferSound.Declaration
 import Flapjack.Compiler.Inference.Infer.HOLState
 import Flapjack.Compiler.Inference.Infer.Operations
 import Flapjack.Compiler.Inference.Infer.Duplicates
@@ -4416,6 +4427,13 @@ import Flapjack.Compiler.Inference.InferComplete
 import Flapjack.Compiler.Inference.InferComplete.NamedSubst
 import Flapjack.Compiler.Inference.InferComplete.Binding
 import Flapjack.Compiler.Inference.InferComplete.Environment
+import Flapjack.Compiler.Inference.InferComplete.Generalise
+import Flapjack.Compiler.Inference.InferComplete.CanonInferE
+import Flapjack.Compiler.Inference.InferComplete.ApLemma
+import Flapjack.Compiler.Inference.InferComplete.Declaration
+import Flapjack.Compiler.Inference.InferComplete.DeclarationCommon
+import Flapjack.Compiler.Inference.InferComplete.DeclarationLet
+import Flapjack.Compiler.Inference.InferComplete.DeclarationLetrec
 import Flapjack.Compiler.Inference.InferEComplete
 import Flapjack.Compiler.Inference.InferEComplete.PureConstraints
 import Flapjack.Compiler.Inference.InferEComplete.SubstCheck
@@ -4517,6 +4535,12 @@ import Flapjack.Compiler.Inference.InferProps.CheckVars
 import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 import Flapjack.Compiler.Inference.InferProps.EnvMonotone
 import Flapjack.Compiler.Inference.InferProps.InfTidsBounds
+import Flapjack.Compiler.Inference.InferProps.InfTidsUnify
+import Flapjack.Compiler.Inference.InferProps.InfTidsConstrain
+import Flapjack.Compiler.Inference.InferProps.InfTidsInferP
+import Flapjack.Compiler.Inference.InferProps.InfTidsInferE
+import Flapjack.Compiler.Inference.InferProps.InfTidsInferD
+import Flapjack.Compiler.Inference.InferProps.InfTidsYields
 import Flapjack.Compiler.Inference.InferProps.Success
 import Flapjack.Compiler.Inference.InferProps.SuccessEqns
 import Flapjack.Compiler.Inference.InferProps.ConstrainOpSuccess
@@ -4527,6 +4551,7 @@ import Flapjack.Compiler.Inference.InferProps.Structural
 import Flapjack.Compiler.Inference.InferProps.CheckT
 import Flapjack.Compiler.Inference.InferProps.CheckS
 import Flapjack.Compiler.Inference.InferProps.GeneraliseComplete
+import Flapjack.Compiler.Inference.InferProps.GeneraliseInfTids
 import Flapjack.Compiler.Inference.InferProps.DeclCheck
 import Flapjack.Compiler.Inference.Unify.Walk.ToVar
 import Flapjack.Compiler.Inference.Unify.Walk.Idempotence
@@ -5041,6 +5066,7 @@ import Flapjack.RiscV.LabDiagnostics
 import Flapjack.RiscV.WordDiagnostics
 import Flapjack.RiscV.WordToStackFailure
 import Flapjack.FfiHOL
+import Flapjack.FfiSimpleIO
 import Flapjack.FfiBridge
 import Flapjack.Compiler.Backend.RegAlloc.StateForeach
 import Flapjack.Compiler.Backend.RegAlloc.StateFilter

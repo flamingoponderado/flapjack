@@ -5,9 +5,12 @@ load "preamble";
 load "infer_eSoundTheory";
 load "envRelTheory";
 open HolKernel Parse boolLib bossLib;
-open preamble inferTheory infer_eSoundTheory envRelTheory;
+open preamble inferTheory infer_eSoundTheory envRelTheory typeSystemTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
+val _ = new_theory "flapjack_infer_sound_probe";
+val set_ids_def = Define `
+  set_ids n1 (n2:num) = {m | n1 ≤ m ∧ m < n2}`;
 
 val _ = print "letrec_lemma2_typed=";
 val _ = print_term (Parse.Term `
@@ -100,4 +103,20 @@ val _ = print_term (Parse.Term `
        convert_t o
        t_walkstar (infer_deBruijn_inc tvs o_f s))
       ts))`);
+val _ = print "\n";
+
+val _ = print "infer_d_sound_typed=";
+val _ = print_term (Parse.Term `
+  (!d tenv ienv st1 st2 ienv'.
+    infer_d ienv d st1 = (M_success ienv', st2) ∧
+    env_rel tenv ienv ∧
+    start_type_id ≤ st1.next_id
+    ⇒
+    type_d T tenv d (set_ids st1.next_id st2.next_id) (ienv_to_tenv ienv')) ∧
+  (!ds tenv ienv st1 st2 ienv'.
+    infer_ds ienv ds st1 = (M_success ienv', st2) ∧
+    env_rel tenv ienv ∧
+    start_type_id ≤ st1.next_id
+    ⇒
+    type_ds T tenv ds (set_ids st1.next_id st2.next_id) (ienv_to_tenv ienv'))`);
 val _ = print "\n";

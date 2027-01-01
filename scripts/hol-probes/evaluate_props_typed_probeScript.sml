@@ -66,6 +66,8 @@ val _ = emit "evaluate_call_FFI_rel_typed" "evaluate_call_FFI_rel";
 val _ = emit "evaluate_io_events_mono_typed" "evaluate_io_events_mono";
 val _ = emit "evaluate_call_FFI_rel_imp_typed" "evaluate_call_FFI_rel_imp";
 val _ = emit "evaluate_decs_call_FFI_rel_imp_typed" "evaluate_decs_call_FFI_rel_imp";
+val _ = emit "evaluate_history_irrelevance_typed" "evaluate_history_irrelevance";
+val _ = emit "evaluate_add_history_typed" "evaluate_add_history";
 val _ = emit "evaluate_io_events_mono_imp_typed" "evaluate_io_events_mono_imp";
 val _ = emit "is_clock_io_mono_def_typed" "is_clock_io_mono_def";
 val _ = emit "is_clock_io_mono_return_typed" "is_clock_io_mono_return";
@@ -171,3 +173,4 @@ fun capture label name =
 
 val _ = capture "add_lemma_source_statement_typed" "add_lemma";
 val _ = capture "with_clock_ffi_source_statement_typed" "with_clock_ffi";
+val _ = capture "evaluate_decs_call_FFI_rel_source_statement_typed" "evaluate_decs_call_FFI_rel";

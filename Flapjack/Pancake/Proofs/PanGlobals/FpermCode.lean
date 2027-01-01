@@ -12,6 +12,7 @@ use the already reviewed MlS/ProgHOL/ShapeHOL carriers. -/
 namespace Flapjack
 
 open Pancake.PanLang
+open PanSemStateFiniteExact
 
 /-- Independent raw lookup rendering of HOL's FUN_FMAP equation: its domain
 is the preimage of the source domain, and each defined payload keeps its
@@ -195,6 +196,55 @@ theorem lookupCodeFpermCodeHOL {width : Nat} [NeZero width] (f g : MlS)
       (PanSemStateFiniteExact.lookupCodeCanonicalHOL code name args)
   rw [← Option.map_map]
   rw [PanSemStateFiniteExact.holFmapAsFiniteSupportHeterogeneousFunctionWitness_lookupCodeCanonicalHOL]
+  exact hraw
+
+/-- HOL `lookup_code_fperm_code` at generic parameter-list and return-shape
+    types and with independent code/argument word widths. Length note: HOL is
+    8 lines from the Theorem line through QED (1687-1694); Lean is 41 lines
+    (about 5.1x, disclosed over 2x). -/
+@[hol "cakeml/pancake/proofs/pan_globalsProofScript.sml" "lookup_code_fperm_code"
+  (fmap_as_finite_support_relation := [code])
+  (words_as_type_indexed_bitvec)]
+theorem lookupCodeFpermCodeGenericHOL {width valueWidth : Nat}
+    [NeZero width] [NeZero valueWidth] {β δ : Type} [DecidableEq β] (f g : MlS)
+    (code : HolFiniteMapExact MlS
+      (List (β × ShapeHOL) × ProgHOL width × δ))
+    (name : MlS) (args : List (ValueHOL valueWidth)) :
+    PanSemStateFiniteExact.lookupCodeCanonicalHOL (fpermCodeHOL f g code)
+        (fpermName f g name) args =
+      (PanSemStateFiniteExact.lookupCodeCanonicalHOL code name args).map
+        (fun entry => (fpermHOL f g entry.1, entry.2.1, entry.2.2)) := by
+  have hraw : lookupCodeHOLExact (fpermCodeHOL f g code).lookup (fpermName f g name) args =
+      (lookupCodeHOLExact code.lookup name args).map (fun entry =>
+        (fpermHOL f g entry.1, entry.2.1, entry.2.2)) := by
+    unfold lookupCodeHOLExact
+    rw [flookupFpermCodeHOL]
+    cases h : code.lookup name with
+    | none => simp
+    | some entry =>
+        obtain ⟨params, body, shape⟩ := entry
+        simp only [Option.map_some]
+        split
+        all_goals simp_all
+  let project := fun (entry : ProgHOL width ×
+      HolFiniteMapExact β (ValueHOL valueWidth) × δ) =>
+    (entry.1, entry.2.1.lookup, entry.2.2)
+  have hinj : Function.Injective project := by
+    rintro ⟨p1,l1,s1⟩ ⟨p2,l2,s2⟩ h
+    simp only [project, Prod.mk.injEq] at h
+    obtain ⟨rfl, hl, rfl⟩ := h
+    have hm : l1 = l2 := HolFiniteMapExact.ext hl
+    subst l2
+    rfl
+  apply Option.map_injective hinj
+  rw [holFmapAsFiniteSupportHeterogeneousFunctionWitness_lookupCodeCanonicalHOL]
+  rw [Option.map_map]
+  change _ = Option.map ((fun (entry : ProgHOL width ×
+    (β → Option (ValueHOL valueWidth)) × δ) =>
+    (fpermHOL f g entry.1, entry.2.1, entry.2.2)) ∘ project)
+      (PanSemStateFiniteExact.lookupCodeCanonicalHOL code name args)
+  rw [← Option.map_map]
+  rw [holFmapAsFiniteSupportHeterogeneousFunctionWitness_lookupCodeCanonicalHOL]
   exact hraw
 
 end Flapjack

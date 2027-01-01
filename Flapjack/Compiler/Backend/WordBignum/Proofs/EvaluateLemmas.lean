@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.Semantics.WordSem.EvaluateInd
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.StateRel
 public import Flapjack.Compiler.Backend.WordBignum.Helpers
+public import Flapjack.Compiler.Backend.Semantics.WordSem.Env
 
 @[expose] public section
 
@@ -79,5 +80,79 @@ theorem evaluate_seqTemp {width : Nat} [NeZero width] {C F : Type}
   cases hl : t.store.lookup (.temp (BitVec.ofNat 5 r)) with
   | none => simp [HolFiniteMapExact.dom, hl]
   | some v => simp [HolFiniteMapExact.dom, hl, holFapply_of_lookup hl]
+
+open Classical in
+/-- HOL `evaluate_SeqTempImm` (`word_bignumProofScript.sml:483`): the
+    immediate/register variant of `evaluate_SeqTemp`, with the all-registers
+    guard and the source register-or-immediate value choice. Length note: HOL
+    is 12 lines from the Theorem line through QED (463-474); Lean is 39 lines
+    (about 3.3x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "evaluate_SeqTempImm"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem evaluate_seqTempImm {width : Nat} [NeZero width] {C F : Type}
+    (i : Nat) (ri : WordRegImm (BitVec width))
+    (p : WordLangProgHOL (BitVec width)) (t : WordSemStateFiniteExact width C F) :
+    WordSemStateFiniteExact.evaluate (seqTempImm i ri p) t =
+      if (∀ r : Nat, ri = .reg r →
+          (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom) then
+        WordSemStateFiniteExact.evaluate p
+          (WordSemStateFiniteExact.setVar i
+            (match ri with
+             | .imm w => .word w
+             | .reg r => holFapply t.store (.temp (BitVec.ofNat 5 r))) t)
+      else WordSemStateFiniteExact.evaluate (seqTempImm i ri p) t := by
+  cases ri with
+  | reg r =>
+      simp only [seqTempImm]
+      rw [evaluate_seqTemp]
+      have hcond :
+          (∀ r' : Nat,
+            (WordRegImm.reg r : WordRegImm (BitVec width)) = WordRegImm.reg r' →
+              (.temp (BitVec.ofNat 5 r')) ∈ t.store.dom) ↔
+            (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom := by
+        constructor
+        · intro h
+          exact h r rfl
+        · intro h r' hr
+          cases hr
+          exact h
+      rw [hcond]
+      by_cases hdom : (.temp (BitVec.ofNat 5 r)) ∈ t.store.dom
+      · simp [hdom]
+      · simp [hdom]
+  | imm w =>
+      simp only [seqTempImm]
+      have hseq := (WordSemStateFiniteExact.evaluate_def_rebound (width := width) (C := C)
+        (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.1
+      have hasg := (WordSemStateFiniteExact.evaluate_def_rebound (width := width) (C := C)
+        (F := F)).2.2.2.2.2.1
+      rw [hseq, hasg]
+      simp [WordSemStateFiniteExact.wordExp]
+
+/-- Original `env_to_list_insert_0_LN` (`word_bignumProofScript.sml:356`): the
+environment list of the singleton tree `insert 0 ret_val LN` is
+`[(0, ret_val)]` and its permutation is shifted by one. Length note: HOL is 11
+lines (356-366), Lean is 20 lines (about 1.8x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml"
+  "env_to_list_insert_0_LN" (words_as_type_indexed_bitvec)]
+theorem wordSemEnvToList_insert_zero {width : Nat} [NeZero width]
+    (retVal : WordLocW width) (p : Nat → Nat → Nat) :
+    wordSemEnvToList (sptInsert 0 retVal (.ln : Spt (WordLocW width))) p =
+      ([(0, retVal)], fun n => p (n + 1)) := by
+  have hlist : sptToAList (sptInsert 0 retVal (.ln : Spt (WordLocW width))) =
+      [(0, retVal)] := by
+    simp [sptToAList, sptFoldi]
+  have hsort : Basis.Pure.MlList.sort wordSemKeyValCompare [(0, retVal)] =
+      [(0, retVal)] := by
+    simp [Basis.Pure.MlList.sort, Basis.Pure.MlList.mergesortTail,
+      Basis.Pure.MlList.mergesortNTail]
+  have hrearr : wordSemListRearrange (p 0) [(0, retVal)] = [(0, retVal)] := by
+    unfold wordSemListRearrange
+    by_cases hbij : wordSemBijCount (p 0) [(0, retVal)].length
+    · rw [dite_eq_left hbij]
+      simp
+    · rw [dite_eq_right hbij]
+  unfold wordSemEnvToList
+  simp only [hlist, hsort, hrearr]
 
 end Flapjack.Compiler.Backend.WordBignum

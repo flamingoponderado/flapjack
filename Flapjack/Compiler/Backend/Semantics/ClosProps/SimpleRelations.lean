@@ -227,6 +227,68 @@ theorem simpleStateRel_lookup_refs {C D F : Type} (vr : Value → Value → Prop
     | byteArray bs => exact rel.2.1 bs t s p ⟨target, related⟩
     | thunk m w => exact rel.2.2.2.1 m w t s p ⟨target, related⟩
 
+/-- Related global lists have related global slots at every index. This is
+Flapjack proof infrastructure for `simple_state_rel_get_global`. -/
+private theorem globalLookupRel (vr : Value → Value → Prop)
+    {xs ys : List (Option Value)}
+    (related : List.Forall₂ (optionRel vr) xs ys) (index : Nat) :
+    optionRel (optionRel vr) (getGlobal index xs) (getGlobal index ys) := by
+  induction related generalizing index with
+  | nil => simp [getGlobal, optionRel]
+  | cons head tail ih =>
+    cases index with
+    | zero => simpa [getGlobal, optionRel] using head
+    | succ index => simpa [getGlobal] using ih index
+
+/-- Original `simple_state_rel_get_global` (`closPropsScript.sml:2054`): a
+related target global slot is reflected by the source slot, with related
+payloads in the `SOME (SOME _)` case. Length note: HOL is 15 lines
+(2054-2068); Lean is 41 lines for the theorem plus the 10-line private list
+helper (51 lines total, about 3.4x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_state_rel_get_global"
+  (fmap_as_finite_support := [refs, code])]
+theorem simpleStateRel_getGlobal {C D F : Type} (vr : Value → Value → Prop)
+    (sr : State C F → State D F → Prop) (s : State C F) (t : State D F)
+    (n : Nat) (x : Option (Option Value))
+    (h : simpleStateRel vr sr ∧ sr s t ∧ getGlobal n t.globals = x) :
+    match x with
+    | none => getGlobal n s.globals = none
+    | some none => getGlobal n s.globals = some none
+    | some (some y) => ∃ x, getGlobal n s.globals = some (some x) ∧ vr x y := by
+  obtain ⟨stateProps, related, hx⟩ := h
+  have globals := (stateProps.2.2.2.2.1 s t related).2.2
+  have rel := globalLookupRel vr globals n
+  rw [hx] at rel
+  generalize hsg : getGlobal n s.globals = sg at rel ⊢
+  cases sg with
+  | none =>
+    cases x with
+    | none => rfl
+    | some inner =>
+      cases inner with
+      | none => simp [optionRel] at rel
+      | some _ => simp [optionRel] at rel
+  | some left =>
+    cases left with
+    | none =>
+      cases x with
+      | none => simp [optionRel] at rel
+      | some inner =>
+        cases inner with
+        | none =>
+          simp only [optionRel] at rel
+          rfl
+        | some y => simp [optionRel] at rel
+    | some source =>
+      cases x with
+      | none => simp [optionRel] at rel
+      | some inner =>
+        cases inner with
+        | none => simp [optionRel] at rel
+        | some target =>
+          simp only [optionRel] at rel
+          exact ⟨source, rfl, rel⟩
+
 /-- A Boolean value relates only to itself under a simple value relation. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_Boolv"]
 theorem simpleValRel_Boolv (vr : Value → Value → Prop) (b : Bool) (v1 : Value)
@@ -265,5 +327,57 @@ theorem simpleValRel_Boolv (vr : Value → Value → Prop) (b : Bool) (v1 : Valu
     have hx : xs = [] := List.forall₂_nil_right_iff.mp rel
     cases hx
     simpa [boolValue] using eq
+
+/-- Original `simple_val_rel_alt` (`closPropsScript.sml:1945`): the expanded
+simple value relation also gives Boolean and unit clauses. Length note: HOL is
+20 lines (1945-1964), Lean is 47 lines (about 2.4x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_alt"]
+theorem simpleValRel_alt (vr : Value → Value → Prop) :
+    simpleValRel vr ↔
+      (∀ x n, vr x (.number n) ↔ x = .number n) ∧
+      (∀ x p n, vr x (.block n p) ↔ ∃ xs, x = .block n xs ∧ List.Forall₂ vr xs p) ∧
+      (∀ x p, vr x (.word64 p) ↔ x = .word64 p) ∧
+      (∀ x p, vr x (.byteVector p) ↔ x = .byteVector p) ∧
+      (∀ x p b, vr x (.refPtr b p) ↔ x = .refPtr b p) ∧
+      (∀ body arity env args loc x, vr x (.closure loc args env arity body) → isClos x) ∧
+      (∀ index funs env args loc x,
+        vr x (.recclosure loc args env funs index) → isClos x) ∧
+      (∀ b1 b2, vr (boolValue b1) (boolValue b2) ↔ b1 = b2) ∧
+      (vr unitValue unitValue ↔ True) := by
+  constructor
+  · intro h
+    rcases h with ⟨hnum, hblock, hword, hbyte, href, hclos, hrec⟩
+    refine ⟨hnum, hblock, hword, hbyte, href, hclos, hrec, ?_, ?_⟩
+    · intro b1 b2
+      constructor
+      · intro rel
+        have same := (simpleValRel_Boolv vr b2 (boolValue b1)
+          ⟨hnum, hblock, hword, hbyte, href, hclos, hrec⟩).2 rel
+        cases b1 with
+        | false =>
+          cases b2 with
+          | false => rfl
+          | true => simp_all [boolValue, BackendCommon.trueTag, BackendCommon.falseTag]
+        | true =>
+          cases b2 with
+          | false => simp_all [boolValue, BackendCommon.trueTag, BackendCommon.falseTag]
+          | true => rfl
+      · intro same
+        subst b1
+        cases b2 with
+        | false =>
+          simpa [boolValue, BackendCommon.falseTag] using
+            (hblock (.block 0 []) [] 0).2 ⟨[], rfl, .nil⟩
+        | true =>
+          simpa [boolValue, BackendCommon.trueTag] using
+            (hblock (.block 1 []) [] 1).2 ⟨[], rfl, .nil⟩
+    · constructor
+      · intro _
+        trivial
+      · intro _
+        simpa [unitValue] using (hblock unitValue [] 0).2 ⟨[], rfl, .nil⟩
+  · intro h
+    rcases h with ⟨hnum, hblock, hword, hbyte, href, hclos, hrec, _, _⟩
+    exact ⟨hnum, hblock, hword, hbyte, href, hclos, hrec⟩
 
 end Flapjack.Compiler.Backend.ClosProps

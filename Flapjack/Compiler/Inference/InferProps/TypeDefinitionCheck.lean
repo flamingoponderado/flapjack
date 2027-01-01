@@ -18,6 +18,16 @@ open Flapjack.AstHOL Flapjack.TypeSystemHOL Flapjack.Misc.Location
   Flapjack.SemanticPrimitivesHOL
   Flapjack.TypeSysProps
 
+/-- Original `check_dup_ctors_thm` (`inferPropsScript.sml:635`): a type
+definition passes the duplicate-constructor check exactly when its constructor
+names are distinct. HOL's `ALL_DISTINCT` is Bool-valued, so Lean writes
+`decide (…).Nodup`. Length note: HOL is 15 lines from the Theorem line through
+QED, Lean is 3 lines (0.2x). -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_dup_ctors_thm"]
+theorem checkDupCtorsThmInferProps (tvs : List MlString) (tn : MlString)
+    (condefs : List (MlString × List AstT)) :
+    checkDupCtors (tvs, tn, condefs) = decide (condefs.map Prod.fst).Nodup := rfl
+
 /-- Original `check_ctor_types_success` (`inferPropsScript.sml:617`): checking
     the constructor argument types succeeds exactly when the state is unchanged
     and every constructor's argument list passes both source checks.
