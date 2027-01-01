@@ -181866,5 +181866,42 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with evaluate_LoadRegs_typed in word_bignum_proof_typed_probe.out: HOL's explicit binders save_regs vals t1 come first, then the free variables in first-occurrence order s1 cs2 t0 frame p; the premise is HOL's single conjunction of state_rel s1 t1 cs2 t0 frame, EVERY (fun n. n < max_var_name) save_regs, ALL_DISTINCT save_regs and EVERY2 (fun n v. FLOOKUP s1.regs n = SOME v) save_regs vals. Lean keeps that order and shape, renders max_var_name as 25, EVERY as a membership universal, ALL_DISTINCT as Nodup, EVERY2 as List.Forall₂, FLOOKUP as .lookup, SOME Word as some (.word v), LoadRegs as loadRegs, list_update as listUpdateSpt over the reviewed Spt carrier and MAP Word as List.map WordLocW.word. The conclusion evaluates loadRegs saveRegs p at t1 and equates it with evaluation of p at t1 with locals updated by listUpdateSpt of the shifted keys and word payloads. The statement names both finite-map carriers MiniState (regs) and WordSemStateFiniteExact (store); the same-module witnesses holFmapAsFiniteSupportRelationWitness_MiniState and holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact cover them, and the positive width uses BitVec with NeZero. Proof inducts over saveRegs generalizing t1 vals; a private stateRel_setVar lemma re-establishes stateRel after setVar (stateRel never reads locals), and a private listUpdateSpt_insert_head lemma commutes the head sptInsert past listUpdateSpt using sptInsert_swap and the distinctness premise. The get step uses evaluate_def_rebound with getStore and the state_rel register conjunct; List.Forall₂.length_eq supplies the equal-length side condition. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate. Length note: HOL is 32 lines (542-573); Lean is 119 lines including the two private helpers (about 3.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_IMP_code_subset",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/CompileEquations.lean",
+  "lean_name": "compile_IMP_code_subset",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_IMP_code_subset_typed in word_bignum_proof_typed_probe.out: HOL binds prog n l i cs p1 l1 i1 cs1 in that order and states compile n l i cs prog = (p1,l1,i1,cs1) implies code_subset cs cs1 and i <= i1. Lean keeps the same binder order and single implication, renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL (BitVec width), the accumulator num # (mini # num # prog) list as CodeAcc width, compile as the total compile, code_subset as codeSubset over holAlookup, and <= as Nat ≤; the positive word width uses BitVec with NeZero. There are no finite-map carriers. Proof uses the source-shaped compile equations and proves by induction on prog, with private hasCompiled_eq_hol and hasCompiled_inr_lookup_none helpers relating hasCompiled to holAlookup; nonrecursive constructors use codeSubset_refl, seq/ite compose with codeSubset_trans, and loop's inr branch installs the body after the lookup-none distinctness fact. Length note: HOL is 20 lines (380-399); Lean is 191 lines including the two private helpers (about 9.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "has_compiled_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/StateRel.lean",
+  "lean_name": "has_compiled_lemma",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with has_compiled_lemma_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order s1 t1 cs2 t0 frame p cs x; the premise is the single conjunction state_rel s1 t1 cs2 t0 frame, has_compiled p cs = INL x and code_subset cs cs2. Lean keeps that binder order and premise, renders state_rel as stateRel, has_compiled as the tagged hasCompiledHOL, INL as Sum.inl, code_subset as codeSubset, cs2 as β # (mini # num # prog) list, cs as CodeAcc width, t1.code lookup as sptLookup, SOME (1, Seq p1 (Return 0 [0])) as some (1, .seq p1 (.return 0 [0])), and keeps the existential p1 l1 i1 cs' cs1 with the compile equation, codeSubset and lookup conclusion in HOL's order. HOL's unused existential cs0 of an arbitrary type is vacuous and omitted (documented in the docstring); no value or premise depends on it. The statement names the finite-map carriers MiniState (regs) and WordSemStateFiniteExact (store), covered by the same-module witnesses holFmapAsFiniteSupportRelationWitness_MiniState and holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact; the positive width uses BitVec with NeZero. Proof converts hasCompiledHOL to hasCompiled via hasCompiled_eq_HOL and to a holAlookup match via hasCompiled_eq_hol, transfers the lookup through codeSubset to cs2, and applies the codeRel conjunct of stateRel. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through stateRel's divCodeAssum/evaluate closure. Length note: HOL is 18 lines (401-418); Lean is 35 lines plus the shared 22-line hasCompiled_eq_hol helper (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_exp_thm",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/StateRel.lean",
+  "lean_name": "compile_exp_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with compile_exp_thm_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order s1 t1 cs2 t0 frame x; the premise is the single conjunction state_rel s1 t1 cs2 t0 frame, eval_exp_pre s1 x and good_dimindex (:α), and the conclusion is word_exp t1 (compile_exp x) = SOME (Word (eval_exp s1 x)) at α word_loc option. Lean keeps the binder order, the conjunction and the conclusion, renders state_rel as stateRel, eval_exp_pre as evalExpPre, good_dimindex (:α) as goodDimindex width, word_exp as WordSemStateFiniteExact.wordExp, compile_exp as compileExp, eval_exp as evalExp, and SOME (Word w) as some (.word w); the positive width uses BitVec with NeZero. The statement names MiniState (regs) and WordSemStateFiniteExact (store) with the same-module relation witnesses. Proof does well-founded induction on the reviewed generated size wordExpSizeHOL (α := Unit) (fun _ => 0) matching HOL's completeInduct_on exp_size (K 0); sub-expression bounds come from wordMemImpExpSizeHOL, Var uses stateRel_IN_FDOM with the dom-to-lookup step, Op handles the two-argument list and all five binops via wordOpHOL/evalExp, Shift uses the pre-bound < 32 and goodDimindex, and the other constructors contradict evalExpPre. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through stateRel's divCodeAssum/evaluate closure. Length note: HOL is 24 lines (429-452); Lean is 99 lines (about 4.1x, disclosed over 2x)."
 }
 ]
