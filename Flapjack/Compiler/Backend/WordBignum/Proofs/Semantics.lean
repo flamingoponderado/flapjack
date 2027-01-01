@@ -35,6 +35,11 @@ structure MiniState (width : Nat) [NeZero width] where
   arrays : Address → List (BitVec width)
   clock : Nat
 
+/-- Flapjack-only inhabitant of the mini-language state, used for the total
+tail-recursion model parameter. -/
+instance miniStateNonempty {width : Nat} [NeZero width] : Nonempty (MiniState width) :=
+  ⟨{ regs := HolFiniteMapExact.empty, arrays := fun _ => [], clock := 0 }⟩
+
 /-- Explicit lookup-and-support view of the mini-language state. -/
 structure MiniStateBroad (width : Nat) [NeZero width] where
   regs : Nat → Option (BitVec width)

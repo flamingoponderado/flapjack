@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.CodeSubset
 public import Flapjack.Compiler.Backend.WordBignum.Compile
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileEquations
+public import Flapjack.Misc.Tailrec
 
 @[expose] public section
 
@@ -391,6 +392,95 @@ theorem Corr_If {width : Nat} [NeZero width]
       rw [hcmp]
       simp
     exact Eval.ite none s c r ri p1 p2 f2 hreg hri ((ite_eq_right hne).symm ▸ (h2 hq'))
+
+/-- HOL `Corr_LoopBody` (`word_bignumProofScript.sml:1483`): a guarded body
+evaluation produces the guarded loop-body evaluation along the short
+tail-recursive result. The total `shortTailrec` model agrees with HOL's
+`SHORT_TAILREC` on terminating inputs. The `shortTailrecPre` guard supplies
+termination. Length note: HOL is 15 lines (1483-1497). Lean is 248 lines
+(including the shared Tailrec.lean model and induction helpers), about 16.5x
+(disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "Corr_LoopBody"
+  (fmap_as_finite_support := [regs]) (words_as_type_indexed_bitvec)]
+theorem Corr_LoopBody {width : Nat} [NeZero width]
+    (p : Mini (BitVec width))
+    (f : MiniState width → Sum (MiniState width) (MiniState width))
+    (q : MiniState width → Bool) :
+    (∀ s, Corr p s (f s) (q s)) →
+      ∀ s, Corr (.loopBody p) s
+        (.inr (shortTailrec (loopApp f q) s))
+        (shortTailrecPre (loopApp f q) s) := by
+  intro h s
+  let f' : MiniState width → (Sum (MiniState width) (MiniState width)) × Bool :=
+    loopApp f q
+  intro hguard
+  have hguard' : shortTailrecPre f' s = true := hguard
+  have hmain : ∀ x, shortTailrecPre f' x = true →
+      Corr (.loopBody p) x (.inr (shortTailrec f' x)) (shortTailrecPre f' x) := by
+    have hind : ∀ x,
+        TailrecPre (shortStep f') (shortGuard f') (shortPrecondition f') x →
+          Corr (.loopBody p) x (.inr (shortTailrec f' x)) (shortTailrecPre f' x) := by
+      apply TailrecPre_ind
+      · intro x hprop hfalse _
+        have hcond : (f' x).2 = true := by
+          simpa [shortPrecondition] using TailrecPre_pre hprop
+        cases hf : f x with
+        | inl s' =>
+          have hfx : (f' x).1 = .inl (decClock s') := by
+            simp [f', loopApp, hf]
+          have hguardTrue : shortGuard f' x = true := by
+            simp [shortGuard, hfx]
+          rw [hguardTrue] at hfalse
+          exact absurd hfalse (by decide)
+        | inr s' =>
+          have hfx : (f' x).1 = .inr s' := by
+            simp [f', loopApp, hf]
+          have hqx : q x = true := by
+            simpa [f', loopApp, hf] using hcond
+          have heval : Eval none x p (.inr s') := by
+            simpa [hf] using (h x) hqx
+          have hst : shortTailrec f' x = s' :=
+            shortTailrec_eq_right f' x s' hfx
+          rw [hst]
+          exact Eval.loopBodyReturn none x p s' heval
+      · intro x hprop htrue ih hguardX
+        have hcond : (f' x).2 = true := by
+          simpa [shortPrecondition] using TailrecPre_pre hprop
+        cases hf : f x with
+        | inr s' =>
+          have hfx : (f' x).1 = .inr s' := by
+            simp [f', loopApp, hf]
+          have hguardFalse : shortGuard f' x = false := by
+            simp [shortGuard, hfx]
+          rw [hguardFalse] at htrue
+          exact absurd htrue (by decide)
+        | inl s' =>
+          have hfx : (f' x).1 = .inl (decClock s') := by
+            simp [f', loopApp, hf]
+          have hstepx : shortStep f' x = decClock s' := by
+            simp [shortStep, hfx]
+          have hcond' : q x && decide (s'.clock ≠ 0) = true := by
+            simpa [f', loopApp, hf] using hcond
+          obtain ⟨hqx, hclockDec⟩ := (Bool.and_eq_true _ _).mp hcond'
+          have hclock : s'.clock ≠ 0 := of_decide_eq_true hclockDec
+          have heval : Eval none x p (.inl s') := by
+            simpa [hf] using (h x) hqx
+          have hgstep : shortTailrecPre f' (decClock s') = true :=
+            shortTailrecPre_step hguardX hfx
+          have ih' : Corr (.loopBody p) (decClock s')
+              (.inr (shortTailrec f' (decClock s')))
+              (shortTailrecPre f' (decClock s')) := by
+            simpa [hstepx] using ih
+          have evalRec : Eval none (decClock s') (.loopBody p)
+              (.inr (shortTailrec f' (decClock s'))) := ih' hgstep
+          have hst : shortTailrec f' x = shortTailrec f' (decClock s') :=
+            shortTailrec_eq_left f' x (decClock s') hfx
+          rw [hst]
+          exact Eval.loopBodyContinue none x s' (shortTailrec f' (decClock s')) p
+            heval hclock evalRec
+    intro x hx
+    exact hind x ((shortTailrecPre_eq_true_iff f' x).mp hx)
+  exact (hmain s hguard') hguard'
 
 /-- HOL `Corr_Loop_lemma` (`word_bignumProofScript.sml:1504`): a loop body
 covered by `Corr` gives the guarded loop evaluation for the non-recursive loop
