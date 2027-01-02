@@ -1262,6 +1262,7 @@ import Flapjack.Compiler.Backend.BvlConst.Proofs.Simulation
 import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateTicks
 import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateExpandEnv
 import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateCodeFull
+import Flapjack.Compiler.Backend.Semantics.BvlProps.EvaluateOracleAdvance
 import Flapjack.Compiler.Backend.BvlInline.Proofs.Semantics
 import Flapjack.Compiler.Backend.BviInline.Proofs.SourceCorrespondence
 import Flapjack.Compiler.Backend.BviInline.Proofs.ExpRelation
@@ -1807,6 +1808,7 @@ import Flapjack.Compiler.Backend.BviInline.Proofs.CodeLabels
 import Flapjack.Compiler.Backend.BviTailrec.Proofs.CodeLabels
 import Flapjack.Compiler.Backend.BviLet.Proofs.CodeLabels
 import Flapjack.Compiler.Backend.Semantics.BviProps.EvaluateGrowth
+import Flapjack.Compiler.Backend.Semantics.BviProps.EvaluateOracleAdvance
 import Flapjack.Compiler.Backend.Semantics.BviProps.SemanticsCurry
 import Flapjack.Compiler.Backend.BvlToBvi.Proofs.BuildOk
 import Flapjack.Compiler.Backend.BvlToBvi.Proofs.ApplyOk

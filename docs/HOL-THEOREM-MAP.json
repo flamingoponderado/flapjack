@@ -185140,6 +185140,28 @@
   "reviewer": "Source comparison against evaluate_genlist_vars_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:668-694): HOL quantifies skip, env, n and st with independent compiler and FFI state types, assumes n + skip ≤ LENGTH env, and concludes evaluate (GENLIST (λarg. Var (arg + skip)) n, env, st) = (Rval (TAKE n (DROP skip env)), st). Lean keeps the binder order skip, env, n, state and the single bound premise, renders GENLIST through List.range map, Var through Bvi.Exp.var, Rval through .val, and DROP/TAKE through drop/take; the state is unchanged. The state's refs field uses the canonical finite-support carrier with the same-module roundtrip witness. Evaluation inherits the reals_as_rational_cuts assumption through its primitive-application dependencies. Length note: HOL is 27 lines (668-694), Lean is 25 lines (about 0.9x, under 2x)."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bvlPropsScript.sml",
+  "hol_name": "evaluate_code",
+  "hol_line": 297,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BvlProps/EvaluateOracleAdvance.lean",
+  "lean_name": "evaluateCode",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["refs"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison against evaluate_code_typed in scripts/hol-probes/bvl_props_typed_probe.out (bvlPropsScript.sml:297-375): HOL quantifies xs, env, s1, vs, s2 with independent compiler and FFI state types, assumes evaluate (xs,env,s1) = (vs,s2), and concludes ∃ n, s2.compile_oracle = shift_seq n s1.compile_oracle ∧ s2.code = FOLDL union s1.code (MAP (fromAList ∘ SND) (GENLIST s1.compile_oracle n)). Lean keeps the binder order xs, env, source, vs, next, the same result carrier Result (List Value) Value, renders shift_seq by holShiftSeq, GENLIST/MAP by Flapjack.genlist plus map of sptFromAList on the oracle pair payload, FOLDL union by foldl sptUnion, and the sparse-tree code carrier by Spt. The state's refs field uses the canonical finite-support carrier with the same-module roundtrip witness; code is the source's sparse tree, not a finite map. No inhabitant instance is added. The oracle-shift and foldl-union induction is in the same module; evaluation inherits the reals_as_rational_cuts assumption through its primitive-application dependencies. Length note: HOL is 79 lines (297-375), Lean is 16 lines plus 524 lines of new oracle-advance helpers (540 total, about 6.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "evaluate_code",
+  "hol_line": 383,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/EvaluateOracleAdvance.lean",
+  "lean_name": "evaluateCode",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["refs"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison against evaluate_code_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:383-432): HOL quantifies xs, env, s1, vs, s2 with independent compiler and FFI state types, assumes evaluate (xs,env,s1) = (vs,s2), and concludes ∃ n, s2.compile_oracle = shift_seq n s1.compile_oracle ∧ s2.code = FOLDL union s1.code (MAP (fromAList ∘ SND) (GENLIST s1.compile_oracle n)). Lean keeps the binder order xs, env, source, vs, next and the BviResult carrier Result (List Value) ExnOrRet, renders shift_seq by holShiftSeq, GENLIST/MAP by Flapjack.genlist plus map of sptFromAList on the oracle pair payload, FOLDL union by foldl sptUnion, and the sparse-tree code carrier by Spt. The state's refs field uses the canonical finite-support carrier with the same-module roundtrip witness; code is the source's sparse tree, not a finite map. No inhabitant instance is added. The oracle-shift and foldl-union induction is in the same module, including the BVI install operation's exact code and oracle update; evaluation inherits the reals_as_rational_cuts assumption through its primitive-application dependencies. Length note: HOL is 50 lines (383-432), Lean is 16 lines plus 384 lines of new oracle-advance helpers (400 total, about 8x, disclosed over 2x)."
+},
+{
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
   "hol_name": "EXT2",
   "hol_line": 3062,
