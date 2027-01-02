@@ -1,0 +1,2 @@
+restrict_domain_union_typed=∀(cmp :α -> α -> ordering) (lo :α option) (hi :α option) (m1 :(α -> bool) |-> β) (m2 :(α -> bool) |-> β). restrict_domain cmp lo hi (m1 ⊌ m2) = restrict_domain cmp lo hi m1 ⊌ restrict_domain cmp lo hi m2
+restrict_domain_update_typed=∀(cmp :α -> α -> ordering) (lo :α option) (hi :α option) (m1 :(α -> bool) |-> β) (k :α) (v :β). good_cmp cmp ⇒ restrict_domain cmp lo hi m1⟨key_set cmp k ↦ v⟩ = if k ∈ restrict_set cmp lo hi then (restrict_domain cmp lo hi m1)⟨key_set cmp k ↦ v⟩ else restrict_domain cmp lo hi m1

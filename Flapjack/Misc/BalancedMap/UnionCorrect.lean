@@ -261,7 +261,7 @@ theorem boundedRestrictId {κ ν : Type} (t : Map κ ν)
       have hmap : toFmap cmp (.bin s k v l r) =
           ((toFmap cmp l).union (toFmap cmp r)).updateEq (keySet cmp k, v) := by
         simp [toFmap]
-      rw [hmap, restrictDomain_update cmp hgood blo bhi _ k v,
+      rw [hmap, restrictDomain_update cmp blo bhi _ k v hgood,
         ite_eq_left hroot, restrictDomain_union cmp blo bhi _ _,
         ihl hbl, ihr hbr]
 
@@ -875,7 +875,7 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
     have hLnone := restrictDomain_upper_none_eq_some cmp hgood blo kx l hlo2
     have hRnone := restrictDomain_lower_none_eq_some cmp hgood bhi kx r hro2
     rw [hTip, HolFiniteMapExact.union_empty_left, hT2,
-      restrictDomain_update cmp hgood blo bhi _ kx x, ite_eq_left hroot,
+      restrictDomain_update cmp blo bhi _ kx x hgood, ite_eq_left hroot,
       restrictDomain_union cmp blo bhi _ _,
       hLnone, hExt.1, hRnone, hExt.2]
   · intro blo bhi t1 cachedSize kx x hne premise
@@ -1100,7 +1100,7 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
             ((toFmap cmp l).union (toFmap cmp r)).updateEq
               (keySet cmp kx, x) := by simp [toFmap]
         rw [hT1, HolFiniteMapExact.union_updateEq_left]
-        rw [restrictDomain_update cmp hgood blo bhi _ kx x,
+        rw [restrictDomain_update cmp blo bhi _ kx x hgood,
           ite_eq_left hroot1]
         rw [restrictDomain_union cmp blo bhi _ _,
           restrictDomain_union cmp blo bhi (toFmap cmp l) (toFmap cmp r)]

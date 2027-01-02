@@ -14944,6 +14944,13 @@ run_probe balanced_map_core_theorems_typed_probeScript.sml \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for the balanced_map restriction-domain helper theorems.
+run_probe balanced_map_restrict_theorems_typed_probeScript.sml \
+  balanced_map_restrict_theorems_typed_probe.out \
+  restrict_domain_union_typed restrict_domain_update_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
 run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
   bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \

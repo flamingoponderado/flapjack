@@ -276,7 +276,7 @@ theorem hedgeUnionWithKeyThm {κ ν : Type} [Nonempty κ]
       ⟨hgood, hinv2bin, hroot⟩
     have hLnone := restrictDomain_upper_none_eq_some cmp hgood blo kx l hlo2
     have hRnone := restrictDomain_lower_none_eq_some cmp hgood bhi kx r hro2
-    rw [hT2, restrictDomain_update cmp hgood blo bhi _ kx x, ite_eq_left hroot,
+    rw [hT2, restrictDomain_update cmp blo bhi _ kx x hgood, ite_eq_left hroot,
       restrictDomain_union cmp blo bhi _ _,
       hLnone, hExt.1, hRnone, hExt.2]
   · intro blo bhi cachedSize kx x l r t2 hne ihl ihr premise
@@ -396,7 +396,7 @@ theorem hedgeUnionWithKeyThm {κ ν : Type} [Nonempty κ]
               (toFmap cmp (.bin cachedSize2 ky y ly ry)))).updateEq
                 (keySet cmp kx, newx)) := by
         rw [hFU]
-        rw [restrictDomain_update cmp hgood blo bhi _ kx _]
+        rw [restrictDomain_update cmp blo bhi _ kx _ hgood]
         rw [ite_eq_left hroot1]
         rw [hnewxVal]
       have hsplit := fmerge_restrict_split_agree cmp hgood blo bhi kx cachedSize x

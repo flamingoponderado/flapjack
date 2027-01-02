@@ -28,8 +28,29 @@ private theorem cmpLtLt {κ : Type} {cmp : κ → κ → Ordering} (hgood : good
     {x y z : κ} (h1 : cmp x y = .lt) (h2 : cmp y z = .lt) : cmp x z = .lt :=
   hgood.2.2.2.2.2.2 x y z ⟨h1, h2⟩
 
+/-- Canonical-map witness for the first `restrict_domain_union` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_union_m1
+    {κ ν : Type} (m1 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m1) m1.finiteSupport = m1 := by
+  cases m1
+  rfl
+
+/-- Canonical-map witness for the second `restrict_domain_union` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_union_m2
+    {κ ν : Type} (m2 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m2) m2.finiteSupport = m2 := by
+  cases m2
+  rfl
+
+/-- HOL `restrict_domain_union`: restriction distributes over left-biased union.
+Length note: HOL is 7 lines (2138-2144); Lean is 12 lines plus the two
+witnesses (10 lines), 22 lines total (about 3.1x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_union"
+  (fmap_as_finite_support_parameters := [m1, m2])]
 theorem restrictDomain_union {κ ν : Type} (cmp : κ → κ → Ordering)
-    (lo hi : Option κ) (m1 m2 : HolFiniteMapExact (Set κ) ν) :
+    (lo hi : Option κ) (m1 : HolFiniteMapExact (Set κ) ν)
+    (m2 : HolFiniteMapExact (Set κ) ν) :
     restrictDomain cmp lo hi (m1.union m2) =
       (restrictDomain cmp lo hi m1).union (restrictDomain cmp lo hi m2) := by
   apply HolFiniteMapExact.ext_lookup
@@ -40,10 +61,24 @@ theorem restrictDomain_union {κ ν : Type} (cmp : κ → κ → Ordering)
   · simp [hq]
   · simp [hq]
 
+/-- Canonical-map witness for the `restrict_domain_update` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_update_m
+    {κ ν : Type} (m : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m) m.finiteSupport = m := by
+  cases m
+  rfl
+
 open Classical in
+/-- HOL `restrict_domain_update`: restricting a map updated at a comparator
+class keeps the update only when the key class lies in the restriction set.
+Length note: HOL is 17 lines (2146-2162); Lean is 37 lines plus the witness
+(5 lines), 42 lines total (about 2.5x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_update"
+  (fmap_as_finite_support_parameters := [m])]
 theorem restrictDomain_update {κ ν : Type} (cmp : κ → κ → Ordering)
-    (hgood : goodCmp cmp) (lo hi : Option κ)
-    (m : HolFiniteMapExact (Set κ) ν) (key : κ) (value : ν) :
+    (lo hi : Option κ) (m : HolFiniteMapExact (Set κ) ν)
+    (key : κ) (value : ν) (hgood : goodCmp cmp) :
     restrictDomain cmp lo hi (m.updateEq (keySet cmp key, value)) =
       if key ∈ restrictSet cmp lo hi then
         (restrictDomain cmp lo hi m).updateEq (keySet cmp key, value)
@@ -256,8 +291,8 @@ private theorem filterLtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
                 ((toFmap cmp left).union (toFmap cmp right)).updateEq
                   (keySet cmp root, value) := by
               simp [toFmap]
-            rw [hbinMap, restrictDomain_update cmp hgood none (some bound)
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+            rw [hbinMap, restrictDomain_update cmp none (some bound)
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_left hrootRes]
             rw [restrictDomain_union,
               restrictDomain_full_upper cmp hgood bound root left hlo
@@ -283,8 +318,8 @@ private theorem filterLtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
           rw [hstep]
           constructor
           · exact hil
-          · rw [hbinMap, restrictDomain_update cmp hgood none (some bound)
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+          · rw [hbinMap, restrictDomain_update cmp none (some bound)
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_right hrootNotRes, restrictDomain_union, hleftFull,
               hrightEmpty]
             rw [HolFiniteMapExact.union_empty_right]
@@ -308,8 +343,8 @@ private theorem filterLtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
           rw [hstep]
           constructor
           · exact ihl.1
-          · rw [ihl.2, hbinMap, restrictDomain_update cmp hgood none (some bound)
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+          · rw [ihl.2, hbinMap, restrictDomain_update cmp none (some bound)
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_right hrootNotRes, restrictDomain_union,
               hrightEmpty]
             rw [HolFiniteMapExact.union_empty_right]
@@ -361,8 +396,8 @@ private theorem filterGtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
                 ((toFmap cmp left).union (toFmap cmp right)).updateEq
                   (keySet cmp root, value) := by
               simp [toFmap]
-            rw [hbinMap, restrictDomain_update cmp hgood (some bound) none
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+            rw [hbinMap, restrictDomain_update cmp (some bound) none
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_left hrootRes]
             rw [restrictDomain_union, restrictDomain_full_lower cmp hgood bound root right hro
               (Or.inl hcmp), ← ihl.2]
@@ -388,8 +423,8 @@ private theorem filterGtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
           rw [hstep]
           constructor
           · exact hir
-          · rw [hbinMap, restrictDomain_update cmp hgood (some bound) none
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+          · rw [hbinMap, restrictDomain_update cmp (some bound) none
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_right hrootNotRes, restrictDomain_union, hleftEmpty,
               hrightFull]
             rw [HolFiniteMapExact.union_empty_left]
@@ -414,8 +449,8 @@ private theorem filterGtHelp_correct {κ ν : Type} (cmp : κ → κ → Orderin
           rw [hstep]
           constructor
           · exact ihr.1
-          · rw [ihr.2, hbinMap, restrictDomain_update cmp hgood (some bound) none
-              ((toFmap cmp left).union (toFmap cmp right)) root value,
+          · rw [ihr.2, hbinMap, restrictDomain_update cmp (some bound) none
+              ((toFmap cmp left).union (toFmap cmp right)) root value hgood,
               ite_eq_right hrootNotRes, restrictDomain_union, hleftEmpty]
             rw [HolFiniteMapExact.union_empty_left]
 

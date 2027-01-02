@@ -183916,5 +183916,25 @@
   "statement_status": "reviewed_fmap_as_finite_support_empty",
   "fmap_as_finite_support_empty": true,
   "reviewer": "Source comparison against singleton_thm_typed in scripts/hol-probes/balanced_map_core_theorems_typed_probe.out (balanced_mapScript.sml:993-1000): HOL quantifies cmp, k, v and states invariant cmp (singleton k v) ∧ to_fmap cmp (singleton k v) = FEMPTY |+ (key_set cmp k, v). Lean keeps the binder order cmp, key, value and both conjuncts, renders FEMPTY by the canonical HolFiniteMapExact.empty constant (recorded by fmap_as_finite_support_empty), the update by updateEq (classical equality supplying HOL's total = without an extra binder, matching to_fmap's own update) and key_set by keySet. The same-module empty witness holFmapAsFiniteSupportEmptyWitness_singletonThm states the constant's lookup is none; to_fmap is the reviewed producer. Length note: HOL is 8 lines (993-1000); Lean is 15 lines plus the 2-line empty witness, 17 lines total (about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_union",
+  "hol_line": 2138,
+  "lean_path": "Flapjack/Misc/BalancedMap/FilterCorrect.lean",
+  "lean_name": "restrictDomain_union",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison against restrict_domain_union_typed in scripts/hol-probes/balanced_map_restrict_theorems_typed_probe.out (balanced_mapScript.sml:2138-2144): HOL quantifies cmp, lo, hi, m1, m2 and states restrict_domain cmp lo hi (FUNION m1 m2) = FUNION (restrict_domain cmp lo hi m1) (restrict_domain cmp lo hi m2). Lean keeps the binder order and equality, renders restriction by the reviewed canonical restrictDomain and FUNION by HolFiniteMapExact.union; both named canonical map parameters m1 and m2 have same-module codec witnesses holFmapAsFiniteSupportParamWitness_restrictDomain_union_m1 and _m2. No other carrier difference or hypothesis. Length note: HOL is 7 lines (2138-2144); Lean is 12 lines plus the two witnesses (10 lines), 22 lines total (about 3.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_update",
+  "hol_line": 2146,
+  "lean_path": "Flapjack/Misc/BalancedMap/FilterCorrect.lean",
+  "lean_name": "restrictDomain_update",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m"],
+  "reviewer": "Source comparison against restrict_domain_update_typed in scripts/hol-probes/balanced_map_restrict_theorems_typed_probe.out (balanced_mapScript.sml:2146-2162): HOL quantifies cmp, lo, hi, m1, k, v and assumes good_cmp cmp, concluding restrict_domain cmp lo hi (m1 |+ (key_set cmp k, v)) equals the conditional updated restricted map. Lean keeps that binder order cmp, lo, hi, m, key, value and the goodCmp cmp premise after the explicit binders, renders restriction by restrictDomain, the update by updateEq (classical equality supplying HOL's total =), IN restrict_set by membership and key_set by keySet; the named input map m has same-module codec witness holFmapAsFiniteSupportParamWitness_restrictDomain_update_m. No other difference. Length note: HOL is 17 lines (2146-2162); Lean is 37 lines plus the witness (5 lines), 42 lines total (about 2.5x, disclosed over 2x)."
 }
 ]
