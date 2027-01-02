@@ -10801,6 +10801,18 @@ the theory DB. The repository's `hol4/` mirror only carries
 `CAKEML=<cakeml tree> HOL4=<HOL tree> HOL_PROBE_ONLY=set_sep_typed_probeScript.sml
 scripts/hol-probes/regenerate.sh`.
 
+`tailrec_typed_probe.out` (12 rows) captures the typed `tailrecScript.sml`
+definitions and theorems used by the bignum proof and the reviewed
+`TAILREC_PRE_def` and `SHORT_TAILREC_PRE_def` rows: `TAILREC_PRE_def`,
+`TAILREC_def`, `SHORT_TAILREC_def`, `SHORT_TAILREC_PRE_def`, `TAILREC_PRE_THM`,
+`TAILREC_PRE_INDUCT`, `TAILREC_THM`, `TAILREC_PRE_IMP`, `TAILREC_EQ_THM`,
+`SHORT_TAILREC_THM`, `SHORT_TAILREC_PRE_INDUCT`, and `SHORT_TAILREC_SIM`.
+`tailrecTheory` is built in the pinned HOL installation under
+`examples/machine-code/hoare-triple`; all declarations are exported and read
+from the theory DB. Regenerate with
+`CAKEML=<cakeml tree> HOL4=<HOL tree> HOL_PROBE_ONLY=tailrec_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh`.
+
 `data_to_word_memory_local_typed_probe.out` (11 rows) captures the typed
 statements of the remaining reviewed `data_to_word_memoryProofScript.sml` rows
 that the earlier `data_to_word_memory_proof_typed_probe.out` did not cover
@@ -11042,10 +11054,15 @@ HOL_PROBE_ONLY=<probe>_probeScript.sml scripts/hol-probes/regenerate.sh`.
 `gc_combined_datatype_typed_probe.out`, `copying_gc_local_typed_probe.out`,
 `gc_shared_local_typed_probe.out`, `target_props_local_typed_probe.out`,
 `word_sem_local_typed_probe.out`, `stack_props_local_typed_probe.out` and
-`lab_sem_local_typed_probe.out` (1+1+2+2+3+2+1 rows) capture the reviewed
+`lab_sem_local_typed_probe.out` (1+15+2+2+3+2+1 rows) capture the reviewed
 compiler/backend semantics and GC rows that earlier probes did not cover
-(task 187): the `gen_state` datatype (gc_combined); `heap_addresses_SNOC`
-(copying_gc); `heap_length_heap_filter_INSERT`, `heap_lookup_IMP_heap_filter`
+(task 187): the `gen_state` datatype (gc_combined); `heap_addresses_SNOC`,
+`gc_inv_def`, `DRESTRICT_heap_map`, `IN_FRANGE`, `NOT_IN_heap_addresses`,
+`gc_move_thm`, `gc_move_list_thm`, `gc_move_list_APPEND_lemma`,
+`gc_move_loop_thm`, `gc_inv_init`, `full_gc_thm`,
+`heap_lookup_IMP_heap_addresses`, `full_gc_LENGTH`, `full_gc_ok` and
+`full_gc_related` (copying_gc);
+`heap_length_heap_filter_INSERT`, `heap_lookup_IMP_heap_filter`
 (gc_shared); `enc_ok_not_empty`, `shift_interfer_intro` (targetProps);
 `termdep_rw`, `inst_clock` and the multi-line `gc_fun_type` Type abbreviation
 (wordSem; the generator now reads a `Type` body that continues on the following
@@ -11370,3 +11387,10 @@ is replayed from the pinned source over `ffiTheory` and the `llist` library;
 `exit_def` result-state type as an independent type variable. Regenerate with
 `HOL_PROBE_ONLY=simple_io_typed_probeScript.sml scripts/hol-probes/regenerate.sh`.
 This is source-review evidence, not a cross-language equivalence proof.
+
+`gen_gc_local_typed_probe.out` captures typed HOL statements from the pinned
+`gen_gcScript.sml` for its source-local heap lookup, address, filter and
+bookkeeping lemmas (parsed verbatim from the source) and for the exported
+main theorems. Regenerate with `HOL_PROBE_ONLY=gen_gc_local_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh`. This is source-review evidence, not a
+cross-language equivalence proof.

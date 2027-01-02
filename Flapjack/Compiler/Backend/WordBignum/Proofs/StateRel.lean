@@ -2,10 +2,14 @@ module
 
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.Relations
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.MiniStateOps
+public import Flapjack.Compiler.Backend.WordBignum.Proofs.Lookup
+public import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileEquations
 public import Flapjack.Misc.WordList
 public import Flapjack.Misc.Sptree
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Evaluate
+public import Flapjack.Pancake.WordLang.GeneratedSize
+public import Flapjack.Misc.GoodDimindex
 
 @[expose] public section
 
@@ -257,5 +261,164 @@ theorem stateRel_IN_FDOM {width : Nat} [NeZero width] {β : Type} {C F : Type}
     · simp only [HolFiniteMapExact.dom, Set.mem_ofPred_eq, hstore]
       simp
     · rw [holFapply_of_lookup hstore, holFapply_of_lookup hl]
+
+/-- HOL `has_compiled_lemma` (`word_bignumProofScript.sml:401`): a program
+known to the source cache has a compiled word program installed in the state's
+code and code-included in the surrounding accumulator. The source quantifies an
+unused `cs0` of an arbitrary type, which is vacuous, is omitted here as noted
+in the theorem map.
+Length note: HOL is 18 lines (401-418). Lean is 35 lines plus the 22-line
+shared hasCompiled_eq_hol helper (about 3.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "has_compiled_lemma"
+  (fmap_as_finite_support_relation := [MiniState.regs, WordSemStateFiniteExact.store])
+  (words_as_type_indexed_bitvec)]
+theorem has_compiled_lemma {width : Nat} [NeZero width] {β C F : Type}
+    (s1 : MiniState width)
+    (t1 : WordSemStateFiniteExact width C F)
+    (cs2 : β × List (Mini (BitVec width) × Nat × WordLangProgHOL (BitVec width)))
+    (t0 : WordSemStateFiniteExact width C F)
+    (frame : ((BitVec width × WordLocW width) → Prop) → Prop)
+    (p : Mini (BitVec width)) (cs : CodeAcc width) (x : Nat) :
+    stateRel s1 t1 cs2 t0 frame ∧ hasCompiledHOL p cs = .inl x ∧
+        codeSubset cs cs2 →
+      ∃ (p1 : WordLangProgHOL (BitVec width)) (l1 i1 : Nat) (cs' cs1 : CodeAcc width),
+        compile x 2 1 cs' p = (p1, l1, i1, cs1) ∧ codeSubset cs1 cs2 ∧
+          sptLookup x t1.code = some (1, .seq p1 (.return 0 [0])) := by
+  intro h
+  obtain ⟨hrel, hhc, hsub⟩ := h
+  obtain ⟨_, _, _, hcodeRel, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := hrel
+  have hlook : ∃ w, holAlookup cs.2 p = some (x, w) := by
+    have hc := hhc
+    rw [← hasCompiled_eq_HOL] at hc
+    rw [hasCompiled_eq_hol] at hc
+    cases hl : holAlookup cs.2 p with
+    | none =>
+        rw [hl] at hc
+        cases hc
+    | some entry =>
+        rcases entry with ⟨idx, w⟩
+        rw [hl] at hc
+        have hidx : idx = x := by
+          injection hc
+        refine ⟨w, ?_⟩
+        rw [hidx]
+  rcases hlook with ⟨w, hw⟩
+  have hw2 := hsub p (x, w) hw
+  rcases hcodeRel p x w hw2 with
+    ⟨cs1, l2, i2, cs2Inner, hcompile, hcode, hinner⟩
+  exact ⟨w, l2, i2, cs1, cs2Inner, hcompile, hinner, hcode⟩
+
+/-- HOL `compile_exp_thm` (`word_bignumProofScript.sml:429`): under
+`state_rel`, a well-formed mini-language expression compiles to a word-language
+expression whose evaluation returns the mini evaluation as a word, at
+`good_dimindex` widths. The expression size `wordLang$exp_size (K 0)` is the
+reviewed `wordExpSizeHOL` over the exact expression carrier.
+Length note: HOL is 24 lines (429-452); Lean is 102 lines (about 4.3x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "compile_exp_thm"
+  (fmap_as_finite_support_relation := [MiniState.regs, WordSemStateFiniteExact.store])
+  (words_as_type_indexed_bitvec)]
+theorem compile_exp_thm {width : Nat} [NeZero width] {β C F : Type}
+    (s1 : MiniState width) (t1 : WordSemStateFiniteExact width C F)
+    (cs2 : β × List (Mini (BitVec width) × Nat × WordLangProgHOL (BitVec width)))
+    (t0 : WordSemStateFiniteExact width C F)
+    (frame : ((BitVec width × WordLocW width) → Prop) → Prop)
+    (x : WordLangExpHOL (BitVec width)) :
+    stateRel s1 t1 cs2 t0 frame ∧ evalExpPre s1 x ∧ goodDimindex width →
+      WordSemStateFiniteExact.wordExp t1 (compileExp x) =
+        some (.word (evalExp s1 x)) := by
+  let sz : WordLangExpHOL (BitVec width) → Nat := fun e =>
+    wordExpSizeHOL (α := Unit) (fun _ => 0) e
+  have hmain : ∀ n (e : WordLangExpHOL (BitVec width)), sz e = n →
+      stateRel s1 t1 cs2 t0 frame ∧ evalExpPre s1 e ∧ goodDimindex width →
+        WordSemStateFiniteExact.wordExp t1 (compileExp e) =
+          some (.word (evalExp s1 e)) := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro e he hpre
+      obtain ⟨hrel, hpreE, hgood⟩ := hpre
+      cases e with
+      | const value =>
+          simp [compileExp, WordSemStateFiniteExact.wordExp, evalExp]
+      | var name =>
+          simp only [compileExp, WordSemStateFiniteExact.wordExp,
+            WordSemStateFiniteExact.getStore, evalExp]
+          have hdom : name ∈ s1.regs.dom := hpreE
+          have hfd := stateRel_IN_FDOM s1 t1 cs2 t0 frame name ⟨hrel, hdom⟩
+          have hne : t1.store.lookup (.temp (BitVec.ofNat 5 name)) ≠ none := by
+            simpa [HolFiniteMapExact.dom] using hfd.1
+          cases hl : t1.store.lookup (.temp (BitVec.ofNat 5 name)) with
+          | none => exact absurd hl hne
+          | some v =>
+              have hv : v = .word (holFapply s1.regs name) := by
+                rw [← holFapply_of_lookup hl]
+                exact hfd.2
+              rw [hv]
+      | lookup store =>
+          simp [evalExpPre] at hpreE
+      | load address =>
+          simp [evalExpPre] at hpreE
+      | op operator args =>
+          cases args with
+          | nil => simp [evalExpPre] at hpreE
+          | cons x1 rest =>
+              cases rest with
+              | nil => simp [evalExpPre] at hpreE
+              | cons x2 rest2 =>
+                  cases rest2 with
+                  | cons x3 rest3 => simp [evalExpPre] at hpreE
+                  | nil =>
+                      simp only [evalExpPre] at hpreE
+                      obtain ⟨hpre1, hpre2⟩ := hpreE
+                      have mem1 : x1 ∈ [x1, x2] := List.mem_cons_self
+                      have mem2 : x2 ∈ [x1, x2] :=
+                        List.mem_cons_of_mem _ List.mem_cons_self
+                      have hs1 : sz x1 < n := by
+                        have hlt := wordMemImpExpSizeHOL (width := width)
+                          (α := Unit) (fun _ => 0) [x1, x2] x1 mem1
+                        simp only [sz, wordExpSizeHOL, wordExpListSizeHOL] at he hlt ⊢
+                        omega
+                      have hs2 : sz x2 < n := by
+                        have hlt := wordMemImpExpSizeHOL (width := width)
+                          (α := Unit) (fun _ => 0) [x1, x2] x2 mem2
+                        simp only [sz, wordExpSizeHOL, wordExpListSizeHOL] at he hlt ⊢
+                        omega
+                      have ih1 := ih (sz x1) hs1 x1 rfl ⟨hrel, hpre1, hgood⟩
+                      have ih2 := ih (sz x2) hs2 x2 rfl ⟨hrel, hpre2, hgood⟩
+                      simp only [compileExp, WordSemStateFiniteExact.wordExp,
+                        List.attach_cons, List.attach_nil, List.map_cons, List.map_nil]
+                      rw [ih1, ih2]
+                      cases operator
+                      all_goals
+                        simp [theWords, wordOpHOL, wordOp, evalExp, AndOp.and, OrOp.or,
+                          BitVec.and_allOnes, BitVec.or_zero]
+      | shift operator left right =>
+          simp only [evalExpPre] at hpreE
+          obtain ⟨hpre1, hpre2, hbound⟩ := hpreE
+          have memL : left ∈ [left, right] := List.mem_cons_self
+          have memR : right ∈ [left, right] :=
+            List.mem_cons_of_mem _ List.mem_cons_self
+          have hsL : sz left < n := by
+            have hlt := wordMemImpExpSizeHOL (width := width)
+              (α := Unit) (fun _ => 0) [left, right] left memL
+            simp only [sz, wordExpSizeHOL, wordExpListSizeHOL] at he hlt ⊢
+            omega
+          have hsR : sz right < n := by
+            have hlt := wordMemImpExpSizeHOL (width := width)
+              (α := Unit) (fun _ => 0) [left, right] right memR
+            simp only [sz, wordExpSizeHOL, wordExpListSizeHOL] at he hlt ⊢
+            omega
+          have ihL := ih (sz left) hsL left rfl ⟨hrel, hpre1, hgood⟩
+          have ihR := ih (sz right) hsR right rfl ⟨hrel, hpre2, hgood⟩
+          have hnot : ¬ ((evalExp s1 right).toNat ≠ 0 ∧
+              width ≤ (evalExp s1 right).toNat) := by
+            rcases hgood with rfl | rfl
+            all_goals omega
+          simp [compileExp, WordSemStateFiniteExact.wordExp, wordShiftHOL,
+            ihL, ihR, hnot]
+          cases operator
+          all_goals simp [evalExp]
+  exact fun h => hmain (sz x) x rfl h
 
 end Flapjack.Compiler.Backend.WordBignum

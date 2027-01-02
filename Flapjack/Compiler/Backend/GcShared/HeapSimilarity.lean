@@ -54,6 +54,16 @@ theorem isSomeDataOrForward_replace {α β : Type} (ha hb : List (HeapElement α
           isSomeDataElement, isSomeForwardPointer]
       · simp [heapLookup, zero, elLength, inside]
 
+/-- Original gen_gcScript `isSomeDataOrForward_lemma`: the same statement as
+the gc_shared rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "isSomeDataOrForward_lemma"]
+theorem isSomeDataOrForward_replace' {α β : Type} (ha : List (HeapElement α β))
+    (ptr : Nat) (ys : List (HeapAddress α)) (l : Nat) (d : β)
+    (hb : List (HeapElement α β)) (a : Nat) (u : α) :
+    isSomeDataOrForward (heapLookup ptr (ha ++ .dataElement ys l d :: hb)) ↔
+      isSomeDataOrForward (heapLookup ptr (ha ++ .forwardPointer a u l :: hb)) := by
+  simpa [List.append_assoc] using isSomeDataOrForward_replace ha hb ptr a l ys d u
+
 /-- A forwarded element preserves the original data element's size; all
 other elements remain unchanged. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heaps_similar_def"]
@@ -195,6 +205,38 @@ theorem heapsSimilar_forward {α β γ δ : Type} (ha heap0 hb : List (HeapEleme
     | nil => simp [heapsSimilar] at similar
     | cons old rest =>
       simp only [List.nil_append, heapsSimilar] at similar ⊢
+      cases similar with
+      | cons headRel tailRel =>
+        simp only [isForwardPointer, Bool.false_eq_true, ↓reduceIte] at headRel
+        subst old
+        apply List.Forall₂.cons
+        · simp [isForwardPointer, elLength, isDataElement]
+        · exact tailRel
+  | cons head tail ih =>
+    cases heap0 with
+    | nil => simp [heapsSimilar] at similar
+    | cons old rest =>
+      simp only [List.cons_append, heapsSimilar] at similar ⊢
+      cases similar with
+      | cons headRel tailRel => exact List.Forall₂.cons headRel (ih rest tailRel)
+
+/-- HOL `heaps_similar_lemma` ([local], source line 356): replacing the data
+element by a forwarding pointer with the same encoded length preserves
+similarity. The independent `_l : γ` binder is HOL's duplicate-name binder
+listed first in the source quantifier list; it is unused in the statement.
+Length note: HOL is 13 lines (356-368); Lean is 25 lines (about 1.9x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heaps_similar_lemma" 356]
+theorem heapsSimilar_forward_356 {α β γ : Type}
+    (ha heap0 hb : List (HeapElement α β)) (ptr : Nat) (ys : List (HeapAddress α))
+    (_l : γ) (d : β) (a : α) (l : Nat)
+    (similar : heapsSimilar heap0 (ha ++ [.dataElement ys l d] ++ hb)) :
+    heapsSimilar heap0 (ha ++ [.forwardPointer ptr a l] ++ hb) := by
+  induction ha generalizing heap0 with
+  | nil =>
+    cases heap0 with
+    | nil => simp [heapsSimilar] at similar
+    | cons old rest =>
+      simp only [List.nil_append, List.singleton_append, heapsSimilar] at similar ⊢
       cases similar with
       | cons headRel tailRel =>
         simp only [isForwardPointer, Bool.false_eq_true, ↓reduceIte] at headRel

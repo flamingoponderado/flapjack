@@ -36,6 +36,14 @@ theorem addrMap_eq {α : Type} (xs : List (HeapAddress α)) (f g : Nat → Nat)
       have headAgree := agree address value (by simp)
       simp [addrMap, headAgree, ih tailAgree]
 
+/-- Original gen_gcScript `ADDR_MAP_EQ`: the same statement as the gc_shared
+rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "ADDR_MAP_EQ"]
+theorem addrMap_eq' {α : Type} (xs : List (HeapAddress α)) (f g : Nat → Nat)
+    (agree : ∀ (p : Nat) (d : α), .pointer p d ∈ xs → f p = g p) :
+    addrMap f xs = addrMap g xs :=
+  Flapjack.Compiler.Backend.addrMap_eq xs f g agree
+
 /-- Address renaming preserves the number of roots. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "ADDR_MAP_LENGTH"]
 theorem addrMap_length {α : Type} (xs : List (HeapAddress α)) (f : Nat → Nat) :

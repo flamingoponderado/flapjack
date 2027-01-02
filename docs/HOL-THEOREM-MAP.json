@@ -2127,6 +2127,20 @@
   "reviewer": "Compared evaluate_add_clock_type and the source: final and initial states, result, expressions and environment keep their HOL binder order; the full evaluation and non-timeout premise implies the original universally quantified clock update. Closure state refs and code use canonical finite support. The faithful evaluator inherits reals_as_rational_cuts and SOUNDNESS item 8."
  },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCode.lean", "lean_name": "evaluate_code",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_code_typed in clos_props_typed_probe.out: HOL binds xs, env, s, res, s1 with one evaluation equation, then exists n with the shifted oracle, the let ls = FLAT (MAP (SND o SND) (GENLIST s.compile_oracle n)), code update by |++, ALL_DISTINCT (MAP FST ls), and DISJOINT (FDOM s.code) (set (MAP FST ls)). Lean keeps that order, renders shift_seq as holShiftSeq, FLAT/MAP/GENLIST with List.flatten/List.map/Flapjack.genlist, |++ as updateListEq, FDOM as the canonical carrier domain, ALL_DISTINCT as Nodup and DISJOINT as the tagged holDisjoint over the key predicates; refs and code use the canonical finite-map carrier and checked state roundtrip witness. The evaluator inherits reals_as_rational_cuts and the HOL real-agreement assumption in SOUNDNESS item 8. Length note: HOL is 12 lines (825-836); Lean is 31 lines (the theorem, shared witness and flatten helper), about 2.6x. The oracle-code induction is in ClosSem/EvaluateOracleAdvance.lean (865 lines; HOL proves it in evaluate_code_lemma)."
+ },
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_app_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCode.lean", "lean_name": "evaluate_app_code",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_app_code_typed in clos_props_typed_probe.out: HOL binds lopt, f, args, s, res, s1 with one evaluate_app equation, then exists n with the shifted oracle, the let ls = FLAT (MAP (SND o SND) (GENLIST s.compile_oracle n)), code update by |++, ALL_DISTINCT (MAP FST ls), and DISJOINT (FDOM s.code) (set (MAP FST ls)). Lean keeps that order, renders shift_seq as holShiftSeq, FLAT/MAP/GENLIST with List.flatten/List.map/Flapjack.genlist, |++ as updateListEq, FDOM as the canonical carrier domain, ALL_DISTINCT as Nodup and DISJOINT as the tagged holDisjoint over the key predicates; refs and code use the canonical finite-map carrier and checked state roundtrip witness. The evaluator inherits reals_as_rational_cuts and the HOL real-agreement assumption in SOUNDNESS item 8. Length note: HOL is 12 lines (838-849); Lean is 33 lines (the theorem, shared witness and flatten helper), about 2.8x. The oracle-code induction is in ClosSem/EvaluateOracleAdvance.lean (865 lines; HOL proves it in evaluate_code_lemma)."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml", "hol_name": "every_error_result_def",
   "lean_path": "Flapjack/SemanticPrimitivesProps/ResultRelation.lean", "lean_name": "everyErrorResult",
   "statement_status": "reviewed_exact",
@@ -9545,10 +9559,10 @@
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "partial_gc_related",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
-  "lean_name": "partialGc_related",
+  "lean_name": "partialGc_relatedHOL",
   "statement_status": "reviewed_fmap_as_finite_support_existentials",
   "fmap_as_finite_support_existentials": ["f"],
-  "reviewer": "Existential f uses the canonical finite-support codec and a same-module roundtrip witness. Source comparison: Compared partial_gc_related_typed, including the original roots and heap validity premises, existential state and map, root renaming, root-domain inclusion, output heap validity, full gcRelated relation, and success. The HOL existential finite map is represented by the canonical finite-support binder f."
+  "reviewer": "Source comparison against partial_gc_related_typed (data_to_word_gc_stack_probe.out): HOL binds roots, heap and conf in first-occurrence order, has the single conjunction premise roots_ok roots heap ∧ heap_ok heap conf.limit ∧ heap_gen_ok heap conf, and concludes ∃state f with the partial_gc run, root rename, root-domain inclusion, output heap validity, gc_related and state.ok. Lean partialGc_relatedHOL keeps that binder order, the one conjunction premise and the same existential state then canonical finite-support f, with same-module witness holFmapAsFiniteSupportExistentialWitness_partialGc_relatedHOL_f. The untagged partialGc_related wrapper keeps the previous argument order and separate premises for the DataToWord caller."
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
@@ -9695,7 +9709,7 @@
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
   "lean_name": "gcMoveRefList_heapLength",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared gc_move_ref_list_heap_length_1123_typed with source lines 1123-1125: a successful gcMoveRefList preserves heapLength state.heap."
+  "reviewer": "Compared gc_move_ref_list_heap_length_1123_typed with source lines 1123-1125: explicit h x state state' with free conf, and a successful gcMoveRefList preserves heapLength state.heap."
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
@@ -11340,6 +11354,30 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_length_heap_filter_aux",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapLength_heapFilterAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_length_heap_filter_aux_typed: filtering by a base set enlarged with all element addresses preserves heap word length, with independent heap payload types and binder order n heap x. Length note: HOL is 13 lines (765-777); Lean is 28 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_filter_aux_SING_ZERO",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapFilterAux_sing_zero",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_filter_aux_SING_ZERO_typed: a positive base filtered by the singleton address zero returns the empty heap, with binder order heap n and independent heap payload types."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_filter_aux_ADD_SING",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapFilterAux_add_sing",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_filter_aux_ADD_SING_typed, captured from HOL's source statement after its Q.SPEC 0 and SIMP_RULE std_ss specialization to base zero: heap_filter_aux n {e+n} heap = heap_filter_aux 0 {e} heap with binder order n e heap and independent heap payload types. Length note: HOL is 7 lines (706-712); Lean is 16 lines (about 2.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
   "hol_name": "heap_length_heap_filter_eq",
   "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
   "lean_name": "heapLength_heapFilter_eq",
@@ -11773,6 +11811,125 @@
   "lean_name": "fullGc",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared source lines 55-64 and full_gc_typed: polymorphic roots and heap, the initial heap-length check, move and scan calls, and all six final status checks and output fields match. The data-only example is captured from HOL and kernel-replayed in Lean; this definition does not prove collector correctness."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_inv_def",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcInvTuple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_inv_def_typed in copying_gc_local_typed_probe.out with source lines 69-94: tuple argument (h1,h2,a,n,heap,c,limit) then heap0 and roots0, with the same clause group and order: a+n=limit; a=heap_length(h1++h2); filtered non-forward length n; c; heap_length heap=limit; heap_ok heap0 limit; heaps_similar; EVERY isDataElement h1 and h2; BIJ heap_map1 heap (FDOM (heap_map 0 heap)) (heap_addresses 0 (h1++h2)); and the FLOOKUP existential with reachable_addresses and child-pointer domain membership. gcInvTuple takes the HOL state tuple and unpacks it to the curried source-shaped gcInv clauses. The internal heap_map/heap_map1 observations use the canonical HolFiniteMapExact heapMap/heapMap1 translation as throughout the collectors; no qualifier is recorded because the tagged signature names no finite-map carrier. Definition only; no proof. The sweep A flag on gcInvTuple is the definition-body false positive: the captured conjunction is a definition body rather than a premise, and the Lean signature is a Prop-valued definition over the state tuple."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "DRESTRICT_heap_map",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "drestrict_heapMap",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap", "Flapjack.HolFiniteMapExact.drestrict"],
+  "reviewer": "Compared DRESTRICT_heap_map_typed with source lines 96-107: explicit heap and k then free n in HOL first-occurrence order, premise n<k, and conclusion DRESTRICT (heap_map k heap) (COMPL {n}) = heap_map k heap. Lean renders DRESTRICT by the reviewed Flapjack.HolFiniteMapExact.drestrict producer, COMPL by set complement on Nat, and heap_map by the imported tagged heapMap producer; both imported map producers are listed in the result-observations qualifier with their reviewed result rows and canonical witnesses. Length note: HOL is 11 lines; Lean is 17 lines plus 27 lines of untagged helper proofs (1 declaration, including heapMap_keys_ge) = 44 lines (about 4.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "IN_FRANGE",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "forwardPointer_mem_frange",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared IN_FRANGE_typed with source lines 108-115: explicit heap and n then free ptr, d and l in HOL first-occurrence order; membership of ForwardPointer ptr d l in heap implies ptr in FRANGE (heap_map n heap). Lean renders FRANGE membership through holFrange and inFrange over the imported tagged heapMap producer, which is listed in the result-observations qualifier with its reviewed result row and canonical witness. Length note: HOL is 7 lines; Lean is 10 lines plus 59 lines of untagged helper proofs (2 declarations, including heapMap_lookup_of_forwardPointer_mem) = 69 lines (about 9.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "notInHeapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_typed from the source-local Q.prove statement and source lines 126-133: forall xs n, n + heap_length xs is not in heap_addresses n xs, with independent heap-address and payload carriers. The proof follows from the reviewed heap-address upper bound."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMove_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Source comparison with gc_move_thm_typed and source lines 134-216: free h1 h2 a n heap c limit heap0 roots0 x in HOL first-occurrence order, one conjunction premise gc_inv (h1,h2,a,n,heap,c,limit) heap0 roots0 together with the pointer validity condition, and all existential conjuncts in HOL order (root rename via ADDR_APPLY heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). FDOM is defined lookup and SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. The unused independent-type HOL existential x3 is omitted as vacuous and documented beside the declaration. Length note: HOL is 82 lines; Lean is 25 lines plus 348 lines of untagged helper proofs (13 declarations, including gcInv_move) = 373 lines (about 4.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_list_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveList_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Source comparison with gc_move_list_thm_typed and source lines 217-248: explicit xs h2 a n heap c then free h1 limit heap0 roots0 in HOL order, one conjunction premise gc_inv and the pointer validity condition, and all existential conjuncts in HOL order (root rename via ADDR_MAP heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). FDOM is defined lookup and SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 29 lines; Lean is 25 lines plus 403 lines of untagged helper proofs (14 declarations, including gcInv_moveList) = 428 lines (about 14.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_list_APPEND_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveList_append_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_lemma_typed with source lines 275-284: explicit ys xs a n heap c limit ys3 xs3 a3 n3 heap3 c3 in HOL order, the run equality premise and the existential append xs3 = xs ++ xs1 for the copied heap. Length note: HOL is 9 lines; Lean is 9 lines plus 11 lines of untagged helper proofs (1 declaration, including gcMoveList_preserves_prefix) = 20 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_move_loop_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveLoop_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_loop_thm_typed with source lines 285-365: explicit h1 h2 a n heap c then free limit heap0 roots0 in HOL order, the gc_inv premise, and the existential loop result with SUBMAP and the empty-pending final gc_inv. SUBMAP is lookup preservation over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 80 lines; Lean is 15 lines plus 588 lines of untagged helper proofs (20 declarations, including gcInv_moveLoop) = 603 lines (about 7.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "gc_inv_init",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "gcInv_init",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_inv_init_typed with source lines 366-376: free limit heap roots in HOL first-occurrence order, the empty initial state tuple ([],[],0,limit,heap,T,limit), and the iff reading of HOL's equality with heap_ok heap limit. gcInvTuple unfolds to the source-shaped clauses and the proof follows the source's empty-heap simplification. Length note: HOL is 10 lines; Lean is 20 lines (about 2.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_thm",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared full_gc_thm_typed with source lines 377-410: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential heap2 a2 heap3 with output root rename via ADDR_MAP heap_map1, FDOM membership and final gc_inv. FDOM is defined lookup over the imported tagged heapMap producer, listed in the result-observations qualifier. Length note: HOL is 33 lines; Lean is 14 lines plus 629 lines of untagged helper proofs (21 declarations, including fullGc_invariant) = 643 lines (about 19.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "heap_lookup_IMP_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "heapLookup_imp_heapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source-local Q.prove statement captured as heap_lookup_IMP_heap_addresses_typed with source lines 411-419: explicit xs n x j in HOL order, premise heap_lookup j xs = SOME x and conclusion n + j in heap_addresses n xs. The Lean statement retains the generalized shifted form stated in the source before the script's later zero specialisation; the proof uses heapLookup_split and the heap-address append law."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_LENGTH",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_LENGTH",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared full_gc_LENGTH_typed with source lines 419-428: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential roots2 heap2 with full_gc output equal to (roots2,heap2,heap_length heap2,T). The unused independent-type HOL existential a2 is omitted as vacuous and documented beside the declaration. Length note: HOL is 9 lines; Lean is 12 lines plus 629 lines of untagged helper proofs (21 declarations, including fullGc_invariant) = 641 lines (about 71.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_ok",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared full_gc_ok_typed with source lines 429-476: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and the existential roots2 heap2 a2 with the full_gc run equality, a2 <= limit, roots_ok on heap2 ++ heap_expand (limit - a2) and heap_ok on that heap. Length note: HOL is 47 lines; Lean is 43 lines plus 730 lines of untagged helper proofs (25 declarations, including gcInv_final_related) = 773 lines (about 16.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/copying_gcScript.sml",
+  "hol_name": "full_gc_related",
+  "lean_path": "Flapjack/Compiler/Backend/CopyingGc/Proofs/Invariant.lean",
+  "lean_name": "fullGc_related",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "fmap_as_finite_support_existentials": ["f"],
+  "reviewer": "Compared full_gc_related_typed with source lines 477-556: free roots heap limit in HOL first-occurrence order, one conjunction premise roots_ok and heap_ok, and existential heap2, a2 and finite-map binder f with the full_gc root rename via ADDR_MAP (FAPPLY f), FDOM f as the reachable-address predicate over defined lookup, FRANGE f as existential lookup into the live data-element address predicate, the filtered heap length equation, gc_related f heap (heap2 ++ heap_expand (limit - a2)) and EVERY isDataElement heap2. The existential binder f is the canonical HolFiniteMapExact translation with its scope preserved, and the same-module codec witness holFmapAsFiniteSupportExistentialWitness_fullGc_related_f establishes its lookup and finite-support roundtrip. Length note: HOL is 77 lines; Lean is 22 lines plus 789 lines of untagged helper proofs (25 declarations, including gcInv_final_related) = 811 lines (about 10.5x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml",
@@ -150301,6 +150458,20 @@
   {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "Corr_Mul", "hol_line": 1442, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean", "lean_name": "Corr_Mul", "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec", "fmap_as_finite_support": ["regs"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against Corr_Mul_typed: HOL binds n1 n2 n3 n4 s and states Corr (Mul n1 n2 n3 n4) s (INR (reg_write n1 (SOME (FST (single_mul s.regs<n3> s.regs<n4> 0w))) (reg_write n2 (SOME (SND ...)) s))) (n3 IN FDOM s.regs AND n4 IN FDOM s.regs AND n1 <> n2). Lean keeps the binder order, the two FAPPLY reads, the zero carry word and the same three side conditions. HOL's Boolean conjunction guard is stated as decide of the same proposition (all its components are propositions once FAPPLY, FDOM and the preconditions are rendered), and the target state matches the typed capture term for term. The proof applies Eval.mul directly; that constructor takes the same two in s.regs.dom conjuncts."},
   {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "Corr_Div", "hol_line": 1452, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean", "lean_name": "Corr_Div", "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec", "fmap_as_finite_support": ["regs"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against Corr_Div_typed: HOL binds n1 n2 n3 n4 n5 s and states Corr (Div n1 n2 n3 n4 n5) s (INR (reg_write n1 (SOME (FST (single_div s.regs<n3> s.regs<n4> s.regs<n5>))) (reg_write n2 (SOME (SND ...)) s))) (n3 IN FDOM s.regs AND n4 IN FDOM s.regs AND n5 IN FDOM s.regs AND n1 <> n2 AND single_div_pre s.regs<n3> s.regs<n4> s.regs<n5>). Lean keeps the binder order, the three FAPPLY reads, both projections and all five side conditions in order; the division precondition is the tagged singleDivPre, with a Flapjack-only Decidable instance so the Boolean guard can be written with decide. HOL's Boolean conjunction guard is stated as decide of the same proposition (all its components are propositions once FAPPLY, FDOM and the preconditions are rendered), and the target state matches the typed capture term for term. The proof applies Eval.div; that constructor takes the same three in s.regs.dom conjuncts."},
   {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "Corr_If", "hol_line": 1465, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean", "lean_name": "Corr_If", "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec", "fmap_as_finite_support": ["regs"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against Corr_If_typed: HOL binds p1 s f1 q1 p2 f2 q2 c r ri in that order and has ONE conjunction premise, Corr p1 s f1 q1 AND Corr p2 s f2 q2 (kept as one Lean hypothesis), concluding Corr (If c r ri p1 p2) s (if word_cmp c (eval_exp s (Var r)) (eval_ri s ri) then f1 else f2) (r IN FDOM s.regs AND eval_ri_pre s ri AND if word_cmp ... then q1 else q2). Lean keeps the binder order, the one conjunction premise, the same conditional result and the same right-associated guard; because the chosen branch's guard q1/q2 is itself a Bool, the guard is a && of the two decided propositions and that Bool, right-associated as HOL writes it. word_cmp is the tagged wordCmpHOL. The proof splits the comparison and applies Eval.ite in the matching branch; that constructor takes HOL's r IN FDOM s1.regs guard as membership in s.regs.dom."},
+  {
+    "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+    "hol_name": "compile_thm",
+    "hol_line": 682,
+    "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/CompileCorrectness/Final.lean",
+    "lean_name": "compile_thm",
+    "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_relation": ["MiniState.regs", "WordSemStateFiniteExact.store"],
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison against compile_thm_typed: the explicit binder order is rec s1 prog s2, then the free t0 frame, then the Eval premise, then n l i cs p1 l1 i1 cs1 cs2 t1 retVal p9 and one conjunction premise (compile equation, stateRel, 0 < i, syntaxOk, codeSubset, the recursive-target and LoopBody lookup clauses, getVar 0 t1 = SOME retVal, goodDimindex). The conclusion is exists t2 res with evaluate (Seq p1 p9, t1) = res and case s2 with the INR branch evaluating p9 and the INL branch evaluating Call NONE (SOME n) [0] NONE, each carrying 0 < i1, stack, getVar 0, stateRel and code equalities; Lean's Sum.inr/inl branches keep those complete fields in that order. The relation qualifier names MiniState.regs and WordSemStateFiniteExact.store with same-module roundtrip witnesses, and the positive-width BitVec rendering covers the words. The theorem inherits the reviewed reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8) through the evaluator constant closure; it uses no real rendering itself. Length note: HOL is 569 lines (682-1250); Lean is 4356 lines across the CompileCorrectness modules (about 7.7x including helpers)."
+  },
+  {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "Corr_LoopBody", "hol_line": 1483, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean", "lean_name": "Corr_LoopBody", "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec", "fmap_as_finite_support": ["regs"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against Corr_LoopBody_typed in word_bignum_proof_typed_probe.out: HOL binds the free p, f, q, has the inner universal premise ∀ s, Corr p s (f s) (q s), and concludes ∀ s, Corr (LoopBody p) s (INR (SHORT_TAILREC (loop_app f q) s)) (SHORT_TAILREC_PRE (loop_app f q) s). Lean keeps that binder and universal order, the loopApp/Corr shapes over MiniState with canonical finite-map regs and positive-width BitVec words, and the same result/guard carriers. shortTailrec is a total selected short-tail-recursion model agreeing with HOL SHORT_TAILREC on terminating inputs; it stays untagged because HOL SHORT_TAILREC is unspecified on divergent WHILE input; the shortTailrecPre guard supplies termination; shortTailrecPre and TailrecPre are the tagged ports of SHORT_TAILREC_PRE_def and TAILREC_PRE_def. The proof inducts on the termination witness via TailrecPre_ind and applies Eval.loopBodyReturn/Continue. Length note: HOL is 15 lines (1483-1497); Lean is 248 lines including the shared Tailrec.lean helpers (about 16.5x, disclosed over 2x)."},
+  {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "Corr_Loop_lemma", "hol_line": 1504, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean", "lean_name": "Corr_Loop_lemma", "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec", "fmap_as_finite_support": ["regs"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against Corr_Loop_lemma_typed: HOL has the premise for all s bound by the inner forall, while the free variables are p, f, q, vs and the conclusion state s (the inner-premise s is a separate bound variable). Lean keeps that binder order and the separate inner universal premise (∀ s, Corr (LoopBody p) s (INR (f s)) (q s)). The conclusion is Corr (Loop false vs p) s (INR (f (delete_vars vs (dec_clock s)))) with guard q (delete_vars vs (dec_clock s)) AND s.clock <> 0; Lean renders the Boolean conjunction as && of q and decide (s.clock ≠ 0), with deleteVars and decClock as tagged, and keeps the exact loop body, state and result. The proof splits the guard and applies Eval.loop with rec=false."},
   {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "FLOOKUP_DOMSUB", "hol_line": 1621, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/FiniteMapLemmas.lean", "lean_name": "FLOOKUP_DOMSUB", "statement_status": "reviewed_fmap_as_finite_support_parameters", "fmap_as_finite_support_parameters": ["f"], "reviewer": "Source comparison against FLOOKUP_DOMSUB_typed: HOL binds f n m and states FLOOKUP (f \\ n) m = if m = n then NONE else FLOOKUP f m, with f : beta |-> alpha. Lean keeps the binder order and both sides; HOL's \\ is the equality-based domain subtraction of the canonical carrier (eraseEq, using DecidableEq on the key type as HOL equality), and FLOOKUP is the carrier lookup. The standalone map parameter is recorded with fmap_as_finite_support_parameters and the same-module holFmapAsFiniteSupportParamWitness_FLOOKUP_DOMSUB_f states the reviewed broad-lookup codec roundtrip."},
 {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "list_store_def", "hol_line": 581, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/HeapLemmas.lean", "lean_name": "listStore", "statement_status": "reviewed_fmap_as_finite_support_result", "fmap_as_finite_support_result": true, "total_function_inhabitants": ["α"], "reviewer": "Source comparison against list_store_def_typed: the two source clauses in order are list_store [] ys s = s and list_store (x::xs) ys s = (list_store xs (TL ys) s) |+ (Temp (n2w x), HD ys). Lean keeps the clause order and binders, HOL's TL as List.tail, HD as the reviewed total holHd (so the element type's Nonempty instance is recorded by total_function_inhabitants), and HOL-equality |+ as updateEq on the canonical HolFiniteMapExact carrier; Temp (n2w x) is .temp (BitVec.ofNat 5 x). The result-carrier witness holFmapAsFiniteSupportResultWitness_listStore states the unconditional lookup correspondence to the raw listStoreRaw rendering applied through the input map's lookup."},
 {"hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml", "hol_name": "list_store_FUPDATE", "hol_line": 586, "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/HeapLemmas.lean", "lean_name": "listStore_FUPDATE", "statement_status": "reviewed_fmap_as_finite_support_parameters_words_as_type_indexed_bitvec", "fmap_as_finite_support_parameters": ["st"], "words_as_type_indexed_bitvec": true, "reviewer": "Source comparison against list_store_FUPDATE_typed: HOL binds save_regs, st and ys and states ONE conjunction premise ~MEM h save_regs /\\ h < max_var_name /\\ EVERY (\\n. n < max_var_name) save_regs ==> list_store save_regs ys st<|Temp (n2w h) |-> Word v|> = (list_store save_regs ys st)<|Temp (n2w h) |-> Word v|>. Lean keeps that single conjunction hypothesis in HOL's order, max_var_name as 25, HOL's store map as the canonical HolFiniteMapExact parameter st (named by fmap_as_finite_support_parameters, with the codec witness holFmapAsFiniteSupportParamWitness_listStore_FUPDATE_st), the source's word_loc carrier as WordLocW width, and |+ as updateEq. The typed capture prints 25 rather than a free max_var_name because the probe reinstates the source's local Overload max_var_name = 25n."},
@@ -151114,7 +151285,7 @@
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "to_gen_heap_list_NIL", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean", "lean_name": "toGenHeapList_nil", "statement_status": "reviewed_exact", "reviewer": "Compared to_gen_heap_list_NIL_typed: to_gen_heap_list conf [] = [] at the translated element type ((alpha heap_address, alpha) data_sort, beta)."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "isSomeDataElement_to_gen_heap_element", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean", "lean_name": "isSomeDataElement_toGenHeapElement", "statement_status": "reviewed_exact", "reviewer": "Compared isSomeDataElement_to_gen_heap_element_typed: forall n heap, isSomeDataElement (heap_lookup n (MAP (to_gen_heap_element conf) heap)) iff isSomeDataElement (heap_lookup n heap). Lean keeps the MAP form of the derived HOL statement, the same binder order and the iff reading of the HOL boolean equality."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "heap_length_to_gen_heap_element", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean", "lean_name": "heapLength_toGenHeapElement", "statement_status": "reviewed_exact", "reviewer": "Compared heap_length_to_gen_heap_element_typed: forall h2, heap_length (MAP (to_gen_heap_element conf) h2) = heap_length h2. Lean keeps the MAP form of the derived HOL statement and the independent configuration, address and payload carriers."}
-, {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "el_length_to_gen_heap_element", "hol_line": 1775, "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean", "lean_name": "elLength_toGenHeapElement", "statement_status": "reviewed_exact", "reviewer": "Compared el_length_to_gen_heap_element_typed: el_length (to_gen_heap_element conf h) = el_length h at independent configuration, address and payload carriers."}
+, {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "el_length_to_gen_heap_element", "hol_line": 1775, "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean", "lean_name": "elLength_toGenHeapElement", "statement_status": "reviewed_exact", "reviewer": "Compared el_length_to_gen_heap_element_typed (line 1775 occurrence): el_length (to_gen_heap_element conf h) = el_length h at independent configuration, address and payload carriers."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "gc_move_IMP", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean", "lean_name": "gcMove_IMP", "statement_status": "reviewed_exact", "reviewer": "Compared gc_move_IMP_typed: the six preserved fields in HOL order (old, h1, r4, r3, r2, r1) after one root move at independent address and payload carriers."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "gc_move_list_IMP", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean", "lean_name": "gcMoveList_IMP", "statement_status": "reviewed_exact", "reviewer": "Compared gc_move_list_IMP_typed: LENGTH xs = LENGTH xs' first, then the six preserved fields in HOL order, after a root-list move."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml", "hol_name": "gc_move_list_length", "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean", "lean_name": "gcMoveList_length", "statement_status": "reviewed_exact", "reviewer": "Compared gc_move_list_length_typed: a root-list move preserves the number of roots at independent address and payload carriers."}
@@ -151707,7 +151878,7 @@
 , {"hol_path": "cakeml/compiler/parsing/pegexec_cml_foScript.sml", "hol_name": "eval_papp_ctor_rpt_fo_def", "lean_path": "Flapjack/CakeParser/PegActions.lean", "lean_name": "evalPappCtorRptFoHOL", "statement_status": "reviewed_exact", "reviewer": "Compared eval_papp_ctor_rpt_fo_def_typed: generic in the terminal type α over (α, MMLnonT, locs) parsetree list; LENGTH pts = 1 gives [mkNd_fo (mkNT nPapp) [mkNd_fo (mkNT nPbase) [HD pts]]], 1 < LENGTH pts gives ptPapply_fo pts, otherwise []. Lean evalPappCtorRptFoHOL keeps the same binder, guard order and node nesting through the tagged mkNdHOL and ptPapplyFoHOL, and renders HOL HD as the reviewed holHd at an explicitly supplied Nonempty instance for the tree type; that instance only fills HD's unreachable empty-list case, so every input keeps HOL's value."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml", "hol_name": "heap_lookup_LENGTH", "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean", "lean_name": "heapLookup_length", "statement_status": "reviewed_exact", "reviewer": "Compared heap_lookup_LENGTH_typed: forall xs x ys l. heap_length xs = l implies heap_lookup l (xs ++ x::ys) = SOME x, generic in the element's two type parameters. Lean heapLookup_length keeps the same binder order (xs, x, ys, l), the same heap_length/heap_lookup carriers over HeapElement, and states the implication with the same conclusion; no other premise."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml", "hol_name": "gc_move_list_IMP", "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean", "lean_name": "gcMoveList_imp", "statement_status": "reviewed_exact", "reviewer": "Compared gc_move_list_IMP_typed: forall xs xs' state state'. gc_move_list conf state xs = (xs',state') implies state.h1 = state'.h1, state.r3 = state'.r3, state.r2 = state'.r2, state.r1 = state'.r1, state.h2 is a prefix of state'.h2 and IS_SUFFIX state'.r4 state.r4. Lean gcMoveList_imp keeps HOL's binder order (roots, roots', state, state') and all six conjuncts in the same order over the same GcState fields, renders the ≼ prefix as List.IsPrefix with the same argument order, and renders the rich_listTheory IS_SUFFIX overload (IS_SUFFIX a b = isSUFFIX b a) as List.IsSuffix state.r4 state'.r4, exactly as the reviewed IS_SUFFIX renderings do; conf is a free variable in HOL and is Lean's last explicit argument."}
-, {"hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml", "hol_name": "heaps_similar_lemma", "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapSimilarity.lean", "lean_name": "heapsSimilar_dataOrForward", "statement_status": "reviewed_exact", "reviewer": "Compared heaps_similar_lemma_typed: forall h1 h2 ptr. heaps_similar h1 h2 AND isSomeDataElement (heap_lookup ptr h1) implies isSomeDataOrForward (heap_lookup ptr h2), generic in both heap_element type parameters. Lean heapsSimilar_dataOrForward keeps HOL's binder order (h1, h2, ptr) and keeps the conjunction as ONE hypothesis premise as HOL states it, over the same heapsSimilar/heapLookup/isSomeDataElement/isSomeDataOrForward carriers. Note: gen_gcScript defines heaps_similar_lemma twice; the first is [local] and the exported (non-local) statement at line 900 is the one captured by the probe and ported here."}
+, {"hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml", "hol_name": "heaps_similar_lemma", "hol_line": 900, "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapSimilarity.lean", "lean_name": "heapsSimilar_dataOrForward", "statement_status": "reviewed_exact", "reviewer": "Compared heaps_similar_lemma_typed (line 900 occurrence): forall h1 h2 ptr. heaps_similar h1 h2 AND isSomeDataElement (heap_lookup ptr h1) implies isSomeDataOrForward (heap_lookup ptr h2), generic in both heap_element type parameters. Lean heapsSimilar_dataOrForward keeps HOL's binder order (h1, h2, ptr) and keeps the conjunction as ONE hypothesis premise as HOL states it, over the same heapsSimilar/heapLookup/isSomeDataElement/isSomeDataOrForward carriers. The local duplicate at line 356 is a separate row and declaration."}
 , {"hol_path": "HOL/src/pred_set/src/pred_setScript.sml", "hol_name": "SURJ_DEF", "lean_path": "Flapjack/Misc/PredSet.lean", "lean_name": "holSurj", "statement_status": "reviewed_exact", "reviewer": "Compared SURJ_DEF_typed: SURJ f s t iff (forall x. x IN s implies f x IN t) and (forall x. x IN t implies exists y. y IN s and f y = x), generic in both element types. Lean holSurj keeps the same binder order (f, s, t), the same predicate-set carriers with IN as application, and both conjuncts in HOL order."}
 , {"hol_path": "HOL/src/pred_set/src/pred_setScript.sml", "hol_name": "BIJ_DEF", "lean_path": "Flapjack/Misc/PredSet.lean", "lean_name": "holBij", "statement_status": "reviewed_exact", "reviewer": "Compared BIJ_DEF_typed: BIJ f s t iff INJ f s t and SURJ f s t. Lean holBij keeps the same binder order and states exactly holInj f s t and holSurj f s t, the reviewed renderings of the two HOL relations."}
 , {"hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml", "hol_name": "BIJ_IMP_FLOOKUP_SOME", "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap.lean", "lean_name": "bij_imp_flookup_some", "statement_status": "reviewed_exact", "reviewer": "Compared BIJ_IMP_FLOOKUP_SOME_typed: forall s h j. BIJ (heap_map1 h) (FDOM (heap_map 0 h)) s AND j IN s implies exists i. FLOOKUP (heap_map 0 h) i = SOME j, with s : num -> bool and h generic in the heap element type parameters. Lean bij_imp_flookup_some keeps HOL's binder order (s, h, j) and keeps the conjunction as one hypothesis, renders the set carrier as Set Nat with IN as membership, BIJ as holBij, heap_map1 as heapMap1 (holFapply over the canonical finite map), FDOM as HolFiniteMapExact.domain (the defined-lookup domain of the canonical carrier) and FLOOKUP as the carrier's lookup; no other premise."}
@@ -166322,6 +166493,31 @@
   "lean_name": "cmpOf_empty",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against the typed capture cmp_of_empty_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:189-193. HOL cmp_of (empty cmp) = cmp. Lean keeps the equation over cmp : α -> α -> ordering with the result at Mlmap α β; empty stores its argument comparator, so the goal is definitional. No qualifier applies."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "fmap_FLOOKUP_EQ",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "fmapLookupEq",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "reviewer": "Source comparison with fmap_FLOOKUP_EQ_typed (scripts/hol-probes/mlmap_typed_probe.out, source-local statement at mlmapScript.sml:195-203): f1 and f2 are canonical finite-map binders and the statement is f1 = f2 iff lookup f1 = lookup f2. Lean states (f1 f2 : HolFiniteMapExact α β) and f1 = f2 ↔ f1.lookup = f2.lookup; HOL FLOOKUP is rendered by the canonical lookup function and both map parameters are bare entries in the relation qualifier. No further hypothesis or carrier change is added."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "all_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapProofs.lean",
+  "lean_name": "all_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with all_thm_typed in mlmap_typed_probe.out and source lines 461-470: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion all f t iff ∀ k v, lookup t k = SOME v implies f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and all f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (461-470); Lean is 9 lines plus the shared keyOrdered_lookup (34 lines) and every_iff_lookup (68 lines) helpers, 111 lines total (11.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "exists_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapProofs.lean",
+  "lean_name": "exists_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with exists_thm_typed in mlmap_typed_probe.out and source lines 472-481: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion exists f t iff ∃ k v, lookup t k = SOME v ∧ f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and exists f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (472-481); Lean is 9 lines plus the shared keyOrdered_lookup (34 lines) and exists_iff_lookup (69 lines) helpers, 112 lines total (11.2x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/pancake/panStaticScript.sml",
@@ -182749,5 +182945,1098 @@
   "words_as_type_indexed_bitvec": true,
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with evaluate_SeqTempImm_typed in word_bignum_proof_typed_probe.out: HOL's equation for SeqTempImm i ri p checks the all-register guard Temp (n2w r) IN FDOM t.store for Reg arguments and otherwise evaluates p with set_var i of the immediate word or store temp value. Lean keeps the same equation and free-variable order i, ri, p, t, renders the guard as the quantified implication over r with WordRegImm, FDOM membership as membership in t.store.dom, and the store application as the reviewed holFapply. The state carrier fpRegs/store use canonical HolFiniteMapExact with the same-module witness in WordSemEvaluateLemmasSupport, and the positive word width uses BitVec with NeZero. The proof cases on ri and uses evaluate_seqTemp for Reg and the rebound sequence/assignment clauses for Imm. Inherits the reviewed reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8) through the evaluator; the lemma is a dependent, not itself qualified. Length note: HOL is 12 lines from the Theorem line through QED (463-474); Lean is 39 lines (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_ByteVector",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byteVector",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_ByteVector_typed in clos_props_typed_probe.out: simple_val_rel vr implies for all lv x with vr x lv and all wss : word8 list list, v_to_list x = SOME (MAP ByteVector wss) iff v_to_list lv = SOME (MAP ByteVector wss). Lean keeps binder order vr, lv, x, wss with the simpleValRel premise before the nested quantifiers and the vr x lv premise as an arrow; word8 is the fixed BitVec 8 carrier, ByteVector is Value.byteVector, MAP is List.map, v_to_list is valueToList and equality is iff. The proof uses valueToList_related, the byte-vector constructor view on both sides and related_mapped_left/right, splitting on both decoders."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_byte1",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byte1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_byte1_typed in clos_props_typed_probe.out: simple_val_rel vr implies for all y x with vr x y and all ns : num list, v_to_list x = SOME (MAP (Number o $&) ns) iff v_to_list y = SOME (MAP (Number o $&) ns). Lean keeps the binder order vr, y, x, ns, renders num as Nat, $& as the Nat-to-Int number coercion and MAP (Number o $&) as ns.map (fun n : Nat => Value.number n), with valueToList and iff for v_to_list and equality. The proof mirrors the byte-vector case with the number constructor on both sides and related_mapped_left/right."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_rel_to_list_byte2",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+  "lean_name": "valueRel_toList_byte2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v_rel_to_list_byte2_typed in clos_props_typed_probe.out: the same simple_val_rel and vr x y premises with binders y x ns, concluding the biconditional of valueToList x = SOME (MAP (Number o $&) ns) conjoined with EVERY (lambda n. n < 256) ns against the y side. Lean keeps the binder order, renders EVERY as forall n in ns, n < 256, and conjoins the identical bound predicate on both sides. The proof applies v_rel_to_list_byte1 to the decoder biconditional and keeps the bound conjunct."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "v_ind",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/ValueInduction.lean",
+  "lean_name": "valueInd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the exported typed capture v_ind_typed in clos_props_typed_probe.out: HOL binds P :v -> bool and states the conjunction of the seven constructor clauses for Number, Word64, Block, ByteVector, RefPtr, Closure and Recclosure, with EVERY P on each list field, followed by ∀v. P v. Lean keeps the predicate binder, all seven clauses and their HOL binder order, renders EVERY P l as ∀x ∈ l, P x, keeps each clause's conjunction of list premises as HOL's conjunction, maps constructors to Value.number/word64/block/byteVector/refPtr/closure/recclosure and renders HOL's $o :num option by Option Nat. Proof applies the nested Value.rec recursor with a membership motive for List Value. Length note: HOL is 8 lines (536-543); the Lean module is 56 lines including docstring and proof (7.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "evaluate_better_ind",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/BetterInduction.lean",
+  "lean_name": "evaluateBetterInd",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["refs", "code"],
+  "reviewer": "Source comparison with the exported typed capture evaluate_better_ind_typed in clos_props_typed_probe.out: HOL's free variables P1 :exp list -> state -> bool and P2 :v list -> state -> bool become explicit Lean parameters P1 P2 before the statement, in first-occurrence order; the state type variables γ and 'ffi are C and F. HOL states the conjunction of the two induction-premise implications (P1 and P2 cases) implying the conjunction of the two universal conclusions ∀xs s1. P1 xs s1 and ∀args s1. P2 args s1. Lean keeps the two implications, both clock≤ and equal-clock size-decrease hypotheses and conclusions, renders exp3_alt_size as exp3AltSizeHOL, LENGTH as List.length, and bool predicates as Prop. The same-module witness holFmapAsFiniteSupportWitness covers the closure state's canonical refs/code finite maps. Proof performs the HOL complete induction on clock and then on the expression/argument measure with the sum-indexed predicate Q. Length note: HOL is 32 lines (69-100); the Lean module is 120 lines including docstring, proof and witness (about 3.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_SeqTempImmNot",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateLemmas.lean",
+  "lean_name": "evaluate_seqTempImmNot",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_SeqTempImmNot_typed in word_bignum_proof_typed_probe.out: HOL's free variables i ri p t bind in first-occurrence order, and Lean keeps them as explicit parameters i ri p t. The guard universally quantifies r with ri = Reg r implying Temp (n2w r) IN FDOM t.store and ∃w. t.store ' Temp (n2w r) = Word w; Lean renders n2w r at word5 as BitVec.ofNat 5 r, FDOM as dom, store-apply as holFapply and the existential word type as BitVec width. Both branches evaluate p with set_var i on the true branch, whose value matches HOL's case over ri: Imm w gives Word (~w), and Reg r gives the store value with Word w => Word (~w) and Loc v1 v2 => ARB, the shared holArb (WordLocW width). The false branch is the unchanged SeqTempImmNot evaluation. Proof splits ri into reg and imm, applies evaluate_seqTemp to the reg body, cases on store lookup for none/word/loc, and uses the evaluate_def_rebound seq/assign equations and spt insert shadowing. Length note: HOL is 14 lines (476-489); Lean is 85 lines (about 6.1x, disclosed over 2x). The store/fpRegs finite maps and positive word width are covered by the qualifiers. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_SaveRegs",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateRegs.lean",
+  "lean_name": "evaluate_saveRegs",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": ["fpRegs", "store"],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_SaveRegs_typed in word_bignum_proof_typed_probe.out: binders save_regs t7 vals in HOL order; the single premise conjunction is LIST_REL (fun n v. lookup (n + 2) t7.locals = SOME (Word v)) save_regs vals, ALL_DISTINCT save_regs and EVERY (fun n. n < max_var_name) save_regs. Lean keeps the order, renders lookup as sptLookup, LIST_REL as List.Forall₂, ALL_DISTINCT as Nodup, EVERY as a membership universal and the pinned max_var_name as 25; the conclusion evaluates saveRegs save_regs at t7 to (none, t7 with store := listStore save_regs (vals.map .word) t7.store), with HOL's MAP Word as List.map WordLocW.word, list_store as listStore and HD's total case as holHd. Proof inducts over save_regs, evaluates the set clause with evaluate_def_rebound, applies the induction hypothesis to the store-updated state and uses listStore_FUPDATE to commute the saved head update. The saveRegs/fpRegs/store finite maps and positive BitVec width use the qualifiers. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate. Length note: HOL is 20 lines (597-616); Lean is 63 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "evaluate_LoadRegs",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/EvaluateRegs.lean",
+  "lean_name": "evaluate_loadRegs",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with evaluate_LoadRegs_typed in word_bignum_proof_typed_probe.out: HOL's explicit binders save_regs vals t1 come first, then the free variables in first-occurrence order s1 cs2 t0 frame p; the premise is HOL's single conjunction of state_rel s1 t1 cs2 t0 frame, EVERY (fun n. n < max_var_name) save_regs, ALL_DISTINCT save_regs and EVERY2 (fun n v. FLOOKUP s1.regs n = SOME v) save_regs vals. Lean keeps that order and shape, renders max_var_name as 25, EVERY as a membership universal, ALL_DISTINCT as Nodup, EVERY2 as List.Forall₂, FLOOKUP as .lookup, SOME Word as some (.word v), LoadRegs as loadRegs, list_update as listUpdateSpt over the reviewed Spt carrier and MAP Word as List.map WordLocW.word. The conclusion evaluates loadRegs saveRegs p at t1 and equates it with evaluation of p at t1 with locals updated by listUpdateSpt of the shifted keys and word payloads. The statement names both finite-map carriers MiniState (regs) and WordSemStateFiniteExact (store); the same-module witnesses holFmapAsFiniteSupportRelationWitness_MiniState and holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact cover them, and the positive width uses BitVec with NeZero. Proof inducts over saveRegs generalizing t1 vals; a private stateRel_setVar lemma re-establishes stateRel after setVar (stateRel never reads locals), and a private listUpdateSpt_insert_head lemma commutes the head sptInsert past listUpdateSpt using sptInsert_swap and the distinctness premise. The get step uses evaluate_def_rebound with getStore and the state_rel register conjunct; List.Forall₂.length_eq supplies the equal-length side condition. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through evaluate. Length note: HOL is 32 lines (542-573); Lean is 119 lines including the two private helpers (about 3.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_IMP_code_subset",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/CompileEquations.lean",
+  "lean_name": "compile_IMP_code_subset",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_IMP_code_subset_typed in word_bignum_proof_typed_probe.out: HOL binds prog n l i cs p1 l1 i1 cs1 in that order and states compile n l i cs prog = (p1,l1,i1,cs1) implies code_subset cs cs1 and i <= i1. Lean keeps the same binder order and single implication, renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL (BitVec width), the accumulator num # (mini # num # prog) list as CodeAcc width, compile as the total compile, code_subset as codeSubset over holAlookup, and <= as Nat ≤; the positive word width uses BitVec with NeZero. There are no finite-map carriers. Proof uses the source-shaped compile equations and proves by induction on prog, with private hasCompiled_eq_hol and hasCompiled_inr_lookup_none helpers relating hasCompiled to holAlookup; nonrecursive constructors use codeSubset_refl, seq/ite compose with codeSubset_trans, and loop's inr branch installs the body after the lookup-none distinctness fact. Length note: HOL is 20 lines (380-399); Lean is 190 lines including the two private helpers (about 9.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "has_compiled_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/StateRel.lean",
+  "lean_name": "has_compiled_lemma",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with has_compiled_lemma_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order s1 t1 cs2 t0 frame p cs x; the premise is the single conjunction state_rel s1 t1 cs2 t0 frame, has_compiled p cs = INL x and code_subset cs cs2. Lean keeps that binder order and premise, renders state_rel as stateRel, has_compiled as the tagged hasCompiledHOL, INL as Sum.inl, code_subset as codeSubset, cs2 as β # (mini # num # prog) list, cs as CodeAcc width, t1.code lookup as sptLookup, SOME (1, Seq p1 (Return 0 [0])) as some (1, .seq p1 (.return 0 [0])), and keeps the existential p1 l1 i1 cs' cs1 with the compile equation, codeSubset and lookup conclusion in HOL's order. HOL's unused existential cs0 of an arbitrary type is vacuous and omitted (documented in the docstring); no value or premise depends on it. The statement names the finite-map carriers MiniState (regs) and WordSemStateFiniteExact (store), covered by the same-module witnesses holFmapAsFiniteSupportRelationWitness_MiniState and holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact; the positive width uses BitVec with NeZero. Proof converts hasCompiledHOL to hasCompiled via hasCompiled_eq_HOL and to a holAlookup match via hasCompiled_eq_hol, transfers the lookup through codeSubset to cs2, and applies the codeRel conjunct of stateRel. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through stateRel's divCodeAssum/evaluate closure. Length note: HOL is 18 lines (401-418); Lean is 35 lines plus the shared 22-line hasCompiled_eq_hol helper (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_exp_thm",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/StateRel.lean",
+  "lean_name": "compile_exp_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "MiniState.regs",
+    "WordSemStateFiniteExact.store"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with compile_exp_thm_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order s1 t1 cs2 t0 frame x; the premise is the single conjunction state_rel s1 t1 cs2 t0 frame, eval_exp_pre s1 x and good_dimindex (:α), and the conclusion is word_exp t1 (compile_exp x) = SOME (Word (eval_exp s1 x)) at α word_loc option. Lean keeps the binder order, the conjunction and the conclusion, renders state_rel as stateRel, eval_exp_pre as evalExpPre, good_dimindex (:α) as goodDimindex width, word_exp as WordSemStateFiniteExact.wordExp, compile_exp as compileExp, eval_exp as evalExp, and SOME (Word w) as some (.word w); the positive width uses BitVec with NeZero. The statement names MiniState (regs) and WordSemStateFiniteExact (store) with the same-module relation witnesses. Proof does well-founded induction on the reviewed generated size wordExpSizeHOL (α := Unit) (fun _ => 0) matching HOL's completeInduct_on exp_size (K 0); sub-expression bounds come from wordMemImpExpSizeHOL, Var uses stateRel_IN_FDOM with the dom-to-lookup step, Op handles the two-argument list and all five binops via wordOpHOL/evalExp, Shift uses the pre-bound < 32 and goodDimindex, and the other constructors contradict evalExpPre. Inherits the reals_as_rational_cuts assumption (SOUNDNESS item 8) through stateRel's divCodeAssum/evaluate closure. Length note: HOL is 24 lines (429-452); Lean is 102 lines (about 4.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "single_add_word_imp_0_1",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/WordArith.lean",
+  "lean_name": "single_add_word_imp_0_1",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with single_add_word_imp_0_1_typed in word_bignum_proof_typed_probe.out: HOL's free variables bind in first-occurrence order x1 x2 x3 y1 y2, each at α word; the premises are the pair equation single_add_word x1 x2 x3 = (y1,y2) and y2 <> 0w, and the conclusion is y2 = 1w. Lean keeps the same binder order, implication structure and equation, renders single_add_word as the tagged singleAddWord, α word as BitVec width with NeZero, and 0w/1w as 0/1 at BitVec width; no finite-map carrier is involved. Proof unfolds singleAddWord and singleAdd, destructs the singleAdd result and its Boolean carry, and cases the two b2w/b2n values. Length note: HOL is 6 lines (1895-1900); Lean is 11 lines (about 1.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_LESS_mini_size",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "compile_LESS_mini_size",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_LESS_mini_size_typed in word_bignum_proof_typed_probe.out: HOL binds k l1 l2 yy5 code xx1 xx2 xx3 xx5 in that order, then assumes compile k l1 l2 yy5 code = (xx1,xx2,xx3,xx5) and concludes for every x of type mini # num # prog that the single hypothesis conjunction MEM x (SND xx5) ∧ ¬MEM x (SND yy5) implies mini_size (K 0) (FST x) < mini_size (K 0) code. Lean keeps the binder order, the tuple equality and the single conjunction hypothesis (x ∈ xx5.2 ∧ x ∉ yy5.2), renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL, the accumulator as CodeAcc width, MEM as list membership, FST and SND as projections, and mini_size (K 0) as miniSizeHOL (fun _ => 0). The generated size transcription is pinned by mini_size_def_typed, address_size_def_typed, reg_imm_size_def_typed and the reviewed wordExpSizeHOL/listSizeHOL/boolSizeHOL/cmpSizeHOL definitions. The positive word width uses BitVec with NeZero; there are no finite-map carriers. Proof inducts over code exactly on the compile recursion: nonrecursive constructors contradict a new entry because the accumulator is unchanged; seq/ite use the two child induction hypotheses by membership in the intermediate or final accumulator; loop inr splits the newly installed entry from the body accumulator; loopBody calls the body hypothesis. Length note: HOL is 20 lines (1260-1279); Lean is 169 lines (about 8.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "MEM_compile",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "MEM_compile",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with MEM_compile_typed in word_bignum_proof_typed_probe.out: HOL binds k l1 l2 yy5 code xx1 xx2 xx3 xx5 in that order and states good_code yy5 and compile k l1 l2 yy5 code = (xx1,xx2,xx3,xx5) imply good_code xx5. Lean keeps the binder order and the single conjunction premise, renders good_code as goodCode, compile as the tagged compile, mini as Mini (BitVec width), prog as WordLangProgHOL, accumulator as CodeAcc width and the tuple notation in HOL's component order; the positive width uses BitVec with NeZero and there are no finite-map carriers. Proof inducts over code; nonrecursive constructors preserve goodCode because the accumulator is unchanged; seq/ite chain the two child hypotheses; loop inr uses the helpers holAlookup_none_iff_not_mem, holAlookup_some_mem and goodCode_install_loop with compile_LESS_mini_size and the hasCompiled_inr_lookup_none helper to show the freshly installed body key is absent from the previous accumulator, then composes codeSubset; loopBody calls the body hypothesis. Length note: HOL is 45 lines (1281-1325); Lean is 245 lines including the three private helpers (about 5.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "compile_NIL_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/Relations.lean",
+  "lean_name": "compile_NIL_IMP",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with compile_NIL_IMP_typed in word_bignum_proof_typed_probe.out: HOL's explicit quantifiers code xx1 xx2 xx3 xx5 come first, then the free variables k l1 l2 l in first-occurrence order in compile k l1 l2 (l,[]) code = (xx1,xx2,xx3,xx5); the conclusion quantifies prog n p2 and says membership (prog,n,p2) in SND xx5 implies there exist cs1 l2' i2 cs2 with compile n 2 1 cs1 prog = (p2,l2',i2,cs2) and code_subset cs2 xx5. Lean keeps that binder order, the empty-accumulator pair (l,[]), the membership and existential order, renders num as Nat, mini as Mini (BitVec width), prog as WordLangProgHOL, code_subset as codeSubset and the tuple components as in HOL; the positive width uses BitVec with NeZero and there are no finite-map carriers. Proof builds goodCode for the empty accumulator by vacuous membership and applies MEM_compile. Length note: HOL is 4 lines (1327-1330); Lean is 15 lines (about 3.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/machine-code/multiword/multiwordScript.sml",
+  "hol_name": "mw_ok_def",
+  "lean_path": "Flapjack/Misc/Multiword.lean",
+  "lean_name": "mwOk",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with mw_ok_def_typed in word_bignum_proof_typed_probe.out: HOL states for every xs : α word list that mw_ok xs iff xs <> [] implies LAST xs <> 0w. Lean keeps the list argument, states the Boolean function as the proposition xs ≠ [] → holLast xs ≠ 0, renders α word as BitVec width with NeZero and LAST as the reviewed total holLast rendering; no finite-map carrier is involved."
+},
+{
+  "hol_path": "HOL/examples/machine-code/multiword/multiwordScript.sml",
+  "hol_name": "mw_ok_n2mw",
+  "lean_path": "Flapjack/Misc/Multiword.lean",
+  "lean_name": "mwOk_n2mw",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with mw_ok_n2mw_typed in word_bignum_proof_typed_probe.out: HOL binds n : num explicitly and states mw_ok (n2mw n : α word list). Lean keeps the explicit n binder and the same term, renders mw_ok as the tagged mwOk definition, n2mw as the reviewed n2mw at BitVec width with NeZero, and α word list as List (BitVec width); no finite-map carrier is involved. Proof inducts strongly on n, unfolds n2mw, uses holLast_cons for the cons holLast, proves the final word nonzero when the quotient is zero, and applies the induction hypothesis when the tail is nonempty. Length note: HOL is 15 lines (262-276); Lean is 41 lines (about 2.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/word_bignumProofScript.sml",
+  "hol_name": "mw_ok_SND_i2mw",
+  "lean_path": "Flapjack/Compiler/Backend/WordBignum/Proofs/MultiwordLemmas.lean",
+  "lean_name": "mw_ok_SND_i2mw",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with mw_ok_SND_i2mw_typed in word_bignum_proof_typed_probe.out: HOL's free variable fg : int is the only binder and the statement is mw_ok (SND (i2mw fg)). Lean binds fg : Int, renders mw_ok as the tagged mwOk, SND as the second projection .2, i2mw as the reviewed i2mw at BitVec width with NeZero, and the bool # α word list result as Bool × List (BitVec width); no finite-map carrier is involved. Proof unfolds i2mw to the magnitude n2mw fg.natAbs and applies mwOk_n2mw. Length note: HOL is 5 lines (2275-2279); Lean is 5 lines (about 1.0x)."
+},
+{"hol_path": "HOL/examples/machine-code/hoare-triple/tailrecScript.sml", "hol_name": "TAILREC_PRE_def", "lean_path": "Flapjack/Misc/Tailrec.lean", "lean_name": "TailrecPre", "statement_status": "reviewed_exact", "reviewer": "Source comparison against TAILREC_PRE_def_typed in tailrec_typed_probe.out: HOL binds f1, guard, precondition, x over one type α and defines TAILREC_PRE f1 guard precondition x as (∀ k, (∀ m, m < k ⇒ guard (FUNPOW f1 m x)) ⇒ precondition (FUNPOW f1 k x)) ∧ ∃ n, ¬ guard (FUNPOW f1 n x). Lean keeps that binder order and both clauses, renders HOL's bool-valued guard and precondition as α → Bool with guard (...) = true and = false for HOL's formula and negation, and renders FUNPOW f1 m x as (step^[m]) x. No hypothesis or carrier changes; the definition body is the same formula."},
+{"hol_path": "HOL/examples/machine-code/hoare-triple/tailrecScript.sml", "hol_name": "SHORT_TAILREC_PRE_def", "lean_path": "Flapjack/Misc/Tailrec.lean", "lean_name": "shortTailrecPre", "statement_status": "reviewed_exact", "reviewer": "Source comparison against SHORT_TAILREC_PRE_def_typed in tailrec_typed_probe.out: HOL binds f : α → (α + β) # bool and defines SHORT_TAILREC_PRE f as TAILREC_PRE (OUTL ∘ FST ∘ f) (ISL ∘ FST ∘ f) (SND ∘ f). Lean's shortStep, shortGuard and shortPrecondition are the three components (OUTL/FST, ISL/FST, SND), and shortTailrecPre f x is the Bool indicator of TailrecPre (shortStep f) (shortGuard f) (shortPrecondition f) x, with shortTailrecPre_eq_true_iff giving the truth equivalence. HOL's OUTL of an INR is unspecified while shortStep returns x there; that never matters because TAILREC_PRE stops at the first false guard and shortGuard is false on an INR, so the step value at an INR is never inspected. The Bool result renders HOL's bool-valued predicate; no other carrier, clause or hypothesis differs."},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMove_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_IMP_typed: explicit x x' state state' with free conf last, and all six conjuncts in HOL order (h1, r3, r2, r1 equal; h2 prefix and r4 suffix rendered as List.IsPrefix state.h2 state'.h2 and List.IsSuffix state.r4 state'.r4 as in the reviewed gc_move_list_IMP row). Length note: HOL is 23 lines; Lean is 14 lines plus 60 lines of untagged helper proofs (5 declarations, including gcMove_r3) = 74 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_map_ForwardPointer_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Properties.lean",
+  "lean_name": "heapMap_replace_data",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared heap_map_ForwardPointer_lemma_typed: explicit ptr followed by free ha a l hb ys d in first-occurrence order, the same heap_map definitions and update at (heap_length ha, ptr), rendered with the reviewed heapMap producer and HolFiniteMapExact.update; independent heap address and payload carriers. Length note: HOL is 16 lines; Lean is 15 lines plus 26 lines of untagged helper proofs (2 declarations, including heapMapLookup_replace_data) = 41 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "isSomeDataOrForward_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapSimilarity.lean",
+  "lean_name": "isSomeDataOrForward_replace'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeDataOrForward_lemma_typed: the gen_gc duplicate keeps HOL's explicit ha ptr and free ys l d hb a u order, DataElement and ForwardPointer cons forms, and the same iff as the already-tagged gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "not_in_heapAddresses_self",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_typed: forall xs n, n + heap_length xs is not in heap_addresses n xs, with independent heap carriers; proved from the reviewed bound lemma."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses_gt",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "not_in_heapAddresses_gt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared NOT_IN_heap_addresses_gt_typed: explicit xs m n p with the third HOL variable n inferred at the independent unused type gamma, premise heap_length xs + p <= m, and conclusion not heap_addresses p xs m."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "IMP_if_equal",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc.lean",
+  "lean_name": "imp_if_equal",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IMP_if_equal_typed: explicit b1 b2 and x1 x2 y1 y2 at one independent type, one conjunction premise with b1 = b2, bool implication to each branch equality, and the conditional equality conclusion."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_length_heap_expand",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/Filter.lean",
+  "lean_name": "heapLength_heapExpand'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_length_heap_expand_typed: the gen_gc duplicate has the same forall l and heap_length (heap_expand l) = l over independent heap carriers as the already-tagged gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "ADDR_MAP_EQ",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/AddressMap.lean",
+  "lean_name": "addrMap_eq'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ADDR_MAP_EQ_typed: explicit xs followed by free f g, agreement on every Pointer p d in xs, and ADDR_MAP f xs = ADDR_MAP g xs; same statement as the reviewed gc_shared rule."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_APPEND_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMoveList_append_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_lemma_typed: explicit ys state, free conf ys' state', and the existential h2' r4' with state'.h2 = state.h2 ++ h2' and state'.r4 = r4' ++ state.r4. Length note: HOL is 10 lines; Lean is 11 lines (about 1.1x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_addresses_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapAddresses_append'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_addresses_APPEND_typed: the gen_gc duplicate keeps forall xs ys n and the UNION rendered as the same pointwise disjunction of address predicates as the reviewed gc_shared statement."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_addresses_APPEND_IN",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapAddresses_append_in",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_addresses_APPEND_IN_typed: explicit xs ys n j, membership in heap_addresses n (xs ++ ys) implies membership in either heap with the second base shifted by heap_length xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "GREATER_IMP_heap_lookup",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_greater_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared GREATER_IMP_heap_lookup_typed: explicit ys xs j, premise heap_length (xs ++ ys) <= j + heap_length ys, and lookup in the concatenation equal to the relative lookup in ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_IMP_heap_addresses_GEN",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_imp_heapAddresses_gen",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_IMP_heap_addresses_GEN_typed: explicit xs n x j, a successful relative lookup yields n + j in heap_addresses n xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_AND_APPEND_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_and_append_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_AND_APPEND_IMP_typed: explicit xs n ys d d1 and one conjunction premise giving the same successful lookup at n in xs and xs ++ ys, with conclusion d1 = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_AND_PREPEND_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_and_prepend_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_AND_PREPEND_IMP_typed: explicit n xs ys d d1 and one conjunction premise comparing the lookup at n in ys with the lookup at heap_length xs + n in xs ++ ys, concluding d1 = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "FILTER_isForward_heap_expand_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "filter_heapExpand_isForward",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FILTER_isForward_heap_expand_lemma_typed: forall n, filtering heap_expand n by isForwardPointer yields the empty list over independent heap carriers."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_CONS_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_cons_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_CONS_IMP_typed: free variables in first-occurrence order j ys z x, premise heap_lookup j ys = SOME z, and conclusion with offset j + heap_length [x] in x :: ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_lookup_PREPEND_EXTEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "heapLookup_prepend_extend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_PREPEND_EXTEND_typed: explicit xs j ys z, a successful lookup at j in ys gives the same element at heap_length xs + j in xs ++ ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "IN_heap_addresses_LESS",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/HeapLookup.lean",
+  "lean_name": "in_heapAddresses_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IN_heap_addresses_LESS_typed: explicit heap n k, membership in heap_addresses k heap gives k <= n and n < k + heap_length heap, matching the existing base and upper bound lemmas."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Progress.lean",
+  "lean_name": "gcMoveList_heapLength'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_heap_length_typed: explicit conf state state' xs ys with conf : Config alpha and state : GcState beta alpha (HOL inferred type variables), run premise, and both heap_length h1 and heap_length r1 inequalities."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_data_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveData_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_heap_length_typed: explicit conf state state', HOL Abbrev (state' = gc_move_data conf state) rendered as the equality premise, and both h1 and r1 heap_length inequalities."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveRefs_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_refs_heap_length_typed: explicit conf state state', run premise gc_move_refs conf state = state', and both h1 and r1 heap_length inequalities. Length note: HOL is 17 lines; Lean is 6 lines plus 49 lines of untagged helper proofs (1 declaration, including gcMoveRefs_heapLength_direct) = 55 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_loop_gc_inv",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcMoveLoop_gcInv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_loop_gc_inv_typed: explicit conf state h t with free heap0 roots0 after them, one conjunction premise gc_inv conf state heap0 roots0, state.r2 = [], state.r4 = h :: t, state.r3 = [], and conclusion gc_inv for state updated with r2 := h :: t and r4 := []."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "pointers_ok",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "pointers_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pointers_ok_typed: explicit state xs l d ptr u with free conf heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0, membership in h2 or r2, and pointer membership, with conclusion isSomeDataOrForward (heap_lookup ptr state.heap). Length note: HOL is 49 lines; Lean is 105 lines plus 42 lines of untagged helper proofs (2 declarations, including heapLookup_shift_append) = 147 lines (about 3.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "reachable_addresses_gc_inv_r4",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "reachableAddresses_gcInv_r4",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared reachable_addresses_gc_inv_r4_typed: free variables in first-occurrence order conf state heap roots0 l n b t ptr u, one conjunction premise gc_inv conf state heap roots0, state.r4 = DataElement l n b :: t, and MEM (Pointer ptr u) l, concluding reachable_addresses roots0 heap ptr. Length note: HOL is 24 lines; Lean is 61 lines (about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMove_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_thm_typed: explicit x state with free conf heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0 and the root validity condition, and all existential state' conjuncts in HOL order (root rename via ADDR_APPLY heap_map1, FDOM membership, DataOrForward equality, SUBMAP, gc_inv). SUBMAP is rendered as lookup preservation and FDOM membership as defined lookup over the reviewed canonical heapMap producer and heapMap1; the producer is listed in the result-observations qualifier. Length note: HOL is 405 lines; Lean is 19 lines plus 734 lines of untagged helper proofs (21 declarations, including gcInv_move) = 753 lines (about 1.9x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_list_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveList_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_list_thm_typed: explicit xs state with free conf heap0 roots0, one conjunction premise and the same existential state' conjuncts in HOL order as gc_move_thm (ADDR_MAP via heapMap1, FDOM defined lookup, DataOrForward equality, SUBMAP lookup preservation, gc_inv). The canonical heapMap producer is listed in the result-observations qualifier. Length note: HOL is 40 lines; Lean is 17 lines plus 785 lines of untagged helper proofs (22 declarations, including gcInv_moveList) = 802 lines (about 20.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_data_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveData_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_data_thm_typed: explicit conf state with free heap0 roots0, one conjunction premise gc_inv conf state heap0 roots0, state.r3 = [] and state.r2 = [], and existential state' with the move equation, forwarding-map SUBMAP rendered as lookup preservation, gc_inv and the three empty-queue equations. The canonical heapMap producer is listed in the result-observations qualifier. Length note: HOL is 132 lines; Lean is 13 lines plus 1062 lines of untagged helper proofs (30 declarations, including gcInv_moveData) = 1075 lines (about 8.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveRefs_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_refs_lemma_typed: explicit state l n b xs' t state' with free conf heap0 roots0, one conjunction premise with gc_inv, head state.r2, the gc_move_list result equation and children validity, and the gc_inv conclusion for the updated scanned segment. Length note: HOL is 96 lines; Lean is 19 lines plus 1028 lines of untagged helper proofs (28 declarations, including gcInv_refs_scan_step) = 1047 lines (about 10.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_refs_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveRefs_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_refs_thm_typed: explicit conf state with free heap0 roots0, gc_inv premise, and existential state' with gc_move_refs equation, SUBMAP lookup preservation, gc_inv, empty r3 and r2, and r1 progress under nonempty r3; the stronger helper progress disjunct is restricted to the HOL implication by projecting its left disjunct. The canonical heapMap producer is listed in the result-observations qualifier. Length note: HOL is 77 lines; Lean is 15 lines plus 1133 lines of untagged helper proofs (30 declarations, including gcInv_moveRefs) = 1148 lines (about 14.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_move_loop_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "gcMoveLoop_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gc_move_loop_thm_typed: explicit conf state clock with free heap roots0, one conjunction premise with the clock bound, empty r2 and r3 and gc_inv, and existential state' with loop equation, SUBMAP lookup preservation, gc_inv and all four empty queues. The canonical heapMap producer is listed in the result-observations qualifier. Length note: HOL is 142 lines; Lean is 14 lines plus 1563 lines of untagged helper proofs (42 declarations, including gcInv_moveLoop) = 1577 lines (about 11.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_thm",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared gen_gc_thm_typed: explicit conf roots heap with conf : Config alpha and roots/heap at address beta, one conjunction premise roots_ok and heap_ok, and the existential state with gen_gc rename via heapMap1, FDOM defined lookup, gc_inv and all four empty queues. The canonical heapMap producer is listed in the result-observations qualifier. Length note: HOL is 43 lines; Lean is 11 lines plus 1608 lines of untagged helper proofs (43 declarations, including genGc_invariant) = 1619 lines (about 37.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_ok",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gen_gc_ok_typed: explicit conf roots heap with conf : Config beta and roots/heap at address alpha, one conjunction premise roots_ok and heap_ok, and the existential state roots' heap' with heap' = h1 ++ heap_expand n ++ r1, gen_gc result, state.ok, state.a, roots_ok and heap_ok on heap'. Length note: HOL is 72 lines; Lean is 15 lines plus 1927 lines of untagged helper proofs (52 declarations, including genGc_abstract_structure) = 1942 lines (about 27.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_a",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Correct.lean",
+  "lean_name": "genGc_a",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gen_gc_a_typed: free variables in first-occurrence order c xs heap ys s1, one conjunction premise with the gen_gc result, s1.ok, roots_ok and heap_ok, and conclusion s1.a = heap_length s1.h1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gen_gc_related",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "genGc_related",
+  "statement_status": "reviewed_fmap_as_finite_support_existentials",
+  "fmap_as_finite_support_existentials": ["f"],
+  "reviewer": "Source comparison with gen_gc_related_typed: explicit conf roots heap, one conjunction premise roots_ok and heap_ok, and existential state and finite-map binder f with gen_gc rename via ADDR_MAP (FAPPLY f), FDOM f as the reachable-address predicate over defined lookup, FRANGE f as existential lookup into the live data-element address predicate, filtered heap length equation, gc_related f heap fullheap, and EVERY isDataElement. The existential binder f is the canonical HolFiniteMapExact translation, its scope is preserved, and the same-module codec witness holFmapAsFiniteSupportExistentialWitness_genGc_related_f establishes its lookup and finite-support roundtrip. Length note: HOL is 136 lines; Lean is 26 lines plus 1875 lines of untagged helper proofs (51 declarations, including genGc_invariant) = 1901 lines (about 14.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_r1",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean",
+  "lean_name": "gcMoveList_r1_run",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_r1_typed with source lines 872-882: a successful gcMoveList preserves r1; Lean binds s0 xs ys s1 with free conf last and keeps the single run hypothesis and r1 equality. Length note: HOL is 11 lines; Lean is 6 lines plus 21 lines of untagged helper proofs (2 declarations, including gcMoveList_r1) = 27 lines (about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_lookup_DataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_lookup_dataElement'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_lookup_DataElement_typed with source lines 3008-3026: explicit hs n x a heap n1 then free xs l' d in HOL order, one conjunction premise for the forward run and lookup, and the same unchanged heap_lookup result."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_append'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_APPEND_typed with source lines 3028-3049: explicit x0 n a1 a x1 heap1, the same run hypothesis and the same if-then-else existential split at heapLength x0."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_APPEND_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcForwardPtr_appendAppend",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_APPEND_APPEND_typed with source lines 3051-3062: free variables n x0 x1 x2 a1 a heap1 in capture order, one conjunction premise with both bounds, and the existential middle segment with equal heapLength."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_segment_gc_forward_ptr",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "heapSegment_gcForwardPtr",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_segment_gc_forward_ptr_typed with source lines 3064-3081: free variables k l heap x0 x1 x2 n a1 a heap1 in capture order, one conjunction premise with segment, forward run and bounds, and the existential middle segment. Length note: HOL is 18 lines; Lean is 30 lines plus 11 lines of untagged helper proofs (1 declaration, including heapSplit_appendAt) = 41 lines (about 2.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "simple_rel_refl",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "simpleRel_refl",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared simple_rel_refl_typed with source lines 2996-3000: free conf state in capture order, simpleRel conf state state unchanged."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "simple_rel_trans",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "simpleRel_trans",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared simple_rel_trans_typed with source lines 3002-3006: free conf x1 x2 x3 in capture order, one conjunction premise simpleRel conf x1 x2 and simpleRel conf x2 x3, and simpleRel conf x1 x3."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "roots_ok_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "rootsOk_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared roots_ok_APPEND_typed with source lines 1336-1343: explicit left right heap in HOL order, rootsOk (left ++ right) heap implies both halves."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "roots_ok_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "rootsOk_cons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared roots_ok_CONS_typed with source lines 1345-1351: explicit head tail heap in HOL order and rootsOk tail heap from rootsOk (head :: tail) heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_segment_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapSegment_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_segment_length_typed with source lines 452-459: explicit h1 h2 h3 and heapSegment at the two heapLength boundaries returns some (h1, h2, h3)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "APPEND_LENGTH_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "appendLengthImp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared APPEND_LENGTH_IMP_typed with source lines 1325-1334: explicit a c b d in HOL order, ONE conjunction premise a ++ b = c ++ d and lengths equal, and a = c and b = d."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ADDR_MAP_ID",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "addrMap_id",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ADDR_MAP_ID_typed with source lines 1685-1694: free xs f in capture order, the fixed-pointer premise over all MEM Pointer x u xs, and xs = addrMap f xs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_GT_FALSE",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_gt_false",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_GT_FALSE_typed with source lines 1803-1814: explicit xs n, not n < heapLength xs implies not isSomeDataElement (heapLookup n xs). Length note: HOL is 12 lines (1803-1814); Lean is 26 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "refs_to_roots_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "refsToRoots_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared refs_to_roots_APPEND_typed with source lines 1743-1750: explicit xs ys with free conf last, and refsToRoots conf (xs ++ ys) = refsToRoots conf xs ++ refsToRoots conf ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "has_old_ptr_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "hasOldPtr_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared has_old_ptr_APPEND_typed with source lines 391-397: explicit xs ys with free conf last, expressing HOL set union of the two old-pointer predicates as disjunction. Length note: HOL is 7 lines (391-397); Lean is 18 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_address_11",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "toGenHeapAddress_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_address_11_typed with source lines 908-914: explicit x y with free conf last, and injectivity of toGenHeapAddress. Length note: HOL is 7 lines (908-914); Lean is 72 lines (about 10.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MAP_to_gen_heap_address_11",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "map_toGenHeapAddress_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MAP_to_gen_heap_address_11_typed with source lines 916-923: explicit x y with free conf last, and map injectivity iff x = y. Length note: HOL is 8 lines (916-923); Lean is 18 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveList_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_APPEND_typed with source lines 759-770: HOL's body writes gen_gc$gc_move_list, so the statement uses GenGc.Config and GenGc.gcMoveList with the same explicit conf state0 xs ys roots' state' binder order, one successful run premise, and the existential two consecutive major-collector moves whose result lists concatenate. Length note: HOL is 12 lines (759-770); Lean is 26 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_forward_ptr_data_pres",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcForwardPtr_data_pres",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_forward_ptr_data_pres_typed with source lines 925-939: explicit x a ptr d ok x' ok' then free xs l dd, one run premise, and the membership iff with the lookup term. Length note: HOL is 15 lines (925-939); Lean is 37 lines (about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "FILTER_isForward_to_gen",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "filter_isForward_toGen",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FILTER_isForward_to_gen_typed with source lines 1711-1720: explicit xs with free conf last, and empty forwarding filter of toGenHeapList conf xs implies empty source forwarding filter."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "isSomeData_to_gen_heap_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "isSomeData_toGenHeap_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeData_to_gen_heap_IMP_typed with source lines 1722-1741: explicit xs ptr conf ys l d in HOL order, one lookup equality premise in the translated heap, and isSomeDataElement in the source heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_element_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "toGenHeapElement_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_element_isSomeData_typed with source lines 1781-1801: explicit xs n with free conf last, and isSomeDataElement in the mapped heap implies it in the source heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MEM_heap_old",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "mem_heapOld",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MEM_heap_old_typed with source lines 1696-1709: explicit n m i x then free heap heap_old heap_current heap_refs, one conjunction premise with the segment split, order and lookup, and membership in heap_old."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_old_IMP_ALT",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_old_alt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_old_IMP_ALT_typed with source lines 1610-1619: explicit ys then free conf roots heap roots1 state1 x, one conjunction premise partial run, genInv, lookup and x < genStart, and isSomeDataElement in state1.old ++ ys."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_refs_IMP_ALT",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_refs_alt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_refs_IMP_ALT_typed with source lines 1673-1683: free conf roots heap roots1 state1 x in capture order, one conjunction premise with run, genInv, lookup, prefix length and refsStart <= x, and isSomeDataElement in the reconstructed heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_FDOM",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_fdom",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_FDOM_typed and source lines 1534-1551: f is the canonical HolFiniteMapExact map parameter, with FDOM membership rendered by lookup is not none and IMAGE ($+ gen_start) by the explicit existential key form; same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_fdom_f covers f. Length note: HOL is 18 lines (1534-1551); Lean is 55 lines (about 3.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_FAPPLY",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_fapply",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_FAPPLY_typed and source lines 1553-1571: FAPPLY f is rendered by holFapply on the canonical HolFiniteMapExact parameter f and on the computed newForwardMap, with the same if branches; same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_fapply_f covers f. Length note: HOL is 19 lines (1553-1571); Lean is 61 lines (about 3.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "MEM_to_gen_heap_IMP_MEM",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "mem_toGenHeap_imp_mem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MEM_to_gen_heap_IMP_MEM_typed with source lines 1462-1495: explicit heap_current xs l d ptr u then free conf in capture order, one conjunction premise with data-element and pointer membership, and the existential source element, pointer, shifted address and Real payload with bounds."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_ref_list_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveRefList_IMP",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_ref_list_IMP_typed with source lines 152-180: explicit conf state refs state1 refs1, one run hypothesis, and the five-conjunct conclusion old, r1, r2, heapLength and data-element lookup preservation. Length note: HOL is 29 lines; Lean is 64 lines plus 16 lines of untagged helper proofs (3 declarations, including heapLookup_dataElement_inside) = 80 lines (about 2.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_IMP",
+  "hol_line": 202,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_IMP",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared partial_gc_IMP_typed (the local theorem at line 202) with source lines 202-225: explicit roots heap roots1 state1 heap_old heap_current heap_refs with free conf last, one conjunction premise with the partial run and segment split, and the four-conjunct old, reference size, root length and lookup conclusion. Length note: HOL is 24 lines; Lean is 38 lines plus 79 lines of untagged helper proofs (4 declarations, including similarData_elLength) = 117 lines (about 4.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "LENGTH_ADDR_MAP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "length_addrMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared LENGTH_ADDR_MAP_typed with source lines 2120-2125: explicit xs f and (addrMap f xs).length = xs.length."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ptr_Real_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "ptr_real_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared ptr_Real_lemma_typed with source lines 1898-1911: explicit ys ptr with free u conf in capture order, one conjunction premise with Pointer membership and generation bounds, and membership of the shifted Real pointer in the mapped list."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_ref_list_isSomeDataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveRefList_isSomeDataElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_ref_list_isSomeDataElement_typed with source lines 1876-1896: explicit refs ptr state state1 refs1 with free conf last, one conjunction premise of run and lookup, and lookup preservation."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "isSomeData_to_gen_heap_IMP_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "isSomeData_toGenHeap_imp_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared isSomeData_to_gen_heap_IMP_isSomeData_typed with source lines 1952-1970: explicit heap ptr with free conf state1 and independent types in capture order, and isSomeDataElement in the translated heap ++ expansion implies it in the source heap ++ expansion. Length note: HOL is 19 lines; Lean is 24 lines plus 14 lines of untagged helper proofs (1 declaration, including not_isSomeData_heapExpand) = 38 lines (about 2.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_refs_isSomeDataElement_isSomeDataElement",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_refs_isSomeDataElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared partial_gc_refs_isSomeDataElement_isSomeDataElement_typed with source lines 1913-1950: explicit ptr heap state1 heap_current heap_refs then free conf roots roots1 in capture order, one conjunction premise of partial run, segment and reference lookup, and preservation in state1.r1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "new_f_old_parts",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "newForwardMap_oldParts",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with new_f_old_parts_typed and source lines 2161-2169: holFapply on the computed newForwardMap equals the unchanged address outside the generated range; f is the canonical HolFiniteMapExact parameter, covered by same-module witness holFmapAsFiniteSupportParamWitness_newForwardMap_oldParts_f, with one conjunction premise."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMove_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_with_refs_typed with source lines 1053-1061: explicit l with free conf state refs in capture order, and moving a root commutes with updating r1. Length note: HOL is 9 lines (1053-1061); Lean is 19 lines (about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_list_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveList_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_list_with_refs_typed with source lines 1074-1083: explicit l state conf refs in HOL order, and moving a root list commutes with updating r1."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "refs_root_IMP_isSomeData",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "refs_root_imp_isSomeData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared refs_root_IMP_isSomeData_typed with source lines 1972-2000: explicit state1 conf refs then free xs l d ptr u in capture order, one conjunction premise with data and pointer membership, rootsOk of refsToRoots and bounds, and isSomeDataElement in the shifted copied heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "IMP_gen_inv",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "imp_genInv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared IMP_gen_inv_typed with source lines 2203-2222: explicit heap conf, one conjunction premise heapOk heap limit and heapGenOk heap conf, and genInv conf heap."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_data_with_refs",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "gcMoveData_with_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_with_refs_typed with source lines 1098-1109: explicit conf state refs and gcMoveData commutes with updating r1. Length note: HOL is 12 lines (1098-1109); Lean is 49 lines (about 4.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_by_f_isSomeData_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_by_f_isSomeData_lemma",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with heap_lookup_by_f_isSomeData_lemma_typed and source lines 2031-2107: explicit h1 x xs state1 heap conf then free f l d in capture order, one conjunction premise with the translated lookup using ADDR_MAP (FAPPLY f), source-pointer lookups and ADDR_MAP-domain membership, and the final lookup in h1 ++ expansion ++ state1.r1 with FAPPLY (new_f f conf heap). Lean renders FAPPLY by holFapply and new_f by the tagged newForwardMap; same-module witness holFmapAsFiniteSupportParamWitness_heapLookup_by_f_isSomeData_lemma_f covers f. Length note: HOL is 77 lines; Lean is 67 lines plus 211 lines of untagged helper proofs (12 declarations, including heapLookup_toGenHeapList) = 278 lines (about 3.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "partial_gc_IMP",
+  "hol_line": 3204,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "partialGc_IMP_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with partial_gc_IMP_exported_typed (the exported main theorem at line 3204, distinct from the local line-202 theorem) and source lines 3204-3302: explicit conf roots heap roots1 state1, one conjunction premise of the partial_gc run and state1.ok, and the seven-conjunct conclusion a equation, LENGTH roots1 = LENGTH roots, old length, prefix length, filter length inequality under empty forwarding filter, EVERY isDataElement state1.h1, and the existential segment with similarData and reference-payload preservation. Length note: HOL is 99 lines; Lean is 226 lines plus 31 lines of untagged helper proofs (1 declaration, including simpleRel_setRefs) = 257 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "to_gen_heap_list_heap_length",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "toGenHeapList_heapLength",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared to_gen_heap_list_heap_length_typed with source lines 282-290: explicit xs with free conf last, and heapLength (toGenHeapList conf xs) = heapLength xs under the source declaration name."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_similar_data_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "heapLookup_similarData",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with heap_lookup_similar_data_IMP_typed and source lines 2127-2159: explicit h1 h2 n conf xs1 l d then free f, one conjunction premise of LIST_REL similar_data, lookup and ADDR_MAP (FAPPLY f) of refs_to_roots, and the existential matching DataElement with renamed child roots; LIST_REL renders Forall2, similar_data similarData and FAPPLY holFapply. Same-module witness holFmapAsFiniteSupportParamWitness_heapLookup_similarData_f covers the HolFiniteMapExact parameter f. Length note: HOL is 33 lines; Lean is 12 lines plus 66 lines of untagged helper proofs (4 declarations, including heapLookup_similarData_raw) = 78 lines (about 2.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "ADDR_MAP_APPEND_LENGTH_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "addrMap_appendLength",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f"],
+  "reviewer": "Source comparison with ADDR_MAP_APPEND_LENGTH_IMP_typed and source lines 2002-2029: explicit roots heap_refs roots1 r1 then free f conf in capture order, one conjunction premise of ADDR_MAP (FAPPLY f) on the concatenated roots and refs and equal root lengths, and the split conclusions for roots and refs; ADDR_MAP renders addrMap with holFapply. Same-module witness holFmapAsFiniteSupportParamWitness_addrMap_appendLength_f covers the HolFiniteMapExact parameter f."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "heap_lookup_to_gen_heap_element",
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "heapLookup_toGenHeapElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heap_lookup_to_gen_heap_element_typed with source lines 1777-1785: explicit heap_current i with free conf last, and the iff between isSomeDataElement of the translated toGenHeapList lookup and the source lookup."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "FST_EQ_LEMMA",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "fstEqLemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FST_EQ_LEMMA_typed in bvl_inline_proof_local_typed_probe.out: independent pair component types alpha and beta, binder order x then y, and first-projection equality iff a matching second component exists. Lean keeps the pair projection and existential binder. Length note: HOL 3 lines; Lean 4 lines (about 1.3x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "remove_ticks_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/RemoveTicks.lean",
+  "lean_name": "remove_ticks_CONS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared remove_ticks_CONS_typed in bvl_inline_proof_local_typed_probe.out: binder order xs then x, remove_ticks on x::xs equals HD of the singleton removal consed to the tail removal. HD is the reviewed holHd with explicit Exp.var 0 inhabitant and the singleton list is nonempty. Length note: HOL 4 lines; Lean 3 lines (about 0.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "tick_inline_all_acc",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramProduction.lean",
+  "lean_name": "tickInlineAll_acc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared tick_inline_all_acc_typed in bvl_inline_proof_local_typed_probe.out: binder order limit cs t aux, and tick_inline_all with accumulator equals the first run's cache paired with reverse accumulator appended before the output list. Lean keeps the let-pair result and the same Spt carrier. Length note: HOL 9 lines; Lean 13 lines (about 1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "tick_compile_prog_IMP",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramProduction.lean",
+  "lean_name": "tick_compile_prog_IMP",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared tick_compile_prog_IMP_typed in bvl_inline_proof_local_typed_probe.out: binder order limit q0 k prog t cs1 prog1, with prog a num to exp pair and the triple program entry matching the right-associated pair carrier; the result equation implies an existential output head p1 and tail vs with unchanged first-component map. Length note: HOL 7 lines; Lean 17 lines (about 2.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "subspt_union_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "subspt_union_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared subspt_union_lemma_typed in bvl_inline_proof_local_typed_probe.out: the inner universal key is independent of the outer Spt variable x, and the free-variable order is t1 t2 x c. Pointwise lookup equality of t1 and t2 transports subspt x (union c t1) to subspt x (union c t2). Length note: HOL 4 lines; Lean 13 lines (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "tick_inline_all_domain",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "tick_inline_all_domain",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared tick_inline_all_domain_typed in bvl_inline_proof_local_typed_probe.out: binder order limit cs0 in1 cs1 xs and the run hypothesis imply that every key in the output cache domain is in the initial domain or among the transformed output names. HOL domain, union and set-of-MAP-FST are rendered as Set.Subset over sptDomain and mapped-key membership predicates. Length note: HOL 10 lines; Lean 51 lines (about 5.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "exp_rel_swap_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ExpRel.lean",
+  "lean_name": "exp_rel_swap_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared exp_rel_swap_lemma_typed in bvl_inline_proof_local_typed_probe.out: binder order x1 x2 x3, then the ExpRel x1 x2 x3 premise, then the universal y1 with pointwise lookup equality of x1 and y1, implying ExpRel y1 x2 x3. Length note: HOL 6 lines; Lean 6 lines (about 1.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "exp_rel_rw",
+  "hol_line": 751,
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ExpRel.lean",
+  "lean_name": "exp_rel_rw_751",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared exp_rel_rw_typed in bvl_inline_proof_local_typed_probe.out for source line 751: binder order src_code p1 p2 p3 in1 exp exp2; the nested union of src_code with a cached singleton insert and the rest association list is equivalent to the union with fromAList of the prepended triple. Lean states the iff directly and proves it through expRelSwap with pointwise lookup equality. Length note: HOL 8 lines; Lean 22 lines (about 2.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "exp_rel_rw",
+  "hol_line": 1077,
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "exp_rel_rw_hash",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared exp_rel_rw_1077_typed in bvl_inline_proof_local_typed_probe.out for source line 1077: binder order x prog y acc exp exp2, freshness of x in prog names, and the two union/insert forms of the expression relation. Lean states propositional equality, representing HOL's boolean iff, and proves it by expRelSwap from the shared lookup-union-equality helper. Length note: HOL 12 lines; Lean 8 lines plus the 13-line lookup_fromAList_none_of_notMem and 14-line lookup_union_insert_fresh helpers, 35 lines total (about 2.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "lookup_tick_inline_all",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "lookup_tick_inline_all",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared lookup_tick_inline_all_typed in bvl_inline_proof_local_typed_probe.out: explicit binders cs0 prog acc then the free limit (the HOL quantifier list leaves limit free), one conjunction premise with four conjuncts (source lookup relation, both DISJOINT predicates, and ALL_DISTINCT), and the existential output lookup and expression relation. Disjoint sets are rendered with Disjoint over key sets and sptDomain; ALL_DISTINCT is Nodup. Length note: HOL 53 lines; Lean 160 lines plus the 13-line lookup_fromAList_none_of_notMem and 14-line lookup_union_insert_fresh helpers, 187 lines total (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "subspt_tick_inline",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "subspt_tick_inline",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared subspt_tick_inline_typed in bvl_inline_proof_local_typed_probe.out: explicit binders prog cs aux then the free limit, one conjunction premise combining the initial subspt, EVERY freshness over program labels rendered as universal membership predicate, and ALL_DISTINCT over both key maps as Nodup. The conclusion is subspt of the first result component into fromAList of the second. Length note: HOL 15 lines; Lean 106 lines plus the 13-line lookup_fromAList_none_of_notMem helper, 119 lines total (about 7.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "semantics_tick_inline",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/InlineSemantics.lean",
+  "lean_name": "inline_semantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared semantics_tick_inline_typed in bvl_inline_proof_local_typed_probe.out: free-variable binder order oracle limit program ffi compiler start, one conjunction premise for the initial oracle cache equality and program label distinctness, and a separate non-Fail premise. The conclusion uses fromAList of the tick-compiled output, in_co and in_cc with the original compiler. The semantic evaluator inherits reals_as_rational_cuts as documented in SOUNDNESS item 8. Length note: HOL 210 lines; Lean 44 lines plus 146 lines of ClockedObservations/Semantics helpers (including semantics_eq_clockSemantics and clockSemantics_eq), 190 lines total (about 0.9x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "let_op_sing_thm",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/LetOp.lean",
+  "lean_name": "let_op_sing_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared let_op_sing_thm_typed in bvl_inline_proof_local_typed_probe.out: binder x and let_op_sing x equals HOL HD of let_op [x]. Lean uses holHd with explicit Exp.var 0 inhabitant; the singleton traversal is nonempty. Length note: HOL 4 lines; Lean 9 lines (about 2.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "semantics_let_op",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/LetOpSemantics.lean",
+  "lean_name": "letOp_semantics",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared semantics_let_op_typed in bvl_inline_proof_local_typed_probe.out: binder order ffi program oracle splitSeq limit compiler start; the non-Fail premise uses let_op_cc, the target maps let_opt over the sparse-tree code, maps the oracle entry pair with the same I ## MAP (I ## let_opt) transformer, and keeps cc, with letOpCompiler matching let_op_cc. The equalities for the oracle composite and program map are proved by function extensionality. The semantic evaluator inherits reals_as_rational_cuts as documented in SOUNDNESS item 8. Length note: HOL 200 lines; Lean 34 lines plus 99 lines of helper declarations (letOp_initialObservation, semantics_eq_clockSemantics and the clock observation helpers), 133 lines total (about 0.7x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "remove_ticks_mk_tick",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/RemoveTicks.lean",
+  "lean_name": "remove_ticks_mk_tick",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared remove_ticks_mk_tick_typed in bvl_inline_proof_local_typed_probe.out: binder order n then r and remove_ticks of the mk_tick n r singleton equals remove_ticks of [r]. Lean mkTick is the FUNPOW Tick iteration and prove by induction on n. Length note: HOL 4 lines; Lean 6 lines (about 1.5x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "is_small_aux_0",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Small.lean",
+  "lean_name": "is_small_aux_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared is_small_aux_0_typed in bvl_inline_proof_local_typed_probe.out: HOL binds an unused n before xs and states is_small_aux 0 xs = 0. Lean retains the vacuous binder as _n and states the same zero-budget equality for every expression list. Length note: HOL 4 lines; Lean 4 lines (about 1.0x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "is_small_aux_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Small.lean",
+  "lean_name": "is_small_aux_CONS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared is_small_aux_CONS_typed in bvl_inline_proof_local_typed_probe.out: binder order n x xs and the source if/let recursion with the singleton check followed by the tail check. Lean unfolds isSmallAux to isSmallList and uses the checked singleton equivalence. Length note: HOL 7 lines; Lean 10 lines (about 1.4x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "is_small_aux_remove_ticks",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "is_small_aux_remove_ticks",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared is_small_aux_remove_ticks_typed in bvl_inline_proof_local_typed_probe.out: binders limit and d and invariance of the size budget under tick removal. The proof uses the same-module mutual singleton/list tick-removal budget helpers. Length note: HOL 7 lines; Lean 3 lines plus the 64-line mutual tick-removal helper block, 67 lines total (about 9.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "is_rec_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Recursion.lean",
+  "lean_name": "is_rec_CONS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared is_rec_CONS_typed in bvl_inline_proof_local_typed_probe.out: binder order n x xs and the cons recursion test equals the singleton test or the tail test. Lean states Boolean equality with ||, representing HOL's boolean iff and or. Length note: HOL 3 lines; Lean 5 lines (about 1.7x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "is_rec_remove_ticks",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "is_rec_remove_ticks",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared is_rec_remove_ticks_typed in bvl_inline_proof_local_typed_probe.out: binders p_1 and xs and invariance of the recursion test under tick removal. Lean states Boolean equality, as the HOL source's =, and uses the same-module mutual singleton/list recursion helpers. Length note: HOL 7 lines; Lean 3 lines plus the 64-line mutual tick-removal helper block, 67 lines total (about 9.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "must_inline_remove_ticks",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ProgramRelation.lean",
+  "lean_name": "must_inline_remove_ticks",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared must_inline_remove_ticks_typed in bvl_inline_proof_local_typed_probe.out: first-occurrence binder order p1 limit cs p2 with independent cache payload type, HD rendered as holHd with explicit Exp.var 0 inhabitant, and Boolean equality between the eligibility tests; Lean derives the same list from HD_tick_inline and the shared tick-removal budget/recursion helpers. Length note: HOL 10 lines; Lean 17 lines plus the two 64-line mutual tick-removal helper blocks, 145 lines total (about 14.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "map_fromAList_HASH",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/WholeProgram.lean",
+  "lean_name": "map_fromAList_HASH",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared map_fromAList_HASH_typed in bvl_inline_proof_local_typed_probe.out: binder order f then ls with independent payload types, sptMap f (sptFromAList ls) equals sptFromAList of the key-preserving Prod.map id f map; the proof uses the tagged map_fromAList equation and pair extensionality. Length note: HOL 5 lines; Lean 8 lines (about 1.6x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "inline_ticks",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/WholeProgram.lean",
+  "lean_name": "inline_ticks",
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Compared inline_ticks_typed in bvl_inline_proof_local_typed_probe.out: binder order oracle limit program ffi compiler start, one conjunction premise for cache equality and distinct program labels, separate non-Fail premise, tick-compiled and tick-removed output code, remove_ticks_co composed with in_co, and compiler cc. The body map uses the canonical removeTicksSing equal to HD of remove_ticks on a singleton, and sptMap_sptFromAList bridges the code map; the semantic evaluator inherits reals_as_rational_cuts as documented in SOUNDNESS item 8. Length note: HOL 11 lines; Lean 26 lines (about 2.4x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "comp_lemma",
+  "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/WholeProgram.lean",
+  "lean_name": "comp_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared comp_lemma_typed in bvl_inline_proof_local_typed_probe.out: binders splitSeq limit and independent name type alpha; composition of pair-mapped letOpt after pair-mapped tick removal equals pair-mapped letOptRemove. Lean uses the canonical removeTicksSing equal to HD of remove_ticks on a singleton and the tagged letOptRemove definition. Length note: HOL 4 lines; Lean 10 lines (about 2.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_data_r1",
+  "hol_line": 796,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean",
+  "lean_name": "gcMoveData_r1_withRefs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_r1_796_typed in gen_gc_partial_local_typed_probe.out with source lines 796-808: explicit refs state conf and (gc_move_data conf (state with r1 := refs)).r1 = refs at independent address and payload carriers. Length note: HOL is 13 lines (796-808); Lean is 4 lines plus the 23-line gcMoveData_r1 proof (27 lines, about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_data_r1",
+  "hol_line": 884,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Accumulator.lean",
+  "lean_name": "gcMoveData_r1_run",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_data_r1_884_typed in gen_gc_partial_local_typed_probe.out with source lines 884-900: free conf state' refs' state1 in first-occurrence order, the run premise gc_move_data conf (state' with r1 := refs') = state1 implies state1.r1 = refs'. Length note: HOL is 17 lines (884-900); Lean is 6 lines plus the 4-line 796 wrapper and 23-line gcMoveData_r1 proof (33 lines, about 1.9x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "gc_move_ref_list_heap_length",
+  "hol_line": 643,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Forward.lean",
+  "lean_name": "gcMoveRefList_heapLength_643",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared gc_move_ref_list_heap_length_643_typed in gen_gc_partial_local_typed_probe.out with source lines 643-654: explicit h x state state' with free conf last, and the successful gcMoveRefList premise with heapLength state.heap = heapLength state'.heap. Length note: HOL is 12 lines (643-654); Lean is a 6-line wrapper plus the 21-line 1123 proof (27 lines, about 2.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "el_length_to_gen_heap_element",
+  "hol_line": 902,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Invariants.lean",
+  "lean_name": "elLength_toGenHeapElement_local",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared el_length_to_gen_heap_element_902_typed in gen_gc_partial_local_typed_probe.out with source lines 902-906: explicit h then free conf, and el_length (to_gen_heap_element conf h) = el_length h at independent configuration, address and payload carriers. Length note: HOL is 5 lines (902-906); Lean is 4 lines plus the 5-line 1775 proof (about 1.8x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heaps_similar_lemma",
+  "hol_line": 356,
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapSimilarity.lean",
+  "lean_name": "heapsSimilar_forward_356",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared heaps_similar_lemma_356_typed in gen_gc_local_typed_probe.out with source lines 356-368: explicit ha heap0 hb ptr ys l d a l in HOL order, retaining the first duplicate l as the unused binders _l of independent type gamma and the second l as the shared length; the data-element similarity premise implies similarity of the forwarding-pointer replacement. Length note: HOL is 13 lines (356-368); Lean is 25 lines (about 1.9x)."
 }
 ]

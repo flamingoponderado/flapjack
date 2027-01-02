@@ -13,6 +13,7 @@ open preamble;
 open gen_gc_partialTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = show_types := true;
+val _ = ParseExtras.temp_loose_equality();
 
 
 fun emit label th = (print (label ^ "=");
@@ -334,9 +335,10 @@ fun capture_val_quote label name =
 
 
 (*
- * gen_gc_partialScript.sml declares `Theorem gc_move_data_r1[local]` three
- * times (796, 884, 1137); the reviewed row is the 1137 occurrence, which is
- * the one the manifest tag cites. Capture that exact declaration.
+ * gen_gc_partialScript.sml declares several names more than once. Capture
+ * the duplicate declarations at their exact source lines: gc_move_data_r1 at
+ * 796, 884 and 1137; gc_move_ref_list_heap_length at 643; and
+ * el_length_to_gen_heap_element at 902.
  *)
 fun statement_at lineno =
   let
@@ -352,3 +354,57 @@ fun capture_at label lineno =
   in (print (label ^ "="); print_term tm; print "\n") end;
 
 val _ = capture_at "gc_move_data_r1_typed" 1137;
+val _ = capture_at "gc_move_data_r1_796_typed" 796;
+val _ = capture_at "gc_move_data_r1_884_typed" 884;
+val _ = capture_at "gc_move_ref_list_heap_length_643_typed" 643;
+val _ = capture_at "el_length_to_gen_heap_element_902_typed" 902;
+
+val _ = capture "gc_move_ref_list_IMP_typed" "gc_move_ref_list_IMP";
+val _ = capture "partial_gc_IMP_typed" "partial_gc_IMP";
+val _ = emit_exported "partial_gc_IMP_exported_typed" "partial_gc_IMP";
+val _ = capture "to_gen_heap_list_heap_length_typed" "to_gen_heap_list_heap_length";
+val _ = capture "has_old_ptr_APPEND_typed" "has_old_ptr_APPEND";
+val _ = capture "heap_segment_length_typed" "heap_segment_length";
+val _ = capture "gc_move_list_APPEND_typed" "gc_move_list_APPEND";
+val _ = capture "gc_move_list_r1_typed" "gc_move_list_r1";
+val _ = capture "to_gen_heap_address_11_typed" "to_gen_heap_address_11";
+val _ = capture "MAP_to_gen_heap_address_11_typed" "MAP_to_gen_heap_address_11";
+val _ = capture "gc_forward_ptr_data_pres_typed" "gc_forward_ptr_data_pres";
+val _ = capture "gc_move_with_refs_typed" "gc_move_with_refs";
+val _ = capture "gc_move_list_with_refs_typed" "gc_move_list_with_refs";
+val _ = capture "gc_move_data_with_refs_typed" "gc_move_data_with_refs";
+val _ = capture "APPEND_LENGTH_IMP_typed" "APPEND_LENGTH_IMP";
+val _ = capture "roots_ok_APPEND_typed" "roots_ok_APPEND";
+val _ = capture "roots_ok_CONS_typed" "roots_ok_CONS";
+val _ = capture "MEM_to_gen_heap_IMP_MEM_typed" "MEM_to_gen_heap_IMP_MEM";
+val _ = capture "new_f_FDOM_typed" "new_f_FDOM";
+val _ = capture "new_f_FAPPLY_typed" "new_f_FAPPLY";
+val _ = capture "heap_lookup_old_IMP_ALT_typed" "heap_lookup_old_IMP_ALT";
+val _ = capture "heap_lookup_refs_IMP_ALT_typed" "heap_lookup_refs_IMP_ALT";
+val _ = capture "ADDR_MAP_ID_typed" "ADDR_MAP_ID";
+val _ = capture "MEM_heap_old_typed" "MEM_heap_old";
+val _ = capture "FILTER_isForward_to_gen_typed" "FILTER_isForward_to_gen";
+val _ = capture "isSomeData_to_gen_heap_IMP_typed" "isSomeData_to_gen_heap_IMP";
+val _ = capture "refs_to_roots_APPEND_typed" "refs_to_roots_APPEND";
+val _ = capture "to_gen_heap_element_isSomeData_typed" "to_gen_heap_element_isSomeData";
+val _ = capture "heap_lookup_GT_FALSE_typed" "heap_lookup_GT_FALSE";
+val _ = capture "heap_lookup_to_gen_heap_element_typed" "heap_lookup_to_gen_heap_element";
+val _ = capture "gc_move_ref_list_isSomeDataElement_typed" "gc_move_ref_list_isSomeDataElement";
+val _ = capture "ptr_Real_lemma_typed" "ptr_Real_lemma";
+val _ = capture "partial_gc_refs_isSomeDataElement_isSomeDataElement_typed"
+  "partial_gc_refs_isSomeDataElement_isSomeDataElement";
+val _ = capture "isSomeData_to_gen_heap_IMP_isSomeData_typed"
+  "isSomeData_to_gen_heap_IMP_isSomeData";
+val _ = capture "refs_root_IMP_isSomeData_typed" "refs_root_IMP_isSomeData";
+val _ = capture "ADDR_MAP_APPEND_LENGTH_IMP_typed" "ADDR_MAP_APPEND_LENGTH_IMP";
+val _ = capture "heap_lookup_by_f_isSomeData_lemma_typed" "heap_lookup_by_f_isSomeData_lemma";
+val _ = capture "LENGTH_ADDR_MAP_typed" "LENGTH_ADDR_MAP";
+val _ = capture "heap_lookup_similar_data_IMP_typed" "heap_lookup_similar_data_IMP";
+val _ = capture "new_f_old_parts_typed" "new_f_old_parts";
+val _ = capture "IMP_gen_inv_typed" "IMP_gen_inv";
+val _ = capture "simple_rel_refl_typed" "simple_rel_refl";
+val _ = capture "simple_rel_trans_typed" "simple_rel_trans";
+val _ = capture "gc_forward_ptr_lookup_DataElement_typed" "gc_forward_ptr_lookup_DataElement";
+val _ = capture "gc_forward_ptr_APPEND_typed" "gc_forward_ptr_APPEND";
+val _ = capture "gc_forward_ptr_APPEND_APPEND_typed" "gc_forward_ptr_APPEND_APPEND";
+val _ = capture "heap_segment_gc_forward_ptr_typed" "heap_segment_gc_forward_ptr";

@@ -372,6 +372,7 @@ val _ = capture "compile_LESS_mini_size_typed" "compile_LESS_mini_size";
 val _ = capture "MEM_compile_typed" "MEM_compile";
 val _ = capture "loop_app_EQ_typed" "loop_app_EQ";
 val _ = capture "true_pres_typed" "true_pres";
+val _ = capture "single_add_word_imp_0_1_typed" "single_add_word_imp_0_1";
 val _ = capture "dec_clock_thm_typed" "dec_clock_thm";
 val _ = capture "array_write_cancel_typed" "array_write_cancel";
 val _ = capture "reg_write_cancel_typed" "reg_write_cancel";
@@ -387,3 +388,17 @@ val _ = capture "array_read_lemma_typed" "array_read_lemma";
 val _ = capture "clock_read_lemma_typed" "clock_read_lemma";
 val _ = capture "i2mw_NOT_NIL_typed" "i2mw_NOT_NIL";
 val _ = capture "mw_ok_SND_i2mw_typed" "mw_ok_SND_i2mw";
+
+(* Multiword well-formedness definitions used by mw_ok_SND_i2mw. *)
+val _ = (print "mw_ok_def_typed=";
+  print_term (concl multiwordTheory.mw_ok_def); print "\n");
+val _ = (print "mw_ok_n2mw_typed=";
+  print_term (concl multiwordTheory.mw_ok_n2mw); print "\n");
+
+(* Generated size equations for address, reg_imm and mini. *)
+val _ = (print "address_size_def_typed=";
+  print_term (concl word_bignumTheory.address_size_def); print "\n");
+val _ = (print "reg_imm_size_def_typed=";
+  print_term (concl asmTheory.reg_imm_size_def); print "\n");
+val _ = (print "mini_size_def_typed=";
+  print_term (concl word_bignumTheory.mini_size_def); print "\n");

@@ -2,6 +2,8 @@ module
 
 public import Flapjack.Compiler.Backend.WordBignum.Proofs.CodeSubset
 public import Flapjack.Compiler.Backend.WordBignum.Compile
+public import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileEquations
+public import Flapjack.Misc.Tailrec
 
 @[expose] public section
 
@@ -390,5 +392,579 @@ theorem Corr_If {width : Nat} [NeZero width]
       rw [hcmp]
       simp
     exact Eval.ite none s c r ri p1 p2 f2 hreg hri ((ite_eq_right hne).symm ▸ (h2 hq'))
+
+/-- HOL `Corr_LoopBody` (`word_bignumProofScript.sml:1483`): a guarded body
+evaluation produces the guarded loop-body evaluation along the short
+tail-recursive result. `shortTailrecPre` and `TailrecPre` are the tagged ports
+of HOL's `SHORT_TAILREC_PRE_def` and `TAILREC_PRE_def`. The total `shortTailrec`
+model agrees with HOL's `SHORT_TAILREC` on terminating inputs, it stays untagged
+because HOL's `SHORT_TAILREC` is unspecified on divergent `WHILE` input. The
+`shortTailrecPre` guard supplies termination. Length note: HOL is 15 lines
+(1483-1497). Lean is 248 lines (including the shared Tailrec.lean model and
+induction helpers), about 16.5x (disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "Corr_LoopBody"
+  (fmap_as_finite_support := [regs]) (words_as_type_indexed_bitvec)]
+theorem Corr_LoopBody {width : Nat} [NeZero width]
+    (p : Mini (BitVec width))
+    (f : MiniState width → Sum (MiniState width) (MiniState width))
+    (q : MiniState width → Bool) :
+    (∀ s, Corr p s (f s) (q s)) →
+      ∀ s, Corr (.loopBody p) s
+        (.inr (shortTailrec (loopApp f q) s))
+        (shortTailrecPre (loopApp f q) s) := by
+  intro h s
+  let f' : MiniState width → (Sum (MiniState width) (MiniState width)) × Bool :=
+    loopApp f q
+  intro hguard
+  have hguard' : shortTailrecPre f' s = true := hguard
+  have hmain : ∀ x, shortTailrecPre f' x = true →
+      Corr (.loopBody p) x (.inr (shortTailrec f' x)) (shortTailrecPre f' x) := by
+    have hind : ∀ x,
+        TailrecPre (shortStep f') (shortGuard f') (shortPrecondition f') x →
+          Corr (.loopBody p) x (.inr (shortTailrec f' x)) (shortTailrecPre f' x) := by
+      apply TailrecPre_ind
+      · intro x hprop hfalse _
+        have hcond : (f' x).2 = true := by
+          simpa [shortPrecondition] using TailrecPre_pre hprop
+        cases hf : f x with
+        | inl s' =>
+          have hfx : (f' x).1 = .inl (decClock s') := by
+            simp [f', loopApp, hf]
+          have hguardTrue : shortGuard f' x = true := by
+            simp [shortGuard, hfx]
+          rw [hguardTrue] at hfalse
+          exact absurd hfalse (by decide)
+        | inr s' =>
+          have hfx : (f' x).1 = .inr s' := by
+            simp [f', loopApp, hf]
+          have hqx : q x = true := by
+            simpa [f', loopApp, hf] using hcond
+          have heval : Eval none x p (.inr s') := by
+            simpa [hf] using (h x) hqx
+          have hst : shortTailrec f' x = s' :=
+            shortTailrec_eq_right f' x s' hfx
+          rw [hst]
+          exact Eval.loopBodyReturn none x p s' heval
+      · intro x hprop htrue ih hguardX
+        have hcond : (f' x).2 = true := by
+          simpa [shortPrecondition] using TailrecPre_pre hprop
+        cases hf : f x with
+        | inr s' =>
+          have hfx : (f' x).1 = .inr s' := by
+            simp [f', loopApp, hf]
+          have hguardFalse : shortGuard f' x = false := by
+            simp [shortGuard, hfx]
+          rw [hguardFalse] at htrue
+          exact absurd htrue (by decide)
+        | inl s' =>
+          have hfx : (f' x).1 = .inl (decClock s') := by
+            simp [f', loopApp, hf]
+          have hstepx : shortStep f' x = decClock s' := by
+            simp [shortStep, hfx]
+          have hcond' : q x && decide (s'.clock ≠ 0) = true := by
+            simpa [f', loopApp, hf] using hcond
+          obtain ⟨hqx, hclockDec⟩ := (Bool.and_eq_true _ _).mp hcond'
+          have hclock : s'.clock ≠ 0 := of_decide_eq_true hclockDec
+          have heval : Eval none x p (.inl s') := by
+            simpa [hf] using (h x) hqx
+          have hgstep : shortTailrecPre f' (decClock s') = true :=
+            shortTailrecPre_step hguardX hfx
+          have ih' : Corr (.loopBody p) (decClock s')
+              (.inr (shortTailrec f' (decClock s')))
+              (shortTailrecPre f' (decClock s')) := by
+            simpa [hstepx] using ih
+          have evalRec : Eval none (decClock s') (.loopBody p)
+              (.inr (shortTailrec f' (decClock s'))) := ih' hgstep
+          have hst : shortTailrec f' x = shortTailrec f' (decClock s') :=
+            shortTailrec_eq_left f' x (decClock s') hfx
+          rw [hst]
+          exact Eval.loopBodyContinue none x s' (shortTailrec f' (decClock s')) p
+            heval hclock evalRec
+    intro x hx
+    exact hind x ((shortTailrecPre_eq_true_iff f' x).mp hx)
+  exact (hmain s hguard') hguard'
+
+/-- HOL `Corr_Loop_lemma` (`word_bignumProofScript.sml:1504`): a loop body
+covered by `Corr` gives the guarded loop evaluation for the non-recursive loop
+form. HOL's premise-bound `s` is separate from the conclusion state; the
+conclusion guard is `q` on the deleted, decremented state conjoined with a
+non-zero clock.
+Length note: HOL is 9 lines (1504-1512). Lean is 14 lines (about 1.6x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "Corr_Loop_lemma"
+  (fmap_as_finite_support := [regs]) (words_as_type_indexed_bitvec)]
+theorem Corr_Loop_lemma {width : Nat} [NeZero width]
+    (p : Mini (BitVec width)) (f : MiniState width → MiniState width)
+    (q : MiniState width → Bool) (vs : List Nat) (s : MiniState width) :
+    (∀ s, Corr (.loopBody p) s (.inr (f s)) (q s)) →
+      Corr (.loop false vs p) s (.inr (f (deleteVars vs (decClock s))))
+        (q (deleteVars vs (decClock s)) && decide (s.clock ≠ 0)) := by
+  intro h guard
+  rw [Bool.and_eq_true] at guard
+  obtain ⟨hq, hclk⟩ := guard
+  have heval := h (deleteVars vs (decClock s)) hq
+  exact Eval.loop none s p vs (f (deleteVars vs (decClock s))) false
+    (by simpa using heval) (of_decide_eq_true hclk)
+
+/-- Flapjack helper: a `holAlookup` is absent exactly when no entry has that
+key. -/
+private theorem holAlookup_none_iff_not_mem {α β : Type} [DecidableEq α]
+    (entries : List (α × β)) (key : α) :
+    holAlookup entries key = none ↔ ∀ entry ∈ entries, entry.1 ≠ key := by
+  induction entries with
+  | nil => simp [holAlookup]
+  | cons entry tail ih =>
+      rcases entry with ⟨k, v⟩
+      by_cases hk : k = key
+      · subst hk
+        simp [holAlookup]
+      · simp only [holAlookup, hk, ite_false, ih]
+        constructor
+        · intro h entry hmem
+          rcases List.mem_cons.mp hmem with rfl | hmem
+          · exact hk
+          · exact h entry hmem
+        · intro h entry hmem
+          exact h entry (List.mem_cons_of_mem _ hmem)
+
+/-- HOL `compile_LESS_mini_size` (`word_bignumProofScript.sml:1260`): every code
+entry installed by compilation that was not already in the input accumulator is
+strictly smaller than the compiled program. The size is HOL's generated
+`mini_size (K 0)` transcribed as `miniSizeHOL (fun _ => 0)`.
+Length note: HOL is 20 lines (1260-1279). Lean is 169 lines (about 8.5x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "compile_LESS_mini_size"
+  (words_as_type_indexed_bitvec)]
+theorem compile_LESS_mini_size {width : Nat} [NeZero width]
+    (k l1 l2 : Nat) (yy5 : CodeAcc width) (code : Mini (BitVec width))
+    (xx1 : WordLangProgHOL (BitVec width)) (xx2 xx3 : Nat) (xx5 : CodeAcc width) :
+    compile k l1 l2 yy5 code = (xx1, xx2, xx3, xx5) →
+      ∀ x : CodeEntry width, (x ∈ xx5.2 ∧ x ∉ yy5.2) →
+        miniSizeHOL (fun _ : BitVec width => 0) x.1 <
+          miniSizeHOL (fun _ : BitVec width => 0) code := by
+  induction code generalizing k l1 l2 yy5 xx1 xx2 xx3 xx5 with
+  | skip =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_skip] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | «continue» =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_continue] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | recurse save names =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_recurse] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | assign destination value =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_assign] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | delete registers =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_delete] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | swap =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_swap] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | load destination index address =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_load] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | store value index =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_store] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | add out carry left right carryIn =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_add] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | sub out carry left right carryIn =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_sub] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | mul out carry left right =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_mul] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | div out carry left right divisor =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_div] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      exact absurd hmem hnot
+  | seq a b iha ihb =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_seq] at h
+      rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
+      rw [ha] at h
+      simp only at h
+      rcases hb : compile k la ia ca b with ⟨b', lb, ib, cb⟩
+      rw [hb] at h
+      simp only at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs] at hmem
+      by_cases hca : x ∈ ca.2
+      · have hxa := iha k l1 l2 yy5 a' la ia ca ha x ⟨hca, hnot⟩
+        simp only [miniSizeHOL]
+        omega
+      · have hxb := ihb k la ia ca b' lb ib cb hb x ⟨hmem, hca⟩
+        simp only [miniSizeHOL]
+        omega
+  | ite operator first right a b iha ihb =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_ite] at h
+      rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
+      rw [ha] at h
+      simp only at h
+      rcases hb : compile k la ia ca b with ⟨b', lb, ib, cb⟩
+      rw [hb] at h
+      simp only at h
+      cases right
+      all_goals
+        simp only at h
+        simp only [Prod.mk.injEq] at h
+        rcases h with ⟨_, _, _, hcs⟩
+        rw [← hcs] at hmem
+        by_cases hca : x ∈ ca.2
+        · have hxa := iha k l1 l2 yy5 a' la ia ca ha x ⟨hca, hnot⟩
+          simp only [miniSizeHOL]
+          omega
+        · have hxb := ihb k la ia ca b' lb ib cb hb x ⟨hmem, hca⟩
+          simp only [miniSizeHOL]
+          omega
+  | loop recs live body ih =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_loop] at h
+      cases hc : hasCompiled body yy5 with
+      | inl existing =>
+          rw [hc] at h
+          simp only at h
+          simp only [Prod.mk.injEq] at h
+          rcases h with ⟨_, _, _, hcs⟩
+          rw [← hcs] at hmem
+          exact absurd hmem hnot
+      | inr index =>
+          rw [hc] at h
+          simp only at h
+          rcases hb : compile index 2 1 (codeAccNext yy5) body with
+            ⟨body', lb, ib, cb⟩
+          rw [hb] at h
+          simp only at h
+          simp only [Prod.mk.injEq] at h
+          rcases h with ⟨_, _, _, hcs⟩
+          rw [← hcs] at hmem
+          simp only [install, List.mem_cons] at hmem
+          rcases hmem with hentry | hcb
+          · rw [hentry]
+            simp only [miniSizeHOL]
+            omega
+          · have hbody := ih index 2 1 (codeAccNext yy5) body' lb ib cb hb
+              x ⟨hcb, hnot⟩
+            simp only [miniSizeHOL] at hbody ⊢
+            omega
+  | loopBody body ih =>
+      intro h x ⟨hmem, hnot⟩
+      rw [compile_loopBody] at h
+      have hbody := ih k l1 l2 yy5 xx1 xx2 xx3 xx5 h x ⟨hmem, hnot⟩
+      simp only [miniSizeHOL] at hbody ⊢
+      omega
+
+/-- Flapjack helper: a successful `holAlookup` produces a member entry. -/
+private theorem holAlookup_some_mem {α β : Type} [DecidableEq α] :
+    ∀ (entries : List (α × β)) (key : α) (val : β),
+      holAlookup entries key = some val → (key, val) ∈ entries := by
+  intro entries
+  induction entries with
+  | nil =>
+      intro key val h
+      simp [holAlookup] at h
+  | cons entry tail ih =>
+      rcases entry with ⟨k, v⟩
+      intro key val h
+      simp only [holAlookup] at h
+      by_cases hk : k = key
+      · subst hk
+        simp only [ite_true, Option.some.injEq] at h
+        subst h
+        exact List.mem_cons_self
+      · simp only [hk, ite_false] at h
+        exact List.mem_cons_of_mem _ (ih key val h)
+
+/-- Flapjack helper: installing a fresh compiled body at a key absent from the
+input accumulator preserves `goodCode`. -/
+private theorem goodCode_install_loop {width : Nat} [NeZero width]
+    (yy5 : CodeAcc width) (body : Mini (BitVec width)) (index : Nat)
+    (body' : WordLangProgHOL (BitVec width)) (lb ib : Nat) (cb : CodeAcc width)
+    (hbody : compile index 2 1 (codeAccNext yy5) body = (body', lb, ib, cb))
+    (hgbc : goodCode cb) (hnone : holAlookup yy5.2 body = none) :
+    goodCode (install (body, index, body') cb) := by
+  have hnone_entries := (holAlookup_none_iff_not_mem yy5.2 body).mp hnone
+  have hnone_cb : holAlookup cb.2 body = none := by
+    by_contra hne
+    cases hl : holAlookup cb.2 body with
+    | none => exact hne hl
+    | some val =>
+        have hmem := holAlookup_some_mem cb.2 body val hl
+        have hnotmem : (body, val) ∉ (codeAccNext yy5).2 := by
+          intro hm
+          exact hnone_entries (body, val) hm rfl
+        have hlt := compile_LESS_mini_size index 2 1 (codeAccNext yy5) body
+          body' lb ib cb hbody (body, val) ⟨hmem, hnotmem⟩
+        simp only at hlt
+        omega
+  have hcbInst : codeSubset cb (install (body, index, body') cb) := by
+    intro key val hlook
+    by_cases hkey : key = body
+    · subst hkey
+      rw [hnone_cb] at hlook
+      cases hlook
+    · have hne : body ≠ key := fun h => hkey h.symm
+      simp [holAlookup, hne, hlook]
+  intro prog n p2 hmem
+  simp only [install, List.mem_cons] at hmem
+  rcases hmem with hentry | hcb
+  · simp only [Prod.mk.injEq] at hentry
+    rcases hentry with ⟨rfl, rfl, rfl⟩
+    exact ⟨codeAccNext yy5, lb, ib, cb, hbody, hcbInst⟩
+  · obtain ⟨cs1, l2', i2, cs2, hcompile, hsubset⟩ := hgbc prog n p2 hcb
+    refine ⟨cs1, l2', i2, cs2, hcompile, ?_⟩
+    exact codeSubset_trans cs2 cb (install (body, index, body') cb)
+      ⟨hsubset, hcbInst⟩
+
+/-- HOL `MEM_compile` (`word_bignumProofScript.sml:1281`): a successful
+compilation keeps the accumulator's `good_code` property for the output
+accumulator.
+Length note: HOL is 45 lines (1281-1325). Lean is 245 lines including the
+three private lookup/install helpers (about 5.4x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "MEM_compile"
+  (words_as_type_indexed_bitvec)]
+theorem MEM_compile {width : Nat} [NeZero width]
+    (k l1 l2 : Nat) (yy5 : CodeAcc width) (code : Mini (BitVec width))
+    (xx1 : WordLangProgHOL (BitVec width)) (xx2 xx3 : Nat) (xx5 : CodeAcc width) :
+    goodCode yy5 ∧ compile k l1 l2 yy5 code = (xx1, xx2, xx3, xx5) →
+      goodCode xx5 := by
+  induction code generalizing k l1 l2 yy5 xx1 xx2 xx3 xx5 with
+  | skip =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_skip] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | «continue» =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_continue] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | recurse save names =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_recurse] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | assign destination value =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_assign] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | delete registers =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_delete] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | swap =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_swap] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | load destination index address =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_load] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | store value index =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_store] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | add out carry left right carryIn =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_add] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | sub out carry left right carryIn =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_sub] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | mul out carry left right =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_mul] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | div out carry left right divisor =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_div] at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      exact hgood
+  | seq a b iha ihb =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_seq] at h
+      rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
+      rw [ha] at h
+      simp only at h
+      rcases hb : compile k la ia ca b with ⟨b', lb, ib, cb⟩
+      rw [hb] at h
+      simp only at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨_, _, _, hcs⟩
+      rw [← hcs]
+      have hga := iha k l1 l2 yy5 a' la ia ca ⟨hgood, ha⟩
+      exact ihb k la ia ca b' lb ib cb ⟨hga, hb⟩
+  | ite operator first right a b iha ihb =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_ite] at h
+      rcases ha : compile k l1 l2 yy5 a with ⟨a', la, ia, ca⟩
+      rw [ha] at h
+      simp only at h
+      rcases hb : compile k la ia ca b with ⟨b', lb, ib, cb⟩
+      rw [hb] at h
+      simp only at h
+      cases right
+      all_goals
+        simp only at h
+        simp only [Prod.mk.injEq] at h
+        rcases h with ⟨_, _, _, hcs⟩
+        rw [← hcs]
+        have hga := iha k l1 l2 yy5 a' la ia ca ⟨hgood, ha⟩
+        exact ihb k la ia ca b' lb ib cb ⟨hga, hb⟩
+  | loop recs live body ih =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_loop] at h
+      cases hc : hasCompiled body yy5 with
+      | inl existing =>
+          rw [hc] at h
+          simp only at h
+          simp only [Prod.mk.injEq] at h
+          rcases h with ⟨_, _, _, hcs⟩
+          rw [← hcs]
+          exact hgood
+      | inr index =>
+          rw [hc] at h
+          simp only at h
+          rcases hb : compile index 2 1 (codeAccNext yy5) body with
+            ⟨body', lb, ib, cb⟩
+          rw [hb] at h
+          simp only at h
+          simp only [Prod.mk.injEq] at h
+          rcases h with ⟨_, _, _, hcs⟩
+          rw [← hcs]
+          have hgoodAcc : goodCode (codeAccNext yy5) := by
+            cases yy5 with
+            | mk next entries =>
+              simpa [goodCode, codeAccNext, codeSubset] using hgood
+          have hgbc := ih index 2 1 (codeAccNext yy5) body' lb ib cb
+            ⟨hgoodAcc, hb⟩
+          have hnone := hasCompiled_inr_lookup_none body yy5 index hc
+          exact goodCode_install_loop yy5 body index body' lb ib cb hb hgbc hnone
+  | loopBody body ih =>
+      intro hpre
+      rcases hpre with ⟨hgood, h⟩
+      rw [compile_loopBody] at h
+      exact ih k l1 l2 yy5 xx1 xx2 xx3 xx5 ⟨hgood, h⟩
+
+/-- HOL `compile_NIL_IMP` (`word_bignumProofScript.sml:1327`): compiling from
+the empty accumulator satisfies the `good_code` property, so every installed
+entry has its compiled program recorded and code-included in the result.
+Length note: HOL is 4 lines (1327-1330). Lean is 15 lines (about 3.8x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/proofs/word_bignumProofScript.sml" "compile_NIL_IMP"
+  (words_as_type_indexed_bitvec)]
+theorem compile_NIL_IMP {width : Nat} [NeZero width]
+    (code : Mini (BitVec width)) (xx1 : WordLangProgHOL (BitVec width))
+    (xx2 xx3 : Nat) (xx5 : CodeAcc width) (k l1 l2 l : Nat) :
+    compile k l1 l2 (l, []) code = (xx1, xx2, xx3, xx5) →
+      ∀ (prog : Mini (BitVec width)) (n : Nat)
+        (p2 : WordLangProgHOL (BitVec width)),
+        (prog, n, p2) ∈ xx5.2 →
+          ∃ (cs1 : CodeAcc width) (l2' i2 : Nat) (cs2 : CodeAcc width),
+            compile n 2 1 cs1 prog = (p2, l2', i2, cs2) ∧ codeSubset cs2 xx5 := by
+  intro h prog n p2 hmem
+  have hgc : goodCode (l, ([] : List (CodeEntry width))) := by
+    intro prog n p2 hmem
+    simp at hmem
+  have hgc5 := MEM_compile k l1 l2 (l, []) code xx1 xx2 xx3 xx5 ⟨hgc, h⟩
+  exact hgc5 prog n p2 hmem
 
 end Flapjack.Compiler.Backend.WordBignum

@@ -181,4 +181,212 @@ theorem genGc_kindInv {α β : Type} (wordConf : DataToWord.Config)
     rw [heapLength_append, heapLength_heapExpand, ← allocated] at split
     simpa [List.append_assoc] using split
 
+/-- Original `gc_move_thm`: moving one root from a valid invariant state
+yields the renamed root, extends the forwarding map, preserves lookup
+observability and the invariant. The map observations are the canonical
+`heapMap` finite-map translation.
+Length note: HOL is 405 lines; Lean is 19 lines plus 734 lines of untagged
+helper proofs (21 declarations, including gcInv_move) = 753 lines (about
+1.9x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMove_thm {α β : Type} (x : HeapAddress α) (state : GcState α β)
+    (conf : Config β) (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInv conf state heap0 roots0 ∧
+      (∀ (ptr : Nat) (u : α), x = .pointer ptr u →
+        isSomeDataOrForward (heapLookup ptr state.heap) ∧
+          reachableAddresses roots0 heap0 ptr)) :
+    ∃ state' : GcState α β,
+      gcMove conf state x = (addrApply (heapMap1 state'.heap) x, state') ∧
+      (∀ (ptr : Nat) (u : α), x = .pointer ptr u →
+        (heapMap 0 state'.heap).lookup ptr ≠ none) ∧
+      (∀ ptr : Nat, isSomeDataOrForward (heapLookup ptr state.heap) ↔
+        isSomeDataOrForward (heapLookup ptr state'.heap)) ∧
+      (∀ (i j : Nat), (heapMap 0 state.heap).lookup i = some j →
+        (heapMap 0 state'.heap).lookup i = some j) ∧
+      gcInv conf state' heap0 roots0 := by
+  obtain ⟨invariant, valid⟩ := premise
+  obtain ⟨next, run, domain, observation, submap, nextInv⟩ :=
+    gcInv_move conf state heap0 roots0 x invariant valid
+  exact ⟨next, run, domain, observation, submap, nextInv⟩
+
+/-- Original `gc_move_list_thm`: moving a list of valid roots renames them
+through the final forwarding map and preserves invariant and map extension.
+Length note: HOL is 40 lines; Lean is 17 lines plus 785 lines of untagged
+helper proofs (22 declarations, including gcInv_moveList) = 802 lines (about
+20.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveList_thm {α β : Type} (xs : List (HeapAddress α)) (state : GcState α β)
+    (conf : Config β) (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInv conf state heap0 roots0 ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ xs →
+        isSomeDataOrForward (heapLookup ptr state.heap) ∧
+          reachableAddresses roots0 heap0 ptr)) :
+    ∃ state' : GcState α β,
+      gcMoveList conf state xs = (addrMap (heapMap1 state'.heap) xs, state') ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ xs →
+        (heapMap 0 state'.heap).lookup ptr ≠ none) ∧
+      (∀ ptr : Nat, isSomeDataOrForward (heapLookup ptr state.heap) ↔
+        isSomeDataOrForward (heapLookup ptr state'.heap)) ∧
+      (∀ (i j : Nat), (heapMap 0 state.heap).lookup i = some j →
+        (heapMap 0 state'.heap).lookup i = some j) ∧
+      gcInv conf state' heap0 roots0 := by
+  obtain ⟨invariant, valid⟩ := premise
+  exact gcInv_moveList conf state heap0 roots0 xs invariant valid
+
+/-- Original `gc_move_data_thm`: scanning pending copied data preserves the
+invariant, extends the forwarding map and empties h2, r3 and r2.
+Length note: HOL is 132 lines; Lean is 13 lines plus 1062 lines of untagged
+helper proofs (30 declarations, including gcInv_moveData) = 1075 lines (about
+8.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_data_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveData_thm {α β : Type} (conf : Config α) (state : GcState β α)
+    (heap0 : List (HeapElement β α)) (roots0 : List (HeapAddress β))
+    (premise : gcInv conf state heap0 roots0 ∧ state.r3 = [] ∧ state.r2 = []) :
+    ∃ state' : GcState β α,
+      gcMoveData conf state = state' ∧
+      (∀ (i j : Nat), (heapMap 0 state.heap).lookup i = some j →
+        (heapMap 0 state'.heap).lookup i = some j) ∧
+      gcInv conf state' heap0 roots0 ∧
+      state'.h2 = [] ∧ state'.r3 = [] ∧ state'.r2 = [] := by
+  obtain ⟨invariant, r3, r2⟩ := premise
+  obtain ⟨submap, nextInv, h2, r3', r2'⟩ :=
+    gcInv_moveData conf state heap0 roots0 invariant r3 r2
+  exact ⟨gcMoveData conf state, rfl, submap, nextInv, h2, r3', r2'⟩
+
+/-- Original `gc_move_refs_lemma`: scanning one reference object whose children
+were already moved preserves the invariant for the updated scanned segment.
+Length note: HOL is 96 lines; Lean is 19 lines plus 1028 lines of untagged
+helper proofs (28 declarations, including gcInv_refs_scan_step) = 1047 lines
+(about 10.9x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_lemma"]
+theorem gcMoveRefs_lemma {α β : Type} (state : GcState α β)
+    (l : List (HeapAddress α)) (n : Nat) (b : β) (xs' : List (HeapAddress α))
+    (t : List (HeapElement α β)) (state' : GcState α β) (conf : Config β)
+    (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α))
+    (premise : gcInv conf state heap0 roots0 ∧
+      state.r2 = .dataElement l n b :: t ∧
+      gcMoveList conf state l = (xs', state') ∧
+      (∀ (ptr : Nat) (u : α), .pointer ptr u ∈ l →
+        isSomeDataOrForward (heapLookup ptr state.heap) ∧
+          reachableAddresses roots0 heap0 ptr)) :
+    gcInv conf { state' with r3 := state'.r3 ++ [.dataElement xs' n b], r2 := t }
+      heap0 roots0 := by
+  obtain ⟨invariant, head, run, _children⟩ := premise
+  obtain ⟨next, stepRun, _, stepInv⟩ :=
+    gcInv_refs_scan_step conf state heap0 roots0 l n b t invariant head
+  have pairs : (addrMap (heapMap1 next.heap) l, next) = (xs', state') :=
+    stepRun.symm.trans run
+  cases pairs
+  exact stepInv
+
+/-- Original `gc_move_refs_thm`: reference scanning preserves the invariant,
+extends the forwarding map, empties r3 and r2, and makes r1 progress when r3
+was nonempty.
+Length note: HOL is 77 lines; Lean is 15 lines plus 1133 lines of untagged
+helper proofs (30 declarations, including gcInv_moveRefs) = 1148 lines (about
+14.9x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_refs_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveRefs_thm {α β : Type} (conf : Config α) (state : GcState β α)
+    (heap0 : List (HeapElement β α)) (roots0 : List (HeapAddress β))
+    (invariant : gcInv conf state heap0 roots0) :
+    ∃ state' : GcState β α,
+      gcMoveRefs conf state = state' ∧
+      (∀ (i j : Nat), (heapMap 0 state.heap).lookup i = some j →
+        (heapMap 0 state'.heap).lookup i = some j) ∧
+      gcInv conf state' heap0 roots0 ∧
+      state'.r3 = [] ∧ state'.r2 = [] ∧
+      (0 < heapLength state.r3 → heapLength state.r1 < heapLength state'.r1) := by
+  obtain ⟨submap, nextInv, r3, r2, progress⟩ :=
+    gcInv_moveRefs conf state heap0 roots0 invariant
+  refine ⟨gcMoveRefs conf state, rfl, submap, nextInv, r3, r2, ?_⟩
+  intro positive
+  exact progress (Or.inl positive)
+
+/-- Original `gc_move_loop_thm`: under the clock bound the scan loop preserves
+the invariant and map extension and clears all pending reference and data
+queues.
+Length note: HOL is 142 lines; Lean is 14 lines plus 1563 lines of untagged
+helper proofs (42 declarations, including gcInv_moveLoop) = 1577 lines (about
+11.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_loop_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem gcMoveLoop_thm {α β : Type} (conf : Config α) (state : GcState β α)
+    (clock : Nat) (heap : List (HeapElement β α)) (roots0 : List (HeapAddress β))
+    (premise : conf.limit ≤ clock + heapLength state.h1 + heapLength state.r1 ∧
+      state.r2 = [] ∧ state.r3 = [] ∧ gcInv conf state heap roots0) :
+    ∃ state' : GcState β α,
+      gcMoveLoop conf state clock = state' ∧
+      (∀ (i j : Nat), (heapMap 0 state.heap).lookup i = some j →
+        (heapMap 0 state'.heap).lookup i = some j) ∧
+      gcInv conf state' heap roots0 ∧
+      state'.h2 = [] ∧ state'.r4 = [] ∧ state'.r3 = [] ∧ state'.r2 = [] := by
+  obtain ⟨bound, r2, r3, invariant⟩ := premise
+  obtain ⟨submap, nextInv, h2, r4, r3', r2'⟩ :=
+    gcInv_moveLoop conf state heap roots0 clock bound r2 r3 invariant
+  exact ⟨gcMoveLoop conf state clock, rfl, submap, nextInv, h2, r4, r3', r2'⟩
+
+/-- Original `gen_gc_thm`: a well-formed input heap runs major collection to a
+renamed root list, extends the forwarding map and obtains the complete final
+invariant with empty pending queues.
+Length note: HOL is 43 lines; Lean is 11 lines plus 1608 lines of untagged
+helper proofs (43 declarations, including genGc_invariant) = 1619 lines (about
+37.7x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_thm"
+  (fmap_as_finite_support_result_observations := [heapMap])]
+theorem genGc_thm {α β : Type} (conf : Config α) (roots : List (HeapAddress β))
+    (heap : List (HeapElement β α))
+    (premise : rootsOk roots heap ∧ heapOk heap conf.limit) :
+    ∃ state : GcState β α,
+      genGc conf (roots, heap) = (addrMap (heapMap1 state.heap) roots, state) ∧
+      (∀ (ptr : Nat) (u : β), .pointer ptr u ∈ roots →
+        (heapMap 0 state.heap).lookup ptr ≠ none) ∧
+      gcInv conf state heap roots ∧ state.h2 = [] ∧ state.r4 = [] ∧
+      state.r3 = [] ∧ state.r2 = [] := by
+  obtain ⟨rootOk, heapGood⟩ := premise
+  exact genGc_invariant conf roots heap rootOk heapGood
+
+/-- Original `gen_gc_ok`: a well-formed input heap yields an ok final state
+whose assembled live heap is well-formed.
+Length note: HOL is 72 lines; Lean is 15 lines plus 1927 lines of untagged
+helper proofs (52 declarations, including genGc_abstract_structure) = 1942
+lines (about 27.0x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_ok"]
+theorem genGc_ok {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β))
+    (premise : rootsOk roots heap ∧ heapOk heap conf.limit) :
+    ∃ (state : GcState α β) (roots' : List (HeapAddress α))
+      (heap' : List (HeapElement α β)),
+      heap' = state.h1 ++ heapExpand state.n ++ state.r1 ∧
+      genGc conf (roots, heap) = (roots', state) ∧
+      state.ok = true ∧
+      state.a = heapLength state.h1 ∧
+      rootsOk roots' heap' ∧ heapOk heap' conf.limit := by
+  obtain ⟨rootOk, heapGood⟩ := premise
+  obtain ⟨roots1, state, run, ok, aEq, rootsOk', heapOk', _, _, _⟩ :=
+    genGc_abstract_structure conf roots heap rootOk heapGood
+  exact ⟨state, roots1, state.h1 ++ heapExpand state.n ++ state.r1, rfl, run, ok,
+    aEq, rootsOk', heapOk'⟩
+
+/-- Original `gen_gc_a`: an ok collection result ends with its allocation
+pointer equal to the copied-data heap length. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gen_gc_a"]
+theorem genGc_a {α β : Type} (c : Config β) (xs : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (ys : List (HeapAddress α)) (s1 : GcState α β)
+    (premise : genGc c (xs, heap) = (ys, s1) ∧ s1.ok = true ∧
+      rootsOk xs heap ∧ heapOk heap c.limit) :
+    s1.a = heapLength s1.h1 := by
+  obtain ⟨run, _, rootOk, heapGood⟩ := premise
+  obtain ⟨state, genRun, _, invariant, h2, _, _, _⟩ :=
+    genGc_thm c xs heap ⟨rootOk, heapGood⟩
+  have pairs : (addrMap (heapMap1 state.heap) xs, state) = (ys, s1) :=
+    genRun.symm.trans run
+  obtain ⟨_, rfl⟩ := Prod.mk.inj pairs
+  have allocated := invariant.1
+  simp only [h2, List.append_nil] at allocated
+  exact allocated.symm
+
 end Flapjack.Compiler.Backend.GenGc

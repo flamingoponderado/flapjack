@@ -16,6 +16,13 @@ theorem heapLength_heapExpand {α β : Type} (n : Nat) :
     heapLength (heapExpand n : List (HeapElement α β)) = n := by
   cases n <;> simp [heapExpand, heapLength, elLength]
 
+/-- Original gen_gcScript `heap_length_heap_expand`: the same statement as the
+gc_shared rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_length_heap_expand"]
+theorem heapLength_heapExpand' {α β : Type} (l : Nat) :
+    heapLength (heapExpand l : List (HeapElement α β)) = l :=
+  Flapjack.Compiler.Backend.heapLength_heapExpand l
+
 /-- Filtering by a predicate that covers every element address retains the
 heap. Shared by the GC proofs; no separately named HOL original. -/
 theorem heapFilterAux_of_covers {α β : Type} (heap : List (HeapElement α β))
@@ -50,6 +57,73 @@ theorem heapLength_heapFilter_addresses {α β : Type} (heap : List (HeapElement
     intro p member
     exact member
   simp [heapFilter, all]
+
+/-- Shifting the base and the selected address by the same offset does not
+change the filtered heap. HOL stores this at base zero after specializing its
+general base-indexed induction. Length note: HOL is 7 lines (706-712); Lean is
+16 lines (about 2.3x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_filter_aux_ADD_SING"]
+theorem heapFilterAux_add_sing {α β : Type} (n e : Nat) (heap : List (HeapElement α β)) :
+    heapFilterAux n (fun p => p = e + n) heap = heapFilterAux 0 (fun p => p = e) heap := by
+  classical
+  have general : ∀ (k : Nat) (heap : List (HeapElement α β)),
+      heapFilterAux (k + n) (fun p => p = e + n) heap =
+        heapFilterAux k (fun p => p = e) heap := by
+    intro k heap
+    induction heap generalizing k with
+    | nil => rfl
+    | cons head tail ih =>
+      have hoff : (k + n) + elLength head = (k + elLength head) + n := by omega
+      simp only [heapFilterAux, hoff, ih]
+      by_cases hk : k = e
+      · simp [hk]
+      · simp [hk]
+  simpa using general 0 heap
+
+/-- Filtering a positive base by the singleton address zero retains nothing. -/
+@[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_filter_aux_SING_ZERO"]
+theorem heapFilterAux_sing_zero {α β : Type} (heap : List (HeapElement α β)) (n : Nat)
+    (positive : 0 < n) :
+    heapFilterAux n (fun p => p = 0) heap = [] := by
+  classical
+  induction heap generalizing n with
+  | nil => rfl
+  | cons head tail ih =>
+    have nonzero : n ≠ 0 := by omega
+    simp [heapFilterAux, nonzero, ih (n + elLength head) (by omega)]
+
+/-- Filtering a heap by a base set enlarged with all element addresses keeps
+the total word length. Length note: HOL is 13 lines (765-777); Lean is 28
+lines (about 2.2x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_length_heap_filter_aux"]
+theorem heapLength_heapFilterAux {α β : Type} (n : Nat) (heap : List (HeapElement α β))
+    (x : Nat → Prop) :
+    heapLength (heapFilterAux n (fun p => x p ∨ heapAddresses n heap p) heap) =
+      heapLength heap := by
+  classical
+  induction heap generalizing n x with
+  | nil => simp [heapFilterAux, heapLength]
+  | cons head tail ih =>
+    have selEq : (fun p => x p ∨ heapAddresses n (head :: tail) p) =
+        (fun p => (p = n ∨ x p) ∨ heapAddresses (n + elLength head) tail p) := by
+      funext p
+      apply propext
+      simp only [heapAddresses]
+      constructor
+      · intro h
+        tauto
+      · intro h
+        tauto
+    rw [selEq]
+    simp [heapFilterAux]
+    have hlenFiltered : heapLength (head :: heapFilterAux (n + elLength head)
+        (fun p => (p = n ∨ x p) ∨ heapAddresses (n + elLength head) tail p) tail) =
+        elLength head + heapLength (heapFilterAux (n + elLength head)
+          (fun p => (p = n ∨ x p) ∨ heapAddresses (n + elLength head) tail p) tail) := by
+      simp [heapLength, List.map_cons, List.sum_cons]
+    have hlen : heapLength (head :: tail) = elLength head + heapLength tail := by
+      simp [heapLength, List.map_cons, List.sum_cons]
+    rw [hlenFiltered, ih (n + elLength head) (fun q => q = n ∨ x q), hlen]
 
 /-- Heap filtering distributes over concatenation, advancing the base by the
 first heap's word length. -/

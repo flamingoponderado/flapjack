@@ -237,4 +237,16 @@ theorem not_heapAddresses_of_lt {α β : Type} (xs : List (HeapElement α β)) (
         all_goals simp [elLength]
       exact ih (n + elLength head) (by omega) hmem
 
+/-- Original `IMP_if_equal` (source-local): matching boolean guards allow the
+two conditional branches to be compared. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "IMP_if_equal"]
+theorem imp_if_equal {α : Type} (b1 b2 : Bool) (x1 x2 y1 y2 : α)
+    (h : (b1 = b2) ∧ (b1 → x1 = x2) ∧ (¬ b1 → y1 = y2)) :
+    (if b1 then x1 else y1) = (if b2 then x2 else y2) := by
+  obtain ⟨hb, hx, hy⟩ := h
+  subst hb
+  cases b1 with
+  | false => simp [hy]
+  | true => simp [hx]
+
 end Flapjack.Compiler.Backend.GenGc

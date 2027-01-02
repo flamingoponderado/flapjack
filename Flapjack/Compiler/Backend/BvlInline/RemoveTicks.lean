@@ -41,6 +41,23 @@ list and singleton equations and has the same result for every input. -/
 @[hol "cakeml/compiler/backend/bvl_inlineScript.sml" "remove_ticks_def"]
 def removeTicks (expressions : List Bvl.Exp) : List Bvl.Exp := removeTicksList expressions
 
+/-- Original cons equation for tick removal, with HOL's `HD` as `holHd`.
+Length note: HOL 4 lines; Lean 3 lines (about 0.8x). -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "remove_ticks_CONS"]
+theorem remove_ticks_CONS (xs : List Bvl.Exp) (x : Bvl.Exp) :
+    removeTicks (x :: xs) = @holHd Bvl.Exp ⟨.var 0⟩ (removeTicks [x]) :: removeTicks xs := by
+  simp [removeTicks, removeTicksList, holHd]
+
+/-- Removing ticks from a tick-wrapped expression leaves the same list.
+Length note: HOL 4 lines; Lean 6 lines (about 1.5x). -/
+@[hol "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml" "remove_ticks_mk_tick"]
+theorem remove_ticks_mk_tick (n : Nat) (r : Bvl.Exp) :
+    removeTicks [Bvl.mkTick n r] = removeTicks [r] := by
+  induction n with
+  | zero => simp [Bvl.mkTick]
+  | succ n ih =>
+    simpa [Bvl.mkTick, removeTicks, removeTicksList, removeTicksSing] using ih
+
 /-- The single-expression and list traversals agree with tick removal. -/
 @[hol "cakeml/compiler/backend/bvl_inlineScript.sml" "remove_ticks_sing"]
 theorem removeTicksSing_equivalence :

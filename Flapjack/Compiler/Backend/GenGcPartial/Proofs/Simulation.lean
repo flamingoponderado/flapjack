@@ -146,6 +146,14 @@ theorem heapLength_toGenHeapList {α β γ : Type} (conf : Config γ) (heap : Li
   | cons head tail ih =>
     cases head <;> simp [toGenHeapList, toGenHeapElement, heapLength, elLength] at ih ⊢ <;> omega
 
+/-- HOL `to_gen_heap_list_heap_length` ([local]): translation preserves heap
+length, under the source declaration's own name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "to_gen_heap_list_heap_length"]
+theorem toGenHeapList_heapLength {α β γ : Type} (xs : List (HeapElement α β))
+    (conf : Config γ) :
+    heapLength (toGenHeapList conf xs) = heapLength xs :=
+  heapLength_toGenHeapList conf xs
+
 /-- The source heap-generation conditions imply the simulation's initial
 heap invariant when the heap is well formed. -/
 theorem heapGenOk_genInv {α β : Type} (conf : Config β) (heap : List (HeapElement α β))
@@ -795,7 +803,7 @@ theorem gcMoveRefList_dataPointersBound {α β γ : Type} (conf : Config γ)
         ptr < heapLength state1.heap := by
   intro children len data ptr value member object
   have original := (gcMoveRefList_dataMem conf refs refs1 state state1 children len data run).mp object
-  have size := gcMoveRefList_heapLength conf refs refs1 state state1 run
+  have size := gcMoveRefList_heapLength refs refs1 state state1 conf run
   rw [← size]
   exact bounded children len data ptr value member original
 
@@ -1509,7 +1517,8 @@ theorem partialGc_simulation {α β : Type} (conf : Config β)
           have finalBound := gcMoveRootsRefs_dataPointersBound conf initial afterRoots afterRefs roots movedRoots
             refs movedRefs conf.limit (by simpa [initial] using validHeap) (by simp [initial, emptyGcState]) rootRun refsRun
           have finalSize : heapLength afterRefs.heap = conf.limit := by
-            exact (gcMoveRefList_heapLength conf refs movedRefs afterRoots afterRefs refsRun).symm.trans rootsLimit
+            exact (gcMoveRefList_heapLength refs movedRefs afterRoots afterRefs conf
+              refsRun).symm.trans rootsLimit
           obtain ⟨finalInv, finalEq, finalEmpty, finalOk, finalRefs⟩ :=
             gcMoveData_majorLoopAfterRefs conf heap afterRefs movedRefs (toGenConf conf).limit
               refsInv movedOld finalBound finalSize majorOk
@@ -1927,20 +1936,25 @@ theorem heapLookup_similarData_raw {α β γ : Type} (conf : Config γ)
         refine ⟨ys, ?_, targetRoots⟩
         simpa [heapLookup, zero, targetInside, ← equalLength, inside] using targetFound
 
-/-- Related reference heaps preserve lookup results and their renamed child
-roots. The local HOL proof has not yet been replayed.
-
-Intended HOL counterpart, pending statement and finite-map carrier source review.
-Former reference: @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_similar_data_IMP" (fmap_as_finite_support_parameters := [f])] -/
-theorem heapLookup_similarData {α β γ : Type} (conf : Config γ)
-    (left right : List (HeapElement α β)) (n : Nat) (xs : List (HeapAddress α))
-    (len : Nat) (payload : β) (f : HolFiniteMapExact Nat Nat)
-    (related : List.Forall₂ (similarData conf) left right)
-    (found : heapLookup n left = some (.dataElement xs len payload))
-    (rootsEq : addrMap (holFapply f) (refsToRoots conf left) = refsToRoots conf right) :
-    ∃ ys, heapLookup n right = some (.dataElement ys len payload) ∧
-      addrMap (holFapply f) (xs.map (toGenHeapAddress conf)) = ys.map (toGenHeapAddress conf) :=
-  heapLookup_similarData_raw conf left right n xs len payload (holFapply f) related found rootsEq
+/-- HOL `heap_lookup_similar_data_IMP` ([local]): related reference heaps
+preserve lookup results and their renamed child roots.
+Length note: HOL is 33 lines; Lean is 12 lines plus 66 lines of untagged
+helper proofs (4 declarations, including heapLookup_similarData_raw) = 78
+lines (about 2.4x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "heap_lookup_similar_data_IMP"
+  (fmap_as_finite_support_parameters := [f])]
+theorem heapLookup_similarData {α β γ : Type}
+    (h1 h2 : List (HeapElement α β)) (n : Nat) (conf : Config γ)
+    (xs1 : List (HeapAddress α)) (l : Nat) (d : β) (f : HolFiniteMapExact Nat Nat)
+    (premise : List.Forall₂ (similarData conf) h1 h2 ∧
+      heapLookup n h1 = some (.dataElement xs1 l d) ∧
+      addrMap (holFapply f) (refsToRoots conf h1) = refsToRoots conf h2) :
+    ∃ xs2 : List (HeapAddress α),
+      heapLookup n h2 = some (.dataElement xs2 l d) ∧
+      addrMap (holFapply f) (xs1.map (toGenHeapAddress conf)) =
+        xs2.map (toGenHeapAddress conf) := by
+  obtain ⟨related, found, rootsEq⟩ := premise
+  exact heapLookup_similarData_raw conf h1 h2 n xs1 l d (holFapply f) related found rootsEq
 
 /-- Canonical finite-map parameter codec for the related-heap lookup result. -/
 theorem holFmapAsFiniteSupportParamWitness_heapLookup_similarData_f
@@ -2122,19 +2136,21 @@ theorem partialGc_heapLength {α β : Type} (conf : Config β)
   simp only [heapLength_append, heapLength_heapExpand, oldEq, oldLen]
   omega
 
-/-- Equal flattened root and reference traversals split at the original
-root-list boundary. The local HOL proof has not yet been replayed.
-
-Intended HOL counterpart, pending statement and finite-map carrier source review.
-Former reference: @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "ADDR_MAP_APPEND_LENGTH_IMP" (fmap_as_finite_support_parameters := [f])] -/
-theorem addrMap_appendLength {α β : Type} (conf : Config β)
-    (roots roots1 : List (HeapAddress α)) (refs refs1 : List (HeapElement α β))
-    (f : HolFiniteMapExact Nat Nat)
-    (mapped : addrMap (holFapply f) (toGenRoots conf roots ++ refsToRoots conf refs) =
-      toGenRoots conf roots1 ++ refsToRoots conf refs1)
-    (sameLength : roots.length = roots1.length) :
+/-- HOL `ADDR_MAP_APPEND_LENGTH_IMP` ([local]): equal flattened root and
+reference traversals split at the original root-list boundary. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "ADDR_MAP_APPEND_LENGTH_IMP"
+  (fmap_as_finite_support_parameters := [f])]
+theorem addrMap_appendLength {α β : Type}
+    (roots : List (HeapAddress α)) (heap_refs : List (HeapElement α β))
+    (f : HolFiniteMapExact Nat Nat) (roots1 : List (HeapAddress α))
+    (r1 : List (HeapElement α β)) (conf : Config β)
+    (premise : addrMap (holFapply f)
+        (toGenRoots conf roots ++ refsToRoots conf heap_refs) =
+        toGenRoots conf roots1 ++ refsToRoots conf r1 ∧
+      roots.length = roots1.length) :
     addrMap (holFapply f) (toGenRoots conf roots) = toGenRoots conf roots1 ∧
-      addrMap (holFapply f) (refsToRoots conf refs) = refsToRoots conf refs1 := by
+      addrMap (holFapply f) (refsToRoots conf heap_refs) = refsToRoots conf r1 := by
+  obtain ⟨mapped, sameLength⟩ := premise
   rw [addrMap_append] at mapped
   apply List.append_inj mapped
   simpa [toGenRoots, ← addrMap_length] using sameLength
@@ -2310,7 +2326,8 @@ theorem partialGc_rootsForwarded {α β : Type} (conf : Config β)
     obtain ⟨rootsEq, _, invariant, empty, ok⟩ := partialGc_simulation conf roots roots1 heap old current refs
       state1 _ majorState partialRun generations ⟨lower, upper⟩ segment nonrefs refData validRoots majorRun' validHeap majorOk
     have length := partialGc_length conf roots roots1 heap state1 partialRun
-    have split := addrMap_appendLength conf roots roots1 refs state1.r1 f rootsEq length.symm
+    have split := addrMap_appendLength roots refs f roots1 state1.r1 conf
+      ⟨rootsEq, length.symm⟩
     have rootsDomain : ∀ ptr value, .pointer ptr value ∈ toGenRoots conf roots → f.lookup ptr ≠ none := by
       intro ptr value member
       exact majorDomain ptr value (List.mem_append.mpr (Or.inl member))
@@ -2966,7 +2983,8 @@ theorem partialGc_refObjectRelated {α β : Type} (conf : Config β)
     exact found
   have refsSimilar := (partialGc_regions conf roots roots1 heap old current refs state segment run).2
   obtain ⟨children1, targetFound, mappedChildren⟩ :=
-    heapLookup_similarData conf refs state.r1 (ptr - conf.refsStart) children len data f refsSimilar refFound mappedRefs
+    heapLookup_similarData refs state.r1 (ptr - conf.refsStart) conf children len data f
+      ⟨refsSimilar, refFound, mappedRefs⟩
   have childrenValid : rootsOk children heap := by
     intro p value child
     have object : .dataElement children len data ∈ heap := by
@@ -3020,7 +3038,7 @@ theorem partialGc_combinedMapRelated {α β : Type} (conf : Config β)
         segment related ptr children len data defined found lower upper
 
 /-- Canonical codec for the existential forwarding map. -/
-theorem holFmapAsFiniteSupportExistentialWitness_partialGc_related_f
+theorem holFmapAsFiniteSupportExistentialWitness_partialGc_relatedHOL_f
     (f : HolFiniteMapExact Nat Nat) :
     (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup = f.lookup ∧
     (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
@@ -3029,18 +3047,19 @@ theorem holFmapAsFiniteSupportExistentialWitness_partialGc_related_f
   exact ⟨rfl, rfl, rfl⟩
 
 /-- Partial collection preserves roots and heap through an existential
-canonical finite-support forwarding map. -/
+canonical finite-support forwarding map, with HOL's binder order `roots heap
+conf` and the single conjunction premise. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "partial_gc_related"
   (fmap_as_finite_support_existentials := [f])]
-theorem partialGc_related {α β : Type} (conf : Config β)
-    (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
-    (validRoots : rootsOk roots heap) (validHeap : heapOk heap conf.limit)
-    (generations : heapGenOk heap conf) :
+theorem partialGc_relatedHOL {α β : Type}
+    (roots : List (HeapAddress α)) (heap : List (HeapElement α β)) (conf : Config β)
+    (premise : rootsOk roots heap ∧ heapOk heap conf.limit ∧ heapGenOk heap conf) :
     ∃ state : GcState α β, ∃ f : HolFiniteMapExact Nat Nat,
       partialGc conf (roots, heap) = (addrMap (holFapply f) roots, state) ∧
       (∀ ptr value, .pointer ptr value ∈ roots → f.lookup ptr ≠ none) ∧
       heapOk (state.old ++ state.h1 ++ heapExpand state.n ++ state.r1) conf.limit ∧
       gcRelated f heap (state.old ++ state.h1 ++ heapExpand state.n ++ state.r1) ∧ state.ok = true := by
+  obtain ⟨validRoots, validHeap, generations⟩ := premise
   have original := heapGenOk_genInv conf heap validHeap generations
   have originalCopy := original
   obtain ⟨lower, upper, old, current, refs, segment, oldNonrefs, currentNonrefs, refData, _⟩ := originalCopy
@@ -3066,7 +3085,8 @@ theorem partialGc_related {α β : Type} (conf : Config β)
       partialGc_simulation conf roots roots1 heap old current refs state _ majorState partialRun generations
         ⟨lower, upper⟩ segment nonrefs refData validRoots majorRun' validHeap majorOk
     have length := partialGc_length conf roots roots1 heap state partialRun
-    have split := addrMap_appendLength conf roots roots1 refs state.r1 f rootsEq length.symm
+    have split := addrMap_appendLength roots refs f roots1 state.r1 conf
+      ⟨rootsEq, length.symm⟩
     have rootDomain : ∀ ptr value, .pointer ptr value ∈ toGenRoots conf roots → f.lookup ptr ≠ none := by
       intro ptr value member
       exact majorDomain ptr value (List.mem_append.mpr (Or.inl member))
@@ -3088,5 +3108,20 @@ theorem partialGc_related {α β : Type} (conf : Config β)
     subst wellState
     refine ⟨state, newForwardMap f conf heap, ?_, rootDefined, wellHeap, outputRelated, ok⟩
     simp [← rootMapped]
+
+/-- Untagged compatibility wrapper with the previous argument order and
+separate premises, kept for the DataToWord caller; the tagged HOL-shaped
+theorem is `partialGc_relatedHOL`. -/
+theorem partialGc_related {α β : Type} (conf : Config β)
+    (roots : List (HeapAddress α)) (heap : List (HeapElement α β))
+    (validRoots : rootsOk roots heap) (validHeap : heapOk heap conf.limit)
+    (generations : heapGenOk heap conf) :
+    ∃ state : GcState α β, ∃ f : HolFiniteMapExact Nat Nat,
+      partialGc conf (roots, heap) = (addrMap (holFapply f) roots, state) ∧
+      (∀ ptr value, .pointer ptr value ∈ roots → f.lookup ptr ≠ none) ∧
+      heapOk (state.old ++ state.h1 ++ heapExpand state.n ++ state.r1) conf.limit ∧
+      gcRelated f heap (state.old ++ state.h1 ++ heapExpand state.n ++ state.r1) ∧
+      state.ok = true :=
+  partialGc_relatedHOL roots heap conf ⟨validRoots, validHeap, generations⟩
 
 end Flapjack.Compiler.Backend.GenGcPartial

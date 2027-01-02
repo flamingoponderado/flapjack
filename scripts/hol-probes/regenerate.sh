@@ -770,6 +770,19 @@ run_probe tmc_program_word_probeScript.sml tmc_program_word_probe.out \
 run_probe bvl_inline_frontend_probeScript.sml bvl_inline_frontend_probe.out \
   inline size letop optimise_def_typed optimise_eq_typed compile_inc_def_typed compile_prog_def_typed "$cake_dir/compiler/backend/bvl_inlineScript.sml" "$cake_dir/compiler/backend"
 
+run_probe bvl_inline_proof_local_typed_probeScript.sml bvl_inline_proof_local_typed_probe.out \
+  FST_EQ_LEMMA_typed remove_ticks_CONS_typed tick_inline_all_acc_typed \
+  tick_compile_prog_IMP_typed subspt_union_lemma_typed tick_inline_all_domain_typed \
+  exp_rel_swap_lemma_typed exp_rel_rw_typed exp_rel_rw_1077_typed \
+  lookup_tick_inline_all_typed \
+  subspt_tick_inline_typed semantics_tick_inline_typed let_op_sing_thm_typed \
+  semantics_let_op_typed remove_ticks_mk_tick_typed is_small_aux_0_typed \
+  is_small_aux_CONS_typed is_small_aux_remove_ticks_typed is_rec_CONS_typed \
+  is_rec_remove_ticks_typed must_inline_remove_ticks_typed \
+  map_fromAList_HASH_typed inline_ticks_typed comp_lemma_typed \
+  "$cake_dir/compiler/backend/proofs/bvl_inlineProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"
+
 run_probe bvl_inline_proof_shape_probeScript.sml bvl_inline_proof_shape_probe.out \
   var_list_code_labels_imp_typed let_op_code_labels_typed let_op_sing_code_labels_typed remove_ticks_code_labels_typed optimise_get_code_labels_typed tick_inline_code_labels_typed tick_inline_all_code_labels_typed compile_prog_get_code_labels_typed MAP_FST_MAP_optimise_typed compile_prog_names_typed handle_ok_optimise_typed compile_prog_handle_ok_typed map_fromAList_typed state_cc_compile_inc_eq_typed state_co_compile_inc_eq_typed semantics_remove_ticks_typed compile_prog_semantics_typed let_op_cc_def_typed let_opt_def_typed let_opt_remove_def_typed let_state_rel_def_typed evaluate_let_op_typed let_evaluate_Call_replay_typed let_do_app_lemma_replay_typed bvl_inline_cc_def_typed bvl_inline_co_def_typed evaluate_add_clock_initial_state_typed bvl_semantics_def_typed \
   "$cake_dir/compiler/backend/proofs/bvl_inlineProofScript.sml" "$cake_dir/compiler/backend/proofs"
@@ -12599,6 +12612,22 @@ run_probe gen_gc_more_typed_probeScript.sml gen_gc_more_typed_probe.out \
   heap_length_CONS_typed MEM_heap_expand_FALSE_typed NOT_IN_heap_addresses_less_typed \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
+run_probe gen_gc_local_typed_probeScript.sml gen_gc_local_typed_probe.out \
+  heaps_similar_lemma_356_typed \
+  gc_move_IMP_typed heap_map_ForwardPointer_lemma_typed isSomeDataOrForward_lemma_typed \
+  NOT_IN_heap_addresses_typed NOT_IN_heap_addresses_gt_typed IMP_if_equal_typed \
+  heap_length_heap_expand_typed ADDR_MAP_EQ_typed gc_move_list_APPEND_lemma_typed \
+  heap_addresses_APPEND_typed heap_addresses_APPEND_IN_typed GREATER_IMP_heap_lookup_typed \
+  heap_lookup_IMP_heap_addresses_GEN_typed pointers_ok_typed gc_move_list_heap_length_typed \
+  gc_move_data_heap_length_typed gc_move_refs_heap_length_typed gc_move_loop_gc_inv_typed \
+  reachable_addresses_gc_inv_r4_typed heap_lookup_AND_APPEND_IMP_typed \
+  heap_lookup_AND_PREPEND_IMP_typed FILTER_isForward_heap_expand_lemma_typed \
+  heap_lookup_CONS_IMP_typed heap_lookup_PREPEND_EXTEND_typed IN_heap_addresses_LESS_typed \
+  gc_move_list_thm_typed gc_move_thm_typed gc_move_data_thm_typed \
+  gc_move_refs_lemma_typed gc_move_refs_thm_typed gc_move_loop_thm_typed \
+  gen_gc_thm_typed gen_gc_ok_typed gen_gc_a_typed gen_gc_related_typed \
+  "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
+  "$cake_dir/compiler/backend/gc"
 run_probe gen_gc_typed_probeScript.sml gen_gc_typed_probe.out \
   is_final_def_typed heap_lookup_APPEND_typed gc_move_list_length_typed gen_gc_LENGTH_typed gc_move_loop_ok_typed gc_move_refs_ok_typed gc_move_data_ok_typed gc_move_data_h2_typed \
   gc_move_ok_typed gc_move_list_ok_typed gen_gc_conf_typed gc_move_def_typed gc_move_list_def_typed gc_move_data_def_typed gc_move_refs_def_typed gc_move_loop_def_typed \
@@ -13686,7 +13715,26 @@ run_probe word_props_local_typed_probeScript.sml word_props_local_typed_probe.ou
   "$cake_dir/compiler/backend/semantics/wordPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 run_probe gen_gc_partial_local_typed_probeScript.sml gen_gc_partial_local_typed_probe.out \
-  gc_move_data_r1_typed \
+  gc_move_data_r1_typed gc_move_data_r1_796_typed gc_move_data_r1_884_typed \
+  gc_move_ref_list_heap_length_643_typed el_length_to_gen_heap_element_902_typed \
+  gc_move_ref_list_IMP_typed partial_gc_IMP_typed \
+  partial_gc_IMP_exported_typed to_gen_heap_list_heap_length_typed has_old_ptr_APPEND_typed \
+  heap_segment_length_typed gc_move_list_APPEND_typed gc_move_list_r1_typed \
+  to_gen_heap_address_11_typed MAP_to_gen_heap_address_11_typed gc_forward_ptr_data_pres_typed \
+  gc_move_with_refs_typed gc_move_list_with_refs_typed gc_move_data_with_refs_typed \
+  APPEND_LENGTH_IMP_typed roots_ok_APPEND_typed roots_ok_CONS_typed MEM_to_gen_heap_IMP_MEM_typed \
+  new_f_FDOM_typed new_f_FAPPLY_typed heap_lookup_old_IMP_ALT_typed \
+  heap_lookup_refs_IMP_ALT_typed ADDR_MAP_ID_typed MEM_heap_old_typed \
+  FILTER_isForward_to_gen_typed isSomeData_to_gen_heap_IMP_typed refs_to_roots_APPEND_typed \
+  to_gen_heap_element_isSomeData_typed heap_lookup_GT_FALSE_typed \
+  heap_lookup_to_gen_heap_element_typed gc_move_ref_list_isSomeDataElement_typed \
+  ptr_Real_lemma_typed partial_gc_refs_isSomeDataElement_isSomeDataElement_typed \
+  isSomeData_to_gen_heap_IMP_isSomeData_typed refs_root_IMP_isSomeData_typed \
+  ADDR_MAP_APPEND_LENGTH_IMP_typed heap_lookup_by_f_isSomeData_lemma_typed \
+  LENGTH_ADDR_MAP_typed heap_lookup_similar_data_IMP_typed new_f_old_parts_typed \
+  IMP_gen_inv_typed simple_rel_refl_typed simple_rel_trans_typed \
+  gc_forward_ptr_lookup_DataElement_typed gc_forward_ptr_APPEND_typed \
+  gc_forward_ptr_APPEND_APPEND_typed heap_segment_gc_forward_ptr_typed \
   "$cake_dir/compiler/backend/gc/gen_gc_partialScript.sml" \
   "$cake_dir/compiler/backend/gc"
 run_probe flat_pattern_typed_probeScript.sml flat_pattern_typed_probe.out \
@@ -13744,6 +13792,15 @@ run_probe set_sep_typed_probeScript.sml set_sep_typed_probe.out \
   STAR_def_typed STAR_ASSOC_typed STAR_COMM_typed fun2set_def_typed \
   fun2set_thm_typed read_fun2set_typed write_fun2set_typed \
   "$hol_dir/examples/machine-code/hoare-triple/set_sepScript.sml" \
+  "$hol_dir/examples/machine-code/hoare-triple"
+
+run_probe tailrec_typed_probeScript.sml tailrec_typed_probe.out \
+  TAILREC_PRE_def_typed TAILREC_def_typed SHORT_TAILREC_def_typed \
+  SHORT_TAILREC_PRE_def_typed TAILREC_PRE_THM_typed TAILREC_PRE_INDUCT_typed \
+  TAILREC_THM_typed TAILREC_PRE_IMP_typed TAILREC_EQ_THM_typed \
+  SHORT_TAILREC_THM_typed SHORT_TAILREC_PRE_INDUCT_typed \
+  SHORT_TAILREC_SIM_typed \
+  "$hol_dir/examples/machine-code/hoare-triple/tailrecScript.sml" \
   "$hol_dir/examples/machine-code/hoare-triple"
 
 run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
@@ -13993,12 +14050,18 @@ run_probe gc_combined_datatype_typed_probeScript.sml gc_combined_datatype_typed_
   "$cake_dir/compiler/backend/gc"
 
 run_probe copying_gc_local_typed_probeScript.sml copying_gc_local_typed_probe.out \
-  heap_addresses_SNOC_typed \
+  heap_addresses_SNOC_typed gc_inv_def_typed DRESTRICT_heap_map_typed \
+  IN_FRANGE_typed NOT_IN_heap_addresses_typed gc_move_thm_typed \
+  gc_move_list_thm_typed gc_move_list_APPEND_lemma_typed gc_move_loop_thm_typed \
+  gc_inv_init_typed full_gc_thm_typed heap_lookup_IMP_heap_addresses_typed \
+  full_gc_LENGTH_typed full_gc_ok_typed full_gc_related_typed \
   "$cake_dir/compiler/backend/gc/copying_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
 run_probe gc_shared_local_typed_probeScript.sml gc_shared_local_typed_probe.out \
   heap_length_heap_filter_INSERT_typed heap_lookup_IMP_heap_filter_typed \
+  heap_filter_aux_SING_ZERO_typed heap_length_heap_filter_aux_typed \
+  heap_filter_aux_ADD_SING_typed \
   "$cake_dir/compiler/backend/gc/gc_sharedScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
@@ -14453,11 +14516,13 @@ run_probe word_bignum_proof_typed_probeScript.sml word_bignum_proof_typed_probe.
   list_store_FUPDATE_typed FLOOKUP_list_store_ignore_typed copy_vars_const_typed \
   lookup_list_update_ADD_2_typed copy_vars_ignore_typed copy_vars_IMP_typed \
   LIST_REL_lemma_typed compile_LESS_mini_size_typed MEM_compile_typed loop_app_EQ_typed \
-  true_pres_typed dec_clock_thm_typed array_write_cancel_typed reg_write_cancel_typed \
+  true_pres_typed single_add_word_imp_0_1_typed dec_clock_thm_typed \
+  array_write_cancel_typed reg_write_cancel_typed \
   state_eq_lemma_typed clock_write_simp_typed dec_clock_write_simp_typed \
   reg_write_simp_typed array_write_simp_typed delete_vars_simp_typed \
   reg_read_lemma1_typed reg_read_lemma2_typed array_read_lemma_typed clock_read_lemma_typed \
-  i2mw_NOT_NIL_typed mw_ok_SND_i2mw_typed \
+  i2mw_NOT_NIL_typed mw_ok_SND_i2mw_typed mw_ok_def_typed mw_ok_n2mw_typed \
+  address_size_def_typed reg_imm_size_def_typed mini_size_def_typed \
   "$cake_dir/compiler/backend/proofs/word_bignumProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 
@@ -14874,6 +14939,11 @@ run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
   map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
   exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
   cmp_of_insert_typed cmp_of_delete_typed cmp_of_empty_typed \
+  lookup_delete_typed fmap_FLOOKUP_EQ_typed delete_thm_typed union_thm_typed \
+  FMERGE_WITH_KEY_MAP_KEYS_typed unionWithKey_thm_typed unionWith_thm_typed \
+  all_thm_typed exists_thm_typed FDIFF_MAP_KEYS_typed filterWithKey_thm_typed \
+  filter_thm_typed filterWithKey_all_typed MAP_FST_toAscList_typed \
+  MEM_toAscList_typed \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
 
 # Typed captures for CakeML's number-tree encoder/decoder (task 273).

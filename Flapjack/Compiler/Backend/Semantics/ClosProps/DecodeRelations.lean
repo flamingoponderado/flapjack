@@ -33,6 +33,18 @@ private theorem simpleValRel_number_left (vr : Value → Value → Prop) (simple
     subst x
     exact (simple.1 _ number).mpr rfl
 
+private theorem simpleValRel_byteVector_left (vr : Value → Value → Prop)
+    (simple : simpleValRel vr) (x : Value) (bytes : List (BitVec 8)) :
+    vr (.byteVector bytes) x ↔ x = .byteVector bytes := by
+  constructor
+  · intro related
+    have view := simpleValRel_view vr simple (.byteVector bytes) x related
+    cases view
+    rfl
+  · intro equal
+    subst x
+    exact (simple.2.2.2.1 _ bytes).mpr rfl
+
 private theorem related_mapped_left {A : Type} (vr : Value → Value → Prop) (encode : A → Value)
     (atom : ∀ a value, vr (encode a) value ↔ value = encode a)
     (items : List A) (values : List Value) :
@@ -155,5 +167,83 @@ theorem valRel_to_words_lemma (vr : Value → Value → Prop) (simple : simpleVa
                       exact (simple.2.2.1 x word).mp head
                   simp only [List.map_cons, List.cons.injEq]
                   rw [step, ih ys' tail rest]
+
+/-- Original `v_rel_to_list_ByteVector` (`closPropsScript.sml:2085`): under a
+    simple value relation, two related values decode as the same byte-vector
+    list exactly as often. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "v_rel_to_list_ByteVector"]
+theorem valueRel_toList_byteVector (vr : Value → Value → Prop) (simple : simpleValRel vr) :
+    ∀ (lv x : Value), vr x lv →
+      ∀ (wss : List (List (BitVec 8))),
+        (valueToList x = some (wss.map Value.byteVector) ↔
+          valueToList lv = some (wss.map Value.byteVector)) := by
+  intro lv x related wss
+  have lists := valueToList_related vr simple x lv related
+  cases left : valueToList x with
+  | none =>
+      cases right : valueToList lv with
+      | none => simp
+      | some ys => simp [left, right] at lists
+  | some xs =>
+      cases right : valueToList lv with
+      | none => simp [left, right] at lists
+      | some ys =>
+          simp only [left, right, Option.some.injEq] at lists ⊢
+          constructor
+          · intro hxs
+            subst xs
+            exact (related_mapped_left vr Value.byteVector
+              (fun _ _ => simpleValRel_byteVector_left vr simple _ _) wss ys).mp lists
+          · intro hys
+            subst ys
+            exact (related_mapped_right vr Value.byteVector
+              (fun _ _ => simple.2.2.2.1 _ _) wss xs).mp lists
+
+/-- Original `v_rel_to_list_byte1` (`closPropsScript.sml:2107`): related values
+    agree on decoding as a list of natural-byte values. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "v_rel_to_list_byte1"]
+theorem valueRel_toList_byte1 (vr : Value → Value → Prop) (simple : simpleValRel vr) :
+    ∀ (y x : Value), vr x y →
+      ∀ (ns : List Nat),
+        (valueToList x = some (ns.map (fun n : Nat => Value.number n)) ↔
+          valueToList y = some (ns.map (fun n : Nat => Value.number n))) := by
+  intro y x related ns
+  have lists := valueToList_related vr simple x y related
+  cases left : valueToList x with
+  | none =>
+      cases right : valueToList y with
+      | none => simp
+      | some ys => simp [left, right] at lists
+  | some xs =>
+      cases right : valueToList y with
+      | none => simp [left, right] at lists
+      | some ys =>
+          simp only [left, right, Option.some.injEq] at lists ⊢
+          constructor
+          · intro hxs
+            subst xs
+            exact (related_mapped_left vr (fun n : Nat => Value.number n)
+              (fun _ _ => simpleValRel_number_left vr simple _ _) ns ys).mp lists
+          · intro hys
+            subst ys
+            exact (related_mapped_right vr (fun n : Nat => Value.number n)
+              (fun _ _ => simple.1 _ _) ns xs).mp lists
+
+/-- Original `v_rel_to_list_byte2` (`closPropsScript.sml:2128`): the same
+    natural-byte decoder equivalence with the byte-bound predicate conjoined. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "v_rel_to_list_byte2"]
+theorem valueRel_toList_byte2 (vr : Value → Value → Prop) (simple : simpleValRel vr) :
+    ∀ (y x : Value), vr x y →
+      ∀ (ns : List Nat),
+        (valueToList x = some (ns.map (fun n : Nat => Value.number n)) ∧
+          ∀ n ∈ ns, n < 256) ↔
+        (valueToList y = some (ns.map (fun n : Nat => Value.number n)) ∧
+          ∀ n ∈ ns, n < 256) := by
+  intro y x related ns
+  constructor
+  · intro h
+    exact ⟨(valueRel_toList_byte1 vr simple y x related ns).mp h.1, h.2⟩
+  · intro h
+    exact ⟨(valueRel_toList_byte1 vr simple y x related ns).mpr h.1, h.2⟩
 
 end Flapjack.Compiler.Backend.ClosProps

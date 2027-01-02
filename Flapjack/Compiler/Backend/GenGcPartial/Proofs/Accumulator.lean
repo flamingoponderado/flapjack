@@ -234,6 +234,18 @@ theorem gcMoveList_r1 {α β : Type} (conf : Config β) (state : GcState α β)
     rw [run] at head
     exact (ih state1).trans head
 
+/-- HOL `gc_move_list_r1` ([local]): a successful root-list move preserves r1.
+Length note: HOL is 11 lines; Lean is 6 lines plus 21 lines of untagged helper
+proofs (2 declarations, including gcMoveList_r1) = 27 lines (about 2.5x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_r1"]
+theorem gcMoveList_r1_run {α β : Type} (s0 : GcState α β) (xs : List (HeapAddress α))
+    (ys : List (HeapAddress α)) (s1 : GcState α β) (conf : Config β)
+    (run : gcMoveList conf s0 xs = (ys, s1)) : s1.r1 = s0.r1 := by
+  have h := gcMoveList_r1 conf s0 xs
+  rw [run] at h
+  exact h
+
 /-- Copied-data scanning leaves scanned references unchanged. The local HOL
 proof has not yet been replayed. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_r1" 1137]
@@ -260,6 +272,28 @@ theorem gcMoveData_r1 {α β : Type} (conf : Config β) (state : GcState α β) 
     | unused len => rw [gcMoveData]; simp [heap, bounded]
     | forwardPointer ptr value len => rw [gcMoveData]; simp [heap, bounded]
     | dataElement roots len payload => exact False.elim (notData roots len payload rfl)
+
+/-- HOL `gc_move_data_r1` ([local], source line 796): overwriting `r1` before
+a data scan returns the supplied reference list. Length note: HOL is 13 lines
+(796-808); Lean is 4 lines plus the 23-line `gcMoveData_r1` proof (27 lines,
+about 2.1x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_r1" 796]
+theorem gcMoveData_r1_withRefs {α β : Type} (refs : List (HeapElement α β))
+    (state : GcState α β) (conf : Config β) :
+    (gcMoveData conf { state with r1 := refs }).r1 = refs := by
+  simpa using gcMoveData_r1 conf { state with r1 := refs }
+
+/-- HOL `gc_move_data_r1` ([local], source line 884): a data scan started
+from an `r1`-overwritten state keeps that `r1` in its result. Length note: HOL
+is 17 lines (884-900); Lean is 6 lines plus the 4-line 796 wrapper and the
+23-line `gcMoveData_r1` proof (33 lines, about 1.9x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_r1" 884]
+theorem gcMoveData_r1_run {α β : Type} (conf : Config β) (state' : GcState α β)
+    (refs' : List (HeapElement α β)) (state1 : GcState α β)
+    (run : gcMoveData conf { state' with r1 := refs' } = state1) :
+    state1.r1 = refs' := by
+  rw [← run]
+  exact gcMoveData_r1_withRefs refs' state' conf
 
 /-- Moving one root leaves the generation segments and reference lists
 unchanged. -/

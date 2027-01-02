@@ -276,6 +276,43 @@ private theorem gcMove_r4_suffix {α β : Type} (conf : Config β) (state : GcSt
       split
       all_goals simp [List.suffix_cons]
 
+/-- Original `gc_move_IMP`: moving one root preserves the copied bookkeeping
+fields and only extends the copied heap and reference queue.
+Length note: HOL is 23 lines; Lean is 14 lines plus 60 lines of untagged
+helper proofs (5 declarations, including gcMove_r3) = 74 lines (about 3.2x,
+disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_IMP"]
+theorem gcMove_imp {α β : Type} (x x' : HeapAddress α)
+    (state state' : GcState α β) (conf : Config β)
+    (run : gcMove conf state x = (x', state')) :
+    state.h1 = state'.h1 ∧ state.r3 = state'.r3 ∧ state.r2 = state'.r2 ∧
+      state.r1 = state'.r1 ∧ List.IsPrefix state.h2 state'.h2 ∧
+      List.IsSuffix state.r4 state'.r4 := by
+  have h1 := gcMove_h1 conf state x
+  have r3 := gcMove_r3 conf state x
+  have r2 := gcMove_r2 conf state x
+  have r1 := gcMove_r1 conf state x
+  have h2p := gcMove_h2_prefix conf state x
+  have r4s := gcMove_r4_suffix conf state x
+  simp only [run] at h1 r3 r2 r1 h2p r4s
+  exact ⟨h1.symm, r3.symm, r2.symm, r1.symm, h2p, r4s⟩
+
+/-- Original `gc_move_list_APPEND_lemma`: a root-list traversal appends some
+heap elements to h2 and prepends some to r4.
+Length note: HOL is 10 lines; Lean is 11 lines (about 1.1x). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_APPEND_lemma"]
+theorem gcMoveList_append_lemma {α β : Type} (ys : List (HeapAddress α))
+    (state : GcState α β) (conf : Config β) (ys' : List (HeapAddress α))
+    (state' : GcState α β) (run : gcMoveList conf state ys = (ys', state')) :
+    ∃ (h2' : List (HeapElement α β)) (r4' : List (HeapElement α β)),
+      state'.h2 = state.h2 ++ h2' ∧ state'.r4 = r4' ++ state.r4 := by
+  rw [gcMoveList_alt] at run
+  generalize moved : gcMoveList conf { state with h2 := [], r4 := [] } ys = result at run
+  rcases result with ⟨roots1, state1⟩
+  simp only at run
+  obtain ⟨_, rfl⟩ := run
+  exact ⟨state1.h2, state1.r4, rfl, rfl⟩
+
 /-- Original `gc_move_list_IMP`: moving roots touches only the copied heap,
     its scan queues and the collector bookkeeping. -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_IMP"]
@@ -326,5 +363,15 @@ theorem gcMoveList_imp {α β : Type} (roots roots' : List (HeapAddress α))
     exact ⟨h1Step.symm.trans rest.1, r3Step.symm.trans rest.2.1,
       r2Step.symm.trans rest.2.2.1, r1Step.symm.trans rest.2.2.2.1,
       h2Step.trans rest.2.2.2.2.1, r4Step.trans rest.2.2.2.2.2⟩
+
+/-- Original `gc_move_list_heap_length`: moving roots never shrinks h1 or r1. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_move_list_heap_length"]
+theorem gcMoveList_heapLength' {α β : Type} (conf : Config α)
+    (state state' : GcState β α) (xs ys : List (HeapAddress β))
+    (run : gcMoveList conf state xs = (ys, state')) :
+    heapLength state.h1 ≤ heapLength state'.h1 ∧
+      heapLength state.r1 ≤ heapLength state'.r1 := by
+  have imp := gcMoveList_imp xs ys state state' conf run
+  simp [imp.1, imp.2.2.2.1]
 
 end Flapjack.Compiler.Backend.GenGc

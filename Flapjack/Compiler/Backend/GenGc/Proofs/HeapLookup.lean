@@ -146,4 +146,128 @@ theorem heapLookup_length {α β : Type} (xs : List (HeapElement α β)) (x : He
     simp only [notBelow, ite_false, zero]
     simp [heapLookup]
 
+/-- Original gen_gcScript `heap_lookup_IMP_heap_addresses_GEN`: a successful
+    lookup at a relative offset addresses the base-shifted start. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_IMP_heap_addresses_GEN"]
+theorem heapLookup_imp_heapAddresses_gen {α β : Type} (xs : List (HeapElement α β))
+    (n : Nat) (x : HeapElement α β) (j : Nat) (found : heapLookup j xs = some x) :
+    heapAddresses n xs (n + j) := by
+  obtain ⟨before, after, rfl, rfl⟩ := heapLookup_split xs j x found
+  rw [Flapjack.Compiler.Backend.heapAddresses_append]
+  exact Or.inr (by simp [heapAddresses])
+
+/-- Original `heap_lookup_AND_APPEND_IMP`: appending a heap does not change a
+    successful lookup. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_AND_APPEND_IMP"]
+theorem heapLookup_and_append_imp {α β : Type} (xs : List (HeapElement α β)) (n : Nat)
+    (ys : List (HeapElement α β)) (d d1 : HeapElement α β)
+    (h : heapLookup n xs = some d ∧ heapLookup n (xs ++ ys) = some d1) : d1 = d := by
+  obtain ⟨first, second⟩ := h
+  have under := heapLookup_less xs n d first
+  simp [heapLookup_append, under, first] at second
+  exact second.symm
+
+/-- Original `heap_lookup_AND_PREPEND_IMP`: looking up the same element after a
+    prepended heap keeps its value. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_AND_PREPEND_IMP"]
+theorem heapLookup_and_prepend_imp {α β : Type} (n : Nat)
+    (xs ys : List (HeapElement α β)) (d d1 : HeapElement α β)
+    (h : heapLookup n ys = some d ∧
+      heapLookup (heapLength xs + n) (xs ++ ys) = some d1) : d1 = d := by
+  obtain ⟨first, second⟩ := h
+  have notBelow : ¬ (heapLength xs + n < heapLength xs) := by omega
+  have sub : heapLength xs + n - heapLength xs = n := by omega
+  simp [heapLookup_append, notBelow, sub, first] at second
+  exact second.symm
+
+/-- Original `heap_lookup_CONS_IMP`: prepending one element shifts its lookup
+    offset by that element's length. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_CONS_IMP"]
+theorem heapLookup_cons_imp {α β : Type} (j : Nat) (ys : List (HeapElement α β))
+    (z x : HeapElement α β) (found : heapLookup j ys = some z) :
+    heapLookup (j + heapLength [x]) (x :: ys) = some z := by
+  change heapLookup (j + heapLength [x]) ([x] ++ ys) = some z
+  rw [heapLookup_append]
+  have notBelow : ¬ (j + heapLength [x] < heapLength [x]) := by omega
+  have sub : j + heapLength [x] - heapLength [x] = j := by omega
+  simp [notBelow, sub, found]
+
+/-- Original `heap_lookup_PREPEND_EXTEND`: shifting a lookup by a prepended
+    heap keeps its element. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_lookup_PREPEND_EXTEND"]
+theorem heapLookup_prepend_extend {α β : Type} (xs : List (HeapElement α β))
+    (j : Nat) (ys : List (HeapElement α β)) (z : HeapElement α β)
+    (found : heapLookup j ys = some z) :
+    heapLookup (heapLength xs + j) (xs ++ ys) = some z := by
+  rw [heapLookup_append]
+  have notBelow : ¬ (heapLength xs + j < heapLength xs) := by omega
+  have sub : heapLength xs + j - heapLength xs = j := by omega
+  simp [notBelow, sub, found]
+
+/-- Original `GREATER_IMP_heap_lookup`: a lookup beyond the first heap's end is
+    relative to the second heap. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "GREATER_IMP_heap_lookup"]
+theorem heapLookup_greater_imp {α β : Type} (ys xs : List (HeapElement α β)) (j : Nat)
+    (bound : heapLength (xs ++ ys) ≤ j + heapLength ys) :
+    heapLookup j (xs ++ ys) = heapLookup (j - heapLength xs) ys := by
+  rw [heapLookup_append]
+  have lengths := heapLength_append xs ys
+  have notBelow : ¬ j < heapLength xs := by omega
+  simp [notBelow]
+
+/-- Original gen_gcScript `heap_addresses_APPEND`: the same statement as the
+    gc_shared rule, carried under the gen_gc HOL name. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_addresses_APPEND"]
+theorem heapAddresses_append' {α β : Type} (xs ys : List (HeapElement α β)) (n : Nat) :
+    heapAddresses n (xs ++ ys) =
+      (fun address => heapAddresses n xs address ∨
+        heapAddresses (n + heapLength xs) ys address) :=
+  Flapjack.Compiler.Backend.heapAddresses_append xs ys n
+
+/-- Original `heap_addresses_APPEND_IN`: membership distributes into the two
+    concatenated heaps with the base shifted by the first length. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_addresses_APPEND_IN"]
+theorem heapAddresses_append_in {α β : Type} (xs ys : List (HeapElement α β))
+    (n j : Nat) (member : heapAddresses n (xs ++ ys) j) :
+    heapAddresses n xs j ∨ heapAddresses (n + heapLength xs) ys j := by
+  have eq := congrFun (Flapjack.Compiler.Backend.heapAddresses_append xs ys n) j
+  exact eq.mp member
+
+/-- Original `NOT_IN_heap_addresses`: a heap's end is not one of its element
+    starting addresses. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "NOT_IN_heap_addresses"]
+theorem not_in_heapAddresses_self {α β : Type} (xs : List (HeapElement α β)) (n : Nat) :
+    ¬ heapAddresses n xs (n + heapLength xs) := by
+  intro member
+  have bound := heapAddresses_less_heapLength xs n (n + heapLength xs) member
+  omega
+
+/-- Original `NOT_IN_heap_addresses_gt`: an address past the heap end is not a
+    heap address. The third HOL variable has an independent unused type. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "NOT_IN_heap_addresses_gt"]
+theorem not_in_heapAddresses_gt {α β γ : Type} (xs : List (HeapElement α β))
+    (m : Nat) (_n : γ) (p : Nat) (bound : heapLength xs + p ≤ m) :
+    ¬ heapAddresses p xs m := by
+  intro member
+  have lower := heapAddresses_base_le xs p m member
+  have upper := heapAddresses_less_heapLength xs p m member
+  omega
+
+/-- Original `IN_heap_addresses_LESS`: a heap address lies in the heap's base
+    and length interval. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "IN_heap_addresses_LESS"]
+theorem in_heapAddresses_less {α β : Type} (heap : List (HeapElement α β))
+    (n k : Nat) (member : heapAddresses k heap n) :
+    k ≤ n ∧ n < k + heapLength heap :=
+  ⟨heapAddresses_base_le heap k n member, heapAddresses_less_heapLength heap k n member⟩
+
+/-- Original `FILTER_isForward_heap_expand_lemma`: expanded free space contains
+    no forwarding pointer. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "FILTER_isForward_heap_expand_lemma"]
+theorem filter_heapExpand_isForward {α β : Type} (n : Nat) :
+    (heapExpand n : List (HeapElement α β)).filter isForwardPointer = [] := by
+  cases n with
+  | zero => simp [heapExpand]
+  | succ k => simp [heapExpand, isForwardPointer]
+
 end Flapjack.Compiler.Backend.GenGc

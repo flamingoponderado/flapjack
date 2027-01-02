@@ -113,6 +113,7 @@ import Flapjack.Compiler.Backend.SourceEval.Proofs.Concrete
 import Flapjack.Compiler.Backend.SourceEval.Proofs.OracleReset
 import Flapjack.Misc.OptionLeast
 import Flapjack.Misc.HolWhile
+import Flapjack.Misc.Tailrec
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateDeclarations
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateRecursive
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateExpressions
@@ -780,6 +781,7 @@ import Flapjack.Compiler.Backend.ClosKnown.Proofs.TraversalCodeBagTotal
 import Flapjack.Compiler.Backend.ClosKnown.Proofs.CompileSemantics
 import Flapjack.Compiler.Backend.Semantics.ClosProps.AdjustOracle
 import Flapjack.Compiler.Backend.Semantics.ClosProps.AdjustOracleSimulation
+import Flapjack.Compiler.Backend.Semantics.ClosProps.EvaluateCode
 import Flapjack.Compiler.Backend.Semantics.ClosProps.DestClosure
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ClosureAccess
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InstallStep
@@ -881,6 +883,13 @@ import Flapjack.Compiler.Backend.WordBignum.Proofs.Relations
 import Flapjack.Compiler.Backend.WordBignum.Proofs.StateRel
 import Flapjack.Compiler.Backend.WordBignum.Proofs.EvaluateLemmas
 import Flapjack.Compiler.Backend.WordBignum.Proofs.HeapLemmas
+import Flapjack.Compiler.Backend.WordBignum.Proofs.EvaluateRegs
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.Arith
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.LoadStore
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.Loop
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.Rec
+import Flapjack.Compiler.Backend.WordBignum.Proofs.CompileCorrectness.Final
 import Flapjack.Compiler.Backend.WordBignum.Proofs.MultiwordLemmas
 import Flapjack.Compiler.Backend.WordBignum.Proofs.FiniteMapLemmas
 import Flapjack.Compiler.Backend.WordBignum.Generate
@@ -2050,6 +2059,8 @@ import Flapjack.Compiler.Backend.Semantics.ClosProps.FnAnnotations
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InstallConst
 import Flapjack.Compiler.Backend.Semantics.ClosProps.NoMtiSyntactic
 import Flapjack.Compiler.Backend.Semantics.ClosProps.StateClock
+import Flapjack.Compiler.Backend.Semantics.ClosProps.ValueInduction
+import Flapjack.Compiler.Backend.Semantics.ClosProps.BetterInduction
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InitialState
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ListPairLemmas
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ResultRelation
@@ -4870,6 +4881,7 @@ import Flapjack.Basis.Pure.MlString.Length
 import Flapjack.Basis.Pure.MlString.Size
 import Flapjack.Basis.Pure.MlString.Ops
 import Flapjack.Basis.Pure.Mlmap
+import Flapjack.Basis.Pure.MlmapProofs
 import Flapjack.Basis.Pure.MlmapFmap
 import Flapjack.Basis.Pure.MlmapFmapThm
 import Flapjack.Basis.Pure.MlString.Escape

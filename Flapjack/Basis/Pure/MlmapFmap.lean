@@ -84,7 +84,10 @@ open Flapjack.HolFiniteMapExact
 /-- HOL-equality extensionality for the canonical carrier: two maps are equal
     iff their lookups agree (HOL `fmap_FLOOKUP_EQ`, a `[local]` helper of
     `mlmapScript.sml`). -/
-theorem fmapLookupEq {α β : Type} (f1 f2 : HolFiniteMapExact α β) :
+@[hol "cakeml/basis/pure/mlmapScript.sml" "fmap_FLOOKUP_EQ"
+  (fmap_as_finite_support_relation := [f1, f2])]
+theorem fmapLookupEq {α β : Type} (f1 : HolFiniteMapExact α β)
+    (f2 : HolFiniteMapExact α β) :
     f1 = f2 ↔ f1.lookup = f2.lookup := by
   constructor
   · rintro rfl
