@@ -1,0 +1,16 @@
+list_rel_lem1_typed=∀(f :α -> β -> bool) (l :α list) (l' :β list). ¬LIST_REL f l l' ⇒ ∃(n :num). n ≤ LENGTH l ∧ n ≤ LENGTH l' ∧ LIST_REL f (TAKE n l) (TAKE n l') ∧ (n = LENGTH l ∧ n ≠ LENGTH l' ∨ n ≠ LENGTH l ∧ n = LENGTH l' ∨ n ≠ LENGTH l ∧ n ≠ LENGTH l' ∧ ¬f l❲n❳ l'❲n❳)
+list_rel_lem2_typed=∀(f :α -> β -> bool) (l :α list) (l' :β list). LIST_REL f l l' ⇒ ¬∃(n :num). n ≤ LENGTH l ∧ n ≤ LENGTH l' ∧ LIST_REL f (TAKE n l) (TAKE n l') ∧ (n = LENGTH l ∧ n ≠ LENGTH l' ∨ n ≠ LENGTH l ∧ n = LENGTH l' ∨ n ≠ LENGTH l ∧ n ≠ LENGTH l' ∧ ¬f l❲n❳ l'❲n❳)
+list_rel_thm0_typed=∀(f :α -> β -> bool) (l :α list) (l' :β list). LIST_REL f l l' ⇔ ∀(n :num). ¬(n ≤ LENGTH l) ∨ ¬(n ≤ LENGTH l') ∨ ¬LIST_REL f (TAKE n l) (TAKE n l') ∨ (n ≠ LENGTH l ∨ n = LENGTH l') ∧ (n = LENGTH l ∨ n ≠ LENGTH l') ∧ (n = LENGTH l ∨ n = LENGTH l' ∨ f l❲n❳ l'❲n❳)
+list_rel_thm_typed=∀(f :α -> β -> bool) (l :α list) (l' :β list). LIST_REL f l l' ⇔ ∀(n :num). n ≤ LENGTH l ∧ n ≤ LENGTH l' ∧ LIST_REL f (TAKE n l) (TAKE n l') ∧ (n ≠ LENGTH l ∨ n ≠ LENGTH l') ⇒ n ≠ LENGTH l ∧ n ≠ LENGTH l' ∧ f l❲n❳ l'❲n❳
+TIMES_MIN_typed=∀(x :num) (y :num) (z :num). x * MIN y z = MIN (x * y) (x * z)
+FCARD_DISJOINT_UNION_typed=∀(m1 :α |-> β) (m2 :α |-> β). DISJOINT (FDOM m1) (FDOM m2) ∨ DISJOINT (FDOM m2) (FDOM m1) ⇒ FCARD (m1 ⊌ m2) = FCARD m1 + FCARD m2
+CARD_DISJOINT_UNION_typed=∀(s1 :α -> bool) (s2 :α -> bool). FINITE s1 ∧ FINITE s2 ⇒ DISJOINT s1 s2 ∨ DISJOINT s2 s1 ⇒ CARD (s1 ∪ s2) = CARD s1 + CARD s2
+FCARD_DRESTRICT_typed=∀(m :α |-> β) (s :α -> bool). FCARD (DRESTRICT m s) = CARD (FDOM m ∩ s)
+DELETE_INTER2_typed=∀(s :α -> bool) (t :α -> bool) (x :α). t ∩ (s DELETE x) = s ∩ t DELETE x
+POS_CARD_HAS_MEM_typed=∀(s :α -> bool). FINITE s ⇒ (0 :num) < CARD s ⇒ ∃(x :α). x ∈ s
+good_cmp_same_typed=∀(cmp :α -> α -> ordering) (x :α). good_cmp cmp ⇒ cmp x x = Equal
+good_cmp_eq_sym_typed=∀(cmp :α -> α -> ordering) (x :α) (y :α). good_cmp cmp ∧ cmp x y = Equal ⇒ cmp y x = Equal
+good_cmp_eq_trans_typed=∀(cmp :α -> α -> ordering) (x :α) (y :α) (z :α). good_cmp cmp ∧ cmp x y = Equal ∧ cmp y z = Equal ⇒ cmp x z = Equal
+good_cmp_greater_antisym_typed=∀(cmp :α -> α -> ordering) (x :α) (y :α). good_cmp cmp ∧ cmp x y = Greater ∧ cmp y x = Greater ⇒ F
+good_cmp_less_antisym_typed=∀(cmp :α -> α -> ordering) (x :α) (y :α). good_cmp cmp ∧ cmp x y = Less ∧ cmp y x = Less ⇒ F
+if_some_none_eq_typed=∀(b1 :bool) (x1 :α) (b2 :bool) (x2 :α). (if b1 then SOME x1 else (NONE :α option)) = (if b2 then SOME x2 else (NONE :α option)) ⇔ (b1 ⇔ b2) ∧ (b1 ∧ b2 ⇒ x1 = x2)

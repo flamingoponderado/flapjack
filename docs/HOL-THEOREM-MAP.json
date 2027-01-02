@@ -183736,5 +183736,155 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["m1", "m2"],
   "reviewer": "Source comparison against FLOOKUP_FMERGE_WITH_KEY_local_typed in scripts/hol-probes/finite_map_defs_typed_probe.out and finite_mapScript.sml:1175-1182: HOL states the local FLOOKUP_FMERGE_WITH_KEY as the pair case over (FLOOKUP m1 k, FLOOKUP m2 k), with (SOME v1, SOME v2) giving SOME (f k v1 v2) and all other pairs using OPTION_CHOICE. Lean keeps binder order f, m1, m2, k, renders FMERGE_WITH_KEY by fmergeWithKey, FLOOKUP by canonical lookup and OPTION_CHOICE by Option choice `<|>`. Both named canonical map parameters m1 and m2 have same-module codec witnesses holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m1 and holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m2. The proof instantiates the tagged recursive lookup theorem and cases on both lookups; no hypothesis is added. Length note: HOL is 8 lines (1175-1182); Lean is 15 lines plus the two parameter witnesses (14 lines), 29 lines total (about 3.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "list_rel_lem1",
+  "hol_line": 14,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "listRelLem1",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against list_rel_lem1_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:14-31): HOL quantifies bool-valued f and lists l l', assumes ~LIST_REL f l l', and produces n with bounds, LIST_REL of the two TAKE prefixes, and the three-way disjunction on lengths and ~f (EL n l) (EL n l'). Lean keeps the binder order f, l, l', renders LIST_REL by List.Forall₂ with the Bool relation as f a b = true, TAKE by List.take, LENGTH by List.length, EL by the reviewed total holEl and Bool negation as f ... = false; the single negated hypothesis and existential conclusion keep HOL's shape. Nonempty α and β render HOL inhabitedness for holEl, recorded by total_function_inhabitants and used only through holEl. Length note: HOL is 18 lines (14-31); Lean is 72 lines (about 4.0x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "list_rel_lem2",
+  "hol_line": 34,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "listRelLem2",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against list_rel_lem2_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:34-66): HOL quantifies bool-valued f and lists l l', assumes LIST_REL f l l', and negates the same bad-prefix existential as list_rel_lem1. Lean keeps the binder order f, l, l' and the negated existential statement, rendering LIST_REL by List.Forall₂ with f a b = true, TAKE by List.take, EL by holEl and Bool negation as f ... = false. Nonempty α and β render HOL inhabitedness for holEl through total_function_inhabitants, used only through holEl. Length note: HOL is 33 lines (34-66); Lean is 64 lines (about 1.9x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "list_rel_thm0",
+  "hol_line": 68,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "listRelThm0",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against list_rel_thm0_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:68-83): HOL states LIST_REL f l l' iff for every n the disjunction of the two out-of-bounds tests, failure of LIST_REL on the TAKE prefixes, and the conjunction of the three length/EL conditions. Lean keeps the quantifier order f, l, l', n, the Bool relation as f a b = true inside List.Forall₂, List.take and List.length, holEl for EL and f ... = true in the disjunction, preserving the exact disjunction/conjunction grouping. Nonempty α and β render HOL inhabitedness for holEl through total_function_inhabitants. Length note: HOL is 16 lines (68-83); Lean is 77 lines (about 4.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "list_rel_thm",
+  "hol_line": 85,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "listRelThm",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against list_rel_thm_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:85-93): HOL states LIST_REL f l l' iff for every n the conjunction of the two bounds, LIST_REL of the TAKE prefixes and the length-inequality disjunction implies the conjunction of both length inequalities and f (EL n l) (EL n l'). Lean keeps the quantifier order f, l, l', n and HOL's single conjunction antecedent and conjunction conclusion, rendering LIST_REL by List.Forall₂ with f a b = true, TAKE and LENGTH by List.take and List.length, EL by holEl and the last test as f ... = true. Nonempty α and β render HOL inhabitedness for holEl through total_function_inhabitants. Length note: HOL is 9 lines (85-93); Lean is 60 lines (about 6.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "TIMES_MIN",
+  "hol_line": 133,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "timesMin",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against TIMES_MIN_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:133-135): HOL states !x y z. x * MIN y z = MIN (x * y) (x * z). Lean keeps the binder order x, y, z and the exact Nat multiplication and min equation; MIN is Nat.min and no carrier or qualifier applies. Length note: HOL is 3 lines (133-135); Lean is 5 lines (about 1.7x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "FCARD_DISJOINT_UNION",
+  "hol_line": 137,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "fcardDisjointUnion",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison against FCARD_DISJOINT_UNION_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:137-145): HOL quantifies m1 m2 : α |-> β, assumes DISJOINT (FDOM m1) (FDOM m2) or its swap, and concludes FCARD (FUNION m1 m2) = FCARD m1 + FCARD m2. Lean keeps the binder order m1, m2 and the disjunctive disjointness premise, renders FDOM by canonical domain, DISJOINT by tagged holDisjoint, FUNION by HolFiniteMapExact.union and FCARD by the canonical card of the actual defined domain. Both named input maps have same-module codec witnesses holFmapAsFiniteSupportParamWitness_fcardDisjointUnion_m1 and _m2. Length note: HOL is 9 lines (137-145); Lean is 20 lines plus the two witnesses (10 lines), 30 lines total (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "CARD_DISJOINT_UNION",
+  "hol_line": 147,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "cardDisjointUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against CARD_DISJOINT_UNION_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:147-157): HOL quantifies s1 s2 over set α, assumes FINITE s1 ∧ FINITE s2 and then the disjunctive DISJOINT premise, and concludes CARD (s1 ∪ s2) = CARD s1 + CARD s2. Lean keeps the binder order s1, s2, writes the FINITE conjunction as one hypothesis and the DISJOINT disjunction as the second hypothesis, renders sets as Set α, union as ∪ and DISJOINT by holDisjoint; the finite hypotheses ensure Set.ncard agrees with HOL CARD for both sets and their union. No qualifier applies. Length note: HOL is 11 lines (147-157); Lean is 11 lines (1.0x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "FCARD_DRESTRICT",
+  "hol_line": 159,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "fcardDrestrict",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m"],
+  "reviewer": "Source comparison against FCARD_DRESTRICT_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:159-162): HOL states ∀m s. FCARD (DRESTRICT m s) = CARD (FDOM m ∩ s) over m : α |-> β and s : α set. Lean keeps the binder order m, s, renders DRESTRICT by canonical drestrict, FCARD by canonical card of the defined domain and CARD (FDOM m ∩ s) by Set.ncard; the map is finite so the actual domain and its intersection are finite. The named input map m has same-module codec witness holFmapAsFiniteSupportParamWitness_fcardDrestrict_m. Length note: HOL is 4 lines (159-162); Lean is 12 lines plus the witness (5 lines), 17 lines total (about 4.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "DELETE_INTER2",
+  "hol_line": 164,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "deleteInter2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against DELETE_INTER2_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:164-168): HOL states ∀s t x. t ∩ (s DELETE x) = s ∩ t DELETE x, where DELETE binds less tightly than ∩ so the right side is (s ∩ t) DELETE x. Lean keeps the binder order s, t, x, renders sets as Set α, ∩ as Set.inter and DELETE as set difference with the singleton, writing t ∩ (s \\ {x}) = (s ∩ t) \\ {x}; the explicit right-side parentheses match HOL's precedence. No qualifier applies. Length note: HOL is 5 lines (164-168); Lean is 9 lines (about 1.8x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "POS_CARD_HAS_MEM",
+  "hol_line": 170,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "posCardHasMem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against POS_CARD_HAS_MEM_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:170-174): HOL states !s. FINITE s ⇒ 0 < CARD s ⇒ ?x. x ∈ s. Lean keeps the binder s and the two curried hypotheses FINITE s and 0 < CARD s, renders sets as Set α, FINITE as Set.Finite and CARD as Set.ncard, and keeps the existential membership conclusion with an independent element type α. The finite premise ensures Set.ncard agrees with HOL CARD. No qualifier applies. Length note: HOL is 5 lines (170-174); Lean is 5 lines (1.0x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "good_cmp_same",
+  "hol_line": 249,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "goodCmpSame",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against good_cmp_same_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:249-253): HOL states !cmp x. good_cmp cmp ⇒ cmp x x = Equal. Lean keeps the binder order cmp, x and the hypothesis good_cmp, renders good_cmp by the tagged goodCmp and Equal by Ordering.eq, and concludes cmp x x = .eq. No qualifier applies. Length note: HOL is 5 lines (249-253); Lean is 3 lines (0.6x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "good_cmp_eq_sym",
+  "hol_line": 255,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "goodCmpEqSym",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against good_cmp_eq_sym_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:255-263): HOL states !cmp x y. good_cmp cmp ∧ cmp x y = Equal ⇒ cmp y x = Equal. Lean keeps the binder order cmp, x, y, states HOL's single conjunction premise as one hypothesis goodCmp cmp ∧ cmp x y = .eq, and keeps the swapped equality conclusion. good_cmp and Equal are the tagged goodCmp and Ordering.eq. No qualifier applies. Length note: HOL is 9 lines (255-263); Lean is 3 lines (0.3x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "good_cmp_eq_trans",
+  "hol_line": 265,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "goodCmpEqTrans",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against good_cmp_eq_trans_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:265-274): HOL states !cmp x y z. good_cmp cmp ∧ cmp x y = Equal ∧ cmp y z = Equal ⇒ cmp x z = Equal. Lean keeps the binder order cmp, x, y, z, HOL's single three-way conjunction premise as one hypothesis and the transitive equality conclusion, with goodCmp and Ordering.eq as the reviewed translations. No qualifier applies. Length note: HOL is 10 lines (265-274); Lean is 4 lines (0.4x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "good_cmp_greater_antisym",
+  "hol_line": 276,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "goodCmpGreaterAntisym",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against good_cmp_greater_antisym_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:276-290): HOL states !cmp x y. good_cmp cmp ∧ cmp x y = Greater ∧ cmp y x = Greater ⇒ F. Lean keeps the binder order cmp, x, y, the single conjunction premise and the False conclusion, rendering good_cmp and Greater as goodCmp and Ordering.gt. No qualifier applies. Length note: HOL is 15 lines (276-290); Lean is 6 lines (0.4x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "good_cmp_less_antisym",
+  "hol_line": 292,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "goodCmpLessAntisym",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against good_cmp_less_antisym_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:292-306): HOL states !cmp x y. good_cmp cmp ∧ cmp x y = Less ∧ cmp y x = Less ⇒ F. Lean keeps the binder order cmp, x, y, the single conjunction premise and the False conclusion, rendering good_cmp and Less as goodCmp and Ordering.lt. No qualifier applies. Length note: HOL is 15 lines (292-306); Lean is 6 lines (0.4x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "if_some_none_eq",
+  "hol_line": 2547,
+  "lean_path": "Flapjack/Misc/BalancedMap/PrelimCorrect.lean",
+  "lean_name": "ifSomeNoneEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against if_some_none_eq_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:2547-2552): HOL quantifies b1 x1 b2 x2 and states (if b1 then SOME x1 else NONE) = (if b2 then SOME x2 else NONE) iff (b1 = b2) ∧ (b1 ∧ b2 ⇒ x1 = x2). Lean keeps the binder order b1, x1, b2, x2 with Bool conditions and an arbitrary element type α, renders SOME/NONE as some/none, HOL's Bool equality as b1 = b2 and the Bool conjunction/implication as b1 = true ∧ b2 = true → x1 = x2. No carrier qualifier applies: Option and Bool are the direct HOL correspondents. Length note: HOL is 6 lines (2547-2552); Lean is 13 lines (about 2.2x, disclosed over 2x)."
 }
 ]

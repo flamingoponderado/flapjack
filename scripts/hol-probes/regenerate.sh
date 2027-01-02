@@ -14926,6 +14926,17 @@ run_probe balanced_map_to_asc_list_probeScript.sml balanced_map_to_asc_list_prob
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_mapScript preliminary helper lemmas.
+run_probe balanced_map_prelim_typed_probeScript.sml balanced_map_prelim_typed_probe.out \
+  list_rel_lem1_typed list_rel_lem2_typed list_rel_thm0_typed list_rel_thm_typed \
+  TIMES_MIN_typed FCARD_DISJOINT_UNION_typed CARD_DISJOINT_UNION_typed \
+  FCARD_DRESTRICT_typed DELETE_INTER2_typed POS_CARD_HAS_MEM_typed \
+  good_cmp_same_typed good_cmp_eq_sym_typed good_cmp_eq_trans_typed \
+  good_cmp_greater_antisym_typed good_cmp_less_antisym_typed \
+  if_some_none_eq_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
 run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
   bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \

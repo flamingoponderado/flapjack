@@ -2738,6 +2738,7 @@ import Flapjack.Misc.BalancedMap.LinkCorrect
 import Flapjack.Misc.BalancedMap.FilterCorrect
 import Flapjack.Misc.BalancedMap.UnionCorrect
 import Flapjack.Misc.BalancedMap.FoldCorrect
+import Flapjack.Misc.BalancedMap.PrelimCorrect
 import Flapjack.Misc.BalancedMap.KeySets
 import Flapjack.Misc.BalancedMap.Rotations
 import Flapjack.Misc.BalancedMap.Semantics
