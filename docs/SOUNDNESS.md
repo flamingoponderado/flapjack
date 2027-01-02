@@ -127,11 +127,22 @@ The following are open review or verification obligations:
    FFI, and resource premises. They do not establish correctness of every driver
    mode, parser behavior, runtime installation, or configuration.
    The theorem concerns `parsed.map declToHOL`: the parser and `declToHOL`
-   are trusted. It requires a `main` function and source premises such as
-   `good_code` and distinct parameters; compilation does not check all these
-   premises. The machine, memory-layout and installation premises can hold
-   together: `RiscVExample`, `X64Example`, `Arm8Example` and `Arm8L3Example`
-   (in `Pancake/Proofs/PanToTarget/`; no HOL original) prove all premises of
+   are trusted. It also assumes five facts about the source program: it has a
+   `main` function, its function names and each function's parameters are
+   distinct, every multiplication has two operands (`pancake_good_code`), and
+   it declares fewer than 2^64 exceptions. A program can compile without some
+   of them: a missing `main` is replaced by one that returns 0.
+   `failedSourcePremises` (`Pancake/PanToTarget/SourcePremises.lean`; no HOL
+   original) checks all five, and `flapjack-compile` prints a warning for each
+   that fails. `nativeCLIOutput_correct_of_noWarning` and
+   `x64CLIOutput_correct_of_noWarning` are the command-line theorems for runs
+   without such a warning, and do not assume these facts. ARMv8 runs give the
+   same warnings, but have no command-line theorem. The `cake`-compatible
+   executable does not print them. That the source program does not fail
+   (`semantics_decls` is not `Fail`) is still assumed and not checked. The
+   machine, memory-layout and installation premises can hold together:
+   `RiscVExample`, `X64Example`, `Arm8Example` and `Arm8L3Example` (in
+   `Pancake/Proofs/PanToTarget/`; no HOL original) prove all premises of
    `panToTargetCompileSemanticsRiscV`, `...X64`, `...Arm8` and `...Arm8L3` for
    one small program that stores a byte, makes one FFI call and returns. They
    conclude that the compiled code halts successfully after that call
@@ -139,8 +150,8 @@ The following are open review or verification obligations:
    and checked by the kernel, without `native_decide`. This is one program, one
    memory layout and one well-behaved environment, chosen by hand. It says
    nothing about other programs, about the exported startup code, or about
-   whether real hardware and FFI code satisfy the premises. The source-level and
-   command-line theorems have no such example yet.
+   whether real hardware and FFI code satisfy the premises. The source-level
+   and command-line theorems have no such example yet.
    `pan_installed` requires the first five words of the heap to hold the bitmap
    pointer, the start and end of the bitmap buffer, and the start and end of
    the code buffer. The exported startup code for Pancake programs does not

@@ -238,6 +238,7 @@ import Flapjack.Compiler.Backend.WordToStack.Proofs.StateRelMemory
 
 import Flapjack.Test.PanToTargetSourceParity
 import Flapjack.Pancake.PanToTarget
+import Flapjack.Pancake.PanToTarget.SourcePremises
 import Flapjack.Pancake.PanToTarget.MainFirstSemantics
 import Flapjack.Pancake.PanToTarget.ProductionSourceEntry
 
@@ -265,6 +266,7 @@ import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTopResource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyGoodCodeSource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTop
 import Flapjack.Pancake.Proofs.PanToTarget.CompileSemanticsWords
+import Flapjack.Pancake.Proofs.PanToTarget.SourcePremises
 import Flapjack.Pancake.Proofs.PanToTarget.Example
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVInstance
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVExample

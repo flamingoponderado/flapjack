@@ -80,6 +80,27 @@ theorem nativeSourceCompile_ok {source : String} {out : RiscV.NativeSource.Outpu
             Flapjack.Compiler.Encoders.RiscV.riscvUnsupported pancakeRiscVBackendConfig
             riscvConfig (mainFirstHOL (parsed.map declToHOL)) artifactEq).symm
 
+/-- The compiled declarations and the failed premises of a successful run are those of the parsed
+program (Flapjack infrastructure). -/
+theorem nativeSourceCompile_failedPremises {source : String} {out : RiscV.NativeSource.Output}
+    {parsed : List (Decl (BitVec 64))}
+    (compiled : RiscV.NativeSource.compile source = .ok out)
+    (parsedEq : Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed) :
+    out.declarations = mainFirstHOL (parsed.map declToHOL) ∧
+    out.failedPremises =
+      Pancake.PanToTarget.failedSourcePremises (parsed.map declToHOL) := by
+  unfold RiscV.NativeSource.compile RiscV.NativeSource.compileWithConfig at compiled
+  rw [parsedEq] at compiled
+  dsimp only at compiled
+  split at compiled
+  · simp at compiled
+  · split at compiled
+    · simp at compiled
+    · simp at compiled
+    · simp at compiled
+    · simp only [Except.ok.injEq] at compiled
+      exact ⟨by rw [← compiled], by rw [← compiled]⟩
+
 /-- Every successful artifact has the full logical compiler result with its logical
 bound. This links emitted bytes to the full compiler without evaluating depth in the
 CLI (Flapjack infrastructure). -/

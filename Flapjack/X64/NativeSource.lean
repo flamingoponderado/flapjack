@@ -2,7 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.RegAlloc.Executable
 public import Flapjack.Pancake.Proofs.PanToTarget.ExecutableCompileDefinitions
-public import Flapjack.Pancake.PanToTarget
+public import Flapjack.Pancake.PanToTarget.SourcePremises
 public import Flapjack.Pancake.PanStatic
 public import Flapjack.Parser
 public import Flapjack.Compiler.Backend.X64Config.BackendConfig
@@ -36,6 +36,8 @@ structure Output where
   declarations : List (DeclHOL 64)
   artifact : Artifact
   warnings : List StatErr
+  /-- What the correctness theorem assumes of the source program and does not hold. -/
+  failedPremises : List Pancake.PanToTarget.SourcePremise
 
 /-- The x86-64 artifact compiler on already parsed declarations. -/
 def compileDeclarations (declarations : List (Decl (BitVec 64))) : Artifact :=
@@ -55,6 +57,8 @@ def compile (source : String) : Except SourceError Output :=
             declarations := Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL)
             artifact := compileDeclarations declarations
             warnings := checked.2
+            failedPremises :=
+              Pancake.PanToTarget.failedSourcePremises (declarations.map declToHOL)
           }
 
 end Flapjack.X64.NativeSource

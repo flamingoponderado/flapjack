@@ -134,7 +134,9 @@ def render (format : RiscV.NativeCLI.Format) (declarations : List (DeclHOL 64))
           RiscV.NativeCLI.hexBytes entry.bytes ++ "\n")
 
 /-- The whole x86-64 CLI run on source text: the warnings and standard output,
-or the error message. Parse and static errors and backend failure are errors. -/
+or the error message. The warnings are those of the static check,
+then the failed premises of the correctness theorem. Parse and static errors and backend
+failure are errors. -/
 def output (format : RiscV.NativeCLI.Format) (source : String) :
     Except String (List String × String) :=
   match NativeSource.compile source with
@@ -143,7 +145,8 @@ def output (format : RiscV.NativeCLI.Format) (source : String) :
       match out.artifact with
       | none => .error "x86-64 backend compilation failed"
       | some (bytes, bitmaps, config) =>
-          .ok (out.warnings.map (fun warning => s!"{repr warning}"),
+          .ok (out.warnings.map (fun warning => s!"{repr warning}") ++
+              out.failedPremises.map Pancake.PanToTarget.SourcePremise.warning,
             render format out.declarations bytes bitmaps config)
 
 /-- A successful x86-64 CLI run comes from a successful `NativeSource.compile`
@@ -155,7 +158,9 @@ theorem output_ok {format : RiscV.NativeCLI.Format} {source : String} {warnings 
         (config : Backend.Config),
       NativeSource.compile source = .ok out ∧
       out.artifact = some (bytes, bitmaps, config) ∧
-      text = render format out.declarations bytes bitmaps config := by
+      text = render format out.declarations bytes bitmaps config ∧
+      warnings = out.warnings.map (fun warning => s!"{repr warning}") ++
+        out.failedPremises.map Pancake.PanToTarget.SourcePremise.warning := by
   unfold output at succeeded
   split at succeeded
   · simp at succeeded
@@ -164,6 +169,7 @@ theorem output_ok {format : RiscV.NativeCLI.Format} {source : String} {warnings 
     · simp at succeeded
     · rename_i bytes bitmaps config result
       simp only [Except.ok.injEq, Prod.mk.injEq] at succeeded
-      exact ⟨out, bytes, bitmaps, config, compiled, result, succeeded.2.symm⟩
+      exact ⟨out, bytes, bitmaps, config, compiled, result, succeeded.2.symm,
+        succeeded.1.symm⟩
 
 end Flapjack.X64.NativeCLI
