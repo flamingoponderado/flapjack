@@ -8,19 +8,17 @@ public import Mathlib.Tactic.NormNum
 @[expose] public section
 
 /-!
-# Shared ARMv8 arithmetic and flag lemmas
+# ARMv8 arithmetic and flag lemmas
 
-Carrier-independent facts used by both the closed ARMv8 machine model
-(`Machine/`) and the L3 ARMv8 encoder-correctness chain
+Carrier-independent facts used by the L3 ARMv8 encoder-correctness chain
 (`L3/CorrectnessEncoding/`).  They mention only `BitVec`, `Int`, `Nat` and the
-pure flag tuple `Arm8Flags`, so they live here rather than being copied into
-both trees.  `addWithCarry` is the architectural `AddWithCarry` value/flag
-pair at 64 bits; the flag lemmas identify its carry, zero and signed-less-than
+pure flag tuple `Arm8Flags`, not the machine state.  `addWithCarry` is the
+architectural `AddWithCarry` value/flag pair at 64 bits; the flag lemmas identify its carry, zero and signed-less-than
 behaviour, and the `addFlags`/`subFlags` helpers give the flag-setting
 add/sub forms.
 
-No HOL claim is introduced here: these are the arithmetic facts both
-renderings of the ARMv8 target share.
+No HOL claim is introduced here: these are arithmetic facts about the
+ARMv8 target.
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8
@@ -288,18 +286,6 @@ theorem addWithCarry_subFlags (x y : BitVec 64) :
   · show (addWithCarry x (~~~y) true).2 = subFlags x y
     rw [addWithCarry_flags, arith_addWithCarry_true, arith_add_not_add_one]
     simp only [↓reduceIte, subFlags]
-
-/-- The overflow flag of a flag-setting addition. -/
-theorem addFlags_v (x y : BitVec 64) :
-    (addFlags x y).2.2.2 = decide ((x + y).toInt ≠ x.toInt + y.toInt) := rfl
-
-/-- The overflow flag of a flag-setting subtraction. -/
-theorem subFlags_v (x y : BitVec 64) :
-    (subFlags x y).2.2.2 = decide ((x - y).toInt ≠ x.toInt - y.toInt) := by
-  have h : x.toInt + (~~~y).toInt + 1 = x.toInt - y.toInt := by
-    rw [jumpCmp_toInt_not]; omega
-  rw [subFlags, h]
-
 
 /-- A `Bool` that is not `true` is `false`. -/
 theorem boolOfNotTrue {b : Bool} (h : ¬(b = true)) : b = false := by

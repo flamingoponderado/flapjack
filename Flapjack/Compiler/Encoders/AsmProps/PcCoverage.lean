@@ -62,7 +62,7 @@ theorem allPcs_eq {width : Nat} [NeZero width] (n : Nat)
             simp [BitVec.ofNat_add, BitVec.add_assoc]
 
 /-- Adding one before the `j`-th byte offset is the `(j + 1)`-th byte offset.
-Shared by the asmProps coverage proof and the closed machine models;
+Shared by the asmProps coverage proof and the machine-model proofs;
 Flapjack infrastructure, no HOL original. -/
 theorem addOneOffset {width : Nat} (a : BitVec width) (j : Nat) :
     (a + 1) + BitVec.ofNat width j = a + BitVec.ofNat width (j + 1) := by
@@ -71,7 +71,7 @@ theorem addOneOffset {width : Nat} (a : BitVec width) (j : Nat) :
   exact BitVec.add_comm _ _
 
 /-- The `j`-th byte of a byte list in memory is the `j`-th byte of the list,
-for every `j` below the length.  Shared with the closed machine models;
+for every `j` below the length.  Shared with the machine-model proofs;
 Flapjack infrastructure, no HOL original. -/
 theorem bytesInMemoryHOL_get {width : Nat} [NeZero width]
     {a : BitVec width} {bs : List (BitVec 8)} {m : BitVec width → BitVec 8}
@@ -92,8 +92,8 @@ theorem bytesInMemoryHOL_get {width : Nat} [NeZero width]
           simpa using hrec
 
 /-- The `j`-th byte of a byte list in memory lies in the domain, for every `j`
-below the length.  Shared by the asmProps coverage proof and the closed
-machine models (X64 and ARM8); Flapjack infrastructure, no HOL original. -/
+below the length.  Shared by the asmProps coverage proof and the
+machine-model proofs (X64 and ARM8); Flapjack infrastructure, no HOL original. -/
 theorem byteOffsetInDomain {width : Nat} [NeZero width]
     (xs : List (BitVec 8)) (address : BitVec width)
     (memory : BitVec width → BitVec 8) (domain : BitVec width → Prop)

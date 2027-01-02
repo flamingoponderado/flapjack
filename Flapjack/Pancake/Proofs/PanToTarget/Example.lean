@@ -9,7 +9,7 @@ public import Flapjack.Compiler.Backend.Semantics.TargetProps.MachineSemTotal
 /-!
 # A concrete program for the compiler correctness theorem
 
-The part shared by `RiscVExample`, `X64Example`, `Arm8Example` and `Arm8L3Example`, which show
+The part shared by `RiscVExample`, `X64Example` and `Arm8L3Example`, which show
 that the hypotheses of `panToTargetCompileSemantics` can hold together on each target. The
 Pancake program is
 

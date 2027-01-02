@@ -16,8 +16,8 @@ bytes; `arm8_encode_fail` is the `NoOperation` list used by `arm8_ast` for
 unavailable operations.  This file also carries the full `arm8_ast` lowering
 (from `asm` instructions to L3 `instruction` values); the exact `arm8_config`
 record is in `L3/Configuration.lean` and the `arm8_target` record in
-`L3/Target/State.lean`.  The closed-model `arm8Ast`/`arm8Config` remain
-separate.
+`L3/Target/State.lean`.  The executed compiler uses the computable
+`arm8Enc` of `Arm8/Target.lean`, which `arm8Enc_eq` proves equal to the one here.
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8.L3

@@ -10,7 +10,7 @@ public import Flapjack.Compiler.Encoders.AsmProps.Encoding
 # The L3 ARMv8 assembler configuration
 
 Counterpart of `arm8_config` in
-`cakeml/compiler/encoders/arm8/arm8_targetScript.sml`.  Unlike the closed-model
+`cakeml/compiler/encoders/arm8/arm8_targetScript.sml`.  Unlike the computable
 `arm8Config` (`Flapjack/Compiler/Encoders/Arm8/Configuration.lean`), this record
 uses the exact L3 carriers: `encode := arm8Enc` over `HolAsm 64`, and
 `valid_imm := arm8ValidImmediate` over the rendered L3 `EncodeBitMask`.  It is

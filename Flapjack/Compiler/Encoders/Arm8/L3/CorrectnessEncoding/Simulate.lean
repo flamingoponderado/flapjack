@@ -9,7 +9,6 @@ public import Flapjack.Compiler.Encoders.AsmProps.EncoderCorrect
 /-!
 # From an interference-free run to `encoder_correct arm8TargetL3`
 
-The L3 analogue of `Flapjack/Compiler/Encoders/Arm8/Machine/Simulate.lean`:
 `Arm8L3Agree` records agreement on everything `arm8Proj` observes, and
 `arm8Proj_eq_iff` identifies it with equality of the projection.  The
 congruence lemmas let a case proof transfer the intermediate assertions and

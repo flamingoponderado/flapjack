@@ -6,11 +6,9 @@ width 64 and adds an ARMv8 assembler target.
 
 This is a **parity-first** port. Source-to-assembly output is checked
 byte-for-byte against the original CakeML compiler. On top of that, Flapjack
-proves `encoderCorrect arm8Target` for a closed ARMv8 execution model covering
-the emitted instruction subset, and instantiates the full
-Pancake-to-target theorem at that model. This is **not** a port of CakeML's full
-L3 ARMv8 semantics; the closed model and its limits are described below and in
-`docs/SOUNDNESS.md`; the remaining L3 follow-ups are tracked in issue #1270.
+ports CakeML's L3 ARMv8 model, proves the encoder correct for it
+(`arm8EncoderCorrectL3`), and instantiates the full Pancake-to-target theorem
+there. The theorem's limits are described below and in `docs/SOUNDNESS.md`.
 
 ## Code generation
 
@@ -86,94 +84,10 @@ ARMv8 model (`HOL/examples/l3-machine-code/arm8/model/arm8Script.sml` and
 `L3/Defs.lean`, `L3/Target.lean`, `L3/Ast.lean`) and proves the corresponding
 `encoderCorrect arm8TargetL3` obligation for the instructions the backend emits
 in `L3/CorrectnessEncoding/Complete.lean`; see "L3 carrier and validity gate"
-below. The closed subset model is proof-side only: the executed
-`--target=arm8` driver runs the computable `arm8Config` of
-`Arm8/Configuration.lean` (the encoder-only configuration, not the closed
-model), rather than `arm8ConfigL3`. The L3 assembling theorem
-`arm8EncoderCorrectL3` and its 64 case theorems are tagged
-`arm8_encoder_correct` and `reviewed_exact`; the closed-model
-`arm8EncoderCorrect` is Flapjack infrastructure with no HOL original, because it
-is about the closed model rather than HOL's `arm8_target`.
-
-## Closed ARMv8 machine model (new)
-
-The `Flapjack/Compiler/Encoders/Arm8/Machine/` directory adds a small,
-closed ARMv8 execution model for the instruction subset that `arm8_ast`
-emits (it is **not** a port of the full L3 `arm8Script.sml` model).  The decoder
-is a permissive recognizer: it can also accept some real AArch64 words outside
-the emitted subset (for example register-offset loads, conditional-compare
-register forms, or instructions that would use `r31` as SP), and gives those
-words this closed model's semantics.  The correctness proofs only cover words
-that `arm8_ast`/`encodeInsn` emit; no claim is made about other accepted words.
-
-- `State.lean`: registers, flags, memory, failure flag, aligned-PC
-  well-formedness, and the `target_ok` projection.
-- `Decode.lean`: a 32-bit decoder for the emitted instruction forms.
-- `Execute.lean`: `execInsn` and `arm8Next`, including ARM `AddWithCarry`,
-  condition codes, shifts, bitfield move, and branch PC arithmetic.
-- `Target.lean`: the nonempty `HolAsmTarget` record `arm8Target`, using
-  `arm8Config` and `arm8Next`.
-- `TargetProof.lean`: `arm8EncOk` and the unconditional `targetOk arm8Target`
-  (projection consistency), plus `Loc` offset-length monotonicity.
-- `ExecuteProof.lean`: kernel-checked byte reassembly and one-step execution
-  from the encoded bytes plus the per-instruction decoder inverse.
-- `DecodeProof.lean`: kernel-checked `noOp` and `moveWide` decoder inverses.
-- `DecodeProofSimple.lean`: kernel-checked `extractRegister` decoder inverse.
-- `DecodeProofSimple2.lean`: kernel-checked decoder inverses for `shift`, `division`,
-  `multiplyHigh`, `multiplyAddSub`, `addSubShiftedRegister`, `addSubCarry`,
-  `conditionalSelect`, `conditionalCompareImmediate`, and `branchRegister`.
-- `DecodeProofConditional.lean`: kernel-checked inverses for the conditional
-  data-processing encodings (`addSubImmediate`, `logicalShiftedRegister`,
-  `logicalImmediate`, `bitfieldMove`).
-- `DecodeProofControl.lean`: kernel-checked inverses for `branchImmediate`,
-  `branchConditional`, `address false`, and load/store.  `address false` now
-  decodes both `immlo` bits, and `Encode` accepts L3's signed 21-bit ADR range;
-  the page (`address true`) form reconstructs the full page-relative offset,
-  but only concrete positive, negative, boundary, unaligned, and executor
-  checks cover it (`Flapjack/Test/Arm8Encoding.lean`); there is no general
-  inverse lemma and no step case because `arm8Ast` does not emit it.  `regsizeWord := true`
-  is not recoverable from emitted bytes, so load/store inverses use the
-  byte-identical `regsizeWord := false` representative.  The decoder also
-  accepts sign-extending load encodings but represents every load with
-  `signed := false`, so such words execute zero-extending; emitted loads are
-  zero-extending.
-
-The model is deliberately closed: unknown instruction words set `failed`
-instead of being interpreted by the full L3 decoder.  The executor now uses
-`rm` in `EXTR`, treats condition code 15 (NV) as always true, and follows L3's
-ADR/ADRP field geometry.  It does not model the stack-pointer role of `r31`
-anywhere: `readReg`/`writeReg` treat `r31` as XZR in every operand position,
-including ADD/SUB-immediate, base-register, and ORR-immediate positions where
-AArch64 would use SP.  Emitted code passes `r31` only in slots where AArch64
-defines ZR: ORR-immediate `Rn`, ORR-shifted `Rn`, MADD/MSUB `Ra`, ADC `Rm`,
-CSINC `Rn`/`Rm`, CMP `Rd`, TST/ANDS-shifted `Rd`, SUBS-shifted `Rd`, and
-ANDS-immediate `Rd`.  The ANDS-immediate case relies on `setflags = true`; in
-the non-flag-setting logical-immediate form that slot means SP.  This per-slot
-AArch64 fact is an assumption of the closed model, not a theorem about the
-emitted path.
-Because the decoder is still a permissive subset recognizer, it can also accept
-non-emitted words: the add/sub-with-carry mask can treat a CCMP-register word as
-ADCS; the unsigned-offset mask accepts signed loads, PRFM, and bits 25:24 = 11
-as unsigned loads; the unscaled mask accepts register-offset and pre/post-index
-forms, signed loads, LDTR/STTR, LSE atomics, pointer-auth LDRAA/LDRAB, and RCpc
-LDAPR; and the multiply-high mask accepts other variants as `MULH`.  These words
-are never emitted, so the closed machine modules (`Decode.lean`, `Execute.lean`,
-`Machine/`) carry no `@[hol]` tags.
-All twenty instruction forms now have kernel-checked decoder inverses on the
-emitted shapes.  The load-shape limits above and the unproved per-slot
-`r31`/XZR assumption are the remaining gaps on that path.
-`Flapjack/Compiler/Backend/Arm8Config/BackendProof.lean` proves
-`backendConfigOk arm8Config pancakeArm8BackendConfig`, and
-`Flapjack/Compiler/Encoders/Arm8/Machine/Complete.lean` proves
-`arm8EncoderCorrect : encoderCorrect arm8Target`. The case split is in
-`Machine/SkipCase.lean`, `ControlCase.lean`, `JumpCmpCase.lean`,
-`ConstCase.lean`, `ArithCase.lean`, `ShiftCase.lean`/`ShiftCaseFull.lean`,
-`MulCarryCase.lean`, and `MemCase.lean`/`MemCaseFull.lean`.
-`Flapjack/Pancake/Proofs/PanToTarget/Arm8Instance.lean` then instantiates
-`panToTargetCompileSemantics` for ARM8 unconditionally: `backendConfigOk`,
-`mcConfOk`, `mcInitOk` and encoder correctness are all discharged, so the
-Pancake-to-ARM-machine-code theorem no longer takes an encoder premise. The
-parity fixtures remain the executable evidence.
+below. The executed `--target=arm8` driver runs the computable `arm8Config` of
+`Arm8/Configuration.lean`, which `arm8Config_eq` proves equal to `arm8ConfigL3`.
+The L3 assembling theorem `arm8EncoderCorrectL3` and its 64 case theorems are
+tagged `arm8_encoder_correct` and `reviewed_exact`.
 
 ## L3 carrier and validity gate
 
@@ -190,11 +104,7 @@ declarations, and `scripts/tests/test_hol_l3_types_to_lean.py` checks it against
 the model.
 
 `Flapjack/Compiler/Encoders/Arm8/L3/Target.lean` ports CakeML's `arm8_proj`
-and `arm8_ok` over that carrier.  `arm8Ok_of_closed` proves that the closed
-model's `arm8StateOk`, under the relation `arm8StateRel`, implies the L3
-validity gate; the L3-only privilege, control-register and exception fields are
-explicit hypotheses because the closed carrier does not model them.  This is a
-validity-condition refinement only.
+and `arm8_ok` over that carrier.
 
 `Flapjack/Compiler/Encoders/Arm8/L3/Support.lean` provides the library
 renderings the model needs: HOL `bitstring` (`List Bool`, most-significant bit
@@ -881,17 +791,14 @@ L3 `arm8BackendConfig`; the Pancake form (`pancake_backend_conf
 arm8_backend_config`) is the untagged corollary `arm8InitOkL3_pancake`, because
 `mcInitOk` reads only `stackConf.regNames` and `dataConf.be`.
 `BackendProofL3.lean` proves the 27 `backend_config_ok`
-conjuncts (`arm8BackendConfigOkL3`); the only field differing from the closed
-`arm8Config` is `valid_imm`, so that proof follows the closed-model one with
-`arm8ValidImmediate`.
+conjuncts (`arm8BackendConfigOkL3`).
 
 `Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Instance.lean` instantiates the
 tagged `panToTargetCompileSemantics` theorem at that machine configuration
 (`panToTargetCompileSemanticsArm8L3`), so the downstream Pancake
 compiler-correctness theorem applies to the L3 ARMv8 target with HOL's original
 hypotheses (`backend_config_ok`, `mc_conf_ok`, `mc_init_ok`, the register
-relations and `pan_installed`).  Like the closed-model `Arm8Instance`, it is
-untagged Flapjack infrastructure: it has no single HOL original.  Its encoder
+relations and `pan_installed`).  It is untagged Flapjack infrastructure: it has no single HOL original.  Its encoder
 component is the reviewed `arm8EncoderCorrectL3`, so it inherits that theorem's
 `docs/SOUNDNESS.md` item 8 real-rendering assumption and nothing else.
 
@@ -924,21 +831,16 @@ Remaining assumptions and open items:
   (`validImmediate_eq`).  The per-family lemmas are Flapjack-specific
   infrastructure relating two Lean renderings, so none is tagged.  `arm8Config_eq`
   (`L3/Executable/ConfigurationEq.lean`) gives the whole-record identity
-  `arm8Config = arm8ConfigL3`.  The `@[csimp]` switch is tracked in #1270.
-- The closed-model and L3 proofs of `is_arm8_machine_config ⇒ mc_conf_ok` and
-  `backend_config_ok` are near-duplicates that differ only in the target,
-  configuration and `valid_imm`; making them generic is recorded as follow-up
-  work rather than churned in this PR.
+  `arm8Config = arm8ConfigL3`.
 - The executed compiler path (`Flapjack/Arm8/NativeSource.lean`) runs the
-  computable `arm8Config` of `Arm8/Configuration.lean`, not the closed machine
-  model and not `arm8ConfigL3`.  Its two differing fields are proved equal to the
-  L3 ones (`arm8Enc_eq` for `encode`, `validImmediate_eq` for `validImm`), so the
+  computable `arm8Config` of `Arm8/Configuration.lean`, not `arm8ConfigL3`.  Its
+  two differing fields are proved equal to the L3 ones (`arm8Enc_eq` for `encode`, `validImmediate_eq` for `validImm`), so the
   executed encoder emits exactly the L3 encoder's bytes.  The whole
   records are equal (`arm8Config_eq`), and `arm8CLIOutput_correct`
   (`Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean`, untagged) uses this to
   connect the output of `flapjack-compile --target=arm8` to source correctness over
-  the L3 model.  The `@[csimp]` switch that would make the driver name
-  `arm8ConfigL3` directly is tracked in #1270.
+  the L3 model.  The driver does not name `arm8ConfigL3` directly, because that
+  record is noncomputable.
 - ARM parity is compiler-output parity: `Flapjack/Test/Arm8Parity.lean` compares
   the executed driver's assembly and hex against the original CakeML Pancake
   compiler on fifteen checked-in cases, and all fifteen pass.  Compiler-output

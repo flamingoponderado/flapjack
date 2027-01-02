@@ -1285,7 +1285,7 @@ def main(argv):
             raise ValueError(f'configured extra types missing from {extra_path}: {missing}')
         # Only add datatypes the model Types module does not declare: the extra
         # module may carry same-named carriers with different constructor
-        # spellings (ARM8 Encode.lean has its own closed-model `MemOp`).
+        # spellings (ARM8 Encode.lean has its own `MemOp`).
         for name in extra_names:
             types.setdefault(name, parsed[name])
     defined = {}

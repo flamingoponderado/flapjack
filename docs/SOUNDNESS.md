@@ -141,9 +141,9 @@ The following are open review or verification obligations:
    executable does not print them. That the source program does not fail
    (`semantics_decls` is not `Fail`) is still assumed and not checked. The
    machine, memory-layout and installation premises can hold together:
-   `RiscVExample`, `X64Example`, `Arm8Example` and `Arm8L3Example` (in
+   `RiscVExample`, `X64Example` and `Arm8L3Example` (in
    `Pancake/Proofs/PanToTarget/`; no HOL original) prove all premises of
-   `panToTargetCompileSemanticsRiscV`, `...X64`, `...Arm8` and `...Arm8L3` for
+   `panToTargetCompileSemanticsRiscV`, `...X64` and `...Arm8L3` for
    one small program that stores a byte, makes one FFI call and returns. They
    conclude that the compiled code halts successfully after that call
    (`riscvExampleRuns` and so on). The compiler's output is computed by `cbv`
@@ -270,40 +270,19 @@ The following are open review or verification obligations:
    in both systems, and this choice rendering is not covered by the
    qualifier.
 
-10. The ARMv8 (AArch64) backend proves a closed-subset machine theorem and,
-    separately, CakeML's L3 encoder-correctness obligation; the closed model is
-    not an L3 port, and the executed configuration is not yet proved identical
-    to the L3 one.
+10. The ARMv8 (AArch64) backend is proved correct over a port of CakeML's L3
+    ARMv8 model. The port rests on a source-level comparison with HOL, and
+    nothing connects the model to real AArch64 hardware.
     - **What is checked.** `flapjack-compile --target=arm8` emits the same GNU
       AArch64 assembly as `cake --pancake --target=arm8` for the checked-in
       corpus in `scripts/arm8/parity/`, including the code bytes, frame and
       `makesym` symbol lines. During development the comparison covered all 244
       standalone Pancake programs embedded in `cakeml/pancake/**/*.sml`.
-      In addition, `Flapjack/Compiler/Encoders/Arm8/Machine/Complete.lean`
-      proves `encoderCorrect arm8Target` for a closed ARMv8 model that covers
-      the instruction forms `arm8_ast` emits, and
-      `Flapjack/Pancake/Proofs/PanToTarget/Arm8Instance.lean` instantiates the
-      Pancake-to-machine-code theorem at that model with no encoder premise.
       The L3 `arm8_state` carrier and the model's datatype carriers
       (`instruction`, `LoadStore`, `Data`, `System`, etc.), CakeML's
       `arm8_proj` and `arm8_ok` are ported in
-      `Flapjack/Compiler/Encoders/Arm8/L3/`, and `arm8Ok_of_closed` proves
-      that the closed model's validity implies the L3 validity gate under the
-      L3-only privilege, control-register and exception hypotheses.
-    - **What is not checked.** The closed model is not CakeML's full L3 ARMv8
-      semantics.  The decoder is a permissive recognizer and can also accept
-      non-emitted AArch64 words with closed-model (not L3) semantics; only
-      emitted forms have inversion and simulation proofs.  In particular it can
-      accept sign-extending loads but executes them as zero-extending (the
-      emitted loads are all zero-extending), and it treats `r31` as XZR in every
-      operand position rather than as the context-dependent stack pointer.
-      The emitted subset passes `r31` only in slots where AArch64 defines ZR
-      (ORR-immediate and ORR-shifted `Rn`, MADD/MSUB `Ra`, ADC `Rm`, CSINC
-      `Rn`/`Rm`, CMP `Rd`, TST/ANDS-shifted `Rd`, SUBS-shifted `Rd`, and
-      ANDS-immediate `Rd`); the ANDS-immediate case relies on `setflags = true`,
-      since the non-flag-setting logical-immediate slot means SP.  That per-slot
-      AArch64 fact is an external assumption, not checked by the model.  Unknown
-      instruction words set `failed`.  The L3 carriers, projection, validity gate,
+      `Flapjack/Compiler/Encoders/Arm8/L3/`.
+    - **What the theorem rests on.** The L3 carriers, projection, validity gate,
       target record, configuration, lowering and transition-definition closure
       are ported: `L3/Support.lean` supplies the
       bitstring/FCP/list/set/word/integer helpers, `L3/Defs.lean` renders the
@@ -318,8 +297,7 @@ The following are open review or verification obligations:
       `arm8TargetL3_targetOk`; those 66 declarations and the target,
       configuration and lowering definitions are `reviewed_exact`.  The
       encoder-correctness theorem therefore applies to the L3 target directly,
-      with no added hypothesis, and needs no closed-model-to-L3 transition
-      refinement: it is stated over `NextStateARM8` from the start.  The
+      with no added hypothesis.  The
       `Defs.lean` renderings those statements unfold to were compared
       declaration-by-declaration with the pinned HOL definitions and are
       reviewed (`reviewed_exact` or `reviewed_words_as_type_indexed_bitvec`);
@@ -349,8 +327,6 @@ The following are open review or verification obligations:
       (`Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean`; no HOL original)
       connects the output of `flapjack-compile --target=arm8` to source
       correctness over the L3 model, under the premises described in item 5.
-      It does not use the closed model, which is still in the tree; removing
-      that is tracked in #1270.
     - **Proof port status.** The structural length lemmas at the start of
       `arm8_targetProofScript.sml`, the word64 conjunct of
       `Decode_EncodeBitMask`, `mul_long`, and the length half of
@@ -361,8 +337,7 @@ The following are open review or verification obligations:
       identities (tagged, `reviewed_exact`); `asr_mask` remains
       untagged Flapjack infrastructure because HOL's `asr2` is a statement about
       the mask value rather than a shift identity.  `arm8EncoderCorrectL3`
-      proves the L3 `encoder_correct arm8_target` obligation; the closed-model
-      `encoderCorrect arm8Target` theorem remains a closed-subset analogue.
+      proves the L3 `encoder_correct arm8_target` obligation.
 
 11. The x86-64 backend emits byte-identical machine code to the original
     CakeML x64 target, and its correctness theorem is proved against a closed

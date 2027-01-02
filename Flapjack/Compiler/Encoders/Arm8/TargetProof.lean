@@ -186,12 +186,4 @@ theorem length_arm8Enc_pos (instruction : HolAsm 64) : 0 < (arm8Enc instruction)
          .moveWide .k 3 ((offset >>> 48).toNat % 65536) temp,
          .addSubShiftedRegister false false .lsl temp 0 register register]) := rfl
 
-/-- `fitsSigned 20` is exactly the signed 20-bit range. -/
-theorem fitsSigned20_toInt (value : BitVec 64) :
-    fitsSigned 20 value = true ↔
-      -(2 ^ 19 : Int) ≤ value.toInt ∧ value.toInt ≤ 2 ^ 19 - 1 := by
-  unfold fitsSigned sextValue
-  simp only [decide_eq_true_eq]
-  split <;> simp [BitVec.toInt] <;> omega
-
 end Flapjack.Compiler.Encoders.Arm8

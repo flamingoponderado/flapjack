@@ -10,7 +10,7 @@ public import Mathlib.Tactic.IntervalCases
 /-!
 # `backend_config_ok` for the x86-64 backend configuration
 
-The x86-64 counterpart of `Flapjack/Compiler/Backend/Arm8Config/BackendProof.lean`:
+The x86-64 counterpart of `Flapjack/Compiler/Backend/Arm8Config/BackendProofL3.lean`:
 the 27 conjuncts of HOL `backendProof$backend_config_ok_def`
 (`backendProofScript.sml:53-86`) at `Flapjack.Compiler.Encoders.X64.x64Config`
 and the configuration Pancake compiles with, `pancake_backend_conf
