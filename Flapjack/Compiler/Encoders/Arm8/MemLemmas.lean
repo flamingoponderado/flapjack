@@ -9,22 +9,18 @@ public import Mathlib.Tactic.IntervalCases
 @[expose] public section
 
 /-!
-# Shared ARMv8 memory lemmas
+# ARMv8 memory lemmas
 
-Carrier-independent facts used by both the closed ARMv8 machine model
-(`Machine/`) and the L3 ARMv8 encoder-correctness chain
+Carrier-independent facts used by the L3 ARMv8 encoder-correctness chain
 (`L3/CorrectnessEncoding/`).  They mention only `AsmState` (the source
-semantics) and a plain memory map `BitVec 64 → BitVec 8`, so they live here
-rather than being copied into both trees.
+semantics) and a plain memory map `BitVec 64 → BitVec 8`, not the machine state.
 
-`writeMemBytes` is the little-endian byte write on a memory map; the closed
-model's `writeMemN` is the same write on its state carrier, and
-`Machine/State.lean` records that definitional link.  The lemmas below match
+`writeMemBytes` is the little-endian byte write on a memory map.  The lemmas below match
 the source `writeMemWord`/`readMemWord` against it at each byte count the
 lowering emits, and record which bytes a load leaves readable.
 
-No HOL claim is introduced here: these are the memory facts both renderings
-of the ARMv8 target share.
+No HOL claim is introduced here: these are memory facts about the ARMv8
+target.
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8

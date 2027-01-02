@@ -9,13 +9,13 @@ public import Flapjack.Misc.Option
 @[expose] public section
 
 /-!
-# L3 ARMv8 target: projection, validity gate, and the closed-model link
+# L3 ARMv8 target: projection and validity gate
 
 Counterparts of CakeML's `arm8_proj` and `arm8_ok`
 (`cakeml/compiler/encoders/arm8/arm8_targetScript.sml`: `arm8_ok_def` at line
 20, `arm8_proj_def` at line 343), stated
-over the L3 `arm8_state` carrier of `Flapjack/Compiler/Encoders/Arm8/L3/Types.lean`
-rather than the closed `Arm8State`.  `arm8_next = THE o NextStateARM8` is
+over the L3 `arm8_state` carrier of `Flapjack/Compiler/Encoders/Arm8/L3/Types.lean`.
+`arm8_next = THE o NextStateARM8` is
 stated here over the L3 carrier, using the rendered `NextStateARM8` closure of
 `L3/Defs.lean`; the `arm8_target` record is `arm8TargetL3` in
 `Flapjack/Compiler/Encoders/Arm8/L3/Target/State.lean`, the exact
@@ -23,12 +23,6 @@ stated here over the L3 carrier, using the rendered `NextStateARM8` closure of
 `L3/Configuration.lean`).  The per-instruction simulation proofs are the tagged
 `arm8_encoder_correct` case theorems in `L3/CorrectnessEncoding/`, assembled as
 `arm8EncoderCorrectL3`.
-
-The link between the closed model's validity condition and the L3 gate (under
-`arm8StateRel`, the closed `arm8StateOk` implies L3 `arm8_ok`) lives on the
-closed-model side in `Machine/L3Link.lean`, so this module does not import
-`Machine/`.  That link is a validity-condition refinement only; it does not
-refine transitions and does not establish HOL-to-Lean semantic equivalence.
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8.L3

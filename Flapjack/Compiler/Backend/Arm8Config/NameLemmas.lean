@@ -11,7 +11,7 @@ public import Flapjack.Compiler.Backend.StackNames.OperandNames
 `StackNames.findNameSpt arm8Names` is the explicit register map `arm8NameMap`.
 This lives beside `Arm8Config.Names` rather than inside it because `Names.lean`
 is a `module` file and `StackNames.OperandNames` is not; the lemma is proof-side
-infrastructure shared by the closed-model and L3 `backend_config_ok` proofs.
+infrastructure for the L3 `backend_config_ok` proof.
 -/
 
 namespace Flapjack.Compiler.Backend.Arm8Config

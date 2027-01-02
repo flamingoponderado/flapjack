@@ -15,11 +15,8 @@ public import Mathlib.Tactic.IntervalCases
 The 27 conjuncts of HOL `backendProof$backend_config_ok_def`
 (`backendProofScript.sml:53-86`) at `Flapjack.Compiler.Encoders.Arm8.L3.arm8ConfigL3`
 and the configuration Pancake compiles with,
-`pancake_backend_conf arm8_backend_config`.  The only field that differs from the
-closed-model `arm8Config` is `valid_imm`, so the proof follows
-`Arm8Config.BackendProof.arm8BackendConfigOkRaw` with the L3 immediate test.
-The register-name and range-test lemmas it shares with the closed-model proof
-live in `Arm8Config.Names` and `Arm8/BitVecLemmas.lean`.
+`pancake_backend_conf arm8_backend_config`.  The register-name and range-test
+lemmas it uses live in `Arm8Config.Names` and `Arm8/BitVecLemmas.lean`.
 
 The machine-configuration half of `arm8_configProofScript.sml` over the L3
 carriers is in `Arm8Config.ProofsL3`.
@@ -29,14 +26,6 @@ statement is exactly `backend_config_ok arm8_config arm8_backend_config`, with
 `arm8ConfigL3` the tagged `arm8_config_def` rendering and `arm8BackendConfig` the
 tagged `arm8_backend_config_def` rendering.  The GC-free
 `pancakeArm8BackendConfig` variants below stay untagged (no HOL original).
-
-This proof is a near-duplicate of `Arm8Config.BackendProof.arm8BackendConfigOkRaw`
-in the closed model: `arm8ConfigL3` and `arm8Config` have the same sixteen field
-values except `encode` (the L3 lowering versus the closed subset encoder) and
-`validImm` (`arm8ValidImmediate` versus `validImmediate`), and
-`backend_config_ok` reads only `validImm` of the two.  Keep the two proofs in
-step: a change to either configuration or to `backend_config_ok` must be made in
-both files.
 -/
 
 namespace Flapjack.Compiler.Backend.Arm8Config

@@ -23,8 +23,7 @@ The removed `--target=mips32` route is rejected with an unsupported-target error
 The ARMv8 theorem is about CakeML's L3 `arm8_state`/`NextStateARM8` model
 (`arm8EncoderCorrectL3`, `panToTargetCompileSemanticsWordsArm8L3`).  The driver runs the
 computable `arm8Config` of `Arm8/Configuration.lean`, which `arm8Config_eq` proves equal to
-`arm8ConfigL3`, the configuration of that theorem.  The repository also has a theorem for a
-closed ARMv8 model of the emitted instruction subset; the driver's theorem does not use it.
+`arm8ConfigL3`, the configuration of that theorem.
 -/
 
 namespace Flapjack

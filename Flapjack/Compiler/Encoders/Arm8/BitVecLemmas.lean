@@ -7,13 +7,11 @@ public import Mathlib.Tactic.IntervalCases
 @[expose] public section
 
 /-!
-# Shared ARMv8 bit-vector and byte-walk lemmas
+# ARMv8 bit-vector and byte-walk lemmas
 
-Carrier-independent facts used by both the closed ARMv8 machine model
-(`Machine/`) and the L3 ARMv8 encoder-correctness chain
+Carrier-independent facts used by the L3 ARMv8 encoder-correctness chain
 (`L3/CorrectnessEncoding/`).  They mention only `BitVec`, `Nat` and
-`bytesInMemoryHOL`, so they live here rather than being copied into both
-trees.  The byte-domain walk is proved once in
+`bytesInMemoryHOL`, not the machine state.  The byte-domain walk is proved once in
 `AsmProps/PcCoverage.lean`'s `byteOffsetInDomain` (shared with the X64 model)
 and re-exported below.
 -/

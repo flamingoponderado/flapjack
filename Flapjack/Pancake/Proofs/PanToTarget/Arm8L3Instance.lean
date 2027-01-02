@@ -30,10 +30,7 @@ open Flapjack.Compiler.Backend.Arm8Config Flapjack.Compiler.Encoders.Arm8.L3
 open Flapjack.Compiler.Encoders.Arm8.L3.Target
 
 /-- The top theorem's configuration-only heap bound, decided for Pancake's ARMv8
-configuration (Flapjack-specific; no HOL original).  `Arm8Instance.lean` proves
-the same statement as `arm8PancakeHeapLimit_lt`; this module does not import it,
-and Lean lets the two same-named declarations coexist silently (the later import
-wins), so the L3 copy is renamed rather than left to shadow it. -/
+configuration (Flapjack-specific; no HOL original). -/
 theorem arm8PancakeHeapLimitL3_lt :
     (wordSemBytesInWord : BitVec 64).toNat *
         (2 * DataToWord.maxHeapLimit 64

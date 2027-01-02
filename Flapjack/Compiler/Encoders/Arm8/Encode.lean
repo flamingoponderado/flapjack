@@ -88,10 +88,6 @@ def sextValue (bits : Nat) (value : Nat) : Int :=
 def fitsSigned (bits : Nat) (value : W) : Bool :=
   decide (value.toInt = sextValue bits value.toNat)
 
-/-- Sign-extend the low `bits` bits of `value` to 64 bits. -/
-def sextToWord (bits : Nat) (value : W) : W :=
-  BitVec.ofInt 64 (sextValue bits value.toNat)
-
 /-- Rotate a `Nat` right by `n` within `width` bits. -/
 def rotateRightWidth (width value n : Nat) : Nat :=
   let value := value % 2 ^ width

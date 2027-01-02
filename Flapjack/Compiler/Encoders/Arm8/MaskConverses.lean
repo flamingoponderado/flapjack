@@ -33,37 +33,6 @@ theorem arm8ShiftedMask_eq (w : BitVec 64) (hmod : w.toNat % 4096 = 0)
   rw [show (2 : Nat) ^ 12 = 4096 from rfl, Nat.div_mul_cancel hdvd]
   exact Nat.mod_eq_of_lt w.isLt
 
-theorem and_not_fff_eq_zero_toNat_lt {w : BitVec 64}
-    (h : w &&& ~~~(BitVec.ofNat 64 4095) = 0) : w.toNat < 4096 := by
-  have hbit : ∀ i, 12 ≤ i → i < 64 → w.getLsbD i = false := by
-    intro i hi hi64
-    have hmask : (~~~(BitVec.ofNat 64 4095)).getLsbD i = true := by
-      rw [BitVec.getLsbD_not, BitVec.getLsbD_ofNat]
-      have htest : (4095 : Nat).testBit i = false := by
-        rw [show 4095 = 2 ^ 12 - 1 by norm_num, Nat.testBit_two_pow_sub_one]
-        simp [hi]
-      simp [hi64, htest]
-    have hb := congrArg (fun x : BitVec 64 => x.getLsbD i) h
-    have hz : (0 : BitVec 64).getLsbD i = false := by simp
-    simp only [BitVec.getLsbD_and, hmask, Bool.and_true, hz] at hb
-    exact hb
-  have heq : w = w &&& (BitVec.ofNat 64 4095) := by
-    apply BitVec.eq_of_getLsbD_eq
-    intro i hi
-    rw [BitVec.getLsbD_and, BitVec.getLsbD_ofNat]
-    by_cases h12 : i < 12
-    · have htest : (4095 : Nat).testBit i = true := by
-        rw [show 4095 = 2 ^ 12 - 1 by norm_num, Nat.testBit_two_pow_sub_one]
-        simp [h12]
-      simp [hi, htest]
-    · have hb := hbit i (by omega) hi
-      simp [hb]
-  have hto : w.toNat = w.toNat &&& 4095 := by
-    have := congrArg BitVec.toNat heq
-    simpa [BitVec.toNat_and] using this
-  rw [hto]
-  exact Nat.and_lt_two_pow (x := w.toNat) (y := 4095) (n := 12) (by norm_num)
-
 theorem mask_fff000_low {i : Nat} (hi : i < 12) :
     (~~~(BitVec.ofNat 64 0xFFF000)).getLsbD i = true := by
   rw [BitVec.getLsbD_not, BitVec.getLsbD_ofNat]
