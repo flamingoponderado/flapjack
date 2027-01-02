@@ -4,11 +4,16 @@
   x64main [--colours C] < p.pnk > p.S               # without hints; link to BIN
   x64main [--colours C] --labels LABELS < p.pnk     # the conditionals, in code order
   perf record -b -o DATA BIN ...                    # last-branch records, any number of runs
-  layout-hints.py BIN LABELS HINTS DATA..           # writes HINTS
+  layout-hints.py [-i] BIN LABELS HINTS DATA..      # writes HINTS
   x64main [--colours C] --layout HINTS < p.pnk > p.S
+
+The hints give the fewest taken branches, with -i the fewest executed instructions: then a branch goes
+behind its function only where that saves executed jumps.
 
 Nothing here is trusted: the compiler is correct for every hint file."""
 import subprocess,sys,re,collections,bisect
+fewest=sys.argv[1]=='-i'
+if fewest: del sys.argv[1]
 b,lab,out=sys.argv[1:4]; data=sys.argv[4:]
 A=[];ins={};order=[];J=collections.defaultdict(list);cur=None
 for l in subprocess.run(['objdump','-d','--no-show-raw-insn',b],capture_output=True,text=True).stdout.split('\n'):
@@ -57,10 +62,19 @@ for (s,f),n in R.items():
     if i is None or j is None or j<i or j-i>3000: continue
     for k in range(i,j):
         if A[k] in key: N[A[k]]+=n
-h=[0,0,0]; save=0; o=open(out,'w'); tot=sum(T.values())
+h=[0,0,0]; save=0; o=open(out,'w'); tot=sum(T.values()); alln=0
+TI=sum(R[(s0,f)]*(IX[f]-IX[s0]+1) for (s0,f) in R if s0 in IX and f in IX and 0<=IX[f]-IX[s0]<3000)
 for a,(s,x,side,g) in key.items():
     t,n=T[a],N[a]
     if t+n<5: continue
+    if fewest:
+        # where both branches are there and reach the end, the one that falls through executes a jump over the
+        # other; with the other one behind the function, that one executes a jump back instead
+        if not g: continue
+        alln+=n
+        if t<0.97*n: k=2 if side else 1; h[k]+=1; save+=n-t; o.write(f'{s} {x} {k}\n')
+        else: h[0]+=1
+        continue
     m=re.match(r'([0-9a-f]+) ',ins[a][1]); tg=int(m[1],16)
     nr=ins[A[IX[tg]-1]][0]=='jmp' and not g
     now=t+(n if g else 0)
@@ -72,4 +86,5 @@ for a,(s,x,side,g) in key.items():
     if c==fcold: k=1 if side else 2
     else: k=2 if side else 1
     h[k]+=1; save+=now-c; o.write(f'{s} {x} {k}\n')
-print('kept, else, then',h,'saved %.1f%% of taken branches'%(100*save/tot))
+if fewest: print('kept, else, then',h,'jumps over a branch: %.2f%% of all instructions, saved %.2f%%'%(100*alln/TI,100*save/TI))
+else: print('kept, else, then',h,'saved %.1f%% of taken branches'%(100*save/tot))

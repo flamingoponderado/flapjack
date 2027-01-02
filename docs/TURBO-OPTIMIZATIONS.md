@@ -460,8 +460,9 @@ benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
 - **The hint is not trusted.** The theorems hold for every table, as they do for
   every colouring table (item 5). `layout-hints.py` derives one from the processor's
   branch records (`perf record -b`): for every conditional it counts how often each side
-  ran and picks the placement with the fewest taken branches. It needs a rebuild of the
-  hints when the program changes; a stale file costs speed only.
+  ran and picks the placement with the fewest taken branches, or with `-i` the one with the
+  fewest executed instructions (on con-panqueque 0.8 % fewer instructions, the same cycles).
+  It needs a rebuild of the hints when the program changes; a stale file costs speed only.
 - **Proof.** All in `StackToLab/Proofs`. The simulation theorem of `flatten`
   (`FlattenProp`) quantifies over the hint and has one more hypothesis: the cold code is
   installed somewhere (`coldInstalled`). The conclusion is about the code in line, as
