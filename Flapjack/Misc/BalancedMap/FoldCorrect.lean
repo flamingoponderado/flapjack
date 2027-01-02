@@ -458,4 +458,55 @@ theorem alookup_toAscList {κ ν : Type} (cmp : κ → κ → Ordering)
         exact holALookup_of_distinct_member (toAscList t) k v
           ⟨hnodup, hmemList⟩
 
+/-- HOL `toAscList_helper` (`balanced_mapScript.sml:3076-3162`): folding a
+    sorted, ordered accumulator into the ascending traversal preserves
+    sortedness and unions the key-class images. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "toAscList_helper" 3076
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap])]
+theorem toAscList_helper {κ ν : Type} (cmp : κ → κ → Ordering)
+    (l : List (κ × ν)) (t : Map κ ν)
+    (premise : goodCmp cmp ∧ invariant cmp t ∧
+      Flapjack.holSorted (fun p q : κ × ν => cmp p.1 q.1 = .lt) l ∧
+      (∀ (k1 : κ) (v1 : ν) (k2 : κ) (v2 : ν),
+        (k1, v1) ∈ l ∧ (toFmap cmp t).lookup (keySet cmp k2) = some v2 →
+          cmp k2 k1 = .lt)) :
+    Flapjack.holSorted (fun p q : κ × ν => cmp p.1 q.1 = .lt)
+        (foldrWithKey (fun k x xs => (k, x) :: xs) l t) ∧
+      liftKey cmp
+          {p : κ × ν | p ∈ foldrWithKey (fun k x xs => (k, x) :: xs) l t} =
+        {p : Set κ × ν | p ∈ Flapjack.fmapToAlist (toFmap cmp t)} ∪
+          liftKey cmp {p : κ × ν | p ∈ l} := by
+  rcases premise with ⟨hgood, hinv, hlsorted, hmem⟩
+  let R : (κ × ν) → (κ × ν) → Prop := fun p q => cmp p.1 q.1 = .lt
+  have hspec := toAscList_spec cmp t hgood hinv
+  have hcons := foldrWithKey_cons t l
+  have htrans : Flapjack.holTransitive R := by
+    intro p q r hpqr
+    exact hgood.2.2.2.2.2.2 p.1 q.1 r.1 hpqr
+  have hadd : ∀ a ∈ toAscList t, ∀ b ∈ l, R a b := by
+    intro a ha b hb
+    cases b with
+    | mk kb vb =>
+        have hlook := mem_toAscList cmp t a.1 a.2 ⟨hgood, hinv, ha⟩
+        exact hmem kb vb a.1 a.2 ⟨hb, hlook⟩
+  have hfoldSorted : Flapjack.holSorted R
+      (foldrWithKey (fun k x xs => (k, x) :: xs) l t) := by
+    rw [hcons]
+    exact (holSorted_append R htrans (toAscList t) l).mpr
+      ⟨hspec.1, hlsorted, hadd⟩
+  have hfoldSet : liftKey cmp
+      {p : κ × ν | p ∈ foldrWithKey (fun k x xs => (k, x) :: xs) l t} =
+      {p : Set κ × ν | p ∈ Flapjack.fmapToAlist (toFmap cmp t)} ∪
+        liftKey cmp {p : κ × ν | p ∈ l} := by
+    have hset : ({p : κ × ν | p ∈ foldrWithKey (fun k x xs => (k, x) :: xs) l t} :
+        Set (κ × ν)) = {p | p ∈ toAscList t} ∪ {p | p ∈ l} := by
+      ext p
+      rw [hcons]
+      simp [List.mem_append]
+    rw [hset, ← hspec.2]
+    simp only [liftKey, Set.image_union]
+  exact ⟨hfoldSorted, hfoldSet⟩
+
 end Flapjack.Misc.BalancedMap

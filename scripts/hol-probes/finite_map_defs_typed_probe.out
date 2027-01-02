@@ -18,6 +18,7 @@ o_f_FDOM_typed=∀(f :β -> γ) (g :α |-> β). FDOM g = FDOM (f o_f g)
 FDOM_o_f_typed=∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g
 o_f_FAPPLY_typed=∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩
 FMERGE_WITH_KEY_DEF_typed=∀(f :α -> β -> β -> β) (m1 :α |-> β) (m2 :α |-> β). FDOM (FMERGE_WITH_KEY f m1 m2) = FDOM m1 ∪ FDOM m2 ∧ ∀(x :α). (FMERGE_WITH_KEY f m1 m2)⟨x⟩ = if x ∈ FDOM m1 ∧ x ∈ FDOM m2 then f x m1⟨x⟩ m2⟨x⟩ else if x ∈ FDOM m1 then m1⟨x⟩ else m2⟨x⟩
+FLOOKUP_FMERGE_WITH_KEY_local_typed=∀(f :α -> β -> β -> β) (m1 :α |-> β) (m2 :α |-> β) (k :α). FLOOKUP (FMERGE_WITH_KEY f m1 m2) k = case (FLOOKUP m1 k,FLOOKUP m2 k) of ((NONE :β option),v3) => OPTION_CHOICE (NONE :β option) v3 | (SOME v1,(NONE :β option)) => OPTION_CHOICE (SOME v1) (NONE :β option) | (SOME v1,SOME v2) => SOME (f k v1 v2)
 FLOOKUP_FMERGE_WITH_KEY_typed=FLOOKUP (FMERGE_WITH_KEY (f :β -> α -> α -> α) (m1 :β |-> α) (m2 :β |-> α)) (k :β) = case FLOOKUP m1 k of (NONE :α option) => FLOOKUP m2 k | SOME v1 => case FLOOKUP m2 k of (NONE :α option) => SOME v1 | SOME v2 => SOME (f k v1 v2)
 FMERGE_WITH_KEY_FEMPTY_typed=FMERGE_WITH_KEY (f :α -> β -> β -> β) (FEMPTY :α |-> β) (m2 :α |-> β) = m2 ∧ FMERGE_WITH_KEY f (m1 :α |-> β) (FEMPTY :α |-> β) = m1
 FMERGE_WITH_KEY_FUPDATE_typed=FMERGE_WITH_KEY (f :α -> β -> β -> β) (m1 :α |-> β)⟨(k :α) ↦ (v1 :β)⟩ (m2 :α |-> β) = (FMERGE_WITH_KEY f m1 m2)⟨k ↦ (case FLOOKUP m2 k of (NONE :β option) => v1 | SOME v2 => f k v1 v2)⟩

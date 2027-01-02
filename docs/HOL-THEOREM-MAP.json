@@ -183716,5 +183716,25 @@
   "total_function_inhabitants": ["α", "β"],
   "inherited_from": "filterWithKey",
   "reviewer": "Source comparison against filterWithKey_all_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:597-603: HOL states `map_ok t ⇒ all f (filterWithKey f t)` with free-variable order t, f and f : α -> β -> bool. Lean keeps that binder order and states the Bool conclusion as Mlmap.all f (Mlmap.filterWithKey f t) = true, matching the all_thm rendering. The proof uses all_thm, filterWithKey_thm and lookup_thm, and unfolds the fdiff membership condition to recover f k v = true. inherited_from names filterWithKey, whose total_function_inhabitants rendering supplies the Nonempty instances (the qualifier total_function_inhabitants records only that rendering). Length note: HOL is 7 lines (597-603); Lean is 23 lines (about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "toAscList_helper",
+  "hol_line": 3076,
+  "lean_path": "Flapjack/Misc/BalancedMap/FoldCorrect.lean",
+  "lean_name": "toAscList_helper",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against toAscList_helper_typed in scripts/hol-probes/balanced_map_to_asc_list_probe.out and balanced_mapScript.sml:3076-3162: HOL quantifies cmp, l, t and has one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ SORTED pair-comparator l ∧ the membership/orderedness implication; it concludes SORTED pair-comparator (foldrWithKey cons l t) and lift_key cmp (set (foldrWithKey cons l t)) = set (fmap_to_alist (to_fmap cmp t)) ∪ lift_key cmp (set l). Lean keeps the binder order and single conjunction premise, renders SORTED by holSorted, foldrWithKey by Fold.foldrWithKey, lift_key by liftKey, fmap_to_alist by fmapToAlist, and to_fmap as the observation of the reviewed producer BalancedMap.toFmap. The proof combines the tagged toAscList_spec, foldrWithKey_cons, holSorted_append and mem_toAscList. Length note: HOL is 87 lines (3076-3162); Lean is 43 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FLOOKUP_FMERGE_WITH_KEY",
+  "hol_line": 1175,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "flookupFmergeWithKeyPair",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison against FLOOKUP_FMERGE_WITH_KEY_local_typed in scripts/hol-probes/finite_map_defs_typed_probe.out and finite_mapScript.sml:1175-1182: HOL states the local FLOOKUP_FMERGE_WITH_KEY as the pair case over (FLOOKUP m1 k, FLOOKUP m2 k), with (SOME v1, SOME v2) giving SOME (f k v1 v2) and all other pairs using OPTION_CHOICE. Lean keeps binder order f, m1, m2, k, renders FMERGE_WITH_KEY by fmergeWithKey, FLOOKUP by canonical lookup and OPTION_CHOICE by Option choice `<|>`. Both named canonical map parameters m1 and m2 have same-module codec witnesses holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m1 and holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m2. The proof instantiates the tagged recursive lookup theorem and cases on both lookups; no hypothesis is added. Length note: HOL is 8 lines (1175-1182); Lean is 15 lines plus the two parameter witnesses (14 lines), 29 lines total (about 3.6x, disclosed over 2x)."
 }
 ]

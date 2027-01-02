@@ -40,6 +40,8 @@ fun emit_exported label name =
     NONE => raise Fail ("missing export " ^ name)
   | SOME (th,_) => emit label th;
 
+fun emit_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 val source_cake = case OS.Process.getEnv "HOL4" of
     SOME p => p
   | NONE => raise Fail "HOL4 is required";
@@ -452,6 +454,11 @@ val _ = emit_exported "o_f_FDOM_typed" "o_f_FDOM";
 val _ = emit_exported "FDOM_o_f_typed" "FDOM_o_f";
 val _ = emit_exported "o_f_FAPPLY_typed" "o_f_FAPPLY";
 val _ = emit_exported "FMERGE_WITH_KEY_DEF_typed" "FMERGE_WITH_KEY_DEF";
+val _ = emit_term "FLOOKUP_FMERGE_WITH_KEY_local_typed" ``!f m1 m2 k.
+  FLOOKUP (FMERGE_WITH_KEY f m1 m2) k =
+    case (FLOOKUP m1 k, FLOOKUP m2 k) of
+    | (SOME v1, SOME v2) => SOME (f k v1 v2)
+    | (f1, f2) => OPTION_CHOICE f1 f2``;
 val _ = emit_exported "FLOOKUP_FMERGE_WITH_KEY_typed" "FLOOKUP_FMERGE_WITH_KEY";
 val _ = emit_exported "FMERGE_WITH_KEY_FEMPTY_typed" "FMERGE_WITH_KEY_FEMPTY";
 val _ = emit_exported "FMERGE_WITH_KEY_FUPDATE_typed" "FMERGE_WITH_KEY_FUPDATE";

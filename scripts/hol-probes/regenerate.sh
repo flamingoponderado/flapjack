@@ -14265,7 +14265,7 @@ run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out 
   FLOOKUP_FUNION_typed fevery_funion_typed \
   FRANGE_DEF_typed IN_FRANGE_typed IN_FRANGE_FLOOKUP_typed FAPPLY_FUPDATE_THM_typed \
   o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \
-  FMERGE_WITH_KEY_DEF_typed FLOOKUP_FMERGE_WITH_KEY_typed \
+  FMERGE_WITH_KEY_DEF_typed FLOOKUP_FMERGE_WITH_KEY_local_typed FLOOKUP_FMERGE_WITH_KEY_typed \
   FMERGE_WITH_KEY_FEMPTY_typed FMERGE_WITH_KEY_FUPDATE_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
@@ -14921,7 +14921,7 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
 
 # Typed captures for balanced_map's toAscList correctness (task 273).
 run_probe balanced_map_to_asc_list_probeScript.sml balanced_map_to_asc_list_probe.out \
-  lift_key_def_typed toAscList_thm_typed MAP_FST_toAscList_typed \
+  lift_key_def_typed toAscList_helper_typed toAscList_thm_typed MAP_FST_toAscList_typed \
   MEM_toAscList_typed ALOOKUP_toAscList_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"

@@ -204,6 +204,46 @@ theorem flookupFmergeWithKey {α β : Type} (f : α → β → β → β)
       | some v2 => simp [fmergeWithKey, fmergeWithKeyRaw, h1, h2]
       | none => simp [fmergeWithKey, fmergeWithKeyRaw, h1, h2]
 
+/-- Canonical-map witness for the first local `FLOOKUP_FMERGE_WITH_KEY`
+parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m1
+    {α β : Type} (m1 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m1) m1.finiteSupport = m1 := by
+  cases m1
+  rfl
+
+/-- Canonical-map witness for the second local `FLOOKUP_FMERGE_WITH_KEY`
+parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_flookupFmergeWithKeyPair_m2
+    {α β : Type} (m2 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m2) m2.finiteSupport = m2 := by
+  cases m2
+  rfl
+
+/-- HOL `FLOOKUP_FMERGE_WITH_KEY` at its local statement
+    (`finite_mapScript.sml:1175-1182`): the lookup is the pair-case over the two
+    operand lookups, using `OPTION_CHOICE` outside the two-present case.
+    Length note: HOL is 8 lines (1175-1182); Lean is 15 lines plus two parameter
+    witnesses (14 lines), 29 lines total (about 3.6x, disclosed over 2x). -/
+@[hol "HOL/src/finite_maps/finite_mapScript.sml" "FLOOKUP_FMERGE_WITH_KEY" 1175
+  (fmap_as_finite_support_parameters := [m1, m2])]
+theorem flookupFmergeWithKeyPair {α β : Type} (f : α → β → β → β)
+    (m1 : HolFiniteMapExact α β) (m2 : HolFiniteMapExact α β) (k : α) :
+    (fmergeWithKey f m1 m2).lookup k =
+      match (m1.lookup k, m2.lookup k) with
+      | (some v1, some v2) => some (f k v1 v2)
+      | (f1, f2) => f1 <|> f2 := by
+  rw [flookupFmergeWithKey]
+  cases h1 : m1.lookup k with
+  | none =>
+      cases h2 : m2.lookup k with
+      | none => simp
+      | some v2 => simp
+  | some v1 =>
+      cases h2 : m2.lookup k with
+      | none => simp
+      | some v2 => simp
+
 /-- Canonical-map witness for the first `FMERGE_WITH_KEY_FEMPTY` parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_fmergeWithKey_empty_m2
     {α β : Type} (m2 : HolFiniteMapExact α β) :
