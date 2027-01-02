@@ -1,0 +1,3 @@
+list_cmp_good_typed=∀(cmp :α -> α -> ordering). good_cmp cmp ⇒ good_cmp (list_cmp cmp)
+pair_cmp_good_typed=∀(cmp1 :α -> α -> ordering) (cmp2 :β -> β -> ordering). good_cmp cmp1 ∧ good_cmp cmp2 ⇒ good_cmp (pair_cmp cmp1 cmp2)
+list_cmp_equal_list_rel_typed=∀(cmp :α -> β -> ordering) (l1 :α list) (l2 :β list). list_cmp cmp l1 l2 = Equal ⇔ LIST_REL (λ(x :α) (y :β). cmp x y = Equal) l1 l2

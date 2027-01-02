@@ -339,6 +339,7 @@
     {"bytes": 3571, "out": "compare_equal_word_probe.out", "rows": 1, "sha256": "3d15f62d1da09fa2a415b564bc07d64d16d0ca45e40d9fdf36e91918c08a15b3"},
     {"bytes": 1807, "out": "comparison_bundle_probe.out", "rows": 2, "sha256": "674b4848e61e0efd844565fb00f1d34d984e5e87037c181925eb722fe9d92b8f"},
     {"bytes": 532, "out": "comparison_good_cmp_probe.out", "rows": 6, "sha256": "e229ef4460874fde9c9a7725feef3f71e7a0c70b3847661e9a1e45c5d066a403"},
+    {"bytes": 414, "out": "comparison_order_theorems_typed_probe.out", "rows": 3, "sha256": "b778ac8aa56e36c5ec7d7d123d545afaff1a7d61d80d5a84f49e2a4ca9ceaf20"},
     {"bytes": 357, "out": "comparison_resp_equiv_typed_probe.out", "rows": 2, "sha256": "fe3b43a64635ee17a917d0ac38f2cef0fd6ccd6b8871ff78d4225d4202640a18"},
     {"bytes": 112, "out": "compile_crepop_probe.out", "rows": 2, "sha256": "624955095c6fbe0f4e10f8d8b17d6d02a3cacc561d2fed87cf9e2b2743f09278"},
     {"bytes": 5629, "out": "compile_def_probe.out", "rows": 74, "sha256": "abf3846cb89cea5583b98d47e3ba5d99615cc4eb0259b85de99a379c2270bbca"},

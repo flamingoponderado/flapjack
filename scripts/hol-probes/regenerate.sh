@@ -15136,3 +15136,10 @@ run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_inter_mk_wf_typed sptree_insert_mk_wf_typed sptree_delete_mk_wf_typed \
   sptree_lookup_list_to_num_set_typed sptree_list_to_num_set_append_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"
+
+# Typed captures for HOL comparison order theorems.
+run_probe comparison_order_theorems_typed_probeScript.sml \
+  comparison_order_theorems_typed_probe.out \
+  list_cmp_good_typed pair_cmp_good_typed list_cmp_equal_list_rel_typed \
+  "$repo_dir/HOL/src/finite_maps/comparisonScript.sml" \
+  "$hol_dir/src/finite_maps"

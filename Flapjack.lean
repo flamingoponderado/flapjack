@@ -2712,7 +2712,9 @@ import Flapjack.Compiler.Backend.WordToStack.Proofs.StackAbstractionPrefix
 import Flapjack.Compiler.Backend.WordToStack.Proofs.StackSize
 import Flapjack.FiniteMap.Comparison
 import Flapjack.FiniteMap.Comparison.Properties
+import Flapjack.FiniteMap.Comparison.OrderTheorems
 import Flapjack.FiniteMap.AlistExact
+import Flapjack.FiniteMap.Exact.Relation
 import Flapjack.FiniteMap.AlistExact.Append
 import Flapjack.FiniteMap.AlistExact.Update
 import Flapjack.FiniteMap.AlistExact.Delete

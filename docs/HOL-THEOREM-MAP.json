@@ -184046,5 +184046,43 @@
   "lean_name": "isSubmapOfThm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against isSubmapOf_thm_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3867-3876): HOL quantifies cmp : α → α → ordering, t1 : (α,β) balanced_map, t2 : (α,β) balanced_map, assumes one conjunction good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2, and concludes isSubmapOf cmp t1 t2 iff ∀ k v, lookup cmp k t1 = SOME v ⇒ lookup cmp k t2 = SOME v. Lean keeps the binder order cmp, t1, t2, the independent key and shared value types, the single premise, and the Bool equality rendered as isSubmapOf ... = true ↔ ...; the value equality is HOL's total equality rendered by decide (x = y) under the usual [DecidableEq] binder documented beside isSubmapOf_def. No other qualifier applies. Length note: HOL is 10 lines (3867-3876); Lean is 20 lines (2.0x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "fmap_rel_def",
+  "hol_line": 2722,
+  "lean_path": "Flapjack/FiniteMap/Exact/Relation.lean",
+  "lean_name": "fmapRel",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["f1", "f2"],
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against fmap_rel_def_typed in scripts/hol-probes/clos_number_correctness_probe.out (finite_mapScript.sml:2722-2725): HOL quantifies R : α → β → bool, f1 : γ |-> α, f2 : γ |-> β and defines fmap_rel R f1 f2 iff FDOM f2 = FDOM f1 ∧ ∀ x, x ∈ FDOM f1 ⇒ R f1⟨x⟩ f2⟨x⟩. Lean keeps the binder order R, f1, f2 and independent types α, β, γ, renders HOL's boolean predicate R as a Prop relation following the FEVERY/OPTREL convention, FDOM as the canonical map domain, FAPPLY as holFapply, and preserves the domain equality order f2 = f1. Nonempty α and Nonempty β render HOL type inhabitedness for holFapply's total FAPPLY and are recorded in total_function_inhabitants; the two map parameters have same-module holFmapAsFiniteSupportParamWitness_fmapRel_f1/_f2 roundtrips. Length note: HOL is 4 lines (2722-2725); Lean is 9 lines plus two 5-line witnesses (19 total, about 4.8x, disclosed over 2x). Sweep note: the reported A flag is the documented false positive for a conjunction in the right-hand side of a definition's iff."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "list_cmp_good",
+  "hol_line": 177,
+  "lean_path": "Flapjack/FiniteMap/Comparison/OrderTheorems.lean",
+  "lean_name": "listCmpGood",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against list_cmp_good_typed in scripts/hol-probes/comparison_order_theorems_typed_probe.out (comparisonScript.sml:177-191): HOL quantifies cmp : α → α → ordering and states good_cmp cmp ==> good_cmp (list_cmp cmp). Lean keeps the binder order cmp, h with the single implication premise goodCmp cmp and conclusion goodCmp (listCompare cmp), where listCompare is the reviewed list_compare rendering and the list comparator type is List α → List α → Ordering. The proof discharges all seven goodCmp clauses of the lexicographic comparator by induction on the lists. No qualifier applies. Length note: HOL is 15 lines (177-191); Lean is 204 lines (about 13.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "pair_cmp_good",
+  "hol_line": 193,
+  "lean_path": "Flapjack/FiniteMap/Comparison/OrderTheorems.lean",
+  "lean_name": "pairCmpGood",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against pair_cmp_good_typed in scripts/hol-probes/comparison_order_theorems_typed_probe.out (comparisonScript.sml:193-207): HOL quantifies cmp1 : α → α → ordering and cmp2 : β → β → ordering and states good_cmp cmp1 ∧ good_cmp cmp2 ==> good_cmp (pair_cmp cmp1 cmp2). Lean keeps the binder order cmp1, cmp2, h, the single conjunction premise goodCmp cmp1 ∧ goodCmp cmp2 and conclusion goodCmp (pairCmp cmp1 cmp2), with pairCmp the reviewed pair_cmp_def rendering and independent types α, β. The proof discharges all seven goodCmp clauses by case analysis on the two component comparators. No qualifier applies. Length note: HOL is 15 lines (193-207); Lean is 145 lines (about 9.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "list_cmp_equal_list_rel",
+  "hol_line": 432,
+  "lean_path": "Flapjack/FiniteMap/Comparison/OrderTheorems.lean",
+  "lean_name": "listCmpEqualListRel",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against list_cmp_equal_list_rel_typed in scripts/hol-probes/comparison_order_theorems_typed_probe.out (comparisonScript.sml:432-442): HOL quantifies cmp : α → β → ordering, l1 : α list, l2 : β list with independent α, β and states list_cmp cmp l1 l2 = Equal ⇔ LIST_REL (λ x y. cmp x y = Equal) l1 l2. Lean keeps the binder order cmp, l1, l2 and independent types, renders list_cmp by listCompare, Equal by Ordering.eq and LIST_REL by List.Forall₂ with the same pointwise comparator-equality predicate. The proof inducts on l1 and splits on l2 and the head comparison. No qualifier applies. Length note: HOL is 11 lines (432-442); Lean is 18 lines (about 1.6x, under 2x)."
 }
 ]
