@@ -25964,13 +25964,12 @@
     "reviewer": "flapjack-sol3 source comparison 2026-10-02 full original4653-4684 statement and all quantified/free-variable types freshly captured in lab_to_target_code_nop_encoding_probe.out. Full arbitrary enc/labs/ffis/nop/code/pos native Section/Line/Spt/HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString carriers and fixed word8 bytes retained, sole positive word dimension words_as_type_indexed_bitvec translation. All seven original whole-code guards retained: positive NOP, identity enc Skip, conditional NOP length!=1 implies EVERY secAligned and EVERY secLabelZero, EVERY secLabelOne, original allLengthLeq, EVERY full bounded secLabelPrefixZero, actual allEncd. Conclusion full actual allEncWithNop of actual padCode including all original line/empty section clauses, not a weaker length property or successful-output/callback assumption. Native allLengthLeq retains equivalent EVERY secLengthLeq from source definition. Kernel induction over sections uses full one-byte/all-label prefix and full positive aligned all-label section laws, original physical/annotation padding length laws and full two-conjunct allEncWithNop_alt. Proves padded physical section sum equals original annotation sum before consuming IH at the actual next section position; no extra post-result or sum premise. Ten fresh original/native observations and four actual full theorem instances cover one-byte permitted later label1 insertion, multibyte alignment/zero-label branch, offset-sensitive later Halt sections, full stored-word/bytes/annotation/section-ID tuples and per-section physical lengths, empty code and empty sections. HOL prefix observations rewritten only by original full prefix-cons law and checked empty-list source lemma. Full arbitrary-width original statement consumer checked. Genuine .107/.109/.99 dependencies and direct original loop use6042 retained. No production body or trusted-user HD/EL hold changes; full remove_labels_loop and compiler-to-machine/end-to-end correctness remain unfinished."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/CodeOffsetPadding.lean",
-    "lean_name": "offsetOk_padCode",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "offset_ok_pad_code",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 full original4963-4991 offset_ok_pad_code, quantified labs/ffis/pos/code and original free nop retained explicitly. Native positive-word Line/Section HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString/BitVec payloads, fixed word8 nop, nested Spt label maps and native HolFfiName list; sole words_as_type_indexed_bitvec translation. All five original conjuncts retained: non-one-byte nop implies EVERY sec_label_zero, EVERY sec_label_one, EVERY sec_label_prefix_zero, all_lab_len_pos_ok input and offset_ok input. Conclusion full offset_ok of actual padCode. Full section induction uses original section padding offset theorem and original one-byte prefix-guarded or arbitrary-NOP zero-label annotation conservation, preserving actual cumulative annotation positions. No encoder/config/alignment/success/callback/output premise or total HD/EL dependency. Fresh full original statement/type capture and nine original/native observations cover original five guards, complete mixed two-section tuples and offsets with nonempty nested label map, zero-label guards, empty/multibyte NOPs, prefix/input-offset counterexamples and width1 empty code; full arbitrary-width statement consumer kernel-checked. Executed compiler bodies unchanged; full remove_labels_loop and end-to-end correctness remain unfinished."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/CodeOffsetPadding.lean",
+    "lean_name": "offsetOk_padCode",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Guard on runs of labels (labelRunsOk) in place of that on positions."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/CodeSafety.lean",
@@ -26683,13 +26682,12 @@
     "words_as_type_indexed_bitvec": true
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/EncodingValidity.lean",
-    "lean_name": "lineOk",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "line_ok_def",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "reviewer": "flapjack-sol3 original-source comparison2026-10-02, beads .18.5.15.10.49-.56, original line541. Complete original statements and binder types freshly captured in lab_to_target_encoding_validity_probe.out; local lab_lookup_IMP reproduced with its literal original statement/proof. labLookup retains arbitrary alpha nested Spt values and NONE for either missing key; only original find_pos result theorem specializes to Nat. Full lineOk uses actual native AsmConfigExact/HolAsm/Line/Section/HolFfiName/MlString/Spt carriers, fixed word8 byte lists and natural positions, with only positive type-indexed word dimensions translated. All seven source clauses preserved: even position and zero Label annotation; actual cbwToAsm encoder relation, byte-length equality and asmOkExact; exact negative Halt/Install/FFI-index offsets; unsupported Call false; successful label lookup and relative offsets for remaining instructions. Full linesOk/allEncOk retain physical-byte progression and even position at each empty section. allEncOk_cons retains all conjuncts and alignment, full zero-label/zero-position consequences retain their sole source validity premise; original unused enc binder of pos_val_0 is vacuous and omitted as documented beside the theorem. posVal_bound retains all i/pos/code/conf/labs/ffi/n quantifiers with queried pos independent of validity n and exact LENGTH(prog_to_bytes) upper bound. No light-validity/callback substitute, added encoding-success premise, target evaluation assumption, changed word dimension or HD/EL dependence. Twenty-eight actual original valid/invalid config+encoder+lookup observations all true and thirty-five native kernel checks include rejected bytes/lengths/registers/lookups/Call, nonzero NOP padding, actual FFI indices/default, all instruction cases, empty-section alignment, genuine valid code, generic lookup and arbitrary-width position consumers. Proof-side source relations from original proof script; no executed routing, full machine refinement or cross-language equivalence closure claimed.",
-    "words_as_type_indexed_bitvec": true
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/EncodingValidity.lean",
+    "lean_name": "lineOk",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). A label may be at an odd position; HOL requires an even one."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/EncodingValidity.lean",
@@ -27158,14 +27156,12 @@
     "reviewer": "flapjack-sol3 complete source9549 and fresh exported definition/fulltype0hyp: all12 input arguments and independent generic compile configuration beta/target state/projection/FFI hosts retained, complete23-field literal native LabSem.State constructor. Native AsmState/MachineConfig/LabSem.State/WordLocW/Spt/Line/Section/Boolean domains match reviewed source carriers; positive word width, fixed word8 buffer and fixed word64 FP registers retained. Standard words_as_type_indexed_bitvec only. Total source registers wrapped in Word, same fp registers/memory/domains, pc/clock0/failedFalse, actual target endian, same FFI, four imported reviewed actual target register oracles, same code/compile/compiler oracle, all pointer/length fields, literal Option link-reg SOME n/NONE0 branch, empty code buffer with actual cbpos/cbspace. No substituted configuration/default/target eval/success premise and no hold policy change. Fresh original fullbody/type0hyp and23 generic source field equalities allT; native whole-state constructor and all23 generic field consumers preserve arbitrary C, S, Q, F. This original proof-script initializer constructs the state used by still-open151 initialization simulation, not an operational compiler algorithm; no executed compiler replacement or full initializer/machine/end-to-end closure is inferred. Source comparison/regression is not cross-language equivalence."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Initialization/BasicCases.lean",
-    "lean_name": "makeInit_stateRel_basicCases",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "IMP_state_rel_make_init",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "inherits_reals_as_rational_cuts": true,
-    "reviewer": "flapjack-sol3 source comparison (2026-10-03; bead .15.10.179): ten genuine full initializer cases ISR4/5/6/7/9/10/11/13/14/17 from source10134-10514, preserving every original binder and all fourteen original conjunctive guards. Actual makeInit projections conclude precisely source state_rel conjuncts19/20/22/23/31/32/35/41/48/53: full compiler oracle, label parity, external-name inclusion, output-byte parity, aligned word memory byte correspondence, remaining code buffer space and empty bytes, initial PC, section-label validity and full disjunctive safety. Remaining seven source cases and full assembling theorem stay open. HOL alpha word is positive-width BitVec width; fixed bytes remain BitVec8, independent source state/projection/FFI carriers and native labels/config remain. No added output premise, callback, extra success guard, choice/default or HD/EL policy. Direct full source guards derive label-removal correctness, reverse fetched-line safety transport, exact source word memory and initial position. Source Boolean domains retain original membership via existing reviewed truth predicates. Inherits reals_as_rational_cuts SOUNDNESS item8 through actual mcConfOk/encoderCorrect in the original premise; this theorem performs no rendering. Fresh original full theorem/types/0hyp and ten kernel-checked full-guard projections captured; native full-guard consumer derives actual target memory bytes, initial PC and remaining-buffer membership/exclusion. Scoped ISR10 source-review repair: replayed the literal original proof prefix before Suspend, confirming exactly17 residual source goals and all nine other case mappings. ISR10 is remaining-buffer-space membership/exclusion, not the definitional buffer-position equality previously captured at conjunct34. Corrected native sixth conclusion to exact original state_rel conjunct32, deriving its actual address/domain facts from original goodInitState space promise and canonical word addition, unchanged all14guards/binders. Fresh original corrected ten fullguard projections0hyp/T plus all17 actual residual goal terms provide explicit mapping evidence; residual goals are proof-state captures rather than standalone theorems."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Initialization/BasicCases.lean",
+    "lean_name": "makeInit_stateRel_basicCases",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Evenness of label positions is for the labels 0 only."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Initialization/DomainCodeCase.lean",
@@ -27704,13 +27700,12 @@
     "reviewer": "flapjack-sol3 original-source comparison2026-10-02, beads .18.5.15.10.49-.56, original line356. Complete original statements and binder types freshly captured in lab_to_target_encoding_validity_probe.out; local lab_lookup_IMP reproduced with its literal original statement/proof. labLookup retains arbitrary alpha nested Spt values and NONE for either missing key; only original find_pos result theorem specializes to Nat. Full lineOk uses actual native AsmConfigExact/HolAsm/Line/Section/HolFfiName/MlString/Spt carriers, fixed word8 byte lists and natural positions, with only positive type-indexed word dimensions translated. All seven source clauses preserved: even position and zero Label annotation; actual cbwToAsm encoder relation, byte-length equality and asmOkExact; exact negative Halt/Install/FFI-index offsets; unsupported Call false; successful label lookup and relative offsets for remaining instructions. Full linesOk/allEncOk retain physical-byte progression and even position at each empty section. allEncOk_cons retains all conjuncts and alignment, full zero-label/zero-position consequences retain their sole source validity premise; original unused enc binder of pos_val_0 is vacuous and omitted as documented beside the theorem. posVal_bound retains all i/pos/code/conf/labs/ffi/n quantifiers with queried pos independent of validity n and exact LENGTH(prog_to_bytes) upper bound. No light-validity/callback substitute, added encoding-success premise, target evaluation assumption, changed word dimension or HD/EL dependence. Twenty-eight actual original valid/invalid config+encoder+lookup observations all true and thirty-five native kernel checks include rejected bytes/lengths/registers/lookups/Call, nonzero NOP padding, actual FFI indices/default, all instruction cases, empty-section alignment, genuine valid code, generic lookup and arbitrary-width position consumers. Proof-side source relations from original proof script; no executed routing, full machine refinement or cross-language equivalence closure claimed."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelLookupEvenness.lean",
-    "lean_name": "allEncOk_computeLabels_lookup_even",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "all_enc_ok_lab_lookup_even",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 original5288-5366. Fresh full typed original captures in lab_to_target_label_lookup_evenness_probe.out: original three local split/even/computed-lookup declarations are replayed via Q.prove using their literal original statements/proof scripts plus original local lab_lookup_IMP and bool case equations, checked with no open hypotheses, since these local declarations are not exported by original theory. all_enc_ok_lab_lookup_even retains all original c/labs/ffis/pos/native lines or code/acc/keys/result binders with native AsmConfigExact/HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString and fixed word8 bytes; positive BitVec width with NeZero is the sole words_as_type_indexed_bitvec translation. Original fixed Nat association-list and nested Spt values retained; actual numeric first-match ALOOKUP is sptAListLookup, no Nodup/equality-instance premise. Original lines lookup theorem retains linesOk AND all initial association lookups even AND actual returned association lookup. Split theorem retains sole allEncOk premise and both singleton/tail conclusions at actual pos+secLength lines0. End theorem retains sole singleton allEncOk premise and EVEN actual secLength lines pos. Final theorem retains exactly allEncOk AND actual computed-map lookup=SOME value AND old same-key lookup parity AND even initial pos, implies even value; the old guard concerns this query only, not every old map key. No additional encoder-success/desired parity/target simulation/callback/freshness/distinctness premise. Kernel full line/section induction uses actual recursive sectionLabels/computeLabelsAlt/Spt insert/fromAList first-match behavior and full source validity-to-NOP length facts; it derives annotation/physical position agreement from validity rather than assuming it. All four original arbitrary-width consumers checked. Twelve fresh original/native observations cover full mixed section tuple, actual lines/code validity, duplicate association keys with a hidden odd shadowed value, full computed nested map, preserved huge old Nat values and unrelated odd key, duplicate section overwrite without freshness/distinctness assumptions, independent counterexamples dropping even-start/validity/accumulator-parity guards, widths1/8/80 and large positions. Local helper is documented Flapjack infrastructure with no separately named source declaration. No held total HD/EL dependency or production operation change; full remove-label loop/pass/end-to-end remain open. Probes establish regressions, not formal HOL-to-Lean equivalence."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelLookupEvenness.lean",
+    "lean_name": "allEncOk_computeLabels_lookup_even",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). For the labels 0 only."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelLookupEvenness.lean",
@@ -27729,15 +27724,6 @@
     "statement_status": "reviewed_words_as_type_indexed_bitvec",
     "words_as_type_indexed_bitvec": true,
     "reviewer": "flapjack-sol3 source comparison 2026-10-02 original5288-5366. Fresh full typed original captures in lab_to_target_label_lookup_evenness_probe.out: original three local split/even/computed-lookup declarations are replayed via Q.prove using their literal original statements/proof scripts plus original local lab_lookup_IMP and bool case equations, checked with no open hypotheses, since these local declarations are not exported by original theory. all_enc_ok_split retains all original c/labs/ffis/pos/native lines or code/acc/keys/result binders with native AsmConfigExact/HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString and fixed word8 bytes; positive BitVec width with NeZero is the sole words_as_type_indexed_bitvec translation. Original fixed Nat association-list and nested Spt values retained; actual numeric first-match ALOOKUP is sptAListLookup, no Nodup/equality-instance premise. Original lines lookup theorem retains linesOk AND all initial association lookups even AND actual returned association lookup. Split theorem retains sole allEncOk premise and both singleton/tail conclusions at actual pos+secLength lines0. End theorem retains sole singleton allEncOk premise and EVEN actual secLength lines pos. Final theorem retains exactly allEncOk AND actual computed-map lookup=SOME value AND old same-key lookup parity AND even initial pos, implies even value; the old guard concerns this query only, not every old map key. No additional encoder-success/desired parity/target simulation/callback/freshness/distinctness premise. Kernel full line/section induction uses actual recursive sectionLabels/computeLabelsAlt/Spt insert/fromAList first-match behavior and full source validity-to-NOP length facts; it derives annotation/physical position agreement from validity rather than assuming it. All four original arbitrary-width consumers checked. Twelve fresh original/native observations cover full mixed section tuple, actual lines/code validity, duplicate association keys with a hidden odd shadowed value, full computed nested map, preserved huge old Nat values and unrelated odd key, duplicate section overwrite without freshness/distinctness assumptions, independent counterexamples dropping even-start/validity/accumulator-parity guards, widths1/8/80 and large positions. Local helper is documented Flapjack infrastructure with no separately named source declaration. No held total HD/EL dependency or production operation change; full remove-label loop/pass/end-to-end remain open. Probes establish regressions, not formal HOL-to-Lean equivalence."
-  },
-  {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelLookupEvenness.lean",
-    "lean_name": "linesOk_sectionLabels_lookup_even",
-    "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
-    "hol_name": "lines_ok_section_lab_lookup_even",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 original5288-5366. Fresh full typed original captures in lab_to_target_label_lookup_evenness_probe.out: original three local split/even/computed-lookup declarations are replayed via Q.prove using their literal original statements/proof scripts plus original local lab_lookup_IMP and bool case equations, checked with no open hypotheses, since these local declarations are not exported by original theory. lines_ok_section_lab_lookup_even retains all original c/labs/ffis/pos/native lines or code/acc/keys/result binders with native AsmConfigExact/HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString and fixed word8 bytes; positive BitVec width with NeZero is the sole words_as_type_indexed_bitvec translation. Original fixed Nat association-list and nested Spt values retained; actual numeric first-match ALOOKUP is sptAListLookup, no Nodup/equality-instance premise. Original lines lookup theorem retains linesOk AND all initial association lookups even AND actual returned association lookup. Split theorem retains sole allEncOk premise and both singleton/tail conclusions at actual pos+secLength lines0. End theorem retains sole singleton allEncOk premise and EVEN actual secLength lines pos. Final theorem retains exactly allEncOk AND actual computed-map lookup=SOME value AND old same-key lookup parity AND even initial pos, implies even value; the old guard concerns this query only, not every old map key. No additional encoder-success/desired parity/target simulation/callback/freshness/distinctness premise. Kernel full line/section induction uses actual recursive sectionLabels/computeLabelsAlt/Spt insert/fromAList first-match behavior and full source validity-to-NOP length facts; it derives annotation/physical position agreement from validity rather than assuming it. All four original arbitrary-width consumers checked. Twelve fresh original/native observations cover full mixed section tuple, actual lines/code validity, duplicate association keys with a hidden odd shadowed value, full computed nested map, preserved huge old Nat values and unrelated odd key, duplicate section overwrite without freshness/distinctness assumptions, independent counterexamples dropping even-start/validity/accumulator-parity guards, widths1/8/80 and large positions. Local helper is documented Flapjack infrastructure with no separately named source declaration. No held total HD/EL dependency or production operation change; full remove-label loop/pass/end-to-end remain open. Probes establish regressions, not formal HOL-to-Lean equivalence."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelPosition.lean",
@@ -27810,24 +27796,6 @@
     "statement_status": "reviewed_words_as_type_indexed_bitvec",
     "words_as_type_indexed_bitvec": true,
     "reviewer": "flapjack-sol3 source comparison 2026-10-02 complete original4772-4783 statement and quantified types freshly captured in lab_to_target_label_position_prefix_probe.out. Full arbitrary pos and native positive-word Line payloads, actual HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString/BitVec and fixed word8 bytes retained, sole words_as_type_indexed_bitvec translation. Exactly original EVEN pos AND lab_len_pos_ok pos lines imply original bounded label_prefix_zero lines; EVEN represented by Nat modulo2 equality, no extra guard or conclusion premise. Kernel constructor induction: parity at even position forces leading Label length0, hence preserves position before IH; any first nonlabel terminates original bounded prefix regardless of its bytes/annotation. Uses reviewed bounded prefix constructor reduction, no total HD/EL or undefined access/hold release. Six fresh original/native observations cover zero label chain followed by odd later label, odd-position and invalid-parity counterexamples proving both guards needed, empty width1 list, malformed nonlabel bytes, width80 large word/position; full arbitrary-width theorem consumer checked. Proof-only source law, no compiler operation/body replacement. Full pad_section_pos_ok and full loop/end-to-end remain unfinished."
-  },
-  {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelPositionUpdates.lean",
-    "lean_name": "linesUpdLabLen_posOk",
-    "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
-    "hol_name": "lines_upd_lab_len_pos_ok",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 complete original4718-4740 statements and all quantified types freshly captured in lab_to_target_label_position_updates_probe.out. Full arbitrary pos/lines or pos/code native Line/Section, HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString and fixed word8 byte carriers retained, sole positive words_as_type_indexed_bitvec dimension translation. Both conclusions establish actual labLenPosOk of actual linesUpdLabLen first projection seeded with [] or actual allLabLenPosOk of actual updLabLen, unconditionally. No input parity/evenness/length/encoder/success/output premise introduced. Kernel list induction uses original full lines_upd_lab_len_AUX and preserves all constructor payloads, bytes and nonlabel annotations; computes label0/1 from actual current position. Full section induction uses original unconditional SND_lines_upd_lab_len conservation and sec_length_sum_line_len to identify actual returned position with updated annotations before IH, not old input label lengths. Fourteen original/native observations and actual full theorem instances cover odd/even bad label repairs, consecutive labels, arbitrary malformed nonlabels, full mixed list/section tuples including unchanged stored words/bytes/section IDs, changed output positions, bad input becoming valid, empty lists/code/sections and width1/8/80 with large words/positions. Two full arbitrary-width statement consumers checked. Original native compiler updater is already executed; only full correctness properties added, no alternative compiler body. Actual used dependency does not traverse total HD/EL or imported guarded LAST theorem; individual hold unchanged. Independent encoder-preservation and full parity padding/strong-label/remove_labels_loop/end-to-end remain unfinished."
-  },
-  {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelPositionUpdates.lean",
-    "lean_name": "updLabLen_posOk",
-    "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
-    "hol_name": "upd_lab_len_pos_ok",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 complete original4718-4740 statements and all quantified types freshly captured in lab_to_target_label_position_updates_probe.out. Full arbitrary pos/lines or pos/code native Line/Section, HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString and fixed word8 byte carriers retained, sole positive words_as_type_indexed_bitvec dimension translation. Both conclusions establish actual labLenPosOk of actual linesUpdLabLen first projection seeded with [] or actual allLabLenPosOk of actual updLabLen, unconditionally. No input parity/evenness/length/encoder/success/output premise introduced. Kernel list induction uses original full lines_upd_lab_len_AUX and preserves all constructor payloads, bytes and nonlabel annotations; computes label0/1 from actual current position. Full section induction uses original unconditional SND_lines_upd_lab_len conservation and sec_length_sum_line_len to identify actual returned position with updated annotations before IH, not old input label lengths. Fourteen original/native observations and actual full theorem instances cover odd/even bad label repairs, consecutive labels, arbitrary malformed nonlabels, full mixed list/section tuples including unchanged stored words/bytes/section IDs, changed output positions, bad input becoming valid, empty lists/code/sections and width1/8/80 with large words/positions. Two full arbitrary-width statement consumers checked. Original native compiler updater is already executed; only full correctness properties added, no alternative compiler body. Actual used dependency does not traverse total HD/EL or imported guarded LAST theorem; individual hold unchanged. Independent encoder-preservation and full parity padding/strong-label/remove_labels_loop/end-to-end remain unfinished."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/LabelValidity.lean",
@@ -28402,13 +28370,12 @@
     "reviewer": "flapjack-sol3 source comparison 2026-10-02 complete original4863-4890 definitions and full append theorem statements/types freshly captured in lab_to_target_offset_invariant_probe.out. Actual HOL alpha line/section carriers confirmed: positive-word native HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString/BitVec payloads, fixed word8 bytes, native Spt nested label maps and HolFfiName list; sole words_as_type_indexed_bitvec dimension translation. lineOffsetOk exactly compares every LabAsm stored word with actual getJumpOffset at arbitrary annotation position and ignores bytes/length; other constructors True. linesOffsetOk original empty/cons clauses advance by source lineLen, offsetOk original section clauses advance by SUM MAP line_len; full arbitrary append iff retains both conjuncts and actual source annotation position. No encoder/config/asmOffsetOk/success/output guard or extra instance introduced. Native Spt/MlString carriers constructor translations unchanged; proof-side predicates do not replace an executed compiler operation. Twelve fresh original/native observations cover unconstrained nonlabels, all seven labelled opcodes at a nonempty two-level label map and duplicate FFI names, wrong stored word despite otherwise matching bytes, missing label/FFI defaults, arbitrary label annotations versus physical bytes, actual true append theorem application and bad position, multi-section traversal/reset counterexample, empty width1 lists/sections and width80 large positions/stored-word mismatch; full arbitrary-width append consumer checked. No total HD/EL or individual hold release. Full unconditional both-flag encoder establishment, padding offset preservation and loop/pass/end-to-end remain unfinished."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/OffsetPadding.lean",
-    "lean_name": "linesOffsetOk_padSection",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "lines_offset_ok_pad_section",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 complete original4930-4961 statement/types freshly captured in lab_to_target_offset_padding_probe.out. Full arbitrary nop fixed word8 list, native positive-word lines/aux with all HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString/BitVec payloads, native Spt labs/HolFfiName ffis/pos retained; sole words_as_type_indexed_bitvec translation. Exactly five original conjunctive guards: input parity at pos+SUM MAP line_len aux; reverse accumulator parity; EVERY label_zero aux; original nonempty leading Label length1 implies nonempty nonlabel accumulator head; input linesOffsetOk of reverse aux++lines. Full actual linesOffsetOk of padSection output; no prefix_zero/NOP validity/positivity/encoder/success/output assumption. Guard antecedent constructor cases empty or Asm/LabAsm=False, Label head=>annotation=1; consequent empty=False, cons=>isLabelHOL head!=true. These retain literal guarded NULL/HD meanings, never evaluate empty HD or select a default; no held totalHD/EL dependency or hold release. Kernel full induction follows actual padSection and source annotation sums. Zero-label case preserves position; nonzero-label case derives length1 and nonlabel accumulator from original guards, preserves previous offsets while changing final annotation by1, then advances to same original tail position. Untagged private reverseAddNop_invariants and evenParity_notLeadingOne are constructor calculations for source subcases, not separately named original ports. Twelve original/native observations cover all five actual original guards, complete mixed tuple/bytes/annotations/stored word, empty/multibyte NOPs, label0-headed and empty accumulators, head/parity counterexamples, all seven labelled opcodes with nonempty map/duplicateFFI through a generic constructor theorem fixture, width1 empty and width80 large words/positions; full arbitrary-width statement consumer checked. Executed native padding bodies unchanged; full code offset preservation/strong-label/precondition/loop/pass/end-to-end remain unfinished."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/OffsetPadding.lean",
+    "lean_name": "linesOffsetOk_padSection",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Guards on runs of labels (labelRunsOk) in place of those on positions."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/OracleResidues.lean",
@@ -28581,22 +28548,20 @@
     "reviewer": "flapjack-ds9 source comparison (2026-10-01; bead flapjack-pxn.18.5.15.10.14): literal lab_to_targetScript.sml:183-186, the single clause `sec_ok_light c (Section k ls) <=> EVERY (line_ok_light c) ls`. HOL `EVERY` is Lean `List.all`; the section carrier is the exact LabLang.sec over the linked line carrier, whose only type-indexed word is translated to positive-width `BitVec width` (words_as_type_indexed_bitvec). No added hypothesis or weakened clause. Replayed as the SecOkLight* rows of scripts/hol-probes/lab_to_target_padding_probe.out in Flapjack.Test.LabToTargetPaddingParity. Source re-compared by flapjack-sol-c on 2026-10-02 against literal pinned HOL clauses and actual imported carriers during scoped ordinary DS9 dependency reuse; constructor payloads, binder dimensions, clause order, guards, recursion, defaults, and results checked."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/PaddingLabels.lean",
-    "lean_name": "padCode_computeLabels",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "pad_code_compute_labels",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison: complete original pad_code_compute_labels5774-5805, full original type/null-hypothesis capture. Retains arbitrary Nat position, native positive-width section list, arbitrary Spt(Spt Nat) accumulator, full nested-map equality and all four source guards: EVERY sec_label_one, conditional LENGTH nop not1 implies EVERY sec_label_zero, EVERY sec_label_prefix_zero, all_lab_len_pos_ok. Source free nop binder retained explicitly as arbitrary word8 byte list. words_as_type_indexed_bitvec only translates actual native word dimension; exact source payloads and canonical source sptree carriers unchanged, no fmap qualifier. Uses checked full section pair equality and actual compute_labels_alt recursion including section fromAList and insert overwrite, deriving recursive position transport; no returned-map equality/success/callback/distinctness/freshness premise. No held total HD/EL introduced. Fresh original11 observations and identical native kernel replays cover empty/nonempty arbitrary maps, non-single-byte and empty NOPs with zero labels, successive sections, duplicate section overwrite, zero label ID, false prefix guard changing the result, false conditional-zero guard, widths1/8/80 and >64-bit positions; full generic consumer plus genuine arbitrary-accumulator theorem application discharge original guards. Local support theorem only; full remove_labels_loop and end-to-end correctness remain open, no HOL-to-Lean equivalence proof."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/PaddingLabels.lean",
+    "lean_name": "padCode_computeLabels",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Guard on runs of labels (labelRunsOk) in place of that on positions."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/PaddingLabels.lean",
-    "lean_name": "padSection_labels",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "pad_section_labels",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison: complete pad_section_labels5737-5772 and captured full original typed statement with zero hypotheses. Arbitrary word8 NOP list, native positive-width lines and aux, Nat position, fixed List(Nat x Nat) association accumulator labs and entire section_labels pair equality against REVERSE aux APPEND lines are retained. All four original guards retained, including lab_len_pos_ok at pos+SUM line_len aux, lab_len_pos_ok pos (REVERSE aux), EVERY label_zero aux, and the exact guarded first-label-one implication to nonempty/nonlabel auxiliary head. Both original HD occurrences are protected by explicit nonempty guards; public constructor cases are their same truth table on empty/nonempty lists and use no held total HD/EL or provisional opaque default. words_as_type_indexed_bitvec is solely the native positive word dimension with original HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString payloads. The literal constructor induction derives odd/even position transport and preserves all duplicate association entries; no NOP length, valid encoding, successful padding, target map equality or callback premise. Fresh original13 observations and matching native kernel replays cover empty arbitrary accumulators, zero/nonzero labels, ignored label ID0, odd Asm/LabAsm predecessors with arbitrary NOP length, successive boundaries/duplicate associations, annotation-vs-physical bytes, necessary boundary/parity counterexamples, false auxiliary guards, widths1/8/80 and >64-bit positions; full generic consumer and actual arbitrary-NOP theorem application discharge original premises. This is a local exact support theorem, not full remove_labels_loop or a HOL-to-Lean equivalence proof."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/PaddingLabels.lean",
+    "lean_name": "padSection_labels",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Guards on runs of labels (labelRunsOk) in place of those on positions."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/PaddingLength.lean",
@@ -29271,22 +29236,20 @@
     "reviewer": "flapjack-ds9 source comparison (2026-10-01; bead flapjack-pxn.18.5.15.10.16): literal lab_to_targetScript.sml:248-256, all four clauses in HOL order. `LocValue _ (Lab n1 n2)`, `Jump (Lab n1 n2)` and `JumpCmp _ _ _ (Lab n1 n2)` all insert `n1` (value `()`, HOL `insert n1 () acc`) when `n2 = 0` and otherwise return `acc`; the catch-all returns `acc`. The accumulator is the exact `NumSet = Spt Unit`; `insert` is `sptInsert` and `()` is the unit value. The instruction carrier is the exact imported LabLang.asm_with_lab at HolCmp/HolRegImm/MlString, whose `HolRegImm width` field carries HOL's type-indexed word translated to positive-width `BitVec width` with `[NeZero width]` (words_as_type_indexed_bitvec). No added hypothesis, dropped clause, or reordered branch. Replayed as the ZeroLabsAccOf* rows of scripts/hol-probes/lab_to_target_removelabels_probe.out in Flapjack.Test.LabToTargetRemoveLabelsParity. Source re-compared by flapjack-sol-c on 2026-10-02 against literal pinned HOL clauses and actual imported carriers during scoped ordinary DS9 dependency reuse; constructor payloads, binder dimensions, clause order, guards, recursion, defaults, and results checked."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/RemoveLabelsCorrectness.lean",
-    "lean_name": "removeLabels_correct",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "remove_labels_thm",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison6169-6215: complete original eleven guards and six conclusions retained over actual remove_labels success. Encoder validity, ending/valid/distinct labels, domain disjointness, restricted reference inclusion, original encoding precondition, initial parity and OPTION_ALL parity are the only source guards. Initial encoding establishes all genuine loop prerequisites, full remove_labels_loop theorem establishes output encoding validity/similarity/odd-instruction alignment/alllookup parity/initiallookup preservation and every source location-to-physical-position lookup. No callback, returned state validity or desired lookup premise. Native constructor carriers/opaque mlstring and positive-width word translation reviewed; canonical nested numeric sptree is not fmap-qualified. Full139 dependency retains independent arbitrary unused nop binder. Exported original complete theorem/fulltypes0openhyps; nine fresh original/native cases incl arbitrary accumulator preservation, both encoder alignments and1/80bit widths, plus fullgeneric fixture and actual discharged11guard theorem consumer. Kernel checking and oracle regressions do not establish cross-language equivalence or full machine/compiler simulation."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/RemoveLabelsCorrectness.lean",
+    "lean_name": "removeLabels_correct",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Evenness of label positions, as guard and as conclusion, is for the labels 0 only."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/RemoveLabelsLoop.lean",
-    "lean_name": "removeLabelsLoop_correct",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "remove_labels_loop_thm",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison5922-6129: complete original twelve guards (actual execution, ending labels, section validity, both distinctness conditions, accumulator-domain disjointness, restricted label inclusion, encoding precondition, encd0, encOk, initial parity and OPTION_ALL parity of every initial lookup) and all eight conclusions retained. Clock induction uses actual recursive encoder output, establishing all retry guards; successful branch establishes NOP/alignment/prefix/position/offset/label existence, full allEncOk, code similarity, odd-instruction alignment, every returned-label evenness, preservation of every initial lookup, and complete original navigation equality. Canonical nested numeric sptrees, native original constructors/opaque mlstring and positive-width word translation reviewed; no fmap qualifier, callback, returned-success or poststate premise added. Explicit original arbitrary unused nop:beta binder retained in full139 dependency. Original literal complete local proof and13 original local prerequisites replay with zero open hypotheses/full types; eight fresh original/native branch cases and genuine discharged-guard theorem consumer supplement kernel checking without asserting cross-language equivalence."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/RemoveLabelsLoop.lean",
+    "lean_name": "removeLabelsLoop_correct",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Evenness of label positions, as guard and as conclusion, is for the labels 0 only."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/SecondPass.lean",
@@ -29307,13 +29270,12 @@
     "reviewer": "flapjack-ds9 factual clause comparison (2026-10-01; bead flapjack-pxn.18.5.15.10.13): literal lab_to_targetScript.sml:137-144, clause for clause. The empty list is `([], T)`; `Section s lines :: rest` computes `(lines1, pos1, ok) = enc_lines_again labs ffis pos enc lines ([], T)`, then `(rest1, ok1) = enc_secs_again pos1 labs ffis enc rest`, returning `(Section s lines1 :: rest1, ok AND ok1)`. The shared one-width LabLang Line/Section carriers are used throughout with HOL `T`/conjunction rendered as `true`/`&&` on Bool; the words qualifier records only HOL's type-indexed word to positive-width `BitVec width` translation. Replayed as the two EncSecsAgain rows of scripts/hol-probes/lab_to_target_secondpass_probe.out in Flapjack.Test.LabToTargetSecondPassParity. Source re-compared by flapjack-sol-c on 2026-10-02 against literal pinned HOL clauses and actual imported carriers during scoped ordinary DS9 dependency reuse; constructor payloads, binder dimensions, clause order, guards, recursion, defaults, and results checked."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/SecondPass.lean",
-    "lean_name": "linesUpdLabLen",
     "hol_path": "cakeml/compiler/backend/lab_to_targetScript.sml",
     "hol_name": "lines_upd_lab_len_def",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-ds9 factual clause comparison (2026-10-01; bead flapjack-pxn.18.5.15.10.13): literal lab_to_targetScript.sml:147-157, clause for clause. The empty list is `(REVERSE acc, pos)`; `Label k1 k2 l :: xs` sets `l1 = if EVEN pos then 0 else 1` (HOL `EVEN pos` rendered as `pos % 2 = 0`), recurses at `pos + l1` replacing the label by `Label k1 k2 l1`; `Asm x1 x2 l :: xs` and `LabAsm a w bytes l :: xs` recurse at `pos + l` prepending the unchanged line. The line's position field is the same shared word width; the words qualifier records only HOL's type-indexed word to positive-width `BitVec width` translation. Replayed as the three LinesUpdLabLen rows of scripts/hol-probes/lab_to_target_secondpass_probe.out in Flapjack.Test.LabToTargetSecondPassParity. Source re-compared by flapjack-sol-c on 2026-10-02 against literal pinned HOL clauses and actual imported carriers during scoped ordinary DS9 dependency reuse; constructor payloads, binder dimensions, clause order, guards, recursion, defaults, and results checked."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/SecondPass.lean",
+    "lean_name": "linesUpdLabLen",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Only the labels at the end of a section ask for a nop at an odd position; HOL asks at every label."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/SecondPass.lean",
@@ -29685,13 +29647,12 @@
     "reviewer": "flapjack-sol3 source comparison: original local lab_to_targetProofScript10564-10570 forall code c, all_enc_ok_pre c code implies all_enc_ok_pre c(filter_skip code). Fresh original verbatim local proof replay confirms code:alpha sec list and c:alpha asm_config, zero hypotheses. Lean retains code/config binder order and complete native Section/Line/HolAsm/HolAddr/HolRegImm/MlString carriers. EVERY over sections/lines is List membership quantification; actual filterSkip MAP retains each surviving original line with no successful compilation or post-encoding assumption. Native lineOkPreHOL uses the original asm_ok(cbw_to_asm instruction) and ignores cache/length exactly; other constructors true. The words_as_type_indexed_bitvec qualifier records alpha word/dimindex as positive BitVec width/NeZero. Original capture lab_to_target_filter_preconditions_probe.out."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/StateRel.lean",
-    "lean_name": "stateRel",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "state_rel_def",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol-c full original source/type comparison2026-10-02 lines959-1096. All original relation conditions retained over actual MachineConfig/LabSem.State Config F/AsmState and shared positive BitVec width; machine state/projection/FFI host independently Type0. Original tuple parameter order retained. Complete target/dimension/domain/register/normal-FFI/cache/oracle/label/position/register/memory/code-buffer/code-safety conditions, actual compileLab equality, original list_subset/get_ffi_index/find_index/EL/THE/byte_align and original full encoder/code/shared-memory relations. holEl/holHd source review: normal-FFI names and imported shared-memory entry/name reads use literal total EL recursion on TL, HD nil is shared opaque holHdNil/holArb, and no bounds or fallback are added to the original guards. holThe retains SOME identity and shared opaque holTheNone at NONE; no chosen MMIO boundary completion. Source inner quantifiers and record updates are literal, including return register s1.linkReg, cache ptrReg preservation, ordinary FFI ffi-state closure and bytes read, no extra runtime-state/evaluation assumption. Native Boolean Lab domains enter Prop-based ASM/machine/bytes/shared-domain relations only through pointwise equality-to-true; same-module domainTruth_roundtrip kernel-checks both Boolean values, no changed membership or out-of-domain convention. Full quantified width retained; original good_dimindex guard remains a conjunct, no new width premise or LOG2zero completion. Fixed word8/word64 payloads literal. words_as_type_indexed_bitvec is the standard word/FFI translation. Fresh original whole equation/inferred types and generic target/compile/memory projections, complete clock-update equivalence and original one-index rejection are mirrored by native kernel consumers. Production alignment .18.5.4.3.9 remains open; declaration defines source state relation, not pass simulation or completed compiler correctness."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/StateRel.lean",
+    "lean_name": "stateRel",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). Evenness of label positions is stated for the labels 0 only; HOL has it for all labels."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/StateTransport.lean",
@@ -29784,22 +29745,20 @@
     "reviewer": "flapjack-sol3 author source comparison2026-10-02 full original4005/4040 statements and quantified plus free-variable types freshly captured in lab_to_target_update_zero_probe.out. Retains enc_ok c, enc=c.encode, nonzero code_alignment, complete encd0, EVEN pos, line accumulator label-zero or section EVERY ends-with-label guards. c/enc original free parameters universally abstracted in native declaration; no guards omitted. Native HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString, fixed byte8, arbitrary positive word dimension sole words_as_type_indexed_bitvec translation. Original line Encd0 existential word witness preserved and used to establish annotation evenness; complete encOk implies2 divides2^alignment only under original nonzero guard. Section proof derives next-position parity from full returned-position and guarded conditional evenness .92 laws, assumes no target invariant or successful callback. Guarded last-label classifier used only with original nonempty section-ending predicate, no totalHD/EL provenance claim. Eight original/native observations preserve complete mixed Asm/LabAsm/Label tuples and full two-section update, unchanged cached words/bytes, zero accumulator and counterexamples for odd position, alignment0 odd encoding, bad accumulator. Native valid encoder configurations for align1/2bytes and align0/1byte plus two full arbitrary-width theorem consumers checked. Full remove_labels_loop/alignment/prefix/end-to-end remain unfinished; production bodies unchanged."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ValidityEstablishment.lean",
-    "lean_name": "allEncOk_pre_light_establishes",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "all_enc_ok_pre_light_imp_all_enc_ok",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 original5367-5403. Fresh original full typed statements in lab_to_target_validity_establishment_probe.out retain the same single shared native word dimension for config and Line/code, fixed Nat nested Spt label maps, original ffiname list, position and full native HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString carriers and word8 byte lists. Sole translation words_as_type_indexed_bitvec with positive width. Full line theorem retains exactly six original guards: pre, actual NOP encoding, stored offset agreement, actual label existence, light validity and conditional Label position parity. Full code theorem retains exactly original allEncWithNop, allEncOkPreHOL, allEncOkLight, evenLabelsStrong, allLabsExist and offsetOk, concluding full actual allEncOk. Strong parity includes empty-section ends. Proof derives physical/annotation agreement from NOP length facts, not target validity; Call NOP guard is only byte length, and original light guard excludes Call. Successful referenced label lookup is derived from original existence guard, no callback/success/target conclusion/extra parity/freshness/distinctness premise. Eleven original/native actual guard observations cover every supported constructor, full mixed code and independent Call light/odd empty-section strong parity failures; two full arbitrary-width consumers preserve all guards. Private structural/length helpers are documented infrastructure with no independently named HOL original. No production body changes or held HD/EL dependency. Probes are regression evidence, not HOL-to-Lean equivalence; full remove-label loop/pass/end-to-end remains open."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ValidityEstablishment.lean",
+    "lean_name": "allEncOk_pre_light_establishes",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). evenSectionEnds is in place of even_labels_strong."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ValidityEstablishment.lean",
-    "lean_name": "lineOk_pre_light_establishes",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
     "hol_name": "line_ok_pre_light_imp_line_ok",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-02 original5367-5403. Fresh original full typed statements in lab_to_target_validity_establishment_probe.out retain the same single shared native word dimension for config and Line/code, fixed Nat nested Spt label maps, original ffiname list, position and full native HolAsm/HolMemop/HolAddr/HolCmp/HolRegImm/MlString carriers and word8 byte lists. Sole translation words_as_type_indexed_bitvec with positive width. Full line theorem retains exactly six original guards: pre, actual NOP encoding, stored offset agreement, actual label existence, light validity and conditional Label position parity. Full code theorem retains exactly original allEncWithNop, allEncOkPreHOL, allEncOkLight, evenLabelsStrong, allLabsExist and offsetOk, concluding full actual allEncOk. Strong parity includes empty-section ends. Proof derives physical/annotation agreement from NOP length facts, not target validity; Call NOP guard is only byte length, and original light guard excludes Call. Successful referenced label lookup is derived from original existence guard, no callback/success/target conclusion/extra parity/freshness/distinctness premise. Eleven original/native actual guard observations cover every supported constructor, full mixed code and independent Call light/odd empty-section strong parity failures; two full arbitrary-width consumers preserve all guards. Private structural/length helpers are documented infrastructure with no independently named HOL original. No production body changes or held HD/EL dependency. Probes are regression evidence, not HOL-to-Lean equivalence; full remove-label loop/pass/end-to-end remains open."
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ValidityEstablishment.lean",
+    "lean_name": "lineOk_pre_light_establishes",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 17 (no nop at a label inside a section). No parity guard, since lineOk has none for labels."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ValidityNop.lean",
@@ -59604,13 +59563,12 @@
     "reviewer": "flapjack-opus5 source comparison 2026-10-03 bead .15.2.39 word_inst: every clause: Assign, Set, Store (addr_offset_ok), Seq, MustTerminate, ShareInst (Load/Store addr, Load32/Store32 addr, Load16/Store16 hw, Load8/Store8 byte offset guards), If, Call (ret/handler bodies), Loop, identity. Fresh original EVAL (word_inst_select probe: 11 rows of inst_select under an ARB-with asm_config fixing valid_imm/addr_offset/hw_offset/byte_offset, and three_to_two_reg_prog) replayed exactly by kernel reduction in Flapjack/Test/WordInstSelectExactParity.lean; this replay caught and fixed a List.partition vs HOL PARTITION order difference. Regression evidence, not an equivalence proof. Proof-side port; executed RiscV/WordInstSelect.lean unchanged (routing tracked separately). 'a word is positive-width BitVec width; wordLang carriers are the reviewed WordLangProgHOL/WordLangExpHOL; asm_config is the reviewed AsmConfigExact."
   },
   {
-    "lean_path": "Flapjack/Compiler/Backend/WordInst.lean",
-    "lean_name": "instSelectExp",
     "hol_path": "cakeml/compiler/backend/word_instScript.sml",
     "hol_name": "inst_select_exp_def",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-opus5 source comparison 2026-10-03 bead .15.2.39 word_inst: every clause: Load with Op Add [exp'; Const w] addr_offset_ok split, Const, Var (Move 0 [tar,v]), Lookup (Get), binary Op with CurrHeap cases (op <> Sub guard), valid_imm (INL op), Add-to-Sub negated immediate, temp+1 constant, Shift with w2n < dimindex (=width), n = 0 Move, else Inst Const tar 0w, register shift, catch-all Skip. addr_offset_ok overload = offset_ok 0 c.addr_offset (asmOffsetOkExact 0). Fresh original EVAL (word_inst_select probe: 11 rows of inst_select under an ARB-with asm_config fixing valid_imm/addr_offset/hw_offset/byte_offset, and three_to_two_reg_prog) replayed exactly by kernel reduction in Flapjack/Test/WordInstSelectExactParity.lean; this replay caught and fixed a List.partition vs HOL PARTITION order difference. Regression evidence, not an equivalence proof. Proof-side port; executed RiscV/WordInstSelect.lean unchanged (routing tracked separately). 'a word is positive-width BitVec width; wordLang carriers are the reviewed WordLangProgHOL/WordLangExpHOL; asm_config is the reviewed AsmConfigExact."
+    "lean_path": "Flapjack/Compiler/Backend/WordInst.lean",
+    "lean_name": "instSelectExp",
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 16 (unaligned load). One clause more than HOL, for the eight bytes at any address on little-endian x86-64."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/WordInst.lean",
@@ -133271,8 +133229,7 @@
   "lean_name": "simpleValueToBytes",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared the source and typed flat_value_to_bytes_relation capture: arbitrary simple relation, related values, and successful source word8-list decoding imply the identical target result. Fixed word8 values are represented by BitVec 8; all original premises are retained."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "compile_exps_evaluate",
@@ -133281,8 +133238,7 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared both conjuncts with flat_compile_exps_evaluate in flat_pattern_install_relation_probe.out. Independent compiler and FFI carriers, shared stateCfg, grouped conjunctive premises, existential targets and conclusion order match. LIST_REL uses Forall₂; OPTREL, exc_rel and result_rel use the reviewed optionRel, excRel and resultRel ports. Evaluation inherits the reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8) through its dependencies."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "compile_decs_eval_sim",
@@ -133300,8 +133256,7 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared decs_semantics in flat_pattern_install_relation_probe.out: shared compiler and independent FFI carriers, installation relation, non-failure premise, separate compilation configuration and semantics equality agree. Evaluation inherits the reals_as_rational_cuts assumption (docs/SOUNDNESS.md item 8). Source-shaped grouped premises and free-variable order were rechecked against HOL."
-}
-,
+},
 {
   "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml",
   "hol_name": "lit_same_type_refl",
@@ -133317,8 +133272,7 @@
   "lean_name": "litSameType_sym",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared lit_type_sym in flat_pattern_install_relation_probe.out: HOL literal-type compatibility implies its converse, with the same two literal binders and premise. Lean uses the reviewed literal and Boolean carriers and litSameType definition."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "v_rel_ind",
@@ -133334,8 +133288,7 @@
   "lean_name": "valueEnvRel_source_cases",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared value_relation_cases in flat_pattern_install_relation_probe.out, generated by Inductive v_rel: all value constructors, bounds, mapped bodies and environment lookup relation match."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "do_if_Boolv",
@@ -133343,8 +133296,7 @@
   "lean_name": "doIf_bool",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared flat_do_if_bool in flat_pattern_install_relation_probe.out: for an arbitrary Boolean and polymorphic branch carrier, doIf returns the chosen branch wrapped in SOME. The reviewed Boolean value and doIf definitions preserve the source representation."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/semantics/flatPropsScript.sml",
   "hol_name": "pmatch_length",
@@ -133361,8 +133313,7 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared lookup_thunk_typed in flat_to_clos_relation_probe.out: shared compiler and FFI carriers, state relation and source store lookup premises, target finite-map lookup and existential related value agree. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_to_bvlProofScript.sml",
   "hol_name": "chain_exps_code_locs",
@@ -133378,8 +133329,7 @@
   "lean_name": "chainExps_varsNone",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared chain_exps_vars_none_typed in clos_to_bvl_state_relation_probe.out: original start and expression-list binders, mapped tuple body projection and both directions of everyFnVarsNone agree."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "lookup_refv",
@@ -133406,8 +133356,7 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared lookup_array_typed in flat_to_clos_relation_probe.out: shared compiler and FFI state carriers, original state-relation and store-lookup premises, and existential pointwise related value array conclusion match. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "state_rel_dec_clock",
@@ -133416,8 +133365,7 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared local HOL source and state_rel_dec_clock_typed replay in flat_to_clos_relation_probe.out: shared compiler and FFI state carriers, state relation premise, original clock equality and decremented-state relation all match. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "state_rel_IMP_clock",
@@ -133426,8 +133374,7 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared the local source and state_rel_imp_clock_typed replay: both states share the same independent compiler and FFI types, and the state relation premise implies the original clock equality. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "initate_state'_clock",
@@ -133436,8 +133383,7 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared the local source and initial_state_clock_typed replay: the original empty code map, independent compiler and FFI carriers, clock update equation and clock projection are preserved. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "v_rel_def",
@@ -133445,8 +133391,7 @@
   "lean_name": "valueRel_def",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared v_rel_def_typed: all eleven original value-constructor equivalences, shared free variables, nested existential and disjunct ordering, closure compilation and bounded recursive-closure selection are retained. The original HOL HD and EL use the existing holHd and holEl translations."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "FST_SND_EQ_CASE",
@@ -133454,8 +133399,7 @@
   "lean_name": "fstSndEqCase",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared fst_snd_eq_case_typed: both projection equalities retain the four independently inferred component types."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "SUB_BAG_2",
@@ -133463,8 +133407,7 @@
   "lean_name": "subBag_union",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared sub_bag_2_typed: both sub-bag premises and the union conclusion retain the polymorphic bag element carrier and original multiplicity semantics."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "inv_on_FOLDR",
@@ -133472,8 +133415,7 @@
   "lean_name": "invOnFoldr",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared inv_on_foldr_typed: the element, accumulator and result types remain independent, and the original universal invariant on list members and all accumulators implies the unchanged right-fold result."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "evaluate_decs_sing",
@@ -133482,8 +133424,7 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared evaluate_decs_sing_typed: singleton declaration-list evaluation equals single-declaration evaluation for independent compiler and FFI state types. Both evaluated definitions inherit reals_as_rational_cuts."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "OPTION_ALL_FORALL",
@@ -133491,8 +133432,7 @@
   "lean_name": "optionAll_forall",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared option_all_forall_typed: the polymorphic predicate and option are unrestricted; the none/some match is the HOL OPTION_ALL definition and the original universally quantified implication is unchanged."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "comp_thm",
@@ -133501,8 +133441,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["refs"],
   "reviewer": "Compared the HOL source and comp_thm_local_typed, obtained by the original HOL rewrite: every match result is quantified after the original references, rows and value; a SOME result implies the same decision-tree result. The refs finite map uses the canonical finite-support carrier and same-module roundtrip witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "naive_pattern_match_correct_inst",
@@ -133511,8 +133450,7 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared naive_match_inst_typed obtained by the original HOL specialization and rewrites: the singleton pattern, expression and value, empty bindings, pure evaluation and non-type-error premises, and original Boolean-valued evaluator result match. The evaluator inherits reals_as_rational_cuts."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "pmatch_rows_encode",
@@ -133521,8 +133459,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["encodeRefs"],
   "reviewer": "Compared the HOL source and pmatch_rows_encode typed capture: independent state and row-body types, the non-type-error premise and all NONE, MatchSuccess and MatchFailure conclusions are retained, including the selected index, binding and matching row. A dependent bound supplies the original in-bounds EL. The imported reviewed encodeRefs producer models the computed finite map."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "SmartIf_thm",
@@ -133530,8 +133467,7 @@
   "lean_name": "smartIf_thm",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared smart_if_thm_typed: both existential Boolean-expression trace tests, the selected true and false branches, and the original conditional fallback are retained."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "do_eq_Boolv",
@@ -133539,8 +133475,7 @@
   "lean_name": "doEq_boolValue",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared do_eq_boolv_typed: the original Boolean operands and full equality-result constructor are preserved, with decidable Boolean equality representing HOL Boolean equivalence."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "fold_Boolv",
@@ -133548,8 +133483,7 @@
   "lean_name": "fold_boolValue",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared fold_boolv_typed: both separately quantified equations, their direction, Boolean constructor and tag choices match the HOL conjunction."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "app_pos_Term_IMP",
@@ -133558,8 +133492,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["refs"],
   "reviewer": "Compared the HOL source and app_pos_term_imp_typed: successful traversal into a term retains the original index bound and recursive traversal on the HOL EL field. The reference map uses the canonical finite-support carrier and same-module roundtrip witness."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "MAX_LIST_LESS_EVERY",
@@ -133567,8 +133500,7 @@
   "lean_name": "maxList_less_every",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared max_list_less_every_typed: the original MAX_LIST strict bound is equivalent to a positive bound and the EVERY element bound, including the empty-list case. The existing maxList implements the HOL MAX_LIST recursion."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "do_if_helper",
@@ -133576,8 +133508,7 @@
   "lean_name": "doIf_helper",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared do_if_helper_typed: the branch carrier remains polymorphic, the successful do_if and value-relation premises are grouped as in HOL, and both true and false Boolean identity equivalences are retained."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "do_app_thm_REVERSE",
@@ -133586,8 +133517,7 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Compared do_app_thm_reverse_typed: the original grouped primitive execution, state relation and unreversed list relation premises imply the existential result relation, final state relation and target execution on reversed arguments. Compiler and FFI types remain independent; primitive evaluation inherits reals_as_rational_cuts."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "find_recfun_EL",
@@ -133595,8 +133525,7 @@
   "lean_name": "findRecFun_get",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared local find_recfun_EL source and proved find_recfun_el_typed replay in flat_to_clos_relation_probe.out: the two recursive-entry payload types remain independent, with the original bounds, distinct names and indexed lookup conclusion. The in-bounds Lean getElem is HOL EL under the same bound."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_to_bvlProofScript.sml",
   "hol_name": "v_rel_Boolv",
@@ -133605,8 +133534,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["f", "refs"],
   "reviewer": "Compared v_rel_bool_typed in clos_to_bvl_state_relation_probe.out: both equivalences, independent source and target values, shared Boolean, code tree and parameters match. The HOL finite-map parameters f and refs use canonical finite-support codecs with same-module roundtrip witnesses."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_to_bvlProofScript.sml",
   "hol_name": "v_rel_Unit",
@@ -133615,8 +133543,7 @@
   "statement_status": "reviewed_fmap_as_finite_support_parameters",
   "fmap_as_finite_support_parameters": ["f", "refs"],
   "reviewer": "Compared v_rel_unit_typed in clos_to_bvl_state_relation_probe.out: both unit equivalences, independent source and target values, code tree and relation parameters match. HOL finite-map parameters f and refs use canonical finite-support codecs with same-module roundtrip witnesses."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "env_rel_APPEND",
@@ -133624,8 +133551,7 @@
   "lean_name": "envRel_append",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared local env_rel_APPEND source and proved env_rel_append_typed replay in flat_to_clos_relation_probe.out: the name-prefix equality and all relation premises match; the overwritten environment has the independently polymorphic HOL carrier. replaceEnvValues renders HOL’s type-changing update of its single value field."
-}
-,
+},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
   "hol_name": "env_rel_CONS",
@@ -134821,8 +134747,7 @@
   "lean_name": "hasEval_cases",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared local has_Eval_def and typed replay has_eval_cases_typed: independent HOL wildcards and shared named variables match, binders follow first occurrence, boolean associativity agrees, and EXISTS is List.any over the mapped bodies. Independently source-reviewed."
-}
-,
+},
 {
   "hol_path": null,
   "hol_name": null,

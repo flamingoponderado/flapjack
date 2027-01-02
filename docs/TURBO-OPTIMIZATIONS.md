@@ -610,6 +610,31 @@ are the same in every build.
   | `std` | 15.481 G | 15.147 G | −2.2% |
   | `mathlib` | 177.956 G | 174.041 G | −2.2% |
 
+### Considered and not done (fourth round)
+
+**Comparing with memory, scaled index, storing an immediate.** Not done, because each of them extends
+the trusted machine model. `Compiler/Encoders/X64/Machine` decodes `cmp` and `test` between
+registers or with an immediate only, no SIB byte with an index, and no store of an immediate. The
+text of the end-to-end theorems would stay, but the machine they speak about would
+have more instructions, and that model is written by hand and not proved against L3 or the hardware
+(`docs/X64.md`). The compiler would also need a memory operand in `reg_imm`.
+
+The gains below come from rewriting the finished machine code of con-panqueque's checker after items 16
+and 17 (`std`, one process, 15.147 G instructions, same verdicts). They are not proved builds:
+
+| instruction | `std` |
+|---|---|
+| `cmp reg, [mem]`, 64-bit | −0.6% |
+| `cmp [mem], imm`, 64-bit | −0.3% |
+| `cmp [mem], imm`, 32-bit | −0.1% |
+| `cmp [mem], imm`, 8-bit | −1.1% |
+| `cmp [mem], reg`, `cmp reg, [mem]` 32-bit, `test [mem], imm` | −1.2% |
+| all of these comparisons | −3.3% |
+| `mov [mem], imm` | −0.9% |
+| `lea` with base and offset, without an index | −0.1% |
+
+The scaled index was measured on an earlier version of the checker, together with `lea` and copies: −2.6%.
+
 ## Pre-existing fixes in the same branch
 
 These are needed for the end-to-end theorem to build on the Lean/Mathlib
