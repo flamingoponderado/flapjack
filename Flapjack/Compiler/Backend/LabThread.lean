@@ -1,7 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFilter
-public import Flapjack.Compiler.Backend.LabFuse
+public import Flapjack.Compiler.Backend.LabAddr
 public import Flapjack.Misc.Sptree
 
 @[expose] public section
@@ -94,10 +94,11 @@ def thread {width : Nat} [NeZero width] (code : List (Section (CodeLine width)))
     List (Section (CodeLine width)) :=
   if code.any fun sec => sec.lines.any isInstall then code else threadJumps code
 
-/-- What `lab_to_target` does before it computes positions. The first filter brings the lines
-next to each other that `LabFuse` looks for, the second one removes the `Skip`s that it leaves. -/
+/-- What `lab_to_target` does before it computes positions. `LabFuse` looks for lines next to each
+other, so the `Skip`s that `LabAddr` leaves are removed before it; the last filter removes its own. -/
 def prepare {width : Nat} [NeZero width] (config : AsmConfigExact width)
     (code : List (Section (CodeLine width))) : List (Section (CodeLine width)) :=
-  LabFilter.filterSkip (LabFuse.fuse config (thread (LabFilter.filterSkip code)))
+  LabFilter.filterSkip (LabFuse.fuse config (LabFilter.filterSkip
+    (LabAddr.fold config (thread (LabFilter.filterSkip code)))))
 
 end Flapjack.Compiler.Backend.LabThread

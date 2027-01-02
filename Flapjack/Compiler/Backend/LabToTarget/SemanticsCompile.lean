@@ -10,6 +10,7 @@ public import Flapjack.Compiler.Backend.LabToTarget.ListSubset
 public import Flapjack.Compiler.Backend.LabToTarget.MmioShmem
 public import Flapjack.Compiler.Backend.LabFilter.Proofs.SectionEnd
 public import Flapjack.Compiler.Backend.LabFilter.Map
+public import Flapjack.Compiler.Backend.LabAddr.Proofs.CodeProperties
 public import Flapjack.Compiler.Backend.LabFuse.Proofs.CodeProperties
 
 @[expose] public section
@@ -19,6 +20,7 @@ open Flapjack Flapjack.Compiler.Backend.LabSem Flapjack.Compiler.Backend.LabLang
 open Flapjack.Compiler.Backend.LabProps Flapjack.Compiler.Backend.LabProps.LabelSets
 open Flapjack.Compiler.Encoders.Asm Flapjack.Misc
 open Flapjack.Compiler.Backend.LabFilter Flapjack.Compiler.Backend.LabThread
+open Flapjack.Compiler.Backend.LabAddr (fold fold_semantics goodCode_fold noInstall_fold noShareMem_fold)
 open Flapjack.Compiler.Backend.LabFuse (fuse fuse_semantics goodCode_fuse noInstall_fuse noShareMem_fuse)
 open Flapjack.Compiler.Backend.LabToTarget.FilterSkip
 
@@ -51,7 +53,8 @@ private theorem goodCodePrepared {width : Nat} [NeZero width] {G : Type}
     (config : AsmConfigExact width) (labels : Spt (Spt G)) (code : LabProgHOL width)
     (h : goodCode config labels code) : goodCode config labels (prepare config code) :=
   goodCodeFiltered config labels _ (goodCode_fuse config labels _
-    (goodCode_thread config labels _ (goodCodeFiltered config labels code h)))
+    (goodCodeFiltered config labels _ (goodCode_fold config labels _
+      (goodCode_thread config labels _ (goodCodeFiltered config labels code h)))))
 
 private theorem noInstallFiltered {width : Nat} [NeZero width] (code : LabProgHOL width)
     (h : noInstall code) : noInstall (filterSkip code) := by
@@ -61,20 +64,25 @@ private theorem noInstallFiltered {width : Nat} [NeZero width] (code : LabProgHO
 
 private theorem noInstallPrepared {width : Nat} [NeZero width] (config : AsmConfigExact width)
     (code : LabProgHOL width) (h : noInstall code) : noInstall (prepare config code) :=
-  noInstallFiltered _ (noInstall_fuse config _ (noInstall_thread _ (noInstallFiltered code h)))
+  noInstallFiltered _ (noInstall_fuse config _ (noInstallFiltered _
+    (noInstall_fold config _ (noInstall_thread _ (noInstallFiltered code h)))))
 
 private theorem noShareMemPrepared {width : Nat} [NeZero width] (config : AsmConfigExact width)
     (code : LabProgHOL width) : noShareMemInst (prepare config code) ↔ noShareMemInst code :=
   (noShareMemFilterSkip _).trans ((noShareMem_fuse config _).trans
-    ((noShareMem_thread _).trans (noShareMemFilterSkip code)))
+    ((noShareMemFilterSkip _).trans ((noShareMem_fold config _).trans
+      ((noShareMem_thread _).trans (noShareMemFilterSkip code)))))
 
-/-- `compileLab` after `prepare` starts from a state with the semantics of the source program.
-The counterpart for `filterSkip` alone is `makeInitFilterSkip`; here the code installs nothing. -/
+/-- `compileLab` after `prepare` starts from a state with the semantics of the source program, if that
+does not fail. The counterpart for `filterSkip` alone is `makeInitFilterSkip`; here the code installs
+nothing. -/
 theorem makeInitPrepare {width : Nat} [NeZero width] {S Q : Type} {F : Type}
     (mc : MachineConfig width S Q) (ffi : HolFfiState F) (t : AsmState width)
     (m : BitVec width → WordLocW width) (dm sdm : BitVec width → Bool)
     (ms : S) (code : LabProgHOL width) (cbpos : BitVec width) (cbspace : Nat)
-    (coracle : Nat → Config × LabProgHOL width) (h : noInstall code) :
+    (coracle : Nat → Config × LabProgHOL width) (h : noInstall code)
+    (hfail : semantics (makeInit mc ffi t m dm sdm ms code (compile mc.target.config)
+      cbpos cbspace coracle) ≠ .fail) :
     semantics (makeInit mc ffi t m dm sdm ms (prepare mc.target.config code)
       (compileLab mc.target.config)
       cbpos cbspace (fun n => ((coracle n).1, prepare mc.target.config (coracle n).2))) =
@@ -83,20 +91,38 @@ theorem makeInitPrepare {width : Nat} [NeZero width] {S Q : Type} {F : Type}
   let config := mc.target.config
   have h1 := noInstallFiltered code h
   have h2 := noInstall_thread _ h1
-  -- the four parts of `prepare`, the last one first
-  refine (Flapjack.Compiler.Backend.LabFilter.Proofs.filterSkipSemantics _
-    (makeInit mc ffi t m dm sdm ms (fuse config (thread (filterSkip code)))
-      (fun c program => compileLab config c (filterSkip program)) cbpos cbspace
-      (fun n => ((coracle n).1, fuse config (thread (filterSkip (coracle n).2)))))
-    ⟨rfl, rfl, ⟨_, rfl, rfl⟩, rfl⟩).trans ?_
-  refine (fuse_semantics config (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
-      (compileLab config) cbpos cbspace coracle) _ _ h2 rfl).trans ?_
-  refine (thread_semantics (makeInit mc ffi t m dm sdm ms (filterSkip code)
-      (fun c program => compileLab config c (filterSkip (fuse config (thread program)))) cbpos cbspace
-      (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h1).trans ?_
-  exact Flapjack.Compiler.Backend.LabFilter.Proofs.filterSkipSemantics _
-    (makeInit mc ffi t m dm sdm ms code (compile config) cbpos cbspace coracle)
-    ⟨rfl, rfl, ⟨_, rfl, rfl⟩, rfl⟩
+  have h3 := noInstallFiltered _ (noInstall_fold config _ h2)
+  -- a filter, for any compiler and any source of code to install
+  have filter : ∀ (code : LabProgHOL width) (compile : Config → LabProgHOL width →
+      Option (List (BitVec 8) × Config)) (oracle : Nat → Config × LabProgHOL width),
+      semantics (makeInit mc ffi t m dm sdm ms (filterSkip code) compile cbpos cbspace
+        (fun n => ((oracle n).1, filterSkip (oracle n).2))) =
+      semantics (makeInit mc ffi t m dm sdm ms code
+        (fun c program => compile c (filterSkip program)) cbpos cbspace oracle) :=
+    fun code compile oracle => Flapjack.Compiler.Backend.LabFilter.Proofs.filterSkipSemantics _
+      (makeInit mc ffi t m dm sdm ms code (fun c program => compile c (filterSkip program)) cbpos
+        cbspace oracle) ⟨rfl, rfl, ⟨_, rfl, rfl⟩, rfl⟩
+  -- the first two parts of `prepare`
+  have first : semantics (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
+      (compileLab config) cbpos cbspace coracle) = semantics (makeInit mc ffi t m dm sdm ms code
+        (compile config) cbpos cbspace coracle) :=
+    (thread_semantics (makeInit mc ffi t m dm sdm ms (filterSkip code)
+      (fun c program => compileLab config c (filterSkip (fuse config (filterSkip
+        (fold config (thread program)))))) cbpos cbspace
+      (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h1).trans
+      (filter code _ coracle)
+  -- the others, the last one first
+  refine (filter (fuse config (filterSkip (fold config (thread (filterSkip code)))))
+    (compileLab config) (fun n => ((coracle n).1,
+      fuse config (filterSkip (fold config (thread (filterSkip (coracle n).2))))))).trans ?_
+  refine (fuse_semantics config (makeInit mc ffi t m dm sdm ms
+      (filterSkip (fold config (thread (filterSkip code)))) (compileLab config) cbpos cbspace
+      (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h3 rfl).trans ?_
+  refine (filter (fold config (thread (filterSkip code))) (compileLab config) coracle).trans ?_
+  refine (fold_semantics config (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
+      (compileLab config) cbpos cbspace coracle) _ _ h2 rfl ?_).trans first
+  rw [first]
+  exact hfail
 
 /-- Flapjack infrastructure exposing the actual bounded list entry returned
 by the native search recursion. It is not a port of HOL's total EL/LEAST law;
@@ -160,7 +186,7 @@ private theorem bufferNotFfi {width : Nat} [NeZero width] {S Q : Type}
 /-- HOL `semantics_compile_lemma'` (`lab_to_targetProofScript.sml`), with the independently
 generic empty-label value type, but for code that installs no code: the original also allows
 `Install` if there is no shared-memory instruction (`no_install_or_no_share_mem`). The reason is
-the threading of jumps and `LabFuse` in `compile`. -/
+the threading of jumps, `LabAddr` and `LabFuse` in `compile`. -/
 theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {F : Type}
     (mc : MachineConfig width S Q) (ffi : HolFfiState F) (ms : S)
     (code : LabProgHOL width) (asmConf : AsmConfigExact width) (c cNext : Config)
@@ -190,7 +216,7 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
   rintro ⟨hmc,horacle,hgood,rfl,hlabs,hpos,hcompile,hffi,hinit,hentries,hmmio,
     hsafe,hboundary,hbound,hprovided,hnonfail⟩
   have hfilter := makeInitPrepare mc ffi t m dm sdm ms code
-    (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle hsafe
+    (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle hsafe hnonfail
   rw [← hfilter] at hnonfail ⊢
   have hcomp := hcompile
   simp only [compile,compileLab,hlabs,hpos] at hcomp

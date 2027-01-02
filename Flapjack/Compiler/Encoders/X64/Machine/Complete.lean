@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Encoders.X64.Machine.JumpCmpCase
 public import Flapjack.Compiler.Encoders.X64.Machine.LocCase
+public import Flapjack.Compiler.Encoders.X64.Machine.AddrCase
 public import Flapjack.Compiler.Encoders.X64.Machine.MemOperandCase
 
 @[expose] public section
@@ -91,7 +92,9 @@ theorem x64EncoderCorrect : encoderCorrect x64Target := by
   | jumpReg r => exact case_jumpReg r s1 s2 ms h
   | loc r c => exact case_loc r c s1 s2 ms h
   | jumpCmpMem c operands a => exact case_jumpCmpMem c operands a s1 s2 ms h
-  | ext e => cases e with | storeImm base offset value =>
-    exact case_storeImm base offset value s1 s2 ms h
+  | ext e =>
+    cases e with
+    | storeImm base offset value => exact case_storeImm base offset value s1 s2 ms h
+    | address operation address => exact case_address operation address s1 s2 ms h
 
 end Flapjack.Compiler.Encoders.X64

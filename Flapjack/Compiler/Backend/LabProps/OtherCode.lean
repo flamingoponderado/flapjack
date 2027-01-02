@@ -194,18 +194,32 @@ theorem asmExt_other (instruction : AsmExt) (code : LabProgHOL width)
     (oracle : Nat → C × LabProgHOL width) (clock : Nat) (s : LabSem.State width C F) :
     asmExt instruction (other code compile oracle clock s) =
       other code compile oracle clock (asmExt instruction s) := by
-  cases instruction
-  simp only [asmExt, storeValue, other, addrValue]
-  repeat' first
-    | rfl
-    | split
+  cases instruction with
+  | storeImm =>
+    simp only [asmExt, storeValue, other, addrValue]
+    repeat' first
+      | rfl
+      | split
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    have h : displacement address (other code compile oracle clock s) = displacement address s := rfl
+    rw [h]
+    cases displacement address s with
+    | none => rfl
+    | some value => exact asmInst_other _ code compile oracle clock s
 
 theorem asmExt_frame (instruction : AsmExt) (s : LabSem.State width C F) :
     (asmExt instruction s).compile = s.compile ∧
       (asmExt instruction s).compileOracle = s.compileOracle := by
-  cases instruction
-  simp only [asmExt, storeValue]
-  split <;> exact ⟨rfl, rfl⟩
+  cases instruction with
+  | storeImm =>
+    simp only [asmExt, storeValue]
+    split <;> exact ⟨rfl, rfl⟩
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    split
+    · exact asmInst_frame _ s
+    · exact ⟨rfl, rfl⟩
 
 theorem memCompare_other (comparison : HolCmp) (operands : MemCompare) (code : LabProgHOL width)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
@@ -246,8 +260,9 @@ local macro "unfold_both" : tactic => `(tactic| (
 
 /-- One step of `t` and of the same state with the code `code'`, if both have the same line there.
 `next` is the claim for the states after the step; it gets the position, which is the next
-line or a label. -/
-theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
+line or a label. The claim is for any reflexive relation `R` of the outcomes. -/
+theorem step_related {R : MachineResult × HolFfiState F → MachineResult × HolFfiState F → Prop}
+    (hR : ∀ a, R a a) (t : LabSem.State width C F) (code' : LabProgHOL width)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
     (oracle : Nat → C × LabProgHOL width) (hclock : t.clock ≠ 0) {line : LabLineHOL width}
     (hat : asmFetchAux t.pc t.code = some line) (hat' : asmFetchAux t.pc code' = some line)
@@ -256,22 +271,24 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
     (hret : getLabAfter (resultWidth := width) t.pc code' = getLabAfter t.pc t.code)
     (next : ∀ t' : LabSem.State width C F, t'.code = t.code → t'.clock = t.clock - 1 →
       (t'.pc = t.pc + 1 ∨ ∃ a b, locToPc a b t.code = some t'.pc) →
-      ∃ extra, outcome (evaluate { t' with clock := t.clock + extra - 1 }) =
-        outcome (evaluate (other code' compile oracle (t.clock - 1) t'))) :
-    ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
-      outcome (evaluate (other code' compile oracle t.clock t)) := by
+      ∃ extra, R (outcome (evaluate { t' with clock := t.clock + extra - 1 }))
+        (outcome (evaluate (other code' compile oracle (t.clock - 1) t')))) :
+    ∃ extra, R (outcome (evaluate { t with clock := t.clock + extra }))
+      (outcome (evaluate (other code' compile oracle t.clock t))) := by
+  have hEq : ∀ {a b}, a = b → R a b := fun h => h ▸ hR _
+  have hLeft : ∀ {a b c}, a = b → R b c → R a c := fun h h' => h ▸ h'
   have hpos : ∀ extra, { t with clock := t.clock + extra }.clock ≠ 0 :=
     fun extra => by simp only [ne_eq]; omega
   have jump : ∀ target : Lab, ∃ extra,
-      outcome (jumpTo target { t with clock := t.clock + extra }) =
-        outcome (jumpTo target (other code' compile oracle t.clock t)) := by
+      R (outcome (jumpTo target { t with clock := t.clock + extra }))
+        (outcome (jumpTo target (other code' compile oracle t.clock t))) := by
     rintro ⟨a, b⟩
     simp only [jumpTo, getPcValue, other, hloc]
     cases hpc : locToPc a b t.code with
-    | none => exact ⟨0, rfl⟩
+    | none => exact ⟨0, hR _⟩
     | some pc => exact next (updPc pc (decClock t)) rfl rfl (.inr ⟨a, b, hpc⟩)
   cases line with
-  | label => unfold_both; exact ⟨0, rfl⟩
+  | label => unfold_both; exact ⟨0, hR _⟩
   | asm instruction bytes len =>
     cases instruction with
     | asmi instruction =>
@@ -292,7 +309,7 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
           have hf : ∀ c f o k, (other c f o k (asmInst instruction t)).failed = true :=
             fun _ _ _ _ => hfail
           simp only [hf, ↓reduceIte] at hs ht
-          exact ⟨0, by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl⟩
+          exact ⟨0, hEq (by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl)⟩
         | false =>
           have hf : ∀ c f o k, (other c f o k (asmInst instruction t)).failed = false :=
             fun _ _ _ _ => hfail
@@ -301,16 +318,16 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
           have h3 := asmInst_frame instruction t
           refine ⟨extra, ?_⟩
           rw [hs]
-          refine (congrArg outcome (ht extra)).trans (Eq.trans ?_ h)
+          refine hLeft ((congrArg outcome (ht extra)).trans ?_) h
           simp only [incPc, decClock, other, h2.2.1, h3]
       | jumpReg register =>
         unfold_both
         cases t.regs register with
-        | word => exact ⟨0, rfl⟩
+        | word => exact ⟨0, hR _⟩
         | loc a b =>
           simp only [hloc]
           cases hpc : locToPc a b t.code with
-          | none => exact ⟨0, rfl⟩
+          | none => exact ⟨0, hR _⟩
           | some pc => exact next (updPc pc (decClock t)) rfl rfl (.inr ⟨a, b, hpc⟩)
       | ext instruction =>
         have hs := evaluate_ext (other code' compile oracle t.clock t) instruction bytes len
@@ -327,7 +344,7 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
           have hf : ∀ c f o k, (other c f o k (asmExt instruction t)).failed = true :=
             fun _ _ _ _ => hfail
           simp only [hf, ↓reduceIte] at hs ht
-          exact ⟨0, by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl⟩
+          exact ⟨0, hEq (by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl)⟩
         | false =>
           have hf : ∀ c f o k, (other c f o k (asmExt instruction t)).failed = false :=
             fun _ _ _ _ => hfail
@@ -335,20 +352,20 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
           have h3 := asmExt_frame instruction t
           refine ⟨extra, ?_⟩
           rw [hs]
-          refine (congrArg outcome (ht extra)).trans (Eq.trans ?_ h)
+          refine hLeft ((congrArg outcome (ht extra)).trans ?_) h
           simp only [incPc, decClock, other, h2.2.1, h3]
-      | _ => unfold_both; exact ⟨0, rfl⟩
+      | _ => unfold_both; exact ⟨0, hR _⟩
     | cbw r1 r2 =>
       unfold_both
       cases t.regs r1 with
-      | loc => exact ⟨0, rfl⟩
+      | loc => exact ⟨0, hR _⟩
       | word address =>
         cases t.regs r2 with
-        | loc => exact ⟨0, rfl⟩
+        | loc => exact ⟨0, hR _⟩
         | word value =>
           simp only
           cases wordSemBufferWrite t.codeBuffer address (value.setWidth 8) with
-          | none => exact ⟨0, rfl⟩
+          | none => exact ⟨0, hR _⟩
           | some buffer =>
             exact next (incPc (decClock { t with codeBuffer := buffer })) rfl rfl (.inl rfl)
     | shareMem operator register address =>
@@ -361,13 +378,13 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
       cases hm : shareMemOp operator register address t with
       | none =>
         simp only [hm, Option.map_none] at hs ht
-        exact ⟨0, by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl⟩
+        exact ⟨0, hEq (by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl)⟩
       | some result =>
         rcases result with ⟨result, t'⟩
         cases result with
         | final =>
           simp only [hm, Option.map_some] at hs ht
-          exact ⟨0, by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl⟩
+          exact ⟨0, hEq (by rw [hs]; exact (congrArg outcome (ht 0)).trans rfl)⟩
         | ret ffi returned =>
           simp only [hm, Option.map_some] at hs ht
           obtain ⟨h1, h2, h3⟩ := shareMemOp_frame operator register address t t' _ hm
@@ -378,7 +395,7 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
             (.inl (shareMemOp_ret_pc operator register address t t' ffi returned hm))
           refine ⟨extra, ?_⟩
           rw [hs]
-          refine (congrArg outcome (ht extra)).trans (Eq.trans ?_ h)
+          refine hLeft ((congrArg outcome (ht extra)).trans ?_) h
           simp only [other, h1, h2, h3]
   | labAsm instruction w bytes len =>
     cases instruction with
@@ -386,8 +403,8 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
     | halt =>
       unfold_both
       cases t.regs t.ptrReg with
-      | loc => exact ⟨0, rfl⟩
-      | word value => exact ⟨0, by simp only; split <;> rfl⟩
+      | loc => exact ⟨0, hR _⟩
+      | word value => exact ⟨0, by simp only; split <;> exact hR _⟩
     | jump target =>
       obtain ⟨extra, h⟩ := jump target
       have ht := evaluate_jump { t with clock := t.clock + extra } target w bytes len
@@ -407,10 +424,10 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
       simp only [fun extra => hr { t with clock := t.clock + extra } rfl] at ht
       rw [hs]
       simp only [ht]
-      show ∃ extra, _ = outcome (match wordSemWordCmp comparison (t.regs register)
-        (regImm operand t) with | none => _ | some false => _ | some true => _)
+      show ∃ extra, R _ (outcome (match wordSemWordCmp comparison (t.regs register)
+        (regImm operand t) with | none => _ | some false => _ | some true => _))
       cases wordSemWordCmp comparison (t.regs register) (regImm operand t) with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some taken =>
         cases taken with
         | false => exact next (incPc (decClock t)) rfl rfl (.inl rfl)
@@ -424,10 +441,10 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
       rw [memCompare_other] at hs
       simp only [memCompare_other] at ht
       rw [hs]
-      show ∃ extra, outcome (evaluate (other t.code t.compile t.compileOracle (t.clock + extra) t)) = _
+      show ∃ extra, R (outcome (evaluate (other t.code t.compile t.compileOracle (t.clock + extra) t))) _
       simp only [ht]
       cases memCompare comparison operands t with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some taken =>
         cases taken with
         | false => exact next (incPc (decClock t)) rfl rfl (.inl rfl)
@@ -444,52 +461,52 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
       rw [hs]
       simp only [ht]
       cases locToPc a b t.code with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some => exact next (incPc (decClock (updReg register (labToLoc (.lab a b)) t))) rfl rfl (.inl rfl)
     | call target =>
       unfold_both
       rcases target with ⟨a, b⟩
       simp only [getPcValue, hloc, getRetLoc, hret]
       cases hpc : locToPc a b t.code with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some pc =>
         cases getLabAfter (resultWidth := width) t.pc t.code with
-        | none => exact ⟨0, rfl⟩
+        | none => exact ⟨0, hR _⟩
         | some location =>
           exact next (updPc pc (decClock (updReg t.linkReg location t))) rfl rfl (.inr ⟨a, b, hpc⟩)
     | callFFI function =>
       unfold_both
       simp only [hloc]
       cases t.regs t.lenReg with
-      | loc => exact ⟨0, rfl⟩
+      | loc => exact ⟨0, hR _⟩
       | word length =>
       cases t.regs t.ptrReg with
-      | loc => exact ⟨0, rfl⟩
+      | loc => exact ⟨0, hR _⟩
       | word start =>
       cases t.regs t.len2Reg with
-      | loc => exact ⟨0, rfl⟩
+      | loc => exact ⟨0, hR _⟩
       | word length2 =>
       cases t.regs t.ptr2Reg with
-      | loc => exact ⟨0, rfl⟩
+      | loc => exact ⟨0, hR _⟩
       | word start2 =>
       cases t.regs t.linkReg with
-      | word => exact ⟨0, rfl⟩
+      | word => exact ⟨0, hR _⟩
       | loc a b =>
       simp only
       cases readBytearrayWordHOL start length.toNat
           (memLoadByteAuxExact t.memory t.memDomain t.be) with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some configuration =>
       cases readBytearrayWordHOL start2 length2.toNat
           (memLoadByteAuxExact t.memory t.memDomain t.be) with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some bytes =>
       cases hpc : locToPc a b t.code with
-      | none => exact ⟨0, rfl⟩
+      | none => exact ⟨0, hR _⟩
       | some pc =>
       simp only
       cases callFFIHOL t.ffi (.extCall function) configuration bytes with
-      | final => exact ⟨0, rfl⟩
+      | final => exact ⟨0, hR _⟩
       | ret ffi returned =>
         exact next { t with
           memory := writeBytearrayExact start2 returned t.memory t.memDomain t.be
@@ -502,6 +519,20 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
           pc := pc
           clock := t.clock - 1 } rfl rfl (.inr ⟨a, b, hpc⟩)
 
+theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
+    (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
+    (oracle : Nat → C × LabProgHOL width) (hclock : t.clock ≠ 0) {line : LabLineHOL width}
+    (hat : asmFetchAux t.pc t.code = some line) (hat' : asmFetchAux t.pc code' = some line)
+    (hno : ∀ w bytes len, line ≠ .labAsm .install w bytes len)
+    (hloc : ∀ a b, locToPc a b code' = locToPc a b t.code)
+    (hret : getLabAfter (resultWidth := width) t.pc code' = getLabAfter t.pc t.code)
+    (next : ∀ t' : LabSem.State width C F, t'.code = t.code → t'.clock = t.clock - 1 →
+      (t'.pc = t.pc + 1 ∨ ∃ a b, locToPc a b t.code = some t'.pc) →
+      ∃ extra, outcome (evaluate { t' with clock := t.clock + extra - 1 }) =
+        outcome (evaluate (other code' compile oracle (t.clock - 1) t'))) :
+    ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
+      outcome (evaluate (other code' compile oracle t.clock t)) :=
+  step_related (R := Eq) (fun _ => rfl) t code' compile oracle hclock hat hat' hno hloc hret next
 
 /-- What a state has as compiler and as source of code to install does not matter, if its code
 installs nothing. -/

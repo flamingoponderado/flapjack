@@ -694,11 +694,65 @@ Items 16 to 19 together, on `mathlib` with the version of the checker that came 
   | `std` | 8 | 18.144 G | 17.733 G | −2.3% |
   | `mathlib` | 8 | 186.947 G | 182.413 G | −2.4% |
 
+### 20. The computation of an address becomes part of the load or store
+
+- **Files:** `Compiler/Backend/LabAddr.lean` and `LabAddr/Proofs/` (new, the pass), `LabThread.lean`
+  (`prepare`), `Encoders/AsmMem.lean`, `AsmSem/Step.lean` and `LabSem/MemOperand.lean` (the new
+  instruction `address` and what it means), `LabToTarget/MemOperandSim.lean`,
+  `Encoders/X64/Machine/AddrCase.lean` (new, the encoder proof).
+- **What.** An element of an array took a copy, a shift, an addition and the load. x86-64 can add up
+  `base + index * scale + offset` in the load, with a scale of 1, 2, 4 or 8:
+
+  | before | after |
+  |---|---|
+  | `mov rax, rcx`; `shl rax, 2`; `add rax, rdx`; `mov ebx, [rax+8]` | `mov ebx, [rdx+rcx*4+8]` |
+  | `mov rax, rcx`; `add rax, rdx`, other uses of `rax` | `lea rax, [rcx+rdx]` |
+  | `mov rax, rcx`; `add rax, 16`; `mov rbx, [rax]` | `mov rbx, [rcx+16]` |
+
+  `asm` and `labLang` have one instruction more, `address`: a load or store of 32 bits, or `lea`. Loads
+  and stores of other widths can get another base register and another offset, but no index.
+  The pass runs in `lab_to_target`, after item 18 and before item 19. Only x86-64 accepts the new
+  instruction (`asm_ok`), and for other targets the pass does nothing.
+- **How.** A copy, an addition, a subtraction of a number or a shift to the left by 1 to 3 is *postponed*:
+  its line becomes `Skip`, and the pass writes down which expression of other registers its register would
+  hold. A later instruction that uses the register as an address gets the expression. At every line, each
+  postponed register is not read there in another way, and no register of its expression is written; where
+  it is no longer postponed, it is dead (see item 19). Nothing stays postponed at a label.
+- **What moves.** Only these computations, and they use registers only. Loads, stores and everything else
+  stay where they are, in the same order, so no load crosses an instruction that writes memory. The flags
+  do not matter: no `labLang` instruction reads flags that another one left. At the level of the
+  processor, each `labLang` instruction that reads flags also sets them.
+- **The choice is not trusted.** `decideLines` chooses what to postpone: what ends in an address, or saves an
+  instruction, within the next 12 lines. `stepLine` checks each line for any choice, and the proof is about
+  `stepLine`. A section for which the check fails stays as it is.
+- **Proof.** `fold_simulation`: the programs run in step, one line for one line. Registers agree except
+  where they are dead or postponed, and a postponed one has the value of its expression. Adding to
+  a code label makes the old program fail, and the new one may go on, so `fold_semantics` needs that the semantics of the
+  program is not `Fail`. `compile_correct` has this hypothesis already, and its statement is as before. `case_address` is the new
+  case of `encoder_correct x64Target`; for the other targets there is nothing to prove.
+- **Trusted.** The clauses for the three instruction forms in the machine model (`docs/X64.md`,
+  "Instruction forms added to CakeML's"). The text of the end-to-end theorems does not change.
+- **HOL correspondence.** As for item 19: one clause more, and code with `Install` is left alone.
+- **Test.** `Test/LabAddr.lean`: each form, the cases that must stay as they are, and a wrong choice
+  that the check refuses.
+- **Origin.** A standard step of instruction selection (the matching of addressing modes in LLVM, `fwprop` and
+  `combine` in GCC). A result that is checked and not proved is the method of item 5.
+- **Impact** (after item 19, the later version of con-panqueque's checker, proved builds of the compiler,
+  instructions of all processes). The code is 1.3% shorter.
+
+  | test | processes | before | after | |
+  |---|---|---|---|---|
+  | `init` | 1 | 10.369 G | 10.113 G | −2.5% |
+  | `std` | 1 | 17.660 G | 17.200 G | −2.6% |
+  | `mathlib` | 1 | 201.169 G | 196.551 G | −2.3% |
+  | `std` | 8 | 22.266 G | 21.491 G | −3.5% |
+  | `mathlib` | 8 | 226.774 G | 220.293 G | −2.9% |
+
 ### Considered and not done (sixth round)
 
-**Scaled index.** For an address `base + index * scale + offset` the compiler emits two or three instructions, and the
-processor can add it up in the load. The model rejects an index register. Rewriting the finished code after item 17, in place of a proved build,
-gives −2.5% on `std`, and −2.6% on top of item 19.
+**Loads and stores of other widths with an index.** Rewriting the finished code, in place of a proved build:
+with 64, 16 and 8 bits as well, −2.5% instead of −2.1% on `mathlib`. Each form is one more trusted
+clause in the machine model.
 
 **Other comparisons with memory.** From the same kind of measurement (`std`, 15.147 G instructions):
 `cmp [mem], imm` with 64 bits −0.3%, with 32 bits −0.1%; `lea` with base and offset, without an index, −0.1%.

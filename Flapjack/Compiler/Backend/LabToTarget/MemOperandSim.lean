@@ -94,15 +94,51 @@ theorem memCompare_sim (h : MemCtx p labs s1 t1) {cmp : HolCmp} {operands : MemC
       simp only [memCompareValues, readReg]
       rw [word h2 hb, hx, word (h.regs register) ha]
 
+/-- An address with an index: both sides do the same instruction with an offset that is computed. -/
+theorem asmAddress_sim (h : MemCtx p labs s1 t1) (operation : AddressOp) (address : AsmAddress)
+    (hf : ¬ (asmAddress operation address s1).failed) :
+    ∃ value, asmAddress operation address s1 = asmInst (operation.inst address.base value) s1 ∧
+      extUpd (.address operation address) t1 = instUpd (operation.inst address.base value) t1 ∧
+      InstSim p labs (operation.inst address.base value) s1 t1 := by
+  simp only [asmAddress] at hf ⊢
+  cases hd : LabSem.displacement address s1 with
+  | none => simp [hd, LabSem.assertState] at hf
+  | some value =>
+    simp only [hd] at hf ⊢
+    have hd' : AsmSem.displacement address t1 = value := by
+      rcases address with ⟨base, _ | ⟨scale, register⟩, offset⟩
+      · exact Option.some.inj hd
+      · simp only [LabSem.displacement] at hd
+        split at hd
+        · rename_i hw
+          simp only [AsmSem.displacement, AsmSem.readReg, wordLocVal_word_target (h.regs _) hw]
+          exact Option.some.inj hd
+        · simp at hd
+    refine ⟨value, rfl, by simp only [extUpd, hd'], ?_⟩
+    cases operation with
+    | load32 r => exact instSim_mem h .load32 (by simp) r _ hf
+    | store32 r => exact instSim_mem h .store32 (by simp) r _ hf
+    | lea r =>
+      exact instSim_nonMem p labs _ s1 t1 (by intros; simp [AddressOp.inst]) h.regs h.fp
+        (fun x hx => (h.mem x hx).2.2) h.tfailed hf
+
 /-- The store of a constant is the store of a register that has the constant. -/
 theorem asmExt_sim (h : MemCtx p labs s1 t1) (instruction : AsmExt)
     (hf : ¬ (asmExt instruction s1).failed) :
     ¬ (extUpd instruction t1).failed ∧
     (∀ a, ¬ s1.memDomain a = true → (extUpd instruction t1).mem a = t1.mem a) ∧
+    (∀ r, wordLocVal p labs ((asmExt instruction s1).regs r) =
+      some ((extUpd instruction t1).regs r)) ∧
+    (∀ r, (asmExt instruction s1).fpRegs r = (extUpd instruction t1).fpRegs r) ∧
     (∀ a, s1.memDomain (holByteAlign a) = true →
       wordLocValByte p labs (asmExt instruction s1).memory a s1.be =
         some ((extUpd instruction t1).mem a)) := by
   cases instruction with
+  | address operation address =>
+    obtain ⟨value, h1, h2, h3⟩ := asmAddress_sim h operation address hf
+    rw [h2]
+    simp only [asmExt, h1]
+    exact h3
   | storeImm base offset value =>
     have hne : base ≠ base + 1 := by omega
     let s := LabSem.updReg (base + 1) (.word (BitVec.ofInt width value)) s1
@@ -129,14 +165,36 @@ theorem asmExt_sim (h : MemCtx p labs s1 t1) (instruction : AsmExt)
       (.addr base (BitVec.ofInt width offset)) (by rw [hs]; exact hf)
     rw [ht] at h1 h2
     rw [hs, ht] at h5
-    exact ⟨h1, h2, h5⟩
+    refine ⟨h1, h2, fun r => ?_, fun r => ?_, h5⟩
+    · have e1 : (asmExt (.storeImm base offset value) s1).regs = s1.regs := by
+        simp only [asmExt, LabSem.storeValue]; split <;> rfl
+      have e2 : (extUpd (.storeImm base offset value) t1).regs = t1.regs := by
+        simp only [extUpd, AsmSem.storeValue, writeMemWord_eq]; rfl
+      rw [e1, e2]; exact h.regs r
+    · have e1 : (asmExt (.storeImm base offset value) s1).fpRegs = s1.fpRegs := by
+        simp only [asmExt, LabSem.storeValue]; split <;> rfl
+      have e2 : (extUpd (.storeImm base offset value) t1).fpRegs = t1.fpRegs := by
+        simp only [extUpd, AsmSem.storeValue, writeMemWord_eq]; rfl
+      rw [e1, e2]; exact h.fp r
 
 theorem incPc_decClock_asmExt_eq (instruction : AsmExt) (s : LabSem.State width C F)
     (hs : s.failed = false) (hf : ¬ (asmExt instruction s).failed) :
     incPc (decClock (asmExt instruction s)) =
-      { s with memory := (asmExt instruction s).memory, pc := s.pc + 1, clock := s.clock - 1 } := by
+      { s with
+          regs := (asmExt instruction s).regs
+          fpRegs := (asmExt instruction s).fpRegs
+          memory := (asmExt instruction s).memory
+          pc := s.pc + 1
+          clock := s.clock - 1 } := by
   have hfail : (asmExt instruction s).failed = false := by simpa using hf
   cases instruction with
+  | address operation address =>
+    simp only [asmExt, asmAddress] at hf ⊢
+    cases hd : LabSem.displacement address s with
+    | none => simp [hd, LabSem.assertState] at hf
+    | some value =>
+      simp only [hd] at hf ⊢
+      exact incPc_decClock_asmInst_eq _ s hs hf
   | storeImm base offset value =>
     simp only [asmExt, LabSem.storeValue] at hfail ⊢
     split at hfail
@@ -149,9 +207,14 @@ theorem incPc_decClock_asmExt_eq (instruction : AsmExt) (s : LabSem.State width 
 theorem updPc_extUpd_eq (instruction : AsmExt) (t : AsmState width) (pc : BitVec width)
     (ht : t.failed = false) (hf : ¬ (extUpd instruction t).failed) :
     AsmSem.updPc pc (extUpd instruction t) =
-      { t with mem := (extUpd instruction t).mem, pc := pc } := by
+      { t with
+          regs := (extUpd instruction t).regs
+          fpRegs := (extUpd instruction t).fpRegs
+          mem := (extUpd instruction t).mem
+          pc := pc } := by
   have hfail : (extUpd instruction t).failed = false := by simpa using hf
   cases instruction with
+  | address operation address => exact updPc_instUpd_eq _ t pc ht hf
   | storeImm base offset value =>
     simp only [extUpd, AsmSem.storeValue, writeMemWord_eq, AsmSem.assertState] at hfail ⊢
     simp only [AsmSem.updPc]

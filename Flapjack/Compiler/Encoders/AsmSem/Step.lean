@@ -65,9 +65,18 @@ noncomputable def storeValue {width : Nat} [NeZero width] (value : BitVec width)
     (if s.be then a + BitVec.ofNat width (width / 8 - 1) else a) (width / 8) value s
   assertState (holAligned (holLOG2 (width / 8)) a) next
 
+/-- What is added to the base register. -/
+def displacement {width : Nat} [NeZero width] (address : AsmAddress) (s : AsmState width) :
+    BitVec width :=
+  match address.index with
+  | some (scale, register) => readReg register s <<< scale + BitVec.ofInt width address.offset
+  | none => BitVec.ofInt width address.offset
+
 noncomputable def extUpd {width : Nat} [NeZero width] :
     AsmExt → AsmState width → AsmState width
   | .storeImm base offset value, s => storeValue (BitVec.ofInt width value) base offset s
+  | .address operation address, s =>
+      instUpd (operation.inst address.base (displacement address s)) s
 
 /-- HOL `asm_def` (`asmSemScript.sml:237-248`): the six assembly clauses, and two for the
 instructions that HOL does not have. -/

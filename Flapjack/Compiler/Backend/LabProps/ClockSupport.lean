@@ -47,6 +47,25 @@ theorem asmInstWithClock {width : Nat} [NeZero width] {C : Type} {F : Type}
         | split
       all_goals rfl
 
+/-- As `asmInstWithClock`, for the instructions that HOL does not have. -/
+theorem asmExt_withClock {width : Nat} [NeZero width] {C F : Type} (instruction : AsmExt)
+    (s : Flapjack.Compiler.Backend.LabSem.State width C F) (clock : Nat) :
+    asmExt instruction { s with clock := clock } =
+      { asmExt instruction s with clock := clock } := by
+  cases instruction with
+  | storeImm =>
+    simp only [asmExt, storeValue, addrValue]
+    repeat' first
+      | rfl
+      | split
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    have h : displacement address { s with clock := clock } = displacement address s := rfl
+    rw [h]
+    cases displacement address s with
+    | none => rfl
+    | some value => exact asmInstWithClock _ s clock
+
 /-- Exact source addition order and arbitrary address; no validity premise. -/
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "addr_add_clock_eq"
   (words_as_type_indexed_bitvec)]

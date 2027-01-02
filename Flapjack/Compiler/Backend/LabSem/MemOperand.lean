@@ -50,12 +50,31 @@ def storeValue (value : WordLocW width) (address : HolAddr width)
       assertState (decide (target.toNat % (width / 8) = 0) && state.memDomain target)
         (updMem target value state)
 
-def asmExt (instruction : AsmExt)
+/-- What is added to the base register, `none` if the index is not a word. -/
+def displacement (address : AsmAddress)
+    (state : Flapjack.Compiler.Backend.LabSem.State width C F) : Option (BitVec width) :=
+  match address.index with
+  | some (scale, register) =>
+      match state.regs register with
+      | .word value => some (value <<< scale + BitVec.ofInt width address.offset)
+      | .loc _ _ => none
+  | none => some (BitVec.ofInt width address.offset)
+
+/-- The instruction that HOL has, with an offset that is computed. -/
+noncomputable def asmAddress (operation : AddressOp) (address : AsmAddress)
+    (state : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    Flapjack.Compiler.Backend.LabSem.State width C F :=
+  match displacement address state with
+  | some value => asmInst (operation.inst address.base value) state
+  | none => assertState false state
+
+noncomputable def asmExt (instruction : AsmExt)
     (state : Flapjack.Compiler.Backend.LabSem.State width C F) :
     Flapjack.Compiler.Backend.LabSem.State width C F :=
   match instruction with
   | .storeImm base offset value =>
       storeValue (.word (BitVec.ofInt width value)) (.addr base (BitVec.ofInt width offset)) state
+  | .address operation address => asmAddress operation address state
 
 theorem asmExtConsts (instruction : AsmExt)
     (state : Flapjack.Compiler.Backend.LabSem.State width C F) :
@@ -63,8 +82,15 @@ theorem asmExtConsts (instruction : AsmExt)
     (asmExt instruction state).code = state.code ∧
     (asmExt instruction state).clock = state.clock ∧
     (asmExt instruction state).ffi = state.ffi := by
-  cases instruction
-  simp only [asmExt, storeValue]
-  split <;> exact ⟨rfl, rfl, rfl, rfl⟩
+  cases instruction with
+  | storeImm =>
+    simp only [asmExt, storeValue]
+    split <;> exact ⟨rfl, rfl, rfl, rfl⟩
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    split
+    · have h := asmInstConsts (operation.inst address.base ‹_›) state
+      exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+    · exact ⟨rfl, rfl, rfl, rfl⟩
 
 end Flapjack.Compiler.Backend.LabSem

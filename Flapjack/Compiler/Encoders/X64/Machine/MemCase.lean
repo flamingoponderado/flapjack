@@ -539,10 +539,12 @@ theorem loadForm_loadU (r base : Nat) (off : BitVec 64) : LoadForm .loadU r base
   simp only [memOp, memLoadU, addrHOL, Flapjack.Compiler.Encoders.AsmSem.readReg, updReg]
   rfl
 
-theorem memLoadDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64)
+theorem memLoadDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (i : HolAsm 64)
+    (s1 s2 : AsmState 64)
     (sz : Nat) (hspec : LoadForm op r base off sz)
-    (hupd : asmUpd (.inst (.mem op r (.addr base off))) (s1.pc + BitVec.ofNat 64
-      (x64Target.config.encode (.inst (.mem op r (.addr base off)))).length) s1 = s2)
+    (hi : ∀ pc, asmUpd i pc s1 = updPc pc (instUpd (.mem op r (.addr base off)) s1))
+    (hupd : asmUpd i (s1.pc + BitVec.ofNat 64
+      (x64Target.config.encode i).length) s1 = s2)
     (hbe : s1.be = false) (hok : ¬ s2.failed) :
     ∀ k, k < 2 ^ sz → s1.memDomain (s1.regs base + off + BitVec.ofNat 64 k) := by
   have hfail : (readMemWord (resultWidth := 64) (s1.regs base + off) (2 ^ sz) s1).2.failed = false := by
@@ -550,16 +552,18 @@ theorem memLoadDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 : 
       rw [Bool.not_eq_true] at hok
       exact hok
     obtain ⟨g, hg⟩ := hspec s1 hbe
-    rw [← hupd] at h
-    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState] at h
+    rw [← hupd, hi] at h
+    simp only [instUpd, updPc, hg, updReg, assertState] at h
     obtain ⟨-, hf⟩ := (Bool.or_eq_false_iff).1 h
     exact hf
   exact readMemWord_domain (s1.regs base + off) (2 ^ sz) s1 hbe hfail
 
-theorem memStoreDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64)
+theorem memStoreDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (i : HolAsm 64)
+    (s1 s2 : AsmState 64)
     (sz : Nat) (hspec : memOp (width := 64) op = memStore (width := 64) (2 ^ sz))
-    (hupd : asmUpd (.inst (.mem op r (.addr base off))) (s1.pc + BitVec.ofNat 64
-      (x64Target.config.encode (.inst (.mem op r (.addr base off)))).length) s1 = s2)
+    (hi : ∀ pc, asmUpd i pc s1 = updPc pc (instUpd (.mem op r (.addr base off)) s1))
+    (hupd : asmUpd i (s1.pc + BitVec.ofNat 64
+      (x64Target.config.encode i).length) s1 = s2)
     (hbe : s1.be = false) (hok : ¬ s2.failed) :
     ∀ k, k < 2 ^ sz → s1.memDomain (s1.regs base + off + BitVec.ofNat 64 k) := by
   have hfail : (writeMemWord (valueWidth := 64) (s1.regs base + off) (2 ^ sz)
@@ -567,8 +571,8 @@ theorem memStoreDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 :
     have h : s2.failed = false := by
       rw [Bool.not_eq_true] at hok
       exact hok
-    rw [← hupd] at h
-    simp only [asmUpd, instUpd, updPc, hspec, memStore, addrHOL,
+    rw [← hupd, hi] at h
+    simp only [instUpd, updPc, hspec, memStore, addrHOL,
       Flapjack.Compiler.Encoders.AsmSem.readReg, hbe, Bool.false_eq_true, ite_false] at h
     obtain ⟨-, hf⟩ := (Bool.or_eq_false_iff).1 h
     exact hf
@@ -614,10 +618,11 @@ theorem movMR_z8_length_self (src base : Nat) (hs : src < 16) (hb : base < 16)
 
 /-! ## The load spine -/
 
-theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
+theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64) (i : HolAsm 64)
     (s1 s2 : AsmState 64) (ms : X64State) (sz : Nat) (hsz : sz < 4) (insn : X64Insn)
     (hspec : LoadForm op r base off sz)
-    (henc : x64Target.config.encode (.inst (.mem op r (.addr base off))) = encodeInsn insn)
+    (hi : ∀ pc, asmUpd i pc s1 = updPc pc (instUpd (.mem op r (.addr base off)) s1))
+    (henc : x64Target.config.encode i = encodeInsn insn)
     (hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (insn, (encodeInsn insn).length))
     (hnext : x64Next ms = { writeReg ms r (readMemN ms (2 ^ sz) (readReg ms base + off)) with
@@ -626,9 +631,9 @@ theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
     (hdom : ∀ k, k < 2 ^ sz → s1.memDomain (s1.regs base + off + BitVec.ofNat 64 k))
     (hrok : asmRegOkExact r x64Config = true) (hbok : asmRegOkExact base x64Config = true)
     (hpos : 0 < (encodeInsn insn).length)
-    (h : asmStep x64Config s1 (.inst (.mem op r (.addr base off))) s2 ∧
+    (h : asmStep x64Config s1 i s2 ∧
       targetStateRel x64Target s1 ms) :
-    CaseGoal (.inst (.mem op r (.addr base off))) s1 s2 ms := by
+    CaseGoal i s1 s2 ms := by
   have st := x64Start _ s1 s2 ms h
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
@@ -636,27 +641,27 @@ theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
   have hregb := regOk_of_asmRegOk base hbok
   obtain ⟨g, hg⟩ := hspec s1 st.be
   have hs2pc : s2.pc = s1.pc + BitVec.ofNat 64 (encodeInsn insn).length := by
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc]
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc]
     rw [henc]
   have hs2mem : ∀ a, s2.mem a = s1.mem a := by
-    rw [← st.upd]; intro a
-    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+    rw [← st.upd, hi]; intro a
+    simp only [instUpd, updPc, hg, updReg, assertState,
       readMemWord_mem_eq_direct]
   have hs2dom : s2.memDomain = s1.memDomain := by
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc, hg, updReg, assertState,
       readMemWord_memDomain]
   have hs2fp : ∀ x, s2.fpRegs x = s1.fpRegs x := by
-    rw [← st.upd]; intro x
-    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+    rw [← st.upd, hi]; intro x
+    simp only [instUpd, updPc, hg, updReg, assertState,
       readMemWord_fpRegs]
   have hs2regs : ∀ x, s2.regs x =
       (if x = r then (readMemWord (resultWidth := 64) (s1.regs base + off) (2 ^ sz) s1).1
        else s1.regs x) := by
     intro x
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc, hg, updReg, assertState,
       readMemWord_regs]
   have haddr : readReg ms base + off = s1.regs base + off := by
     rw [st.reg base hregb]
@@ -710,7 +715,7 @@ theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
     exact hpos
   exact x64RunCase _ s1 s2 ms 0 t offs h
     (by
-      show (x64Target.config.encode (.inst (.mem op r (.addr base off)))).length = offs 1
+      show (x64Target.config.encode i).length = offs 1
       rw [henc]
       rfl)
     (by rfl)
@@ -722,10 +727,11 @@ theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
 
 /-! ## The store spine -/
 
-theorem case_memStoreSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
+theorem case_memStoreSpine (op : HolMemop) (r base : Nat) (off : BitVec 64) (i : HolAsm 64)
     (s1 s2 : AsmState 64) (ms : X64State) (sz : Nat) (hsz : sz < 4) (insn : X64Insn)
     (hspec : memOp (width := 64) op = memStore (width := 64) (2 ^ sz))
-    (henc : x64Target.config.encode (.inst (.mem op r (.addr base off))) = encodeInsn insn)
+    (hi : ∀ pc, asmUpd i pc s1 = updPc pc (instUpd (.mem op r (.addr base off)) s1))
+    (henc : x64Target.config.encode i = encodeInsn insn)
     (hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (insn, (encodeInsn insn).length))
     (hnext : x64Next ms = { writeMemN ms (2 ^ sz) (readReg ms base + off) (readReg ms r) with
@@ -733,36 +739,36 @@ theorem case_memStoreSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
     (htouch : ∀ a, a ∈ x64Touched ms insn → s1.memDomain a)
     (hrok : asmRegOkExact r x64Config = true) (hbok : asmRegOkExact base x64Config = true)
     (hpos : 0 < (encodeInsn insn).length)
-    (h : asmStep x64Config s1 (.inst (.mem op r (.addr base off))) s2 ∧
+    (h : asmStep x64Config s1 i s2 ∧
       targetStateRel x64Target s1 ms) :
-    CaseGoal (.inst (.mem op r (.addr base off))) s1 s2 ms := by
+    CaseGoal i s1 s2 ms := by
   have st := x64Start _ s1 s2 ms h
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregr := regOk_of_asmRegOk r hrok
   have hregb := regOk_of_asmRegOk base hbok
   have hs2pc : s2.pc = s1.pc + BitVec.ofNat 64 (encodeInsn insn).length := by
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc]
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc]
     rw [henc]
   have hs2mem : ∀ a, s2.mem a =
       (writeMemWord (valueWidth := 64) (s1.regs base + off) (2 ^ sz) (s1.regs r) s1).mem a := by
     intro a
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hspec, memStore, addrHOL, assertState_mem,
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc, hspec, memStore, addrHOL, assertState_mem,
       Flapjack.Compiler.Encoders.AsmSem.readReg, st.be, Bool.false_eq_true, ite_false]
   have hs2dom : s2.memDomain = s1.memDomain := by
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hspec, memStore, addrHOL, assertState,
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc, hspec, memStore, addrHOL, assertState,
       writeMemWord_memDomain]
   have hs2fp : ∀ x, s2.fpRegs x = s1.fpRegs x := by
-    rw [← st.upd]; intro x
-    simp only [asmUpd, instUpd, updPc, hspec, memStore, addrHOL, assertState,
+    rw [← st.upd, hi]; intro x
+    simp only [instUpd, updPc, hspec, memStore, addrHOL, assertState,
       writeMemWord_fpRegs, st.be, Bool.false_eq_true, ite_false]
   have hs2regs : ∀ x, s2.regs x = s1.regs x := by
     intro x
-    rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hspec, memStore, addrHOL, assertState,
+    rw [← st.upd, hi]
+    simp only [instUpd, updPc, hspec, memStore, addrHOL, assertState,
       writeMemWord_regs, Flapjack.Compiler.Encoders.AsmSem.readReg, st.be, Bool.false_eq_true,
       ite_false]
   have hbm : bytesInMemoryHOL ms.pc (encodeInsn insn) ms.mem s1.memDomain := by
@@ -812,7 +818,7 @@ theorem case_memStoreSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
     exact hpos
   exact x64RunCase _ s1 s2 ms 0 t offs h
     (by
-      show (x64Target.config.encode (.inst (.mem op r (.addr base off)))).length = offs 1
+      show (x64Target.config.encode i).length = offs 1
       rw [henc]
       rfl)
     (by rfl)
@@ -864,7 +870,8 @@ theorem case_load (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movRM .z64 r base off)).length } := by
     rw [x64Next_memRM ms s1.memDomain .z64 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memLoadDomain .load r base off s1 s2 3 hspec st.upd st.be st.ok
+  have hdom := memLoadDomain .load r base off (.inst (.mem .load r (.addr base off)))
+    s1 s2 3 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movRM .z64 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -872,8 +879,9 @@ theorem case_load (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movRM .z64 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memLoadSpine .load r base off s1 s2 ms 3 (by decide) (.movRM .z64 r base off)
-    hspec henc hdec hnext htouch hdom hrok hbok hpos h
+  exact case_memLoadSpine .load r base off (.inst (.mem .load r (.addr base off))) s1 s2 ms 3
+    (by decide) (.movRM .z64 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hdom hrok hbok hpos h
 
 /-- The `loadU` constructor: the same machine instruction as `load`. The machine reads the
 eight bytes at any address, so nothing has to be known about alignment. -/
@@ -915,7 +923,8 @@ theorem case_loadU (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movRM .z64 r base off)).length } := by
     rw [x64Next_memRM ms s1.memDomain .z64 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memLoadDomain .loadU r base off s1 s2 3 hspec st.upd st.be st.ok
+  have hdom := memLoadDomain .loadU r base off (.inst (.mem .loadU r (.addr base off)))
+    s1 s2 3 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movRM .z64 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -923,8 +932,9 @@ theorem case_loadU (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movRM .z64 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memLoadSpine .loadU r base off s1 s2 ms 3 (by decide) (.movRM .z64 r base off)
-    hspec henc hdec hnext htouch hdom hrok hbok hpos h
+  exact case_memLoadSpine .loadU r base off (.inst (.mem .loadU r (.addr base off))) s1 s2 ms 3
+    (by decide) (.movRM .z64 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hdom hrok hbok hpos h
 
 /-- The `load32` constructor of `encoder_correct x64Target`. -/
 theorem case_load32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -966,7 +976,8 @@ theorem case_load32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movRM .z32 r base off)).length } := by
     rw [x64Next_memRM_z32 ms s1.memDomain r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memLoadDomain .load32 r base off s1 s2 2 hspec st.upd st.be st.ok
+  have hdom := memLoadDomain .load32 r base off (.inst (.mem .load32 r (.addr base off)))
+    s1 s2 2 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movRM .z32 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -974,8 +985,9 @@ theorem case_load32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movRM .z32 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memLoadSpine .load32 r base off s1 s2 ms 2 (by decide) (.movRM .z32 r base off)
-    hspec henc hdec hnext htouch hdom hrok hbok hpos h
+  exact case_memLoadSpine .load32 r base off (.inst (.mem .load32 r (.addr base off))) s1 s2 ms 2
+    (by decide) (.movRM .z32 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hdom hrok hbok hpos h
 
 /-- The `load16` constructor of `encoder_correct x64Target`. -/
 theorem case_load16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -1017,7 +1029,8 @@ theorem case_load16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movzxRM .z16 .z64 r base off)).length } := by
     rw [x64Next_memZXRM ms s1.memDomain .z16 .z64 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memLoadDomain .load16 r base off s1 s2 1 hspec st.upd st.be st.ok
+  have hdom := memLoadDomain .load16 r base off (.inst (.mem .load16 r (.addr base off)))
+    s1 s2 1 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movzxRM .z16 .z64 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -1025,8 +1038,9 @@ theorem case_load16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movzxRM .z16 .z64 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memLoadSpine .load16 r base off s1 s2 ms 1 (by decide) (.movzxRM .z16 .z64 r base off)
-    hspec henc hdec hnext htouch hdom hrok hbok hpos h
+  exact case_memLoadSpine .load16 r base off (.inst (.mem .load16 r (.addr base off))) s1 s2 ms 1
+    (by decide) (.movzxRM .z16 .z64 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hdom hrok hbok hpos h
 
 /-- The `load8` constructor of `encoder_correct x64Target`. -/
 theorem case_load8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -1069,7 +1083,8 @@ theorem case_load8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
           (encodeInsn (.movzxRM (.z8 true) .z64 r base off)).length } := by
     rw [x64Next_memZXRM ms s1.memDomain (.z8 true) .z64 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memLoadDomain .load8 r base off s1 s2 0 hspec st.upd st.be st.ok
+  have hdom := memLoadDomain .load8 r base off (.inst (.mem .load8 r (.addr base off)))
+    s1 s2 0 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movzxRM (.z8 true) .z64 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -1077,8 +1092,10 @@ theorem case_load8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movzxRM (.z8 true) .z64 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memLoadSpine .load8 r base off s1 s2 ms 0 (by decide)
-    (.movzxRM (.z8 true) .z64 r base off) hspec henc hdec hnext htouch hdom hrok hbok hpos h
+  exact case_memLoadSpine .load8 r base off (.inst (.mem .load8 r (.addr base off)))
+    s1 s2 ms 0 (by decide)
+    (.movzxRM (.z8 true) .z64 r base off) hspec (fun _ => rfl) henc hdec hnext htouch hdom hrok hbok
+    hpos h
 
 /-- The `store` constructor of `encoder_correct x64Target`. -/
 theorem case_store (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -1119,7 +1136,8 @@ theorem case_store (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movMR .z64 r base off)).length } := by
     rw [x64Next_memMR ms s1.memDomain .z64 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memStoreDomain .store r base off s1 s2 3 hspec st.upd st.be st.ok
+  have hdom := memStoreDomain .store r base off (.inst (.mem .store r (.addr base off)))
+    s1 s2 3 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movMR .z64 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -1127,8 +1145,9 @@ theorem case_store (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movMR .z64 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memStoreSpine .store r base off s1 s2 ms 3 (by decide) (.movMR .z64 r base off)
-    hspec henc hdec hnext htouch hrok hbok hpos h
+  exact case_memStoreSpine .store r base off (.inst (.mem .store r (.addr base off))) s1 s2 ms 3
+    (by decide) (.movMR .z64 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hrok hbok hpos h
 
 /-- The `store32` constructor of `encoder_correct x64Target`. -/
 theorem case_store32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -1170,7 +1189,8 @@ theorem case_store32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms 
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movMR .z32 r base off)).length } := by
     rw [x64Next_memMR ms s1.memDomain .z32 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memStoreDomain .store32 r base off s1 s2 2 hspec st.upd st.be st.ok
+  have hdom := memStoreDomain .store32 r base off (.inst (.mem .store32 r (.addr base off)))
+    s1 s2 2 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movMR .z32 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -1178,8 +1198,9 @@ theorem case_store32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms 
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movMR .z32 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memStoreSpine .store32 r base off s1 s2 ms 2 (by decide) (.movMR .z32 r base off)
-    hspec henc hdec hnext htouch hrok hbok hpos h
+  exact case_memStoreSpine .store32 r base off (.inst (.mem .store32 r (.addr base off))) s1 s2 ms 2
+    (by decide) (.movMR .z32 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hrok hbok hpos h
 
 /-- The `store16` constructor of `encoder_correct x64Target`. -/
 theorem case_store16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
@@ -1221,7 +1242,8 @@ theorem case_store16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms 
         pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movMR .z16 r base off)).length } := by
     rw [x64Next_memMR ms s1.memDomain .z16 r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memStoreDomain .store16 r base off s1 s2 1 hspec st.upd st.be st.ok
+  have hdom := memStoreDomain .store16 r base off (.inst (.mem .store16 r (.addr base off)))
+    s1 s2 1 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a, a ∈ x64Touched ms (.movMR .z16 r base off) → s1.memDomain a := by
     intro a ha
     have hd := hdom
@@ -1229,8 +1251,9 @@ theorem case_store16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms 
     exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
   have hpos : 0 < (encodeInsn (.movMR .z16 r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memStoreSpine .store16 r base off s1 s2 ms 1 (by decide) (.movMR .z16 r base off)
-    hspec henc hdec hnext htouch hrok hbok hpos h
+  exact case_memStoreSpine .store16 r base off (.inst (.mem .store16 r (.addr base off))) s1 s2 ms 1
+    (by decide) (.movMR .z16 r base off)
+    hspec (fun _ => rfl) henc hdec hnext htouch hrok hbok hpos h
 
 /-- The `store8` constructor of `encoder_correct x64Target`.  The decoder
 normalises the 8-bit store flag to `true` whenever a REX prefix is present, so
@@ -1289,7 +1312,8 @@ theorem case_store8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
     rw [x64Next_memMR ms s1.memDomain
       (.z8 (if 8 ≤ r ∨ 8 ≤ base then true else 3 < r)) r base off _ hdec rfl st.failed]
     rfl
-  have hdom := memStoreDomain .store8 r base off s1 s2 0 hspec st.upd st.be st.ok
+  have hdom := memStoreDomain .store8 r base off (.inst (.mem .store8 r (.addr base off)))
+    s1 s2 0 hspec (fun _ => rfl) st.upd st.be st.ok
   have htouch : ∀ a,
       a ∈ x64Touched ms (.movMR (.z8 (if 8 ≤ r ∨ 8 ≤ base then true else 3 < r)) r base off) →
       s1.memDomain a := by
@@ -1300,8 +1324,9 @@ theorem case_store8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
   have hpos : 0 < (encodeInsn (.movMR (.z8 (if 8 ≤ r ∨ 8 ≤ base then true else 3 < r))
       r base off)).length := by
     rw [hlen]; split_ifs <;> omega
-  exact case_memStoreSpine .store8 r base off s1 s2 ms 0 (by decide)
+  exact case_memStoreSpine .store8 r base off (.inst (.mem .store8 r (.addr base off)))
+    s1 s2 ms 0 (by decide)
     (.movMR (.z8 (if 8 ≤ r ∨ 8 ≤ base then true else 3 < r)) r base off)
-    hspec henc hdec hnext htouch hrok hbok hpos h
+    hspec (fun _ => rfl) henc hdec hnext htouch hrok hbok hpos h
 
 end Flapjack.Compiler.Encoders.X64

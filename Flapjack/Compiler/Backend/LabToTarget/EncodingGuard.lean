@@ -119,6 +119,8 @@ def asmRegisters {width : Nat} [NeZero width] : HolAsm width → List Nat
   | .loc register _ => [register]
   | .jumpCmpMem _ operands _ => memCompareRegisters operands
   | .ext (.storeImm base _ _) => [base]
+  | .ext (.address operation address) =>
+      operation.register :: address.base :: (address.index.map Prod.snd).toList
 
 /-- Classify a register that `asm$reg_ok` rejects: outside the register count,
 or in the target's avoid set. -/

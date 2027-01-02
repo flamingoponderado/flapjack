@@ -64,12 +64,21 @@ def instDead {width : Nat} [NeZero width] : HolInst width → Dead → Dead
       else (dead.read register).read base
   | _, _ => 0
 
+/-- The same for an instruction with an address (`LabAddr`). -/
+def addressDead (width : Nat) [NeZero width] (operation : AddressOp) (address : AsmAddress)
+    (dead : Dead) : Dead :=
+  let dead := instDead (operation.inst address.base (0 : BitVec width)) dead
+  match address.index with
+  | some (_, register) => dead.read register
+  | none => dead
+
 /-- The same for a line. `claims` has the registers that are dead at a label. -/
 def lineDead {width : Nat} [NeZero width] (claims : Lab → Dead) (line : CodeLine width)
     (dead : Dead) : Dead :=
   match line with
   | .label _ _ _ => dead
   | .asm (.asmi (.inst instruction)) _ _ => instDead instruction dead
+  | .asm (.asmi (.ext (.address operation address))) _ _ => addressDead width operation address dead
   | .labAsm (.jump target) _ _ _ => claims target
   | .labAsm (.jumpCmp _ register operand target) _ _ _ =>
       ((dead &&& claims target).read register).readOperand operand

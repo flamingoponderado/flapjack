@@ -92,5 +92,15 @@ def assembly {width : Nat} : AsmData width → DisplayExpr
       item "JumpCmpMem" [comparison c, memoryComparison operands, wordToDisplay w]
   | .ext (.storeImm base offset value) =>
       item "StoreImm" [number base, .string (toString offset), .string (toString value)]
+  | .ext (.address operation address) =>
+      let name := match operation with
+        | .load32 _ => "Load32Index"
+        | .store32 _ => "Store32Index"
+        | .lea _ => "Lea"
+      let index := match address.index with
+        | some (scale, register) => [number register, number scale]
+        | none => []
+      item name ([number operation.register, number address.base] ++ index ++
+        [.string (toString address.offset)])
 
 end Flapjack.Compiler.Backend.PresLang.Asm

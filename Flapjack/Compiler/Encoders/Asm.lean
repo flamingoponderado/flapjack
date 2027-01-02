@@ -703,6 +703,14 @@ def asmMemCompareOk {width : Nat} [NeZero width] (operator : HolCmp) (operands :
         asmAddrOffsetOkExact config (BitVec.ofInt width offset) &&
         !(operator == .test || operator == .notTest)
 
+/-- The instruction that HOL has for an address without an index. -/
+def AddressOp.inst {width : Nat} [NeZero width] (operation : AddressOp) (base : Nat)
+    (displacement : BitVec width) : HolInst width :=
+  match operation with
+  | .load32 register => .mem .load32 register (.addr base displacement)
+  | .store32 register => .mem .store32 register (.addr base displacement)
+  | .lea register => .arith (.binop .add register base (.imm displacement))
+
 /-- `config` accepts the instruction: x86-64 only, and a number of 32 bits with sign. -/
 def asmExtOk {width : Nat} [NeZero width] (instruction : AsmExt)
     (config : AsmConfigExact width) : Bool :=
@@ -711,6 +719,16 @@ def asmExtOk {width : Nat} [NeZero width] (instruction : AsmExt)
   | .storeImm base offset value =>
       asmRegOkExact base config && asmAddrOffsetOkExact config (BitVec.ofInt width offset) &&
         -(2 ^ 31) ≤ value && value < 2 ^ 31
+  | .address operation address =>
+      asmRegOkExact operation.register config && asmRegOkExact address.base config &&
+        asmAddrOffsetOkExact config (BitVec.ofInt width address.offset) &&
+        -- RSP cannot be an index, and the machine model leaves out R12.  Loads and stores without
+        -- an index are `Mem`.
+        match address.index, operation with
+        | some (scale, register), _ =>
+            asmRegOkExact register config && scale < 4 && register % 8 != 4
+        | none, .lea _ => true
+        | none, _ => false
 
 /-- HOL `asmScript$asm_ok_def` (`asmScript.sml:301-313`) over the exact `HolAsm` carrier and
     the exact `AsmConfigExact`, with two more clauses for the instructions that HOL does not

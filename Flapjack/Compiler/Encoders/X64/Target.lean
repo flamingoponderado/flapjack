@@ -189,6 +189,13 @@ def x64Ast : HolAsm 64 → List X64Insn
       [first, .jcc (x64Cmp operator) (target - BitVec.ofNat 64 ((encodeInsn first).length + 6))]
   | .ext (.storeImm base offset value) =>
       [.movMI64 (totalNum2Zreg base) (BitVec.ofInt 64 offset) (BitVec.ofInt 64 value)]
+  | .ext (.address operation address) =>
+      let op := match operation with
+        | .load32 register => .load32 (totalNum2Zreg register)
+        | .store32 register => .store32 (totalNum2Zreg register)
+        | .lea register => .lea (totalNum2Zreg register)
+      [.addr op (address.index.map fun (scale, register) => (scale, totalNum2Zreg register))
+        (totalNum2Zreg address.base) (BitVec.ofInt 64 address.offset)]
 
 /-- `x64_enc`: lower and encode, concatenating the bytes of every instruction
 in the list; an empty result becomes the one-byte failure encoding `[0]`. -/

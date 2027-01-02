@@ -3984,6 +3984,8 @@ import Flapjack.Misc.OptMmapCong
 import Flapjack.Misc.ListSubset
 import Flapjack.Compiler.Backend.LabLang
 import Flapjack.Compiler.Backend.LabFilter
+import Flapjack.Compiler.Backend.LabAddr
+import Flapjack.Compiler.Backend.LabAddr.Proofs.CodeProperties
 import Flapjack.Compiler.Backend.LabFuse
 import Flapjack.Compiler.Backend.LabFuse.Proofs.CodeProperties
 import Flapjack.Compiler.Backend.LabFuse.Proofs.Semantics
@@ -4366,6 +4368,7 @@ import Flapjack.Compiler.Encoders.X64.Machine.Congruence
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeReads
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeCongr
 import Flapjack.Compiler.Encoders.X64.Machine.MemFormDecodeProof
+import Flapjack.Compiler.Encoders.X64.Machine.AddrCase
 import Flapjack.Compiler.Encoders.X64.Machine.AddrFormDecodeProof
 import Flapjack.Compiler.Encoders.X64.Machine.MemOperandCase
 import Flapjack.Compiler.Encoders.X64.Machine.CaseBase

@@ -39,7 +39,7 @@ theorem compileCorrect_ext {width : Nat} [NeZero width] {S Q F : Type}
     simp only [lineOk, cbwToAsmHOL] at hok
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
       c29, c30, -, -, -, -, -, -, -, hs1f, ht1f, -, htpc, -⟩ := id hrel
-    obtain ⟨htf, hout, hmemrel⟩ := asmExt_sim (stateRel_memCtx hrel) e hf
+    obtain ⟨htf, hout, hregrel, hfprel, hmemrel⟩ := asmExt_sim (stateRel_memCtx hrel) e hf
     have hupd := updPc_extUpd_eq e t1 (t1.pc + BitVec.ofNat width bytes'.length) ht1f htf
     obtain ⟨l, ms2, hl⟩ := stepNopOfLine s1.ffi hrel hec (.ext e) bytes' hmem hok.1 hok.2.2 hdis
       (by simpa [asmUpd, AsmSem.updPc] using htf)
@@ -47,12 +47,15 @@ theorem compileCorrect_ext {width : Nat} [NeZero width] {S Q F : Type}
     have htrel := (hl 0).2.2.1
     simp only [asmUpd, hupd] at htrel
     have hrel' := stateRel_shiftInterfer _ _ _ _ _ _ _ l
-      (stateRel_frame hrel s1.regs s1.fpRegs (asmExt e s1).memory (s1.pc + 1) (s1.clock - 1)
-        t1.regs t1.fpRegs (extUpd e t1).mem _ htrel c30 c29 hmemrel hout
+      (stateRel_frame hrel (asmExt e s1).regs (asmExt e s1).fpRegs (asmExt e s1).memory
+        (s1.pc + 1) (s1.clock - 1) (extUpd e t1).regs (extUpd e t1).fpRegs (extUpd e t1).mem _
+        htrel hregrel hfprel hmemrel hout
         (by rw [htpc, hpos, BitVec.add_assoc, ← BitVec.ofNat_add]))
     rw [incPc_decClock_asmExt_eq e s1 hs1f hf] at hev ih
     exact compileCorrect_step
-      (s1' := { s1 with memory := (asmExt e s1).memory, pc := s1.pc + 1, clock := s1.clock - 1 })
+      (s1' := { s1 with
+          regs := (asmExt e s1).regs, fpRegs := (asmExt e s1).fpRegs
+          memory := (asmExt e s1).memory, pc := s1.pc + 1, clock := s1.clock - 1 })
       ht hec hclock (fun k => ⟨(hl k).1, (hl k).2.1⟩) (hl 0).2.2.2
       ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hrel' hev hres (ih hf)
 

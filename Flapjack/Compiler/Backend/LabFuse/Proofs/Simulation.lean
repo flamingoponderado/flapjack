@@ -1,7 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFuse.Proofs.Pairs
-public import Flapjack.Compiler.Backend.LabProps.OtherCode
+public import Flapjack.Compiler.Backend.LabFuse.Proofs.Straight
 public import Flapjack.Compiler.Backend.LabProps.CodeSafety
 
 @[expose] public section
@@ -122,6 +122,24 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
     rw [← hcode] at h1
     have easy : lineDead claims line (linesDead claims lines) = 0 → _ :=
       fun h0 => same line h1 h2 (h0 ▸ hs) ⟨_, hp1⟩
+    -- an instruction without a jump
+    have straight : ∀ {f : LabSem.State width C F → LabSem.State width C F}, Straight f line →
+        (f (withRegs r' t)).failed = (f t).failed → ((f t).failed = false → ∃ r'',
+          f (withRegs r' t) = withRegs r'' (f t) ∧ SameBut (linesDead claims lines) (f t).regs r'') →
+        ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
+          outcome (evaluate (other code' compile oracle t.clock (withRegs r' t))) := by
+      intro f hf hfail hres
+      refine hf.step (R := Eq) hf t r' code' compile oracle hclock h1 h2 (fun hf1 => ?_) (fun hf0 => ?_)
+      · have g := hf.run (other code' compile oracle t.clock (withRegs r' t)) hclock h2
+        rw [hf.other] at g
+        have hf2 : (other code' compile oracle t.clock (f (withRegs r' t))).failed = true :=
+          hfail.trans hf1
+        rw [g, hf2]
+        rfl
+      · obtain ⟨r'', he, hs'⟩ := hres hf0
+        obtain ⟨k1, k2⟩ := hf.keeps t
+        obtain ⟨extra, h⟩ := next { f t with pc := t.pc + 1, clock := t.clock - 1 } r'' _ k1 rfl hp1 hs'
+        exact ⟨r'', he, extra, h⟩
     cases line with
     | label => simp [isLabelHOL] at hl
     | asm instruction bytes len =>
@@ -131,37 +149,14 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
       | asmi instruction =>
         cases instruction with
         | inst instruction =>
-          have g2 := evaluate_inst (other code' compile oracle t.clock (withRegs r' t))
-            instruction bytes len hclock h2
-          have g1 := fun extra => evaluate_inst
-            (other t.code t.compile t.compileOracle (t.clock + extra) t)
-            instruction bytes len (hpos extra) h1
-          simp only [asmInst_other] at g1 g2
           obtain ⟨hfail, hres⟩ := asmInst_dead instruction (linesDead claims lines) t r' hs
-          cases hf : (asmInst instruction t).failed with
-          | true =>
-            have f1 : ∀ c f o k, (other c f o k (asmInst instruction t)).failed = true :=
-              fun _ _ _ _ => hf
-            have f2 : ∀ c f o k, (other c f o k (asmInst instruction (withRegs r' t))).failed = true :=
-              fun _ _ _ _ => hfail.trans hf
-            simp only [f1, f2, ↓reduceIte] at g1 g2
-            exact ⟨0, by rw [g2]; exact (congrArg outcome (g1 0)).trans rfl⟩
-          | false =>
-            have f1 : ∀ c f o k, (other c f o k (asmInst instruction t)).failed = false :=
-              fun _ _ _ _ => hf
-            have f2 : ∀ c f o k, (other c f o k (asmInst instruction (withRegs r' t))).failed = false :=
-              fun _ _ _ _ => hfail.trans hf
-            simp only [f1, f2, Bool.false_eq_true, ↓reduceIte] at g1 g2
-            obtain ⟨r'', he, hs'⟩ := hres hf
-            have c2 := asmInstConsts instruction t
-            have c3 := asmInst_frame instruction t
-            obtain ⟨extra, h⟩ := next (incPc (decClock (asmInst instruction t))) r''
-              (linesDead claims lines) c2.2.1 (by simp [incPc, decClock, c2.2.2.1])
-              (by simpa only [incPc, decClock, c2.1] using hp1) hs'
-            refine ⟨extra, ?_⟩
-            rw [g2, he]
-            refine (congrArg outcome (g1 extra)).trans (Eq.trans ?_ h)
-            simp only [incPc, decClock, other, c2.2.1, c3]
+          exact straight (straight_inst instruction bytes len) hfail hres
+        | ext instruction =>
+          cases instruction with
+          | storeImm => exact easy rfl
+          | address operation address =>
+            obtain ⟨hfail, hres⟩ := asmAddress_dead operation address (linesDead claims lines) t r' hs
+            exact straight (straight_ext _ bytes len) hfail hres
         | _ => exact easy rfl
     | labAsm instruction w bytes len =>
       cases instruction with

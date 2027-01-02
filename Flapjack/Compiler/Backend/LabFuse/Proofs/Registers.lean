@@ -183,4 +183,34 @@ theorem asmInst_dead (instruction : HolInst width) (dead : Dead) (s : LabSem.Sta
         | split
     | load16 | store16 => exact ⟨rfl, fun hf => by simp [asmInst, memOp, assertState] at hf⟩
 
+/-- What `displacement` and the instruction behind an address read. -/
+theorem addressDead_same {operation : AddressOp} {address : AsmAddress} {dead : Dead}
+    (s : LabSem.State width C F) {r' : Nat → WordLocW width}
+    (h : SameBut (addressDead width operation address dead) s.regs r') :
+    displacement address (withRegs r' s) = displacement address s ∧
+      ∀ value : BitVec width, SameBut (instDead (operation.inst address.base value) dead) s.regs r' := by
+  have hv : ∀ value : BitVec width, instDead (operation.inst address.base value) dead =
+      instDead (operation.inst address.base (0 : BitVec width)) dead := by
+    intro value; cases operation <;> rfl
+  rcases address with ⟨base, _ | ⟨scale, index⟩, offset⟩
+  · exact ⟨rfl, fun value => by rw [hv]; exact h⟩
+  · have hi : (withRegs r' s).regs index = s.regs index := h.read.2.symm
+    exact ⟨by simp only [displacement, hi], fun value => by rw [hv]; exact h.read.1⟩
+
+/-- As `asmInst_dead`, for an instruction with an address. -/
+theorem asmAddress_dead (operation : AddressOp) (address : AsmAddress) (dead : Dead)
+    (s : LabSem.State width C F) (r' : Nat → WordLocW width)
+    (h : SameBut (addressDead width operation address dead) s.regs r') :
+    (asmExt (.address operation address) (withRegs r' s)).failed =
+        (asmExt (.address operation address) s).failed ∧
+      ((asmExt (.address operation address) s).failed = false → ∃ r'',
+        asmExt (.address operation address) (withRegs r' s) =
+            withRegs r'' (asmExt (.address operation address) s) ∧
+          SameBut dead (asmExt (.address operation address) s).regs r'') := by
+  obtain ⟨hd, hs⟩ := addressDead_same s h
+  simp only [asmExt, asmAddress, hd]
+  cases displacement address s with
+  | none => exact ⟨rfl, fun hf => by simp [assertState] at hf⟩
+  | some value => exact asmInst_dead _ dead s r' (hs value)
+
 end Flapjack.Compiler.Backend.LabFuse

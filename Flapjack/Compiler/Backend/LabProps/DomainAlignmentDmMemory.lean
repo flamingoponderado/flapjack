@@ -106,6 +106,13 @@ theorem asmExtAlignDM {width : Nat} [NeZero width] {C F : Type}
     cases addrValue (.addr base (BitVec.ofInt width offset)) s with
     | none => rfl
     | some target => simp only [alignDm, updMem, assertState, alignedDomainWord hw]
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    have h : displacement address (alignDm s) = displacement address s := rfl
+    rw [h]
+    cases displacement address s with
+    | none => rfl
+    | some value => exact asmInstAlignDM _ s hw
 
 private theorem loadValueAlignDM {width : Nat} [NeZero width] {C F : Type}
     (m : HolMemop) (base : Nat) (offset : Int)

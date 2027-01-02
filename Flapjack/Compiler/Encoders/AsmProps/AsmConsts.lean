@@ -103,7 +103,18 @@ theorem asm_consts {width : Nat} [NeZero width] (i : HolAsm width) (w : BitVec w
     simp only [asmUpd]
     rw [memCompareValues_state]
     split <;> exact ⟨rfl, rfl, rfl, rfl⟩
-  | ext e => cases e with | storeImm base offset value => exact storeValue_consts _ base offset s
+  | ext e =>
+    cases e with
+    | storeImm base offset value => exact storeValue_consts _ base offset s
+    | address operation address =>
+      cases operation with
+      | load32 r =>
+        have h := memOp_consts .load32 r (.addr address.base (displacement address s)) s
+        simpa only [asmUpd, extUpd, AddressOp.inst, instUpd, updPc] using h
+      | store32 r =>
+        have h := memOp_consts .store32 r (.addr address.base (displacement address s)) s
+        simpa only [asmUpd, extUpd, AddressOp.inst, instUpd, updPc] using h
+      | lea r => exact ⟨rfl, rfl, rfl, rfl⟩
 
 @[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "asm_failed_ignore_new_pc"
   (words_as_type_indexed_bitvec)]

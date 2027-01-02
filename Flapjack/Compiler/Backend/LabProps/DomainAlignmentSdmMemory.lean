@@ -115,13 +115,21 @@ theorem asmInstAlignSDM {width : Nat} [NeZero width] {C F : Type}
 theorem asmExtAlignSDM {width : Nat} [NeZero width] {C F : Type}
     (i : AsmExt) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
     asmExt i (alignSdm s) = alignSdm (asmExt i s) := by
-  cases i
-  simp only [asmExt, storeValue, addrAlignSDM]
-  simp only [alignSdm, updMem, assertState]
-  all_goals repeat' first
-    | rfl
-    | split
-    | simp_all
+  cases i with
+  | storeImm =>
+    simp only [asmExt, storeValue, addrAlignSDM]
+    simp only [alignSdm, updMem, assertState]
+    all_goals repeat' first
+      | rfl
+      | split
+      | simp_all
+  | address operation address =>
+    simp only [asmExt, asmAddress]
+    have h : displacement address (alignSdm s) = displacement address s := rfl
+    rw [h]
+    cases displacement address s with
+    | none => rfl
+    | some value => exact asmInstAlignSDM _ s
 
 theorem memCompareAlignSDM {width : Nat} [NeZero width] {C F : Type}
     (c : HolCmp) (o : MemCompare) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
