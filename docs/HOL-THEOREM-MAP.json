@@ -40989,6 +40989,24 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
+    "hol_name": "mem_load_32_alt",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/WordSem.lean",
+    "lean_name": "memLoad32Alt",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared the full typed capture mem_load_32_alt_typed in word_sem_local_typed_probe.out: HOL mem_load_32 m dm be w (wordSemScript.sml:101-128) splits on aligned 2 w, matches Word v then Loc _, checks byte_align w in dm, takes the four get_byte results, and returns SOME of the big-endian shifts 24/16/8/0 OR word32 or little-endian shifts 0/8/16/24. Lean memLoad32Alt keeps the same binders, aligned/domain branches, memory match, four get_byte results, widening w2w as setWidth 32, and both endian shift/OR forms; the private wordOfBytes32_alt helper proves the assembly. (words_as_type_indexed_bitvec) records BitVec width with [NeZero width] and word32 as BitVec 32. Length note: HOL is 28 lines (101-128), Lean theorem is 32 lines plus the 33-line assembly helper (65 total, about 2.3x, disclosed over 2x)."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
+    "hol_name": "mem_store_32_alt",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/WordSem.lean",
+    "lean_name": "memStore32Alt",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared the full typed capture mem_store_32_alt_typed in word_sem_local_typed_probe.out: HOL mem_store_32 m dm be w hw (wordSemScript.sml:130-157) splits on aligned 2 w, matches Word v then Loc _, checks byte_align w in dm, and for be writes w2w (hw >>> 24), w2w (hw >>> 16), w2w (hw >>> 8), w2w hw at w..w+3, with the reversed little-endian order, updating byte_align w. Lean memStore32Alt keeps those binders, guards, match order, shifted bytes with BitVec shiftRight and setWidth 8, setByteHOL8 writes, and pointwise update; the private getByteHOL8_32_true/false helpers identify the shifted bytes. (words_as_type_indexed_bitvec) records BitVec width with [NeZero width] and word32 as BitVec 32. Length note: HOL is 28 lines (130-157), Lean theorem is 42 lines plus the 22-line get-byte helper pair (64 total, about 2.3x, disclosed over 2x)."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
     "hol_name": "mem_store_byte_aux_def",
     "lean_path": "Flapjack/Compiler/Backend/Semantics/WordSem.lean",
     "lean_name": "memStoreByteAuxExact",

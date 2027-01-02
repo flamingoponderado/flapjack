@@ -164,4 +164,146 @@ def writeBytearrayExact {width : Nat} [NeZero width] (address : BitVec width) :
       | some m => m
       | none => memory
 
+/-- Flapjack helper: the 32-bit little- and big-endian word assembly from four
+bytes equals the corresponding shift/OR form. -/
+private theorem wordOfBytes32_alt (be : Bool) (g0 g1 g2 g3 : BitVec 8) :
+    wordOfBytesHOL8 be (0 : BitVec 32) [g0, g1, g2, g3] =
+      if be then g0.setWidth 32 <<< 24 ||| g1.setWidth 32 <<< 16 |||
+          g2.setWidth 32 <<< 8 ||| g3.setWidth 32
+      else g0.setWidth 32 ||| g1.setWidth 32 <<< 8 |||
+          g2.setWidth 32 <<< 16 ||| g3.setWidth 32 <<< 24 := by
+  cases be with
+  | true =>
+      simp [wordOfBytesHOL8, setByteHOL8, byteIndexHOL]
+      ext i hi
+      simp [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft,
+        BitVec.getElem_setWidth]
+      match i, hi with
+      | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _
+      | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ | 14, _ | 15, _
+      | 16, _ | 17, _ | 18, _ | 19, _ | 20, _ | 21, _ | 22, _ | 23, _
+      | 24, _ | 25, _ | 26, _ | 27, _ | 28, _ | 29, _ | 30, _ | 31, _ =>
+        simp (config := { decide := true }) [BitVec.getLsbD_of_ge]
+      | n + 32, h => omega
+  | false =>
+      simp [wordOfBytesHOL8, setByteHOL8, byteIndexHOL]
+      ext i hi
+      simp [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft,
+        BitVec.getElem_setWidth]
+      match i, hi with
+      | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _
+      | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ | 14, _ | 15, _
+      | 16, _ | 17, _ | 18, _ | 19, _ | 20, _ | 21, _ | 22, _ | 23, _
+      | 24, _ | 25, _ | 26, _ | 27, _ | 28, _ | 29, _ | 30, _ | 31, _ =>
+        simp (config := { decide := true }) [BitVec.getLsbD_of_ge]
+      | n + 32, h => omega
+
+/-- Flapjack helper: the 32-bit `get_byte` at the four byte offsets in
+big-endian order equals the corresponding shifted low byte. -/
+private theorem getByteHOL8_32_true (hw : BitVec 32) :
+    getByteHOL8 (3 : BitVec 32) hw true = hw.setWidth 8 ∧
+    getByteHOL8 (2 : BitVec 32) hw true = (hw >>> 8).setWidth 8 ∧
+    getByteHOL8 (1 : BitVec 32) hw true = (hw >>> 16).setWidth 8 ∧
+    getByteHOL8 (0 : BitVec 32) hw true = (hw >>> 24).setWidth 8 := by
+  simp [getByteHOL8, byteIndexHOL]
+
+/-- Flapjack helper: the 32-bit `get_byte` at the four byte offsets in
+little-endian order equals the corresponding shifted low byte. -/
+private theorem getByteHOL8_32_false (hw : BitVec 32) :
+    getByteHOL8 (0 : BitVec 32) hw false = hw.setWidth 8 ∧
+    getByteHOL8 (1 : BitVec 32) hw false = (hw >>> 8).setWidth 8 ∧
+    getByteHOL8 (2 : BitVec 32) hw false = (hw >>> 16).setWidth 8 ∧
+    getByteHOL8 (3 : BitVec 32) hw false = (hw >>> 24).setWidth 8 := by
+  simp [getByteHOL8, byteIndexHOL]
+
+/-- Exact HOL `wordSem$mem_load_32_alt` (`wordSemScript.sml:101-128`): the
+32-bit load written with HOL's four widened bytes and endian-specific
+shift/OR assembly. Length note: HOL is 28 lines (101-128), Lean theorem is
+32 lines plus the 33-line assembly helper (65 total, about 2.3x, disclosed
+over 2x). -/
+@[hol "cakeml/compiler/backend/semantics/wordSemScript.sml" "mem_load_32_alt"
+  (words_as_type_indexed_bitvec)]
+theorem memLoad32Alt {width : Nat} [NeZero width]
+    (memory : BitVec width → WordLocW width) (domain : BitVec width → Bool)
+    (bigEndian : Bool) (address : BitVec width) :
+    memLoad32Exact memory domain bigEndian address =
+      (if riscvAlignedHOL 2 address then
+        (match memory (riscvByteAlignHOL address) with
+        | .word v =>
+          if domain (riscvByteAlignHOL address) then
+            let b0 := getByteHOL8 address v bigEndian
+            let b1 := getByteHOL8 (address + 1) v bigEndian
+            let b2 := getByteHOL8 (address + 2) v bigEndian
+            let b3 := getByteHOL8 (address + 3) v bigEndian
+            some (if bigEndian then
+              b0.setWidth 32 <<< 24 ||| b1.setWidth 32 <<< 16 |||
+                b2.setWidth 32 <<< 8 ||| b3.setWidth 32
+            else
+              b0.setWidth 32 ||| b1.setWidth 32 <<< 8 |||
+                b2.setWidth 32 <<< 16 ||| b3.setWidth 32 <<< 24)
+          else none
+        | .loc _ _ => none)
+      else none) := by
+  unfold memLoad32Exact
+  by_cases haligned : riscvAlignedHOL 2 address = true
+  · simp only [haligned]
+    cases hmem : memory (riscvByteAlignHOL address) with
+    | loc _ _ => rfl
+    | word v =>
+      by_cases hdom : domain (riscvByteAlignHOL address) = true
+      · simp only [hdom]
+        simp only [wordOfBytes32_alt]
+      · simp [hdom]
+  · simp [haligned]
+
+/-- Exact HOL `wordSem$mem_store_32_alt` (`wordSemScript.sml:130-157`): the
+32-bit store written with the endian-ordered shifted bytes at the four byte
+offsets. Length note: HOL is 28 lines (130-157), Lean theorem is 42 lines
+plus the 22-line get-byte helper pair (64 total, about 2.3x, disclosed over
+2x). -/
+@[hol "cakeml/compiler/backend/semantics/wordSemScript.sml" "mem_store_32_alt"
+  (words_as_type_indexed_bitvec)]
+theorem memStore32Alt {width : Nat} [NeZero width]
+    (memory : BitVec width → WordLocW width) (domain : BitVec width → Bool)
+    (bigEndian : Bool) (address : BitVec width) (hw : BitVec 32) :
+    memStore32Exact memory domain bigEndian address hw =
+      (if riscvAlignedHOL 2 address then
+        (match memory (riscvByteAlignHOL address) with
+        | .word v =>
+          if domain (riscvByteAlignHOL address) then
+            if bigEndian then
+              let v0 := setByteHOL8 address ((hw >>> 24).setWidth 8) v bigEndian
+              let v1 := setByteHOL8 (address + 1) ((hw >>> 16).setWidth 8) v0 bigEndian
+              let v2 := setByteHOL8 (address + 2) ((hw >>> 8).setWidth 8) v1 bigEndian
+              let v3 := setByteHOL8 (address + 3) (hw.setWidth 8) v2 bigEndian
+              some (fun a => if a = riscvByteAlignHOL address then .word v3 else memory a)
+            else
+              let v0 := setByteHOL8 address (hw.setWidth 8) v bigEndian
+              let v1 := setByteHOL8 (address + 1) ((hw >>> 8).setWidth 8) v0 bigEndian
+              let v2 := setByteHOL8 (address + 2) ((hw >>> 16).setWidth 8) v1 bigEndian
+              let v3 := setByteHOL8 (address + 3) ((hw >>> 24).setWidth 8) v2 bigEndian
+              some (fun a => if a = riscvByteAlignHOL address then .word v3 else memory a)
+          else none
+        | .loc _ _ => none)
+      else none) := by
+  unfold memStore32Exact
+  by_cases haligned : riscvAlignedHOL 2 address = true
+  · simp only [haligned]
+    cases hmem : memory (riscvByteAlignHOL address) with
+    | loc _ _ => rfl
+    | word v =>
+      by_cases hdom : domain (riscvByteAlignHOL address) = true
+      · simp only [hdom]
+        cases bigEndian with
+        | true =>
+          simp only [ite_true]
+          rw [getByteHOL8_32_true hw |>.1, getByteHOL8_32_true hw |>.2.1,
+            getByteHOL8_32_true hw |>.2.2.1, getByteHOL8_32_true hw |>.2.2.2]
+        | false =>
+          simp only [Bool.false_eq_true, ite_false]
+          rw [getByteHOL8_32_false hw |>.1, getByteHOL8_32_false hw |>.2.1,
+            getByteHOL8_32_false hw |>.2.2.1, getByteHOL8_32_false hw |>.2.2.2]
+      · simp [hdom]
+  · simp [haligned]
+
 end Flapjack

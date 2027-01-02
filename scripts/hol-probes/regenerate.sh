@@ -14075,6 +14075,7 @@ run_probe target_props_local_typed_probeScript.sml target_props_local_typed_prob
 
 run_probe word_sem_local_typed_probeScript.sml word_sem_local_typed_probe.out \
   termdep_rw_typed inst_clock_typed gc_fun_type_typed \
+  mem_load_32_alt_typed mem_store_32_alt_typed \
   "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 

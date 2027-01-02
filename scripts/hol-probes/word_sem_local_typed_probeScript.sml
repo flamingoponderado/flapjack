@@ -431,3 +431,5 @@ val _ = capture "termdep_rw_typed" "termdep_rw";
 val _ = capture "inst_clock_typed" "inst_clock";
 (* gc_fun_type: Type abbreviation *)
 val _ = type_label "gc_fun_type_typed" "wordSem" "gc_fun_type";
+val _ = emit_exported "mem_load_32_alt_typed" "mem_load_32_alt";
+val _ = emit_exported "mem_store_32_alt_typed" "mem_store_32_alt";
