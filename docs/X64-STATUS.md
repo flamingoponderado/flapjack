@@ -105,6 +105,8 @@ No `sorry`/`admit` anywhere under `Machine/`, `Backend/X64Config/`, or
     `x64CLIOutput_correct`: a successful `X64.NativeCLI.output` prints the
     rendering of a compiled tuple satisfying `NativeX64Correctness` for the
     parsed program.
+    `x64CLIOutput_correct_of_noWarning`: the same for a run without a
+    source-premise warning, without the premises on the source program.
 * `Flapjack.lean` imports `Machine/MemCase`, `Machine/FpCase`,
   `Machine/JumpCmpCase`, `Machine/Complete`, `X64Config/BackendProof`,
   `X64Config/Proofs`, `PanToTarget/X64Instance`, `Misc/MachineIeee/SignBits`,
@@ -226,8 +228,6 @@ follow-ups, not required for this port:
   checked refinement from the closed model — remains open and is tracked in
   #1238. `docs/SOUNDNESS.md` item 11 records that the parity evidence covers
   emitted bytes only and cannot establish that connection.
-* `--target=arm8` still stops at `Arm8.NativeCLI.output_ok`; an `arm8CLIOutput_correct`
-  would need the ARMv8 analogue of `X64Source.lean` and `X64NativeSourceCorrect.lean`.
 * Rebuild `cakeml/developers/bin/cake` from the pinned submodule revision so
   parity runs without the `/var/tmp` binary. This needs HOL4 built from the
   `HOL` submodule, not the unrelated `~/HOL` install.

@@ -16,8 +16,9 @@ model (`arm8_state`/`arm8_proj`) with Pancake's backend configuration.
 `isArm8MachineConfigL3`; the encoder-correctness obligation is
 `arm8EncoderCorrectL3` from `L3/CorrectnessEncoding/Complete.lean`.
 
-This is a statement about the logical compiler `compile_prog_max`; it does not
-establish that the executed `flapjack-compile` route computes that function.
+This is a statement about the logical compiler `compile_prog_max`. `Arm8Source.lean`,
+`Arm8NativeSourceCorrect.lean` and `Arm8NativeCLICorrect.lean` connect it to the executed
+`flapjack-compile --target=arm8`.
 -/
 
 namespace Flapjack.Pancake.Proofs.PanToTarget

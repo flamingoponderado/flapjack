@@ -2,7 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.RegAlloc.Executable
 public import Flapjack.Pancake.Proofs.PanToTarget.ExecutableCompileDefinitions
-public import Flapjack.Pancake.PanToTarget
+public import Flapjack.Pancake.PanToTarget.SourcePremises
 public import Flapjack.Compiler.Backend.RiscVConfig.Executable
 public import Flapjack.Compiler.Encoders.RiscV.Unsupported
 public import Flapjack.RiscV.PipelineDiagnostics
@@ -26,6 +26,8 @@ structure Output where
   declarations : List (DeclHOL 64)
   artifact : Artifact
   warnings : List StatErr
+  /-- What the correctness theorem assumes of the source program and does not hold. -/
+  failedPremises : List Pancake.PanToTarget.SourcePremise
 
 /-- The native artifact compiler without depth analysis on already parsed declarations. -/
 def compileDeclarations (declarations : List (Decl (BitVec 64))) : Artifact :=
@@ -46,7 +48,8 @@ def compileWithConfig (config : Compiler.Backend.Backend.Config) (source : Strin
       match checked.1 with
       | .error error => .error (.static error)
       | .ok _ =>
-          let declarations := Pancake.PanToTarget.mainFirstHOL (declarations.map declToHOL)
+          let source := declarations.map declToHOL
+          let declarations := Pancake.PanToTarget.mainFirstHOL source
           match compileProgAsmFastChecked Flapjack.Compiler.Encoders.RiscV.riscvUnsupported
             config riscvConfig declarations with
           | .error (.wordToStack failure) => .error (.wordStackGuard failure)
@@ -55,7 +58,8 @@ def compileWithConfig (config : Compiler.Backend.Backend.Config) (source : Strin
           | .ok artifact =>
               .ok { declarations := declarations
                     artifact := some artifact
-                    warnings := checked.2 }
+                    warnings := checked.2
+                    failedPremises := Pancake.PanToTarget.failedSourcePremises source }
 
 /-- Parse and static-check the source before invoking the native artifact compiler.
 A backend failure is a structured, located artifact error, not a bare missing

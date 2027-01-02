@@ -89,7 +89,8 @@ def render (format : Format) (bytes : List (BitVec 8))
         fun entry => s!"{entry.label} {entry.address.toNat} " ++ hexBytes entry.bytes ++ "\n")
 
 /-- The whole native CLI run on source text: the warnings and standard output, or the error
-message. Parse and static errors and backend failure are errors. -/
+message. The warnings are those of the static check, then the failed premises of the
+correctness theorem. Parse and static errors and backend failure are errors. -/
 def output (format : Format) (source : String) : Except String (List String × String) :=
   match RiscV.NativeSource.compile source with
   | .error error => .error (sourceRiscVImageErrorDescription error)
@@ -97,7 +98,8 @@ def output (format : Format) (source : String) : Except String (List String × S
       match out.artifact with
       | none => .error "native backend compilation failed"
       | some (bytes, bitmaps, config) =>
-          .ok (out.warnings.map (fun warning => s!"{repr warning}"),
+          .ok (out.warnings.map (fun warning => s!"{repr warning}") ++
+              out.failedPremises.map Pancake.PanToTarget.SourcePremise.warning,
             render format bytes bitmaps config)
 
 /-- Adapter projection: a successful native CLI run comes from a successful
@@ -111,7 +113,9 @@ theorem output_ok {format : Format} {source : String} {warnings : List String} {
         (config : Backend.Config),
       RiscV.NativeSource.compile source = .ok out ∧
       out.artifact = some (bytes, bitmaps, config) ∧
-      text = render format bytes bitmaps config := by
+      text = render format bytes bitmaps config ∧
+      warnings = out.warnings.map (fun warning => s!"{repr warning}") ++
+        out.failedPremises.map Pancake.PanToTarget.SourcePremise.warning := by
   unfold output at succeeded
   split at succeeded
   · simp at succeeded
@@ -120,6 +124,7 @@ theorem output_ok {format : Format} {source : String} {warnings : List String} {
     · simp at succeeded
     · rename_i bytes bitmaps config result
       simp only [Except.ok.injEq, Prod.mk.injEq] at succeeded
-      exact ⟨out, bytes, bitmaps, config, compiled, result, succeeded.2.symm⟩
+      exact ⟨out, bytes, bitmaps, config, compiled, result, succeeded.2.symm,
+        succeeded.1.symm⟩
 
 end Flapjack.RiscV.NativeCLI

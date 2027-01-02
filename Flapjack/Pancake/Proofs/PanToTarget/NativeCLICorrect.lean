@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Proofs.PanToTarget.NativeSourceCorrect
+public import Flapjack.Pancake.Proofs.PanToTarget.SourcePremises
 public import Flapjack.RiscV.NativeCLIAdapter
 
 @[expose] public section
@@ -99,7 +100,7 @@ theorem nativeCLIOutput_correct {format : RiscV.NativeCLI.Format} {source : Stri
         (some (bytes, bitmaps, { config with symbols := notFoundSymbols config }),
           nativeSourceLogicalBound out) ∧
       NativeRiscVCorrectness parsed out := by
-  obtain ⟨out, bytes, bitmaps, config, compiled, result, rendered⟩ :=
+  obtain ⟨out, bytes, bitmaps, config, compiled, result, rendered, -⟩ :=
     RiscV.NativeCLI.output_ok succeeded
   obtain ⟨parsed, parsedEq, -, -⟩ := nativeSourceCompile_ok compiled
   refine ⟨parsed, out, bytes, bitmaps, config, parsedEq, compiled, result, rendered, ?_, ?_⟩
@@ -108,5 +109,38 @@ theorem nativeCLIOutput_correct {format : RiscV.NativeCLI.Format} {source : Stri
       cbspace data_sp start hmc hasMain premises
     exact nativeSourceCompile_correct parsed compiled parsedEq mc bytes' bitmaps' c' stack_max s ms
       globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc hasMain premises
+
+/-- Default CLI correctness for a run without a source-premise warning: if `succeeded` printed none
+of the warnings of `SourcePremise`, the printed text renders a compiled artifact that satisfies
+`CheckedSourceCorrectness` for the parsed program. So the reader does not have to check the
+theorem's premises on the source program (Flapjack-specific; no HOL original). -/
+theorem nativeCLIOutput_correct_of_noWarning {format : RiscV.NativeCLI.Format} {source : String}
+    {warnings : List String} {text : String}
+    (succeeded : RiscV.NativeCLI.output format source = .ok (warnings, text))
+    (noWarning : ∀ premise : Pancake.PanToTarget.SourcePremise, premise.warning ∉ warnings) :
+    ∃ (parsed : List (Decl (BitVec 64))) (out : RiscV.NativeSource.Output)
+        (bytes : List (BitVec 8)) (bitmaps : List (BitVec 64)) (config : Backend.Config),
+      Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed ∧
+      RiscV.NativeSource.compile source = .ok out ∧
+      out.artifact = some (bytes, bitmaps, config) ∧
+      text = RiscV.NativeCLI.render format bytes bitmaps config ∧
+      CheckedSourceCorrectness isRiscvMachineConfig pancakeRiscVBackendConfig
+        (parsed.map declToHOL) out.declarations out.artifact (nativeSourceLogicalBound out) := by
+  obtain ⟨parsed, out, bytes, bitmaps, config, parsedEq, compiled, result, rendered, -, correct⟩ :=
+    nativeCLIOutput_correct succeeded
+  refine ⟨parsed, out, bytes, bitmaps, config, parsedEq, compiled, result, rendered, ?_⟩
+  obtain ⟨out', -, -, -, compiled', -, -, warningsEq⟩ := RiscV.NativeCLI.output_ok succeeded
+  cases Except.ok.inj (compiled.symm.trans compiled')
+  have noFailure : out.failedPremises = [] := by
+    refine List.eq_nil_iff_forall_not_mem.mpr fun premise member => noWarning premise ?_
+    rw [warningsEq]
+    exact List.mem_append_right _ (List.mem_map_of_mem member)
+  obtain ⟨declsEq, failedEq⟩ := nativeSourceCompile_failedPremises compiled parsedEq
+  obtain ⟨hasMain, good, params, names, eids⟩ := sourcePremises_of_check (failedEq ▸ noFailure)
+  rw [← declsEq] at good params names eids
+  intro σ mc bytes' bitmaps' c' stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi
+    cbspace data_sp start hmc ⟨h1, h2, h3, h4, h5, rest⟩
+  exact correct mc bytes' bitmaps' c' stack_max s ms globals_size heap_len adj_ptr2 adj_ptr4 ffi
+    cbspace data_sp start hmc hasMain ⟨h1, h2, good, params, names, h3, h4, h5, eids, rest⟩
 
 end Flapjack.Pancake.Proofs.PanToTarget
