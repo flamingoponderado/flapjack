@@ -33,8 +33,8 @@ every oracle entry is the final lab configuration with the empty
 theorem panToTargetCompilerOracleOk {width : Nat} [NeZero width] {layout : Nat → Nat → Nat}
     (ac : AsmConfigExact width) (lc ltconf : LabToTarget.Config)
     (lprog : LabSem.LabProgHOL width) (bytes : List (BitVec 8)) (ffis : List HolFfiName)
-    (regNames : Spt Nat) (jump : Bool) (off : BitVec width × BitVec width) (sp : Nat)
-    (hcompile : LabToTarget.compile ac lc lprog = some (bytes, ltconf))
+    (foreign : LabFuse.Dead) (regNames : Spt Nat) (jump : Bool) (off : BitVec width × BitVec width) (sp : Nat)
+    (hcompile : LabToTarget.compile ac foreign lc lprog = some (bytes, ltconf))
     (hpos : lc.pos = 0) (hffi : ltconf.ffiNames = some ffis) :
     compilerOracleOk (fun _ => (ltconf, StackToLab.compileNoStubs layout regNames jump off sp []))
       ltconf.labels bytes.length ac ffis := by
@@ -59,7 +59,7 @@ theorem compileProgMax_some {width : Nat} [NeZero width] {S Q : Type}
       WordToWord.compile c.wordToWordConf mc.target.config
         (panToWordCompileProgHOL mc.target.config.isa panCode) = (col, wprog) ∧
       WordToStack.Native.compileNative mc.target.config false wprog = (bitmaps, wconf, fs, p) ∧
-      LabToTarget.compile mc.target.config c.labConf
+      LabToTarget.compile mc.target.config (LabFuse.notForeign c.stackConf.regNames) c.labConf
         (StackToLab.compile c.stackConf c.dataConf
           (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
           (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
@@ -80,7 +80,8 @@ theorem compileProgMax_some {width : Nat} [NeZero width] {S Q : Type}
   obtain ⟨bm, wconf, fs, p⟩ := st
   simp only [Backend.fromStack, Backend.fromLab, Prod.mk.injEq] at h
   obtain ⟨hl, hmax⟩ := h
-  generalize hlab : LabToTarget.compile mc.target.config c.labConf _ = out at hl
+  generalize hlab : LabToTarget.compile mc.target.config
+    (LabFuse.notForeign c.stackConf.regNames) c.labConf _ = out at hl
   rcases out with _ | ⟨bytes', ltconf⟩
   · simp [Backend.attachBitmaps] at hl
   · simp only [Backend.attachBitmaps, Option.some.injEq, Prod.mk.injEq] at hl

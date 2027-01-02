@@ -57,7 +57,7 @@ example : view (threadJumps [⟨1, [jump 1 1, lab 1 1, halt, lab 1 1, jump 1 2, 
 
 /-- Code that installs code is left alone. -/
 example : let code : List (Section (CodeLine 64)) := [⟨1, [jump 1 1, lab 1 1, jump 1 2, lab 1 2, install]⟩]
-    view (prepare x64Config code) = view code := by
+    view (prepare x64Config 0 code) = view code := by
   decide +kernel
 
 end Flapjack.Test.LabThread

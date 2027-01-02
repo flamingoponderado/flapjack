@@ -176,13 +176,13 @@ def compileLabWithReason {width : Nat} [NeZero width] (asmConf : AsmConfigExact 
 /-- Located sibling of `compile_def`: the reviewed result on success, a located
 failure otherwise. -/
 def compileWithReason {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
-    (c : Config)
+    (foreign : LabFuse.Dead) (c : Config)
     (secList : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
     Except LabLoweringFailure (List (BitVec 8) × Config) :=
-  match compile asmConf c secList with
+  match compile asmConf foreign c secList with
   | some result => .ok result
-  | none => .error (diagnoseCompileLab asmConf c (LabThread.prepare asmConf secList))
+  | none => .error (diagnoseCompileLab asmConf c (LabThread.prepare asmConf foreign secList))
 
 /-- The located sibling succeeds exactly when `compile_lab_def` succeeds, with
 the same tuple; proved from the definition. -/
@@ -197,11 +197,11 @@ theorem compileLabWithReason_toOption {width : Nat} [NeZero width]
 /-- The located sibling succeeds exactly when `compile_def` succeeds, with the
 same tuple; proved from the definition. -/
 theorem compileWithReason_toOption {width : Nat} [NeZero width]
-    (asmConf : AsmConfigExact width) (c : Config)
+    (asmConf : AsmConfigExact width) (foreign : LabFuse.Dead) (c : Config)
     (secList : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
-    (compileWithReason asmConf c secList).toOption = compile asmConf c secList := by
+    (compileWithReason asmConf foreign c secList).toOption = compile asmConf foreign c secList := by
   unfold compileWithReason
-  cases compile asmConf c secList <;> rfl
+  cases compile asmConf foreign c secList <;> rfl
 
 end Flapjack.Compiler.Backend.LabToTarget

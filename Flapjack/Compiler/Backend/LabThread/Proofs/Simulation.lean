@@ -232,7 +232,7 @@ theorem threadJumps_simulation (n : Nat) : ∀ (t : LabSem.State width C F)
       rw [h] at hats
       exact step_same t (threadJumps t.code) compile oracle hclock hat hats
         (fun w bytes len h => hno _ _ _ _ (h ▸ hat)) hloc
-        (getLabAfter_mapLines hkeep t.pc t.code) (fun t' hcode hc _ => next t' hcode hc)
+        (getLabAfter_mapLines hkeep t.pc t.code) (fun t' hstep _ => next t' hstep.code hstep.clock)
     cases line with
     | label => exact same rfl
     | asm => exact same rfl

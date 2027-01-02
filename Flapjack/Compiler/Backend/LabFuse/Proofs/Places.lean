@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFuse.Proofs.Registers
+public import Flapjack.Compiler.Backend.LabProps.CodeAddresses
+public import Flapjack.Compiler.Backend.LabThread.Proofs.Semantics
 public import Flapjack.Compiler.Backend.LabSem.Navigation
 
 @[expose] public section
@@ -16,13 +18,14 @@ are dead there.
 namespace Flapjack.Compiler.Backend.LabFuse
 
 open Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabSem
+open Flapjack.Compiler.Backend.LabProps
 open Flapjack.Compiler.Encoders.Asm Flapjack
 
 variable {width : Nat} [NeZero width]
 
 /-! ## The relation -/
 
-inductive FusedLines (config : AsmConfigExact width) (claims : Lab → Dead) :
+inductive FusedLines (config : AsmConfigExact width) (claims : Claims) :
     List (CodeLine width) → List (CodeLine width) → Prop
   | nil : FusedLines config claims [] []
   | same (line : CodeLine width) {lines lines' : List (CodeLine width)} :
@@ -32,7 +35,7 @@ inductive FusedLines (config : AsmConfigExact width) (claims : Lab → Dead) :
       FusedLines config claims lines lines' →
       FusedLines config claims (first :: second :: lines) (new :: skipLine :: lines')
 
-inductive FusedCode (config : AsmConfigExact width) (claims : Lab → Dead) :
+inductive FusedCode (config : AsmConfigExact width) (claims : Claims) :
     LabProgHOL width → LabProgHOL width → Prop
   | nil : FusedCode config claims [] []
   | cons (k : Nat) {lines lines' : List (CodeLine width)} {rest rest' : LabProgHOL width} :
@@ -40,7 +43,7 @@ inductive FusedCode (config : AsmConfigExact width) (claims : Lab → Dead) :
       FusedCode config claims (⟨k, lines⟩ :: rest) (⟨k, lines'⟩ :: rest')
 
 /-- The possible replacements. -/
-theorem fusePair_cases {config : AsmConfigExact width} {claims : Lab → Dead}
+theorem fusePair_cases {config : AsmConfigExact width} {claims : Claims}
     {first second new : CodeLine width} {dead : Dead}
     (h : fusePair config claims first second dead = some new) :
     (∃ operator loaded base offset bytes1 len1 comparison register operand target w bytes len
@@ -78,7 +81,7 @@ theorem fusePair_cases {config : AsmConfigExact width} {claims : Lab → Dead}
     · simp at h
   · simp at h
 
-theorem fusePair_noLabel {config : AsmConfigExact width} {claims : Lab → Dead}
+theorem fusePair_noLabel {config : AsmConfigExact width} {claims : Claims}
     {first second new : CodeLine width} {dead : Dead}
     (h : fusePair config claims first second dead = some new) :
     isLabelHOL first = false ∧ isLabelHOL second = false ∧ isLabelHOL new = false := by
@@ -87,7 +90,7 @@ theorem fusePair_noLabel {config : AsmConfigExact width} {claims : Lab → Dead}
     ⟨_, _, _, _, _, _, _, _, rfl, rfl, rfl, _⟩ <;> exact ⟨rfl, rfl, rfl⟩
 
 /-- A new instruction is not the second one of a pair. -/
-theorem fusePair_new {config : AsmConfigExact width} {claims : Lab → Dead}
+theorem fusePair_new {config : AsmConfigExact width} {claims : Claims}
     {first second new : CodeLine width} {dead : Dead}
     (h : fusePair config claims first second dead = some new) (line : CodeLine width) (dead' : Dead) :
     fusePair config claims line new dead' = none := by
@@ -95,7 +98,7 @@ theorem fusePair_new {config : AsmConfigExact width} {claims : Lab → Dead}
     ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rfl, _⟩ |
     ⟨_, _, _, _, _, _, _, _, _, _, rfl, _⟩ <;> unfold fusePair <;> split <;> simp_all
 
-theorem fuseLines_fused (config : AsmConfigExact width) (claims : Lab → Dead)
+theorem fuseLines_fused (config : AsmConfigExact width) (claims : Claims)
     (lines : List (CodeLine width)) : FusedLines config claims lines (fuseLines config claims lines) := by
   have h : FusedLines config claims lines
         (lines.foldr (fuseStep config claims) ⟨[], 0, 0⟩).lines ∧
@@ -127,24 +130,33 @@ theorem fuseLines_fused (config : AsmConfigExact width) (claims : Lab → Dead)
 /-! ## The claims -/
 
 /-- The claims for the labels in these lines hold, if the claims for the targets do. -/
-def Checked (claims : Lab → Dead) : List (CodeLine width) → Prop
+def Checked (claims : Claims) : List (CodeLine width) → Prop
   | [] => True
   | .label s l _ :: lines =>
       (∀ x, (claims (.lab s l)).getLsbD x = true → (linesDead claims lines).getLsbD x = true) ∧
         Checked claims lines
   | _ :: lines => Checked claims lines
 
-theorem Checked.tail {claims : Lab → Dead} {line : CodeLine width} {lines : List (CodeLine width)}
+theorem Checked.tail {claims : Claims} {line : CodeLine width} {lines : List (CodeLine width)}
     (h : Checked claims (line :: lines)) : Checked claims lines := by
   cases line with
   | label => exact h.2
   | _ => exact h
 
-theorem checkClaims_checked {claims : Lab → Dead} {code : LabProgHOL width}
-    (h : checkClaims claims code = true) : ∀ sec ∈ code, Checked claims sec.lines := by
-  intro sec hsec
-  have h := List.all_eq_true.mp h sec hsec
-  revert h
+/-- The claims for the labels and for the start of a section hold, if the claims for the targets do. -/
+def CheckedSection (claims : Claims) (sec : Section (CodeLine width)) : Prop :=
+  (∀ x, (claims (.lab sec.sectionId 0)).getLsbD x = true →
+    (linesDead claims sec.lines).getLsbD x = true) ∧ Checked claims sec.lines
+
+theorem and_not_zero {d1 d2 : Dead} (h : (d1 &&& ~~~d2 == 0) = true) (x : Nat)
+    (hx : d1.getLsbD x = true) : d2.getLsbD x = true := by
+  have hz := congrArg (BitVec.getLsbD · x) (beq_iff_eq.mp h)
+  simp only [BitVec.getLsbD_and, hx, Bool.true_and, BitVec.getLsbD_not] at hz
+  have hlt : x < 16 := BitVec.lt_of_getLsbD hx
+  simpa [hlt] using hz
+
+theorem checkSection_checked {claims : Claims} {sec : Section (CodeLine width)}
+    (h : checkSection claims sec = true) : CheckedSection claims sec := by
   have main : ∀ lines : List (CodeLine width), ∀ acc, acc = lines.foldr
       (fun line (acc : Bool × Dead) =>
         match line with
@@ -161,18 +173,35 @@ theorem checkClaims_checked {claims : Lab → Dead} {code : LabProgHOL width}
       cases line with
       | label s l len =>
         refine ⟨h1, fun h => ?_⟩
-        simp only [Bool.and_eq_true, beq_iff_eq] at h
+        rw [Bool.and_eq_true] at h
         refine ⟨fun x hx => ?_, h2 h.1⟩
-        have hz := congrArg (BitVec.getLsbD · x) h.2
-        rw [h1] at hz
-        simp only [BitVec.getLsbD_and, hx, Bool.true_and, BitVec.getLsbD_not] at hz
-        have hlt : x < 16 := BitVec.lt_of_getLsbD hx
-        simpa [hlt] using hz
+        rw [← h1]
+        exact and_not_zero h.2 x hx
       | asm => exact ⟨congrArg (lineDead claims _) h1, h2⟩
       | labAsm => exact ⟨congrArg (lineDead claims _) h1, h2⟩
-  exact (main sec.lines _ rfl).2
+  obtain ⟨h1, h2⟩ := main sec.lines _ rfl
+  unfold checkSection at h
+  rw [Bool.and_eq_true] at h
+  exact ⟨fun x hx => by rw [← h1]; exact and_not_zero h.2 x hx, h2 h.1⟩
 
-theorem find_zero (map : ClaimMap) (s : Nat) : map.find (.lab s 0) = 0 := rfl
+/-- The claim for the code addresses holds at this label. -/
+def Claims.Covers (claims : Claims) (a b : Nat) : Prop :=
+  ∀ x, claims.named.getLsbD x = true → (claims (.lab a b)).getLsbD x = true
+
+theorem checkClaims_checked {claims : Claims} {code : LabProgHOL width}
+    (h : checkClaims claims code = true) :
+    (∀ sec ∈ code, CheckedSection claims sec) ∧ LabelsMade claims.Covers code := by
+  have h := List.all_eq_true.mp h
+  simp only [Bool.and_eq_true] at h
+  refine ⟨fun sec hsec => checkSection_checked (h sec hsec).1, fun pc w bytes len => ?_⟩
+  have named : ∀ line, asmFetchAux pc code = some line → namedLine claims line = true := by
+    intro line hat
+    obtain ⟨sec, hsec, hline⟩ := ((LabThread.fetch_iff code line).mp ⟨pc, hat⟩).2
+    exact List.all_eq_true.mp (h sec hsec).2 line hline
+  refine ⟨fun register a b hat x hx => and_not_zero (named _ hat) x hx, fun target hat a b x hx => ?_⟩
+  have h0 : claims.named = 0 := beq_iff_eq.mp (named _ hat)
+  rw [h0] at hx
+  simp at hx
 
 /-! ## Positions -/
 
@@ -196,7 +225,7 @@ theorem fetch_succ {line : CodeLine width} (h : isLabelHOL line = false) (n k : 
   rfl
 
 /-- What both codes have from a position on. -/
-structure Place (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+structure Place (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (pc k : Nat) (lines lines' : List (CodeLine width)) (rest rest' : LabProgHOL width) : Prop where
   ofLines : FusedLines config claims lines lines'
   ofRest : FusedCode config claims rest rest'
@@ -204,12 +233,12 @@ structure Place (config : AsmConfigExact width) (claims : Lab → Dead) (code co
   new : ∀ n, asmFetchAux (pc + n) code' = asmFetchAux n (⟨k, lines'⟩ :: rest')
 
 /-- A position that is not in the middle of a replaced pair, with the dead registers there. -/
-def At (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+def At (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (pc : Nat) (dead : Dead) : Prop :=
   ∃ k lines lines' rest rest', dead = linesDead claims lines ∧
     Place config claims code code' pc k lines lines' rest rest'
 
-variable {config : AsmConfigExact width} {claims : Lab → Dead} {code code' : LabProgHOL width}
+variable {config : AsmConfigExact width} {claims : Claims} {code code' : LabProgHOL width}
 
 theorem Place.next {pc k : Nat} {line line' : CodeLine width} {lines lines' : List (CodeLine width)}
     {rest rest' : LabProgHOL width}
@@ -240,7 +269,7 @@ theorem at_start (h : FusedCode config claims code code') : ∃ dead, At config 
 
 /-- What is at a position: nothing, the same line in both, or a replaced pair. `Same` says that two
 values agree except for dead registers. -/
-inductive View (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+inductive View (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (pc : Nat) (Same : Dead → Prop) : Prop
   | nothing : asmFetchAux pc code = none → asmFetchAux pc code' = none →
       View config claims code code' pc Same
@@ -351,19 +380,20 @@ theorem locToPc_start {a b k : Nat} (hk : k = a ∧ b = 0) (lines : List (CodeLi
   | cons line lines => cases line <;> rw [locToPc, ite_eq_left hk] <;> simp
 
 /-- The dead registers at the position of a label contain the claim for it. -/
-def Found (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+def Found (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (a b : Nat) : Prop :=
   locToPc a b code' = locToPc a b code ∧ ∀ pc, locToPc a b code = some pc →
     ∃ dead, At config claims code code' pc dead ∧
       ∀ x, (claims (.lab a b)).getLsbD x = true → dead.getLsbD x = true
 
-theorem found (hclaims : ∀ s, claims (.lab s 0) = 0) (h : FusedCode config claims code code')
-    (hc : ∀ sec ∈ code, Checked claims sec.lines) (a b : Nat) : Found config claims code code' a b := by
+theorem found (h : FusedCode config claims code code')
+    (hc : ∀ sec ∈ code, CheckedSection claims sec) (a b : Nat) : Found config claims code code' a b := by
   induction h with
   | nil => exact ⟨rfl, fun pc h => by simp [locToPc] at h⟩
   | @cons k lines lines' rest rest' hlines hrest ih =>
     replace ih := ih fun sec hsec => hc sec (.tail _ hsec)
-    replace hc : Checked claims lines := hc _ (.head _)
+    have hsection : CheckedSection claims ⟨k, lines⟩ := hc _ (.head _)
+    replace hc : Checked claims lines := hsection.2
     have here : ∀ {lines lines'}, FusedLines config claims lines lines' →
         At config claims (⟨k, lines⟩ :: rest) (⟨k, lines'⟩ :: rest') 0 (linesDead claims lines) :=
       fun hlines => ⟨k, _, _, _, _, rfl, hlines, hrest, fun n => by rw [Nat.zero_add],
@@ -372,9 +402,11 @@ theorem found (hclaims : ∀ s, claims (.lab s 0) = 0) (h : FusedCode config cla
     · refine ⟨by rw [locToPc_start hk, locToPc_start hk], fun pc hpc => ?_⟩
       rw [locToPc_start hk] at hpc
       obtain rfl := Option.some.inj hpc
-      refine ⟨_, here hlines, fun x hx => ?_⟩
-      rw [hk.2, hclaims] at hx
-      simp at hx
+      refine ⟨_, here hlines, fun x hx => hsection.1 x ?_⟩
+      rw [hk.1]
+      rw [hk.2] at hx
+      exact hx
+    clear hsection
     induction hlines with
     | nil =>
       have h1 : ∀ rest, locToPc (width := width) a b (⟨k, []⟩ :: rest) = locToPc a b rest := by

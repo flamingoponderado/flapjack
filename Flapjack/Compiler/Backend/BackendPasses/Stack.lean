@@ -47,7 +47,9 @@ def captureStack (asm : AsmConfigExact 64) (config : Backend.Config)
     (StackToLab.isGenGc config.dataConf.gcKind) maxHeap sp BvlToBvi.initGlobalsLocation allocated
   let named := StackNames.compileHOL config.stackConf.regNames removed
   let lab := named.map (StackToLab.progToSectionHOL config.stackConf.layout)
-  ⟨stack, rawCall, allocated, removed, named, lab, LabThread.prepare asm lab, bitmaps, wordConfig, frames, word.names⟩
+  ⟨stack, rawCall, allocated, removed, named, lab, 
+    LabThread.prepare asm (LabFuse.notForeign config.stackConf.regNames) lab,
+    bitmaps, wordConfig, frames, word.names⟩
 
 /-- The captured labelled program is the ordinary stack-to-lab result. -/
 theorem captureStack_lab (asm : AsmConfigExact 64) (config : Backend.Config)

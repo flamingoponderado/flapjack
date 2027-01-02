@@ -121,7 +121,7 @@ private theorem hFilter : filterSkip (width := 64) compileSkipCode = loopCode :=
 
 /-- `compile` also threads jumps and uses operands in memory, which HOL's does not; this program is
 a loop of one jump, so nothing changes and the HOL observation stays valid. -/
-private theorem hPrepare : Flapjack.Compiler.Backend.LabThread.prepare (width := 64) cfg compileSkipCode = loopCode := by
+private theorem hPrepare : Flapjack.Compiler.Backend.LabThread.prepare (width := 64) cfg 0 compileSkipCode = loopCode := by
   decide +kernel
 
 -- ListSubsetTrue
@@ -191,7 +191,7 @@ example : compileLab cfg (mkCfg none) callCode = none := by
   rfl
 
 -- CompileSkip
-example : compile cfg lcfg compileSkipCode = loopResult := by
+example : compile cfg 0 lcfg compileSkipCode = loopResult := by
   simp only [compile, compileLab, mkCfg, lcfg, hPrepare, hFind, hRemove, hProg, hSymbols,
     hShmem]
   rfl

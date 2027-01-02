@@ -51,7 +51,7 @@ private def branch (r l : Nat) : CodeLine 64 :=
 private def halt : CodeLine 64 := .labAsm .halt 0 [] 0
 private def install : CodeLine 64 := .labAsm .install 0 [] 0
 
-private def folded (lines : List (CodeLine 64)) := view (fold x64Config [⟨1, lines⟩])
+private def folded (lines : List (CodeLine 64)) := view (fold x64Config 0 [⟨1, lines⟩])
 private def same (lines : List (CodeLine 64)) : Prop := folded lines = view [⟨1, lines⟩]
 private instance (lines : List (CodeLine 64)) : Decidable (same lines) :=
   inferInstanceAs (Decidable (_ = _))
@@ -107,13 +107,13 @@ example : same ([shift 0 4, mem .load32 3 0 0] ++ tail) := by decide +kernel
 example : same ([shift 0 2, add 0 2, mem .load32 3 0 8] ++ tail ++ [install]) := by decide +kernel
 
 /-- Not for a target that is not x86-64. -/
-example : view (fold { x64Config with isa := .riscv }
+example : view (fold { x64Config with isa := .riscv } 0
       [⟨1, [shift 0 2, add 0 2, mem .load32 3 0 8] ++ tail⟩]) =
     view [⟨1, [shift 0 2, add 0 2, mem .load32 3 0 8] ++ tail⟩] := by decide +kernel
 
 /-- Nothing relies on the choice of what is postponed: a wrong one is refused. Here register 0 is
 stored, and its value is postponed. -/
-example : (applyLines x64Config (fun _ => 0) [] [true]
-    (annotate (fun _ => 0) [shift 0 2, mem .store 0 2 0, halt])).isNone := by decide +kernel
+example : (applyLines x64Config ⟨fun _ => 0, 0, 0⟩ [] [true]
+    (annotate ⟨fun _ => 0, 0, 0⟩ [shift 0 2, mem .store 0 2 0, halt])).isNone := by decide +kernel
 
 end Flapjack.Test.LabAddr

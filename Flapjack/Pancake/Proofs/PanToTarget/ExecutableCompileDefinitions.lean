@@ -133,7 +133,8 @@ theorem fromStack_names_eq {width : Nat} [NeZero width] {Bitmaps : Type}
     Flapjack.Compiler.Backend.Backend.fromLab
     Flapjack.Compiler.Backend.Backend.attachBitmaps
   dsimp only
-  cases h : LabToTarget.compile asmConf config.labConf
+  cases h : LabToTarget.compile asmConf (LabFuse.notForeign config.stackConf.regNames)
+    config.labConf
       (StackToLab.compile config.stackConf config.dataConf
         (2 * DataToWord.maxHeapLimit width config.dataConf - 1)
         (asmConf.regCount - (asmConf.avoidRegs.length + 3)) asmConf.addrOffset program) with
@@ -155,7 +156,8 @@ theorem fromStack_ln_eq_names {width : Nat} [NeZero width] {Bitmaps : Type}
     Flapjack.Compiler.Backend.Backend.fromLab
     Flapjack.Compiler.Backend.Backend.attachBitmaps
   dsimp only
-  cases h : LabToTarget.compile asmConf config.labConf
+  cases h : LabToTarget.compile asmConf (LabFuse.notForeign config.stackConf.regNames)
+    config.labConf
       (StackToLab.compile config.stackConf config.dataConf
         (2 * DataToWord.maxHeapLimit width config.dataConf - 1)
         (asmConf.regCount - (asmConf.avoidRegs.length + 3)) asmConf.addrOffset program) with

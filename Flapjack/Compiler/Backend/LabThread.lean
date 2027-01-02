@@ -95,10 +95,11 @@ def thread {width : Nat} [NeZero width] (code : List (Section (CodeLine width)))
   if code.any fun sec => sec.lines.any isInstall then code else threadJumps code
 
 /-- What `lab_to_target` does before it computes positions. `LabFuse` looks for lines next to each
-other, so the `Skip`s that `LabAddr` leaves are removed before it; the last filter removes its own. -/
-def prepare {width : Nat} [NeZero width] (config : AsmConfigExact width)
+other, so the `Skip`s that `LabAddr` leaves are removed before it; the last filter removes its own.
+`foreign` has registers that no FFI call reads. -/
+def prepare {width : Nat} [NeZero width] (config : AsmConfigExact width) (foreign : LabFuse.Dead)
     (code : List (Section (CodeLine width))) : List (Section (CodeLine width)) :=
-  LabFilter.filterSkip (LabFuse.fuse config (LabFilter.filterSkip
-    (LabAddr.fold config (thread (LabFilter.filterSkip code)))))
+  LabFilter.filterSkip (LabFuse.fuse config foreign (LabFilter.filterSkip
+    (LabAddr.fold config foreign (thread (LabFilter.filterSkip code)))))
 
 end Flapjack.Compiler.Backend.LabThread

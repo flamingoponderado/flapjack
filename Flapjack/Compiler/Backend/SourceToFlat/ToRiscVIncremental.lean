@@ -35,7 +35,7 @@ def compileCakeIncToRiscVFuel (fuel : Nat) (config : Backend.Config)
     (asm.regCount - (3 + asm.avoidRegs.length)) stack
   let updatedWord := { config.wordConf with bitmapsLength := bitmaps.2 }
   let updated := { config with sourceConf := source, closConf := closure, bvlConf := bvl, wordConf := updatedWord }
-  match LabToTarget.compile asm config.labConf lab with
+  match LabToTarget.compile asm 0 config.labConf lab with
   | none => pure (updated, none)
   | some (bytes, labConfig) =>
     pure ({ updated with labConf := labConfig }, some (bytes, appListAppend bitmaps.1))

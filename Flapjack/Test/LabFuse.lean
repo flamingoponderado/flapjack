@@ -13,7 +13,7 @@ import all Flapjack.Compiler.Encoders.X64.Target
 `docs/TURBO-OPTIMIZATIONS.md` item 19). -/
 namespace Flapjack.Test.LabFuse
 open Flapjack Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabFuse
-open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Encoders.X64
+open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Encoders.X64 Flapjack.Basis.Pure.MlString
 
 /-- The new lines, and the kind of the others. -/
 private def view (code : List (Section (CodeLine 64))) :
@@ -37,7 +37,7 @@ private def const (r : Nat) (value : BitVec 64) : CodeLine 64 :=
 private def halt : CodeLine 64 := .labAsm .halt 0 [] 0
 private def install : CodeLine 64 := .labAsm .install 0 [] 0
 
-private def fused (lines : List (CodeLine 64)) := view (fuse x64Config [⟨1, lines⟩])
+private def fused (lines : List (CodeLine 64)) := view (fuse x64Config 0 [⟨1, lines⟩])
 private def same (lines : List (CodeLine 64)) : Prop := fused lines = view [⟨1, lines⟩]
 private instance (lines : List (CodeLine 64)) : Decidable (same lines) :=
   inferInstanceAs (Decidable (_ = _))
@@ -83,11 +83,45 @@ example : same ([load .load 0 1 0, branch .equal 0 (.reg 2) 1] ++ tail ++ [insta
   decide +kernel
 
 /-- Not for a target that is not x86-64. -/
-example : view (fuse { x64Config with isa := .riscv } [⟨1, [const 0 5, load .store 0 1 0] ++ tail⟩]) =
+example : view (fuse { x64Config with isa := .riscv } 0 [⟨1, [const 0 5, load .store 0 1 0] ++ tail⟩]) =
     view [⟨1, [const 0 5, load .store 0 1 0] ++ tail⟩] := by decide +kernel
 
 /-- Nothing checks a claim but `checkClaims`: a wrong one is refused. -/
-example : checkClaims (fun _ => 1) [⟨1, [lab 1 1, load .store 0 1 0, halt]⟩] = false := by
+example : checkClaims ⟨fun _ => 1, 0, 0⟩ [⟨1, [lab 1 1, load .store 0 1 0, halt]⟩] = false := by
+  decide +kernel
+
+/-! The same over calls and returns, where the claims are for the whole program (item 21). -/
+
+private def jump (s l : Nat) : CodeLine 64 := .labAsm (.jump (.lab s l)) 0 [] 0
+private def address (r s l : Nat) : CodeLine 64 := .labAsm (.locValue r (.lab s l)) 0 [] 0
+private def jumpReg (r : Nat) : CodeLine 64 := .asm (.asmi (.jumpReg r)) [] 0
+private def ffi : CodeLine 64 := .labAsm (.callFFI (ofString "x")) 0 [] 0
+
+/-- Register 10 has a number that goes to memory, then section 2 is called. -/
+private def call (callee afterwards : List (CodeLine 64)) : List (Section (CodeLine 64)) :=
+  [⟨1, [const 10 5, load .store 10 14 0, address 0 1 2, jump 2 0, lab 1 2] ++ afterwards⟩, ⟨2, callee⟩]
+
+/-- The names of `stack_names` are the registers themselves, so 0 to 4 are for the FFI. -/
+private def foreign : Dead := notForeign .ln
+private def stores (foreign : Dead) (code : List (Section (CodeLine 64))) : Bool :=
+  (view (fuse x64Config foreign code)).head? = some (none, some (.storeImm 14 0 5), 0)
+
+example : foreign = 0xffe0 := by decide +kernel
+example : stores foreign (call [const 3 1, jumpReg 0] [halt]) = true := by decide +kernel
+/-- The called section reads the register, or the code after the return does. -/
+example : stores foreign (call [load .store 10 1 0, jumpReg 0] [halt]) = false := by decide +kernel
+example : stores foreign (call [const 3 1, jumpReg 0] [load .store 10 1 0, halt]) = false := by
+  decide +kernel
+/-- An FFI call goes to a label too. It does not read register 10, if that is known. -/
+example : stores foreign (call [ffi] [halt]) = true := by decide +kernel
+example : stores foreign (call [ffi] [load .store 10 1 0, halt]) = false := by decide +kernel
+example : stores 0 (call [ffi] [halt]) = false := by decide +kernel
+/-- A `Call` makes a code address that no `LocValue` names. -/
+example : stores foreign (call [const 3 1, jumpReg 0] [.labAsm (.call (.lab 2 0)) 0 [] 0, halt]) =
+    false := by decide +kernel
+/-- A wrong claim for the start of a section and for the code addresses is refused. -/
+example : checkClaims ⟨fun _ => 1, 0, 0⟩ [⟨1, [load .store 0 1 0, halt]⟩] = false := by decide +kernel
+example : checkClaims ⟨fun _ => 0, 1, 0⟩ [⟨1, [address 3 1 1, lab 1 1, halt]⟩] = false := by
   decide +kernel
 
 end Flapjack.Test.LabFuse

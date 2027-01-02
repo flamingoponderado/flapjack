@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabAddr.Proofs.Pending
+public import Flapjack.Compiler.Backend.LabFuse.Proofs.Step
 
 @[expose] public section
 
@@ -26,25 +27,24 @@ def FailsOr (old new : MachineResult × HolFfiState F) : Prop := old.1 = .error 
 theorem FailsOr.refl (a : MachineResult × HolFfiState F) : FailsOr a a := .inr rfl
 
 /-- A line that stays: what its instruction needs, and what holds after it. -/
-theorem stays {claims : Lab → Dead} {pending rest : Pending width} {line : CodeLine width} {dead : Dead}
+theorem stays {claims : Claims} {pending rest : Pending width} {line : CodeLine width} {dead : Dead}
     {old new : Nat → WordLocW width} (h : Agree pending (lineDead claims line dead) old new)
     (hk : (pending = [] ∧ rest = []) ∨ keepLine claims pending line dead = some rest) :
     SameBut (lineDead claims line (dead ||| rest.mask)) old new ∧
-      (lineWrites line = none → rest = []) ∧
       ∀ old' new', (∀ written, lineWrites line = some written →
           ∀ x ∉ written, old' x = old x ∧ new' x = new x) →
         SameBut (dead ||| rest.mask) old' new' → Agree rest dead old' new' := by
   rcases hk with ⟨rfl, rfl⟩ | hk
   · have h0 : dead ||| Pending.mask ([] : Pending width) = dead := by simp [Pending.mask]
     rw [h0]
-    exact ⟨h.sameBut, fun _ => rfl, fun _ _ _ hs => hs.agree⟩
+    exact ⟨h.sameBut, fun _ _ _ hs => hs.agree⟩
   · simp only [keepLine, Option.bind_eq_bind, Option.bind_eq_some_iff] at hk
     obtain ⟨written, hw, rest', ha, hk⟩ := hk
     split at hk
     · rename_i hmask
       obtain rfl := Option.some.inj hk
       obtain ⟨h1, h2⟩ := advance_mem ha
-      refine ⟨fun x hx => ?_, fun hn => by simp [hn] at hw, fun old' new' hsame hs => ?_⟩
+      refine ⟨fun x hx => ?_, fun old' new' hsame hs => ?_⟩
       · have hbit : x < 16 → pending.mask.getLsbD x = false ∧
             (lineDead claims line dead).getLsbD x = false := by
           intro hlt
@@ -83,19 +83,19 @@ theorem mem_address {operator : HolMemop} {register : Nat} {address : HolAddr wi
       simp [asmInst, memOp, memLoad, memLoadByte, memLoad32, memLoadU, memStore, memStoreByte,
         memStore32, h, assertState] at hf
 
-theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
+theorem fold_simulation {config : AsmConfigExact width} {claims : Claims}
     {code code' : LabProgHOL width} (hno : noInstall code) (hto : CodeTo config claims code code')
-    (hfound : ∀ a b, Found config claims code code' a b)
+    (hfound : ∀ a b, Found config claims code code' a b) (hmade : LabelsMade claims.Covers code)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
     (oracle : Nat → C × LabProgHOL width) (n : Nat) :
     ∀ (t : LabSem.State width C F) (new : Nat → WordLocW width) (pending : Pending width) (dead : Dead),
-      t.clock = n → t.code = code → At config claims code code' t.pc pending dead →
+      t.clock = n → t.code = code → Known claims t → At config claims code code' t.pc pending dead →
       Agree pending dead t.regs new →
       ∃ extra, FailsOr (outcome (evaluate { t with clock := t.clock + extra }))
         (outcome (evaluate (other code' compile oracle t.clock (withRegs new t)))) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
-  intro t new pending dead hn hcode hat hagree
+  intro t new pending dead hn hcode hknown hat hagree
   subst hn
   by_cases hclock : t.clock = 0
   · refine ⟨0, .inr ?_⟩
@@ -109,30 +109,18 @@ theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
     fun extra => by simp only [ne_eq]; omega
   -- one step of both
   have next : ∀ (t' : LabSem.State width C F) (new' : Nat → WordLocW width) (rest : Pending width)
-      (dead' : Dead), t'.code = t.code → t'.clock = t.clock - 1 →
+      (dead' : Dead), Follows t t' →
       At config claims code code' t'.pc rest dead' → Agree rest dead' t'.regs new' →
       ∃ extra, FailsOr (outcome (evaluate { t' with clock := t.clock + extra - 1 }))
         (outcome (evaluate (other code' compile oracle (t.clock - 1) (withRegs new' t')))) := by
-    intro t' new' rest dead' hc hk hp ha
-    obtain ⟨extra, h⟩ := ih (t.clock - 1) (by omega) t' new' rest dead' hk (hc.trans hcode) hp ha
+    intro t' new' rest dead' hstep hp ha
+    have hk := hstep.clock
+    obtain ⟨extra, h⟩ := ih (t.clock - 1) (by omega) t' new' rest dead' hk (hstep.code.trans hcode)
+      (hknown.follows (hcode ▸ hmade) hstep) hp ha
     refine ⟨extra, ?_⟩
     have hk' : t.clock + extra - 1 = t'.clock + extra := by omega
     rw [hk', ← hk]
     exact h
-  -- a jump, if the registers agree that are not dead at the target
-  have jump : ∀ target : Lab, SameBut (claims target) t.regs new →
-      ∃ extra, FailsOr (outcome (jumpTo target { t with clock := t.clock + extra }))
-        (outcome (jumpTo target (other code' compile oracle t.clock (withRegs new t)))) := by
-    rintro ⟨a, b⟩ hs
-    have h1 : ∀ c, getPcValue (.lab a b) { t with clock := c } = locToPc a b t.code := fun _ => rfl
-    have h2 : getPcValue (.lab a b) (other code' compile oracle t.clock (withRegs new t)) =
-        locToPc a b t.code := hloc a b
-    simp only [jumpTo, h1, h2]
-    cases hpc : locToPc a b t.code with
-    | none => exact ⟨0, .inl rfl⟩
-    | some pc =>
-      obtain ⟨dead', hp, hd⟩ := (hfound a b).2 pc (hcode ▸ hpc)
-      exact next (updPc pc (decClock t)) new [] dead' rfl rfl hp (hs.mono hd).agree
   have hview := hat.view (Same := fun pending dead => Agree pending dead t.regs new) hagree
     fun h0 dead' => h0.sameBut.eq ▸ (SameBut.refl _ _).agree
   rcases hview with ⟨h1, h2⟩ | ⟨postpone, line, line', pending, rest, dead, hl, h1, h2, hstep, ha, hp1⟩
@@ -143,122 +131,30 @@ theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
   have hcases := stepLine_cases hstep
   -- an instruction without a jump in both
   have straight : ∀ {f g : LabSem.State width C F → LabSem.State width C F}, Straight f line →
-      Straight g line' → ((f t).failed = false → ∃ new', g (withRegs new t) = withRegs new' (f t) ∧
+      Straight g line' →
+      ((f t).failed = false → Follows t { f t with pc := t.pc + 1, clock := t.clock - 1 }) →
+      ((f t).failed = false → ∃ new', g (withRegs new t) = withRegs new' (f t) ∧
         Agree rest dead (f t).regs new') →
       ∃ extra, FailsOr (outcome (evaluate { t with clock := t.clock + extra }))
         (outcome (evaluate (other code' compile oracle t.clock (withRegs new t)))) := by
-    intro f g hf hg hres
+    intro f g hf hg hfollows hres
     refine hf.step hg t new code' compile oracle hclock h1 h2 (fun _ => .inl rfl) fun hf0 => ?_
     obtain ⟨new', he, ha'⟩ := hres hf0
-    obtain ⟨k1, -⟩ := hf.keeps t
-    obtain ⟨extra, h⟩ := next { f t with pc := t.pc + 1, clock := t.clock - 1 } new' rest dead k1 rfl
-      hp1 ha'
+    obtain ⟨extra, h⟩ := next { f t with pc := t.pc + 1, clock := t.clock - 1 } new' rest dead
+      (hfollows hf0) hp1 ha'
     exact ⟨new', he, extra, h⟩
   have hstays : ((pending = [] ∧ rest = []) ∨ keepLine claims pending line dead = some rest) →
       line' = line → ∃ extra, FailsOr (outcome (evaluate { t with clock := t.clock + extra }))
         (outcome (evaluate (other code' compile oracle t.clock (withRegs new t)))) := by
     rintro hk rfl
-    obtain ⟨hs, hnone, hafter⟩ := stays ha hk
-    have easy : lineDead claims line' (dead ||| rest.mask) = 0 → lineWrites line' = none →
-        ∃ extra, FailsOr (outcome (evaluate { t with clock := t.clock + extra }))
-          (outcome (evaluate (other code' compile oracle t.clock (withRegs new t)))) := by
-      intro h0 hw
-      obtain rfl := hnone hw
-      have heq : t.regs = new := (h0 ▸ hs).eq
-      rw [← heq]
-      refine step_related FailsOr.refl t code' compile oracle hclock h1 h2
-        (fun w bytes len h => hno t.pc w bytes len (by rw [← hcode, h1, h])) hloc
-        (by rw [hcode]; exact getLabAfter_to hto t.pc) ?_
-      intro t' hc hk' hp
-      rcases hp with hp | ⟨a, b, hp⟩
-      · exact next t' t'.regs [] dead hc hk' (hp ▸ hp1) (SameBut.refl _ _).agree
-      · obtain ⟨dead', hp', -⟩ := (hfound a b).2 t'.pc (hcode ▸ hp)
-        exact next t' t'.regs [] dead' hc hk' hp' (SameBut.refl _ _).agree
-    cases line' with
-    | label => simp [isLabelHOL] at hl
-    | asm instruction bytes len =>
-      cases instruction with
-      | cbw => exact easy rfl rfl
-      | shareMem => exact easy rfl rfl
-      | asmi instruction =>
-        cases instruction with
-        | inst instruction =>
-          obtain ⟨-, hres⟩ := asmInst_dead instruction (dead ||| rest.mask) t new hs
-          refine straight (straight_inst _ _ _) (straight_inst _ _ _) fun hf => ?_
-          obtain ⟨new', he, hs'⟩ := hres hf
-          refine ⟨new', he, hafter _ _ (fun written hw x hx => ⟨asmInst_writes hw t hx, ?_⟩) hs'⟩
-          have h3 := asmInst_writes hw (withRegs new t) hx
-          rw [he] at h3
-          exact h3
-        | ext instruction =>
-          cases instruction with
-          | storeImm => exact easy rfl rfl
-          | address operation address =>
-            obtain ⟨-, hres⟩ := asmAddress_dead operation address (dead ||| rest.mask) t new hs
-            refine straight (straight_ext _ _ _) (straight_ext _ _ _) fun hf => ?_
-            obtain ⟨new', he, hs'⟩ := hres hf
-            exact ⟨new', he, hafter _ _ (fun written hw => by simp [lineWrites] at hw) hs'⟩
-        | _ => exact easy rfl rfl
-    | labAsm instruction w bytes len =>
-      cases instruction with
-      | jump target =>
-        have g1 := fun extra => evaluate_jump { t with clock := t.clock + extra } target w bytes len
-          (hpos extra) h1
-        have g2 := evaluate_jump (other code' compile oracle t.clock (withRegs new t))
-          target w bytes len hclock h2
-        rw [g2]
-        simp only [g1]
-        exact jump target hs
-      | jumpCmp comparison register operand target =>
-        have g1 := fun extra => evaluate_jumpCmp
-          (other t.code t.compile t.compileOracle (t.clock + extra) t)
-          comparison register operand target w bytes len (hpos extra) h1
-        have g2 := evaluate_jumpCmp (other code' compile oracle t.clock (withRegs new t))
-          comparison register operand target w bytes len hclock h2
-        have hr : ∀ c f o k (s : LabSem.State width C F),
-            regImm operand (other c f o k s) = regImm operand s := by
-          intro c f o k s; cases operand <;> rfl
-        obtain ⟨hs1, ho⟩ := readOperand_same t hs
-        obtain ⟨hs2, hreg⟩ := hs1.read
-        have hreg : (other code' compile oracle t.clock (withRegs new t)).regs register =
-          t.regs register := hreg.symm
-        have hreg' : ∀ extra, (other t.code t.compile t.compileOracle (t.clock + extra) t).regs register =
-          t.regs register := fun _ => rfl
-        rw [hr, ho, hreg] at g2
-        simp only [hr, hreg'] at g1
-        rw [g2]
-        show ∃ extra, FailsOr
-          (outcome (evaluate (other t.code t.compile t.compileOracle (t.clock + extra) t))) _
-        simp only [g1]
-        cases wordSemWordCmp comparison (t.regs register) (regImm operand t) with
-        | none => exact ⟨0, .inl rfl⟩
-        | some taken =>
-          cases taken with
-          | false =>
-            exact next (incPc (decClock t)) new rest _ rfl rfl hp1
-              (hafter _ _ (fun _ _ _ _ => ⟨rfl, rfl⟩) hs2.and_left)
-          | true => exact jump target hs2.and_right
-      | locValue register target =>
-        rcases target with ⟨a, b⟩
-        have g1 := fun extra => evaluate_locValue { t with clock := t.clock + extra }
-          register a b w bytes len (hpos extra) h1
-        have g2 := evaluate_locValue (other code' compile oracle t.clock (withRegs new t))
-          register a b w bytes len hclock h2
-        have hl : locToPc a b (other code' compile oracle t.clock (withRegs new t)).code =
-          locToPc a b t.code := hloc a b
-        rw [hl] at g2
-        rw [g2]
-        simp only [g1]
-        cases locToPc a b t.code with
-        | none => exact ⟨0, .inl rfl⟩
-        | some =>
-          refine next (incPc (decClock (updReg register (labToLoc (.lab a b)) t)))
-            (fun x => if x = register then labToLoc (.lab a b) else new x) rest _ rfl rfl hp1
-            (hafter _ _ (fun written hw x hx => ?_) (SameBut.write hs _))
-          obtain rfl := Option.some.inj hw
-          have hx : x ≠ register := by simpa using hx
-          simp [incPc, decClock, updReg, hx]
-      | _ => exact easy rfl rfl
+    obtain ⟨hs, hafter⟩ := stays ha hk
+    refine step_dead FailsOr.refl t new code' compile oracle hclock h1 h2 hl (hcode ▸ hno) hloc
+      (by rw [hcode]; exact getLabAfter_to hto t.pc) hknown hs ?_ ?_
+    · intro t' new' hstep hpc hw hs'
+      exact next t' new' rest dead hstep (hpc ▸ hp1) (hafter _ _ hw hs')
+    · intro t' new' a b hstep hpc hs'
+      obtain ⟨dead', hp, hd⟩ := (hfound a b).2 t'.pc (hcode ▸ hpc)
+      exact next t' new' [] dead' hstep hp (hs'.mono hd).agree
   rcases hcases with ⟨hp, hr, he⟩ | ⟨hk, he⟩ | ⟨instruction, bytes, len, rfl, hcases⟩
   · exact hstays (.inl ⟨hp, hr⟩) he
   · exact hstays (.inr hk) he
@@ -268,7 +164,7 @@ theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
     ⟨operator, register, source, base, offset, expr, rfl, he, hline, hkind⟩ |
     ⟨register, expr, he, hline, hadv⟩
   · -- a computation is postponed
-    refine straight (straight_inst _ _ _) (straight_inst .skip [] 0) fun hf => ?_
+    refine straight (straight_inst _ _ _) (straight_inst .skip [] 0) (Follows.inst _ t _) fun hf => ?_
     obtain ⟨value, hinst, hv⟩ := exprOf_value he t ho hf
     rw [hinst]
     exact ⟨new, rfl, ha.postpone hreg (fun x hx => instDead_sub (exprOf_writes he bytes len) hx) hv⟩
@@ -293,7 +189,7 @@ theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
     obtain ⟨b, hb, rfl⟩ := hbase
     have hv := Address.plus_value (Expr.toAddress_value ((ho _ _ he).trans (congrArg some hb))) offset
     obtain ⟨f, hf', base', value, hrun, haddr'⟩ := memLine_runs hline (withRegs new t) hv
-    refine straight hold hf' fun _ => ?_
+    refine straight hold hf' (Follows.inst _ t _) fun _ => ?_
     have hsame := mem_same (operator := operator) (register := register) (source := source) t new
       (haddr'.trans haddr.symm)
       (fun hl => by
@@ -335,7 +231,7 @@ theorem fold_simulation {config : AsmConfigExact width} {claims : Lab → Dead}
     have hf : (asmInst instruction t).failed = false := by simpa using hf
     obtain ⟨value, hinst, hv⟩ := exprOf_value he t ho hf
     obtain ⟨g, hg, hrun⟩ := exprLine_runs hline (withRegs new t) hv
-    refine straight (straight_inst _ _ _) hg fun _ => ?_
+    refine straight (straight_inst _ _ _) hg (Follows.inst _ t _) fun _ => ?_
     rw [hrun, hinst]
     refine ⟨fun x => if x = register then value else new x, rfl, ?_⟩
     refine ha.advance hadv (fun x hx => instDead_sub (exprOf_writes he bytes len) hx) ?_ ?_ ?_

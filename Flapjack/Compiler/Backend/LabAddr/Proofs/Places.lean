@@ -24,7 +24,7 @@ variable {width : Nat} [NeZero width]
 /-! ## The relation -/
 
 /-- The new lines, with `pending` postponed before the first of them. -/
-inductive LinesTo (config : AsmConfigExact width) (claims : Lab → Dead) :
+inductive LinesTo (config : AsmConfigExact width) (claims : Claims) :
     Pending width → List (CodeLine width) → List (CodeLine width) → Prop
   | nil : LinesTo config claims [] [] []
   | step {postpone : Bool} {pending rest : Pending width} {line line' : CodeLine width}
@@ -33,14 +33,14 @@ inductive LinesTo (config : AsmConfigExact width) (claims : Lab → Dead) :
       LinesTo config claims rest lines lines' →
       LinesTo config claims pending (line :: lines) (line' :: lines')
 
-inductive CodeTo (config : AsmConfigExact width) (claims : Lab → Dead) :
+inductive CodeTo (config : AsmConfigExact width) (claims : Claims) :
     LabProgHOL width → LabProgHOL width → Prop
   | nil : CodeTo config claims [] []
   | cons (k : Nat) {lines lines' : List (CodeLine width)} {rest rest' : LabProgHOL width} :
       LinesTo config claims [] lines lines' → CodeTo config claims rest rest' →
       CodeTo config claims (⟨k, lines⟩ :: rest) (⟨k, lines'⟩ :: rest')
 
-variable {config : AsmConfigExact width} {claims : Lab → Dead}
+variable {config : AsmConfigExact width} {claims : Claims}
 
 theorem LinesTo.refl (lines : List (CodeLine width)) : LinesTo config claims [] lines lines := by
   induction lines with
@@ -229,7 +229,7 @@ theorem stepLine_noLabel {postpone : Bool} {pending rest : Pending width} {line 
 /-! ## Positions -/
 
 /-- What both codes have from the position on. -/
-def At (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+def At (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (pc : Nat) (pending : Pending width) (dead : Dead) : Prop :=
   ∃ k lines lines' rest rest', dead = linesDead claims lines ∧
     LinesTo config claims pending lines lines' ∧ CodeTo config claims rest rest' ∧
@@ -249,7 +249,7 @@ theorem at_start (h : CodeTo config claims code code') : ∃ dead, At config cla
 
 /-- What is at a position: nothing, or a line and what it became. `Same` says that two values agree
 except for registers that are postponed or dead. -/
-inductive View (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+inductive View (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (pc : Nat) (Same : Pending width → Dead → Prop) : Prop
   | nothing : asmFetchAux pc code = none → asmFetchAux pc code' = none →
       View config claims code code' pc Same
@@ -334,19 +334,20 @@ theorem At.succ {line line' : CodeLine width} {lines lines' : List (CodeLine wid
   · rw [show pc + 1 + n = pc + n + 1 by omega, fetch_succ hl', h4]
 
 /-- At a label nothing is postponed, and the dead registers contain the claim for it. -/
-def Found (config : AsmConfigExact width) (claims : Lab → Dead) (code code' : LabProgHOL width)
+def Found (config : AsmConfigExact width) (claims : Claims) (code code' : LabProgHOL width)
     (a b : Nat) : Prop :=
   locToPc a b code' = locToPc a b code ∧ ∀ pc, locToPc a b code = some pc →
     ∃ dead, At config claims code code' pc [] dead ∧
       ∀ x, (claims (.lab a b)).getLsbD x = true → dead.getLsbD x = true
 
-theorem found (hclaims : ∀ s, claims (.lab s 0) = 0) (h : CodeTo config claims code code')
-    (hc : ∀ sec ∈ code, Checked claims sec.lines) (a b : Nat) : Found config claims code code' a b := by
+theorem found (h : CodeTo config claims code code')
+    (hc : ∀ sec ∈ code, CheckedSection claims sec) (a b : Nat) : Found config claims code code' a b := by
   induction h with
   | nil => exact ⟨rfl, fun pc h => by simp [locToPc] at h⟩
   | @cons k lines lines' rest rest' hlines hrest ih =>
     replace ih := ih fun sec hsec => hc sec (.tail _ hsec)
-    replace hc : Checked claims lines := hc _ (.head _)
+    have hsection : CheckedSection claims ⟨k, lines⟩ := hc _ (.head _)
+    replace hc : Checked claims lines := hsection.2
     have here : ∀ {lines lines'}, LinesTo config claims [] lines lines' →
         At config claims (⟨k, lines⟩ :: rest) (⟨k, lines'⟩ :: rest') 0 [] (linesDead claims lines) :=
       fun hlines => ⟨k, _, _, _, _, rfl, hlines, hrest, fun n => by rw [Nat.zero_add],
@@ -355,9 +356,11 @@ theorem found (hclaims : ∀ s, claims (.lab s 0) = 0) (h : CodeTo config claims
     · refine ⟨by rw [locToPc_start hk, locToPc_start hk], fun pc hpc => ?_⟩
       rw [locToPc_start hk] at hpc
       obtain rfl := Option.some.inj hpc
-      refine ⟨_, here hlines, fun x hx => ?_⟩
-      rw [hk.2, hclaims] at hx
-      simp at hx
+      refine ⟨_, here hlines, fun x hx => hsection.1 x ?_⟩
+      rw [hk.1]
+      rw [hk.2] at hx
+      exact hx
+    clear hsection
     clear here
     generalize ([] : Pending width) = pending at hlines
     induction hlines with

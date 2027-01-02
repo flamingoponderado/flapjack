@@ -65,16 +65,17 @@ def attachBitmaps {Bytes Bitmaps : Type} (names : Spt MlString)
         symbols := updatedLab.secPosLen.map fun (name, position, length) =>
           (lookupAny name names (ofString "NOTFOUND"), position, length) })
 
-/-- Original lower laboratory pipeline. The bitmap payload is independently
-polymorphic in HOL and remains arbitrary here; compilation errors are retained. -/
-@[hol "cakeml/compiler/backend/backendScript.sml" "from_lab_def"
-  (words_as_type_indexed_bitvec)]
+/-- HOL `backend$from_lab_def` is the same without the argument `LabFuse.notForeign …` of
+`compile`: the registers that no FFI call reads (`docs/TURBO-OPTIMIZATIONS.md` item 21). The bitmap
+payload is independently polymorphic in HOL and remains arbitrary here; compilation errors are
+retained. -/
 def fromLab {width : Nat} [NeZero width] {Bitmaps : Type}
     (asmConf : AsmConfigExact width) (config : Flapjack.Compiler.Backend.Backend.Config) (names : Spt MlString)
     (program : LabSem.LabProgHOL width) (bitmaps : Bitmaps) :
     Option (List (BitVec 8) × Bitmaps × Flapjack.Compiler.Backend.Backend.Config) :=
   attachBitmaps names config bitmaps
-    (LabToTarget.compile asmConf config.labConf program)
+    (LabToTarget.compile asmConf (LabFuse.notForeign config.stackConf.regNames) config.labConf
+      program)
 
 /-- Original stack pipeline, including saturating heap/register subtraction,
 both native address offsets, and the independently quantified bitmap payload. -/
@@ -97,7 +98,8 @@ def fromLabWithReason {width : Nat} [NeZero width] {Bitmaps : Type}
     (names : Spt MlString) (program : LabSem.LabProgHOL width) (bitmaps : Bitmaps) :
     Except LabToTarget.LabLoweringFailure
       (List (BitVec 8) × Bitmaps × Flapjack.Compiler.Backend.Backend.Config) :=
-  match LabToTarget.compileWithReason asmConf config.labConf program with
+  match LabToTarget.compileWithReason asmConf
+      (LabFuse.notForeign config.stackConf.regNames) config.labConf program with
   | .error failure => .error failure
   | .ok (bytes, updatedLab) =>
       .ok (bytes, bitmaps, { config with
@@ -113,7 +115,8 @@ theorem fromLabWithReason_toOption {width : Nat} [NeZero width] {Bitmaps : Type}
     (fromLabWithReason asmConf config names program bitmaps).toOption
       = fromLab asmConf config names program bitmaps := by
   unfold fromLabWithReason fromLab LabToTarget.compileWithReason
-  cases h : LabToTarget.compile asmConf config.labConf program with
+  cases h : LabToTarget.compile asmConf (LabFuse.notForeign config.stackConf.regNames)
+    config.labConf program with
   | none =>
       simp [attachBitmaps]
       rfl

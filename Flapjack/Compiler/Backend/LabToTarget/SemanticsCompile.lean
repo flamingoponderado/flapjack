@@ -21,7 +21,8 @@ open Flapjack.Compiler.Backend.LabProps Flapjack.Compiler.Backend.LabProps.Label
 open Flapjack.Compiler.Encoders.Asm Flapjack.Misc
 open Flapjack.Compiler.Backend.LabFilter Flapjack.Compiler.Backend.LabThread
 open Flapjack.Compiler.Backend.LabAddr (fold fold_semantics goodCode_fold noInstall_fold noShareMem_fold)
-open Flapjack.Compiler.Backend.LabFuse (fuse fuse_semantics goodCode_fuse noInstall_fuse noShareMem_fuse)
+open Flapjack.Compiler.Backend.LabFuse (Dead fuse fuse_semantics goodCode_fuse noInstall_fuse
+  noShareMem_fuse)
 open Flapjack.Compiler.Backend.LabToTarget.FilterSkip
 
 /-- Flapjack infrastructure assembling the seven original code conjuncts
@@ -50,10 +51,10 @@ private theorem goodCodeFiltered {width : Nat} [NeZero width] {G : Type}
   · simpa only [getLabelsFilterSkip,getCodeLabelsFilterSkip] using htargets
 
 private theorem goodCodePrepared {width : Nat} [NeZero width] {G : Type}
-    (config : AsmConfigExact width) (labels : Spt (Spt G)) (code : LabProgHOL width)
-    (h : goodCode config labels code) : goodCode config labels (prepare config code) :=
-  goodCodeFiltered config labels _ (goodCode_fuse config labels _
-    (goodCodeFiltered config labels _ (goodCode_fold config labels _
+    (config : AsmConfigExact width) (foreign : Dead) (labels : Spt (Spt G)) (code : LabProgHOL width)
+    (h : goodCode config labels code) : goodCode config labels (prepare config foreign code) :=
+  goodCodeFiltered config labels _ (goodCode_fuse config foreign labels _
+    (goodCodeFiltered config labels _ (goodCode_fold config foreign labels _
       (goodCode_thread config labels _ (goodCodeFiltered config labels code h)))))
 
 private theorem noInstallFiltered {width : Nat} [NeZero width] (code : LabProgHOL width)
@@ -63,15 +64,45 @@ private theorem noInstallFiltered {width : Nat} [NeZero width] (code : LabProgHO
   exact h pc' w bytes len hat'
 
 private theorem noInstallPrepared {width : Nat} [NeZero width] (config : AsmConfigExact width)
-    (code : LabProgHOL width) (h : noInstall code) : noInstall (prepare config code) :=
-  noInstallFiltered _ (noInstall_fuse config _ (noInstallFiltered _
-    (noInstall_fold config _ (noInstall_thread _ (noInstallFiltered code h)))))
+    (foreign : Dead) (code : LabProgHOL width) (h : noInstall code) :
+    noInstall (prepare config foreign code) :=
+  noInstallFiltered _ (noInstall_fuse config foreign _ (noInstallFiltered _
+    (noInstall_fold config foreign _ (noInstall_thread _ (noInstallFiltered code h)))))
 
 private theorem noShareMemPrepared {width : Nat} [NeZero width] (config : AsmConfigExact width)
-    (code : LabProgHOL width) : noShareMemInst (prepare config code) ↔ noShareMemInst code :=
-  (noShareMemFilterSkip _).trans ((noShareMem_fuse config _).trans
-    ((noShareMemFilterSkip _).trans ((noShareMem_fold config _).trans
+    (foreign : Dead) (code : LabProgHOL width) :
+    noShareMemInst (prepare config foreign code) ↔ noShareMemInst code :=
+  (noShareMemFilterSkip _).trans ((noShareMem_fuse config foreign _).trans
+    ((noShareMemFilterSkip _).trans ((noShareMem_fold config foreign _).trans
       ((noShareMem_thread _).trans (noShareMemFilterSkip code)))))
+
+/-- No register that an FFI call or the end of the program reads is in the set. -/
+def ForeignOk {width : Nat} [NeZero width] {S Q : Type} (foreign : Dead)
+    (mc : MachineConfig width S Q) : Prop :=
+  ∀ r ∈ [mc.ptrReg, mc.lenReg, mc.ptr2Reg, mc.len2Reg,
+    match mc.target.config.linkReg with | some n => n | none => 0], foreign.getLsbD r = false
+
+/-- The state at the start has no code address. -/
+theorem labelsIn_makeInit {width : Nat} [NeZero width] {C S Q : Type} {F : Type}
+    {mc : MachineConfig width S Q} {ffi : HolFfiState F} {t : AsmState width}
+    {m : BitVec width → WordLocW width} {dm sdm : BitVec width → Bool}
+    {ms : S} {code : LabProgHOL width} {comp : C → LabProgHOL width → Option (List (BitVec 8) × C)}
+    {cbpos : BitVec width} {cbspace : Nat} {coracle : Nat → C × LabProgHOL width}
+    (hw : goodDimindex width) (hm : ∀ a, ∃ w, m (holByteAlign a) = .word w) (P : Nat → Nat → Prop) :
+    LabelsIn P (makeInit mc ffi t m dm sdm ms code comp cbpos cbspace coracle) := by
+  refine ⟨fun r a b h => by simp [makeInit] at h, fun x hx a b h => ?_⟩
+  have halign : holByteAlign x = x := by
+    have h1 : holAligned (holLOG2 (width / 8)) x = true := by
+      rw [Flapjack.holAligned_iff]
+      rcases hw with h | h <;> subst h
+      · rw [holLOG2_eq_log2 (by decide), show Nat.log2 (32 / 8) = 2 by decide]; exact hx
+      · rw [holLOG2_eq_log2 (by decide), show Nat.log2 (64 / 8) = 3 by decide]; exact hx
+    exact of_decide_eq_true h1
+  obtain ⟨w, hw⟩ := hm x
+  rw [halign] at hw
+  have h : m x = .loc a b := h
+  rw [hw] at h
+  simp at h
 
 /-- `compileLab` after `prepare` starts from a state with the semantics of the source program, if that
 does not fail. The counterpart for `filterSkip` alone is `makeInitFilterSkip`; here the code installs
@@ -81,17 +112,19 @@ theorem makeInitPrepare {width : Nat} [NeZero width] {S Q : Type} {F : Type}
     (m : BitVec width → WordLocW width) (dm sdm : BitVec width → Bool)
     (ms : S) (code : LabProgHOL width) (cbpos : BitVec width) (cbspace : Nat)
     (coracle : Nat → Config × LabProgHOL width) (h : noInstall code)
-    (hfail : semantics (makeInit mc ffi t m dm sdm ms code (compile mc.target.config)
+    (foreign : Dead) (hforeign : ForeignOk foreign mc) (hw : goodDimindex width)
+    (hm : ∀ a, ∃ w, m (holByteAlign a) = .word w)
+    (hfail : semantics (makeInit mc ffi t m dm sdm ms code (compile mc.target.config foreign)
       cbpos cbspace coracle) ≠ .fail) :
-    semantics (makeInit mc ffi t m dm sdm ms (prepare mc.target.config code)
+    semantics (makeInit mc ffi t m dm sdm ms (prepare mc.target.config foreign code)
       (compileLab mc.target.config)
-      cbpos cbspace (fun n => ((coracle n).1, prepare mc.target.config (coracle n).2))) =
-    semantics (makeInit mc ffi t m dm sdm ms code (compile mc.target.config)
+      cbpos cbspace (fun n => ((coracle n).1, prepare mc.target.config foreign (coracle n).2))) =
+    semantics (makeInit mc ffi t m dm sdm ms code (compile mc.target.config foreign)
       cbpos cbspace coracle) := by
   let config := mc.target.config
   have h1 := noInstallFiltered code h
   have h2 := noInstall_thread _ h1
-  have h3 := noInstallFiltered _ (noInstall_fold config _ h2)
+  have h3 := noInstallFiltered _ (noInstall_fold config foreign _ h2)
   -- a filter, for any compiler and any source of code to install
   have filter : ∀ (code : LabProgHOL width) (compile : Config → LabProgHOL width →
       Option (List (BitVec 8) × Config)) (oracle : Nat → Config × LabProgHOL width),
@@ -105,22 +138,24 @@ theorem makeInitPrepare {width : Nat} [NeZero width] {S Q : Type} {F : Type}
   -- the first two parts of `prepare`
   have first : semantics (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
       (compileLab config) cbpos cbspace coracle) = semantics (makeInit mc ffi t m dm sdm ms code
-        (compile config) cbpos cbspace coracle) :=
+        (compile config foreign) cbpos cbspace coracle) :=
     (thread_semantics (makeInit mc ffi t m dm sdm ms (filterSkip code)
-      (fun c program => compileLab config c (filterSkip (fuse config (filterSkip
-        (fold config (thread program)))))) cbpos cbspace
+      (fun c program => compileLab config c (filterSkip (fuse config foreign (filterSkip
+        (fold config foreign (thread program)))))) cbpos cbspace
       (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h1).trans
       (filter code _ coracle)
   -- the others, the last one first
-  refine (filter (fuse config (filterSkip (fold config (thread (filterSkip code)))))
+  refine (filter (fuse config foreign (filterSkip (fold config foreign (thread (filterSkip code)))))
     (compileLab config) (fun n => ((coracle n).1,
-      fuse config (filterSkip (fold config (thread (filterSkip (coracle n).2))))))).trans ?_
-  refine (fuse_semantics config (makeInit mc ffi t m dm sdm ms
-      (filterSkip (fold config (thread (filterSkip code)))) (compileLab config) cbpos cbspace
-      (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h3 rfl).trans ?_
-  refine (filter (fold config (thread (filterSkip code))) (compileLab config) coracle).trans ?_
-  refine (fold_semantics config (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
-      (compileLab config) cbpos cbspace coracle) _ _ h2 rfl ?_).trans first
+      fuse config foreign (filterSkip (fold config foreign (thread (filterSkip (coracle n).2))))))).trans ?_
+  refine (fuse_semantics config foreign (makeInit mc ffi t m dm sdm ms
+      (filterSkip (fold config foreign (thread (filterSkip code)))) (compileLab config) cbpos cbspace
+      (fun n => ((coracle n).1, filterSkip (coracle n).2))) _ _ h3 rfl
+      (labelsIn_makeInit hw hm) hforeign).trans ?_
+  refine (filter (fold config foreign (thread (filterSkip code))) (compileLab config) coracle).trans ?_
+  refine (fold_semantics config foreign (makeInit mc ffi t m dm sdm ms (thread (filterSkip code))
+      (compileLab config) cbpos cbspace coracle) _ _ h2 rfl
+      (labelsIn_makeInit hw hm) hforeign ?_).trans first
   rw [first]
   exact hfail
 
@@ -192,12 +227,13 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
     (code : LabProgHOL width) (asmConf : AsmConfigExact width) (c cNext : Config)
     (bytes : List (BitVec 8)) (cbspace i : Nat) (t : AsmState width)
     (m : BitVec width → WordLocW width) (dm sdm : BitVec width → Bool)
-    (coracle : Nat → Config × LabProgHOL width) :
+    (coracle : Nat → Config × LabProgHOL width) (foreign : Dead)
+    (hforeign : ForeignOk foreign mc) :
     mcConfOk mc ∧
     (noShareMemInst code → compilerOracleOk coracle cNext.labels bytes.length asmConf mc.ffiNames) ∧
     goodCode mc.target.config (.ln : Spt (Spt G)) code ∧
     asmConf = mc.target.config ∧ c.labels = .ln ∧ c.pos = 0 ∧
-    compile asmConf c code = some (bytes,cNext) ∧ cNext.ffiNames = some mc.ffiNames ∧
+    compile asmConf foreign c code = some (bytes,cNext) ∧ cNext.ffiNames = some mc.ffiNames ∧
     goodInitState mc ms bytes cbspace t m dm sdm ∧
     cNext.shmemExtra.map (fun rec => (mc.target.getPc ms).toNat + rec.entryPc) =
       (mc.ffiEntryPcs.map BitVec.toNat).drop i ∧
@@ -208,25 +244,26 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
     noInstall code ∧ mmioPcsMinIndex mc.ffiNames = some i ∧
     cbspace+bytes.length+ffiOffset*(i+3) < 2^width ∧
     (∀ ffis, c.ffiNames = some ffis → ∀ name ∈ ffis, ∃ s, name = .extCall s) ∧
-    semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf)
+    semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf foreign)
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle) ≠ .fail →
     machineSemHOL mc ffi ms = fun behavior => behavior =
-      semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf)
+      semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf foreign)
         (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle) := by
   rintro ⟨hmc,horacle,hgood,rfl,hlabs,hpos,hcompile,hffi,hinit,hentries,hmmio,
     hsafe,hboundary,hbound,hprovided,hnonfail⟩
   have hfilter := makeInitPrepare mc ffi t m dm sdm ms code
-    (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle hsafe hnonfail
+    (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle hsafe
+    foreign hforeign hmc.1 (goodInitState_wordMemory hinit) hnonfail
   rw [← hfilter] at hnonfail ⊢
   have hcomp := hcompile
   simp only [compile,compileLab,hlabs,hpos] at hcomp
   generalize hchoice : (match c.ffiNames with
-    | some names => (names,listSubset (findFfiNames (prepare mc.target.config code)) names)
-    | none => (findFfiNames (prepare mc.target.config code),true)) = choice at hcomp
+    | some names => (names,listSubset (findFfiNames (prepare mc.target.config foreign code)) names)
+    | none => (findFfiNames (prepare mc.target.config foreign code),true)) = choice at hcomp
   rcases choice with ⟨ffis,ffisOk⟩
   let finish (names : List HolFfiName) (ok : Bool) :=
     if ok then
-      match removeLabels c.initClock mc.target.config 0 .ln names (prepare mc.target.config code) with
+      match removeLabels c.initClock mc.target.config 0 .ln names (prepare mc.target.config foreign code) with
       | none => none
       | some (output,labs) =>
           let (newNames,info) := getShmemInfo output 0 [] []
@@ -243,19 +280,19 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
       simp only [hcfg,Prod.mk.injEq] at hchoice
       rw [← hchoice.1,← hchoice.2]
       cases hr : removeLabels c.initClock mc.target.config 0 .ln
-          (findFfiNames (prepare mc.target.config code)) (prepare mc.target.config code) <;>
+          (findFfiNames (prepare mc.target.config foreign code)) (prepare mc.target.config foreign code) <;>
         simpa only [finish,hcfg,hr] using hcomp
     | some supplied =>
       simp only [hcfg,Prod.mk.injEq] at hchoice
       rw [← hchoice.1,← hchoice.2]
-      cases hr : removeLabels c.initClock mc.target.config 0 .ln supplied (prepare mc.target.config code) <;>
+      cases hr : removeLabels c.initClock mc.target.config 0 .ln supplied (prepare mc.target.config foreign code) <;>
         simpa only [finish,hcfg,hr] using hcomp
   clear hcomp
   have hcomp := hfinished
   dsimp only [finish] at hcomp
   by_cases hok : ffisOk = true
   · simp only [hok,↓reduceIte] at hcomp
-    cases hremove : removeLabels c.initClock mc.target.config 0 .ln ffis (prepare mc.target.config code) with
+    cases hremove : removeLabels c.initClock mc.target.config 0 .ln ffis (prepare mc.target.config foreign code) with
     | none => simp only [hremove,reduceCtorEq] at hcomp
     | some output =>
       rcases output with ⟨code2,labs⟩
@@ -271,7 +308,7 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
           | none =>
             simp only [hcfg,Prod.mk.injEq] at hchoice
             rw [← hchoice.1]
-            exact findFfiNamesEvery (prepare mc.target.config code) _ rfl
+            exact findFfiNamesEvery (prepare mc.target.config foreign code) _ rfl
           | some supplied =>
             simp only [hcfg,Prod.mk.injEq] at hchoice
             rw [← hchoice.1]
@@ -292,7 +329,7 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
           rw [hnames,hilen,List.take_append_length]
         have hdrop : mc.ffiNames.drop i = newNames := by
           rw [hnames,hilen,List.drop_append_length]
-        have hsubset : listSubset (findFfiNames (prepare mc.target.config code)) ffis = true := by
+        have hsubset : listSubset (findFfiNames (prepare mc.target.config foreign code)) ffis = true := by
           cases hcfg : c.ffiNames with
           | none =>
             simp only [hcfg,Prod.mk.injEq] at hchoice
@@ -305,17 +342,17 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
         let shiftedInfo := info.map (fun rec => { rec with
           entryPc := (mc.target.getPc ms).toNat+rec.entryPc,
           exitPc := (mc.target.getPc ms).toNat+rec.exitPc })
-        apply semanticsMakeInit (G := G) mc ms ffi (prepare mc.target.config code) code2 labs c.initClock i
-          cbspace t m dm sdm (fun n => ((coracle n).1,prepare mc.target.config (coracle n).2))
+        apply semanticsMakeInit (G := G) mc ms ffi (prepare mc.target.config foreign code) code2 labs c.initClock i
+          cbspace t m dm sdm (fun n => ((coracle n).1,prepare mc.target.config foreign (coracle n).2))
           newNames info shiftedInfo
-        refine ⟨hmc.2.1,goodCodePrepared _ _ _ hgood,hmc,?_,?_,?_,hinit,hinfo,rfl,hdrop,
+        refine ⟨hmc.2.1,goodCodePrepared _ _ _ _ hgood,hmc,?_,?_,?_,hinit,hinfo,rfl,hdrop,
           hboundary,?_,?_,?_,?_,hnonfail⟩
         · intro hno
-          obtain ⟨hall,hzero⟩ := horacle ((noShareMemPrepared _ code).mp hno)
+          obtain ⟨hall,hzero⟩ := horacle ((noShareMemPrepared _ _ code).mp hno)
           refine ⟨?_,hzero⟩
           intro k
-          exact ⟨goodCodePrepared _ _ _ (hall k).1,
-            (noShareMemPrepared _ (coracle k).2).mpr (hall k).2⟩
+          exact ⟨goodCodePrepared _ _ _ _ (hall k).1,
+            (noShareMemPrepared _ _ (coracle k).2).mpr (hall k).2⟩
         · rw [htake]
           simp only [listSubset,List.all_eq_true,decide_eq_true_eq] at hsubset ⊢
           intro name hmem
@@ -324,7 +361,7 @@ theorem semanticsCompileLemmaPrime {width : Nat} [NeZero width] {S Q G : Type} {
         · simpa only [shiftedInfo,List.map_map,Function.comp_def] using hentries
         · simpa only [shiftedInfo,List.length_map,List.map_map,Function.comp_def,
             BitVec.ofNat_add,BitVec.ofNat_toNat,BitVec.setWidth_eq,BitVec.add_comm] using hmmio
-        · exact Or.inr (noInstallPrepared _ code hsafe)
+        · exact Or.inr (noInstallPrepared _ _ code hsafe)
         · have hstart : startPcOk mc (mc.target.getPc ms) := by
             rw [← hinit.2.2.1]
             exact hinit.2.2.2.1
@@ -339,12 +376,13 @@ theorem semanticsCompileLemma {width : Nat} [NeZero width] {S Q G : Type} {F : T
     (code : LabProgHOL width) (asmConf : AsmConfigExact width) (c cNext : Config)
     (bytes : List (BitVec 8)) (cbspace i : Nat) (t : AsmState width)
     (m : BitVec width → WordLocW width) (dm sdm : BitVec width → Bool)
-    (coracle : Nat → Config × LabProgHOL width) :
+    (coracle : Nat → Config × LabProgHOL width) (foreign : Dead)
+    (hforeign : ForeignOk foreign mc) :
     mcConfOk mc ∧
     (noShareMemInst code → compilerOracleOk coracle cNext.labels bytes.length asmConf mc.ffiNames) ∧
     goodCode mc.target.config (.ln : Spt (Spt G)) code ∧
     asmConf = mc.target.config ∧ c.labels = .ln ∧ c.pos = 0 ∧
-    compile asmConf c code = some (bytes,cNext) ∧ cNext.ffiNames = some mc.ffiNames ∧
+    compile asmConf foreign c code = some (bytes,cNext) ∧ cNext.ffiNames = some mc.ffiNames ∧
     goodInitState mc ms bytes cbspace t m dm sdm ∧
     cNext.shmemExtra.map (fun rec => (mc.target.getPc ms).toNat + rec.entryPc) =
       (mc.ffiEntryPcs.map BitVec.toNat).drop i ∧
@@ -356,14 +394,14 @@ theorem semanticsCompileLemma {width : Nat} [NeZero width] {S Q G : Type} {F : T
     cbspace+bytes.length+ffiOffset*(i+3) < 2^width ∧
     (∀ ffis, c.ffiNames = some ffis → ∀ name ∈ ffis, ∃ s, name = .extCall s) →
     Flapjack.SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
-      (fun behavior => behavior = semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf)
+      (fun behavior => behavior = semantics (makeInit mc ffi t m dm sdm ms code (compile asmConf foreign)
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace coracle)) := by
   rintro ⟨hmc,horacle,hgood,hasm,hlabs,hpos,hcompile,hffi,hinit,hentries,hmmio,
     hsafe,hboundary,hbound,hprovided⟩
   apply implementsIntroGen true
   · rintro ⟨_,hnonfail⟩
     exact semanticsCompileLemmaPrime (G := G) mc ffi ms code asmConf c cNext bytes cbspace i
-      t m dm sdm coracle ⟨hmc,horacle,hgood,hasm,hlabs,hpos,hcompile,hffi,hinit,hentries,hmmio,
+      t m dm sdm coracle foreign hforeign ⟨hmc,horacle,hgood,hasm,hlabs,hpos,hcompile,hffi,hinit,hentries,hmmio,
         hsafe,hboundary,hbound,hprovided,hnonfail⟩
   · rfl
 

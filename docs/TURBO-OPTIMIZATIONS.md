@@ -664,8 +664,8 @@ Items 16 to 19 together, on `mathlib` with the version of the checker that came 
   it reads it. The pass computes this from the last line to the first until nothing changes, and
   nothing relies on that computation: `checkClaims` goes through the code once and compares what was
   found with the code behind each label. The proof is for any claims that pass. All registers
-  count as read at calls, FFI calls, shared-memory instructions, `Install`, writes of the code buffer,
-  jumps to registers and the end of a section.
+  count as read at shared-memory instructions, `Install`, writes of the code buffer and the end of a
+  section, and before item 21 also at calls, FFI calls and jumps to registers.
 - **Only adjacent lines.** So no instruction that writes memory stands between the load and the comparison. A
   rewriting of the finished code that also looked past other instructions gained 0.6% more on `std`.
 - **Bytes.** The processor takes the highest bit of a byte as its sign. A zero-extended byte is not
@@ -747,6 +747,48 @@ Items 16 to 19 together, on `mathlib` with the version of the checker that came 
   | `mathlib` | 1 | 201.169 G | 196.551 G | −2.3% |
   | `std` | 8 | 22.266 G | 21.491 G | −3.5% |
   | `mathlib` | 8 | 226.774 G | 220.293 G | −2.9% |
+
+### 21. Dead registers over calls and returns
+
+- **Files:** `Compiler/Backend/LabFuse.lean` (the claims, used by items 19 and 20), `LabProps/CodeAddresses.lean`
+  and `LabFuse/Proofs/Step.lean` (new), `LabToTarget/Compile.lean` and `Backend.lean` (the argument `foreign`).
+- **What.** Before each call that returns, the code writes a number (the descriptor of the stack frame, for a garbage
+  collector) to the stack: `mov r10, n`; `mov [r14], r10`. Item 19 can make one instruction of the two, if `r10`
+  is not read afterwards. Until now all registers counted as read at a call and at a return. Now the claims are
+  for the whole program, and all 9009 places in con-panqueque's checker become `mov qword [r14], n`.
+- **Calls.** They are jumps to label 0 of a section. There is now a claim for label 0 also, and the computation goes
+  over all sections until nothing changes.
+- **Returns.** A return is a jump to a register, and so is the return from an FFI call. labLang code makes a code
+  address only with `LocValue` or `Call` (or `Install`, and then the passes do nothing). So the address is that of
+  a label that some `LocValue` names, or the program has a `Call`. `named` is one claim for all of
+  these labels, and with a `Call` it has to be empty. x86-64 code has no `Call`.
+- **FFI calls.** They read five registers: the return address, two pointers and two lengths. The end of the program reads
+  one of them. `lab_to_target` does not know which ones, as they are in the configuration of `stack_names`. `Backend.fromLab`
+  has that configuration, so it computes the set of all others (`notForeign`) and passes it as the
+  argument `foreign` of `LabToTarget.compile`. The empty set is always right; the incremental compiler for RISC-V uses it.
+- **Not trusted.** As before, `checkClaims` compares the claims with the code, now also those for section
+  starts and for each `LocValue`, and the proof is for any claims that pass.
+- **Proof.** `LabelsIn P s`: every code address in a register or an aligned word of the memory of `s` is a label of `P`. At the
+  start there is none, and each step keeps it (`Follows`). `step_dead` is one step of the same line with dead
+  registers that differ, for every kind of line; the simulations of items 19 and 20 both use it. The condition on
+  `foreign` (`ForeignOk`) is a hypothesis of `semanticsCompile`. The end-to-end theorems get it from `mc_init_ok`, which
+  they ask for anyway, so their text does not change.
+- **HOL correspondence.** `compile` has one argument more, and `from_lab` passes it, so `fromLab` loses its `@[hol]`
+  tag.
+- **Test.** `Test/LabFuse.lean`, the second half: the register is read in the called section, after the return, after an FFI call
+  or not at all, a program with a `Call`, and wrong claims that are refused.
+- **Origin.** The idea for the returns is that of the labels "whose address is taken", as GCC and LLVM keep them for
+  indirect jumps; liveness over calls is known as interprocedural register allocation (`-fipa-ra` in GCC).
+- **Time.** `x64main` needs 112 s instead of 95 s for con-panqueque's checker.
+- **Impact** (after item 20, proved builds of the compiler, instructions of all processes). The code is 0.8% shorter.
+
+  | test | processes | before | after | |
+  |---|---|---|---|---|
+  | `init` | 1 | 10.113 G | 9.983 G | −1.3% |
+  | `std` | 1 | 17.200 G | 16.962 G | −1.4% |
+  | `mathlib` | 1 | 196.551 G | 193.908 G | −1.3% |
+  | `std` | 8 | 21.482 G | 21.184 G | −1.4% |
+  | `mathlib` | 8 | 220.225 G | 217.194 G | −1.4% |
 
 ### Considered and not done (sixth round)
 

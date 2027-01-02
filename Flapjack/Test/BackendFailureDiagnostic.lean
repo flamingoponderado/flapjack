@@ -56,19 +56,19 @@ private def labConfig (ffiNames : Option (List HolFfiName)) : LabToTarget.Config
 -- The FFI-subset stage is located: the program uses one FFI entry while the
 -- configured `ffi_names` list is empty.
 #guard decide
-  ((compileWithReason riscvConfig (labConfig (some [])) ffiSection) =
+  ((compileWithReason riscvConfig 0 (labConfig (some [])) ffiSection) =
     .error (.ffiSubset 1 0))
 
 -- The missing-zero-label stage is located, with the offending label.
 #guard decide
-  ((compileWithReason riscvConfig (labConfig none) missingLabelSection) =
+  ((compileWithReason riscvConfig 0 (labConfig none) missingLabelSection) =
     .error (.missingZeroLabel 7))
 
 -- On a program the reviewed `compile` accepts, the located sibling returns
 -- exactly the same tuple.
 #guard decide
-  ((compileWithReason riscvConfig (labConfig none) labelSection).toOption =
-    compile riscvConfig (labConfig none) labelSection)
+  ((compileWithReason riscvConfig 0 (labConfig none) labelSection).toOption =
+    compile riscvConfig 0 (labConfig none) labelSection)
 
 #guard labLoweringFailureDescription (.ffiSubset 1 0) =
   "lab-to-target: the program uses 1 FFI entries but the configured ffi_names list has 0"

@@ -23369,9 +23369,8 @@
     "lean_name": "fromLab",
     "hol_path": "cakeml/compiler/backend/backendScript.sml",
     "hol_name": "from_lab_def",
-    "statement_status": "reviewed_words_as_type_indexed_bitvec",
-    "words_as_type_indexed_bitvec": true,
-    "reviewer": "flapjack-sol3 source comparison 2026-10-03: backendScript213-233; six original inferred-type and typed-definition rows regenerated in backend_lower_pipeline_probe.out. from_lab preserves independent arbitrary bitmap payload Type, full native LabProgHOL width and AsmConfigExact width, exact compile then attachBitmaps with all NONE/SOME behavior. Standard words_as_type_indexed_bitvec translates only positive HOL word dimensions to BitVec width with NeZero width; fixed output bytes remain BitVec 8. Native MlString, List and Spt carriers are constructor-for-constructor. No extra success/output assumption or changed error behavior."
+    "statement_status": "documented_mismatch",
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 21 (dead registers over calls and returns). It passes one argument more to compile, the registers that no FFI call reads, computed from stack_conf.reg_names."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/Backend.lean",
@@ -26361,7 +26360,7 @@
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Compile.lean",
     "lean_name": "compile",
     "statement_status": "documented_mismatch",
-    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 18 (a jump to a jump goes to the final target). compile_def has filter_skip alone."
+    "reviewer": "docs/TURBO-OPTIMIZATIONS.md item 18 (a jump to a jump goes to the final target). compile_def has filter_skip alone, and item 21 adds the argument foreign."
   },
   {
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Compile.lean",

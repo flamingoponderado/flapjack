@@ -159,29 +159,15 @@ def exprLine {width : Nat} [NeZero width] (config : AsmConfigExact width) (regis
       if asmExtOk ext config then some (.asm (.asmi (.ext ext)) bytes len) else none
   | .number ⟨none, _, _⟩ => none
 
-/-- The registers that a line writes. None for a line before which nothing may be postponed. -/
-def lineWrites {width : Nat} [NeZero width] : CodeLine width → Option (List Nat)
-  | .asm (.asmi (.inst .skip)) _ _ => some []
-  | .asm (.asmi (.inst (.const register _))) _ _ => some [register]
-  | .asm (.asmi (.inst (.arith (.binop _ register _ _)))) _ _ => some [register]
-  | .asm (.asmi (.inst (.arith (.shift _ register _ _)))) _ _ => some [register]
-  | .asm (.asmi (.inst (.arith (.longMul r1 r2 _ _)))) _ _ => some [r1, r2]
-  | .asm (.asmi (.inst (.mem operator register _))) _ _ =>
-      some (if asmIsLoad operator then [register] else [])
-  | .labAsm (.jump _) _ _ _ => some []
-  | .labAsm (.jumpCmp _ _ _ _) _ _ _ => some []
-  | .labAsm (.locValue register _) _ _ _ => some [register]
-  | _ => none
-
 /-- The line stays. It reads no postponed register, and where it jumps to, all of them are dead. -/
-def keepLine {width : Nat} [NeZero width] (claims : Lab → Dead) (pending : Pending width)
+def keepLine {width : Nat} [NeZero width] (claims : Claims) (pending : Pending width)
     (line : CodeLine width) (dead : Dead) : Option (Pending width) := do
   let rest ← pending.advance (← lineWrites line) dead
   if (pending.mask ||| lineDead claims line dead) &&& ~~~(lineDead claims line (dead ||| rest.mask)) = 0
   then some rest else none
 
 /-- The new line and what is postponed after it. `dead` is for the code after the line. -/
-def stepLine {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Lab → Dead)
+def stepLine {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Claims)
     (postpone : Bool) (pending : Pending width) (line : CodeLine width) (dead : Dead) :
     Option (CodeLine width × Pending width) :=
   if pending.isEmpty && !postpone then some (line, []) else
@@ -221,13 +207,13 @@ def stepLine {width : Nat} [NeZero width] (config : AsmConfigExact width) (claim
         | _ => none
 
 /-- Each line with the registers that are dead after it. -/
-def annotate {width : Nat} [NeZero width] (claims : Lab → Dead) (lines : List (CodeLine width)) :
+def annotate {width : Nat} [NeZero width] (claims : Claims) (lines : List (CodeLine width)) :
     List (CodeLine width × Dead) :=
   (lines.foldr (fun line (acc : List (CodeLine width × Dead) × Dead) =>
     ((line, acc.2) :: acc.1, lineDead claims line acc.2)) ([], 0)).1
 
 /-- The new lines for the choices `choices`, where `true` is to postpone. None if a check fails. -/
-def applyLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Lab → Dead) :
+def applyLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Claims) :
     Pending width → List Bool → List (CodeLine width × Dead) → Option (List (CodeLine width))
   | pending, _, [] => if pending.isEmpty then some [] else none
   | pending, choices, (line, dead) :: lines =>
@@ -240,7 +226,7 @@ def applyLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (cla
 
 /-- The best choice for the lines up to one after which nothing is postponed, with the number of
 postponed lines. Each of them is an instruction less. -/
-def search {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Lab → Dead) :
+def search {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Claims) :
     Nat → Pending width → List (CodeLine width × Dead) → Option (Nat × List Bool)
   | 0, _, _ => none
   | _, _, [] => none
@@ -258,7 +244,7 @@ def search {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims 
       | none, result => result
 
 /-- Choices for the lines. The second argument has those that are made already. -/
-def decideLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Lab → Dead) :
+def decideLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Claims) :
     List (CodeLine width × Dead) → List Bool → List Bool
   | [], _ => []
   | _ :: lines, choice :: choices => choice :: decideLines config claims lines choices
@@ -270,18 +256,19 @@ def decideLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (cl
           | some (_, choice :: choices) => choice :: decideLines config claims lines choices
           | _ => false :: decideLines config claims lines []
 
-def addrLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Lab → Dead)
+def addrLines {width : Nat} [NeZero width] (config : AsmConfigExact width) (claims : Claims)
     (lines : List (CodeLine width)) : List (CodeLine width) :=
   let annotated := annotate claims lines
   (applyLines config claims [] (decideLines config claims annotated []) annotated).getD lines
 
-/-- The pass. Code that installs more code is left alone, as in `LabThread`. -/
-def fold {width : Nat} [NeZero width] (config : AsmConfigExact width)
+/-- The pass. Code that installs more code is left alone, as in `LabThread`. `foreign` has registers
+that no FFI call reads. -/
+def fold {width : Nat} [NeZero width] (config : AsmConfigExact width) (foreign : Dead)
     (code : List (Section (CodeLine width))) : List (Section (CodeLine width)) :=
   if config.isa == .x86_64 && width == 64 then
-    let map := allClaims code
-    if checkClaims map.find code && !(code.any fun sec => sec.lines.any isInstall) then
-      code.map fun sec => ⟨sec.sectionId, addrLines config map.find sec.lines⟩
+    let claims := allClaims foreign code
+    if checkClaims claims code && !(code.any fun sec => sec.lines.any isInstall) then
+      code.map fun sec => ⟨sec.sectionId, addrLines config claims sec.lines⟩
     else code
   else code
 

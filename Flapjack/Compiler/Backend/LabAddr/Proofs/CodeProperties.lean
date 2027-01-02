@@ -17,7 +17,7 @@ open Flapjack.Compiler.Backend.LabProps Flapjack.Compiler.Backend.LabProps.Label
 open Flapjack.Compiler.Backend.LabToTarget
 open Flapjack.Compiler.Encoders.Asm Flapjack.Basis.Pure.MlString Flapjack
 
-variable {width : Nat} [NeZero width] {config : AsmConfigExact width} {claims : Lab → Dead}
+variable {width : Nat} [NeZero width] {config : AsmConfigExact width} {claims : Claims}
   {pending : Pending width} {lines lines' : List (CodeLine width)} {code code' : LabProgHOL width}
 
 /-- Every line is an old one or an instruction that the configuration accepts. -/
@@ -111,17 +111,17 @@ theorem CodeTo.fetched (h : CodeTo config claims code code') {line : CodeLine wi
     (∃ pc, asmFetchAux pc code' = some line) ↔ ∃ pc, asmFetchAux pc code = some line := by
   rw [LabThread.fetch_iff, LabThread.fetch_iff, h.kept hl]
 
-theorem noInstall_fold (config : AsmConfigExact width) (code : LabProgHOL width)
-    (h : noInstall code) : noInstall (fold config code) := by
-  rcases fold_cases config code with hc | ⟨claims, -, -, hto⟩
+theorem noInstall_fold (config : AsmConfigExact width) (foreign : Dead) (code : LabProgHOL width)
+    (h : noInstall code) : noInstall (fold config foreign code) := by
+  rcases fold_cases config foreign code with hc | ⟨claims, -, -, hto⟩
   · rwa [hc]
   · intro pc w bytes len hat
     obtain ⟨pc', hat'⟩ := (hto.fetched rfl).mp ⟨pc, hat⟩
     exact h pc' _ _ _ hat'
 
-theorem noShareMem_fold (config : AsmConfigExact width) (code : LabProgHOL width) :
-    noShareMemInst (fold config code) ↔ noShareMemInst code := by
-  rcases fold_cases config code with hc | ⟨claims, -, -, hto⟩
+theorem noShareMem_fold (config : AsmConfigExact width) (foreign : Dead) (code : LabProgHOL width) :
+    noShareMemInst (fold config foreign code) ↔ noShareMemInst code := by
+  rcases fold_cases config foreign code with hc | ⟨claims, -, -, hto⟩
   · rw [hc]
   · constructor
     · intro h pc op register address bytes len hat
@@ -131,12 +131,13 @@ theorem noShareMem_fold (config : AsmConfigExact width) (code : LabProgHOL width
       obtain ⟨pc', hat'⟩ := (hto.fetched rfl).mp ⟨pc, hat⟩
       exact h pc' _ _ _ _ _ hat'
 
-theorem goodCode_fold {G : Type} (config : AsmConfigExact width) (labels : Spt (Spt G))
+theorem goodCode_fold {G : Type} (config : AsmConfigExact width) (foreign : Dead)
+    (labels : Spt (Spt G))
     (code : LabProgHOL width) (h : goodCode config labels code) :
-    goodCode config labels (fold config code) := by
-  rcases fold_cases config code with hc | ⟨claims, -, -, hto⟩
+    goodCode config labels (fold config foreign code) := by
+  rcases fold_cases config foreign code with hc | ⟨claims, -, -, hto⟩
   · rwa [hc]
-  generalize fold config code = code' at hto
+  generalize fold config foreign code = code' at hto
   obtain ⟨hend, hsec, hdistinct, hlabels, hdisjoint, htargets, hpre⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro sec' hmem

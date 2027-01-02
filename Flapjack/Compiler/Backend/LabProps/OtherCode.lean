@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Compiler.Backend.LabProps.CodeAddresses
 public import Flapjack.Compiler.Backend.LabProps.CodeSafety
 public import Flapjack.Compiler.Backend.LabProps.SemanticsOfClock
 public import Flapjack.Compiler.Backend.LabSem.Evaluate
@@ -143,6 +144,30 @@ theorem evaluate_locValue (s : LabSem.State width C F) (register a b : Nat) (w :
   · obtain ⟨pc, hpc⟩ := Option.ne_none_iff_exists'.mp hl
     rw [ite_eq_right hl, ← hg, hpc]
 
+theorem evaluate_jumpReg (s : LabSem.State width C F) (register : Nat) (bytes : List (BitVec 8))
+    (len : Nat) (hclock : s.clock ≠ 0)
+    (h : asmFetchAux s.pc s.code = some (.asm (.asmi (.jumpReg register)) bytes len)) :
+    evaluate s = match s.regs register with
+      | .loc a b => jumpTo (.lab a b) s
+      | .word _ => (.error, s) := by
+  rw [evaluate, ite_eq_right hclock]
+  simp only [asmFetch, h, jumpTo, getPcValue]
+  cases s.regs register with
+  | word => rfl
+  | loc a b => dsimp only; cases locToPc a b s.code <;> rfl
+
+theorem evaluate_halt (s : LabSem.State width C F) (w : BitVec width) (bytes : List (BitVec 8))
+    (len : Nat) (hclock : s.clock ≠ 0)
+    (h : asmFetchAux s.pc s.code = some (.labAsm .halt w bytes len)) :
+    evaluate s = match s.regs s.ptrReg with
+      | .word value => (.halt (if value = 0 then .success else .resourceLimitHit), s)
+      | .loc _ _ => (.error, s) := by
+  rw [evaluate, ite_eq_right hclock]
+  simp only [asmFetch, h]
+  cases s.regs s.ptrReg with
+  | loc => rfl
+  | word value => dsimp only; split <;> rfl
+
 theorem evaluate_none (s : LabSem.State width C F) (hclock : s.clock ≠ 0)
     (h : asmFetchAux s.pc s.code = none) : evaluate s = (.error, s) := by
   rw [evaluate, ite_eq_right hclock]
@@ -259,8 +284,8 @@ local macro "unfold_both" : tactic => `(tactic| (
     $(Lean.mkIdent `hat'):ident, $(Lean.mkIdent `hat):ident, false_and, ↓reduceIte]))
 
 /-- One step of `t` and of the same state with the code `code'`, if both have the same line there.
-`next` is the claim for the states after the step; it gets the position, which is the next
-line or a label. The claim is for any reflexive relation `R` of the outcomes. -/
+`next` is the claim for the states after the step; it gets what the step keeps and the position,
+which is the next line or a label. The claim is for any reflexive relation `R` of the outcomes. -/
 theorem step_related {R : MachineResult × HolFfiState F → MachineResult × HolFfiState F → Prop}
     (hR : ∀ a, R a a) (t : LabSem.State width C F) (code' : LabProgHOL width)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
@@ -269,7 +294,7 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
     (hno : ∀ w bytes len, line ≠ .labAsm .install w bytes len)
     (hloc : ∀ a b, locToPc a b code' = locToPc a b t.code)
     (hret : getLabAfter (resultWidth := width) t.pc code' = getLabAfter t.pc t.code)
-    (next : ∀ t' : LabSem.State width C F, t'.code = t.code → t'.clock = t.clock - 1 →
+    (next : ∀ t' : LabSem.State width C F, Follows t t' →
       (t'.pc = t.pc + 1 ∨ ∃ a b, locToPc a b t.code = some t'.pc) →
       ∃ extra, R (outcome (evaluate { t' with clock := t.clock + extra - 1 }))
         (outcome (evaluate (other code' compile oracle (t.clock - 1) t')))) :
@@ -286,7 +311,9 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
     simp only [jumpTo, getPcValue, other, hloc]
     cases hpc : locToPc a b t.code with
     | none => exact ⟨0, hR _⟩
-    | some pc => exact next (updPc pc (decClock t)) rfl rfl (.inr ⟨a, b, hpc⟩)
+    | some pc =>
+      exact next (updPc pc (decClock t)) (.same rfl rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl rfl)
+        (.inr ⟨a, b, hpc⟩)
   cases line with
   | label => unfold_both; exact ⟨0, hR _⟩
   | asm instruction bytes len =>
@@ -300,10 +327,6 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           (other t.code t.compile t.compileOracle (t.clock + extra) t)
           instruction bytes len (hpos extra) hat
         simp only [asmInst_other] at hs ht
-        obtain ⟨extra, h⟩ := next (incPc (decClock (asmInst instruction t)))
-          (asmInstConsts instruction t).2.1
-          (by simp [incPc, decClock, (asmInstConsts instruction t).2.2.1])
-          (.inl (by simp [incPc, decClock, (asmInstConsts instruction t).1]))
         cases hfail : (asmInst instruction t).failed with
         | true =>
           have hf : ∀ c f o k, (other c f o k (asmInst instruction t)).failed = true :=
@@ -316,6 +339,11 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           simp only [hf, Bool.false_eq_true, ↓reduceIte] at hs ht
           have h2 := asmInstConsts instruction t
           have h3 := asmInst_frame instruction t
+          have h4 : incPc (decClock (asmInst instruction t)) = { asmInst instruction t with
+              pc := (asmInst instruction t).pc + 1, clock := t.clock - 1 } := by
+            simp only [incPc, decClock, h2.2.2.1]
+          obtain ⟨extra, h⟩ := next (incPc (decClock (asmInst instruction t)))
+            (h4 ▸ .inst instruction t _ hfail) (.inl (by simp [incPc, decClock, h2.1]))
           refine ⟨extra, ?_⟩
           rw [hs]
           refine hLeft ((congrArg outcome (ht extra)).trans ?_) h
@@ -328,7 +356,9 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           simp only [hloc]
           cases hpc : locToPc a b t.code with
           | none => exact ⟨0, hR _⟩
-          | some pc => exact next (updPc pc (decClock t)) rfl rfl (.inr ⟨a, b, hpc⟩)
+          | some pc =>
+            exact next (updPc pc (decClock t)) (.same rfl rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl rfl)
+              (.inr ⟨a, b, hpc⟩)
       | ext instruction =>
         have hs := evaluate_ext (other code' compile oracle t.clock t) instruction bytes len
           hclock hat'
@@ -337,8 +367,6 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           instruction bytes len (hpos extra) hat
         simp only [asmExt_other] at hs ht
         have h2 := asmExtConsts instruction t
-        obtain ⟨extra, h⟩ := next (incPc (decClock (asmExt instruction t))) h2.2.1
-          (by simp [incPc, decClock, h2.2.2.1]) (.inl (by simp [incPc, decClock, h2.1]))
         cases hfail : (asmExt instruction t).failed with
         | true =>
           have hf : ∀ c f o k, (other c f o k (asmExt instruction t)).failed = true :=
@@ -350,6 +378,11 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
             fun _ _ _ _ => hfail
           simp only [hf, Bool.false_eq_true, ↓reduceIte] at hs ht
           have h3 := asmExt_frame instruction t
+          have h4 : incPc (decClock (asmExt instruction t)) = { asmExt instruction t with
+              pc := (asmExt instruction t).pc + 1, clock := t.clock - 1 } := by
+            simp only [incPc, decClock, h2.2.2.1]
+          obtain ⟨extra, h⟩ := next (incPc (decClock (asmExt instruction t)))
+            (h4 ▸ .ext instruction t _ hfail) (.inl (by simp [incPc, decClock, h2.1]))
           refine ⟨extra, ?_⟩
           rw [hs]
           refine hLeft ((congrArg outcome (ht extra)).trans ?_) h
@@ -367,7 +400,8 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           cases wordSemBufferWrite t.codeBuffer address (value.setWidth 8) with
           | none => exact ⟨0, hR _⟩
           | some buffer =>
-            exact next (incPc (decClock { t with codeBuffer := buffer })) rfl rfl (.inl rfl)
+            exact next (incPc (decClock { t with codeBuffer := buffer }))
+              (.same rfl rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl rfl) (.inl rfl)
     | shareMem operator register address =>
       have hs := evaluate_shareMem (other code' compile oracle t.clock t)
         operator register address bytes len hclock hat'
@@ -390,8 +424,10 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
           obtain ⟨h1, h2, h3⟩ := shareMemOp_frame operator register address t t' _ hm
           obtain ⟨extra, h⟩ := next { t' with
             ioRegs := holShiftSeq 1 t'.ioRegs
-            ioFpRegs := holShiftSeq 1 t'.ioFpRegs } h1
-            (shareMemOp_ret_clock operator register address t t' ffi returned hm)
+            ioFpRegs := holShiftSeq 1 t'.ioFpRegs }
+            ⟨h1, shareMemOp_ret_clock operator register address t t' ffi returned hm,
+              by obtain ⟨g1, g2, g3, g4, g5⟩ := shareMemOp_names hm; exact ⟨g1, g2, g3, g4, g5⟩,
+              fun _ _ hl => (shareMemOp_labels hm hl).congr rfl rfl⟩
             (.inl (shareMemOp_ret_pc operator register address t t' ffi returned hm))
           refine ⟨extra, ?_⟩
           rw [hs]
@@ -430,7 +466,8 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
       | none => exact ⟨0, hR _⟩
       | some taken =>
         cases taken with
-        | false => exact next (incPc (decClock t)) rfl rfl (.inl rfl)
+        | false =>
+          exact next (incPc (decClock t)) (.same rfl rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl rfl) (.inl rfl)
         | true => exact jump target
     | jumpCmpMem comparison operands target =>
       have hs := evaluate_jumpCmpMem (other code' compile oracle t.clock t)
@@ -447,7 +484,8 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
       | none => exact ⟨0, hR _⟩
       | some taken =>
         cases taken with
-        | false => exact next (incPc (decClock t)) rfl rfl (.inl rfl)
+        | false =>
+          exact next (incPc (decClock t)) (.same rfl rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl rfl) (.inl rfl)
         | true => exact jump target
     | locValue register target =>
       rcases target with ⟨a, b⟩
@@ -462,7 +500,7 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
       simp only [ht]
       cases locToPc a b t.code with
       | none => exact ⟨0, hR _⟩
-      | some => exact next (incPc (decClock (updReg register (labToLoc (.lab a b)) t))) rfl rfl (.inl rfl)
+      | some => exact next _ (.locValue hat) (.inl rfl)
     | call target =>
       unfold_both
       rcases target with ⟨a, b⟩
@@ -473,7 +511,9 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
         cases getLabAfter (resultWidth := width) t.pc t.code with
         | none => exact ⟨0, hR _⟩
         | some location =>
-          exact next (updPc pc (decClock (updReg t.linkReg location t))) rfl rfl (.inr ⟨a, b, hpc⟩)
+          exact next (updPc pc (decClock (updReg t.linkReg location t)))
+            ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl⟩, fun _ hmade h => (h.updReg t.linkReg fun a b _ =>
+              (hmade t.pc w bytes len).2 _ hat a b).congr rfl rfl⟩ (.inr ⟨a, b, hpc⟩)
     | callFFI function =>
       unfold_both
       simp only [hloc]
@@ -517,7 +557,7 @@ theorem step_related {R : MachineResult × HolFfiState F → MachineResult × Ho
             (t.regs r) WordLocW.word
           fpRegs := fun r => t.ioFpRegs 0 r
           pc := pc
-          clock := t.clock - 1 } rfl rfl (.inr ⟨a, b, hpc⟩)
+          clock := t.clock - 1 } (.ffi _ _ _ _ _ _ _ _ _) (.inr ⟨a, b, hpc⟩)
 
 theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
@@ -526,7 +566,7 @@ theorem step_same (t : LabSem.State width C F) (code' : LabProgHOL width)
     (hno : ∀ w bytes len, line ≠ .labAsm .install w bytes len)
     (hloc : ∀ a b, locToPc a b code' = locToPc a b t.code)
     (hret : getLabAfter (resultWidth := width) t.pc code' = getLabAfter t.pc t.code)
-    (next : ∀ t' : LabSem.State width C F, t'.code = t.code → t'.clock = t.clock - 1 →
+    (next : ∀ t' : LabSem.State width C F, Follows t t' →
       (t'.pc = t.pc + 1 ∨ ∃ a b, locToPc a b t.code = some t'.pc) →
       ∃ extra, outcome (evaluate { t' with clock := t.clock + extra - 1 }) =
         outcome (evaluate (other code' compile oracle (t.clock - 1) t'))) :
@@ -561,7 +601,8 @@ theorem semantics_installNothing (t : LabSem.State width C F)
         rfl
       | some line =>
         refine step_same t t.code compile oracle hclock hat hat
-          (fun w bytes len he => hno _ _ _ _ (he ▸ hat)) (fun _ _ => rfl) rfl fun t' hcode hc _ => ?_
+          (fun w bytes len he => hno _ _ _ _ (he ▸ hat)) (fun _ _ => rfl) rfl fun t' hstep _ => ?_
+        obtain ⟨hcode, hc, -, -⟩ := hstep
         obtain ⟨extra, he⟩ := ih (t.clock - 1) (by omega) t' hc (hcode ▸ hno)
         refine ⟨extra, ?_⟩
         have hk : t.clock + extra - 1 = t'.clock + extra := by omega

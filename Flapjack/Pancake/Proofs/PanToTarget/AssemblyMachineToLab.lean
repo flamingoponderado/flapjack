@@ -35,6 +35,39 @@ namespace Flapjack.Pancake.Proofs.PanToTarget
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.LabToTarget Flapjack.Pancake.PanLang
 
+/-- The registers that the FFI reads are the names of 0 to 4, so `foreign` has none of them. -/
+theorem foreignOk_names {width : Nat} [NeZero width] {S Q : Type} {ac : AsmConfigExact width}
+    {c : Backend.Config} {mc : MachineConfig width S Q} (h : BackendProof.mcInitOk ac c mc) :
+    ForeignOk (LabFuse.notForeign c.stackConf.regNames) mc := by
+  obtain ⟨-, h4, h3, h2, h1, h0, -⟩ := h
+  have hread : ∀ (dead : LabFuse.Dead) (r x : Nat), (dead.read r).getLsbD x = true →
+      dead.getLsbD x = true ∧ x ≠ r := by
+    intro dead r x hx
+    have hlt : x < 16 := BitVec.lt_of_getLsbD hx
+    simp only [LabFuse.Dead.read, BitVec.getLsbD_and, BitVec.getLsbD_not, BitVec.getLsbD_twoPow, hlt,
+      Bool.and_eq_true, decide_true, Bool.true_and, Bool.not_eq_true', decide_eq_false_iff_not] at hx
+    refine ⟨hx.1, fun he => ?_⟩
+    subst he
+    simp [hlt] at hx
+  intro r hr
+  cases hb : (LabFuse.notForeign c.stackConf.regNames).getLsbD r with
+  | false => rfl
+  | true =>
+    obtain ⟨hb, g4⟩ := hread _ _ _ hb
+    obtain ⟨hb, g3⟩ := hread _ _ _ hb
+    obtain ⟨hb, g2⟩ := hread _ _ _ hb
+    obtain ⟨hb, g1⟩ := hread _ _ _ hb
+    obtain ⟨-, g0⟩ := hread _ _ _ hb
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with hr | hr | hr | hr | hr
+    · exact absurd (hr.trans h1.symm) g1
+    · exact absurd (hr.trans h2.symm) g2
+    · exact absurd (hr.trans h3.symm) g3
+    · exact absurd (hr.trans h4.symm) g4
+    · refine absurd (hr.trans ?_) g0
+      rw [h0]
+      cases mc.target.config.linkReg <;> rfl
+
 /-- Stage A4 of the HOL proof (lines 1316-1440): `semantics_compile` for the initial
 lab state, with `no_install` (`from_pan_to_lab_no_install`), `compiler_oracle_ok` (A1),
 `good_code` (A2, as a premise), `compile_lab_IMP_mmio_pcs_min_index` and
@@ -48,12 +81,13 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
     (wconf : WordToStack.Native.Config) (fs : List Nat) (p : List (Nat × StackLang.HolProg width))
     (ltconf : LabToTarget.Config)
     (hcfg : BackendProof.backendConfigOk mc.target.config c) (hmc : mcConfOk mc)
+    (hinit : BackendProof.mcInitOk mc.target.config c mc)
     (hisa : mc.target.config.isa ≠ .ag32)
     (hwtw : WordToWord.compile c.wordToWordConf mc.target.config
       (panToWordCompileProgHOL mc.target.config.isa panCode) = (col, wprog))
     (hwts : WordToStack.Native.compileNative mc.target.config false wprog =
       (bitmaps, wconf, fs, p))
-    (hlab : LabToTarget.compile mc.target.config c.labConf
+    (hlab : LabToTarget.compile mc.target.config (LabFuse.notForeign c.stackConf.regNames) c.labConf
       (StackToLab.compile c.stackConf c.dataConf (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
         (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
         mc.target.config.addrOffset p) = some (bytes, ltconf))
@@ -89,7 +123,7 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
       (fun a => (heapStackDm a || bitmapsDm a) && holByteAligned a)
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
-      (LabToTarget.compile mc.target.config)
+      (LabToTarget.compile mc.target.config (LabFuse.notForeign regNames))
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
       (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
@@ -104,12 +138,12 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
   cases hffis
   obtain ⟨hshm, hmmioI, hbound⟩ := hmmio i hi
   have horacle := panToTargetCompilerOracleOk (layout := c.stackConf.layout) mc.target.config c.labConf ltconf _ bytes
-    mc.ffiNames regNames c.stackConf.jump mc.target.config.addrOffset sp hlab hpos hffi
+    mc.ffiNames _ regNames c.stackConf.jump mc.target.config.addrOffset sp hlab hpos hffi
   have hnis := from_pan_to_lab_no_install panCode mc.target.config mc.target.config.isa _
     c.wordToWordConf col wprog bitmaps wconf fs p c.stackConf c.dataConf maxHeap sp
     mc.target.config.addrOffset ⟨hnodup, hisa, rfl, hwtw, hwts⟩
   exact semanticsCompile mc ffi ms _ mc.target.config c.labConf ltconf bytes cbspace i t m
-    (fun w => heapStackDm w || bitmapsDm w) sdm _
+    (fun w => heapStackDm w || bitmapsDm w) sdm _ _ (foreignOk_names hinit)
     ⟨hmc, fun _ => horacle, by rw [hlabels]; exact hgc, rfl, hlabels, hpos, hlab, hffi, hgi, hi,
       hshm, hmmioI, hnis, hbound, fun ffis h => by rw [h] at hffiOk; exact hffiOk⟩
 
@@ -124,12 +158,13 @@ theorem panToTargetMachineLab {width : Nat} [NeZero width] {S Q σ : Type}
     (wconf : WordToStack.Native.Config) (fs : List Nat) (p : List (Nat × StackLang.HolProg width))
     (ltconf : LabToTarget.Config)
     (hcfg : BackendProof.backendConfigOk mc.target.config c) (hmc : mcConfOk mc)
+    (hinit : BackendProof.mcInitOk mc.target.config c mc)
     (hisa : mc.target.config.isa ≠ .ag32)
     (hwtw : WordToWord.compile c.wordToWordConf mc.target.config
       (panToWordCompileProgHOL mc.target.config.isa panCode) = (col, wprog))
     (hwts : WordToStack.Native.compileNative mc.target.config false wprog =
       (bitmaps, wconf, fs, p))
-    (hlab : LabToTarget.compile mc.target.config c.labConf
+    (hlab : LabToTarget.compile mc.target.config (LabFuse.notForeign c.stackConf.regNames) c.labConf
       (StackToLab.compile c.stackConf c.dataConf (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
         (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
         mc.target.config.addrOffset p) = some (bytes, ltconf))
@@ -162,14 +197,14 @@ theorem panToTargetMachineLab {width : Nat} [NeZero width] {S Q σ : Type}
       (fun a => (heapStackDm a || bitmapsDm a) && holByteAligned a)
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
-      (LabToTarget.compile mc.target.config)
+      (LabToTarget.compile mc.target.config (LabFuse.notForeign regNames))
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
       (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
       (fun b => b = LabSem.semantics labst) :=
   panToTargetMachineLabOfGoodCode c mc ffi t m bitmapsDm sdm ms bytes cbspace panCode col wprog
-    bitmaps wconf fs p ltconf hcfg hmc hisa hwtw hwts hlab hnodup hffiOk hgi hffi hmmio
+    bitmaps wconf fs p ltconf hcfg hmc hinit hisa hwtw hwts hlab hnodup hffiOk hgi hffi hmmio
     (panToTargetGoodCode (β := Nat) c mc panCode col wprog bitmaps wconf fs p hcfg hmc.1 hisa hwtw
       hwts hnodup hinst)
 
@@ -185,12 +220,13 @@ theorem panToTargetMachineLabSource {width : Nat} [NeZero width] {S Q σ : Type}
     (wconf : WordToStack.Native.Config) (fs : List Nat) (p : List (Nat × StackLang.HolProg width))
     (ltconf : LabToTarget.Config)
     (hcfg : BackendProof.backendConfigOk mc.target.config c) (hmc : mcConfOk mc)
+    (hinit : BackendProof.mcInitOk mc.target.config c mc)
     (hisa : mc.target.config.isa ≠ .ag32)
     (hwtw : WordToWord.compile c.wordToWordConf mc.target.config
       (panToWordCompileProgHOL mc.target.config.isa panCode) = (col, wprog))
     (hwts : WordToStack.Native.compileNative mc.target.config false wprog =
       (bitmaps, wconf, fs, p))
-    (hlab : LabToTarget.compile mc.target.config c.labConf
+    (hlab : LabToTarget.compile mc.target.config (LabFuse.notForeign c.stackConf.regNames) c.labConf
       (StackToLab.compile c.stackConf c.dataConf (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
         (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
         mc.target.config.addrOffset p) = some (bytes, ltconf))
@@ -221,14 +257,14 @@ theorem panToTargetMachineLabSource {width : Nat} [NeZero width] {S Q σ : Type}
       (fun a => (heapStackDm a || bitmapsDm a) && holByteAligned a)
       (fun a => sdm a && holByteAligned a) ms
       (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p)
-      (LabToTarget.compile mc.target.config)
+      (LabToTarget.compile mc.target.config (LabFuse.notForeign regNames))
       (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
       (fun _ => (ltconf, StackToLab.compileNoStubs c.stackConf.layout regNames c.stackConf.jump
         mc.target.config.addrOffset sp []))
     SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)
       (fun b => b = LabSem.semantics labst) :=
   panToTargetMachineLabOfGoodCode c mc ffi t m bitmapsDm sdm ms bytes cbspace panCode col wprog
-    bitmaps wconf fs p ltconf hcfg hmc hisa hwtw hwts hlab hnodup hffiOk hgi hffi hmmio
+    bitmaps wconf fs p ltconf hcfg hmc hinit hisa hwtw hwts hlab hnodup hffiOk hgi hffi hmmio
     (panToTargetGoodCodeFromSource (β := Nat) c mc panCode col wprog bitmaps wconf fs p hcfg hmc.1
       hisa hwtw hwts hnodup hsource)
 

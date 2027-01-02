@@ -16,7 +16,7 @@ open Flapjack.Compiler.Backend.LabProps Flapjack.Compiler.Backend.LabProps.Label
 open Flapjack.Compiler.Backend.LabToTarget
 open Flapjack.Compiler.Encoders.Asm Flapjack.Basis.Pure.MlString Flapjack
 
-variable {width : Nat} [NeZero width] {config : AsmConfigExact width} {claims : Lab → Dead}
+variable {width : Nat} [NeZero width] {config : AsmConfigExact width} {claims : Claims}
 
 /-- A replacement has no label, and the label that it can jump to is the one of the second line. It
 is accepted by the configuration. -/
@@ -172,17 +172,17 @@ theorem FusedCode.fetched {code code' : LabProgHOL width} (h : FusedCode config 
     (∃ pc, asmFetchAux pc code' = some line) ↔ ∃ pc, asmFetchAux pc code = some line := by
   rw [LabThread.fetch_iff, LabThread.fetch_iff, h.kept hl]
 
-theorem noInstall_fuse (config : AsmConfigExact width) (code : LabProgHOL width)
-    (h : noInstall code) : noInstall (fuse config code) := by
-  rcases fuse_cases config code with hc | ⟨-, claims, -, -, hfused⟩
+theorem noInstall_fuse (config : AsmConfigExact width) (foreign : Dead) (code : LabProgHOL width)
+    (h : noInstall code) : noInstall (fuse config foreign code) := by
+  rcases fuse_cases config foreign code with hc | ⟨-, claims, -, -, hfused⟩
   · rwa [hc]
   · intro pc w bytes len hat
     obtain ⟨pc', hat'⟩ := (hfused.fetched rfl).mp ⟨pc, hat⟩
     exact h pc' _ _ _ hat'
 
-theorem noShareMem_fuse (config : AsmConfigExact width) (code : LabProgHOL width) :
-    noShareMemInst (fuse config code) ↔ noShareMemInst code := by
-  rcases fuse_cases config code with hc | ⟨-, claims, -, -, hfused⟩
+theorem noShareMem_fuse (config : AsmConfigExact width) (foreign : Dead) (code : LabProgHOL width) :
+    noShareMemInst (fuse config foreign code) ↔ noShareMemInst code := by
+  rcases fuse_cases config foreign code with hc | ⟨-, claims, -, -, hfused⟩
   · rw [hc]
   · constructor
     · intro h pc op register address bytes len hat
@@ -207,11 +207,12 @@ theorem findFfiNames_kept (k : Nat) (lines : List (CodeLine width)) (rest : LabP
       | install | callFFI => rw [List.filter_cons_of_pos rfl]; simp only [findFfiNames, ih]
       | _ => rw [List.filter_cons_of_neg (by simp [Kept])]; simp only [findFfiNames, ih]
 
-theorem findFfiNames_fuse (config : AsmConfigExact width) (code : LabProgHOL width) :
-    findFfiNames (fuse config code) = findFfiNames code := by
-  rcases fuse_cases config code with hc | ⟨-, claims, -, -, hfused⟩
+theorem findFfiNames_fuse (config : AsmConfigExact width) (foreign : Dead)
+    (code : LabProgHOL width) :
+    findFfiNames (fuse config foreign code) = findFfiNames code := by
+  rcases fuse_cases config foreign code with hc | ⟨-, claims, -, -, hfused⟩
   · rw [hc]
-  · generalize fuse config code = code' at hfused
+  · generalize fuse config foreign code = code' at hfused
     induction hfused with
     | nil => rfl
     | @cons k lines lines' rest rest' hlines _ ih =>
@@ -226,12 +227,13 @@ theorem findFfiNames_fuse (config : AsmConfigExact width) (code : LabProgHOL wid
           | _ => simp [findFfiNames, ihl]
       rw [← findFfiNames_kept, hlines.kept, findFfiNames_kept, hrest]
 
-theorem goodCode_fuse {G : Type} (config : AsmConfigExact width) (labels : Spt (Spt G))
+theorem goodCode_fuse {G : Type} (config : AsmConfigExact width) (foreign : Dead)
+    (labels : Spt (Spt G))
     (code : LabProgHOL width) (h : goodCode config labels code) :
-    goodCode config labels (fuse config code) := by
-  rcases fuse_cases config code with hc | ⟨-, claims, -, -, hfused⟩
+    goodCode config labels (fuse config foreign code) := by
+  rcases fuse_cases config foreign code with hc | ⟨-, claims, -, -, hfused⟩
   · rwa [hc]
-  generalize fuse config code = code' at hfused
+  generalize fuse config foreign code = code' at hfused
   obtain ⟨hend, hsec, hdistinct, hlabels, hdisjoint, htargets, hpre⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro sec' hmem

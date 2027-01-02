@@ -1,7 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFuse.Proofs.Pairs
-public import Flapjack.Compiler.Backend.LabFuse.Proofs.Straight
+public import Flapjack.Compiler.Backend.LabFuse.Proofs.Step
 public import Flapjack.Compiler.Backend.LabProps.CodeSafety
 
 @[expose] public section
@@ -30,18 +30,19 @@ theorem evaluate_skip (s : LabSem.State width C F) (hclock : s.clock ≠ 0) (hf 
   rw [hf]
   rfl
 
-theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {claims : Lab → Dead}
+theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {claims : Claims}
     {code code' : LabProgHOL width} (hno : noInstall code)
     (hfused : FusedCode config claims code code') (hfound : ∀ a b, Found config claims code code' a b)
+    (hmade : LabelsMade claims.Covers code)
     (compile : C → LabProgHOL width → Option (List (BitVec 8) × C))
     (oracle : Nat → C × LabProgHOL width) (n : Nat) :
     ∀ (t : LabSem.State width C F) (r' : Nat → WordLocW width) (dead : Dead), t.clock = n →
-      t.code = code → At config claims code code' t.pc dead → SameBut dead t.regs r' →
+      t.code = code → Known claims t → At config claims code code' t.pc dead → SameBut dead t.regs r' →
       ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
         outcome (evaluate (other code' compile oracle t.clock (withRegs r' t))) := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
-  intro t r' dead hn hcode hat hsame
+  intro t r' dead hn hcode hknown hat hsame
   subst hn
   by_cases hclock : t.clock = 0
   · refine ⟨0, ?_⟩
@@ -55,21 +56,22 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
     fun extra => by simp only [ne_eq]; omega
   -- one step of both, with the clock that the rest needs
   have next : ∀ (t' : LabSem.State width C F) (r'' : Nat → WordLocW width) (dead' : Dead),
-      t'.code = t.code → t'.clock = t.clock - 1 →
+      t'.code = t.code → t'.clock = t.clock - 1 → Known claims t' →
       At config claims code code' t'.pc dead' → SameBut dead' t'.regs r'' →
       ∃ extra, outcome (evaluate { t' with clock := t.clock + extra - 1 }) =
         outcome (evaluate (other code' compile oracle (t.clock - 1) (withRegs r'' t'))) := by
-    intro t' r'' dead' hc hk hp hs
-    obtain ⟨extra, h⟩ := ih (t.clock - 1) (by omega) t' r'' dead' hk (hc.trans hcode) hp hs
+    intro t' r'' dead' hc hk hi hp hs
+    obtain ⟨extra, h⟩ := ih (t.clock - 1) (by omega) t' r'' dead' hk (hc.trans hcode) hi hp hs
     refine ⟨extra, ?_⟩
     have hk' : t.clock + extra - 1 = t'.clock + extra := by omega
     rw [hk', h, hk]
   -- a jump, if the registers agree that are not dead at the target
   have jump : ∀ (target : Lab) (t1 : LabSem.State width C F), t1.code = t.code → t1.clock = t.clock →
+      Known claims t1 →
       SameBut (claims target) t1.regs r' → withRegs r' t1 = withRegs r' { t with pc := t1.pc } →
       ∃ extra, outcome (jumpTo target { t1 with clock := t.clock + extra }) =
         outcome (jumpTo target (other code' compile oracle t.clock (withRegs r' t))) := by
-    rintro ⟨a, b⟩ t1 hc1 hk1 hs heq
+    rintro ⟨a, b⟩ t1 hc1 hk1 hi hs heq
     have h1 : ∀ c, getPcValue (.lab a b) { t1 with clock := c } = locToPc a b t.code := fun c => by
       simp only [getPcValue, hc1]
     have h2 : getPcValue (.lab a b) (other code' compile oracle t.clock (withRegs r' t)) =
@@ -83,7 +85,7 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
     | some pc =>
       obtain ⟨dead', hp, hd⟩ := (hfound a b).2 pc (hcode ▸ hpc)
       obtain ⟨extra, h⟩ := next (updPc pc (decClock t1)) r' dead' hc1
-        (by simp only [updPc, decClock, hk1]) hp (hs.mono hd)
+        (by simp only [updPc, decClock, hk1]) ⟨hi.labels.congr rfl rfl, hi.foreign⟩ hp (hs.mono hd)
       refine ⟨extra, ?_⟩
       refine Eq.trans ?_ (h.trans ?_)
       · rfl
@@ -94,20 +96,6 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
         simp only [this]
   have hsame0 : SameBut (0 : Dead) t.regs r' → ∀ dead, SameBut dead t.regs r' :=
     fun h dead => h.eq ▸ SameBut.refl _ _
-  have same : ∀ line, asmFetchAux t.pc t.code = some line → asmFetchAux t.pc code' = some line →
-      SameBut (0 : Dead) t.regs r' → (∃ dead, At config claims code code' (t.pc + 1) dead) →
-      ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
-        outcome (evaluate (other code' compile oracle t.clock (withRegs r' t))) := by
-    intro line h1 h2 h0 ⟨dead1, hp1⟩
-    rw [← h0.eq]
-    refine step_same t code' compile oracle hclock h1 h2
-      (fun w bytes len h => hno t.pc w bytes len (by rw [← hcode, h1, h])) hloc
-      (by rw [hcode]; exact getLabAfter_fused hfused t.pc) ?_
-    intro t' hc hk hp
-    rcases hp with hp | ⟨a, b, hp⟩
-    · exact next t' t'.regs dead1 hc hk (hp ▸ hp1) (SameBut.refl _ _)
-    · obtain ⟨dead', hp', -⟩ := (hfound a b).2 t'.pc (hcode ▸ hp)
-      exact next t' t'.regs dead' hc hk hp' (SameBut.refl _ _)
   rcases hat.view (Same := fun dead => SameBut dead t.regs r') hsame hsame0 with
     ⟨h1, h2⟩ | ⟨line, lines, hl, h1, h2, hs, hp1⟩ |
     ⟨first, second, new, lines, hp, h1, h1', h2, h2', hs, hp1⟩
@@ -120,97 +108,14 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
     rfl
   · -- the same instruction
     rw [← hcode] at h1
-    have easy : lineDead claims line (linesDead claims lines) = 0 → _ :=
-      fun h0 => same line h1 h2 (h0 ▸ hs) ⟨_, hp1⟩
-    -- an instruction without a jump
-    have straight : ∀ {f : LabSem.State width C F → LabSem.State width C F}, Straight f line →
-        (f (withRegs r' t)).failed = (f t).failed → ((f t).failed = false → ∃ r'',
-          f (withRegs r' t) = withRegs r'' (f t) ∧ SameBut (linesDead claims lines) (f t).regs r'') →
-        ∃ extra, outcome (evaluate { t with clock := t.clock + extra }) =
-          outcome (evaluate (other code' compile oracle t.clock (withRegs r' t))) := by
-      intro f hf hfail hres
-      refine hf.step (R := Eq) hf t r' code' compile oracle hclock h1 h2 (fun hf1 => ?_) (fun hf0 => ?_)
-      · have g := hf.run (other code' compile oracle t.clock (withRegs r' t)) hclock h2
-        rw [hf.other] at g
-        have hf2 : (other code' compile oracle t.clock (f (withRegs r' t))).failed = true :=
-          hfail.trans hf1
-        rw [g, hf2]
-        rfl
-      · obtain ⟨r'', he, hs'⟩ := hres hf0
-        obtain ⟨k1, k2⟩ := hf.keeps t
-        obtain ⟨extra, h⟩ := next { f t with pc := t.pc + 1, clock := t.clock - 1 } r'' _ k1 rfl hp1 hs'
-        exact ⟨r'', he, extra, h⟩
-    cases line with
-    | label => simp [isLabelHOL] at hl
-    | asm instruction bytes len =>
-      cases instruction with
-      | cbw => exact easy rfl
-      | shareMem => exact easy rfl
-      | asmi instruction =>
-        cases instruction with
-        | inst instruction =>
-          obtain ⟨hfail, hres⟩ := asmInst_dead instruction (linesDead claims lines) t r' hs
-          exact straight (straight_inst instruction bytes len) hfail hres
-        | ext instruction =>
-          cases instruction with
-          | storeImm => exact easy rfl
-          | address operation address =>
-            obtain ⟨hfail, hres⟩ := asmAddress_dead operation address (linesDead claims lines) t r' hs
-            exact straight (straight_ext _ bytes len) hfail hres
-        | _ => exact easy rfl
-    | labAsm instruction w bytes len =>
-      cases instruction with
-      | jump target =>
-        have g1 := fun extra => evaluate_jump { t with clock := t.clock + extra } target w bytes len
-          (hpos extra) h1
-        have g2 := evaluate_jump (other code' compile oracle t.clock (withRegs r' t))
-          target w bytes len hclock h2
-        rw [g2]
-        simp only [g1]
-        exact jump target t rfl rfl hs rfl
-      | jumpCmp comparison register operand target =>
-        have g1 := fun extra => evaluate_jumpCmp
-          (other t.code t.compile t.compileOracle (t.clock + extra) t)
-          comparison register operand target w bytes len (hpos extra) h1
-        have g2 := evaluate_jumpCmp (other code' compile oracle t.clock (withRegs r' t))
-          comparison register operand target w bytes len hclock h2
-        have hr : ∀ c f o k (s : LabSem.State width C F),
-            regImm operand (other c f o k s) = regImm operand s := by
-          intro c f o k s; cases operand <;> rfl
-        obtain ⟨hs1, ho⟩ := readOperand_same t hs
-        obtain ⟨hs2, hreg⟩ := hs1.read
-        have hreg : (other code' compile oracle t.clock (withRegs r' t)).regs register =
-          t.regs register := hreg.symm
-        have hreg' : ∀ extra, (other t.code t.compile t.compileOracle (t.clock + extra) t).regs register =
-          t.regs register := fun _ => rfl
-        rw [hr, ho, hreg] at g2
-        simp only [hr, hreg'] at g1
-        rw [g2]
-        show ∃ extra, outcome (evaluate (other t.code t.compile t.compileOracle (t.clock + extra) t)) = _
-        simp only [g1]
-        cases wordSemWordCmp comparison (t.regs register) (regImm operand t) with
-        | none => exact ⟨0, rfl⟩
-        | some taken =>
-          cases taken with
-          | false => exact next (incPc (decClock t)) r' _ rfl rfl hp1 hs2.and_left
-          | true => exact jump target t rfl rfl hs2.and_right rfl
-      | locValue register target =>
-        rcases target with ⟨a, b⟩
-        have g1 := fun extra => evaluate_locValue { t with clock := t.clock + extra }
-          register a b w bytes len (hpos extra) h1
-        have g2 := evaluate_locValue (other code' compile oracle t.clock (withRegs r' t))
-          register a b w bytes len hclock h2
-        have hl : locToPc a b (other code' compile oracle t.clock (withRegs r' t)).code =
-          locToPc a b t.code := hloc a b
-        rw [hl] at g2
-        rw [g2]
-        simp only [g1]
-        cases locToPc a b t.code with
-        | none => exact ⟨0, rfl⟩
-        | some =>
-          exact next (incPc (decClock (updReg register (labToLoc (.lab a b)) t)))
-            (setReg register (labToLoc (.lab a b)) r') _ rfl rfl hp1 (SameBut.write hs _)
-      | _ => exact easy rfl
+    refine step_dead (R := Eq) (fun _ => rfl) t r' code' compile oracle hclock h1 h2 hl (hcode ▸ hno) hloc
+      (by rw [hcode]; exact getLabAfter_fused hfused t.pc) hknown hs ?_ ?_
+    · intro t' r'' hstep hpc _ hs'
+      exact next t' r'' _ hstep.code hstep.clock (hknown.follows (hcode ▸ hmade) hstep) (hpc ▸ hp1) hs'
+    · intro t' r'' a b hstep hpc hs'
+      obtain ⟨dead', hp, hd⟩ := (hfound a b).2 t'.pc (hcode ▸ hpc)
+      exact next t' r'' dead' hstep.code hstep.clock (hknown.follows (hcode ▸ hmade) hstep) hp
+        (hs'.mono hd)
   · -- a pair
     rw [← hcode] at h1 h1'
     obtain ⟨c, hc⟩ : ∃ c, t.clock = c + 1 := ⟨t.clock - 1, by omega⟩
@@ -257,6 +162,11 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
             simp [Dead.write, Dead.read, Dead.readOperand, BitVec.getLsbD_twoPow, Ne.symm hxl,
               show (linesDead claims lines &&& claims target).getLsbD x = false from hx]
         let t1 : LabSem.State width C F := incPc (updReg loaded value t)
+        have hi1 : Known claims t1 := by
+          have h := asmInst_labels (.mem operator loaded (.addr base offset)) hknown.labels
+            (by rw [he]; exact hf)
+          rw [he] at h
+          exact ⟨h.congr rfl rfl, hknown.foreign⟩
         have step1 : ∀ m, evaluate (other t.code t.compile t.compileOracle (m + 1) t) =
             evaluate { t1 with clock := m } := fun m => g1 m
         have step2 : ∀ m, m ≠ 0 → evaluate (other t.code t.compile t.compileOracle (m + 1) t) =
@@ -279,7 +189,7 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
         | some taken =>
           cases taken with
           | true =>
-            obtain ⟨extra, h⟩ := jump target t1 rfl rfl hs1.and_right rfl
+            obtain ⟨extra, h⟩ := jump target t1 rfl rfl hi1 hs1.and_right rfl
             exact ⟨extra + 1, by rw [← Nat.add_assoc, step2 _ (by omega), hcomp]; exact h⟩
           | false =>
             -- the second position has a `Skip` in the new code
@@ -291,7 +201,8 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
             · rw [evaluate_skip (incPc (decClock (other code' compile oracle t.clock (withRegs r' t))))
                 (by simp only [incPc, decClock, other]; omega) hf h2']
               obtain ⟨extra, h⟩ := ih (c - 1) (by omega)
-                (incPc (decClock { t1 with clock := c })) r' _ rfl hcode hp1 hs1.and_left
+                (incPc (decClock { t1 with clock := c })) r' _ rfl hcode
+                ⟨hi1.labels.congr rfl rfl, hi1.foreign⟩ hp1 hs1.and_left
               refine ⟨extra, ?_⟩
               rw [show t.clock + extra = c + extra + 1 by omega, step2 _ (by omega), hcomp, hc]
               refine Eq.trans ?_ h
@@ -381,9 +292,22 @@ theorem fused_simulation (hw : 9 ≤ width) {config : AsmConfigExact width} {cla
               (withRegs r' (asmExt ext t)))))
             (by simp only [incPc, decClock, other]; omega) hf
             (by simpa only [incPc, decClock, other, withRegs, k1] using h2')]
+          have hi1 : Known claims { withRegs (setReg loaded (.word value) t.regs) (asmExt ext t) with
+              pc := t.pc + 1 + 1, clock := c - 1 } := by
+            refine ⟨?_, hknown.foreign.follows ?_⟩
+            · have h := (asmExt_labels ext hknown.labels hf).setRegs
+                (setReg loaded (.word value) t.regs)
+                fun r a b hv => by
+                  simp only [setReg] at hv
+                  split at hv
+                  · simp at hv
+                  · exact hknown.labels.regs r a b hv
+              exact h.congr rfl rfl
+            · obtain ⟨n1, n2, n3, n4, n5⟩ := asmExt_names ext t
+              exact ⟨n1, n2, n3, n4, n5⟩
           obtain ⟨extra, h⟩ := ih (c - 1) (by omega)
             { withRegs (setReg loaded (.word value) t.regs) (asmExt ext t) with
-              pc := t.pc + 1 + 1, clock := c - 1 } r' _ rfl (k2.trans hcode) hp1 hs0
+              pc := t.pc + 1 + 1, clock := c - 1 } r' _ rfl (k2.trans hcode) hi1 hp1 hs0
           refine ⟨extra, ?_⟩
           rw [show t.clock + extra = c + extra + 1 by omega, step2 _ (by omega), hf, hc]
           simp only [Bool.false_eq_true, ↓reduceIte]

@@ -56,11 +56,12 @@ theorem panToTargetCompileSemanticsStatement_proof {width : Nat} [NeZero width] 
     (hbo 0 ⟨hz.2, hz.1⟩) hao hgood
   -- the machine-to-lab stage (`lab_to_target` `semantics_compile`)
   have hA4 := panToTargetMachineLab c mc ffi t m bitmapsDm sdm ms bytes cbspace pan_code col
-    wprog bitmaps wconf fs p ltconf hcfg hmc hisa hwtw hwts hlab hnodup hffiOk hgi hffiN hmmio
+    wprog bitmaps wconf fs p ltconf hcfg hmc hinit hisa hwtw hwts hlab hnodup hffiOk hgi hffiN hmmio
     hevery
   -- the lab-state chain with the resource-limit stage
   have hres := panToTargetLabSemanticsResource (C := LabToTarget.Config) c mc ffi t m bitmapPtr
-    bitmapsDm sdm ms (LabToTarget.compile mc.target.config) bytes cbspace ltconf pan_code col wprog
+    bitmapsDm sdm ms (LabToTarget.compile mc.target.config
+      (LabFuse.notForeign c.stackConf.regNames)) bytes cbspace ltconf pan_code col wprog
     bitmaps wconf fs p data_sp s start globals_size heap_len stack_max hcfg hmc hinit hisa hwtw
     hwts hmax hnodup (fun a h => hpm a (of_decide_eq_true h)) hgi
     (by funext a; rw [hsdm]; simp only [Bool.decide_and, Bool.decide_eq_true]) ⟨a1, a2, a3, hle, hbig, hdisj, m0, m1, m2, m3, m4, hstar⟩ hbase
