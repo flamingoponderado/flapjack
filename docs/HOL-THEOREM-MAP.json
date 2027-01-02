@@ -184194,5 +184194,41 @@
   "total_function_inhabitants": ["α", "β"],
   "inherited_from": "fmapRel",
   "reviewer": "Source comparison against fmap_rel_FUPDATE_same_typed in scripts/hol-probes/finite_map_relation_typed_probe.out (finite_mapScript.sml:2727-2731): free R : α → β → bool, f1 : γ |-> α, f2 : γ |-> β, v1 : α, v2 : β, k : γ, one conjunction premise fmap_rel R f1 f2 ∧ R v1 v2 and conclusion fmap_rel R (f1 |+ (k,v1)) (f2 |+ (k,v2)). Lean keeps the free-variable order R, f1, f2, v1, v2, k and independent α, β, γ, renders FUPDATE by updateEq with [DecidableEq γ] for HOL total key equality, fmapRel by the tagged producer, and both map binders as relation-qualifier entries. Nonempty α and Nonempty β render HOL type inhabitedness through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof rewrites fmapRelOptrelFlookup and the lookup update equation. Length note: HOL is 5 lines (2727-2731); Lean is 23 lines (about 4.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "balanceL'_def",
+  "hol_line": 417,
+  "lean_path": "Flapjack/Misc/BalancedMap/Rotations.lean",
+  "lean_name": "balanceLPrime",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against balanceL_prime_def_typed in scripts/hol-probes/balanced_map_balance_prime_typed_probe.out (balanced_mapScript.sml:417-453): HOL quantifies k : α, x : β, l r : (α, β) balanced_map and defines balanceL' k x l r = case r of Tip => case l of ... | Bin rs... => case l of ... with all seven size-rebalancing branches and the two error Tip branches. Lean balanceLPrime keeps the same k, x, l, r binders and type parameters, writes the HOL nested cases as flat pattern clauses in the same branch order and with identical cached-size arithmetic, ratio/delta conditions, size projections and Tip error results; the two definitions are inductively indistinguishable and are used only as the HOL equality companion of balanceL. No qualifier applies. Length note: HOL is 37 lines (417-453); Lean is 33 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "balanceL'_thm",
+  "hol_line": 815,
+  "lean_path": "Flapjack/Misc/BalancedMap/Rotations.lean",
+  "lean_name": "balanceLPrimeThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against balanceL_prime_thm_typed in scripts/hol-probes/balanced_map_balance_prime_typed_probe.out (balanced_mapScript.sml:815-818, local theorem): HOL quantifies k : α, v : β, l r : (α, β) balanced_map and states balanceL k v l r = balanceL' k v l r. Lean keeps the binder order k, v, l, r, independent α, β, the balanced_map carrier and the equality direction balanceL = balanceLPrime; the proof is definitional because balanceLPrime has the same clauses as balanceL. No qualifier applies. Length note: HOL is 4 lines; Lean is 5 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "balanceR'_def",
+  "hol_line": 454,
+  "lean_path": "Flapjack/Misc/BalancedMap/Rotations.lean",
+  "lean_name": "balanceRPrime",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against balanceR_prime_def_typed in scripts/hol-probes/balanced_map_balance_prime_typed_probe.out (balanced_mapScript.sml:454-477): HOL quantifies k : α, x : β, l r : (α, β) balanced_map and defines balanceR' k x l r = case l of Tip => case r of ... | Bin ls... => case r of ... with all seven size-rebalancing branches and both Tip error branches. Lean balanceRPrime keeps the same binders and independent types, writes the HOL nested cases as flat pattern clauses in the same branch order with identical cached-size arithmetic, ratio/delta conditions, size projections and Tip error results. No qualifier applies. Length note: HOL is 24 lines (454-477); Lean is 33 lines (about 1.4x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "balanceR'_thm",
+  "hol_line": 820,
+  "lean_path": "Flapjack/Misc/BalancedMap/Rotations.lean",
+  "lean_name": "balanceRPrimeThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against balanceR_prime_thm_typed in scripts/hol-probes/balanced_map_balance_prime_typed_probe.out (balanced_mapScript.sml:820-823, local theorem): HOL quantifies k : α, v : β, l r : (α, β) balanced_map and states balanceR k v l r = balanceR' k v l r. Lean keeps the binder order k, v, l, r, independent α, β, the balanced_map carrier and the equality direction balanceR = balanceRPrime; the proof is definitional because balanceRPrime has the same clauses as balanceR. No qualifier applies. Length note: HOL is 4 lines; Lean is 5 lines (under 2x)."
 }
 ]

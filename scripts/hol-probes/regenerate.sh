@@ -14989,6 +14989,14 @@ run_probe finite_map_relation_typed_probeScript.sml \
   "$repo_dir/HOL/src/finite_maps/finite_mapScript.sml" \
   "$hol_dir/src/finite_maps"
 
+# Typed captures for balanced_map balanceL'/balanceR' definitions and lemmas.
+run_probe balanced_map_balance_prime_typed_probeScript.sml \
+  balanced_map_balance_prime_typed_probe.out \
+  balanceL_prime_def_typed balanceL_prime_thm_typed \
+  balanceR_prime_def_typed balanceR_prime_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed capture for balanced_map's fromList_thm.
 run_probe balanced_map_fromlist_thm_typed_probeScript.sml \
   balanced_map_fromlist_thm_typed_probe.out \
