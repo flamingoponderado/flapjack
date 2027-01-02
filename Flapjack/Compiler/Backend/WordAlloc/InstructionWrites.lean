@@ -25,6 +25,7 @@ def getWritesInst {width : Nat} [NeZero width] :
   | .arith (.longDiv r1 r2 _ _ _) => sptInsert r2 () (sptInsert r1 () .ln)
   | .mem .load r (.addr _ _)
   | .mem .load32 r (.addr _ _)
+  | .mem .loadU r (.addr _ _)
   | .mem .load8 r (.addr _ _) => sptInsert r () .ln
   | .fp (.fpLess r _ _)
   | .fp (.fpLessEqual r _ _)

@@ -83,6 +83,7 @@ def riscvMemop : HolMemop →
     Sum (BitVec 5 × BitVec 5 × BitVec 12 → Load)
         (BitVec 5 × BitVec 5 × BitVec 12 → Store)
   | .load => .inl Load.LD
+  | .loadU => .inl Load.LD
   | .load32 => .inl Load.LWU
   | .load16 => .inl Load.LHU
   | .load8 => .inl Load.LBU

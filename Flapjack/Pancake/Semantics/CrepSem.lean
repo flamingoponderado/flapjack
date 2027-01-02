@@ -1031,7 +1031,7 @@ theorem fixCrepHolClock_IMP_LESS_EQW {width : Nat} [NeZero width] {σ : Type} {�
   exact hbound
 
 def crepRuntimeMemWidth : WordMemOp → Nat
-  | .load | .store => 0
+  | .load | .store | .loadU => 0
   | .load8 | .store8 => 1
   | .load16 | .store16 => 2
   | .load32 | .store32 => 4
@@ -1435,7 +1435,7 @@ def crepRuntimeSharedMem (handler : CrepRuntimeFfiHandler α σ ε)
     (name : Nat) (address : α) : CrepRuntimeStep α σ ε :=
   if crepRuntimeSharedAddressValid state operator address then
     match operator with
-    | .load | .load8 | .load16 | .load32 =>
+    | .load | .load8 | .load16 | .load32 | .loadU =>
         let payload := state.ffiContext.wordToBytes address false
         match handler (.sharedMem operator name address payload) state.ffi with
         | .returned ffi bytes =>
@@ -2216,7 +2216,7 @@ mutual
         | none => some (.error, state)
     | _fuel + 1, state, .shMem operator name address =>
         match operator with
-        | .load | .load8 | .load16 | .load32 =>
+        | .load | .load8 | .load16 | .load32 | .loadU =>
             match state.locals name with
             | some _ => some (crepRuntimeSharedMemExp handler state operator name address)
             | none => some (.error, state)

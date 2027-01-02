@@ -35,6 +35,17 @@ theorem memLoad32AlignSDM {width : Nat} [NeZero width] {C F : Type}
     | split
     | simp_all
 
+/-- The same for `loadU`. -/
+theorem memLoadUAlignSDM {width : Nat} [NeZero width] {C F : Type}
+    (n : Nat) (a : HolAddr width) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    memLoadU n a (alignSdm s) = alignSdm (memLoadU n a s) := by
+  simp only [memLoadU,addrAlignSDM]
+  simp only [alignSdm,updReg,assertState]
+  all_goals repeat' first
+    | rfl
+    | split
+    | simp_all
+
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_load_byte_align_sdm"
   (words_as_type_indexed_bitvec)]
 theorem memLoadByteAlignSDM {width : Nat} [NeZero width] {C F : Type}
@@ -89,7 +100,7 @@ theorem memOpAlignSDM {width : Nat} [NeZero width] {C F : Type}
     (m : HolMemop) (n : Nat) (a : HolAddr width)
     (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
     memOp m n a (alignSdm s) = alignSdm (memOp m n a s) := by
-  cases m <;> simp only [memOp,memLoadAlignSDM,memLoad32AlignSDM,memLoadByteAlignSDM,
+  cases m <;> simp only [memOp,memLoadAlignSDM,memLoad32AlignSDM,memLoadUAlignSDM,memLoadByteAlignSDM,
     memStoreAlignSDM,memStore32AlignSDM,memStoreByteAlignSDM,assertAlignSDM]
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "asm_inst_align_sdm"

@@ -32,6 +32,10 @@ def loadValue {width : Nat} [NeZero width] {C : Type} {F : Type}
     | some (.word addr) =>
       (memLoad32Exact s.memory s.mdomain s.be addr).map (fun w => .word (w.setWidth width))
     | _ => none
+  | .loadU =>
+    match wordExp s (.op .add [.var a, .const ofs]) with
+    | some (.word addr) => (memLoadUExact s.memory s.mdomain addr).map WordLocW.word
+    | _ => none
   | _ => none
 
 theorem instLoadMap {width : Nat} [NeZero width] {C : Type} {F : Type}

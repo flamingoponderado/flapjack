@@ -37,6 +37,23 @@ theorem memLoadByteAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   simp only [alignDm,memLoadByteAuxExact,alignedBase hw,Bool.and_true,updReg,assertState]
   all_goals repeat' first | rfl | split
 
+/-- The same for `loadU`, whose bytes are read through their aligned words. -/
+theorem memLoadUAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (n : Nat) (a : HolAddr width) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    goodDimindex width → memLoadU n a (alignDm s) = alignDm (memLoadU n a s) := by
+  intro hw
+  have hbytes : ∀ x, memLoadUExact (alignDm s).memory (alignDm s).memDomain x =
+      memLoadUExact s.memory s.memDomain x := by
+    intro x
+    have hf : memLoadByteAuxExact (alignDm s).memory (alignDm s).memDomain false =
+        memLoadByteAuxExact s.memory s.memDomain false := by
+      funext y
+      simp only [alignDm,memLoadByteAuxExact,alignedBase hw,Bool.and_true]
+    simp only [memLoadUExact,hf]
+  simp only [memLoadU,addrAlignDM,hbytes]
+  simp only [alignDm,updReg,assertState]
+  all_goals repeat' first | rfl | split
+
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "mem_store32_align_dm"
   (words_as_type_indexed_bitvec)]
 theorem memStore32AlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
@@ -65,7 +82,7 @@ theorem memOpAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
     goodDimindex width → memOp m n a (alignDm s) = alignDm (memOp m n a s) := by
   intro hw
   cases m <;> simp only [memOp,memLoadAlignDM n a s hw,memStoreAlignDM n a s hw,
-    memLoad32AlignDM n a s hw,memLoadByteAlignDM n a s hw,
+    memLoad32AlignDM n a s hw,memLoadUAlignDM n a s hw,memLoadByteAlignDM n a s hw,
     memStore32AlignDM n a s hw,memStoreByteAlignDM n a s hw,assertAlignDM]
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "asm_inst_align_dm"

@@ -206,7 +206,7 @@ def evalCrepClockShMem [NeZero width] {σ : Type _}
         if byteCount = 0 then address else holByteAlignBitVec address
       let inDomain := state.shMemaddrs sharedAddress
       match operator with
-      | .load | .load8 | .load16 | .load32 =>
+      | .load | .load8 | .load16 | .load32 | .loadU =>
           match state.locals name with
           | none => (some .error, state)
           | some _ =>

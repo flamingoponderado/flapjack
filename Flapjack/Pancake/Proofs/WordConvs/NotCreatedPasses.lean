@@ -240,6 +240,7 @@ theorem notCreated_instSelectExp {width : Nat} [NeZero width] (P : WordLangProgH
     all_goals
       repeat' first
         | (apply ih; simp_wf; omega)
+        | (apply ih; exact unalignedLoad?_sizeOf (by assumption))
         | simp_all +zetaDelta [notCreatedSubprogsHOL, isLookupCurrHeap]
         | split
         | constructor

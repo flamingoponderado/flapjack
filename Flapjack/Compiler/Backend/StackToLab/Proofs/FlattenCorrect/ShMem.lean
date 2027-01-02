@@ -305,6 +305,12 @@ theorem flattenCorrectShMemOp (s1 : StackSemStateFiniteExact width C F) (op : Ho
         · exact shMemLoadSim (k := 0) rel fetch cnz haddr (fun c => rfl)
             (by simp only [StackSemStateOps.decClock] at dom; simp [relShMdomain rel, dom, relShAligned rel dom]) hlen ev
         · exact (err ev).elim
+      case loadU =>
+        simp only [StackSemShMem.shMemOp, StackSemShMem.shMemLoad] at ev
+        split_ifs at ev with dom
+        · exact shMemLoadSim (k := 0) rel fetch cnz haddr (fun c => rfl)
+            (by simp only [StackSemStateOps.decClock] at dom; simp [relShMdomain rel, dom, relShAligned rel dom]) hlen ev
+        · exact (err ev).elim
       case load8 =>
         simp only [StackSemShMem.shMemOp, StackSemShMem.shMemLoadByte] at ev
         split_ifs at ev with dom

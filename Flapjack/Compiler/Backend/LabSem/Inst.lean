@@ -58,7 +58,7 @@ theorem asmInstConsts {width : Nat} [NeZero width] {C F : Type}
         | split
   | mem operator register address =>
       cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
-        memLoad32, memStore32, memLoadByte, memStoreByte]
+        memLoad32, memStore32, memLoadByte, memStoreByte, memLoadU]
       all_goals repeat' first
         | simp_all [updReg, updMem, assertState]
         | split

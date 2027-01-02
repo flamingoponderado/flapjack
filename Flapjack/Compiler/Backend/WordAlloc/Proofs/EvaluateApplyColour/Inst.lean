@@ -61,6 +61,7 @@ theorem evaluateApplyColour_Inst {width : Nat} [NeZero width] {C F : Type}
           | load8 => exact evaluateApplyColour_InstLoad8 r base offset st cst f live lt h
           | load16 => exact evaluateApplyColour_InstLoad16 r base offset st cst f live lt h
           | load32 => exact evaluateApplyColour_InstLoad32 r base offset st cst f live lt h
+          | loadU => exact evaluateApplyColour_InstLoadU r base offset st cst f live lt h
           | store => exact evaluateApplyColour_InstStore r base offset st cst f live lt h
           | store8 => exact evaluateApplyColour_InstStore8 r base offset st cst f live lt h
           | store16 => exact evaluateApplyColour_InstStore16 r base offset st cst f live lt h

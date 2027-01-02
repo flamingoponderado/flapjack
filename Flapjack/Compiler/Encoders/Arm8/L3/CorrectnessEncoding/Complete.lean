@@ -415,6 +415,9 @@ theorem arm8MemCase (op : HolMemop) (dest base : Nat) (off : BitVec 64)
   | load8 => exact arm8MemLoad8Case dest base off s1 s2 ms h
   | load16 => exact arm8MemLoad16Case dest base off s1 s2 ms h
   | load32 => exact arm8MemLoad32Case dest base off s1 s2 ms h
+  | loadU =>
+      have hok := h.1.2.2.2.2.2.2
+      simp [asmOkExact, asmInstOkExact, arm8ConfigL3] at hok
   | store => exact arm8MemStoreCase dest base off s1 s2 ms h
   | store8 => exact arm8MemStore8Case dest base off s1 s2 ms h
   | store16 => exact arm8MemStore16Case dest base off s1 s2 ms h

@@ -17,7 +17,7 @@ def addrName {width : Nat} [NeZero width] (operator : HolMemop)
   | .addr base offset =>
       regName base config ∧
         (if operator = .load ∨ operator = .store ∨ operator = .load32 ∨
-            operator = .store32 then
+            operator = .store32 ∨ operator = .loadU then
           asmAddrOffsetOkExact config offset = true
          else if operator = .load16 ∨ operator = .store16 then
           asmHwOffsetOkExact config offset = true ∧ config.isa ≠ .ag32

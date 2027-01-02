@@ -398,6 +398,22 @@ theorem instCorrectMem {s2 : StackSemStateFiniteExact width C F} (rel : stateRel
         rw [step]
         exact setVarUpdReg rel
     · simp at h
+  | loadU =>
+    simp only at h
+    split at h
+    · rename_i addr hexp
+      split at h
+      · simp at h
+      · rename_i v hload
+        simp only [Option.some.injEq] at h
+        subst h
+        have step : asmInst (.mem .loadU r (.addr a w)) t =
+            updReg r (.word v) t := by
+          simp [asmInst, memOp, LabSem.memLoadU, addrOfWordExp rel hexp, relMemory rel,
+            relMemDomain rel, hload]
+        rw [step]
+        exact setVarUpdReg rel
+    · simp at h
   | store8 =>
     simp only at h
     split at h

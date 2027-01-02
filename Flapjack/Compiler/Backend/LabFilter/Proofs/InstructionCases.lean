@@ -41,7 +41,7 @@ private theorem asmInstFilterAt {width : Nat} [NeZero width] {C F : Type}
       | split
   | mem operator register address =>
     cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
-      memLoad32, memStore32, memLoadByte, memStoreByte, filterAt, addrValue]
+      memLoad32, memStore32, memLoadByte, memStoreByte, memLoadU, filterAt, addrValue]
     all_goals repeat' first
       | rfl
       | simp_all [updReg, updMem, assertState]
@@ -75,7 +75,7 @@ private theorem asmInstRetime {width : Nat} [NeZero width] {C F : Type}
       | split
   | mem operator register address =>
     cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
-      memLoad32, memStore32, memLoadByte, memStoreByte, retime, addrValue]
+      memLoad32, memStore32, memLoadByte, memStoreByte, memLoadU, retime, addrValue]
     all_goals repeat' first
       | rfl
       | simp_all [updReg, updMem, assertState]
@@ -104,7 +104,7 @@ private theorem asmInstCompilerFrame {width : Nat} [NeZero width] {C F : Type}
       | split
   | mem operator register address =>
     cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
-      memLoad32, memStore32, memLoadByte, memStoreByte, addrValue]
+      memLoad32, memStore32, memLoadByte, memStoreByte, memLoadU, addrValue]
     all_goals repeat' first
       | rfl
       | simp_all [updReg, updMem, assertState]

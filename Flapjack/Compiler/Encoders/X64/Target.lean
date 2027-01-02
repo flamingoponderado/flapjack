@@ -97,6 +97,8 @@ def x64Inst : HolInst 64 → List X64Insn
        .setcc .zO true (totalNum2Zreg r3)]
   | .mem .load r1 (.addr r2 a) =>
       [.movRM .z64 (totalNum2Zreg r1) (totalNum2Zreg r2) a]
+  | .mem .loadU r1 (.addr r2 a) =>
+      [.movRM .z64 (totalNum2Zreg r1) (totalNum2Zreg r2) a]
   | .mem .load32 r1 (.addr r2 a) =>
       [.movRM .z32 (totalNum2Zreg r1) (totalNum2Zreg r2) a]
   | .mem .load16 r1 (.addr r2 a) =>

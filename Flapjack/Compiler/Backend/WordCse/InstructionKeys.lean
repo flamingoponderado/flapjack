@@ -61,6 +61,7 @@ def memOpToNum : HolMemop → Nat
   | .store8 => 47
   | .store16 => 24
   | .store32 => 45
+  | .loadU => 48
 
 @[hol "cakeml/compiler/backend/word_cseScript.sml" "loadToNumList_def"
   (words_as_type_indexed_bitvec)]

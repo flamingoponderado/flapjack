@@ -26,6 +26,7 @@ def getWrites {width : Nat} [NeZero width] : WordLangProgHOL (BitVec width) → 
       sptInsert a () (sptInsert b () (sptInsert c () (sptInsert d () .ln)))
   | .shareInst .load name _
   | .shareInst .load8 name _
+  | .shareInst .loadU name _
   | .shareInst .load16 name _
   | .shareInst .load32 name _ => sptInsert name () .ln
   | _ => .ln

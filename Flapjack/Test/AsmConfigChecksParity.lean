@@ -290,6 +290,7 @@ def memopTag : HolMemop → Nat
   | .store8 => 5
   | .store16 => 6
   | .store32 => 7
+  | .loadU => 8
 
 def arithDivSum {width : Nat} [NeZero width] : HolArith width → Nat
   | .div a b c => a + b + c

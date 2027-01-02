@@ -21,6 +21,7 @@ namespace Flapjack
 @[hol "cakeml/pancake/loop_callScript.sml" "is_load_def"]
 def loopCallIsLoadHOL : WordMemOp → Bool
   | .load => true
+  | .loadU => true
   | .load8 => true
   | .load16 => true
   | .load32 => true

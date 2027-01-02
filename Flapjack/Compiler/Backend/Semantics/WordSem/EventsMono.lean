@@ -184,6 +184,13 @@ private theorem shareInst_ioEvents_prefix {width rw : Nat} [NeZero width]
       have hload := shMemLoad_ioEvents_prefix address state
       rw [show shMemLoad address state = some (.ret nextFfi bytes) from hret] at hload
       exact hload
+  | loadU =>
+      simp only [shareInst]
+      apply shMemSetVar_ioEvents_prefix (rw := rw) (v := v)
+      intro nextFfi bytes hret
+      have hload := shMemLoad_ioEvents_prefix address state
+      rw [show shMemLoad address state = some (.ret nextFfi bytes) from hret] at hload
+      exact hload
   | load8 =>
       simp only [shareInst]
       apply shMemSetVar_ioEvents_prefix (rw := rw) (v := v)

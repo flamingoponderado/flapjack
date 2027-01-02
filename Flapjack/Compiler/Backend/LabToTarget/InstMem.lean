@@ -975,11 +975,80 @@ theorem instSim_store32 {width : Nat} [NeZero width] {C F : Type} {p : BitVec wi
           · exact absurd ((riscvAlignedHOL_iff 2 _).1 e) ha2
         simp [this, LabSem.assertState] at hf
 
+/-- The bytes a successful source read returns are the target's, and in its domain. -/
+theorem readBytes_target {width : Nat} [NeZero width] {C F : Type} {p : BitVec width}
+    {labs : Spt (Spt Nat)} {s1 : LabSem.State width C F} {t1 : AsmState width}
+    (h : MemCtx p labs s1 t1) (hbe : s1.be = false) (n : Nat) :
+    ∀ (a : BitVec width) (bs : List (BitVec 8)),
+      readBytearrayWordHOL a n (memLoadByteAuxExact s1.memory s1.memDomain false) = some bs →
+      rmwOk false t1.memDomain a n = true ∧ rmwVal false t1.mem a n = leWordOfBytes (width := width) bs := by
+  induction n with
+  | zero =>
+    intro a bs hr
+    simp only [readBytearrayWordHOL, Option.some.injEq] at hr
+    subst hr
+    exact ⟨rfl, rfl⟩
+  | succ n ih =>
+    intro a bs hr
+    simp only [readBytearrayWordHOL, Option.bind_eq_bind, Option.bind_eq_some_iff,
+      Option.pure_def, Option.some.injEq] at hr
+    obtain ⟨b, hb, rest, hrest, rfl⟩ := hr
+    obtain ⟨hok, hval⟩ := ih (a + 1) rest hrest
+    have hbyte : t1.memDomain a ∧ t1.mem a = b := by
+      simp only [memLoadByteAuxExact, riscvByteAlignHOL_eq h.good] at hb
+      cases hv : s1.memory (holByteAlign a) with
+      | loc _ _ => simp [hv] at hb
+      | word v =>
+        by_cases hdom : s1.memDomain (holByteAlign a) = true
+        · simp only [hv, hdom, ite_true, Option.some.injEq] at hb
+          obtain ⟨h1, -, h3⟩ := h.byte a v hv hdom
+          exact ⟨h1, by rw [h3, hbe, ← hb, getByteHOL8_eq]⟩
+        · simp [hv, hdom] at hb
+    refine ⟨?_, ?_⟩
+    · simp only [rmwOk, Bool.false_eq_true, ite_false, hok, hbyte.1, decide_true, Bool.and_self]
+    · simp only [rmwVal, Bool.false_eq_true, ite_false, hval, hbyte.2, leWordOfBytes]
+
+/-- `loadU` on a little-endian state: the bytes one after the other. -/
+theorem instSim_loadU {width : Nat} [NeZero width] {C F : Type} {p : BitVec width}
+    {labs : Spt (Spt Nat)} {s1 : LabSem.State width C F} {t1 : AsmState width}
+    (h : MemCtx p labs s1 t1) (hbe : s1.be = false) (r : Nat) (addr : HolAddr width)
+    (hf : ¬ (asmInst (.mem .loadU r addr) s1).failed) :
+    InstSim p labs (.mem .loadU r addr) s1 t1 := by
+  obtain ⟨base, off⟩ := addr
+  simp only [asmInst, LabSem.memOp, LabSem.memLoadU, LabSem.addrValue] at hf
+  cases hb : s1.regs base with
+  | loc _ _ => simp [hb, LabSem.assertState] at hf
+  | word wb =>
+    cases hv : memLoadUExact s1.memory s1.memDomain (wb + off) with
+    | none => simp [hb, hv, LabSem.assertState] at hf
+    | some v =>
+      obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.1 hv
+      obtain ⟨hok, hval⟩ := readBytes_target h hbe _ _ bs hbs
+      have hbt : t1.be = false := by rw [← h.be, hbe]
+      have htarget : AsmSem.instUpd (.mem .loadU r (.addr base off)) t1 =
+          AsmSem.updReg r (leWordOfBytes bs) t1 := by
+        simp only [AsmSem.instUpd, AsmSem.memOp, AsmSem.memLoadU, readMemWord_eq,
+          h.addr base off wb hb, hbt, hok, hval]
+        simp [AsmSem.assertState, AsmSem.updReg, h.tfailed, hbt]
+      have hsrc : asmInst (.mem .loadU r (.addr base off)) s1 =
+          LabSem.updReg r (.word (leWordOfBytes bs)) s1 := by
+        simp [asmInst, LabSem.memOp, LabSem.memLoadU, LabSem.addrValue, hb, hv]
+      unfold InstSim
+      rw [htarget, hsrc]
+      refine ⟨by simp [AsmSem.updReg, h.tfailed], fun _ _ => rfl, fun r' => ?_, h.fp,
+        fun x hx => (h.mem x hx).2.2⟩
+      simp only [LabSem.updReg, AsmSem.updReg]
+      split_ifs
+      · simp [wordLocVal]
+      · exact h.regs r'
+
 /-- Every memory instruction: ordinary 16-bit accesses always fail in the
-source, so only the remaining six operations need a simulation. -/
+source, so only the remaining seven operations need a simulation. `loadU` needs a
+little-endian state, which the validity of the instruction gives (`asmInstOkExact`). -/
 theorem instSim_mem {width : Nat} [NeZero width] {C F : Type} {p : BitVec width}
     {labs : Spt (Spt Nat)} {s1 : LabSem.State width C F} {t1 : AsmState width}
-    (h : MemCtx p labs s1 t1) (m : HolMemop) (r : Nat) (addr : HolAddr width)
+    (h : MemCtx p labs s1 t1) (m : HolMemop) (hbe : m = .loadU → s1.be = false) (r : Nat)
+    (addr : HolAddr width)
     (hf : ¬ (asmInst (.mem m r addr) s1).failed) :
     InstSim p labs (.mem m r addr) s1 t1 := by
   cases m with
@@ -989,6 +1058,7 @@ theorem instSim_mem {width : Nat} [NeZero width] {C F : Type} {p : BitVec width}
   | store8 => exact instSim_store8 h r addr hf
   | load32 => exact instSim_load32 h r addr hf
   | store32 => exact instSim_store32 h r addr hf
+  | loadU => exact instSim_loadU h (hbe rfl) r addr hf
   | load16 => exact absurd (by simp [asmInst, LabSem.memOp, LabSem.assertState]) hf
   | store16 => exact absurd (by simp [asmInst, LabSem.memOp, LabSem.assertState]) hf
 

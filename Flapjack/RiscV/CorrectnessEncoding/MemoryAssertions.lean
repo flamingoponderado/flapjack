@@ -21,7 +21,9 @@ theorem memory_source_post_domain (m : HolMemop) (r base : Nat) (w : BitVec 64)
     s'.memDomain = s.memDomain := by
   rw [memory_source_post m r base w s s' step]
   change (memOp m r (.addr base w) s).memDomain = s.memDomain
+  have ok := step.2.2.2.2.2.2
   cases m
+  case loadU => simp [asmOkExact, asmInstOkExact, riscvConfig] at ok
   all_goals simp only [memOp]
   all_goals first
     | exact (source_memload_frame _ _ _ _).2.1

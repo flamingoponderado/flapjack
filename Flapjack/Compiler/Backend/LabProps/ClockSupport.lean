@@ -35,7 +35,7 @@ theorem asmInstWithClock {width : Nat} [NeZero width] {C : Type} {F : Type}
         | split
   | mem operator register address =>
       cases operator <;> simp only [asmInst, memOp, memLoad, memStore,
-        memLoad32, memStore32, memLoadByte, memStoreByte, addrValue]
+        memLoad32, memStore32, memLoadByte, memStoreByte, memLoadU, addrValue]
       all_goals repeat' first
         | simp_all [updReg, updMem, assertState]
         | split

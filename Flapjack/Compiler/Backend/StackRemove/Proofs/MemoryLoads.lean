@@ -81,6 +81,19 @@ theorem memLoadByteAuxImp {width : Nat} [NeZero width] {C F : Type}
       have endian := relation.2.2.2.2.2.2.1
       simpa only [memLoadByteAuxExact, targetOld, old, inSource, read.1, endian, ite_true] using run
 
+/-- The `loadU` case, Flapjack infrastructure: every byte read below the stack
+bounds is read from the same word of the target. -/
+theorem memLoadUImp {width : Nat} [NeZero width] {C F : Type}
+    (jump : Bool) (bounds : BitVec width × BitVec width) (pointer : Nat)
+    (source target : StackSemStateFiniteExact width C F) (address : BitVec width)
+    (value : BitVec width)
+    (hypothesis : stateRelHOL jump bounds pointer source target ∧
+      memLoadUExact source.memory source.mdomain address = some value) :
+    memLoadUExact target.memory target.mdomain address = some value := by
+  rcases hypothesis with ⟨relation, run⟩
+  refine memLoadUExact_mono (fun key inSource => ?_) run
+  exact MemoryReads.stateRelRead jump bounds pointer source target key ⟨relation, inSource⟩
+
 /-- Diagnostic infrastructure: the successful-load implication is independent
 of which common address alignment function both native states use. -/
 def loadWithAlignment {width : Nat} [NeZero width]

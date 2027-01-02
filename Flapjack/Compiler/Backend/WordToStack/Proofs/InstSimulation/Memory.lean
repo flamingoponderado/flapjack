@@ -60,6 +60,9 @@ theorem evaluateWInstMemory {width : Nat} [NeZero width] {C F : Type}
   | load32 =>
     exact MemoryLoad.evaluateWInstLoad32 ac valueRegister base k f frame offset source sourcePost target lens
       executed physical bound convention related
+  | loadU =>
+    exact MemoryLoad.evaluateWInstLoadU ac valueRegister base k f frame offset source sourcePost target lens
+      executed physical bound convention related
   | store =>
     exact MemoryStore.evaluateWInstStore ac valueRegister base k f frame offset source sourcePost target lens
       executed physical bound convention related

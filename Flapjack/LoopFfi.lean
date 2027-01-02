@@ -61,17 +61,17 @@ abbrev LoopFfiStep (α : Type u) (σ : Type v) :=
   LoopFfiResult α σ × LoopFfiState α σ
 
 def loopFfiMemWidth : WordMemOp → Nat
-  | .load | .store => 0
+  | .load | .store | .loadU => 0
   | .load8 | .store8 => 1
   | .load16 | .store16 => 2
   | .load32 | .store32 => 4
 
 def loopFfiSharedOperator : WordMemOp → FfiShmemOp
-  | .load | .load8 | .load16 | .load32 => .mappedRead
+  | .load | .load8 | .load16 | .load32 | .loadU => .mappedRead
   | .store | .store8 | .store16 | .store32 => .mappedWrite
 
 def loopFfiIsLoad : WordMemOp → Bool
-  | .load | .load8 | .load16 | .load32 => true
+  | .load | .load8 | .load16 | .load32 | .loadU => true
   | .store | .store8 | .store16 | .store32 => false
 
 def loopFfiClearLocals (state : LoopFfiState α σ) : LoopFfiState α σ :=
@@ -244,6 +244,7 @@ def loopFfiShMemOp [BEq α] [OfNat α 1] [Add α]
     (name : Nat) (address : α) : LoopFfiStep α σ :=
   match operator with
   | .load => loopFfiShMemLoad state name address 0
+  | .loadU => loopFfiShMemLoad state name address 0
   | .store => loopFfiShMemStore state name address 0
   | .load8 => loopFfiShMemLoad state name address 1
   | .store8 => loopFfiShMemStore state name address 1

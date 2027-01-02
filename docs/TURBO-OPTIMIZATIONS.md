@@ -528,6 +528,56 @@ benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
 - **Proof:** `Parser/LocaliseByteRanged.lean` (two cases).
 - **Impact:** none on the checker (it does not use `ld32` on locals).
 
+## Fourth round: the reader of con-panqueque
+
+Same three theorems, same statements and axioms after every item. Measured with con-panqueque's
+checker of 2027-01-02 (local prototype `cb4`), one process, instructions executed; the verdict lines
+are the same in every build.
+
+### 16. Eight bytes at any address are one load
+
+- **Files:** `Compiler/Backend/WordInst/UnalignedLoad.lean` (`unalignedLoad?`, the recogniser),
+  `WordInst.lean` (`instSelectExp`, first clause of a binary operation); the new memory operation
+  `loadU` in `WordMemOp`, in the semantics of `word`, `stack`, `lab` and `asm`
+  (`memLoadUExact`, `AsmSem.memLoadU`), in the X64 encoder (the bytes of `load`) and in
+  `asmInstOkExact`; `Test/UnalignedLoad.lean`.
+- **What.** Pancake reads words at aligned addresses only. A program that wants the eight bytes at
+  any `q` takes them from the two words that hold them:
+  `((ld64 (q & -8)) >>> ((q & 7) << 3)) | (((ld64 ((q & -8) + 8)) << 1) << (63 ^ ((q & 7) << 3)))`,
+  about 16 instructions. Instruction selection recognises this expression, in the form that
+  `pullExp` and `flattenExp` leave of it, and emits `mov w(e), r`, where `q = e + w` if `w` is a
+  valid offset. `q` must be the same expression in all four places, the constants must be these.
+- **The target.** `asm_ok` accepts `loadU` for little-endian x86-64 only, and the recogniser asks for
+  the same, so the other targets never see it. The model of x86-64 already reads at any address; nothing
+  in the trusted base changes.
+- **Why it is sound.** `loadU` at `a` has a value if each of the eight bytes lies in a word of the
+  domain, otherwise the semantics is stuck, as for `load`. The source expression has a value only if
+  both aligned words are in the domain and hold words (not code locations), also where `q` is aligned
+  and the second word contributes nothing. That gives every byte of the `loadU`
+  (`loadU_two_words`). The converse is false and not needed.
+- **Proof.** `WordInst/Proofs/UnalignedLoad.lean` (346 lines): `unalignedLoad?_value`, the recognised
+  expression and the `loadU` have the same value; used in `inst_select_exp_thm`. Every proof
+  that goes through the memory operations has a case more: dead code, colouring, SSA
+  (`SSASemanticInstLoadU.lean`), common subexpressions, `word_to_stack`, `stack_alloc`, `stack_remove`,
+  `stack_names`, `stack_to_lab`, `lab_filter`, `lab_to_target`, the X64 encoder. A `loadU` in `lab`
+  reads bytes through the same relation as `load8`, so no alignment is needed there. In shared
+  memory (`sh_mem`) `loadU` is a second name of `load` and is never generated.
+- **HOL correspondence.** `instSelectExp` loses its `@[hol]` tag. `WordMemOp` has one constructor more
+  than `memop`; definitions by cases on it have a clause more than in HOL and agree on the others.
+- **Test.** `Test/UnalignedLoad.lean` compiles the source text of con-panqueque's macro `LDU` at several
+  kinds of addresses and compares the machine code with that of the same program with `lds 1 q`. No
+  proof notices when an earlier pass changes the expression and the recogniser misses it; this does.
+- **Credit.** Recognising a load written with shifts and ors is what GCC does in its `bswap` /
+  store-merging pass and LLVM in AggressiveInstCombine (`foldLoadsRecursive`). They
+  start from byte loads; the two-word form is con-panqueque's.
+- **Impact:**
+
+  | test | before | after | |
+  |---|---|---|---|
+  | `init` | 9.861 G | 9.003 G | −8.7% |
+  | `std` | 16.988 G | 15.481 G | −8.9% |
+  | `mathlib` | 191.995 G | 177.956 G | −7.3% |
+
 ## Pre-existing fixes in the same branch
 
 These are needed for the end-to-end theorem to build on the Lean/Mathlib
@@ -545,8 +595,16 @@ v4.36 port; they don't change performance.
 
 The branch `codegen-437` is `codegen-verified` under Lean and Mathlib v4.37.0. Only proofs changed.
 Built there: `x64main` and `Flapjack.Pancake.Proofs.PanToTarget.X64NativeCLICorrect` with everything
-below it; the other targets have not been tried. For con-panqueque's new checker, `x64main` of both
-branches writes the same assembly.
+below it. For con-panqueque's new checker, `x64main` of both branches writes the same assembly.
+
+The whole library was tried later (2027-01-02). The Pancake part, the backend from `word` down and the
+encoders of all targets build. These proof files do not yet, nor anything above them, which is the
+ML half of the compiler (`source` to `data`): `Misc/Multiword/Compare`,
+`Misc/Sptree/Subspt/DomainSubset`, `NamespaceProps/LiftDomains`, `EvaluateProps/Length`,
+`ClosFvs/Source`, `ClosCall/Proofs/InsertDomain`, `ClosMti/Proofs/TotalView`,
+`DataToWord/.../CompareLoop`, `LabToTarget/OuterLabelDomain` and the `EvaluateClock` files of `FlatSem`,
+`ClosSem`, `BvlSem` and `BviSem`. The reasons are three: a predicate is no longer taken for a `Set`,
+`have`s left by `rw`, and a renamed case of an induction principle.
 
 What 4.37 asked for: an equation's `let`s stay as `have`s after `rw`, so a `split` needs a `dsimp only`
 before it; an equation for a catch-all pattern leaves the condition that the earlier patterns do not

@@ -110,6 +110,10 @@ def ssaCcTransInst {width : Nat} [NeZero width] :
     let a' := optionLookup ssa a
     let (r', ssa', na') := nextVarRename r ssa na
     (.inst (.mem .load32 r' (.addr a' w)), ssa', na')
+  | .mem .loadU r (.addr a w), ssa, na =>
+    let a' := optionLookup ssa a
+    let (r', ssa', na') := nextVarRename r ssa na
+    (.inst (.mem .loadU r' (.addr a' w)), ssa', na')
   | .mem .store32 r (.addr a w), ssa, na =>
     let a' := optionLookup ssa a
     let r' := optionLookup ssa r

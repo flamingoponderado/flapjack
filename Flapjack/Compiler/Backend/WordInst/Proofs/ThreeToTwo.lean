@@ -128,7 +128,7 @@ theorem ttr_binop (bop : BinOp) (r1 r2 : Nat) (ri : WordRegImm (BitVec width))
     · simp [hw] at he; exact absurd he.1.symm herr
     simp only [hw, Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
-    obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_some s bop _ _ _ hw
+    obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_inv s bop _ _ _ hw
     have hg : getVar r2 s = some (.word w1) := by simpa [wordExp] using h1
     rw [evaluate_seq_none _ _ _ _ (evaluate_move1 r1 r2 _ s hg), evaluate_inst_eq]
     have hv : wordExp { s with locals := sptInsert r1 (.word w1) s.locals }
@@ -144,7 +144,7 @@ theorem ttr_binop (bop : BinOp) (r1 r2 : Nat) (ri : WordRegImm (BitVec width))
     · simp [hw] at he; exact absurd he.1.symm herr
     simp only [hw, Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
-    obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_some s bop _ _ _ hw
+    obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_inv s bop _ _ _ hw
     have hg : getVar r2 s = some (.word w1) := by simpa [wordExp] using h1
     rw [evaluate_seq_none _ _ _ _ (evaluate_move1 r1 r2 _ s hg), evaluate_inst_eq]
     have hv : wordExp { s with locals := sptInsert r1 (.word w1) s.locals }
@@ -398,7 +398,7 @@ theorem three_to_two_reg_correct {width : Nat} [NeZero width] {C : Type} {F : Ty
       · simp only [hw, Prod.mk.injEq] at he; exact absurd he.1.symm herr
       simp only [hw, Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
-      obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_some s bop _ _ _ hw
+      obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_inv s bop _ _ _ hw
       have hg : getVar r2 s = some (.word w1) := by simpa [wordExp] using h1
       show evaluate (.seq (.move 0 [(r1, r2)]) (.opCurrHeap bop r1 r1)) s = _
       rw [evaluate_seq_none _ _ _ _ (evaluate_move1 r1 r2 _ s hg), hoc]

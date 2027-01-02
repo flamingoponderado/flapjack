@@ -2312,6 +2312,7 @@ import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstSubOverflow
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad8
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad32
+import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoadU
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore8
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore32
@@ -4180,9 +4181,11 @@ import Flapjack.Compiler.Backend.WordUnreach.Production
 import Flapjack.Compiler.Backend.WordUnreach.Proofs
 import Flapjack.Compiler.Backend.WordCopy
 import Flapjack.Compiler.Backend.WordInst
+import Flapjack.Compiler.Backend.WordInst.UnalignedLoad
 import Flapjack.Compiler.Backend.WordInst.ExecutablePullExp
 import Flapjack.Compiler.Backend.WordInst.ExecutableInstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.PullExp
+import Flapjack.Compiler.Backend.WordInst.Proofs.UnalignedLoad
 import Flapjack.Compiler.Backend.WordInst.Proofs.InstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.ThreeToTwo
 import Flapjack.Compiler.Backend.WordInst.Proofs.FoldLoadOffset

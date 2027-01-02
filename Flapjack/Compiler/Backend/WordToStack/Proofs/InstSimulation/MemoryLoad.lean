@@ -41,6 +41,7 @@ private def loadValue {width : Nat} [NeZero width] (op : WordMemOp)
       (fun value => .word (value.setWidth width))
   | .load32 => (memLoad32Exact memory domain be address).map
       (fun value => .word (value.setWidth width))
+  | .loadU => (memLoadUExact memory domain address).map (fun value => .word value)
   | _ => none
 
 /-- Flapjack factoring of actual source-load success, including its source
@@ -48,7 +49,7 @@ poststate. The internal opcode guard selects exactly the three original cases. -
 private theorem sourceLoad {width : Nat} [NeZero width] {C F : Type}
     (op : WordMemOp) (destination base : Nat) (offset : BitVec width)
     (source sourcePost : WordSemStateFiniteExact width C F)
-    (kind : op = .load ∨ op = .load8 ∨ op = .load32)
+    (kind : op = .load ∨ op = .load8 ∨ op = .load32 ∨ op = .loadU)
     (executed : WordSemStateFiniteExact.inst (.mem op destination (.addr base offset)) source =
       some sourcePost) :
     ∃ address value,
@@ -61,7 +62,7 @@ private theorem sourceLoad {width : Nat} [NeZero width] {C F : Type}
           | .word address => (loadValue op source.memory source.mdomain source.be address).map
               (fun value => WordSemStateFiniteExact.setVar destination value source)
           | .loc _ _ => none) := by
-    rcases kind with rfl | rfl | rfl
+    rcases kind with rfl | rfl | rfl | rfl
     all_goals
       simp only [WordSemStateFiniteExact.inst,WordSemStateFiniteExact.memLoad,loadValue]
       cases WordSemStateFiniteExact.wordExp source (.op .add [.var base,.const offset]) with
@@ -88,12 +89,12 @@ result is an equation of the existing faithful operation, not a premise. -/
 private theorem targetLoad {width : Nat} [NeZero width] {C F : Type}
     (op : WordMemOp) (destination base : Nat) (offset : BitVec width)
     (target : StackSemStateFiniteExact width C F)
-    (kind : op = .load ∨ op = .load8 ∨ op = .load32) :
+    (kind : op = .load ∨ op = .load8 ∨ op = .load32 ∨ op = .loadU) :
     StackSemInst.instHOL (.mem op destination (.addr base offset)) target =
       (StackSemExpressions.wordExp target (.op .add [.var base,.const offset])).bind
         (fun address => (loadValue op target.memory target.mdomain target.be address).map
           (fun value => StackSemStateOps.setVar destination value target)) := by
-  rcases kind with rfl | rfl | rfl
+  rcases kind with rfl | rfl | rfl | rfl
   all_goals
     simp only [StackSemInst.instHOL,StackSemIntegerInstructions.instInteger,
       StackSemStateOps.memLoad,loadValue]
@@ -104,7 +105,7 @@ private theorem targetLoad {width : Nat} [NeZero width] {C F : Type}
 /-- Flapjack common proof for exactly the three HOL load cases. Its internal
 opcode selector is discharged by each public theorem and adds no public guard. -/
 private theorem evaluateLoad {width : Nat} [NeZero width] {C F : Type}
-    (op : WordMemOp) (kind : op = .load ∨ op = .load8 ∨ op = .load32)
+    (op : WordMemOp) (kind : op = .load ∨ op = .load8 ∨ op = .load32 ∨ op = .loadU)
     (ac : AsmConfigExact width) (destination base k f frame : Nat) (offset : BitVec width)
     (source sourcePost : WordSemStateFiniteExact width (Nat × C) F)
     (target : StackSemStateFiniteExact width C F) (lens : List Nat)
@@ -118,10 +119,10 @@ private theorem evaluateLoad {width : Nat} [NeZero width] {C F : Type}
         (none,post) ∧ stateRel ac k f frame sourcePost post lens 0 ∧
       post.stack.length = target.stack.length ∧ post.stackSpace = target.stackSpace := by
   have even : destination % 2 = 0 ∧ base % 2 = 0 := by
-    rcases kind with rfl | rfl | rfl
+    rcases kind with rfl | rfl | rfl | rfl
     all_goals simpa [everyVarInstHOL,isPhyVar] using physical
   have bounds : max base destination < 2*frame+2*k := by
-    rcases kind with rfl | rfl | rfl
+    rcases kind with rfl | rfl | rfl | rfl
     all_goals simpa [maxVarInstHOL] using bound
   have destinationBound : destination < 2*frame+2*k := by omega
   obtain ⟨address,value,expression,read,sourceEq⟩ :=
@@ -143,7 +144,7 @@ private theorem evaluateLoad {width : Nat} [NeZero width] {C F : Type}
       source loadedState lens value target.stack.length target.stackSpace
       compiledDestination even.1 destinationBound loadedStateRel lengthEq spaceEq
   refine ⟨post,?_,sourceEq ▸ postRel,lengthPost,spacePost⟩
-  rcases kind with rfl | rfl | rfl
+  rcases kind with rfl | rfl | rfl | rfl
   all_goals
     simp only [wInstNative,compiledBase]
     rw [LoadRegister.evaluateWStackLoadSeq,StackSemEvaluate.evaluate_seq,
@@ -228,7 +229,24 @@ theorem evaluateWInstLoad32 {width : Nat} [NeZero width] {C F : Type}
       StackSemEvaluate.evaluate (wInstNative (.mem .load32 destination (.addr base offset)) (k,f,frame),target) =
         (none,post) ∧ stateRel ac k f frame sourcePost post lens 0 ∧
       post.stack.length = target.stack.length ∧ post.stackSpace = target.stackSpace :=
-  evaluateLoad .load32 (Or.inr (Or.inr rfl)) ac destination base k f frame offset source sourcePost target lens
+  evaluateLoad .load32 (Or.inr (Or.inr (Or.inl rfl))) ac destination base k f frame offset source sourcePost target lens
+    executed physical bound convention related
+
+/-- The `loadU` case: the same statement for the eight bytes at any address. -/
+theorem evaluateWInstLoadU {width : Nat} [NeZero width] {C F : Type}
+    (ac : AsmConfigExact width) (destination base k f frame : Nat) (offset : BitVec width)
+    (source sourcePost : WordSemStateFiniteExact width (Nat × C) F)
+    (target : StackSemStateFiniteExact width C F) (lens : List Nat)
+    (executed : WordSemStateFiniteExact.inst (.mem .loadU destination (.addr base offset)) source = some sourcePost)
+    (physical : everyVarInstHOL isPhyVar (.mem .loadU destination (.addr base offset)))
+    (bound : maxVarInstHOL (.mem .loadU destination (.addr base offset)) < 2*frame+2*k)
+    (convention : instArgConventionExact (.mem .loadU destination (.addr base offset)))
+    (related : stateRel ac k f frame source target lens 0) :
+    ∃ post : StackSemStateFiniteExact width C F,
+      StackSemEvaluate.evaluate (wInstNative (.mem .loadU destination (.addr base offset)) (k,f,frame),target) =
+        (none,post) ∧ stateRel ac k f frame sourcePost post lens 0 ∧
+      post.stack.length = target.stack.length ∧ post.stackSpace = target.stackSpace :=
+  evaluateLoad .loadU (Or.inr (Or.inr (Or.inr rfl))) ac destination base k f frame offset source sourcePost target lens
     executed physical bound convention related
 
 end Flapjack.WordToStackProofs.InstSimulation.MemoryLoad

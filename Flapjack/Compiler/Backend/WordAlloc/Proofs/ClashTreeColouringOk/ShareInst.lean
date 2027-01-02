@@ -137,4 +137,16 @@ theorem clashTreeColouringOk_ShareLoad32 {width : Nat} [NeZero width]
       simp only [numsetListDelete, getLive, reduceCtorEq, false_or, ite_false]
       exact insertReadsEqUnion e (sptDelete v live) (sptWfDelete live v hw)) Iff.rfl
 
+/-- The `loadU` case of the same theorem. -/
+theorem clashTreeColouringOk_ShareLoadU {width : Nat} [NeZero width]
+    (v : Nat) (e : WordLangExpHOL (BitVec width)) :
+    clashTreeGoal (.shareInst .loadU v e) := by
+  rintro lt f live flive livein flivein ⟨-, hw, -, hd, hi, hc⟩
+  simp only [getClashTree, reduceCtorEq, false_or, ite_false] at hc
+  exact deltaConcl _ f _ _ live flive livein flivein lt hw hd hi hc
+    (fun k => by simpa only [getWrites] using writesSingle v k)
+    (fun hw => by
+      simp only [numsetListDelete, getLive, reduceCtorEq, false_or, ite_false]
+      exact insertReadsEqUnion e (sptDelete v live) (sptWfDelete live v hw)) Iff.rfl
+
 end Flapjack.WordAlloc

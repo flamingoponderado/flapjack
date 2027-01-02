@@ -133,6 +133,52 @@ def memLoadByteAuxExact {width : Nat} [NeZero width]
       if domain (riscvByteAlignHOL address) then some (getByteHOL8 address v bigEndian)
       else none
 
+/-- The word with the given bytes, the first one lowest. -/
+def leWordOfBytes {width : Nat} : List (BitVec 8) → BitVec width
+  | [] => 0
+  | b :: bs => (leWordOfBytes bs <<< (8 : Nat)) ||| b.setWidth width
+
+/-- The word whose `width / 8` bytes lie at `address`, which may be any address: the
+meaning of `loadU`. Every byte has to be in the domain. The bytes of a memory word are
+numbered from its low end; only little-endian targets have such an instruction
+(`asmInstOkExact`). Flapjack extension, no HOL counterpart. -/
+def memLoadUExact {width : Nat} [NeZero width]
+    (memory : BitVec width → WordLocW width) (domain : BitVec width → Bool)
+    (address : BitVec width) : Option (BitVec width) :=
+  (readBytearrayWordHOL address (width / 8)
+    (memLoadByteAuxExact memory domain false)).map leWordOfBytes
+
+/-- A read depends only on the words of the domain. -/
+theorem memLoadUExact_mono {width : Nat} [NeZero width] {m m' : BitVec width → WordLocW width}
+    {d d' : BitVec width → Bool} {address v : BitVec width}
+    (h : ∀ x, d x = true → d' x = true ∧ m' x = m x)
+    (hv : memLoadUExact m d address = some v) : memLoadUExact m' d' address = some v := by
+  have byte : ∀ a b, memLoadByteAuxExact m d false a = some b →
+      memLoadByteAuxExact m' d' false a = some b := by
+    intro a b hb
+    unfold memLoadByteAuxExact at hb ⊢
+    cases hm : m (riscvByteAlignHOL a) with
+    | loc _ _ => simp [hm] at hb
+    | word w =>
+      by_cases hd : d (riscvByteAlignHOL a) = true
+      · obtain ⟨h1, h2⟩ := h _ hd
+        rw [h2, hm]
+        simpa [hm, hd, h1] using hb
+      · simp [hm, hd] at hb
+  have bytes : ∀ n a bs, readBytearrayWordHOL a n (memLoadByteAuxExact m d false) = some bs →
+      readBytearrayWordHOL a n (memLoadByteAuxExact m' d' false) = some bs := by
+    intro n
+    induction n with
+    | zero => intro a bs hb; exact hb
+    | succ n ih =>
+      intro a bs hb
+      simp only [readBytearrayWordHOL, Option.bind_eq_bind, Option.bind_eq_some_iff] at hb ⊢
+      obtain ⟨b, hb1, rest, hb2, hb3⟩ := hb
+      exact ⟨b, byte a b hb1, rest, ih _ _ hb2, hb3⟩
+  unfold memLoadUExact at hv ⊢
+  obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.1 hv
+  rw [bytes _ _ _ hbs]; rfl
+
 /-- Exact HOL `wordSem$mem_store_byte_aux_def` (`wordSemScript.sml:168-175`). -/
 @[hol "cakeml/compiler/backend/semantics/wordSemScript.sml" "mem_store_byte_aux_def"
   (words_as_type_indexed_bitvec)]

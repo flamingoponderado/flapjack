@@ -49,7 +49,7 @@ def canMemArith {width : Nat} [NeZero width] : HolArith width → Bool
 
 @[hol "cakeml/compiler/backend/word_cseScript.sml" "is_store_def"]
 def isStore : HolMemop → Bool
-  | .load | .load8 | .load16 | .load32 => false
+  | .load | .load8 | .load16 | .load32 | .loadU => false
   | .store | .store8 | .store16 | .store32 => true
 
 end Flapjack.Compiler.Backend.WordCse

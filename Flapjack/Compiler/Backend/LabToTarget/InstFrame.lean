@@ -96,7 +96,8 @@ theorem asmInst_frame {width : Nat} [NeZero width] {C F : Type} (i : HolInst wid
         | split
   | mem operator register address =>
       cases operator <;> simp only [asmInst, LabSem.memOp, LabSem.memLoad, LabSem.memStore,
-        LabSem.memLoad32, LabSem.memStore32, LabSem.memLoadByte, LabSem.memStoreByte]
+        LabSem.memLoad32, LabSem.memStore32, LabSem.memLoadByte, LabSem.memStoreByte,
+        LabSem.memLoadU]
       all_goals repeat' first
         | simp_all [LabSem.updReg, LabSem.updMem, LabSem.assertState]
         | split

@@ -1683,6 +1683,18 @@ theorem loopLive_compile_correct_shMem {width : Nat} [NeZero width] {F : Type} :
       obtain ⟨rfl, rfl⟩ := he
       exact ⟨_, by simp only [evaluate, hx', Compiler.Encoders.Asm.asmIsLoad, ite_true, hr', shMemOp, h2]; rfl, rfl⟩
     · rw [he] at h1; exact absurd h1 hne
+  | loadU =>
+    simp only [evaluate, hx, Compiler.Encoders.Asm.asmIsLoad, ite_true, hrv, shMemOp] at he
+    rcases shMemLoad_frame r addr 0 v1 locals with ⟨val, ffi', h1, h2⟩ | ⟨e, h1, h2⟩ | h1
+    · rw [h1, Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      refine ⟨sptInsert r val locals, ?_, ?_⟩
+      · simp only [evaluate, hx', Compiler.Encoders.Asm.asmIsLoad, ite_true, hr', shMemOp, h2]; rfl
+      · exact post_setVar r val hsub fun k hk hl => hsubr k (mem_insert_of' r hl)
+    · rw [h1, Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      exact ⟨_, by simp only [evaluate, hx', Compiler.Encoders.Asm.asmIsLoad, ite_true, hr', shMemOp, h2]; rfl, rfl⟩
+    · rw [he] at h1; exact absurd h1 hne
   | store =>
     cases rv with
     | loc _ _ =>

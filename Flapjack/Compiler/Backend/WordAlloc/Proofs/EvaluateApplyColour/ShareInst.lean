@@ -190,6 +190,12 @@ theorem evaluateApplyColour_ShareInst {width : Nat} [NeZero width] {C F : Type}
     simp only [shareInst] at he ⊢
     rw [hL]
     exact shMemSetVar_sim hs f live lt v (hinjL (by simp)) (hdel (by simp)) _ he
+  case loadU =>
+    have hL : shMemLoad ad cst = shMemLoad ad st := by
+      unfold shMemLoad; rw [wsr_shMdomain hs, wsr_ffi hs]
+    simp only [shareInst] at he ⊢
+    rw [hL]
+    exact shMemSetVar_sim hs f live lt v (hinjL (by simp)) (hdel (by simp)) _ he
   case load8 =>
     have hL : shMemLoadByte ad cst = shMemLoadByte ad st := by
       unfold shMemLoadByte; rw [wsr_shMdomain hs, wsr_ffi hs]

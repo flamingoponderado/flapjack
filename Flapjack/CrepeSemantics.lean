@@ -183,7 +183,7 @@ def defaultCrepSharedMemHandler [BEq α]
     : CrepSharedMemHandler α :=
   fun operator name address state =>
     match operator with
-    | .load | .load8 | .load16 | .load32 => do
+    | .load | .load8 | .load16 | .load32 | .loadU => do
         let value ← state.memory address
         pure { state with locals := updateCrepLocal state.locals name value }
     | .store | .store8 | .store16 | .store32 => do

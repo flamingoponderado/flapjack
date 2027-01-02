@@ -159,8 +159,9 @@ encoder. -/
 theorem memRegOk_of_asm (op : HolMemop) (r base : Nat) (off : BitVec 64)
     (h : asmOkExact (.inst (.mem op r (.addr base off))) arm8Config = true) :
     asmRegOkExact r arm8Config = true ∧ asmRegOkExact base arm8Config = true := by
-  cases op <;>
-    simp only [asmOkExact, asmInstOkExact, Bool.and_eq_true] at h
+  cases op
+  case loadU => simp [asmOkExact, asmInstOkExact, arm8Config] at h
+  all_goals simp only [asmOkExact, asmInstOkExact, Bool.and_eq_true] at h
   all_goals exact ⟨h.1.1, h.1.2⟩
 
 /-- `asm_ok` bounds the offset of every word- and half-word-sized memory form by
@@ -172,6 +173,7 @@ theorem memOffset_of_asm (op : HolMemop) (r base : Nat) (off : BitVec 64)
   cases op with
   | load8 => exact absurd rfl h1
   | store8 => exact absurd rfl h2
+  | loadU => simp [asmOkExact, asmInstOkExact, arm8Config] at h
   | load =>
       simp only [asmOkExact, asmInstOkExact] at h
       simp at h

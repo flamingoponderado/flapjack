@@ -56,6 +56,7 @@ def getHeu {width : Nat} [NeZero width] (functionName : Nat) :
       (heuMaxAll bodyTracked exceptionTracked, heuMergeCall bodyCalls exceptionCalls)
   | .shareInst .load name _, (tracked, calls)
   | .shareInst .load8 name _, (tracked, calls)
+  | .shareInst .loadU name _, (tracked, calls)
   | .shareInst .load16 name _, (tracked, calls)
   | .shareInst .load32 name _, (tracked, calls) => (add1LhsMem name tracked, calls)
   | .shareInst .store name _, (tracked, calls)

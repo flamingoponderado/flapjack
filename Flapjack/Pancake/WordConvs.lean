@@ -237,6 +237,8 @@ def instOkLess {width : Nat} (config : AsmConfig width) :
       (if operator == .load || operator == .store || operator == .load16 ||
           operator == .store16 || operator == .load32 || operator == .store32 then
         asmAddrOffsetOk config offset
+       else if operator == .loadU then
+        config.isa == .x86_64 && !config.bigEndian && asmAddrOffsetOk config offset
        else if operator == .load16 || operator == .store16 then
         asmHwOffsetOk config offset
        else
@@ -323,7 +325,7 @@ def fullInstOkLess {width : Nat} (config : AsmConfig width)
     (program : WordLangProgHOL (BitVec width)) : Bool :=
   fullInstOkLessWith (instOkLess config) (fun operator offset =>
     if operator == .load || operator == .store ||
-        operator == .load32 || operator == .store32 then
+        operator == .load32 || operator == .store32 || operator == .loadU then
       asmAddrOffsetOk config offset
     else if operator == .load16 || operator == .store16 then
       asmHwOffsetOk config offset
@@ -624,6 +626,8 @@ def instOkLessExact {width : Nat} [NeZero width] (config : AsmConfigExact width)
       (if operator == .load || operator == .store || operator == .load16 ||
           operator == .store16 || operator == .load32 || operator == .store32 then
         asmAddrOffsetOkExact config offset
+       else if operator == .loadU then
+        config.isa == .x86_64 && !config.bigEndian && asmAddrOffsetOkExact config offset
        else if operator == .load16 || operator == .store16 then
         asmHwOffsetOkExact config offset
        else

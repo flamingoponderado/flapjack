@@ -79,7 +79,7 @@ def asmAddrOkExact {width : Nat} [NeZero width] (operator : HolMemop)
   | .addr base offset =>
       asmRegOkExact base config &&
         (if operator == .load || operator == .store || operator == .load32 ||
-            operator == .store32 then
+            operator == .store32 || operator == .loadU then
           asmAddrOffsetOkExact config offset
          else if operator == .load16 || operator == .store16 then
           asmHwOffsetOkExact config offset && !(config.isa == .ag32)

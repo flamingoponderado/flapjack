@@ -114,6 +114,10 @@ def wInstNative {width : Nat} [NeZero width] (i : HolInst width)
       let l := wReg1 n2 kf
       wStackLoadNative l.1
         (wRegWrite1Native (fun n1 => .inst (.mem .load32 n1 (.addr l.2 offset))) n1 kf)
+  | .mem .loadU n1 (.addr n2 offset) =>
+      let l := wReg1 n2 kf
+      wStackLoadNative l.1
+        (wRegWrite1Native (fun n1 => .inst (.mem .loadU n1 (.addr l.2 offset))) n1 kf)
   | .mem .store32 n1 (.addr n2 offset) =>
       let l1 := wReg1 n2 kf
       let l2 := wReg2 n1 kf

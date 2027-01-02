@@ -54,6 +54,6 @@ theorem ssaCcTrans_fullInstInst {width : Nat} [NeZero width]
     · omega
   case case9 => exact Or.inr (lookupNe _)
   case case10 => exact Or.inr (lookupNe _)
-  case case25 => exact Or.inr (lookupNeReverse _)
+  case case26 => exact Or.inr (lookupNeReverse _)
 
 end Flapjack.WordAlloc

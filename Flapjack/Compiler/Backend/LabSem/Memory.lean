@@ -61,6 +61,17 @@ def memLoad32 {width : Nat} [NeZero width] {C F : Type} (register : Nat)
       | some word => updReg register (.word (word.setWidth width)) state
       | none => assertState false state
 
+/-- `loadU`: the word at any address (Flapjack extension, no HOL counterpart). -/
+def memLoadU {width : Nat} [NeZero width] {C F : Type} (register : Nat)
+    (address : HolAddr width) (state : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    Flapjack.Compiler.Backend.LabSem.State width C F :=
+  match addrValue address state with
+  | none => assertState false state
+  | some value =>
+      match Flapjack.memLoadUExact state.memory state.memDomain value with
+      | some word => updReg register (.word word) state
+      | none => assertState false state
+
 @[hol "cakeml/compiler/backend/semantics/labSemScript.sml" "mem_store32_def"
   (words_as_type_indexed_bitvec)]
 def memStore32 {width : Nat} [NeZero width] {C F : Type} (register : Nat)
@@ -117,5 +128,6 @@ def memOp {width : Nat} [NeZero width] {C F : Type} (operator : HolMemop) (regis
   | .store8 => memStoreByte register address state
   | .load16 => assertState false state
   | .store16 => assertState false state
+  | .loadU => memLoadU register address state
 
 end Flapjack.Compiler.Backend.LabSem

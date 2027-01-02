@@ -189,7 +189,7 @@ private theorem guard_ani_1_load (c : AsmConfigExact 1) : false = false ∧ post
 
 -- ani_1_load_target=T
 example (c : AsmConfigExact 1) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_1_store_valid=T
 example (c : AsmConfigExact 1) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) = true := by
@@ -201,7 +201,7 @@ private theorem guard_ani_1_store (c : AsmConfigExact 1) : false = false ∧ pos
 
 -- ani_1_store_target=T
 example (c : AsmConfigExact 1) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_1_load8_valid=F
 example (c : AsmConfigExact 1) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) = false := by
@@ -261,7 +261,7 @@ private theorem guard_ani_1_load32 (c : AsmConfigExact 1) : false = false ∧ po
 
 -- ani_1_load32_target=T
 example (c : AsmConfigExact 1) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_1_store32_valid=T
 example (c : AsmConfigExact 1) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) = true := by
@@ -273,7 +273,7 @@ private theorem guard_ani_1_store32 (c : AsmConfigExact 1) : false = false ∧ p
 
 -- ani_1_store32_target=T
 example (c : AsmConfigExact 1) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 1)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_1_fpLess_valid=T
 example (c : AsmConfigExact 1) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 1)) = true := by
@@ -789,7 +789,7 @@ private theorem guard_ani_2_load (c : AsmConfigExact 2) : false = false ∧ post
 
 -- ani_2_load_target=T
 example (c : AsmConfigExact 2) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_2_store_valid=T
 example (c : AsmConfigExact 2) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) = true := by
@@ -801,7 +801,7 @@ private theorem guard_ani_2_store (c : AsmConfigExact 2) : false = false ∧ pos
 
 -- ani_2_store_target=T
 example (c : AsmConfigExact 2) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_2_load8_valid=F
 example (c : AsmConfigExact 2) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) = false := by
@@ -861,7 +861,7 @@ private theorem guard_ani_2_load32 (c : AsmConfigExact 2) : false = false ∧ po
 
 -- ani_2_load32_target=T
 example (c : AsmConfigExact 2) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_2_store32_valid=T
 example (c : AsmConfigExact 2) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) = true := by
@@ -873,7 +873,7 @@ private theorem guard_ani_2_store32 (c : AsmConfigExact 2) : false = false ∧ p
 
 -- ani_2_store32_target=T
 example (c : AsmConfigExact 2) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 2)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_2_fpLess_valid=T
 example (c : AsmConfigExact 2) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 2)) = true := by
@@ -1389,7 +1389,7 @@ private theorem guard_ani_8_load (c : AsmConfigExact 8) : false = false ∧ post
 
 -- ani_8_load_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_store_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1401,7 +1401,7 @@ private theorem guard_ani_8_store (c : AsmConfigExact 8) : false = false ∧ pos
 
 -- ani_8_store_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_load8_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1413,7 +1413,7 @@ private theorem guard_ani_8_load8 (c : AsmConfigExact 8) : false = false ∧ pos
 
 -- ani_8_load8_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_store8_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1425,7 +1425,7 @@ private theorem guard_ani_8_store8 (c : AsmConfigExact 8) : false = false ∧ po
 
 -- ani_8_store8_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_load16_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load16 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1461,7 +1461,7 @@ private theorem guard_ani_8_load32 (c : AsmConfigExact 8) : false = false ∧ po
 
 -- ani_8_load32_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_store32_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1473,7 +1473,7 @@ private theorem guard_ani_8_store32 (c : AsmConfigExact 8) : false = false ∧ p
 
 -- ani_8_store32_target=T
 example (c : AsmConfigExact 8) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 8)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_8_fpLess_valid=T
 example (c : AsmConfigExact 8) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 8)) = true := by
@@ -1989,7 +1989,7 @@ private theorem guard_ani_32_load (c : AsmConfigExact 32) : false = false ∧ po
 
 -- ani_32_load_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_store_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2001,7 +2001,7 @@ private theorem guard_ani_32_store (c : AsmConfigExact 32) : false = false ∧ p
 
 -- ani_32_store_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_load8_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2013,7 +2013,7 @@ private theorem guard_ani_32_load8 (c : AsmConfigExact 32) : false = false ∧ p
 
 -- ani_32_load8_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_store8_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2025,7 +2025,7 @@ private theorem guard_ani_32_store8 (c : AsmConfigExact 32) : false = false ∧ 
 
 -- ani_32_store8_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_load16_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load16 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2061,7 +2061,7 @@ private theorem guard_ani_32_load32 (c : AsmConfigExact 32) : false = false ∧ 
 
 -- ani_32_load32_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_store32_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2073,7 +2073,7 @@ private theorem guard_ani_32_store32 (c : AsmConfigExact 32) : false = false ∧
 
 -- ani_32_store32_target=T
 example (c : AsmConfigExact 32) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 32)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_32_fpLess_valid=T
 example (c : AsmConfigExact 32) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 32)) = true := by
@@ -2589,7 +2589,7 @@ private theorem guard_ani_64_load (c : AsmConfigExact 64) : false = false ∧ po
 
 -- ani_64_load_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_store_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -2601,7 +2601,7 @@ private theorem guard_ani_64_store (c : AsmConfigExact 64) : false = false ∧ p
 
 -- ani_64_store_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_load8_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -2613,7 +2613,7 @@ private theorem guard_ani_64_load8 (c : AsmConfigExact 64) : false = false ∧ p
 
 -- ani_64_load8_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_store8_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -2625,7 +2625,7 @@ private theorem guard_ani_64_store8 (c : AsmConfigExact 64) : false = false ∧ 
 
 -- ani_64_store8_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_load16_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load16 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -2661,7 +2661,7 @@ private theorem guard_ani_64_load32 (c : AsmConfigExact 64) : false = false ∧ 
 
 -- ani_64_load32_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_store32_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -2673,7 +2673,7 @@ private theorem guard_ani_64_store32 (c : AsmConfigExact 64) : false = false ∧
 
 -- ani_64_store32_target=T
 example (c : AsmConfigExact 64) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 64)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_64_fpLess_valid=T
 example (c : AsmConfigExact 64) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 64)) = true := by
@@ -3189,7 +3189,7 @@ private theorem guard_ani_80_load (c : AsmConfigExact 80) : false = false ∧ po
 
 -- ani_80_load_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_store_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) = true := by
@@ -3201,7 +3201,7 @@ private theorem guard_ani_80_store (c : AsmConfigExact 80) : false = false ∧ p
 
 -- ani_80_store_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_load8_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) = true := by
@@ -3213,7 +3213,7 @@ private theorem guard_ani_80_load8 (c : AsmConfigExact 80) : false = false ∧ p
 
 -- ani_80_load8_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_store8_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) = true := by
@@ -3225,7 +3225,7 @@ private theorem guard_ani_80_store8 (c : AsmConfigExact 80) : false = false ∧ 
 
 -- ani_80_store8_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store8 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_load16_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .load16 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) = true := by
@@ -3261,7 +3261,7 @@ private theorem guard_ani_80_load32 (c : AsmConfigExact 80) : false = false ∧ 
 
 -- ani_80_load32_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .load32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_store32_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) = true := by
@@ -3273,7 +3273,7 @@ private theorem guard_ani_80_store32 (c : AsmConfigExact 80) : false = false ∧
 
 -- ani_80_store32_target=T
 example (c : AsmConfigExact 80) : stackAsmName ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (compNative ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := false, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) false (.inst (.mem .store32 1180591620717411303424 (.addr 2 0)) : WordLangProgHOL (BitVec 80)) (.append (.list [8]) (.list [2]),99) (5,1180591620717411303424,9)).1 := by
-  cbv
+  cbv; simp
 
 -- ani_80_fpLess_valid=T
 example (c : AsmConfigExact 80) : fullInstOkLessExact ({ c with isa := .riscv, regCount := 10, avoidRegs := [1180591620717411303424,1180591620717411303424], fpRegCount := 4, twoRegArith := true, validImm := fun _ v => v == 1, addrOffset := (0,100), hwOffset := (0,2), byteOffset := (0,3) }) (.inst (.fp (.fpLess 1180591620717411303424 1 2)) : WordLangProgHOL (BitVec 80)) = true := by

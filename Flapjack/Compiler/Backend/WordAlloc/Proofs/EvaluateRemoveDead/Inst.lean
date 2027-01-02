@@ -39,7 +39,8 @@ def instReads {width : Nat} : WordLangInst (BitVec width) → List Nat
   | .arith (.addOverflow _ r2 r3 _) | .arith (.subOverflow _ r2 r3 _) => [r2, r3]
   | .arith (.longMul _ _ r3 r4) => [r3, r4]
   | .arith (.longDiv _ _ r3 r4 r5) => [r3, r4, r5]
-  | .mem .load _ (.addr a _) | .mem .load8 _ (.addr a _) | .mem .load32 _ (.addr a _) => [a]
+  | .mem .load _ (.addr a _) | .mem .load8 _ (.addr a _) | .mem .load32 _ (.addr a _)
+  | .mem .loadU _ (.addr a _) => [a]
   | .mem .store r (.addr a _) | .mem .store8 r (.addr a _) | .mem .store32 r (.addr a _) =>
       [a, r]
   | .fp (.fpMovFromReg _ r1 r2) => if width = 64 then [r1] else [r1, r2]
@@ -53,7 +54,7 @@ def instWrites {width : Nat} : WordLangInst (BitVec width) → List Nat
   | .arith (.addCarry r1 _ _ r4) | .arith (.addOverflow r1 _ _ r4)
   | .arith (.subOverflow r1 _ _ r4) => [r1, r4]
   | .arith (.longMul r1 r2 _ _) | .arith (.longDiv r1 r2 _ _ _) => [r1, r2]
-  | .mem .load r _ | .mem .load8 r _ | .mem .load32 r _ => [r]
+  | .mem .load r _ | .mem .load8 r _ | .mem .load32 r _ | .mem .loadU r _ => [r]
   | .fp (.fpLess r _ _) | .fp (.fpLessEqual r _ _) | .fp (.fpEqual r _ _) => [r]
   | .fp (.fpMovToReg r1 r2 _) => if width = 64 then [r1] else [r1, r2]
   | _ => []
@@ -457,6 +458,19 @@ theorem instCongrMem {width : Nat} [NeZero width] {C F : Type}
     · cases hi
   | load16 => simp [inst] at hi
   | load32 =>
+    have ha : ∀ v, sptLookup a s.locals = some v → sptLookup a t = some v := fun v =>
+      hr a v (by simp [instReads])
+    simp only [inst] at hi
+    split at hi
+    · rename_i ad hwe
+      split at hi
+      · cases hi
+      · rename_i v hm
+        simp only [Option.some.injEq] at hi; subst hi
+        refine instCongrPostOne _ s t ts r _ rfl ?_
+        simp only [inst, memAddrTransfer s t ts a w _ ha hwe, hm]
+    · cases hi
+  | loadU =>
     have ha : ∀ v, sptLookup a s.locals = some v → sptLookup a t = some v := fun v =>
       hr a v (by simp [instReads])
     simp only [inst] at hi

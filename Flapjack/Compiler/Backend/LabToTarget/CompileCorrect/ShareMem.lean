@@ -96,7 +96,7 @@ theorem shareMemOp_load_or_store {width : Nat} [NeZero width] (m : HolMemop) :
       (∀ {S Q : Type} (pc : BitVec width) r ad (pc' : BitVec width) (tg : HolAsmTarget width S Q)
         (ms : S) (dom : BitVec width → Prop),
         isValidMappedRead pc (BitVec.ofNat 8 size) ad r pc' tg ms dom ↔
-          bytesInMemoryHOL pc (tg.config.encode (.inst (.mem m r ad))) (tg.getByte ms) dom)) ∨
+          bytesInMemoryHOL pc (tg.config.encode (.inst (.mem m.shared r ad))) (tg.getByte ms) dom)) ∨
     (∃ size, (size = 0 ∨ size = 1 ∨ size = 2 ∨ size = 4) ∧
       getMemopInfo m = (.mappedWrite, BitVec.ofNat 8 size) ∧
       (∀ {C F : Type} r (ad : HolAddr width) (s : LabSem.State width C F),
@@ -104,16 +104,17 @@ theorem shareMemOp_load_or_store {width : Nat} [NeZero width] (m : HolMemop) :
       (∀ {S Q : Type} (pc : BitVec width) r ad (pc' : BitVec width) (tg : HolAsmTarget width S Q)
         (ms : S) (dom : BitVec width → Prop),
         isValidMappedWrite pc (BitVec.ofNat 8 size) ad r pc' tg ms dom ↔
-          bytesInMemoryHOL pc (tg.config.encode (.inst (.mem m r ad))) (tg.getByte ms) dom)) := by
+          bytesInMemoryHOL pc (tg.config.encode (.inst (.mem m.shared r ad))) (tg.getByte ms) dom)) := by
   cases m
-  · exact .inl ⟨0, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead]⟩
-  · exact .inl ⟨1, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead]⟩
-  · exact .inl ⟨2, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead]⟩
-  · exact .inl ⟨4, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead]⟩
-  · exact .inr ⟨0, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite]⟩
-  · exact .inr ⟨1, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite]⟩
-  · exact .inr ⟨2, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite]⟩
-  · exact .inr ⟨4, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite]⟩
+  · exact .inl ⟨0, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead, WordMemOp.shared]⟩
+  · exact .inl ⟨1, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead, WordMemOp.shared]⟩
+  · exact .inl ⟨2, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead, WordMemOp.shared]⟩
+  · exact .inl ⟨4, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead, WordMemOp.shared]⟩
+  · exact .inr ⟨0, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite, WordMemOp.shared]⟩
+  · exact .inr ⟨1, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite, WordMemOp.shared]⟩
+  · exact .inr ⟨2, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite, WordMemOp.shared]⟩
+  · exact .inr ⟨4, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedWrite, WordMemOp.shared]⟩
+  · exact .inl ⟨0, by simp, rfl, fun _ _ _ => rfl, by intros; simp [isValidMappedRead, WordMemOp.shared]⟩
 
 /-- One target step at a valid mapped-read FFI entry: the FFI call is made
 and, on return, the run continues after one FFI interference. The target
@@ -227,7 +228,7 @@ theorem compileCorrect_shareMem {width : Nat} [NeZero width] {S Q F : Type}
     have := c30 x; rw [hx] at this; simpa [wordLocVal] using this.symm
   -- the encoded instruction is in target memory at the entry PC
   have henc' : bytesInMemoryHOL (mc.target.getPc ms1)
-      (mc.target.config.encode (.inst (.mem m r (.addr base off)))) (mc.target.getByte ms1)
+      (mc.target.config.encode (.inst (.mem m.shared r (.addr base off)))) (mc.target.getByte ms1)
       mc.progAddresses := by
     obtain ⟨cnt, hcnt⟩ := (encWithNop_iff _ _ _).mp henc
     rw [hcnt, bytesInMemory_append] at hbm

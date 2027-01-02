@@ -32,12 +32,20 @@ theorem compileCorrect_asmInst {width : Nat} [NeZero width] {S Q F : Type}
     obtain ⟨bytes', len', hok, hmem, hpos, hdis⟩ :=
       fetchedAsmLine hrel hfetch (by intro op re a h; cases h)
     simp only [lineOk, cbwToAsmHOL] at hok
+    have hbe : ∀ r a, i = .mem .loadU r a → s1.be = false := by
+      rintro r ⟨base, off⟩ rfl
+      obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+        -, -, -, -, -, -, -, -, -, -, -, -, c40, -, -, -, c44, -⟩ := id hrel
+      have hv := hok.2.2
+      simp [asmOkExact, asmInstOkExact] at hv
+      rw [c40, c44]
+      exact hv.2.1.2
     obtain ⟨htf, hout, hpost⟩ := instLemma i s1 mc code2 labs p t1 ms1 bytes' ms1
-      ⟨hf, hrel, hpos⟩
+      ⟨hf, hrel, hpos, hbe⟩
     obtain ⟨l, ms2, hl⟩ := stepNopOfLine s1.ffi hrel hec (.inst i) bytes' hmem hok.1 hok.2.2 hdis
       (by simpa [asmUpd, AsmSem.updPc] using htf)
       (fun a ha => by simpa [asmUpd, AsmSem.updPc] using hout a ha) (by intro x h; cases h)
-    have hrel1 := (instLemma i s1 mc code2 labs p t1 ms1 bytes' ms2 ⟨hf, hrel, hpos⟩).2.2
+    have hrel1 := (instLemma i s1 mc code2 labs p t1 ms1 bytes' ms2 ⟨hf, hrel, hpos, hbe⟩).2.2
       (hl 0).2.2.1
     have hrel' := stateRel_shiftInterfer _ _ _ _ _ _ _ l hrel1
     obtain ⟨hpc, hcode, hcl, hffi, hio, hiofp, hcc, hccfp, -⟩ := asmInstConsts i s1

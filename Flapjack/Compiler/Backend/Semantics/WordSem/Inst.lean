@@ -184,6 +184,13 @@ noncomputable def inst {width : Nat} [NeZero width] {C : Type} {F : Type}
           | none => none
           | some w => some (setVar r (.word (w.setWidth width)) s)
       | _ => none
+  | .mem .loadU r (.addr a w) =>
+      match wordExp s (.op .add [.var a, .const w]) with
+      | some (.word w) =>
+          match memLoadUExact s.memory s.mdomain w with
+          | none => none
+          | some w => some (setVar r (.word w) s)
+      | _ => none
   | .mem .store r (.addr a w) =>
       match wordExp s (.op .add [.var a, .const w]), getVar r s with
       | some (.word a), some w =>

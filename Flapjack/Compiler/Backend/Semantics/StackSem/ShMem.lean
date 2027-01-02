@@ -205,6 +205,7 @@ def shMemOp {width : Nat} [NeZero width] {C : Type} {F : Type}
     Option (StackSemResult width) × StackSemStateFiniteExact width C F :=
   match operator with
   | .load => shMemLoad r address s
+  | .loadU => shMemLoad r address s
   | .store => shMemStore r address s
   | .load8 => shMemLoadByte r address s
   | .store8 => shMemStoreByte r address s

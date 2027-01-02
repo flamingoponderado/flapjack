@@ -12,5 +12,5 @@ def cbwToAsmHOL {width : Nat} [NeZero width] :
     AsmOrCbw (HolAsm width) HolMemop (HolAddr width) → HolAsm width
   | .asmi instruction => instruction
   | .cbw left right => .inst (.mem .store8 right (.addr left 0))
-  | .shareMem operator register address => .inst (.mem operator register address)
+  | .shareMem operator register address => .inst (.mem operator.shared register address)
 end Flapjack.Compiler.Backend.LabToTarget

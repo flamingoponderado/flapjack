@@ -39,6 +39,7 @@ def getHeuInst {width : Nat} [NeZero width] :
   | .mem .load r (.addr _ _), t => add1LhsMem r t
   | .mem .store r (.addr _ _), t => add1RhsMem r t
   | .mem .load32 r (.addr _ _), t => add1LhsMem r t
+  | .mem .loadU r (.addr _ _), t => add1LhsMem r t
   | .mem .load8 r (.addr _ _), t => add1LhsMem r t
   | .mem .store32 r (.addr _ _), t => add1RhsMem r t
   | .mem .store8 r (.addr _ _), t => add1RhsMem r t

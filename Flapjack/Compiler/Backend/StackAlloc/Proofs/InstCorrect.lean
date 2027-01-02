@@ -354,6 +354,21 @@ theorem instInteger_rel {width : Nat} [NeZero width] {C F : Type}
               subst h
               exact ⟨_, hr.setVar1 _ _, submap_fupdate_both hr.regs⟩
           · simp at h
+      | loadU =>
+          simp only [instInteger, Option.some.injEq] at h ⊢
+          split at h
+          · rename_i v hv
+            rw [wordExp_rel hr _ _ hv]
+            dsimp only
+            split at h
+            · simp at h
+            · rename_i b hb
+              rw [← hr.memory, ← hr.mdomain] at hb
+              rw [hb]
+              simp only [Option.some.injEq] at h ⊢
+              subst h
+              exact ⟨_, hr.setVar1 _ _, submap_fupdate_both hr.regs⟩
+          · simp at h
       | load16 => simp [instInteger] at h
       | store16 => simp [instInteger] at h
       | store =>

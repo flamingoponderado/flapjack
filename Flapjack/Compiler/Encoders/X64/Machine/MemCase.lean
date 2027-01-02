@@ -320,6 +320,17 @@ theorem x64Enc_load (r base : Nat) (off : BitVec 64) (hr : r < 16) (hb : base < 
       List.append_nil]
   · rw [encodeInsn_movRM_z64 r base hr hb off hlo hhi]; simp [movRMZ64Bytes]
 
+theorem x64Enc_loadU (r base : Nat) (off : BitVec 64) (hr : r < 16) (hb : base < 16)
+    (hlo : -(2^31 : Int) ≤ off.toInt) (hhi : off.toInt < 2^31) :
+    x64Target.config.encode (.inst (.mem .loadU r (.addr base off))) =
+      encodeInsn (.movRM .z64 r base off) := by
+  have hzr : totalNum2Zreg r = r := totalNum2Zreg_eq r hr
+  have hzb : totalNum2Zreg base = base := totalNum2Zreg_eq base hb
+  refine x64Enc_memSingle .loadU r base off (.movRM .z64 r base off) ?_ ?_
+  · simp only [x64Ast, x64Inst, hzr, hzb, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil]
+  · rw [encodeInsn_movRM_z64 r base hr hb off hlo hhi]; simp [movRMZ64Bytes]
+
 theorem x64Enc_load32 (r base : Nat) (off : BitVec 64) (hr : r < 16) (hb : base < 16)
     (hlo : -(2^31 : Int) ≤ off.toInt) (hhi : off.toInt < 2^31) :
     x64Target.config.encode (.inst (.mem .load32 r (.addr base off))) =
@@ -507,8 +518,29 @@ theorem memOffset_of_asm (op : HolMemop) (r base : Nat) (off : BitVec 64)
 
 /-! ## Domain facts from the source's failed checks -/
 
+/-- What the load cases need of the source operation on a little-endian state: some check,
+after the `2 ^ sz` bytes at the address were read into the register. -/
+def LoadForm (op : HolMemop) (r base : Nat) (off : BitVec 64) (sz : Nat) : Prop :=
+  ∀ s : AsmState 64, s.be = false → ∃ g, memOp (width := 64) op r (.addr base off) s =
+    assertState g (updReg r (readMemWord (resultWidth := 64) (s.regs base + off) (2 ^ sz) s).1
+      (readMemWord (resultWidth := 64) (s.regs base + off) (2 ^ sz) s).2)
+
+theorem loadForm_of_memLoad {op : HolMemop} {r base : Nat} {off : BitVec 64} {sz : Nat}
+    (h : memOp (width := 64) op = memLoad (width := 64) (2 ^ sz)) : LoadForm op r base off sz := by
+  intro s hbe
+  exact ⟨holAligned (holLOG2 (2 ^ sz)) (s.regs base + off), by
+    simp only [h, memLoad, addrHOL, Flapjack.Compiler.Encoders.AsmSem.readReg, hbe,
+      Bool.false_eq_true, ite_false]⟩
+
+/-- `loadU` has no alignment check. -/
+theorem loadForm_loadU (r base : Nat) (off : BitVec 64) : LoadForm .loadU r base off 3 := by
+  intro s hbe
+  refine ⟨!(readMemWord (resultWidth := 64) (s.regs base + off) (2 ^ 3) s).2.be, ?_⟩
+  simp only [memOp, memLoadU, addrHOL, Flapjack.Compiler.Encoders.AsmSem.readReg, updReg]
+  rfl
+
 theorem memLoadDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64)
-    (sz : Nat) (hspec : memOp (width := 64) op = memLoad (width := 64) (2 ^ sz))
+    (sz : Nat) (hspec : LoadForm op r base off sz)
     (hupd : asmUpd (.inst (.mem op r (.addr base off))) (s1.pc + BitVec.ofNat 64
       (x64Target.config.encode (.inst (.mem op r (.addr base off)))).length) s1 = s2)
     (hbe : s1.be = false) (hok : ¬ s2.failed) :
@@ -517,9 +549,9 @@ theorem memLoadDomain (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 : 
     have h : s2.failed = false := by
       rw [Bool.not_eq_true] at hok
       exact hok
+    obtain ⟨g, hg⟩ := hspec s1 hbe
     rw [← hupd] at h
-    simp only [asmUpd, instUpd, updPc, hspec, memLoad, addrHOL, updReg, assertState,
-      Flapjack.Compiler.Encoders.AsmSem.readReg, hbe, Bool.false_eq_true, ite_false] at h
+    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState] at h
     obtain ⟨-, hf⟩ := (Bool.or_eq_false_iff).1 h
     exact hf
   exact readMemWord_domain (s1.regs base + off) (2 ^ sz) s1 hbe hfail
@@ -584,7 +616,7 @@ theorem movMR_z8_length_self (src base : Nat) (hs : src < 16) (hb : base < 16)
 
 theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
     (s1 s2 : AsmState 64) (ms : X64State) (sz : Nat) (hsz : sz < 4) (insn : X64Insn)
-    (hspec : memOp (width := 64) op = memLoad (width := 64) (2 ^ sz))
+    (hspec : LoadForm op r base off sz)
     (henc : x64Target.config.encode (.inst (.mem op r (.addr base off))) = encodeInsn insn)
     (hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (insn, (encodeInsn insn).length))
@@ -602,30 +634,30 @@ theorem case_memLoadSpine (op : HolMemop) (r base : Nat) (off : BitVec 64)
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregr := regOk_of_asmRegOk r hrok
   have hregb := regOk_of_asmRegOk base hbok
+  obtain ⟨g, hg⟩ := hspec s1 st.be
   have hs2pc : s2.pc = s1.pc + BitVec.ofNat 64 (encodeInsn insn).length := by
     rw [← st.upd]
     simp only [asmUpd, instUpd, updPc]
     rw [henc]
   have hs2mem : ∀ a, s2.mem a = s1.mem a := by
     rw [← st.upd]; intro a
-    simp only [asmUpd, instUpd, updPc, hspec, memLoad, addrHOL, updReg, assertState,
+    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
       readMemWord_mem_eq_direct]
   have hs2dom : s2.memDomain = s1.memDomain := by
     rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hspec, memLoad, addrHOL, updReg, assertState,
+    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
       readMemWord_memDomain]
   have hs2fp : ∀ x, s2.fpRegs x = s1.fpRegs x := by
     rw [← st.upd]; intro x
-    simp only [asmUpd, instUpd, updPc, hspec, memLoad, addrHOL, updReg, assertState,
-      readMemWord_fpRegs, st.be, Bool.false_eq_true, ite_false]
+    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+      readMemWord_fpRegs]
   have hs2regs : ∀ x, s2.regs x =
       (if x = r then (readMemWord (resultWidth := 64) (s1.regs base + off) (2 ^ sz) s1).1
        else s1.regs x) := by
     intro x
     rw [← st.upd]
-    simp only [asmUpd, instUpd, updPc, hspec, memLoad, addrHOL, updReg, assertState,
-      readMemWord_regs, Flapjack.Compiler.Encoders.AsmSem.readReg, st.be, Bool.false_eq_true,
-      ite_false]
+    simp only [asmUpd, instUpd, updPc, hg, updReg, assertState,
+      readMemWord_regs]
   have haddr : readReg ms base + off = s1.regs base + off := by
     rw [st.reg base hregb]
   have hvalue : (readMemWord (resultWidth := 64) (s1.regs base + off) (2 ^ sz) s1).1 =
@@ -806,7 +838,7 @@ theorem case_load (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregb := regOk_of_asmRegOk base hbok
-  have hspec : memOp (width := 64) .load = memLoad (width := 64) (2 ^ 3) := rfl
+  have hspec : LoadForm .load r base off 3 := loadForm_of_memLoad rfl
   have henc : x64Target.config.encode (.inst (.mem .load r (.addr base off))) =
       encodeInsn (.movRM .z64 r base off) := x64Enc_load r base off hr hb hlo hhi
   have hlen : (encodeInsn (.movRM .z64 r base off)).length =
@@ -843,6 +875,57 @@ theorem case_load (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X
   exact case_memLoadSpine .load r base off s1 s2 ms 3 (by decide) (.movRM .z64 r base off)
     hspec henc hdec hnext htouch hdom hrok hbok hpos h
 
+/-- The `loadU` constructor: the same machine instruction as `load`. The machine reads the
+eight bytes at any address, so nothing has to be known about alignment. -/
+theorem case_loadU (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
+    (h : asmStep x64Config s1 (.inst (.mem .loadU r (.addr base off))) s2 ∧
+      targetStateRel x64Target s1 ms) :
+    CaseGoal (.inst (.mem .loadU r (.addr base off))) s1 s2 ms := by
+  have st := x64Start _ s1 s2 ms h
+  have hok : asmOkExact (.inst (.mem .loadU r (.addr base off))) x64Config = true := by
+    simpa [x64Target_config] using st.asmOk
+  obtain ⟨hrok, hbok⟩ := memRegOk_of_asm .loadU r base off hok
+  obtain ⟨hlo, hhi⟩ := memOffset_of_asm .loadU r base off hok
+  have hr : r < 16 := jumpReg_reg_lt r hrok
+  have hb : base < 16 := jumpReg_reg_lt base hbok
+  have hregb := regOk_of_asmRegOk base hbok
+  have hspec : LoadForm .loadU r base off 3 := loadForm_loadU r base off
+  have henc : x64Target.config.encode (.inst (.mem .loadU r (.addr base off))) =
+      encodeInsn (.movRM .z64 r base off) := x64Enc_loadU r base off hr hb hlo hhi
+  have hlen : (encodeInsn (.movRM .z64 r base off)).length =
+      2 + (if base % 8 = 4 then 1 else 0) +
+        (if off = 0 ∧ base % 8 ≠ 5 then 1
+         else if -128 ≤ off.toInt ∧ off.toInt ≤ 127 then 2 else 5) :=
+    movRM_z64_length r base hr hb off hlo hhi
+  have hbm : bytesInMemoryHOL ms.pc (encodeInsn (.movRM .z64 r base off)) ms.mem
+      s1.memDomain := by
+    have h' := st.bytesTarget
+    rw [henc] at h'
+    rw [← st.pc] at h'
+    exact h'
+  have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
+      some (.movRM .z64 r base off, (encodeInsn (.movRM .z64 r base off)).length) := by
+    have hd := decode_movRM_z64 r base hr hb off hlo hhi
+    have h := decode_bytesInMemory (encodeInsn (.movRM .z64 r base off)) ms.pc ms.mem
+      s1.memDomain (.movRM .z64 r base off) _ hbm hd (by rw [hlen])
+    rw [← hlen] at h
+    exact h
+  have hnext : x64Next ms =
+      { writeReg ms r (readMemN ms (2 ^ 3) (readReg ms base + off)) with
+        pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movRM .z64 r base off)).length } := by
+    rw [x64Next_memRM ms s1.memDomain .z64 r base off _ hdec rfl st.failed]
+    rfl
+  have hdom := memLoadDomain .loadU r base off s1 s2 3 hspec st.upd st.be st.ok
+  have htouch : ∀ a, a ∈ x64Touched ms (.movRM .z64 r base off) → s1.memDomain a := by
+    intro a ha
+    have hd := hdom
+    rw [← st.reg base hregb] at hd
+    exact bytesAt_subset hd a (by simpa [x64Touched, sizeBytes] using ha)
+  have hpos : 0 < (encodeInsn (.movRM .z64 r base off)).length := by
+    rw [hlen]; split_ifs <;> omega
+  exact case_memLoadSpine .loadU r base off s1 s2 ms 3 (by decide) (.movRM .z64 r base off)
+    hspec henc hdec hnext htouch hdom hrok hbok hpos h
+
 /-- The `load32` constructor of `encoder_correct x64Target`. -/
 theorem case_load32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
     (h : asmStep x64Config s1 (.inst (.mem .load32 r (.addr base off))) s2 ∧
@@ -856,7 +939,7 @@ theorem case_load32 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregb := regOk_of_asmRegOk base hbok
-  have hspec : memOp (width := 64) .load32 = memLoad (width := 64) (2 ^ 2) := rfl
+  have hspec : LoadForm .load32 r base off 2 := loadForm_of_memLoad rfl
   have henc : x64Target.config.encode (.inst (.mem .load32 r (.addr base off))) =
       encodeInsn (.movRM .z32 r base off) := x64Enc_load32 r base off hr hb hlo hhi
   have hlen : (encodeInsn (.movRM .z32 r base off)).length =
@@ -907,7 +990,7 @@ theorem case_load16 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregb := regOk_of_asmRegOk base hbok
-  have hspec : memOp (width := 64) .load16 = memLoad (width := 64) (2 ^ 1) := rfl
+  have hspec : LoadForm .load16 r base off 1 := loadForm_of_memLoad rfl
   have henc : x64Target.config.encode (.inst (.mem .load16 r (.addr base off))) =
       encodeInsn (.movzxRM .z16 .z64 r base off) := x64Enc_load16 r base off hr hb hlo hhi
   have hlen : (encodeInsn (.movzxRM .z16 .z64 r base off)).length =
@@ -958,7 +1041,7 @@ theorem case_load8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : 
   have hr : r < 16 := jumpReg_reg_lt r hrok
   have hb : base < 16 := jumpReg_reg_lt base hbok
   have hregb := regOk_of_asmRegOk base hbok
-  have hspec : memOp (width := 64) .load8 = memLoad (width := 64) (2 ^ 0) := rfl
+  have hspec : LoadForm .load8 r base off 0 := loadForm_of_memLoad rfl
   have henc : x64Target.config.encode (.inst (.mem .load8 r (.addr base off))) =
       encodeInsn (.movzxRM (.z8 true) .z64 r base off) := x64Enc_load8 r base off hr hb hlo hhi
   have hlen : (encodeInsn (.movzxRM (.z8 true) .z64 r base off)).length =

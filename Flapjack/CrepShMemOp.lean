@@ -30,6 +30,7 @@ def crepShMemOp (handler : CrepRuntimeFfiHandler α σ ε)
   | .store16 => crepRuntimeSharedMem handler state .store16 name address
   | .load32 => crepRuntimeSharedMem handler state .load32 name address
   | .store32 => crepRuntimeSharedMem handler state .store32 name address
+  | .loadU => crepRuntimeSharedMem handler state .loadU name address
 
 @[simp] theorem crepShMemOp_load (handler : CrepRuntimeFfiHandler α σ ε)
     (state : CrepRuntimeState α σ) (name : Nat) (address : α) :

@@ -421,6 +421,7 @@ theorem shareInstConstMemory {width : Nat} [NeZero width] {C F : Type} {rw : Nat
     case load8 => exact setVarCommutes _ v s m
     case load16 => exact setVarCommutes _ v s m
     case load32 => exact setVarCommutes _ v s m
+    case loadU => exact setVarCommutes _ v s m
     all_goals
       simp only [WordSemStateFiniteExact.shareInst, WordSemStateFiniteExact.getVar]
       split
@@ -521,6 +522,14 @@ private theorem mapCase {width : Nat} [NeZero width] {C F : Type} (i : WordLangI
   rw [eq]
   exact agreeMap s m h _ frame
 
+private theorem memLoadUConstMemory {width : Nat} [NeZero width] (m m' : BitVec width → WordLocW width)
+    (dm : BitVec width → Bool) (w : BitVec width)
+    (h : fun2Set (m, fun a => dm a = true) = fun2Set (m', fun a => dm a = true)) :
+    memLoadUExact m' dm w = memLoadUExact m dm w := by
+  unfold memLoadUExact
+  rw [show memLoadByteAuxExact m' dm false = memLoadByteAuxExact m dm false from
+    funext fun a => memLoadByteAuxConstMemory m m' dm false a h]
+
 private theorem instAgree {width : Nat} [NeZero width] {C F : Type} (i : WordLangInst (BitVec width)) (s : WordSemStateFiniteExact width C F)
     (m : BitVec width → WordLocW width)
     (h : fun2Set (s.memory, fun a => s.mdomain a = true) =
@@ -534,12 +543,13 @@ private theorem instAgree {width : Nat} [NeZero width] {C F : Type} (i : WordLan
     have loadEq := fun ad => memLoadConstMemory ad s m h
     have byteEq := fun w => memLoadByteAuxConstMemory s.memory m s.mdomain s.be w h
     have word32Eq := fun w => memLoad32ConstMemory s.memory m s.mdomain s.be w h
+    have loadUEq := fun w => memLoadUConstMemory s.memory m s.mdomain w h
     cases op
     case load16 => exact Or.inl ⟨rfl, rfl⟩
     case store16 => exact Or.inl ⟨rfl, rfl⟩
-    case load | load8 | load32 =>
+    case load | load8 | load32 | loadU =>
       apply mapCase _ s m h
-      · simp only [WordSemStateFiniteExact.inst, expEq, loadEq, byteEq, ← word32Eq]
+      · simp only [WordSemStateFiniteExact.inst, expEq, loadEq, byteEq, ← word32Eq, loadUEq]
         split <;> (try split) <;> rfl
       · intro x hx
         simp only [WordSemStateFiniteExact.inst] at hx

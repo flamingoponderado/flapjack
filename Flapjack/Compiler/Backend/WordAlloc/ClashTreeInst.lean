@@ -49,6 +49,7 @@ def getDeltaInst {width : Nat} [NeZero width] : HolInst width → ClashTree
   | .mem .load r (.addr a _) => .delta [r] [a]
   | .mem .store r (.addr a _) => .delta [] [r, a]
   | .mem .load32 r (.addr a _) => .delta [r] [a]
+  | .mem .loadU r (.addr a _) => .delta [r] [a]
   | .mem .store32 r (.addr a _) => .delta [] [r, a]
   | .mem .load8 r (.addr a _) => .delta [r] [a]
   | .mem .store8 r (.addr a _) => .delta [] [r, a]

@@ -145,6 +145,9 @@ def copyPropInst {width : Nat} [NeZero width] :
   | .mem .load32 r (.addr a w), cs =>
     let a' := lookupEq cs a
     (.inst (.mem .load32 r (.addr a' w)), removeEq cs r)
+  | .mem .loadU r (.addr a w), cs =>
+    let a' := lookupEq cs a
+    (.inst (.mem .loadU r (.addr a' w)), removeEq cs r)
   | .mem .store32 r (.addr a w), cs =>
     let a' := lookupEq cs a
     let r' := lookupEq cs r

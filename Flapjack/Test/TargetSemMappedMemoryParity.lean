@@ -20,6 +20,7 @@ private def encode {width : Nat} [NeZero width] (i : HolAsm width) : List (BitVe
         | .store8 => 21
         | .store16 => 22
         | .store32 => 24
+        | .loadU => 30
       [marker, BitVec.ofNat 8 r, BitVec.ofNat 8 b, off.setWidth 8]
     | _ => [255]
 

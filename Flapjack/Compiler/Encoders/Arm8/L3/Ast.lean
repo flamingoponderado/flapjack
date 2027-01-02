@@ -231,7 +231,9 @@ def arm8Ast : HolAsm 64 → List instruction
          (1, true, true, .lsl, sourceLeft, 0, resultCarry, destination)),
        .Data (.«ConditionalSelect@64»
          (1, false, true, 7, 31, 31, sourceRight))]
-  | .inst (.mem .load destination (.addr base offset)) =>
+  | .inst (.mem .load destination (.addr base offset))
+  -- `loadU` is never emitted here: `asm_ok` accepts it for x86-64 only.
+  | .inst (.mem .loadU destination (.addr base offset)) =>
       arm8LoadStoreAst .MemOp_LOAD destination base offset
   | .inst (.mem .load32 destination (.addr base offset)) =>
       arm8LoadStoreAst32 .MemOp_LOAD destination base offset

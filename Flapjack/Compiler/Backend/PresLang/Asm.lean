@@ -33,6 +33,7 @@ def memoryOp : WordMemOp → DisplayExpr
   | .load => .string "Load" | .load8 => .string "Load8" | .load16 => .string "Load16"
   | .load32 => .string "Load32" | .store => .string "Store" | .store8 => .string "Store8"
   | .store16 => .string "Store16" | .store32 => .string "Store32"
+  | .loadU => .string "LoadU"
 
 def regImm [CakeDisplayWord α] : WordRegImm α → DisplayExpr
   | .reg n => item "Reg" [number n]

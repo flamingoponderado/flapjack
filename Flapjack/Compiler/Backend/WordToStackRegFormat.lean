@@ -487,6 +487,10 @@ def wShareInst {α : Type} (op : WordMemOp) (v : Nat)
       let l := wReg1 ad kf
       Flapjack.Compiler.Backend.WordToStack.wStackLoad l.1
         (wRegWrite1 (fun r => .shMemOp .load r (.addr l.2 offset)) v kf)
+  | .loadU, .addr ad offset =>
+      let l := wReg1 ad kf
+      Flapjack.Compiler.Backend.WordToStack.wStackLoad l.1
+        (wRegWrite1 (fun r => .shMemOp .loadU r (.addr l.2 offset)) v kf)
   | .load8, .addr ad offset =>
       let l := wReg1 ad kf
       Flapjack.Compiler.Backend.WordToStack.wStackLoad l.1
@@ -600,6 +604,10 @@ def wInst {width : Nat} [NeZero width] (i : WordLangInst (BitVec width))
       let l := wReg1 n2 kf
       Flapjack.Compiler.Backend.WordToStack.wStackLoad l.1
         (wRegWrite1 (fun n1 => .inst (.mem .load32 n1 (.addr l.2 offset))) n1 kf)
+  | .mem .loadU n1 (.addr n2 offset) =>
+      let l := wReg1 n2 kf
+      Flapjack.Compiler.Backend.WordToStack.wStackLoad l.1
+        (wRegWrite1 (fun n1 => .inst (.mem .loadU n1 (.addr l.2 offset))) n1 kf)
   | .mem .store32 n1 (.addr n2 offset) =>
       let l1 := wReg1 n2 kf
       let l2 := wReg2 n1 kf

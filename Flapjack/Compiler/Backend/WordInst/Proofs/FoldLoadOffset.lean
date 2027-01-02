@@ -79,7 +79,7 @@ theorem evaluate_foldLoadPair (a b a' b' : WordLangProgHOL (BitVec width))
   rw [evaluate_seq_eq, evaluate_assign_eq] at he ⊢
   rcases hw : wordExp s (.op .add [e, .const w]) with _ | v
   · rw [hw] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr
-  obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_some s .add _ _ _ hw
+  obtain ⟨w1, w2, x, h1, h2, hx, rfl⟩ := wordExp_op2_inv s .add _ _ _ hw
   have h2' : w2 = w := by simpa [wordExp] using h2.symm
   subst h2'
   have hx' : x = w1 + w2 := by simpa [wordOpHOL, wordOp] using hx.symm

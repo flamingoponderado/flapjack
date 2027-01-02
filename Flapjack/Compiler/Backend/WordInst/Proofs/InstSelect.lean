@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordInst.Proofs.PullExp
+public import Flapjack.Compiler.Backend.WordInst.Proofs.UnalignedLoad
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Props.LocalsRel
 
 @[expose] public section
@@ -100,7 +101,7 @@ theorem wordOpHOL_comm2 (op : BinOp) (hop : op ≠ .sub) (a b : BitVec width) :
     congr 1
     ac_rfl
 
-theorem wordExp_op2_some (s : WordSemStateFiniteExact width C F) (op : BinOp)
+theorem wordExp_op2_inv (s : WordSemStateFiniteExact width C F) (op : BinOp)
     (e1 e2 : WordLangExpHOL (BitVec width)) (w : WordLocW width)
     (h : wordExp s (.op op [e1, e2]) = some w) :
     ∃ w1 w2 x, wordExp s e1 = some (.word w1) ∧ wordExp s e2 = some (.word w2) ∧
@@ -259,12 +260,45 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         simp [wordExp, getVar, ht, theWords, wordOpHOL, wordOp]
   | c, tar, temp, .op op ls, s, w, loc, ⟨hb, hev, hl, he⟩ => by
       obtain ⟨e1, e2, rfl⟩ := op_length_two s op ls w hb he
-      obtain ⟨w1, w2, x, hw1, hw2, hx, rfl⟩ := wordExp_op2_some s op e1 e2 w he
+      obtain ⟨w1, w2, x, hw1, hw2, hx, rfl⟩ := wordExp_op2_inv s op e1 e2 w he
       obtain ⟨hb1, hb2⟩ := binaryBranchExp_op2 op e1 e2 hb
       have hev12 : everyVarExpHOL (fun x => decide (x < temp)) e1 = true ∧
           everyVarExpHOL (fun x => decide (x < temp)) e2 = true := by
         simpa [everyVarExpHOL, everyVarExpsHOL] using hev
       have hoc := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.1
+      cases hu : unalignedLoad? c op e1 e2 with
+      | some r =>
+        obtain ⟨q, off⟩ := r
+        obtain ⟨a, hq, hload⟩ := unalignedLoad?_value s hu he
+        have hsize : sizeOf q < sizeOf (WordLangExpHOL.op op [e1, e2]) := unalignedLoad?_sizeOf hu
+        obtain ⟨hbq, hevq⟩ : binaryBranchExp q = true ∧
+            everyVarExpHOL (fun x => decide (x < temp)) q = true := by
+          obtain ⟨-, -, -, -, q0, -, rfl, hqq⟩ := unalignedLoad?_spec hu
+          have h1 : binaryBranchExp q0 = true := by
+            have := hb2
+            rw [unalignedLow, binaryBranchExp, Bool.and_eq_true, binaryBranchExp] at this
+            exact (binaryBranchExp_op2 _ _ _ this.1).1
+          have h2 : everyVarExpHOL (fun x => decide (x < temp)) q0 = true := by
+            have := hev12.2
+            simp only [unalignedLow, everyVarExpHOL, everyVarExpsHOL, Bool.and_eq_true] at this
+            exact this.1.1
+          rcases hqq with ⟨rfl, -⟩ | ⟨rfl, -⟩
+          · simp only [everyVarExpHOL, everyVarExpsHOL, Bool.and_eq_true] at h2
+            exact ⟨(binaryBranchExp_op2 _ _ _ h1).1, h2.1⟩
+          · exact ⟨h1, h2⟩
+        obtain ⟨loc'', hev'', hpost⟩ :=
+          inst_select_exp_thm c temp temp q s (.word a) loc ⟨hbq, hevq, hl, hq⟩
+        obtain ⟨ht, hlow⟩ := instSelPost_temp (temp := temp) hpost
+        refine ⟨sptInsert tar (.word x) loc'', ?_,
+          instSelPost_insert tar temp _ s.locals loc'' hlow⟩
+        rw [instSelectExp_unaligned tar temp hu, evaluate_seq_none _ _ _ _ hev'', evaluate_inst_eq]
+        have hv : wordExp { s with locals := loc'' } (.op .add [.var temp, .const off]) =
+            some (.word (a + off)) := by
+          rw [wordExp_op]
+          simp [wordExp, getVar, ht, theWords, wordOpHOL, wordOp]
+        simp only [inst, hv, hload]
+        rfl
+      | none =>
       by_cases hA : isLookupCurrHeap e2 = true
       · have he2 : e2 = .lookup .currHeap := by
           cases e2 <;> simp [isLookupCurrHeap] at hA
@@ -276,9 +310,7 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         obtain ⟨ht, hlow⟩ := instSelPost_temp (temp := temp) hpost
         refine ⟨sptInsert tar (.word x) loc'', ?_,
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
-        rw [instSelectExp]
-        rotate_left
-        · exact fun _ h => by cases h
+        rw [instSelectExp_op2 tar temp hu]
         simp only [isLookupCurrHeap, ite_true]
         rw [evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
@@ -303,11 +335,7 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
         have hsel : instSelectExp c tar temp (.op op [.lookup .currHeap, e2]) =
             .seq (instSelectExp c temp temp e2) (.opCurrHeap op tar temp) := by
-          by_cases hc : ∃ w0, e2 = .const w0
-          · obtain ⟨w0, rfl⟩ := hc
-            conv_lhs => rw [instSelectExp, ite_eq_right hA, ite_eq_left hB]
-          · rw [instSelectExp, ite_eq_right hA, ite_eq_left hB]
-            exact fun w h => hc ⟨w, h⟩
+          rw [instSelectExp_op2 tar temp hu, ite_eq_right hA, ite_eq_left hB]
         rw [hsel, evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
             some (.word x) := by
@@ -330,7 +358,7 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         have hvc : ∀ (t : WordSemStateFiniteExact width C F),
             wordExp t (.const w0) = wordExp s (.const w0) := fun t => by
           rw [wordExp, wordExp]
-        rw [instSelectExp, ite_eq_right hA, ite_eq_right hB]
+        rw [instSelectExp_op2 tar temp hu, ite_eq_right hA, ite_eq_right hB]
         simp only
         by_cases hv : c.validImm (.inl op) w0 = true
         · rw [ite_eq_left hv, evaluate_seq_none _ _ _ _ hev'', evaluate_inst_eq]
@@ -379,10 +407,9 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
               · simp [wordExp, getVar, sptLookup_sptInsert_same]
             simp only [inst, assign, hval]
             rfl
-      · rw [instSelectExp, ite_eq_right hA, ite_eq_right hB]
-        rotate_left
-        · exact fun w h => hc ⟨w, h⟩
-        simp only
+      · rw [instSelectExp_op2 tar temp hu, ite_eq_right hA, ite_eq_right hB]
+        split
+        · exact absurd ⟨_, rfl⟩ hc
         · have hrel : wordLocalsRel temp s.locals loc'' := fun y hy => (hlow y hy).symm
           have hw2' : wordExp { s with locals := loc'' } e2 = some (.word w2) := by
             rw [locals_rel_word_exp_simp temp loc'' s e2 ⟨hev12.2, hrel⟩]; exact hw2
@@ -484,6 +511,10 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         simp only [inst, assign, hval]
         rfl
 termination_by _ _ _ e => sizeOf e
+decreasing_by
+  all_goals first
+    | assumption
+    | decreasing_tactic
 
 /-- Exact HOL local `locals_rm` (`word_instProofScript.sml:714-718`):
     `D with locals := D.locals = D`. -/

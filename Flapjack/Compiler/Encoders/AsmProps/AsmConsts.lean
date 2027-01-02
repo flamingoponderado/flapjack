@@ -28,6 +28,17 @@ theorem memLoad_consts {width : Nat} [NeZero width] (n r : Nat) (a : HolAddr wid
   obtain ⟨w, s'⟩ := p
   simpa [updReg] using h
 
+/-- Field preservation of `memLoadU`. -/
+theorem memLoadU_consts {width : Nat} [NeZero width] (r : Nat) (a : HolAddr width)
+    (s : AsmState width) :
+    (memLoadU r a s).be = s.be ∧ (memLoadU r a s).lr = s.lr ∧
+    (memLoadU r a s).align = s.align ∧ (memLoadU r a s).memDomain = s.memDomain := by
+  have h := sndReadMemWordConsts (resultWidth := width) (width / 8) (addrHOL a s) s
+  simp only [memLoadU]
+  generalize readMemWord (resultWidth := width) (addrHOL a s) (width / 8) s = p at h
+  obtain ⟨w, s'⟩ := p
+  simpa [updReg] using h
+
 /-- Field preservation of the generic store wrapper; Flapjack infrastructure
 for the tagged `asm_consts`. -/
 theorem memStore_consts {width : Nat} [NeZero width] (n r : Nat) (a : HolAddr width)
@@ -44,7 +55,8 @@ theorem memOp_consts {width : Nat} [NeZero width] (m : HolMemop) (r : Nat)
     (a : HolAddr width) (s : AsmState width) :
     (memOp m r a s).be = s.be ∧ (memOp m r a s).lr = s.lr ∧
     (memOp m r a s).align = s.align ∧ (memOp m r a s).memDomain = s.memDomain := by
-  cases m <;> first | exact memLoad_consts _ _ _ _ | exact memStore_consts _ _ _ _
+  cases m <;> first | exact memLoad_consts _ _ _ _ | exact memStore_consts _ _ _ _ |
+    exact memLoadU_consts _ _ _
 
 @[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "asm_consts"
   (words_as_type_indexed_bitvec)]

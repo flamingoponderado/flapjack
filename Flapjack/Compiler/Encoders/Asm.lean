@@ -652,6 +652,8 @@ def asmInstOkExact {width : Nat} [NeZero width] (instruction : HolInst width)
         (if operator == .load || operator == .store || operator == .load32 ||
             operator == .store32 then
           asmAddrOffsetOkExact config offset
+         else if operator == .loadU then
+          (config.isa == .x86_64) && !config.bigEndian && asmAddrOffsetOkExact config offset
          else if operator == .load16 || operator == .store16 then
           asmHwOffsetOkExact config offset && !(config.isa == .ag32)
          else
@@ -703,7 +705,7 @@ def asmOkExact {width : Nat} [NeZero width] (instruction : HolAsm width)
 @[hol "cakeml/compiler/encoders/asm/asmScript.sml" "is_load_def"]
 def asmIsLoad (operator : HolMemop) : Bool :=
   match operator with
-  | .load | .load8 | .load16 | .load32 => true
+  | .load | .load8 | .load16 | .load32 | .loadU => true
   | _ => false
 
 end Flapjack.Compiler.Encoders.Asm

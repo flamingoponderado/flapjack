@@ -166,6 +166,7 @@ def constFpInstCs {width : Nat} [NeZero width] :
   | .arith (.div r1 _ _), cs => sptDelete r1 cs
   | .mem .load r _, cs => sptDelete r cs
   | .mem .load32 r _, cs => sptDelete r cs
+  | .mem .loadU r _, cs => sptDelete r cs
   | .mem .load8 r _, cs => sptDelete r cs
   | .fp (.fpLess r _ _), cs => sptDelete r cs
   | .fp (.fpLessEqual r _ _), cs => sptDelete r cs
@@ -265,6 +266,7 @@ def constFpLoop {width : Nat} [NeZero width] :
   | .store e v, cs => (.store (constFpExp e cs) v, cs)
   | .shareInst .load v e, cs => (.shareInst .load v (constFpExp e cs), sptDelete v cs)
   | .shareInst .load8 v e, cs => (.shareInst .load8 v (constFpExp e cs), sptDelete v cs)
+  | .shareInst .loadU v e, cs => (.shareInst .loadU v (constFpExp e cs), sptDelete v cs)
   | .shareInst .load16 v e, cs => (.shareInst .load16 v (constFpExp e cs), sptDelete v cs)
   | .shareInst .load32 v e, cs => (.shareInst .load32 v (constFpExp e cs), sptDelete v cs)
   | .shareInst .store v e, cs => (.shareInst .store v (constFpExp e cs), cs)

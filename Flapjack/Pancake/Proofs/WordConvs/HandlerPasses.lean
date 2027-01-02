@@ -28,6 +28,7 @@ theorem goodHandlers_instSelectExp {width : Nat} [NeZero width] (n : Nat)
     all_goals
       repeat' first
         | (apply ih; simp_wf; omega)
+        | (apply ih; exact unalignedLoad?_sizeOf (by assumption))
         | simp_all +zetaDelta [goodHandlersHOL, isLookupCurrHeap]
         | split
         | constructor

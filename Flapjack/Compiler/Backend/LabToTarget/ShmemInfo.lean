@@ -84,6 +84,7 @@ fixed HOL `word8`, so this carries no type-indexed word and no qualifier. -/
 @[hol "cakeml/compiler/backend/lab_to_targetScript.sml" "get_memop_info_def"]
 def getMemopInfo : HolMemop → HolShmemOp × BitVec 8
   | .load => (.mappedRead, 0)
+  | .loadU => (.mappedRead, 0)
   | .load32 => (.mappedRead, 4)
   | .load16 => (.mappedRead, 2)
   | .load8 => (.mappedRead, 1)

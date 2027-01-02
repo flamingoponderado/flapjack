@@ -20,7 +20,7 @@ example {width : Nat} [NeZero width] (left right : Nat) :
       .inst (.mem .store8 right (.addr left 0)) := rfl
 example {width : Nat} [NeZero width] (operator : HolMemop) (register : Nat)
     (address : HolAddr width) : cbwToAsmHOL (.shareMem operator register address) =
-      .inst (.mem operator register address) := rfl
+      .inst (.mem operator.shared register address) := rfl
 example {width : Nat} [NeZero width] (config : AsmConfigExact width) :
     lineOkPreHOL config (.label 999 0 888) := trivial
 example {width : Nat} [NeZero width] (config : AsmConfigExact width)

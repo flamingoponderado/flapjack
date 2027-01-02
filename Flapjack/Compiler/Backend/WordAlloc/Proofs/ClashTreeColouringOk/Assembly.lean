@@ -24,7 +24,7 @@ private theorem clashTreeGoal_all {width : Nat} [NeZero width]
     | case25 operator name address =>
         cases operator <;> solve_by_elim (maxDepth := 12) [clashTreeColouringOk_ShareStore, clashTreeColouringOk_ShareStore8, clashTreeColouringOk_ShareStore16,
           clashTreeColouringOk_ShareStore32, clashTreeColouringOk_ShareLoad, clashTreeColouringOk_ShareLoad8,
-          clashTreeColouringOk_ShareLoad16, clashTreeColouringOk_ShareLoad32]
+          clashTreeColouringOk_ShareLoad16, clashTreeColouringOk_ShareLoad32, clashTreeColouringOk_ShareLoadU]
     | case27 program =>
         cases program <;> solve_by_elim (maxDepth := 12) [clashTreeColouringOk_Break, clashTreeColouringOk_Continue]
     | _ =>

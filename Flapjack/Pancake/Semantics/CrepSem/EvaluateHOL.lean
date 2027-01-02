@@ -106,13 +106,13 @@ open Flapjack.Basis.Pure.MlString
     agreement.  (loop_call defines its own `is_load_def`, ported as
     `loopCallIsLoadHOL`.) -/
 def crepIsLoadMemOp : WordMemOp → Bool
-  | .load | .load8 | .load16 | .load32 => true
+  | .load | .load8 | .load16 | .load32 | .loadU => true
   | .store | .store8 | .store16 | .store32 => false
 
 /-- HOL `sh_mem_op` byte width (`crepSemScript.sml:210-218`): `Load`/`Store`
     use `0`, the `8`/`16`/`32` variants use `1`/`2`/`4`. -/
 def crepShMemByteWidth : WordMemOp → Nat
-  | .load | .store => 0
+  | .load | .store | .loadU => 0
   | .load8 | .store8 => 1
   | .load16 | .store16 => 2
   | .load32 | .store32 => 4
@@ -464,6 +464,7 @@ def crepShMemOpExactHOL {width : Nat} [NeZero width] {σ : Type}
     Option (CrepResultHOLExact width) × CrepSemHOLState width σ :=
   match operator with
   | .load => crepShMemLoadExactHOL name address 0 state
+  | .loadU => crepShMemLoadExactHOL name address 0 state
   | .store => crepShMemStoreExactHOL name address 0 state
   | .load8 => crepShMemLoadExactHOL name address 1 state
   | .store8 => crepShMemStoreExactHOL name address 1 state

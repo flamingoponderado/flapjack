@@ -149,7 +149,9 @@ def arm8Inst : HolInst 64 → List Insn
   | .arith (.subOverflow destination resultCarry sourceLeft sourceRight) =>
       [.addSubShiftedRegister true true .lsl sourceLeft 0 resultCarry destination,
        .conditionalSelect false true 7 31 31 sourceRight]
-  | .mem .load destination (.addr base offset) =>
+  | .mem .load destination (.addr base offset)
+  -- `loadU` is never emitted here: `asm_ok` accepts it for x86-64 only.
+  | .mem .loadU destination (.addr base offset) =>
       loadStoreAst 3 false .load destination base offset
   | .mem .load32 destination (.addr base offset) =>
       loadStoreAst 2 true .load destination base offset

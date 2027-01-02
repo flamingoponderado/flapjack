@@ -140,7 +140,7 @@ theorem shareLoadLemma2 {width : Nat} [NeZero width] {C F : Type}
     {res : Option (WordSemResult width)} :
     WordSemStateFiniteExact.shareInst op (2 * v) ad' s = (res, s1) ∧
       stateRel ac k f frame s t lens 0 ∧ v < k ∧
-      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32) ∧ res ≠ some .error →
+      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32 ∨ op = .loadU) ∧ res ≠ some .error →
     ∃ t1, StackSemShMem.shMemOp op v ad' t = (res.map compileResult, t1) ∧
       ((∃ fv, res = some (.finalFfi fv) ∧ s1.ffi = t1.ffi ∧ s1.clock = t1.clock) ∨
         (res = none ∧ stateRel ac k f frame s1 t1 lens 0)) := by
@@ -148,7 +148,7 @@ theorem shareLoadLemma2 {width : Nat} [NeZero width] {C F : Type}
   have related' := related
   unfold stateRel at related'
   obtain ⟨r1, -, -, r4, -, -, -, -, -, -, r11, -⟩ := related'
-  rcases hop with rfl | rfl | rfl | rfl <;>
+  rcases hop with rfl | rfl | rfl | rfl | rfl <;>
     simp only [WordSemStateFiniteExact.shareInst, WordSemStateFiniteExact.shMemSetVar,
       WordSemStateFiniteExact.shMemLoad, WordSemStateFiniteExact.shMemLoadByte,
       WordSemStateFiniteExact.shMemLoad16, WordSemStateFiniteExact.shMemLoad32] at hrun <;>
@@ -187,7 +187,7 @@ theorem shareLoadLemma1 {width : Nat} [NeZero width] {C F : Type}
     {res : Option (WordSemResult width)} :
     WordSemStateFiniteExact.shareInst op (2 * v) ad' s = (res, s1) ∧
       stateRel ac k f frame s t lens 0 ∧ v < frame + k ∧ k ≤ v ∧
-      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32) ∧ res ≠ some .error →
+      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32 ∨ op = .loadU) ∧ res ≠ some .error →
     ∃ t1, StackSemShMem.shMemOp op k ad' t = (res.map compileResult, t1) ∧
       ((∃ fv, res = some (.finalFfi fv) ∧ s1.ffi = t1.ffi ∧ s1.clock = t1.clock) ∨
         (res = none ∧
@@ -200,7 +200,7 @@ theorem shareLoadLemma1 {width : Nat} [NeZero width] {C F : Type}
   have related' := related
   unfold stateRel at related'
   obtain ⟨r1, -, -, r4, -, -, -, -, -, -, r11, -⟩ := related'
-  rcases hop with rfl | rfl | rfl | rfl <;>
+  rcases hop with rfl | rfl | rfl | rfl | rfl <;>
     simp only [WordSemStateFiniteExact.shareInst, WordSemStateFiniteExact.shMemSetVar,
       WordSemStateFiniteExact.shMemLoad, WordSemStateFiniteExact.shMemLoadByte,
       WordSemStateFiniteExact.shMemLoad16, WordSemStateFiniteExact.shMemLoad32] at hrun <;>
@@ -423,7 +423,7 @@ theorem evaluateShareInstLoad {width : Nat} [NeZero width] {C F : Type}
     WordSemStateFiniteExact.evaluate
         (.shareInst op (2 * v) (.op .add [.var (2 * ad), .const offset])) s = (res, s1) ∧
       res ≠ some .error ∧ stateRel ac k f frame s t lens 0 ∧ v < frame + k ∧ ad < frame + k ∧
-      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32) →
+      (op = .load ∨ op = .load8 ∨ op = .load16 ∨ op = .load32 ∨ op = .loadU) →
     ∃ ck t1,
       StackSemEvaluate.evaluate
           (wShareInstNative op (2 * v) (.addr (2 * ad) offset) (k, f, frame),
@@ -451,7 +451,7 @@ theorem evaluateShareInstLoad {width : Nat} [NeZero width] {C F : Type}
   have haddr : StackSemExpressions.wordExp { t1 with clock := 1 + t.clock }
       (.op .add [.var reg, .const offset]) = some (x + offset) :=
     stackAddr (t := { t1 with clock := 1 + t.clock }) loaded
-  rcases hop with rfl | rfl | rfl | rfl <;>
+  rcases hop with rfl | rfl | rfl | rfl | rfl <;>
     simp only [wShareInstNative, fmt] <;>
     rw [LoadRegister.evaluateWStackLoadSeq, StackSemEvaluate.evaluate_seq, hloads, hfix] <;>
     simp only [wRegWrite1Native, show 2 * v / 2 = v by omega]
@@ -649,7 +649,7 @@ theorem evaluateShareInstCorrectLemma {width : Nat} [NeZero width] {C F : Type}
         (∃ fv, res = some (.finalFfi fv) ∧ s1.ffi = t1.ffi ∧ s1.clock = t1.clock)) :=
     fun _ _ ⟨h, hc⟩ => ⟨h, hc.symm⟩
   cases op
-  case load | load8 | load16 | load32 =>
+  case load | load8 | load16 | load32 | loadU =>
     obtain ⟨ck, t1, h⟩ := evaluateShareInstLoad ⟨hrun, notError, related, hv, had, by simp⟩
     exact ⟨ck, t1, swap ck t1 h⟩
   case store | store8 | store16 | store32 =>

@@ -19,7 +19,7 @@ theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
   StackSemStateSupport.holFmapAsFiniteSupportWitness
 
 /-- Complete genuine Mem case of the original instruction theorem, including
-all eight opcodes and the native address carrier. Source failures are excluded
+all nine opcodes and the native address carrier. Source failures are excluded
 by its original success premise; successful target runs and full post-state
 relations are derived from the original bounds and separated heap relation. -/
 @[hol "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "state_rel_inst"
@@ -100,6 +100,21 @@ theorem stateRelInstMem {width : Nat} [NeZero width] {C F : Type}
           · simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
               Option.join_some, targetAddress, targetRead]
           · exact StateUpdates.stateRelSetVar jump bounds pointer register (.word (value.setWidth width)) source target
+              ⟨relation, bound.1⟩
+      | loadU =>
+        simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
+          Option.join_some, addressRun] at run
+        cases read : memLoadUExact source.memory source.mdomain actualAddress with
+        | none => simp [read] at run
+        | some value =>
+          have targetRead := MemoryLoads.memLoadUImp jump bounds pointer source target
+            actualAddress value ⟨relation, read⟩
+          simp only [read, Option.some.injEq] at run
+          subst postSource
+          refine ⟨StackSemStateOps.setVar register (.word value) target, ?_, ?_⟩
+          · simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,
+              Option.join_some, targetAddress, targetRead]
+          · exact StateUpdates.stateRelSetVar jump bounds pointer register (.word value) source target
               ⟨relation, bound.1⟩
       | store =>
         simp only [StackSemInst.instHOL, StackSemIntegerInstructions.instInteger,

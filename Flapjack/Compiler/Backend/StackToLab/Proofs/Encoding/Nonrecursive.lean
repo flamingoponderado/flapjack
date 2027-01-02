@@ -110,7 +110,7 @@ theorem flattenLineOkPreSharedMemory {width : Nat} [NeZero width]
   subst lines cold
   cases address with
   | addr base offset =>
-      cases operator <;> simp_all [appListAppend, appendAux, lineOkPreHOL, cbwToAsmHOL, asmOkExact, asmInstOkExact, stackAsmOkExact, asmRegOkExact, asmAddrOkExact]
+      cases operator <;> simp_all [WordMemOp.shared, appListAppend, appendAux, lineOkPreHOL, cbwToAsmHOL, asmOkExact, asmInstOkExact, stackAsmOkExact, asmRegOkExact, asmAddrOkExact]
 
 /-- Full original Tick constructor case; all original premises retained. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "flatten_line_ok_pre"

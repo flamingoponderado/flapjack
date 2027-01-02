@@ -27,7 +27,7 @@ private theorem shareName {width : Nat} [NeZero width] (conf : AsmConfigExact wi
     (op : HolMemop) (v ad : Nat) (offset : BitVec width) (frame : Nat × Nat × Nat)
     (room : frame.1 + 1 < conf.regCount - conf.avoidRegs.length)
     (notAg32 : conf.isa ≠ .ag32)
-    (valid : (if op == .load || op == .store || op == .load32 || op == .store32 then
+    (valid : (if op == .load || op == .store || op == .load32 || op == .store32 || op == .loadU then
         asmAddrOffsetOkExact conf offset
       else if op == .load16 || op == .store16 then asmHwOffsetOkExact conf offset
       else asmByteOffsetOkExact conf offset) = true) :

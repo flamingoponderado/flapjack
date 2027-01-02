@@ -163,6 +163,25 @@ theorem ssaCcTransCorrectShareInst {width : Nat} [NeZero width] {C F : Type}
         · simp_all [WordSemStateFiniteExact.evaluate,
             WordSemStateFiniteExact.shareInst,WordSemStateFiniteExact.shMemLoad,
             WordSemStateFiniteExact.shMemSetVar,Flapjack.WordAlloc.wordStateEqRel,permuted]
+      | loadU =>
+        by_cases domain : permuted.shMdomain address
+        · cases called : callFFIHOL permuted.ffi (.sharedMem .mappedRead) [0]
+            (panWordToBytesHOL address false) with
+          | final outcome =>
+            simp_all [WordSemStateFiniteExact.evaluate,ssaCcTrans,nextVarRename,
+              WordSemStateFiniteExact.shareInst,WordSemStateFiniteExact.shMemLoad,
+              WordSemStateFiniteExact.shMemSetVar,WordSemStateFiniteExact.flushState,
+              Flapjack.WordAlloc.wordStateEqRel,permuted]
+          | ret newFfi newBytes =>
+            have locals := ssaLocalsRelSetVar next ssa source.locals target.locals name
+              (.word (panWordOfBytesHOL false 0 newBytes)) ⟨h.2.1,h.2.2.2.2.1,bound⟩
+            simp_all [WordSemStateFiniteExact.evaluate,ssaCcTrans,nextVarRename,
+              WordSemStateFiniteExact.shareInst,WordSemStateFiniteExact.shMemLoad,
+              WordSemStateFiniteExact.shMemSetVar,WordSemStateFiniteExact.setVar,
+              Flapjack.WordAlloc.wordStateEqRel,permuted]
+        · simp_all [WordSemStateFiniteExact.evaluate,
+            WordSemStateFiniteExact.shareInst,WordSemStateFiniteExact.shMemLoad,
+            WordSemStateFiniteExact.shMemSetVar,Flapjack.WordAlloc.wordStateEqRel,permuted]
       | load8 =>
         by_cases domain : permuted.shMdomain (riscvByteAlignHOL address)
         · cases called : callFFIHOL permuted.ffi (.sharedMem .mappedRead) [1]

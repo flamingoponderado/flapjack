@@ -221,6 +221,7 @@ theorem memory_step_post_relation (m : HolMemop) (r base : Nat) (w : BitVec 64)
           (memOp m r (.addr base w) s).regs i) := by
     have regOk := (memory_source_guards m r base w ok).1
     cases m
+    case loadU => simp [asmOkExact, asmInstOkExact, riscvConfig] at ok
     all_goals
       simp only [memOp] at success ⊢
       rw [memory_emitted_run _ r base w s t native ok relation emitted]

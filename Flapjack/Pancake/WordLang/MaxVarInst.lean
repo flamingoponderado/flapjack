@@ -29,6 +29,7 @@ def maxVarInstHOL {width : Nat} [NeZero width] : WordLangInst (BitVec width) →
   | .mem .load32 r (.addr a _) => max a r
   | .mem .store32 r (.addr a _) => max a r
   | .mem .load8 r (.addr a _) => max a r
+  | .mem .loadU r (.addr a _) => max a r
   | .mem .store8 r (.addr a _) => max a r
   | .fp (.fpLess r _ _) => r
   | .fp (.fpLessEqual r _ _) => r

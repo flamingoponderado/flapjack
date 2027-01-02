@@ -109,6 +109,10 @@ theorem mips32_encoder_correct : encoderCorrect mips32Target := by
         | load8 => exact case_load8 r base w s1 s2 ms h
         | load16 => exact case_load16 r base w s1 s2 ms h
         | load32 => exact case_load32 r base w s1 s2 ms h
+        | loadU =>
+          have hok : asmOkExact (.inst (.mem .loadU r (.addr base w))) mips32Config = true :=
+            h.1.2.2.2.2.2.2
+          simp [asmOkExact, asmInstOkExact, mips32Config] at hok
         | store => exact case_store r base w s1 s2 ms h
         | store8 => exact case_store8 r base w s1 s2 ms h
         | store16 => exact case_store16 r base w s1 s2 ms h

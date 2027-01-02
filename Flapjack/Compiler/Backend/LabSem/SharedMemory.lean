@@ -80,6 +80,7 @@ def shareMemOp {width : Nat} [NeZero width] {C F : Type}
     Option (HolFfiResult F × Flapjack.Compiler.Backend.LabSem.State width C F) :=
   match operator with
   | .load => shareMemLoad register address state 0
+  | .loadU => shareMemLoad register address state 0
   | .load8 => shareMemLoad register address state 1
   | .load16 => shareMemLoad register address state 2
   | .load32 => shareMemLoad register address state 4

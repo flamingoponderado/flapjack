@@ -24,6 +24,7 @@ theorem instSelectExp_noLabels {width : Nat} [NeZero width]
     all_goals
       repeat' first
         | (apply ih; simp_wf; omega)
+        | (apply ih; exact unalignedLoad?_sizeOf (by assumption))
         | simp_all +zetaDelta [extractLabels, isLookupCurrHeap]
         | split
         | constructor
@@ -49,6 +50,7 @@ theorem instSelectExp_flatExpConventions {width : Nat} [NeZero width]
     all_goals
       repeat' first
         | (apply ih; simp_wf; omega)
+        | (apply ih; exact unalignedLoad?_sizeOf (by assumption))
         | simp_all +zetaDelta [flatExpConventions, isLookupCurrHeap]
         | split
         | constructor
@@ -81,7 +83,11 @@ theorem instSelectExp_fullInstOkLess {width : Nat} [NeZero width]
     all_goals
       repeat' first
         | (apply ih; simp_wf; omega)
+        | (apply ih; exact unalignedLoad?_sizeOf (by assumption))
         | exact zeroOffset
+        | exact (unalignedLoad?_ok (by assumption) zeroOffset).1
+        | exact (unalignedLoad?_ok (by assumption) zeroOffset).2.1
+        | exact (unalignedLoad?_ok (by assumption) zeroOffset).2.2
         | simp +zetaDelta [*, fullInstOkLessExact, fullInstOkLessWith,
             HolInst.ofWordLangInst, HolArith.ofWordLangArith, HolRegImm.ofWordRegImm,
             instOkLessExact]

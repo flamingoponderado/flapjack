@@ -106,6 +106,7 @@ def shMemOp {width : Nat} [NeZero width] {F : Type} :
     WordMemOp → Nat → BitVec width → LoopSemStateFiniteExact width F →
       Option (LoopResultExact width) × LoopSemStateFiniteExact width F
   | .load, r, ad, s => shMemLoad r ad 0 s
+  | .loadU, r, ad, s => shMemLoad r ad 0 s
   | .store, r, ad, s => shMemStore r ad 0 s
   | .load8, r, ad, s => shMemLoad r ad 1 s
   | .store8, r, ad, s => shMemStore r ad 1 s

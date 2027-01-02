@@ -372,6 +372,7 @@ def everyVarInst {width : Nat} (P : Nat -> Bool) :
   | .mem .load reg (.addr base _) => P reg && P base
   | .mem .store reg (.addr base _) => P reg && P base
   | .mem .load32 reg (.addr base _) => P reg && P base
+  | .mem .loadU reg (.addr base _) => P reg && P base
   | .mem .store32 reg (.addr base _) => P reg && P base
   | .mem .load8 reg (.addr base _) => P reg && P base
   | .mem .store8 reg (.addr base _) => P reg && P base
@@ -415,6 +416,7 @@ def everyVarInstHOL {width : Nat} [NeZero width] (P : Nat → Bool) :
   | .mem .load reg (.addr base _) => P reg && P base
   | .mem .store reg (.addr base _) => P reg && P base
   | .mem .load32 reg (.addr base _) => P reg && P base
+  | .mem .loadU reg (.addr base _) => P reg && P base
   | .mem .store32 reg (.addr base _) => P reg && P base
   | .mem .load8 reg (.addr base _) => P reg && P base
   | .mem .store8 reg (.addr base _) => P reg && P base

@@ -38,6 +38,7 @@ def applyColourInstCore {α : Type u} (f : Nat → Nat) :
   | .mem .load r (.addr a w) => .mem .load (f r) (.addr (f a) w)
   | .mem .store r (.addr a w) => .mem .store (f r) (.addr (f a) w)
   | .mem .load32 r (.addr a w) => .mem .load32 (f r) (.addr (f a) w)
+  | .mem .loadU r (.addr a w) => .mem .loadU (f r) (.addr (f a) w)
   | .mem .store32 r (.addr a w) => .mem .store32 (f r) (.addr (f a) w)
   | .mem .load8 r (.addr a w) => .mem .load8 (f r) (.addr (f a) w)
   | .mem .store8 r (.addr a w) => .mem .store8 (f r) (.addr (f a) w)
@@ -82,6 +83,7 @@ def getLiveInstCore {α : Type u} (width : Nat) : WordLangInst α → NumSet →
       sptInsert r5 () (sptInsert r4 () (sptInsert r3 () (sptDelete r2 (sptDelete r1 live))))
   | .mem .load r (.addr a _), live
   | .mem .load32 r (.addr a _), live
+  | .mem .loadU r (.addr a _), live
   | .mem .load8 r (.addr a _), live => sptInsert a () (sptDelete r live)
   | .mem .store r (.addr a _), live
   | .mem .store32 r (.addr a _), live
@@ -122,6 +124,7 @@ def removeDeadInstCore {α : Type u} (width : Nat) : WordLangInst α → NumSet 
       (sptLookup r1 live).isNone && (sptLookup r2 live).isNone
   | .mem .load r _, live
   | .mem .load32 r _, live
+  | .mem .loadU r _, live
   | .mem .load8 r _, live => (sptLookup r live).isNone
   | .fp (.fpLess r _ _), live
   | .fp (.fpLessEqual r _ _), live

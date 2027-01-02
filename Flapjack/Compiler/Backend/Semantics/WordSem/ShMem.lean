@@ -178,6 +178,7 @@ def shareInst {width : Nat} [NeZero width] {rw : Nat} [NeZero rw] {C : Type} {F 
     WordMemOp → Nat → BitVec width → WordSemStateFiniteExact width C F →
       Option (WordSemResult rw) × WordSemStateFiniteExact width C F
   | .load, v, ad, s => shMemSetVar (shMemLoad ad s) v s
+  | .loadU, v, ad, s => shMemSetVar (shMemLoad ad s) v s
   | .load8, v, ad, s => shMemSetVar (shMemLoadByte ad s) v s
   | .load16, v, ad, s => shMemSetVar (shMemLoad16 ad s) v s
   | .load32, v, ad, s => shMemSetVar (shMemLoad32 ad s) v s

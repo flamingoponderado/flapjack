@@ -18,7 +18,7 @@ open Flapjack RiscV.L3 Compiler.Encoders.Asm Compiler.Encoders.AsmSem
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
-/-- All eight literal memory constructors have the same register and signed
+/-- All literal memory constructors have the same register and signed
 offset guards. No successful native execution is assumed. -/
 theorem memory_source_guards (m : HolMemop) (r base : Nat) (w : BitVec 64)
     (ok : asmOkExact (.inst (.mem m r (.addr base w))) riscvConfig = true) :
@@ -26,6 +26,7 @@ theorem memory_source_guards (m : HolMemop) (r base : Nat) (w : BitVec 64)
     asmRegOkExact base riscvConfig = true ∧
     -2048 ≤ w.toInt ∧ w.toInt ≤ 2047 := by
   cases m
+  case loadU => simp [asmOkExact, asmInstOkExact, riscvConfig] at ok
   all_goals
     simp [asmOkExact, asmInstOkExact, asmAddrOffsetOkExact,
       asmHwOffsetOkExact, asmByteOffsetOkExact, asmOffsetOkExact,
@@ -111,6 +112,7 @@ theorem memory_emitted_run (m : HolMemop) (r base : Nat) (w : BitVec 64)
       match m with
       | .load => «write'GPR» (rawReadData (addrHOL (.addr base w) s) t,
           BitVec.ofNat 5 r) t
+      | .loadU => t
       | .load32 => «write'GPR» ((RiscV.L3.holWordExtract 32 31 0
           (rawReadData (addrHOL (.addr base w) s) t)).setWidth 64,
           BitVec.ofNat 5 r) t
@@ -127,6 +129,7 @@ theorem memory_emitted_run (m : HolMemop) (r base : Nat) (w : BitVec 64)
   have inputs := memory_source_inputs m r base w s t ok relation
   have valid : riscvOk t = true := relation.1
   cases m
+  case loadU => simp [asmOkExact, asmInstOkExact, riscvConfig] at ok
   all_goals
     simp only [riscvAst, riscvMemop, List.mem_singleton] at emitted
     subst native
@@ -141,12 +144,12 @@ theorem memory_emitted_run (m : HolMemop) (r base : Nat) (w : BitVec 64)
     | rw [memory_run_sb _ _ _ t valid, inputs.1, inputs.2]
 
 /-- Matched original regressions: all constructors admit both signed endpoints. -/
-theorem memory_inputs_signed_endpoints (m : HolMemop) :
+theorem memory_inputs_signed_endpoints (m : HolMemop) (hm : m ≠ .loadU) :
     asmOkExact (.inst (.mem m 1 (.addr 30 (-2048)))) riscvConfig = true ∧
     asmOkExact (.inst (.mem m 1 (.addr 30 2047))) riscvConfig = true ∧
     ((-2048 : BitVec 64).setWidth 12).signExtend 64 = -2048 ∧
     ((2047 : BitVec 64).setWidth 12).signExtend 64 = 2047 := by
-  cases m <;> decide
+  cases m <;> first | exact absurd rfl hm | decide
 
 /-- Matched original regressions: architectural exclusions and numeric overflow
 are rejected on both destination/value and base registers. -/

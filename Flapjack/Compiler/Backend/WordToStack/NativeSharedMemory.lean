@@ -25,6 +25,10 @@ def wShareInstNative {width : Nat} [NeZero width] (op : HolMemop) (v : Nat)
       let l := wReg1 ad kf
       wStackLoadNative l.1
         (wRegWrite1Native (fun r => .shMemOp .load r (.addr l.2 offset)) v kf)
+  | .loadU, .addr ad offset =>
+      let l := wReg1 ad kf
+      wStackLoadNative l.1
+        (wRegWrite1Native (fun r => .shMemOp .loadU r (.addr l.2 offset)) v kf)
   | .load8, .addr ad offset =>
       let l := wReg1 ad kf
       wStackLoadNative l.1

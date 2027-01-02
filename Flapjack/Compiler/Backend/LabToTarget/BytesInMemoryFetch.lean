@@ -552,13 +552,13 @@ theorem imp_bytesInMemory_shareMem {width : Nat} [NeZero width] {S Q F : Type}
         (fun a => s1.memDomain a = true) →
     ∃ bytes,
       asmFetchAux s1.pc code2 = some (.asm (.shareMem mop r ad) bytes bytes.length) ∧
-      encWithNop mc.target.config.encode (.inst (.mem mop r ad)) bytes ∧
+      encWithNop mc.target.config.encode (.inst (.mem mop.shared r ad)) bytes ∧
       bytesInMemoryHOL (p + BitVec.ofNat width (posVal s1.pc 0 code2)) bytes t1.mem
         t1.memDomain ∧
       bytesInMemHOL (p + BitVec.ofNat width (posVal s1.pc 0 code2)) bytes t1.mem
         t1.memDomain (fun a => s1.memDomain a = true) ∧
       posVal (s1.pc + 1) 0 code2 = posVal s1.pc 0 code2 + bytes.length ∧
-      asmOkExact (.inst (.mem mop r ad)) mc.target.config = true := by
+      asmOkExact (.inst (.mem mop.shared r ad)) mc.target.config = true := by
   rintro ⟨hf, hsim, henc, hmem⟩
   obtain ⟨j, hmemj, hok, hpos, hsimj⟩ :=
     imp_bytesInMemory_state mc labs ffis s1 code2 p t1 _ ⟨hsim, henc, hmem, hf⟩

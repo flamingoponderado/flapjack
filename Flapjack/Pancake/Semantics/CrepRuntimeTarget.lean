@@ -1304,7 +1304,7 @@ fixed. Direct oracle: `scripts/hol-probes/crep_runtime_shared_mem_probe.out`. -/
 
 /-- The `FfiShmemOp` selected by a Crep shared-memory operator (HOL `sh_mem_op`). -/
 def crepSharedMemOperator : WordMemOp → FfiShmemOp
-  | .load | .load8 | .load16 | .load32 => .mappedRead
+  | .load | .load8 | .load16 | .load32 | .loadU => .mappedRead
   | .store | .store8 | .store16 | .store32 => .mappedWrite
 
 /-- HOL `sh_mem_op` read case: an `OpSize` becomes the Crep load operator. -/

@@ -318,6 +318,7 @@ theorem shMemOp_renameState {width : Nat} [NeZero width] {C F : Type} {c : C →
   · exact shMemStoreByte_renameState hf
   · exact shMemStore16_renameState hf
   · exact shMemStore32_renameState hf
+  · exact shMemLoad_renameState hf
 
 end ShMem
 

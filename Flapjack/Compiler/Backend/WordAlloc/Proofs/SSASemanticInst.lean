@@ -13,6 +13,7 @@ public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstSubOverf
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad8
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoad32
+public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstLoadU
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore8
 public import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSASemanticInstStore32
@@ -80,6 +81,7 @@ theorem ssaCcTransCorrectInst {width : Nat} [NeZero width] {C F : Type}
       | load8 => apply ssaCcTransCorrectInstLoad8; exact h
       | load16 => apply ssaCcTransCorrectInstLoad16; exact h
       | load32 => apply ssaCcTransCorrectInstLoad32; exact h
+      | loadU => apply ssaCcTransCorrectInstLoadU; exact h
       | store => apply ssaCcTransCorrectInstStore; exact h
       | store8 => apply ssaCcTransCorrectInstStore8; exact h
       | store16 => apply ssaCcTransCorrectInstStore16; exact h

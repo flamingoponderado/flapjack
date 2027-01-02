@@ -56,6 +56,7 @@ theorem x64EncoderCorrect : encoderCorrect x64Target := by
       | addr base off =>
         cases m with
         | load => exact case_load r base off s1 s2 ms h
+        | loadU => exact case_loadU r base off s1 s2 ms h
         | load8 => exact case_load8 r base off s1 s2 ms h
         | load16 => exact case_load16 r base off s1 s2 ms h
         | load32 => exact case_load32 r base off s1 s2 ms h

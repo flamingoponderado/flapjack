@@ -112,7 +112,7 @@ def mips32Ast : HolAsm 32 → List Insn
   | .inst (.mem mop r1 (.addr r2 a)) =>
     let rt := regOf r1; let base := regOf r2; let off := lo16 a
     match mop with
-    | .load | .load32 => [.lw rt base off]
+    | .load | .load32 | .loadU => [.lw rt base off]
     | .load16 => [.lhu rt base off]
     | .load8 => [.lbu rt base off]
     | .store | .store32 => [.sw rt base off]

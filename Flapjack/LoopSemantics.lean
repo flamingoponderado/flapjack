@@ -78,7 +78,7 @@ def loopNoMemoryWrites : LoopProg α → Bool
   | .shMem operator _ _ =>
       match operator with
       | .store | .store8 | .store16 | .store32 => false
-      | .load | .load8 | .load16 | .load32 => true
+      | .load | .load8 | .load16 | .load32 | .loadU => true
   | .seq first second => loopNoMemoryWrites first && loopNoMemoryWrites second
   | .ite _ _ _ thenBranch elseBranch _ =>
       loopNoMemoryWrites thenBranch && loopNoMemoryWrites elseBranch
@@ -107,7 +107,7 @@ def loopNoLocalWrites (name : Nat) : LoopProg α → Bool
   | .locValue destination _ => name != destination
   | .shMem operator _name _address =>
       match operator with
-      | .load | .load8 | .load16 | .load32 => name != _name
+      | .load | .load8 | .load16 | .load32 | .loadU => name != _name
       | .store | .store8 | .store16 | .store32 => true
   | _ => true
 

@@ -40,6 +40,15 @@ noncomputable def memStore {width : Nat} [NeZero width] (n r : Nat) (a : HolAddr
     (if s.be then a + BitVec.ofNat width (n - 1) else a) n w s
   assertState (holAligned (holLOG2 n) a) s
 
+/-- `loadU`: the word at any address, little-endian targets only. As `memLoad` of a whole
+word, without the alignment condition (Flapjack extension, no HOL counterpart). -/
+noncomputable def memLoadU {width : Nat} [NeZero width] (r : Nat) (a : HolAddr width)
+    (s : AsmState width) : AsmState width :=
+  let a := addrHOL a s
+  let (w, s) := readMemWord (resultWidth := width) a (width / 8) s
+  let s := updReg r w s
+  assertState (!s.be) s
+
 /-- Exact HOL `mem_op_def` (`asmSemScript.sml:214-223`), all eight clauses; the whole-word
 count is `dimindex (:'a) DIV 8`. -/
 @[hol "cakeml/compiler/encoders/asm/asmSemScript.sml" "mem_op_def" (words_as_type_indexed_bitvec)]
@@ -53,5 +62,6 @@ noncomputable def memOp {width : Nat} [NeZero width] :
   | .store16, r, a => memStore 2 r a
   | .load32, r, a => memLoad 4 r a
   | .store32, r, a => memStore 4 r a
+  | .loadU, r, a => memLoadU r a
 
 end Flapjack.Compiler.Encoders.AsmSem

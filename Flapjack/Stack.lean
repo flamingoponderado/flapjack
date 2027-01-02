@@ -38,7 +38,7 @@ def stackMapMemoryAddress (map : Nat → Nat) (operator : WordMemOp)
   match operator with
   | .store | .store8 | .store16 | .store32 =>
       stackMapStoreAddress map source address
-  | .load | .load8 | .load16 | .load32 => map address
+  | .load | .load8 | .load16 | .load32 | .loadU => map address
 
 /-! The callee-return part of CakeML's Word-to-Stack calling convention.
 

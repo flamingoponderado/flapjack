@@ -578,6 +578,13 @@ theorem arm8Enc_inst_loadStore64_load_eq (destination base : Nat) (offset : W) :
   simp only [Arm8.arm8Enc, Arm8.arm8Ast, Arm8.arm8Inst, arm8Enc, arm8Ast]
   exact loadStoreAst64_load_eq destination base offset
 
+/-- `.inst (.mem .loadU ...)` lowers to the same bytes. -/
+theorem arm8Enc_inst_loadStore64_loadU_eq (destination base : Nat) (offset : W) :
+    Arm8.arm8Enc (.inst (.mem .loadU destination (.addr base offset))) =
+      arm8Enc (.inst (.mem .loadU destination (.addr base offset))) := by
+  simp only [Arm8.arm8Enc, Arm8.arm8Ast, Arm8.arm8Inst, arm8Enc, arm8Ast]
+  exact loadStoreAst64_load_eq destination base offset
+
 /-- `.inst (.mem .store ...)` lowers to the same bytes. -/
 theorem arm8Enc_inst_loadStore64_store_eq (source base : Nat) (offset : W) :
     Arm8.arm8Enc (.inst (.mem .store source (.addr base offset))) =
@@ -645,6 +652,8 @@ theorem arm8Enc_eq : (a : HolAsm 64) → Arm8.arm8Enc a = arm8Enc a
       arm8Enc_inst_subOverflow_eq destination resultCarry sourceLeft sourceRight
   | .inst (.mem .load destination (.addr base offset)) =>
       arm8Enc_inst_loadStore64_load_eq destination base offset
+  | .inst (.mem .loadU destination (.addr base offset)) =>
+      arm8Enc_inst_loadStore64_loadU_eq destination base offset
   | .inst (.mem .load32 destination (.addr base offset)) =>
       arm8Enc_inst_loadStore32_load_eq destination base offset
   | .inst (.mem .load16 destination (.addr base offset)) =>

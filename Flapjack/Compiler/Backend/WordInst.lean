@@ -4,6 +4,7 @@ public import Flapjack.Pancake.WordLang
 public import Flapjack.Compiler.Encoders.Asm
 public import Flapjack.Misc.Option
 public import Flapjack.Misc.Sorting
+public import Flapjack.Compiler.Backend.WordInst.UnalignedLoad
 
 @[expose] public section
 
@@ -170,10 +171,11 @@ def byteOffsetOk {width : Nat} [NeZero width] (c : AsmConfigExact width) (w : Bi
     Bool :=
   asmOffsetOkExact 0 c.byteOffset w
 
-/-- Exact HOL `inst_select_exp_def` (`word_instScript.sml:206-262`), clause by
-    clause; `dimindex (:'a)` is `width`, `w2n`/`n2w` are `toNat`/`ofNat`. -/
-@[hol "cakeml/compiler/backend/word_instScript.sml" "inst_select_exp_def"
-  (words_as_type_indexed_bitvec)]
+/-- HOL `inst_select_exp_def` (`word_instScript.sml:206-262`), clause by clause, with one
+    Flapjack extension (so no `@[hol]` tag): a binary operation that is the two-word form of
+    an unaligned load becomes one `loadU` (`unalignedLoad?`, little-endian x86-64 only;
+    `docs/TURBO-OPTIMIZATIONS.md` item 16). `dimindex (:'a)` is `width`, `w2n`/`n2w` are
+    `toNat`/`ofNat`. -/
 def instSelectExp {width : Nat} [NeZero width] (c : AsmConfigExact width) :
     Nat → Nat → WordLangExpHOL (BitVec width) → WordLangProgHOL (BitVec width)
   | tar, temp, .load exp =>
@@ -192,26 +194,31 @@ def instSelectExp {width : Nat} [NeZero width] (c : AsmConfigExact width) :
   | tar, _, .var v => .move 0 [(tar, v)]
   | tar, _, .lookup storeName => .get tar storeName
   | tar, temp, .op op [e1, e2] =>
-      if isLookupCurrHeap e2 then
-        let p1 := instSelectExp c temp temp e1
-        .seq p1 (.opCurrHeap op tar temp)
-      else if isLookupCurrHeap e1 ∧ op ≠ .sub then
-        let p2 := instSelectExp c temp temp e2
-        .seq p2 (.opCurrHeap op tar temp)
-      else
-        let p1 := instSelectExp c temp temp e1
-        match hx : e2 with
-        | .const w =>
-            if c.validImm (.inl op) w then
-              .seq p1 (.inst (.arith (.binop op tar temp (.imm w))))
-            else if op = .add ∧ c.validImm (.inl .sub) (-w) then
-              .seq p1 (.inst (.arith (.binop .sub tar temp (.imm (-w)))))
-            else
-              let p2 : WordLangProgHOL (BitVec width) := .inst (.const (temp + 1) w)
-              .seq p1 (.seq p2 (.inst (.arith (.binop op tar temp (.reg (temp + 1))))))
-        | _ =>
-            let p2 := instSelectExp c (temp + 1) (temp + 1) e2
-            .seq p1 (.seq p2 (.inst (.arith (.binop op tar temp (.reg (temp + 1))))))
+      match _hu : unalignedLoad? c op e1 e2 with
+      | some (q, w) =>
+          let prog := instSelectExp c temp temp q
+          .seq prog (.inst (.mem .loadU tar (.addr temp w)))
+      | none =>
+          if isLookupCurrHeap e2 then
+            let p1 := instSelectExp c temp temp e1
+            .seq p1 (.opCurrHeap op tar temp)
+          else if isLookupCurrHeap e1 ∧ op ≠ .sub then
+            let p2 := instSelectExp c temp temp e2
+            .seq p2 (.opCurrHeap op tar temp)
+          else
+            let p1 := instSelectExp c temp temp e1
+            match hx : e2 with
+            | .const w =>
+                if c.validImm (.inl op) w then
+                  .seq p1 (.inst (.arith (.binop op tar temp (.imm w))))
+                else if op = .add ∧ c.validImm (.inl .sub) (-w) then
+                  .seq p1 (.inst (.arith (.binop .sub tar temp (.imm (-w)))))
+                else
+                  let p2 : WordLangProgHOL (BitVec width) := .inst (.const (temp + 1) w)
+                  .seq p1 (.seq p2 (.inst (.arith (.binop op tar temp (.reg (temp + 1))))))
+            | _ =>
+                let p2 := instSelectExp c (temp + 1) (temp + 1) e2
+                .seq p1 (.seq p2 (.inst (.arith (.binop op tar temp (.reg (temp + 1))))))
   | tar, temp, .shift sh exp e1 =>
       match hx : e1 with
       | .const shiftLen =>
@@ -228,6 +235,9 @@ def instSelectExp {width : Nat} [NeZero width] (c : AsmConfigExact width) :
   | _, _, _ => .skip
 termination_by _ _ e => sizeOf e
 decreasing_by
+  all_goals first
+    | exact unalignedLoad?_sizeOf (by assumption)
+    | skip
   all_goals (try subst_vars)
   all_goals simp_wf
   all_goals omega

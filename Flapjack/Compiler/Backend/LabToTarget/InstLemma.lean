@@ -149,19 +149,20 @@ theorem instLemma {width : Nat} [NeZero width] {S Q F : Type}
     (p : BitVec width) (t1 : AsmState width) (ms1 : S) (bytes' : List (BitVec 8))
     (ms2 : S) :
     ¬ (asmInst i s1).failed ∧ stateRel (mc, code2, labs, p) s1 t1 ms1 ∧
-      posVal (s1.pc + 1) 0 code2 = posVal s1.pc 0 code2 + bytes'.length →
+      posVal (s1.pc + 1) 0 code2 = posVal s1.pc 0 code2 + bytes'.length ∧
+      (∀ r a, i = .mem .loadU r a → s1.be = false) →
     ¬ (AsmSem.instUpd i t1).failed ∧
     (∀ a, ¬ s1.memDomain a = true → (AsmSem.instUpd i t1).mem a = t1.mem a) ∧
     (targetStateRel mc.target
         (AsmSem.updPc (t1.pc + BitVec.ofNat width bytes'.length) (AsmSem.instUpd i t1)) ms2 →
       stateRel (mc, code2, labs, p) (incPc (decClock (asmInst i s1)))
         (AsmSem.updPc (t1.pc + BitVec.ofNat width bytes'.length) (AsmSem.instUpd i t1)) ms2) := by
-  rintro ⟨hf, hrel, hpos⟩
+  rintro ⟨hf, hrel, hpos, hbe⟩
   obtain ⟨-, c2, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     c29, c30, c31, -, -, -, -, -, -, hs1f, ht1f, c40, htpc, -⟩ := id hrel
   have hsim : InstSim p labs i s1 t1 := by
     cases i with
-    | mem m r a => exact instSim_mem ⟨c2, c30, c29, c31, ht1f, c40⟩ m r a hf
+    | mem m r a => exact instSim_mem ⟨c2, c30, c29, c31, ht1f, c40⟩ m (fun hm => hbe r a (by rw [hm])) r a hf
     | _ =>
       exact instSim_nonMem p labs _ s1 t1 (by intros; simp) c30 c29
         (fun x hx => (c31 x hx).2.2) ht1f hf
