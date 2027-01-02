@@ -7,6 +7,8 @@ val _ = show_types := true;
 
 fun emit_term label tm = (print (label ^ "="); print_term tm; print "\n");
 
+fun capture label _ tm = (emit_term label tm);
+
 val _ = emit_term "splitLookup_thm_typed" ``!t lt v gt.
   good_cmp cmp /\ invariant cmp t /\ (lt,v,gt) = splitLookup cmp k t
   ==>
@@ -19,7 +21,7 @@ val _ = emit_term "splitLookup_thm_typed" ``!t lt v gt.
       NONE => FUNION (to_fmap cmp lt) (to_fmap cmp gt)
     | SOME v => (FUNION (to_fmap cmp lt) (to_fmap cmp gt)) |+ (key_set cmp k, v)``;
 
-val _ = emit_term "submap_thm_typed" ``!cmp f t1 t2.
+val _ = capture "submap_prime_thm_typed" "submap'_thm" ``!cmp f t1 t2.
   good_cmp cmp /\ invariant cmp t1 /\ invariant cmp t2
   ==>
   (submap' cmp f t1 t2 <=>

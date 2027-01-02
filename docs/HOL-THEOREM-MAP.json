@@ -184009,5 +184009,42 @@
   "lean_name": "imageLem",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against image_lem_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3960-3972): HOL assumes good_cmp cmp1 for cmp1 : α → α → ordering and states IMAGE (λx. key_set cmp2 (f x)) (key_set cmp1 k'') = {key_set cmp2 (f x) | x | cmp1 x k'' = Equal} with cmp2 : γ → β → ordering, f : α → γ and k'' : α. Lean keeps the free-variable order cmp1, cmp2, f, k'' as explicit binders with goodCmp cmp1 as hypothesis, renders IMAGE by Set.image, key_set by keySet and the comprehension as {q | ∃ x, q = keySet cmp2 (f x) ∧ cmp1 x k'' = .eq}, and proves it by set extensionality using goodCmp equality symmetry. No qualifier applies. Length note: HOL is 13 lines (3960-3972), Lean is 11 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "splitLookup_thm",
+  "hol_line": 3612,
+  "lean_path": "Flapjack/Misc/BalancedMap/SubmapCorrect.lean",
+  "lean_name": "splitLookupThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against splitLookup_thm_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3612-3695): explicit t, lt, v', gt with free cmp, k in first-occurrence order; one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ (lt,v',gt) = splitLookup cmp k t; conclusions invariant lt ∧ invariant gt ∧ FLOOKUP (to_fmap cmp t) (key_set cmp k) = v' ∧ key_ordered cmp k lt Greater ∧ key_ordered cmp k gt Less ∧ to_fmap cmp t = case v' of NONE => to_fmap lt ⊌ to_fmap gt | SOME v => (to_fmap lt ⊌ to_fmap gt)⟨key_set cmp k ↦ v⟩. Lean keeps the order tree, left, value, right, cmp, key, the grouped premise, all conclusions, and HOL's case expression as a match on value; to_fmap is the reviewed observation producer. The helpers are untagged Flapjack split/order/lookup infrastructure. Length note: HOL is 84 lines (3612-3695); Lean is 193 lines plus 115 helper lines (308 total, about 3.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "submap'_thm",
+  "hol_line": 3697,
+  "lean_path": "Flapjack/Misc/BalancedMap/SubmapCorrect.lean",
+  "lean_name": "submapThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against submap_prime_thm_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3697-3837, local Theorem submap'_thm): HOL quantifies cmp : α → α → ordering, f : β → γ → bool, t1 : (α,β) balanced_map, t2 : (α,γ) balanced_map, assumes one conjunction good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2, and concludes submap' cmp f t1 t2 iff ∀ k v, lookup cmp k t1 = SOME v ⇒ ∃ v', lookup cmp k t2 = SOME v' ∧ f v v'. Lean keeps the binder order cmp, f, t1, t2, independent α, β, γ, the single conjunction premise, Bool equality rendered as submap' ... = true ↔ ..., the universal order k then v, the existential v' type, and f v v' = true for HOL's bool predicate. The proof inducts on t1 and uses the tagged splitLookup_thm and untagged split-lookup order/lookup helpers. Length note: HOL is 141 lines (3697-3837); Lean is 119 lines plus 118 helper lines (237 total, about 1.7x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "isSubmapOfBy_thm",
+  "hol_line": 3839,
+  "lean_path": "Flapjack/Misc/BalancedMap/SubmapCorrect.lean",
+  "lean_name": "isSubmapOfByThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against isSubmapOfBy_thm_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3839-3865): HOL quantifies cmp : α → α → ordering, f : β → γ → bool, t1 : (α,β) balanced_map, t2 : (α,γ) balanced_map, assumes one conjunction good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2, and concludes isSubmapOfBy cmp f t1 t2 iff ∀ k v, lookup cmp k t1 = SOME v ⇒ ∃ v', lookup cmp k t2 = SOME v' ∧ f v v'. Lean keeps the binder order cmp, f, t1, t2, the independent types, the single premise, the Bool equality rendered as isSubmapOfBy ... = true ↔ ..., and renders the size shortcut via sizeThm and the cardinal counterexample through the reviewed finite-support domain when size t1 > size t2. No qualifier applies. Length note: HOL is 27 lines (3839-3865); Lean is 56 lines (about 2.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "isSubmapOf_thm",
+  "hol_line": 3867,
+  "lean_path": "Flapjack/Misc/BalancedMap/SubmapCorrect.lean",
+  "lean_name": "isSubmapOfThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against isSubmapOf_thm_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3867-3876): HOL quantifies cmp : α → α → ordering, t1 : (α,β) balanced_map, t2 : (α,β) balanced_map, assumes one conjunction good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2, and concludes isSubmapOf cmp t1 t2 iff ∀ k v, lookup cmp k t1 = SOME v ⇒ lookup cmp k t2 = SOME v. Lean keeps the binder order cmp, t1, t2, the independent key and shared value types, the single premise, and the Bool equality rendered as isSubmapOf ... = true ↔ ...; the value equality is HOL's total equality rendered by decide (x = y) under the usual [DecidableEq] binder documented beside isSubmapOf_def. No other qualifier applies. Length note: HOL is 10 lines (3867-3876); Lean is 20 lines (2.0x)."
 }
 ]
