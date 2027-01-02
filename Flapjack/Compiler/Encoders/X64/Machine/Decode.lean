@@ -13,6 +13,10 @@ emits.  It is not a decoder for the full L3 `Decode` function: prefixes other
 than the emitted REX/mandatory SSE prefixes, segment overrides, and the many
 instruction forms the backend never emits are rejected.  `DecodeProof` proves
 the round-trip on every emitted form.
+
+`decodeForm` reads the opcode and the operands.  `decode` is the decoder of the
+machine: it accepts a result of `decodeForm` only if the encoder gives back the same
+bytes, and only for instructions that `execInsn` describes as the processor does.
 -/
 
 namespace Flapjack.Compiler.Encoders.X64
@@ -691,11 +695,67 @@ def decodeMemForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
         | none => none
     | none => none
 
-/-- Decode one instruction from a byte reader.  The forms of `decodeMemForm` are
-tried only where `decodeNoRex` rejects. -/
-def decode (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
+/-- Decode one instruction from a byte reader, without the checks of `decode`.  The
+forms of `decodeMemForm` are tried only where `decodeNoRex` rejects. -/
+def decodeForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
   match decodeNoRex r with
   | some result => some result
   | none => decodeMemForm r
+
+/-- The byte registers 4 to 7 are AH, CH, DH and BH without a REX prefix and SPL, BPL, SIL
+and DIL with one (Intel SDM vol. 2A, section 2.2.1.2 and table 3-1).  `execInsn` has only the
+second reading. -/
+def byteRegOk (haveRex : Bool) (reg : Nat) : Bool := haveRex || reg < 4
+
+/-- Instructions with a clause in `execInsn` that agrees with the processor.  This rejects
+arithmetic with 32, 16 and 8 bits, for which `execInsn` computes the flags of 64 bits, except
+`xor` of a 32-bit register with itself, and the registers AH, CH, DH and BH. -/
+def isModelled : X64Insn → Bool
+  | .binopRR _ .z64 _ _ => true
+  | .binopRR op .z32 dst src => op == .zxor && dst == src
+  | .binopRR _ _ _ _ => false
+  | .binopRI _ sz _ _ | .monop _ sz _ | .mul sz _ | .div sz _ => sz == .z64
+  | .setcc _ haveRex dst => byteRegOk haveRex dst
+  | .movRR (.z8 haveRex) dst src => byteRegOk haveRex dst && byteRegOk haveRex src
+  | .movRI (.z8 haveRex) dst _ | .movRM (.z8 haveRex) dst _ _ => byteRegOk haveRex dst
+  | .movMR (.z8 haveRex) src _ _ => byteRegOk haveRex src
+  | _ => true
+
+/-- Decode one instruction from a byte reader.  The result of `decodeForm` counts only if the
+bytes are exactly those that the encoder writes for it, so an encoding that `decodeForm` reads
+wrongly, or that the compiler does not use, is rejected. -/
+def decode (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
+  match decodeForm r with
+  | some (i, len) =>
+      if isModelled i ∧ encodeInsn i = (List.range len).map r then some (i, len) else none
+  | none => none
+
+/-- `decode` accepts nothing that `decodeForm` rejects, and reads the rest as `decodeForm` does. -/
+theorem decodeForm_of_decode (r : Nat → BitVec 8) (x : X64Insn × Nat) (h : decode r = some x) :
+    decodeForm r = some x := by
+  unfold decode at h
+  split at h
+  · split at h
+    · rw [← h]; assumption
+    · simp at h
+  · simp at h
+
+/-- What `decode` accepts. -/
+theorem decode_eq_some (r : Nat → BitVec 8) (i : X64Insn) (len : Nat) :
+    decode r = some (i, len) ↔
+      decodeForm r = some (i, len) ∧ isModelled i ∧ encodeInsn i = (List.range len).map r := by
+  unfold decode
+  constructor
+  · intro h
+    split at h
+    · split at h
+      · rename_i hc
+        cases h
+        exact ⟨by assumption, hc⟩
+      · simp at h
+    · simp at h
+  · rintro ⟨h, hc⟩
+    rw [h]
+    exact ite_eq_left hc
 
 end Flapjack.Compiler.Encoders.X64

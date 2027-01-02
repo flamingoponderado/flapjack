@@ -4,42 +4,178 @@ public import Flapjack.Compiler.Encoders.X64.Machine.Execute
 
 @[expose] public section
 
-/-! The comparisons with memory and the store of an immediate, on the real processor.
+/-! The machine model against the real processor.
 
-No proof connects the clauses of `execInsn` with hardware.  For the forms of
-`decodeMemForm`, this test does by examples: it takes encoded instructions, decodes them
-with `decode`, computes the state after `execInsn`, and lets `scripts/x64/hardware/run.c`
-run the same bytes on the processor from the same state.  All sixteen registers, the six
-status flags, the page around the operand and the length of the instruction must agree.
+No proof connects `decode` and `execInsn` with hardware.  For the integer instructions this test
+does by examples: it takes encoded instructions, decodes them with `decode`, computes the state
+after one step of the model, and lets `scripts/x64/hardware/run.c` run the same bytes on the
+processor from the same state.  All sixteen registers, the status flags that the Intel SDM
+defines for the instruction (`definedFlags`), the bytes around the operand in memory and the
+address of the next instruction must agree.
 
-There are two kinds of cases.  The first go through `encodeInsn`: every base register with
-every other register and the displacements at the borders of their encodings, and operands
-at the borders of their widths.  The others are random bytes that `decodeMemForm` accepts,
-which reaches encodings that `encodeInsn` does not choose (REX bits without effect, a
-displacement that is longer than necessary, any scale without an index).
+There are two kinds of cases.  The first go through `encodeInsn`: every form that the compiler
+emits, with all registers, and with operands, immediates and displacements at the borders of
+their encodings.  The others are random bytes that `decode` accepts, which finds encodings that
+the decoder should reject.
+
+Left out are the floating-point instructions, which no Pancake program contains, the flags that
+the manual leaves undefined, and states in which the model fails (a division by zero or with a
+quotient of more than 64 bits).
 
 The test needs x86-64 and a C compiler, and is skipped without them. -/
 namespace Flapjack.Test.X64Hardware
 open Flapjack Compiler.Encoders.X64
 
-/-- `execInsn` on the forms of `decodeMemForm`, without the floating-point operations that
-make `execInsn` noncomputable. -/
-def execMemForm (insn : X64Insn) (s : X64State) : Option X64State :=
-  match insn with
+/-- `execInsn` on the integer instructions, without the floating-point operations that make
+`execInsn` noncomputable. -/
+def execInt (i : X64Insn) (len : Nat) (s : X64State) : X64State :=
+  match i with
+  | .sse _ => { s with failed := true }
+  | .nop _ => s
+  | .movRR sz dst src => writeRegSized sz dst (readReg s src) s
+  | .movRI sz dst imm => writeRegSized sz dst imm s
+  | .movRM sz dst base disp =>
+      let addr := readReg s base + disp
+      writeRegSized sz dst (readMemN s (sizeBytes sz) addr) s
+  | .movMR sz src base disp =>
+      let addr := readReg s base + disp
+      writeMemN s (sizeBytes sz) addr (readReg s src)
+  | .movzxRM sz1 _ dst base disp =>
+      let addr := readReg s base + disp
+      writeReg s dst (readMemN s (sizeBytes sz1) addr)
+  | .binopRI op sz dst imm =>
+      let a := readReg s dst
+      let r :=
+        match op with
+        | .zadc => a + imm + BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
+        | .zsbb => a - imm - BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
+        | _ => binopValue op a imm
+      let flags := binopFlags op a imm s.flags
+      match op with
+      | .zcmp | .ztest => { s with flags := flags }
+      | _ => { (writeRegSized sz dst r s) with flags := flags }
+  | .binopRR op sz dst src =>
+      let a := readReg s dst
+      let b := readReg s src
+      let r :=
+        match op with
+        | .zadc => a + b + BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
+        | .zsbb => a - b - BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
+        | _ => binopValue op a b
+      let flags := binopFlags op a b s.flags
+      match op with
+      | .zcmp | .ztest => { s with flags := flags }
+      | _ => { (writeRegSized sz dst r s) with flags := flags }
+  | .monop op sz dst =>
+      let a := readReg s dst
+      match op with
+      | .znot => writeRegSized sz dst (~~~a) s
+      | .zneg => { (writeRegSized sz dst (0 - a) s) with flags := subFlags 0 a }
+      | .zinc => { (writeRegSized sz dst (a + 1) s) with flags := incFlags a s.flags }
+      | .zdec => { (writeRegSized sz dst (a - 1) s) with flags := decFlags a s.flags }
+  | .mul _ src =>
+      let a := readReg s 0
+      let b := readReg s src
+      let p : BitVec 128 := (a.setWidth 128) * (b.setWidth 128)
+      let hi : BitVec 64 := (p >>> 64).setWidth 64
+      let s' := writeReg (writeReg s 0 (p.setWidth 64)) 2 hi
+      { s' with flags := { undefinedFlags [a, b] s.flags with cf := hi ≠ 0, of := hi ≠ 0 } }
+  | .div _ src =>
+      let hi := readReg s 2
+      let lo := readReg s 0
+      let d := readReg s src
+      if d = 0 then { s with failed := true }
+      else
+        let n := hi.toNat * 2 ^ 64 + lo.toNat
+        let q := n / d.toNat
+        if q ≥ 2 ^ 64 then { s with failed := true }
+        else { writeReg (writeReg s 0 (BitVec.ofNat 64 q)) 2 (BitVec.ofNat 64 (n % d.toNat)) with
+          flags := undefinedFlags [hi, lo, d] s.flags }
+  | .cmc => { s with flags := { s.flags with cf := !s.flags.cf } }
+  | .setcc cond haveRex dst =>
+      let v : BitVec 64 := if evalCond cond s.flags then 1 else 0
+      writeRegSized (.z8 haveRex) dst v s
+  | .jcc cond imm =>
+      if evalCond cond s.flags then { s with pc := s.pc + BitVec.ofNat 64 len + imm }
+      else { s with pc := s.pc + BitVec.ofNat 64 len }
+  | .jmp dst => { s with pc := readReg s dst }
+  | .lea sz dst disp =>
+      writeRegSized sz dst (s.pc + BitVec.ofNat 64 len + disp) s
   | .cmpMI8 base disp imm =>
-      some { s with flags := subFlags8 (s.mem (readReg s base + disp)) (imm.setWidth 8) }
+      let a := s.mem (readReg s base + disp)
+      { s with flags := subFlags8 a (imm.setWidth 8) }
   | .cmpRM64 reg base disp =>
-      some { s with flags := subFlags (readReg s reg) (readMemN s 8 (readReg s base + disp)) }
+      { s with flags := subFlags (readReg s reg) (readMemN s 8 (readReg s base + disp)) }
   | .cmpMR64 base disp reg =>
-      some { s with flags := subFlags (readMemN s 8 (readReg s base + disp)) (readReg s reg) }
-  | .movMI64 base disp imm => some (writeMemN s 8 (readReg s base + disp) imm)
-  | _ => none
+      { s with flags := subFlags (readMemN s 8 (readReg s base + disp)) (readReg s reg) }
+  | .movMI64 base disp imm => writeMemN s 8 (readReg s base + disp) imm
+
+def isSSE : X64Insn → Bool
+  | .sse _ => true
+  | _ => false
 
 /-- What the test computes is `execInsn`. -/
-theorem execMemForm_eq (insn : X64Insn) (len : Nat) (s t : X64State)
-    (h : execMemForm insn s = some t) : execInsn insn len s = t := by
-  cases insn <;> simp only [execMemForm, Option.some.injEq, reduceCtorEq] at h
-  all_goals (rw [← h]; rfl)
+theorem execInt_eq (insn : X64Insn) (len : Nat) (s : X64State) (h : isSSE insn = false) :
+    execInt insn len s = execInsn insn len s := by
+  cases insn <;> first | rfl | simp [isSSE] at h
+
+/-- One step, as `x64Next` after `decode`. -/
+def stepInt (insn : X64Insn) (len : Nat) (s : X64State) : X64State :=
+  let t := execInt insn len s
+  match insn with
+  | .jcc _ _ | .jmp _ => t
+  | _ => { t with pc := s.pc + BitVec.ofNat 64 len }
+
+/-- The positions of CF, PF, AF, ZF, SF and OF in RFLAGS, for those flags that are not undefined
+after the instruction (Intel SDM vol. 2, "Flags Affected" of each instruction). -/
+def definedFlags (insn : X64Insn) (s : X64State) : Nat :=
+  let shift (op : ZBinopName) (count : Nat) : Nat :=
+    let count := count % 64
+    if count = 0 then 0x8D5
+    else match op with
+      | .zror | .zrol => if count = 1 then 0x8D5 else 0x0D5
+      | _ => if count = 1 then 0x8C5 else 0x0C5
+  let binop (op : ZBinopName) (b : BitVec 64) : Nat := match op with
+    | .zand | .zor | .zxor | .ztest => 0x8C5
+    | .zshl | .zshr | .zsar | .zror | .zrol => shift op b.toNat
+    | _ => 0x8D5
+  match insn with
+  | .binopRI op _ _ imm => binop op imm
+  | .binopRR op _ _ src => binop op (readReg s src)
+  | .mul _ _ => 0x801
+  | .div _ _ => 0
+  | _ => 0x8D5
+
+/-- The name of the form, for the summary. -/
+def formName (insn : X64Insn) : String :=
+  let size : ZSize → String
+    | .z8 r => s!"8{if r then "rex" else ""}"
+    | .z16 => "16"
+    | .z32 => "32"
+    | .z64 => "64"
+  let op (name : Std.Format) := ((toString name).splitOn ".z").getLastD ""
+  match insn with
+  | .nop _ => "nop"
+  | .movRR sz _ _ => s!"mov_rr_{size sz}"
+  | .movRI sz _ _ => s!"mov_ri_{size sz}"
+  | .movRM sz _ _ _ => s!"mov_rm_{size sz}"
+  | .movMR sz _ _ _ => s!"mov_mr_{size sz}"
+  | .movzxRM sz _ _ _ _ => s!"movzx_{size sz}"
+  | .binopRI o sz _ _ => s!"{op (repr o)}_ri_{size sz}"
+  | .binopRR o sz _ _ => s!"{op (repr o)}_rr_{size sz}"
+  | .monop o sz _ => s!"{op (repr o)}_{size sz}"
+  | .mul _ _ => "mul"
+  | .div _ _ => "div"
+  | .cmc => "cmc"
+  | .setcc _ r _ => s!"setcc{if r then "_rex" else ""}"
+  | .jcc _ _ => "jcc"
+  | .jmp _ => "jmp"
+  | .lea _ _ _ => "lea"
+  | .sse _ => "sse"
+  | .cmpMI8 _ _ _ => "cmp_mi_8"
+  | .cmpRM64 _ _ _ => "cmp_rm_64"
+  | .cmpMR64 _ _ _ => "cmp_mr_64"
+  | .movMI64 _ _ _ => "mov_mi_64"
 
 /-- A small generator (xorshift), so that every run has the same cases. -/
 abbrev Rand := StateM UInt64
@@ -80,6 +216,10 @@ def value8 : Rand Nat := do
 displacement wraps around. -/
 def page : Nat := 0x10000000
 
+/-- The instructions are at this address and up to a page behind it, in the middle of 128 KB that
+the processor may execute. -/
+def codeBase : Nat := 0x20010000
+
 /-- Bytes of memory that a case describes, and the place of the operand in them. -/
 def window : Nat := 32
 def place : Nat := 12
@@ -100,102 +240,187 @@ def showState (addr : Nat) (s : X64State) : String :=
   let mem := (List.range window).map fun k => hexByte (s.mem (BitVec.ofNat 64 (addr + k))).toNat
   s!"{hex (flagsWord s.flags)} {" ".intercalate regs} {"".intercalate mem}"
 
-/-- The line for one instruction: the operand in memory starts with `operand`, and `reg`, if
-it is not the base register, has the value `value`. -/
-def caseLine (code : List (BitVec 8)) (operand : Nat) (value : Nat) :
-    Rand (Except String String) := do
+/-- The register that holds the address of the operand in memory, and the displacement. -/
+def memOperand : X64Insn → Option (Nat × BitVec 64)
+  | .movRM _ _ base disp | .movMR _ _ base disp | .movzxRM _ _ _ base disp
+  | .cmpMI8 base disp _ | .cmpRM64 _ base disp | .cmpMR64 base disp _ | .movMI64 base disp _ =>
+      some (base, disp)
+  | _ => none
+
+/-- Put the values `a` and `b` in the registers of the operands, and `target` in that of a jump.
+The high half of a dividend is made smaller than the divisor. -/
+def setOperands (insn : X64Insn) (a b : Nat) (target : Nat) (regs : Array (BitVec 64)) :
+    Array (BitVec 64) :=
+  let set (r v : Nat) (regs : Array (BitVec 64)) := regs.set! (r % 16) (BitVec.ofNat 64 v)
+  match insn with
+  | .binopRR _ _ dst src => set dst a (set src b regs)
+  | .binopRI _ _ dst _ | .monop _ _ dst | .movMR _ dst _ _ | .cmpRM64 dst _ _ | .cmpMR64 _ _ dst =>
+      set dst a regs
+  | .mul _ src => set 0 a (set src b regs)
+  | .div _ src => set 0 a (set 2 ((regs.getD 2 0).toNat % (max b 1)) (set src b regs))
+  | .jmp dst => set dst target regs
+  | _ => regs
+
+/-- The line for one instruction whose registers have the values `a` and `b` and whose operand in
+memory starts with `operand`.  `kind` is put before the name of the form.  None if the model
+fails. -/
+def caseLine (kind : String) (code : List (BitVec 8)) (a b operand : Nat) :
+    Rand (Option (Except String String)) := do
+  let text := code.map (hexByte ·.toNat)
   let junk ← (List.range 8).mapM fun _ => below 256
   match decode (byteListReader (code ++ junk.map (BitVec.ofNat 8))) with
-  | none => pure (.error s!"rejected by decode: {code.map (hexByte ·.toNat)}")
+  | none => pure (some (.error s!"rejected by decode: {text}"))
   | some (insn, len) =>
-      if len ≠ code.length then pure (.error s!"wrong length: {code.map (hexByte ·.toNat)}")
+      if len ≠ code.length then pure (some (.error s!"wrong length: {text}"))
+      else if isSSE insn then pure none
       else
-        let (reg, base, disp) := match insn with
-          | .cmpMI8 base disp _ => (base, base, disp)
-          | .cmpRM64 reg base disp => (reg, base, disp)
-          | .cmpMR64 base disp reg => (reg, base, disp)
-          | .movMI64 base disp _ => (base, base, disp)
-          | _ => (0, 0, 0)
         let addr := page + (← below (4096 - window))
+        let pc := codeBase + (← below 4096)
+        let d := 64 + (← below 30000)
+        let target := if (← below 2) = 0 then pc + d else pc - d
         let mut regs := #[]
         for _ in List.range 16 do regs := regs.push (BitVec.ofNat 64 (← value64))
-        regs := regs.set! reg (BitVec.ofNat 64 value)
-        regs := regs.set! base (BitVec.ofNat 64 (addr + place) - disp)
+        regs := setOperands insn a b target regs
+        if let some (base, disp) := memOperand insn then
+          regs := regs.set! (base % 16) (BitVec.ofNat 64 (addr + place) - disp)
         let mut mem := #[]
         for k in List.range window do
-          let b ← below 256
+          let x ← below 256
           mem := mem.push (BitVec.ofNat 8
-            (if place ≤ k ∧ k < place + 8 then operand / 2 ^ (8 * (k - place)) else b))
+            (if place ≤ k ∧ k < place + 8 then operand / 2 ^ (8 * (k - place)) else x))
         let f ← below 64
         let s : X64State :=
           { regs := fun r => regs.getD r 0
-            pc := 0
+            pc := BitVec.ofNat 64 pc
             flags := { cf := f.testBit 0, pf := f.testBit 1, af := f.testBit 2,
                        zf := f.testBit 3, sf := f.testBit 4, of := f.testBit 5 }
             mem := fun a => if addr ≤ a.toNat then mem.getD (a.toNat - addr) 0xA5 else 0xA5
             memDomain := fun _ => True
             xmm := fun _ => 0
             failed := false }
-        match execMemForm insn s with
-        | none => pure (.error s!"another form: {code.map (hexByte ·.toNat)}")
-        | some t =>
-            pure (.ok s!"{"".intercalate (code.map (hexByte ·.toNat))} {hex addr} {
-              showState addr s} {showState addr t}")
-
-/-- The two comparisons of a register with memory. -/
-def regForms (reg base disp : Nat) : List X64Insn :=
-  [.cmpRM64 reg base (BitVec.ofNat 64 disp), .cmpMR64 base (BitVec.ofNat 64 disp) reg]
+        let t := stepInt insn len s
+        if t.failed then pure none
+        else pure (some (.ok s!"{kind}{formName insn} {"".intercalate text} {hex pc} {hex addr} {
+              showState addr s} {hex (definedFlags insn s)} {hex t.pc.toNat} {showState addr t}"))
 
 def signExtend8 (b : Nat) : BitVec 64 := (BitVec.ofNat 8 b).signExtend 64
 def signExtend32 (b : Nat) : BitVec 64 := (BitVec.ofNat 32 b).signExtend 64
 
-/-- Random bytes with one of the opcodes, kept when `decodeMemForm` accepts them. -/
+/-- The arithmetic that the compiler emits, with `sbb` added, and the shifts. -/
+def binops : List ZBinopName :=
+  [.zadd, .zor, .zadc, .zsbb, .zand, .zsub, .zxor, .zcmp, .ztest]
+def shifts : List ZBinopName := [.zshl, .zshr, .zsar, .zror]
+
+/-- The forms with one operand in memory, which the compiler emits, for a register, a base register
+and a displacement. -/
+def memForms (reg base : Nat) (disp : BitVec 64) : List X64Insn :=
+  [.movRM .z64 reg base disp, .movRM .z32 reg base disp, .movzxRM .z16 .z64 reg base disp,
+   .movzxRM (.z8 true) .z64 reg base disp, .movMR .z64 reg base disp, .movMR .z32 reg base disp,
+   .movMR .z16 reg base disp, .movMR (.z8 (decide (8 ≤ reg ∨ 8 ≤ base ∨ 3 < reg))) reg base disp,
+   .cmpRM64 reg base disp, .cmpMR64 base disp reg]
+
+def conds : List ZCond :=
+  [.zO, .zNO, .zB, .zNB, .zE, .zNE, .zNA, .zA, .zS, .zNS, .zP, .zNP, .zL, .zNL, .zNG, .zG]
+
+/-- Displacement of a jump that stays in the executable memory and leaves room behind the
+instruction. -/
+def jumpDisp : Rand (BitVec 64) := do
+  let d ← pick #[32, 127, 128, 255, 256, 32767, 20000]
+  pure (if (← below 2) = 0 then BitVec.ofNat 64 d else BitVec.ofInt 64 (-(d : Int)))
+
+/-- Random bytes, kept when `decode` accepts them and they are not a floating-point instruction. -/
 def randomCode : Rand (Option (List (BitVec 8))) := do
   let rex ← below 20
-  let opcode ← pick #[0x3B, 0x39, 0x80, 0xC7]
-  let modrm ← below 256
-  let modrm := if opcode = 0x80 then modrm ||| 0x38 else
-    if opcode = 0xC7 then modrm &&& 0xC7 else modrm
+  let opcode ← pick #[0x01, 0x09, 0x11, 0x19, 0x21, 0x29, 0x31, 0x39, 0x85, 0x05, 0x0D, 0x15, 0x1D,
+    0x25, 0x2D, 0x35, 0x3D, 0xA9, 0x88, 0x89, 0x8B, 0x83, 0x81, 0xC1, 0xD1, 0xD3, 0xF7, 0xFF, 0x8D,
+    0xB8, 0xBC, 0xBF, 0x90, 0xF5, 0xE9, 0x7A, 0x3B, 0x80, 0xC7, 0x0F80, 0x0F90, 0x0FB6, 0x0FB7]
+  let low ← below 16
+  let opcode := if opcode = 0x0F80 ∨ opcode = 0x0F90 then opcode + low else opcode
+  let jump := opcode = 0xE9 ∨ opcode = 0x7A ∨ (0x0F80 ≤ opcode ∧ opcode ≤ 0x0F8F)
+  let opcode := if 256 ≤ opcode then [opcode / 256, opcode % 256] else [opcode]
+  let modrm ← if (← below 2) = 0 then below 256 else do pure (0xC0 + (← below 64))
   let rest ← (List.range 9).mapM fun _ => value8
-  let bytes := (if rex < 16 then [0x40 + rex] else []) ++ [opcode, modrm] ++ rest
+  let d := (← jumpDisp).toNat
+  let d8 := (32 + (← below 186)) % 256
+  let tail := if opcode = [0x7A] then [d8]
+    else if jump then (List.range 4).map fun k => d / 2 ^ (8 * k) % 256
+    else modrm :: rest
+  let bytes := (if (← below 8) = 0 then [0x66] else []) ++
+    (if rex < 16 then [0x40 + rex] else []) ++ opcode ++ tail
   let bytes := bytes.map (BitVec.ofNat 8)
-  match decodeMemForm (byteListReader bytes) with
-  | some (_, len) => pure (some (bytes.take len))
+  match decode (byteListReader bytes) with
+  | some (insn, len) => pure (if isSSE insn then none else some (bytes.take len))
   | none => pure none
 
-/-- All cases; `count` is the number of random encodings that are tried, and `full` asks for
-all pairs of bytes in the byte comparison. -/
+/-- All cases.  `count` is the number of random encodings that are tried, and `full` asks for all
+pairs of bytes in the byte comparison. -/
 def allCases (count : Nat) (full : Bool) : Rand (Array (Except String String)) := do
   let mut out := #[]
-  -- registers and displacements
-  for base in List.range 16 do
+  let mut insns : Array (X64Insn × Option (Nat × Nat)) := #[(.nop 1, none)]
+  let all := List.range 16
+  for dst in all do
+    -- registers
+    for src in all do
+      insns := insns.push (.movRR .z64 dst src, none)
+      for op in binops do insns := insns.push (.binopRR op .z64 dst src, none)
+      for i in memForms dst src (BitVec.ofNat 64 (← pick edges32)) do insns := insns.push (i, none)
+    for op in binops do
+      for imm in edges32 do insns := insns.push (.binopRI op .z64 dst (BitVec.ofNat 64 imm), none)
+    insns := insns.push (.binopRR .zxor .z32 dst dst, none)
+    for op in shifts do
+      for n in List.range 64 do
+        if n ≠ 0 ∨ op = .zshl then
+          insns := insns.push (.binopRI op .z64 dst (BitVec.ofNat 64 n), none)
+      for n in [0, 1, 2, 31, 32, 33, 62, 63, 64, 65, 127, 128, 255, 2 ^ 32, 2 ^ 63] do
+        if dst ≠ 1 then insns := insns.push (.binopRR op .z64 dst 1, some (← value64, n))
+    for imm in edges64 do
+      if imm < 2 ^ 31 then insns := insns.push (.movRI .z32 dst (BitVec.ofNat 64 imm), none)
+      insns := insns.push (.movRI .z64 dst (BitVec.ofNat 64 imm), none)
+      for op in [.znot, .zneg, .zinc, .zdec] do
+        insns := insns.push (.monop op .z64 dst, some (imm, 0))
+    for _ in List.range 20 do
+      insns := insns ++ #[(.mul .z64 dst, none), (.div .z64 dst, none), (.jmp dst, none),
+        (.lea .z64 dst (BitVec.ofNat 64 (← pick edges32)), none)]
+      insns := insns.push (.lea .z64 dst (signExtend32 (← value64)), none)
     for disp in edges32 do
-      for reg in List.range 16 do
-        for insn in regForms reg base disp do
-          out := out.push (← caseLine (encodeInsn insn) (← value64) (← value64))
       let d := BitVec.ofNat 64 disp
-      let imm8 := signExtend8 (← value8)
-      out := out.push (← caseLine (encodeInsn (.cmpMI8 base d imm8)) (← value64) 0)
-      let imm32 := signExtend32 (← value64)
-      out := out.push (← caseLine (encodeInsn (.movMI64 base d imm32)) (← value64) 0)
+      let reg ← below 16
+      for i in memForms reg dst d do insns := insns.push (i, none)
+      insns := insns.push (.cmpMI8 dst d (signExtend8 (← value8)), none)
+      insns := insns.push (.movMI64 dst d (signExtend32 (← value64)), none)
+  -- conditions, with all flags
+  for cond in conds do
+    for _ in List.range 400 do
+      insns := insns.push (.setcc cond true (← below 16), none)
+      if cond ≠ .zP then insns := insns.push (.jcc cond (← jumpDisp), none)
+  for _ in List.range 40 do insns := insns ++ #[(.cmc, none), (.jcc .zAlways (← jumpDisp), none)]
   -- values
   for a in edges64 do
     for b in edges64 do
-      for insn in regForms (← pick #[0, 2, 7, 9, 15]) (← pick #[1, 4, 5, 12, 13]) (← pick edges32) do
-        out := out.push (← caseLine (encodeInsn insn) a b)
+      let dst ← pick #[0, 2, 7, 9, 15]
+      let src ← pick #[1, 4, 5, 12, 13]
+      for op in binops do insns := insns.push (.binopRR op .z64 dst src, some (a, b))
+      insns := insns ++ #[(.mul .z64 src, some (a, b)), (.div .z64 src, some (a, b)),
+        (.cmpRM64 dst src (BitVec.ofNat 64 (← pick edges32)), some (a, b)),
+        (.cmpMR64 src (BitVec.ofNat 64 (← pick edges32)) dst, some (a, b))]
   for imm in edges32 do
-    let insn := X64Insn.movMI64 (← below 16) (BitVec.ofNat 64 (← pick edges32)) (BitVec.ofNat 64 imm)
-    out := out.push (← caseLine (encodeInsn insn) (← next) 0)
+    insns := insns.push
+      (.movMI64 (← below 16) (BitVec.ofNat 64 (← pick edges32)) (BitVec.ofNat 64 imm), none)
   let allBytes := if full then Array.range 256 else edges8
   for a in allBytes do
     for b in allBytes do
-      let insn := X64Insn.cmpMI8 (← below 16) (BitVec.ofNat 64 (← pick edges32)) (signExtend8 b)
-      out := out.push (← caseLine (encodeInsn insn) (a + 256 * (← next)) 0)
+      insns := insns.push (.cmpMI8 (← below 16) (BitVec.ofNat 64 (← pick edges32)) (signExtend8 b),
+        some (0, a + 256 * (← next)))
+  for (insn, values) in insns do
+    let (a, b) ← match values with
+      | some v => pure v
+      | none => do pure (← value64, ← value64)
+    if let some c ← caseLine "" (encodeInsn insn) a b b then out := out.push c
   -- encodings
   for _ in List.range count do
-    match ← randomCode with
-    | some code => out := out.push (← caseLine code (← value64) (← value64))
-    | none => pure ()
+    if let some code ← randomCode then
+      if let some c ← caseLine "random:" code (← value64) (← value64) (← value64) then
+        out := out.push c
   pure out
 
 def run (count : Nat) (full : Bool) : IO Bool := do
@@ -211,7 +436,8 @@ def run (count : Nat) (full : Bool) : IO Bool := do
   IO.FS.withTempDir fun dir => do
     let exe := (dir / "run").toString
     let compiled ← try
-        some <$> IO.Process.output { cmd := "cc", args := #["-O1", "-o", exe, "scripts/x64/hardware/run.c"] }
+        some <$> IO.Process.output
+          { cmd := "cc", args := #["-O1", "-o", exe, "scripts/x64/hardware/run.c"] }
       catch _ => pure none
     match compiled with
     | none =>

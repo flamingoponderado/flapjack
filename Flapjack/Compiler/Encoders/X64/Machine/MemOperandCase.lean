@@ -119,7 +119,7 @@ theorem evalCond_subFlags8 (operator : Cmp) (a : BitVec 8) (value : Nat) (h : va
 /-- What the first instruction of `jumpCmpMem` does, from a state that agrees with the source. -/
 structure CompareStep (operator : Cmp) (operands : MemCompare) (s1 : AsmState 64)
     (ms : X64State) : Prop where
-  decoded : decode (byteListReader (encodeInsn (x64MemCompare operands))) =
+  decoded : decodeForm (byteListReader (encodeInsn (x64MemCompare operands))) =
     some (x64MemCompare operands, (encodeInsn (x64MemCompare operands)).length)
   short : 0 < (encodeInsn (x64MemCompare operands)).length ∧
     (encodeInsn (x64MemCompare operands)).length ≤ 9
@@ -272,7 +272,7 @@ theorem case_jumpCmpMem (operator : Cmp) (operands : MemCompare) (target : BitVe
   have hshort : 0 < len ∧ len ≤ 9 := by
     have := hc.short
     rwa [hinsn, hlen] at this
-  have hdecoded : decode (byteListReader (encodeInsn insn)) = some (insn, len) := by
+  have hdecoded : decodeForm (byteListReader (encodeInsn insn)) = some (insn, len) := by
     have := hc.decoded
     rwa [hinsn, hlen] at this
   have htouched : ∀ a ∈ x64Touched ms insn, s1.memDomain a := by
@@ -302,6 +302,7 @@ theorem case_jumpCmpMem (operator : Cmp) (operands : MemCompare) (target : BitVe
   obtain ⟨hb0, hb1⟩ := (bytesInMemory_append _ _ ms.pc ms.mem s1.memDomain).1 hbm
   rw [hlen] at hb1
   have hdec0 := decode_bytesInMemory _ _ ms.mem s1.memDomain _ _ hb0 hdecoded (by omega)
+    (hi := by rw [← hinsn]; cases operands <;> rfl)
   have hdec1 := decode_bytesInMemory _ _ ms.mem s1.memDomain _ _ hb1
     (decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)
       (x64Cmp_ne_zP operator) _ hr.1 hr.2) (by rw [hjcc])
@@ -415,7 +416,7 @@ theorem case_storeImm (base : Nat) (offset value : Int) (s1 s2 : AsmState 64) (m
     have h' := st.bytesTarget
     rwa [henc, ← st.pc] at h'
   have hdec := decode_bytesInMemory _ _ ms.mem s1.memDomain _ _ hbm
-    (decode_movMI64 base disp w hb16 hlo hhi hilo hihi) (Nat.le_refl _)
+    (decode_movMI64 base disp w hb16 hlo hhi hilo hihi) rfl
   have hnext : x64Next ms = { writeMemN ms 8 (readReg ms base + disp) w with
       pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.movMI64 base disp w)).length } := by
     simp only [x64Next, st.failed, Bool.false_eq_true, ite_false, hdec, execInsn]

@@ -142,7 +142,7 @@ theorem x64Next_const_zero (ms : X64State) (d : BitVec 64 → Prop) (r : Nat) (h
   have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (.binopRR .zxor .z32 r r, (encodeInsn (.binopRR .zxor .z32 r r)).length) :=
     decode_bytesInMemory _ ms.pc ms.mem d _ _ hbm
-      (decode_binopRR_z32 .zxor r r hr hr (by decide)) (by omega)
+      (decode_binopRR_z32 .zxor r r hr hr (by decide)) (by omega) (hi := by simp [isModelled])
   simp only [x64Next, hfailed, Bool.false_eq_true, ite_false, hdec, execInsn, binopValue,
     BitVec.xor_self, writeRegSized, writeReg]
   rw [setWidth64_setWidth32_zero]
@@ -253,7 +253,7 @@ theorem case_const (r : Nat) (i : BitVec 64) (s1 s2 : AsmState 64) (ms : X64Stat
     have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
         some (.binopRR .zxor .z32 r r, (encodeInsn (.binopRR .zxor .z32 r r)).length) :=
       decode_bytesInMemory _ ms.pc ms.mem s1.memDomain _ _ hbmZ
-        (decode_binopRR_z32 .zxor r r hr hr (by decide)) (by omega)
+        (decode_binopRR_z32 .zxor r r hr hr (by decide)) (by omega) (hi := by simp [isModelled])
     have hdomN := bytesInMemoryHOL_domain _ _ _ _ hbmZ
     have hstepSafe : StepSafe s1.memDomain ms := by
       refine ⟨.binopRR .zxor .z32 r r, _, hdec, ?_, ?_⟩

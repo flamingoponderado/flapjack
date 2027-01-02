@@ -44,17 +44,24 @@ theorem bytesInMemoryHOL_get :
   fun _bs _a _m _d h j hj =>
     Flapjack.Compiler.Encoders.AsmProps.bytesInMemoryHOL_get h j hj
 
-/-- Decoding the byte list and decoding the same bytes from memory agree,
-provided the decoded instruction's length is within the list. -/
+/-- The machine decodes `i` where memory holds the bytes of `i`. -/
 theorem decode_bytesInMemory (bs : List (BitVec 8)) (a : BitVec 64)
     (m : BitVec 64 → BitVec 8) (d : BitVec 64 → Prop)
     (i : X64Insn) (len : Nat)
     (hbm : bytesInMemoryHOL a bs m d)
-    (hd : decode (byteListReader bs) = some (i, len))
-    (hlen : len ≤ bs.length) :
+    (hd : decodeForm (byteListReader bs) = some (i, len))
+    (hlen : len = bs.length)
+    (henc : encodeInsn i = bs := by rfl)
+    (hi : isModelled i = true := by rfl) :
     decode (fun k => m (a + BitVec.ofNat 64 k)) = some (i, len) := by
-  refine decode_congr_upto (byteListReader bs) (fun k => m (a + BitVec.ofNat 64 k)) i len hd ?_
-  intro j hj
-  rw [bytesInMemoryHOL_get bs a m d hbm j (by omega)]
+  subst hlen
+  have hget : ∀ j, j < bs.length → bs.getD j 0 = m (a + BitVec.ofNat 64 j) :=
+    fun j hj => (bytesInMemoryHOL_get bs a m d hbm j hj).symm
+  rw [decode_eq_some]
+  refine ⟨decodeForm_congr_upto (byteListReader bs) _ i _ hd hget, hi, henc.trans ?_⟩
+  refine List.ext_getElem (by simp) fun j hj _ => ?_
+  simp only [List.getElem_map, List.getElem_range]
+  rw [← hget j hj]
+  simp [hj]
 
 end Flapjack.Compiler.Encoders.X64

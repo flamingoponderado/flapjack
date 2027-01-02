@@ -174,9 +174,9 @@ theorem decodeMemForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i
 /-- Two readers agreeing on the first sixteen bytes decode the same
 instruction.  Sixteen bytes cover the longest x86-64 instruction, so the
 decoder never reads past the bound. -/
-theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
-    decode r = decode r' := by
-  unfold decode
+theorem decodeForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
+    decodeForm r = decodeForm r' := by
+  unfold decodeForm
   rw [decodeNoRex_congr r r' h, decodeMemForm_congr r r' h]
 
 end Flapjack.Compiler.Encoders.X64

@@ -58,7 +58,8 @@ theorem execInsn_div (src len : Nat) (s : X64State) :
          let n := hi.toNat * 2 ^ 64 + lo.toNat
          let q := n / d.toNat
          if q ≥ 2 ^ 64 then { s with failed := true }
-         else writeReg (writeReg s 0 (BitVec.ofNat 64 q)) 2 (BitVec.ofNat 64 (n % d.toNat))) := by
+         else { writeReg (writeReg s 0 (BitVec.ofNat 64 q)) 2 (BitVec.ofNat 64 (n % d.toNat)) with
+           flags := undefinedFlags [hi, lo, d] s.flags }) := by
   simp only [execInsn]
 
 /-- One `x64Next` step over `div` executes it and advances `PC`. -/
@@ -151,7 +152,8 @@ theorem case_longDiv (r1 r2 r3 r4 r5 : Nat) (s1 s2 : AsmState 64) (ms : X64State
     rw [hread2, hread0, hread5, ← hn, ← hd]
     omega
   have hexec : execInsn (.div .z64 r5) (encodeInsn (.div .z64 r5)).length ms =
-      writeReg (writeReg ms 0 (BitVec.ofNat 64 (n / d))) 2 (BitVec.ofNat 64 (n % d)) := by
+      { writeReg (writeReg ms 0 (BitVec.ofNat 64 (n / d))) 2 (BitVec.ofNat 64 (n % d)) with
+        flags := undefinedFlags [readReg ms 2, readReg ms 0, readReg ms r5] ms.flags } := by
     rw [execInsn_div]
     dsimp only
     rw [ite_eq_right hdms]

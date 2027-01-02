@@ -583,11 +583,12 @@ theorem execInsn_agree {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d
       have h0 : readReg s 0 = readReg t 0 := by simp only [readReg]; exact h.regs _
       have hsrc : readReg s src = readReg t src := by simp only [readReg]; exact h.regs _
       simp only [execInsn, h2, h0, hsrc]
+      rw [h.flags]
       split
-      · exact ⟨h.pc, h.regs, h.xmm, h.flags, rfl, h.mem⟩
+      · exact ⟨h.pc, h.regs, h.xmm, rfl, rfl, h.mem⟩
       · split
-        · exact ⟨h.pc, h.regs, h.xmm, h.flags, rfl, h.mem⟩
-        · exact writeReg2_agree h 0 2 _ _
+        · exact ⟨h.pc, h.regs, h.xmm, rfl, rfl, h.mem⟩
+        · exact writeReg2_setFlags_agree h 0 2 _ _ _
   | cmc =>
       simp only [execInsn]
       rw [h.flags]

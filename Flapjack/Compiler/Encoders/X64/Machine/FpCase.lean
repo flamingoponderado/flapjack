@@ -16,9 +16,9 @@ and `execSSE` evaluates the floating-point operations with the same
 
 This file proves the comparison cases (`fpLess`, `fpLessEqual`, `fpEqual`) and
 the register-transfer case `fpMovToReg`.  A `comisd` comparison lowers to
-`[comisd d1 d2; mov r, 0; jcc zP 4; setcc cc r]`: `comisd` sets `cf` to the
-strict less-than, `zf` to equality and `pf` to the unordered (NaN) flag, the
-`mov` clears the destination, and the parity branch skips the `setcc` exactly
+`[comisd d1 d2; mov r, 0; jcc zP 4; setcc cc r]`: `comisd` sets `cf` for the
+strict less-than, `zf` for equality, and both of them and `pf` if the operands are
+unordered (NaN), the `mov` clears the destination, and the parity branch skips the `setcc` exactly
 when an operand is NaN, leaving the source's `0` in place.  The `setcc` writes
 only the low byte of the already-cleared register, so the written word is the
 source's `0`/`1`.
@@ -47,13 +47,13 @@ open Flapjack Compiler.Encoders.Asm Compiler.Encoders.AsmSem Compiler.Encoders.A
 /-- The `comisd` unordered flag: either operand is NaN. -/
 def xmmUnordered (a b : BitVec 64) : Bool := holFp64IsNan a || holFp64IsNan b
 
-/-- The flags `comisd` leaves: `cf` is the strict less-than, `zf` equality, and
-`pf` the unordered (NaN) flag. -/
+/-- The flags `comisd` leaves: all three of `cf`, `zf` and `pf` if the operands are
+unordered (NaN), and otherwise `cf` for less-than and `zf` for equality. -/
 def x64ComisdFlags (a b : BitVec 64) : X64Flags :=
-  { cf := !(xmmUnordered a b) && holFp64LessThan a b
+  { cf := xmmUnordered a b || holFp64LessThan a b
     pf := xmmUnordered a b
     af := false
-    zf := !(xmmUnordered a b) && holFp64Equal a b
+    zf := xmmUnordered a b || holFp64Equal a b
     sf := false
     of := false }
 
@@ -94,62 +94,20 @@ theorem xmmUnordered_nan (a b : BitVec 64) (h : xmmUnordered a b = true) :
   unfold xmmUnordered at h
   simpa using h
 
-/-- `comisd`'s `cf` is the strict less-than, including the unordered case. -/
-theorem holFp64LessThan_unordered (a b : BitVec 64) :
-    holFp64LessThan a b = (!(xmmUnordered a b) && holFp64LessThan a b) := by
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64LessThan_nan a b (xmmUnordered_nan a b h)]; simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    simp [h']
-
-/-- `comisd`'s `zf` is equality, including the unordered case. -/
-theorem holFp64Equal_unordered (a b : BitVec 64) :
-    holFp64Equal a b = (!(xmmUnordered a b) && holFp64Equal a b) := by
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64Equal_nan a b (xmmUnordered_nan a b h)]; simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    simp [h']
-
-/-- `comisd`'s `cf || zf` is less-or-equal, including the unordered case. -/
-theorem holFp64LessEqual_unordered (a b : BitVec 64) :
-    holFp64LessEqual a b =
-      ((!(xmmUnordered a b) && holFp64LessThan a b) ||
-        (!(xmmUnordered a b) && holFp64Equal a b)) := by
-  rw [holFp64LessEqual_or]
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64LessThan_nan a b (xmmUnordered_nan a b h),
-      holFp64Equal_nan a b (xmmUnordered_nan a b h)]
-    simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    simp [h']
-
-/-- `setcc zB` after `comisd` is the strict less-than. -/
-theorem evalCond_zB_comisd (a b : BitVec 64) :
+/-- `setcc zB` after `comisd` of ordered numbers is the strict less-than. -/
+theorem evalCond_zB_comisd (a b : BitVec 64) (h : xmmUnordered a b = false) :
     evalCond .zB (x64ComisdFlags a b) = holFp64LessThan a b := by
-  simp only [evalCond, x64ComisdFlags]
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64LessThan_nan a b (xmmUnordered_nan a b h)]; simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    simp [h']
+  simp [evalCond, x64ComisdFlags, h]
 
-/-- `setcc zNA` after `comisd` is less-or-equal. -/
-theorem evalCond_zNA_comisd (a b : BitVec 64) :
+/-- `setcc zNA` after `comisd` of ordered numbers is less-or-equal. -/
+theorem evalCond_zNA_comisd (a b : BitVec 64) (h : xmmUnordered a b = false) :
     evalCond .zNA (x64ComisdFlags a b) = holFp64LessEqual a b := by
-  simp only [evalCond, x64ComisdFlags]
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64LessEqual_nan a b (xmmUnordered_nan a b h)]; simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    rw [holFp64LessEqual_or]
-    simp [h']
+  simp [evalCond, x64ComisdFlags, h, holFp64LessEqual_or]
 
-/-- `setcc zE` after `comisd` is equality. -/
-theorem evalCond_zE_comisd (a b : BitVec 64) :
+/-- `setcc zE` after `comisd` of ordered numbers is equality. -/
+theorem evalCond_zE_comisd (a b : BitVec 64) (h : xmmUnordered a b = false) :
     evalCond .zE (x64ComisdFlags a b) = holFp64Equal a b := by
-  simp only [evalCond, x64ComisdFlags]
-  by_cases h : xmmUnordered a b = true
-  · rw [holFp64Equal_nan a b (xmmUnordered_nan a b h)]; simp [h]
-  · have h' : xmmUnordered a b = false := by simpa using h
-    simp [h']
+  simp [evalCond, x64ComisdFlags, h]
 
 /-- `jcc zP` after `comisd` is the unordered flag. -/
 theorem evalCond_zP_comisd (a b : BitVec 64) :
@@ -181,7 +139,7 @@ theorem setcc_length_fp (cond : ZCond) (dst : Nat) (hd : dst < 16) (hc : cond �
 
 /-- The decoder recovers the parity branch. -/
 theorem decode_jcc_zP4 :
-    decode (byteListReader (encodeInsn (.jcc .zP 4))) = some (.jcc .zP 4, 2) := by decide
+    decodeForm (byteListReader (encodeInsn (.jcc .zP 4))) = some (.jcc .zP 4, 2) := by decide
 
 /-! ## One-step execution of the comparison sequence -/
 
@@ -291,7 +249,8 @@ theorem fpCmpCase (op : HolFp) (cond : ZCond) (n d1 d2 : Nat)
     (hs2fp : ∀ x, s2.fpRegs x = s1.fpRegs x)
     (hs2regs : ∀ x, s2.regs x = if x = n then
       (if test (s1.fpRegs d1) (s1.fpRegs d2) then 1 else 0) else s1.regs x)
-    (hcond : ∀ a b, evalCond cond (x64ComisdFlags a b) = test a b)
+    (hcond : ∀ a b, xmmUnordered a b = false →
+      evalCond cond (x64ComisdFlags a b) = test a b)
     (hnan : ∀ a b, xmmUnordered a b = true → test a b = false) :
     CaseGoal (.inst (.fp op)) s1 s2 ms := by
   have st := x64Start (.inst (.fp op)) s1 s2 ms h
@@ -544,7 +503,7 @@ theorem fpCmpCase (op : HolFp) (cond : ZCond) (n d1 d2 : Nat)
       simp only [hms2flags, hms1flags, evalCond_zP_comisd]
       exact huf
     have hbeq : evalCond cond (x64ComisdFlags a b) = test (s1.fpRegs d1) (s1.fpRegs d2) := by
-      rw [hcond, ha, hb]
+      rw [hcond a b huf, ha, hb]
     set ms3 : X64State := { ms2 with pc := ms2.pc + BitVec.ofNat 64 2 } with hms3
     have hstep2 : x64Next ms2 = ms3 := by
       have hbm : bytesInMemoryHOL ms2.pc (encodeInsn (.jcc .zP 4)) ms2.mem s1.memDomain := by
@@ -745,7 +704,7 @@ theorem case_fpLess (n d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
       exact ha (List.append_eq_nil_iff.mp h2).1
   exact fpCmpCase (.fpLess n d1 d2) .zB n d1 d2 holFp64LessThan s1 s2 ms h hn hnav hd1 hd2
     (by decide) henc hs2pc hs2mem hs2dom hs2fp hs2regs
-    (fun a b => evalCond_zB_comisd a b)
+    (fun a b h => evalCond_zB_comisd a b h)
     (fun a b hu => holFp64LessThan_nan a b (xmmUnordered_nan a b hu))
 
 /-- The `fpLessEqual` constructor of `encoder_correct x64Target`. -/
@@ -799,7 +758,7 @@ theorem case_fpLessEqual (n d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
       exact ha (List.append_eq_nil_iff.mp h2).1
   exact fpCmpCase (.fpLessEqual n d1 d2) .zNA n d1 d2 holFp64LessEqual s1 s2 ms h hn hnav hd1 hd2
     (by decide) henc hs2pc hs2mem hs2dom hs2fp hs2regs
-    (fun a b => evalCond_zNA_comisd a b)
+    (fun a b h => evalCond_zNA_comisd a b h)
     (fun a b hu => holFp64LessEqual_nan a b (xmmUnordered_nan a b hu))
 
 /-- The `fpEqual` constructor of `encoder_correct x64Target`. -/
@@ -853,7 +812,7 @@ theorem case_fpEqual (n d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
       exact ha (List.append_eq_nil_iff.mp h2).1
   exact fpCmpCase (.fpEqual n d1 d2) .zE n d1 d2 holFp64Equal s1 s2 ms h hn hnav hd1 hd2
     (by decide) henc hs2pc hs2mem hs2dom hs2fp hs2regs
-    (fun a b => evalCond_zE_comisd a b)
+    (fun a b h => evalCond_zE_comisd a b h)
     (fun a b hu => holFp64Equal_nan a b (xmmUnordered_nan a b hu))
 
 /-- The byte-shift amount `12` of the `fpToInt` lowering, as a natural. -/
@@ -2067,7 +2026,7 @@ theorem fpMaskCase (op : HolFp) (d1 d2 : Nat) (lop : SSELogic) (shift : X64SSE)
       encodeInsn (.sse (.pcmpeqq (d1 % 8) (d1 % 8))) ++ encodeInsn (.sse shift) ++
         encodeInsn (.sse (.logicPD lop (d1 % 8) (d2 % 8))))
     (hlen1 : (encodeInsn (.sse shift)).length = 5)
-    (hdecShift : decode (byteListReader (encodeInsn (.sse shift))) = some (.sse shift, 5))
+    (hdecShift : decodeForm (byteListReader (encodeInsn (.sse shift))) = some (.sse shift, 5))
     (hshift : ∀ (s : X64State), execSSE shift s =
       { s with xmm := fun r => if r = d1 % 8 then sh (s.xmm (d1 % 8)) else s.xmm r })
     (htouchShift : ∀ (s : X64State), x64Touched s (.sse shift) = [])
@@ -2298,7 +2257,7 @@ theorem case_fpAbs (d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
   have hlt1 : ¬ 8 ≤ d1 % 8 := by omega
   have hlen1 : (encodeInsn (.sse (.psrlqImm (d1 % 8) 1))).length = 5 :=
     psrlqImm_length_lt8 _ _ (by omega)
-  have hdecShift : decode (byteListReader (encodeInsn (.sse (.psrlqImm (d1 % 8) 1)))) =
+  have hdecShift : decodeForm (byteListReader (encodeInsn (.sse (.psrlqImm (d1 % 8) 1)))) =
       some (.sse (.psrlqImm (d1 % 8) 1), 5) := by
     have hd := decode_psrlqImm (d1 % 8) (by omega) 1
     simpa [hlt1] using hd
@@ -2371,7 +2330,7 @@ theorem case_fpNeg (d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
   have hlt1 : ¬ 8 ≤ d1 % 8 := by omega
   have hlen1 : (encodeInsn (.sse (.psllqImm (d1 % 8) 63))).length = 5 :=
     psllqImm_length_lt8 _ _ (by omega)
-  have hdecShift : decode (byteListReader (encodeInsn (.sse (.psllqImm (d1 % 8) 63)))) =
+  have hdecShift : decodeForm (byteListReader (encodeInsn (.sse (.psllqImm (d1 % 8) 63)))) =
       some (.sse (.psllqImm (d1 % 8) 63), 5) := by
     have hd := decode_psllqImm (d1 % 8) (by omega) 63
     simpa [hlt1] using hd

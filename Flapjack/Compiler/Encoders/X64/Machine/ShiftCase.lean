@@ -26,9 +26,9 @@ theorem x64Sh_hop (sh : Shift) :
   cases sh <;> simp [x64Sh]
 
 /-- The closed model's shift value is the source `word_shift`. -/
-theorem binopValue_x64Sh (sh : Shift) (a i : BitVec 64) :
+theorem binopValue_x64Sh (sh : Shift) (a i : BitVec 64) (hi : i.toNat < 64) :
     binopValue (x64Sh sh) a i = wordShift sh a i.toNat := by
-  cases sh <;> rfl
+  cases sh <;> simp only [x64Sh, binopValue, Nat.mod_eq_of_lt hi] <;> rfl
 
 /-- `asm_ok` of an immediate shift splits into its register checks, the
 zero/nonzero check and the width bound. -/
@@ -81,10 +81,11 @@ theorem x64Enc_shiftImm (sh : Shift) (r1 r2 : Nat) (i : BitVec 64)
 
 /-- The closed model executes an immediate shift. -/
 theorem execInsn_binopRI_shift (sh : Shift) (dst : Nat) (imm : BitVec 64) (len : Nat)
-    (s : X64State) :
+    (s : X64State) (hi : imm.toNat < 64) :
     execInsn (.binopRI (x64Sh sh) .z64 dst imm) len s =
       { (writeRegSized .z64 dst (wordShift sh (readReg s dst) imm.toNat) s) with
         flags := binopFlags (x64Sh sh) (readReg s dst) imm s.flags } := by
+  rw [← binopValue_x64Sh sh _ imm hi]
   cases sh <;> rfl
 
 /-- One `x64Next` step over an immediate shift writes the shifted value. -/
@@ -92,14 +93,14 @@ theorem x64Next_shiftImm (ms : X64State) (sh : Shift) (r : Nat) (i : BitVec 64) 
     (hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (.binopRI (x64Sh sh) .z64 r i, len))
     (hlen : (encodeInsn (.binopRI (x64Sh sh) .z64 r i)).length = len)
-    (hfailed : ms.failed = false) :
+    (hi : i.toNat < 64) (hfailed : ms.failed = false) :
     x64Next ms = { (writeReg ms r (wordShift sh (readReg ms r) i.toNat)) with
       flags := binopFlags (x64Sh sh) (readReg ms r) i ms.flags,
       pc := ms.pc + BitVec.ofNat 64
         (encodeInsn (.binopRI (x64Sh sh) .z64 r i)).length } := by
   rw [hlen]
   simp only [x64Next, hfailed, Bool.false_eq_true, ite_false, hdec]
-  rw [execInsn_binopRI_shift]
+  rw [execInsn_binopRI_shift _ _ _ _ _ hi]
   simp only [writeRegSized, writeReg]
 
 /-- The immediate `shift` constructor of `encoder_correct x64Target`. -/
@@ -162,7 +163,7 @@ theorem case_shiftImm (sh : Shift) (r1 r2 : Nat) (i : BitVec 64) (s1 s2 : AsmSta
         some (.binopRI (x64Sh sh) .z64 r1 i, len)) →
       targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by
     intro len hlen hdec
-    have hnext := x64Next_shiftImm ms sh r1 i len hdec hlen.symm st.failed
+    have hnext := x64Next_shiftImm ms sh r1 i len hdec hlen.symm hlt st.failed
     show targetStateRel x64Target s2 (x64Next ms)
     rw [hnext]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -243,18 +244,20 @@ theorem x64Enc_shiftReg (sh : Shift) (r1 r2 r3 : Nat)
   exact x64Enc_of_flatMap _ _ hflat hne
 
 /-- The closed model executes a register shift. -/
-theorem execInsn_binopRR_shift (sh : Shift) (dst src : Nat) (len : Nat) (s : X64State) :
+theorem execInsn_binopRR_shift (sh : Shift) (dst src : Nat) (len : Nat) (s : X64State)
+    (hs : (readReg s src).toNat < 64) :
     execInsn (.binopRR (x64Sh sh) .z64 dst src) len s =
       { (writeRegSized .z64 dst
           (wordShift sh (readReg s dst) (readReg s src).toNat) s) with
         flags := binopFlags (x64Sh sh) (readReg s dst) (readReg s src) s.flags } := by
+  rw [← binopValue_x64Sh sh _ _ hs]
   cases sh <;> rfl
 
 /-- One `x64Next` step over a register shift writes the shifted value. -/
 theorem x64Next_shiftReg (ms : X64State) (d : BitVec 64 → Prop) (sh : Shift) (r : Nat)
     (hr : r < 16)
     (hbm : bytesInMemoryHOL ms.pc (encodeInsn (.binopRR (x64Sh sh) .z64 r 1)) ms.mem d)
-    (hfailed : ms.failed = false) :
+    (hn : (readReg ms 1).toNat < 64) (hfailed : ms.failed = false) :
     x64Next ms = { (writeReg ms r (wordShift sh (readReg ms r) (readReg ms 1).toNat)) with
       flags := binopFlags (x64Sh sh) (readReg ms r) (readReg ms 1) ms.flags,
       pc := ms.pc + BitVec.ofNat 64
@@ -265,7 +268,7 @@ theorem x64Next_shiftReg (ms : X64State) (d : BitVec 64 → Prop) (sh : Shift) (
     decode_bytesInMemory _ ms.pc ms.mem d _ _ hbm
       (decode_binopRR_shift (x64Sh sh) r hr (x64Sh_hop sh)) (by omega)
   simp only [x64Next, hfailed, Bool.false_eq_true, ite_false, hdec]
-  rw [execInsn_binopRR_shift]
+  rw [execInsn_binopRR_shift _ _ _ _ _ hn]
   simp only [writeRegSized, writeReg]
 
 /-- The register `shift` constructor of `encoder_correct x64Target`. -/
@@ -356,7 +359,8 @@ theorem case_shiftReg (sh : Shift) (r1 r2 r3 : Nat) (s1 s2 : AsmState 64) (ms : 
     refine ⟨.binopRR (x64Sh sh) .z64 r1 1, _, hdec, ?_, ?_⟩
     · intro j hj; exact hdomN j hj
     · intro a ha; simp [x64Touched] at ha
-  have hnext := x64Next_shiftReg ms s1.memDomain sh r1 hr1 hbm1 st.failed
+  have hone : readReg ms 1 = s1.regs 1 := st.reg 1 (by decide)
+  have hnext := x64Next_shiftReg ms s1.memDomain sh r1 hr1 hbm1 (hone ▸ hn) st.failed
   have hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by
     show targetStateRel x64Target s2 (x64Next ms)
     rw [hnext]
@@ -376,8 +380,6 @@ theorem case_shiftReg (sh : Shift) (r1 r2 r3 : Nat) (s1 s2 : AsmState 64) (ms : 
       rw [readReg_writeReg ms r1 _ x hr1 hx.1, hs2regs' x]
       by_cases hxr : x = r1
       · rw [ite_eq_left hxr, ite_eq_left hxr, st.reg r1 hreg1]
-        have hone : readReg ms 1 = s1.regs 1 :=
-          st.reg 1 (by decide)
         rw [hone]
       · rw [ite_eq_right hxr, ite_eq_right hxr]
         exact st.reg x hx

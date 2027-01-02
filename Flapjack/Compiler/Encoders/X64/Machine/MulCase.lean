@@ -85,7 +85,8 @@ theorem execInsn_mul (src : Nat) (len : Nat) (s : X64State) :
       (let p : BitVec 128 := (readReg s 0).setWidth 128 * (readReg s src).setWidth 128
        let hi : BitVec 64 := (p >>> 64).setWidth 64
        let s' := writeReg (writeReg s 0 (p.setWidth 64)) 2 hi
-       { s' with flags := { s.flags with cf := hi ≠ 0, of := hi ≠ 0 } }) := by
+       { s' with flags := { undefinedFlags [readReg s 0, readReg s src] s.flags with
+           cf := hi ≠ 0, of := hi ≠ 0 } }) := by
   simp only [execInsn]
 
 /-- One `x64Next` step over `mul` writes the product's halves to `rax`/`rdx`. -/
@@ -96,7 +97,8 @@ theorem x64Next_mul (ms : X64State) (d : BitVec 64 → Prop) (src : Nat) (hs : s
       (let p : BitVec 128 := (readReg ms 0).setWidth 128 * (readReg ms src).setWidth 128
        let hi : BitVec 64 := (p >>> 64).setWidth 64
        { (writeReg (writeReg ms 0 (p.setWidth 64)) 2 hi) with
-         flags := { ms.flags with cf := hi ≠ 0, of := hi ≠ 0 },
+         flags := { undefinedFlags [readReg ms 0, readReg ms src] ms.flags with
+           cf := hi ≠ 0, of := hi ≠ 0 },
          pc := ms.pc + BitVec.ofNat 64 (encodeInsn (.mul .z64 src)).length }) := by
   have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
       some (.mul .z64 src, (encodeInsn (.mul .z64 src)).length) :=

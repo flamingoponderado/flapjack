@@ -1276,6 +1276,11 @@ theorem case_store8 (r base : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms :
     exact decode_bytesInMemory
       (encodeInsn (.movMR (.z8 (if 8 ≤ r ∨ 8 ≤ base then true else decide (3 < r))) r base off))
       ms.pc ms.mem s1.memDomain _ _ hbm hd (by omega)
+      (hi := by
+        by_cases h8 : 8 ≤ r ∨ 8 ≤ base
+        · simp [isModelled, byteRegOk, h8]
+        · simp only [isModelled, byteRegOk, h8, ite_false, Bool.or_eq_true, decide_eq_true_eq]
+          omega)
   have hnext : x64Next ms =
       { writeMemN ms (2 ^ 0) (readReg ms base + off) (readReg ms r) with
         pc := ms.pc + BitVec.ofNat 64

@@ -397,14 +397,17 @@ The following are open review or verification obligations:
       faithfulness to real x86-64 execution remains an external assumption; the
       parity evidence above does not establish it, because it compares emitted
       bytes rather than model execution. Flags are modelled per
-      emitted instruction rather than by an L3 `Run` port, `div` failure and
-      `comisd` unordered handling are approximated, and SSE `min`/`max` are
+      emitted instruction rather than by an L3 `Run` port, `div` failure is
+      approximated, and SSE `min`/`max` are
       approximated; floating-point results use `holFp64*` and therefore agree
       with the source semantics by construction, not by a model refinement.
       Unknown instruction words set `failed`. The parity evidence compares
       emitted assembly and bytes only: it does not run the closed model against
       CakeML's L3 `NextStateX64` or against hardware, so it cannot establish a
-      semantic connection between them. No refinement relation from the closed
+      semantic connection between them. `Flapjack/Test/X64Hardware.lean` compares
+      the integer instructions of the model with the processor on examples, which
+      is a test and not a proof. `docs/X64.md` ("What the machine model says about a
+      processor") lists what it found, what was corrected, and what is not compared. No refinement relation from the closed
       model to the L3 model is proved or claimed, and `x64EncoderCorrect` is a
       theorem about the closed model alone. CakeML's L3 x86-64 model
       (`HOL/examples/l3-machine-code/x64/model/x64Script.sml`) — its
@@ -417,9 +420,8 @@ The following are open review or verification obligations:
       [base+disp], imm8`, `cmp reg, qword [base+disp]`, `cmp qword
       [base+disp], reg` and `mov qword [base+disp], imm32`. Their clauses in
       `decode` and `execInsn` follow the Intel manual and are trusted like the
-      rest of the model. `Flapjack/Test/X64Hardware.lean` compares them with the
-      processor on examples, which is a test and not a proof. `docs/X64.md` lists
-      what the clauses say and what they leave out.
+      rest of the model. `docs/X64.md` lists what the clauses say and what they
+      leave out.
 
 ## Stack bounds and liveness
 

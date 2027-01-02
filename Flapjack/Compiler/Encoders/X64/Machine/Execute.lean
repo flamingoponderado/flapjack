@@ -31,6 +31,12 @@ theorem parityByte_zero : parityByte 0 = true := by decide
 /-- `PF` regression: a low byte of `1` has odd parity, so `PF` is clear. -/
 theorem parityByte_one : parityByte 1 = false := by decide
 
+/-- Flags that the manual calls undefined after an instruction with these operands.  A step of the
+model has one result, so each flag needs some value, which says nothing about the processor.  The
+definition is `opaque`: no proof can find out a value.  The comparison with hardware
+(`Test/X64Hardware.lean`) skips these flags. -/
+opaque undefinedFlags (operands : List (BitVec 64)) (old : X64Flags) : X64Flags
+
 /-- The flags produced by an addition. -/
 def addFlags (a b : BitVec 64) : X64Flags :=
   let r := a + b
@@ -63,9 +69,10 @@ def subFlags8 (a b : BitVec 8) : X64Flags :=
     sf := r.msb
     of := decide (r.toInt ≠ a.toInt - b.toInt) }
 
-/-- The flags produced by a logical operation (`and`, `or`, `xor`, `test`). -/
-def logicFlags (r : BitVec 64) : X64Flags :=
-  { cf := false, pf := parityByte r, af := false, zf := r = 0, sf := r.msb, of := false }
+/-- The flags produced by a logical operation (`and`, `or`, `xor`, `test`) with result `r`.
+AF is undefined, and the argument `af` is its value. -/
+def logicFlags (r : BitVec 64) (af : Bool) : X64Flags :=
+  { cf := false, pf := parityByte r, af := af, zf := r = 0, sf := r.msb, of := false }
 
 /-- The flags produced by `inc`. -/
 def incFlags (a : BitVec 64) (old : X64Flags) : X64Flags :=
@@ -98,6 +105,19 @@ def adcFlags (a b : BitVec 64) (cin : Bool) : X64Flags :=
     sf := r.msb
     of := decide (r.toInt ≠ a.toInt + b.toInt + c) }
 
+/-- The flags produced by `sbb` with borrow `cin`.  Intel SDM vol. 2B, "SBB—Integer
+Subtraction With Borrow": `DEST := DEST - (SRC + CF)`, and the flags are set according to the
+result. -/
+def sbbFlags (a b : BitVec 64) (cin : Bool) : X64Flags :=
+  let c : Nat := if cin then 1 else 0
+  let r := a - b - BitVec.ofNat 64 c
+  { cf := decide (a.toNat < b.toNat + c)
+    pf := parityByte r
+    af := decide (a.toNat % 16 < b.toNat % 16 + c)
+    zf := r = 0
+    sf := r.msb
+    of := decide (r.toInt ≠ a.toInt - b.toInt - c) }
+
 /-- Evaluate a condition code against the flags. -/
 def evalCond (cond : ZCond) (f : X64Flags) : Bool :=
   match cond with
@@ -127,21 +147,52 @@ def binopValue (op : ZBinopName) (a b : BitVec 64) : BitVec 64 :=
   | .zand | .ztest => a &&& b
   | .zor => a ||| b
   | .zxor => a ^^^ b
-  | .zshl => a <<< b.toNat
-  | .zshr => a >>> b.toNat
-  | .zsar => BitVec.sshiftRight a b.toNat
-  | .zror => BitVec.rotateRight a b.toNat
-  | .zrol => BitVec.rotateLeft a b.toNat
+  -- Intel SDM vol. 2B, "SAL/SAR/SHL/SHR" and "RCL/RCR/ROL/ROR": "The count is masked to 5 bits
+  -- (or 6 bits with a 64-bit operand)".
+  | .zshl => a <<< (b.toNat % 64)
+  | .zshr => a >>> (b.toNat % 64)
+  | .zsar => BitVec.sshiftRight a (b.toNat % 64)
+  | .zror => BitVec.rotateRight a (b.toNat % 64)
+  | .zrol => BitVec.rotateLeft a (b.toNat % 64)
   | .zrcl | .zrcr => a
+
+/-- The flags produced by a shift or rotation of `a` by `b`.  Intel SDM vol. 2B,
+"SAL/SAR/SHL/SHR" and "RCL/RCR/ROL/ROR", "Flags Affected":
+- no flag changes if the masked count is 0;
+- CF is the last bit that was shifted out, or the bit that a rotation moved last;
+- OF is defined for a count of 1 only;
+- shifts set SF, ZF and PF from the result and leave AF undefined; rotations do not change
+  these four. -/
+def shiftFlags (op : ZBinopName) (a b : BitVec 64) (old : X64Flags) : X64Flags :=
+  let n := b.toNat % 64
+  let r := binopValue op a b
+  let undefined := undefinedFlags [a, b] old
+  let shifted (cf of : Bool) : X64Flags :=
+    { cf := cf, pf := parityByte r, af := undefined.af, zf := r = 0, sf := r.msb
+      of := if n = 1 then of else undefined.of }
+  let rotated (cf of : Bool) : X64Flags :=
+    { old with cf := cf, of := if n = 1 then of else undefined.of }
+  if n = 0 then old
+  else match op with
+    | .zshl => shifted (a.getLsbD (64 - n)) (r.msb ^^ a.msb)
+    | .zshr => shifted (a.getLsbD (n - 1)) a.msb
+    | .zsar => shifted (a.getLsbD (n - 1)) false
+    | .zror => rotated r.msb (r.msb ^^ r.getLsbD 62)
+    | .zrol => rotated (r.getLsbD 0) (r.msb ^^ r.getLsbD 0)
+    | _ => undefined
 
 /-- The flags written by an arithmetic or logical binop. -/
 def binopFlags (op : ZBinopName) (a b : BitVec 64) (old : X64Flags) : X64Flags :=
   match op with
   | .zadd => addFlags a b
   | .zadc => adcFlags a b old.cf
-  | .zsbb | .zsub | .zcmp => subFlags a b
-  | .zand | .zor | .zxor | .ztest => logicFlags (binopValue op a b)
-  | .zshl | .zshr | .zsar | .zror | .zrol | .zrcl | .zrcr => old
+  | .zsbb => sbbFlags a b old.cf
+  | .zsub | .zcmp => subFlags a b
+  | .zand | .zor | .zxor | .ztest =>
+      logicFlags (binopValue op a b) (undefinedFlags [a, b] old).af
+  | .zshl | .zshr | .zsar | .zror | .zrol => shiftFlags op a b old
+  -- `decode` rejects these two.
+  | .zrcl | .zrcr => undefinedFlags [a, b] old
 
 /-- The size in bytes of a memory operand. -/
 def sizeBytes : ZSize → Nat
@@ -198,11 +249,12 @@ noncomputable def execSSE (op : X64SSE) (s : X64State) : X64State :=
       let a := readXmm s dst
       let b := readXmm s src
       let unordered := holFp64IsNan a || holFp64IsNan b
+      -- Intel SDM vol. 2A, "COMISD": unordered sets ZF, PF and CF.
       { s with flags :=
-          { cf := !unordered && holFp64LessThan a b
+          { cf := unordered || holFp64LessThan a b
             pf := unordered
             af := false
-            zf := !unordered && holFp64Equal a b
+            zf := unordered || holFp64Equal a b
             sf := false
             of := false } }
   | .movsd dst src => writeXmm s dst (readXmm s src)
@@ -284,9 +336,7 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
       writeReg s dst (readMemN s (sizeBytes sz1) addr)
   | .binopRI op sz dst imm =>
       let a := readReg s dst
-      -- `adc`/`sbb` include the incoming carry flag in the written value; the
-      -- `adc` flags below already do so.  `sbb`'s flags still omit the borrow,
-      -- but the backend never emits it.
+      -- `adc` and `sbb` include the incoming carry flag.
       let r :=
         match op with
         | .zadc => a + imm + BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
@@ -299,9 +349,7 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
   | .binopRR op sz dst src =>
       let a := readReg s dst
       let b := readReg s src
-      -- `adc`/`sbb` include the incoming carry flag in the written value; the
-      -- `adc` flags below already do so.  `sbb`'s flags still omit the borrow,
-      -- but the backend never emits it.
+      -- `adc` and `sbb` include the incoming carry flag.
       let r :=
         match op with
         | .zadc => a + b + BitVec.ofNat 64 (if s.flags.cf then 1 else 0)
@@ -324,7 +372,8 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
       let p : BitVec 128 := (a.setWidth 128) * (b.setWidth 128)
       let hi : BitVec 64 := (p >>> 64).setWidth 64
       let s' := writeReg (writeReg s 0 (p.setWidth 64)) 2 hi
-      { s' with flags := { s.flags with cf := hi ≠ 0, of := hi ≠ 0 } }
+      -- Intel SDM vol. 2B, "MUL": SF, ZF, AF and PF are undefined.
+      { s' with flags := { undefinedFlags [a, b] s.flags with cf := hi ≠ 0, of := hi ≠ 0 } }
   | .div _ src =>
       let hi := readReg s 2
       let lo := readReg s 0
@@ -334,8 +383,9 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
         let n := hi.toNat * 2 ^ 64 + lo.toNat
         let q := n / d.toNat
         if q ≥ 2 ^ 64 then { s with failed := true }
-        else writeReg (writeReg s 0 (BitVec.ofNat 64 q)) 2
-          (BitVec.ofNat 64 (n % d.toNat))
+        -- Intel SDM vol. 2A, "DIV": all six flags are undefined.
+        else { writeReg (writeReg s 0 (BitVec.ofNat 64 q)) 2 (BitVec.ofNat 64 (n % d.toNat)) with
+          flags := undefinedFlags [hi, lo, d] s.flags }
   | .cmc => { s with flags := { s.flags with cf := !s.flags.cf } }
   | .setcc cond haveRex dst =>
       let v : BitVec 64 := if evalCond cond s.flags then 1 else 0

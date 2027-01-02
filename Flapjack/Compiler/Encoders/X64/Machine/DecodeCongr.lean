@@ -1990,11 +1990,11 @@ theorem decodeNoRex_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
 
 /-- Two readers agreeing on the bytes a decoded instruction consumes decode
 the same instruction. -/
-theorem decode_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
-    (hd : decode r = some (i, len))
+theorem decodeForm_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
+    (hd : decodeForm r = some (i, len))
     (h : ∀ j, j < len → r j = r' j) :
-    decode r' = some (i, len) := by
-  unfold decode at hd ⊢
+    decodeForm r' = some (i, len) := by
+  unfold decodeForm at hd ⊢
   cases hn : decodeNoRex r with
   | some result =>
     rw [hn] at hd
@@ -2006,5 +2006,15 @@ theorem decode_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
     have hm := decodeMemForm_congr_upto r r' i len hd h
     rw [decodeNoRex_of_decodeMemForm r' _ hm]
     exact hm
+
+/-- Two readers agreeing on the bytes a decoded instruction consumes decode
+the same instruction. -/
+theorem decode_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
+    (hd : decode r = some (i, len))
+    (h : ∀ j, j < len → r j = r' j) :
+    decode r' = some (i, len) := by
+  rw [decode_eq_some] at hd ⊢
+  refine ⟨decodeForm_congr_upto r r' i len hd.1 h, hd.2.1, hd.2.2.trans ?_⟩
+  exact List.map_congr_left fun j hj => h j (List.mem_range.mp hj)
 
 end Flapjack.Compiler.Encoders.X64

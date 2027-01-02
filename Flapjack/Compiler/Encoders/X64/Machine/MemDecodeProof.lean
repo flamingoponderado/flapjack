@@ -361,7 +361,7 @@ theorem parseRM_movRM_z64 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
 
 theorem decode_movRM_z64 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movRM .z64 dst base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movRM .z64 dst base disp))) =
       some (.movRM .z64 dst base disp,
         2 + (if base % 8 = 4 then 1 else 0) +
           (if disp = 0 ∧ base % 8 ≠ 5 then 1
@@ -380,7 +380,7 @@ theorem decode_movRM_z64 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     rw [hL]; rfl
   by_cases hd8 : 8 ≤ dst <;> by_cases hb8 : 8 ≤ base
   all_goals
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [hd8, hb8, ite_true, ite_false] at hpm ⊢
     simp only [decodeRex, hb1]
@@ -459,7 +459,7 @@ theorem parseRM_movMR_z64 (src base : Nat) (hs : src < 16) (hb : base < 16)
 
 theorem decode_movMR_z64 (src base : Nat) (hs : src < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movMR .z64 src base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movMR .z64 src base disp))) =
       some (.movMR .z64 src base disp,
         2 + (if base % 8 = 4 then 1 else 0) +
           (if disp = 0 ∧ base % 8 ≠ 5 then 1
@@ -478,7 +478,7 @@ theorem decode_movMR_z64 (src base : Nat) (hs : src < 16) (hb : base < 16)
     rw [hL]; rfl
   by_cases hs8 : 8 ≤ src <;> by_cases hb8 : 8 ≤ base
   all_goals
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [hs8, hb8, ite_true, ite_false] at hpm ⊢
     simp only [decodeRex, hb1]
@@ -510,7 +510,7 @@ theorem decode_movMR_z64 (src base : Nat) (hs : src < 16) (hb : base < 16)
 
 theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movRM .z32 dst base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movRM .z32 dst base disp))) =
       some (.movRM .z32 dst base disp,
         (if 8 ≤ dst ∨ 8 ≤ base then 1 else 0) + 1 +
           ((if base % 8 = 4 then 1 else 0) +
@@ -538,7 +538,7 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     have hpre : (if 8 ≤ dst ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ dst then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 69] := by
       rw [ite_eq_left (Or.inl hd8), ite_eq_left hd8, ite_eq_left hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -571,7 +571,7 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     have hpre : (if 8 ≤ dst ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ dst then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 68] := by
       rw [ite_eq_left (Or.inl hd8), ite_eq_left hd8, ite_eq_right hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -605,7 +605,7 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     have hpre : (if 8 ≤ dst ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ dst then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 65] := by
       rw [ite_eq_left (Or.inr hb8), ite_eq_right hd8, ite_eq_left hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -634,7 +634,7 @@ theorem decode_movRM_z32 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     have hpre : (if 8 ≤ dst ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ dst then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [] := by
       rw [ite_eq_right (by omega : ¬ (8 ≤ dst ∨ 8 ≤ base))]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [movRMZ32Bytes, hpre, List.nil_append]
     rw [hpm]
@@ -708,7 +708,7 @@ theorem parseRM_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
 
 theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movMR .z32 src base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movMR .z32 src base disp))) =
       some (.movMR .z32 src base disp,
         (if 8 ≤ src ∨ 8 ≤ base then 1 else 0) + 1 +
           ((if base % 8 = 4 then 1 else 0) +
@@ -735,7 +735,7 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     have hpre : (if 8 ≤ src ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ src then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 69] := by
       rw [ite_eq_left (Or.inl hs8), ite_eq_left hs8, ite_eq_left hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -767,7 +767,7 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     have hpre : (if 8 ≤ src ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ src then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 68] := by
       rw [ite_eq_left (Or.inl hs8), ite_eq_left hs8, ite_eq_right hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -800,7 +800,7 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     have hpre : (if 8 ≤ src ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ src then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [byte 65] := by
       rw [ite_eq_left (Or.inr hb8), ite_eq_right hs8, ite_eq_left hb8]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     try simp only [ite_true]
@@ -828,7 +828,7 @@ theorem decode_movMR_z32 (src base : Nat) (hs : src < 16) (hb : base < 16)
     have hpre : (if 8 ≤ src ∨ 8 ≤ base then
         [byte (64 + (if 8 ≤ src then 4 else 0) + (if 8 ≤ base then 1 else 0))] else []) = [] := by
       rw [ite_eq_right (by omega : ¬ (8 ≤ src ∨ 8 ≤ base))]
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [movMRZ32Bytes, hpre, List.nil_append]
     rw [hpm]
@@ -965,7 +965,7 @@ theorem encodeInsn_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
 set_option maxHeartbeats 1000000 in
 theorem decode_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movMR .z16 src base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movMR .z16 src base disp))) =
       some (.movMR .z16 src base disp,
         2 + (if 8 ≤ src ∨ 8 ≤ base then 1 else 0) +
           ((if base % 8 = 4 then 1 else 0) +
@@ -1003,7 +1003,7 @@ theorem decode_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1051,7 +1051,7 @@ theorem decode_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1099,7 +1099,7 @@ theorem decode_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                 regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1145,7 +1145,7 @@ theorem decode_movMR_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                 regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1193,7 +1193,7 @@ theorem encodeInsn_movRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
 set_option maxHeartbeats 1000000 in
 theorem decode_movRM_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movRM .z16 src base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movRM .z16 src base disp))) =
       some (.movRM .z16 src base disp,
         2 + (if 8 ≤ src ∨ 8 ≤ base then 1 else 0) +
           ((if base % 8 = 4 then 1 else 0) +
@@ -1231,7 +1231,7 @@ theorem decode_movRM_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1279,7 +1279,7 @@ theorem decode_movRM_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1327,7 +1327,7 @@ theorem decode_movRM_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                 regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1373,7 +1373,7 @@ theorem decode_movRM_z16 (src base : Nat) (hs : src < 16) (hb : base < 16)
                 regBits := src % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     rw [hb1]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
@@ -1420,7 +1420,7 @@ theorem encodeInsn_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : ba
 set_option maxHeartbeats 1000000 in
 theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movMR (.z8 h) src base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movMR (.z8 h) src base disp))) =
       some (.movMR (.z8 (if 8 ≤ src ∨ 8 ≤ base then true else h)) src base disp,
         1 + (if 8 ≤ src ∨ 8 ≤ base then 1 else if h = true then 1 else 0) +
           ((if base % 8 = 4 then 1 else 0) +
@@ -1457,7 +1457,7 @@ theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base <
                  regBits := src % 8, rm := .zm none (.regBase base) disp,
                  len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
         simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-      simp only [decode, decodeNoRex]
+      simp only [decodeForm, decodeNoRex]
       rw [hb0]
       simp only [Nat.reduceMod, Nat.reduceLeDiff]
       simp only [decide_true, Bool.true_and, ite_true]
@@ -1500,7 +1500,7 @@ theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base <
                  regBits := src % 8, rm := .zm none (.regBase base) disp,
                  len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
         simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-      simp only [decode, decodeNoRex]
+      simp only [decodeForm, decodeNoRex]
       rw [hb0]
       simp only [Nat.reduceMod, Nat.reduceLeDiff]
       simp only [decide_true, Bool.true_and, ite_true]
@@ -1544,7 +1544,7 @@ theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base <
                  regBits := src % 8, rm := .zm none (.regBase base) disp,
                  len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
         simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-      simp only [decode, decodeNoRex]
+      simp only [decodeForm, decodeNoRex]
       rw [hb0]
       simp only [Nat.reduceMod, Nat.reduceLeDiff]
       simp only [decide_true, Bool.true_and, ite_true]
@@ -1587,7 +1587,7 @@ theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base <
                  regBits := src % 8, rm := .zm none (.regBase base) disp,
                  len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
         simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-      simp only [decode, decodeNoRex]
+      simp only [decodeForm, decodeNoRex]
       rw [hb0]
       have hpfx : (if 8 ≤ src ∨ 8 ≤ base then
           [byte (64 + (if 8 ≤ src then 4 else 0) + (if 8 ≤ base then 1 else 0))]
@@ -1623,7 +1623,7 @@ theorem decode_movMR_z8 (h : Bool) (src base : Nat) (hs : src < 16) (hb : base <
                  regBits := src % 8, rm := .zm none (.regBase base) disp,
                  len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
         simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-      simp only [decode, decodeNoRex]
+      simp only [decodeForm, decodeNoRex]
       rw [hb0]
       simp only [Nat.reduceMod, Nat.reduceLeDiff]
       simp only [decide_true, Bool.true_and, ite_true]
@@ -1682,7 +1682,7 @@ theorem encodeInsn_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
 set_option maxHeartbeats 1000000 in
 theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movzxRM .z16 .z64 dst base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movzxRM .z16 .z64 dst base disp))) =
       some (.movzxRM .z16 .z64 dst base disp,
         3 + ((if base % 8 = 4 then 1 else 0) +
           (if disp = 0 ∧ base % 8 ≠ 5 then 1
@@ -1709,7 +1709,7 @@ theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1746,7 +1746,7 @@ theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1784,7 +1784,7 @@ theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1821,7 +1821,7 @@ theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1843,7 +1843,7 @@ theorem decode_movzxRM_z16 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
 set_option maxHeartbeats 1000000 in
 theorem decode_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movzxRM (.z8 true) .z64 dst base disp))) =
+    decodeForm (byteListReader (encodeInsn (.movzxRM (.z8 true) .z64 dst base disp))) =
       some (.movzxRM (.z8 true) .z64 dst base disp,
         3 + ((if base % 8 = 4 then 1 else 0) +
           (if disp = 0 ∧ base % 8 ≠ 5 then 1
@@ -1870,7 +1870,7 @@ theorem decode_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1907,7 +1907,7 @@ theorem decode_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1945,7 +1945,7 @@ theorem decode_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -1982,7 +1982,7 @@ theorem decode_movzxRM_z8 (dst base : Nat) (hd : dst < 16) (hb : base < 16)
                regBits := dst % 8, rm := .zm none (.regBase base) disp,
                len := (if base % 8 = 4 then 1 else 0) + (if disp = 0 ∧ base % 8 ≠ 5 then 1 else if -128 ≤ disp.toInt ∧ disp.toInt ≤ 127 then 2 else 5) } := by
       simpa only [List.cons_append, List.singleton_append, List.append_assoc, List.nil_append] using hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -2029,7 +2029,7 @@ theorem encodeInsn_lea (dst : Nat) (hd : dst < 16) (disp : BitVec 64)
 set_option maxHeartbeats 1000000 in
 theorem decode_lea (dst : Nat) (hd : dst < 16) (disp : BitVec 64)
     (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.lea .z64 dst disp))) =
+    decodeForm (byteListReader (encodeInsn (.lea .z64 dst disp))) =
       some (.lea .z64 dst disp, 7) := by
   rw [encodeInsn_lea dst hd disp hlo hhi]
   have hr : ∀ j, j < 4 → byteListReader (leaBytes dst disp) (3 + j) =
@@ -2049,7 +2049,7 @@ theorem decode_lea (dst : Nat) (hd : dst < 16) (disp : BitVec 64)
       (Nat.mod_lt dst (by norm_num))
     have himm := imm32_eImm32_at disp 3 (byteListReader (leaBytes dst disp)) hr hlo hhi
     rw [himm] at hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -2075,7 +2075,7 @@ theorem decode_lea (dst : Nat) (hd : dst < 16) (disp : BitVec 64)
       (Nat.mod_lt dst (by norm_num))
     have himm := imm32_eImm32_at disp 3 (byteListReader (leaBytes dst disp)) hr hlo hhi
     rw [himm] at hpm
-    simp only [decode, decodeNoRex]
+    simp only [decodeForm, decodeNoRex]
     rw [hb0]
     simp only [Nat.reduceMod, Nat.reduceLeDiff]
     simp only [decide_true, Bool.true_and, ite_true]
@@ -2099,7 +2099,7 @@ theorem eImm32_eq (imm : BitVec 64)
 
 theorem decode_jcc_always (imm : BitVec 64)
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.jcc .zAlways imm))) =
+    decodeForm (byteListReader (encodeInsn (.jcc .zAlways imm))) =
       some (.jcc .zAlways imm, 5) := by
   simp only [encodeInsn]
   rw [eImm32_eq imm hlo hhi]
@@ -2112,7 +2112,7 @@ theorem decode_jcc_always (imm : BitVec 64)
   have himm := imm32_eImm32_at imm 1
     (byteListReader [byte 0xE9, byte imm.toNat, byte (imm.toNat / 256),
       byte (imm.toNat / 65536), byte (imm.toNat / 16777216)]) hr hlo hhi
-  simp only [decode, decodeNoRex]
+  simp only [decodeForm, decodeNoRex]
   rw [show (byteListReader [byte 0xE9, byte imm.toNat, byte (imm.toNat / 256),
       byte (imm.toNat / 65536), byte (imm.toNat / 16777216)] 0).toNat = 0xE9 from by
     simp [byteListReader, byte]]
@@ -2134,7 +2134,7 @@ theorem condOfCode_code (cond : ZCond) (h : cond ≠ .zAlways) : condOfCode cond
 /-- The bytes of the long conditional-jump form. -/
 theorem decode_jcc_long_other (cond : ZCond) (hne : cond ≠ .zAlways) (hneP : cond ≠ .zP)
     (imm : BitVec 64) (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.jcc cond imm))) =
+    decodeForm (byteListReader (encodeInsn (.jcc cond imm))) =
       some (.jcc cond imm, 6) := by
   simp only [encodeInsn]
   rw [ite_eq_right hne, ite_eq_right hneP, eImm32_eq imm hlo hhi]
@@ -2167,7 +2167,7 @@ theorem decode_jcc_long_other (cond : ZCond) (hne : cond ≠ .zAlways) (hneP : c
     (byteListReader [byte 0x0F, byte (0x80 + cond.code),
       byte imm.toNat, byte (imm.toNat / 256), byte (imm.toNat / 65536),
       byte (imm.toNat / 16777216)]) hr hlo hhi
-  simp only [decode, decodeNoRex]
+  simp only [decodeForm, decodeNoRex]
   rw [hb0]
   rw [hb1]
   have h1 : 128 ≤ 128 + cond.code := by omega
@@ -2182,7 +2182,7 @@ theorem decode_jcc_long_other (cond : ZCond) (hne : cond ≠ .zAlways) (hneP : c
 /-- The short conditional-jump form for the parity condition. -/
 theorem decode_jcc_zP_short (imm : BitVec 64)
     (hs : -128 ≤ imm.toInt ∧ imm.toInt ≤ 127) :
-    decode (byteListReader (encodeInsn (.jcc .zP imm))) =
+    decodeForm (byteListReader (encodeInsn (.jcc .zP imm))) =
       some (.jcc .zP imm, 2) := by
   have h8 : eImm8_32 imm = some (1, [byte imm.toNat]) := by
     unfold eImm8_32
@@ -2197,7 +2197,7 @@ theorem decode_jcc_zP_short (imm : BitVec 64)
     simp [byteListReader, byte]
   have himm := imm8_at imm 1 (byteListReader [byte 0x7A, byte imm.toNat]) hb1
     (by omega) (by omega)
-  simp only [decode, decodeNoRex]
+  simp only [decodeForm, decodeNoRex]
   rw [hb0]
   simp
   rw [himm]
@@ -2206,7 +2206,7 @@ theorem decode_jcc_zP_short (imm : BitVec 64)
 theorem decode_jcc_zP_long (imm : BitVec 64)
     (hnos : ¬ (-128 ≤ imm.toInt ∧ imm.toInt ≤ 127))
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.jcc .zP imm))) =
+    decodeForm (byteListReader (encodeInsn (.jcc .zP imm))) =
       some (.jcc .zP imm, 6) := by
   have h4 := eImm8_32_eq_four imm hnos hlo hhi
   have henc : encodeInsn (.jcc .zP imm) =
@@ -2240,7 +2240,7 @@ theorem decode_jcc_zP_long (imm : BitVec 64)
     (byteListReader [byte 0x0F, byte 0x8A, byte imm.toNat,
       byte (imm.toNat / 256), byte (imm.toNat / 65536),
       byte (imm.toNat / 16777216)]) hr hlo hhi
-  simp only [decode, decodeNoRex]
+  simp only [decodeForm, decodeNoRex]
   rw [hb0]
   rw [hb1]
   have h1 : 128 ≤ 128 + ZCond.zP.code := by omega
@@ -2282,7 +2282,7 @@ theorem binopOfExt_code (op : ZBinopName)
 theorem decode_binopRI_83 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : BitVec 64)
     (hns : op ≠ .ztest) (hnsh : op.code / 8 ≠ 1)
     (hs : -128 ≤ imm.toInt ∧ imm.toInt ≤ 127) :
-    decode (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
       some (.binopRI op .z64 dst imm, 4) := by
   have hop : op = .zadd ∨ op = .zor ∨ op = .zadc ∨ op = .zsbb ∨ op = .zand ∨
       op = .zsub ∨ op = .zxor ∨ op = .zcmp := by
@@ -2295,7 +2295,7 @@ theorem decode_binopRI_83 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : B
     have himm := imm8_at imm 3 (byteListReader (binopRI83Bytes _ _ imm)) hb3
       (by omega) (by omega)
     simp [binopRI83Bytes, ZBinopName.code] at himm
-    simp [decode, decodeNoRex, decodeRex, parseRM, binopRI83Bytes, binopOfExt,
+    simp [decodeForm, decodeNoRex, decodeRex, parseRM, binopRI83Bytes, binopOfExt,
       ZBinopName.code, byte_toNat]
     rw [himm]
     simp [ZRM.regOf]
@@ -2365,7 +2365,7 @@ theorem encodeInsn_binopRI_C1 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm
 theorem decode_binopRI_C1 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : BitVec 64)
     (hop : op = .zror ∨ op = .zshl ∨ op = .zshr ∨ op = .zsar) (hne : imm ≠ 1)
     (hs : -128 ≤ imm.toInt ∧ imm.toInt ≤ 127) :
-    decode (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
       some (.binopRI op .z64 dst imm, 4) := by
   rw [encodeInsn_binopRI_C1 op dst hd imm hop hne hs]
   have hb3 : byteListReader (binopRIC1Bytes op.code dst imm) 3 = byte imm.toNat := by
@@ -2375,7 +2375,7 @@ theorem decode_binopRI_C1 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : B
     have himm := imm8_at imm 3 (byteListReader (binopRIC1Bytes _ _ imm)) hb3
       (by omega) (by omega)
     simp [binopRIC1Bytes, ZBinopName.code] at himm
-    simp [decode, decodeNoRex, decodeRex, parseRM, binopRIC1Bytes, shiftOfExt,
+    simp [decodeForm, decodeNoRex, decodeRex, parseRM, binopRIC1Bytes, shiftOfExt,
       ZBinopName.code, byte_toNat]
     rw [himm]
     simp [ZRM.regOf]
@@ -2392,11 +2392,11 @@ theorem encodeInsn_binopRI_D1 (op : ZBinopName) (dst : Nat) (hd : dst < 16)
 
 theorem decode_binopRI_D1 (op : ZBinopName) (dst : Nat) (hd : dst < 16)
     (hop : op = .zror ∨ op = .zshl ∨ op = .zshr ∨ op = .zsar) :
-    decode (byteListReader (encodeInsn (.binopRI op .z64 dst 1))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI op .z64 dst 1))) =
       some (.binopRI op .z64 dst 1, 3) := by
   rw [encodeInsn_binopRI_D1 op dst hd hop]
   rcases hop with rfl|rfl|rfl|rfl <;> interval_cases dst <;>
-    simp [decode, decodeNoRex, decodeRex, parseRM, binopRID1Bytes, shiftOfExt,
+    simp [decodeForm, decodeNoRex, decodeRex, parseRM, binopRID1Bytes, shiftOfExt,
       ZBinopName.code, byte_toNat, ZRM.regOf]
 
 
@@ -2479,7 +2479,7 @@ theorem decode_binopRI_81 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : B
       op = .zsub ∨ op = .zxor ∨ op = .zcmp)
     (hns : ¬ (-128 ≤ imm.toInt ∧ imm.toInt ≤ 127)) (hne : dst ≠ 0)
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI op .z64 dst imm))) =
       some (.binopRI op .z64 dst imm, 7) := by
   rw [encodeInsn_binopRI_81 op dst hd imm hop hns hne hlo hhi]
   have hbo := binopOfExt_code op hop
@@ -2493,7 +2493,7 @@ theorem decode_binopRI_81 (op : ZBinopName) (dst : Nat) (hd : dst < 16) (imm : B
     first
     | exact absurd rfl hne
     | (simp [binopRI81Bytes, ZBinopName.code] at himm
-       simp [decode, decodeNoRex, decodeRex, parseRM, binopRI81Bytes, binopOfExt,
+       simp [decodeForm, decodeNoRex, decodeRex, parseRM, binopRI81Bytes, binopOfExt,
          ZBinopName.code, byte_toNat]
        rw [himm]
        simp [ZRM.regOf])
@@ -2503,7 +2503,7 @@ theorem decode_binopRI_rax (op : ZBinopName) (imm : BitVec 64)
       op = .zsub ∨ op = .zxor ∨ op = .zcmp)
     (hns : ¬ (-128 ≤ imm.toInt ∧ imm.toInt ≤ 127))
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.binopRI op .z64 0 imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI op .z64 0 imm))) =
       some (.binopRI op .z64 0 imm, 6) := by
   rw [encodeInsn_binopRI_rax op imm hop hns hlo hhi]
   have hr : ∀ j, j < 4 → byteListReader (binopRIRaxBytes op.code imm) (2 + j) =
@@ -2514,13 +2514,13 @@ theorem decode_binopRI_rax (op : ZBinopName) (imm : BitVec 64)
   rcases hop with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   all_goals
     simp [binopRIRaxBytes, ZBinopName.code] at himm
-    simp [decode, decodeNoRex, decodeRex, binopRIRaxBytes, ZBinopName.code,
+    simp [decodeForm, decodeNoRex, decodeRex, binopRIRaxBytes, ZBinopName.code,
       byte_toNat]
     rw [himm]
 
 theorem decode_binopRI_test_rax (imm : BitVec 64)
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.binopRI .ztest .z64 0 imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI .ztest .z64 0 imm))) =
       some (.binopRI .ztest .z64 0 imm, 6) := by
   rw [encodeInsn_binopRI_test_rax imm hlo hhi]
   have hr : ∀ j, j < 4 → byteListReader (binopRITestRaxBytes imm) (2 + j) =
@@ -2528,12 +2528,12 @@ theorem decode_binopRI_test_rax (imm : BitVec 64)
     intro j hj
     interval_cases j <;> simp [binopRITestRaxBytes]
   have himm := imm32_eImm32_at imm 2 (byteListReader (binopRITestRaxBytes imm)) hr hlo hhi
-  simp [decode, decodeNoRex, decodeRex, binopRITestRaxBytes, byte_toNat]
+  simp [decodeForm, decodeNoRex, decodeRex, binopRITestRaxBytes, byte_toNat]
   rw [himm]
 
 theorem decode_binopRI_test (dst : Nat) (hd : dst < 16) (hne : dst ≠ 0) (imm : BitVec 64)
     (hlo : -(2^31 : Int) ≤ imm.toInt) (hhi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.binopRI .ztest .z64 dst imm))) =
+    decodeForm (byteListReader (encodeInsn (.binopRI .ztest .z64 dst imm))) =
       some (.binopRI .ztest .z64 dst imm, 7) := by
   rw [encodeInsn_binopRI_test dst hd hne imm hlo hhi]
   have hr : ∀ j, j < 4 → byteListReader (binopRITestBytes dst imm) (3 + j) =
@@ -2546,7 +2546,7 @@ theorem decode_binopRI_test (dst : Nat) (hd : dst < 16) (hne : dst ≠ 0) (imm :
     first
     | exact absurd rfl hne
     | (simp [binopRITestBytes] at himm
-       simp [decode, decodeNoRex, decodeRex, parseRM, binopRITestBytes, byte_toNat]
+       simp [decodeForm, decodeNoRex, decodeRex, parseRM, binopRITestBytes, byte_toNat]
        rw [himm]
        simp [ZRM.regOf])
 
@@ -2623,7 +2623,7 @@ theorem encodeInsn_comisd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_comisd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.comisd dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.comisd dst src)))) =
       some (.sse (.comisd dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_comisd dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2635,7 +2635,7 @@ theorem encodeInsn_movsd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_movsd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.movsd dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.movsd dst src)))) =
       some (.sse (.movsd dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_movsd dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2647,7 +2647,7 @@ theorem encodeInsn_pcmpeqq (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_pcmpeqq (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.pcmpeqq dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.pcmpeqq dst src)))) =
       some (.sse (.pcmpeqq dst src), 5 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_pcmpeqq dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2659,7 +2659,7 @@ theorem encodeInsn_sqrtsd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_sqrtsd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.sqrtsd dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.sqrtsd dst src)))) =
       some (.sse (.sqrtsd dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_sqrtsd dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2671,7 +2671,7 @@ theorem encodeInsn_cvtdq2pd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_cvtdq2pd (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.cvtdq2pd dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.cvtdq2pd dst src)))) =
       some (.sse (.cvtdq2pd dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_cvtdq2pd dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2683,7 +2683,7 @@ theorem encodeInsn_cvtpd2dq (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
   simp [byte]
 
 theorem decode_cvtpd2dq (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.cvtpd2dq false dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.cvtpd2dq false dst src)))) =
       some (.sse (.cvtpd2dq false dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_cvtpd2dq dst src hd hs]
   interval_cases dst <;> interval_cases src <;> decide
@@ -2696,7 +2696,7 @@ theorem encodeInsn_logicPD (logic : SSELogic) (dst src : Nat) (hd : dst < 16) (h
   cases logic <;> interval_cases dst <;> interval_cases src <;> decide
 
 theorem decode_logicPD (logic : SSELogic) (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.logicPD logic dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.logicPD logic dst src)))) =
       some (.sse (.logicPD logic dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_logicPD logic dst src hd hs]
   cases logic <;> interval_cases dst <;> interval_cases src <;> decide
@@ -2709,7 +2709,7 @@ theorem encodeInsn_binSD (bop : SSEBinop) (dst src : Nat) (hd : dst < 16) (hs : 
   cases bop <;> interval_cases dst <;> interval_cases src <;> decide
 
 theorem decode_binSD (bop : SSEBinop) (dst src : Nat) (hd : dst < 16) (hs : src < 16) :
-    decode (byteListReader (encodeInsn (.sse (.binSD bop dst src)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.binSD bop dst src)))) =
       some (.sse (.binSD bop dst src), 4 + (if 8 ≤ dst ∨ 8 ≤ src then 1 else 0)) := by
   rw [encodeInsn_binSD bop dst src hd hs]
   cases bop <;> interval_cases dst <;> interval_cases src <;> decide
@@ -2734,11 +2734,11 @@ theorem encodeInsn_psrlqImm (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
   interval_cases dst <;> rfl
 
 theorem decode_psrlqImm (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
-    decode (byteListReader (encodeInsn (.sse (.psrlqImm dst imm)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.psrlqImm dst imm)))) =
       some (.sse (.psrlqImm dst imm), 5 + (if 8 ≤ dst then 1 else 0)) := by
   rw [encodeInsn_psrlqImm dst hd imm]
   interval_cases dst <;>
-    simp [decode, decodeNoRex, decodeSSE, parseRM, psrlqBytes, sseRex, modrmB, ZRM.regOf]
+    simp [decodeForm, decodeNoRex, decodeSSE, parseRM, psrlqBytes, sseRex, modrmB, ZRM.regOf]
 
 theorem encodeInsn_psllqImm (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
     encodeInsn (.sse (.psllqImm dst imm)) = psllqBytes dst imm := by
@@ -2747,11 +2747,11 @@ theorem encodeInsn_psllqImm (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
   interval_cases dst <;> rfl
 
 theorem decode_psllqImm (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
-    decode (byteListReader (encodeInsn (.sse (.psllqImm dst imm)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.psllqImm dst imm)))) =
       some (.sse (.psllqImm dst imm), 5 + (if 8 ≤ dst then 1 else 0)) := by
   rw [encodeInsn_psllqImm dst hd imm]
   interval_cases dst <;>
-    simp [decode, decodeNoRex, decodeSSE, parseRM, psllqBytes, sseRex, modrmB, ZRM.regOf]
+    simp [decodeForm, decodeNoRex, decodeSSE, parseRM, psllqBytes, sseRex, modrmB, ZRM.regOf]
 
 theorem encodeInsn_pslldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
     encodeInsn (.sse (.pslldq dst imm)) = pslldqBytes dst imm := by
@@ -2760,11 +2760,11 @@ theorem encodeInsn_pslldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
   interval_cases dst <;> rfl
 
 theorem decode_pslldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
-    decode (byteListReader (encodeInsn (.sse (.pslldq dst imm)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.pslldq dst imm)))) =
       some (.sse (.pslldq dst imm), 5 + (if 8 ≤ dst then 1 else 0)) := by
   rw [encodeInsn_pslldq dst hd imm]
   interval_cases dst <;>
-    simp [decode, decodeNoRex, decodeSSE, parseRM, pslldqBytes, sseRex, modrmB, ZRM.regOf]
+    simp [decodeForm, decodeNoRex, decodeSSE, parseRM, pslldqBytes, sseRex, modrmB, ZRM.regOf]
 
 theorem encodeInsn_psrldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
     encodeInsn (.sse (.psrldq dst imm)) = psrldqBytes dst imm := by
@@ -2773,11 +2773,11 @@ theorem encodeInsn_psrldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
   interval_cases dst <;> rfl
 
 theorem decode_psrldq (dst : Nat) (hd : dst < 16) (imm : BitVec 8) :
-    decode (byteListReader (encodeInsn (.sse (.psrldq dst imm)))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.psrldq dst imm)))) =
       some (.sse (.psrldq dst imm), 5 + (if 8 ≤ dst then 1 else 0)) := by
   rw [encodeInsn_psrldq dst hd imm]
   interval_cases dst <;>
-    simp [decode, decodeNoRex, decodeSSE, parseRM, psrldqBytes, sseRex, modrmB, ZRM.regOf]
+    simp [decodeForm, decodeNoRex, decodeSSE, parseRM, psrldqBytes, sseRex, modrmB, ZRM.regOf]
 
 theorem encodeInsn_movDQ (toXmm quad : Bool) (xmm gpr : Nat) (hx : xmm < 16) (hg : gpr < 16) :
     encodeInsn (.sse (.movDQ toXmm quad xmm (.zr gpr))) = movDQBytes toXmm quad xmm gpr := by
@@ -2807,7 +2807,7 @@ theorem encodeInsn_movDQ (toXmm quad : Bool) (xmm gpr : Nat) (hx : xmm < 16) (hg
       interval_cases xmm <;> interval_cases gpr <;> rfl
 
 theorem decode_movDQ (toXmm quad : Bool) (xmm gpr : Nat) (hx : xmm < 16) (hg : gpr < 16) :
-    decode (byteListReader (encodeInsn (.sse (.movDQ toXmm quad xmm (.zr gpr))))) =
+    decodeForm (byteListReader (encodeInsn (.sse (.movDQ toXmm quad xmm (.zr gpr))))) =
       some (.sse (.movDQ toXmm quad xmm (.zr gpr)),
         (encodeInsn (.sse (.movDQ toXmm quad xmm (.zr gpr)))).length) := by
   rw [encodeInsn_movDQ toXmm quad xmm gpr hx hg]

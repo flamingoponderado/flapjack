@@ -94,7 +94,7 @@ theorem x64Next_skip (ms : X64State) (d : BitVec 64 → Prop)
     (hfailed : ms.failed = false) :
     x64Next ms = { ms with pc := ms.pc + BitVec.ofNat 64 1 } := by
   have hlen : (encodeInsn (.nop 1)).length = 1 := rfl
-  have hd : decode (byteListReader (encodeInsn (.nop 1))) = some (.nop 1, 1) :=
+  have hd : decodeForm (byteListReader (encodeInsn (.nop 1))) = some (.nop 1, 1) :=
     decode_nop_one
   have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) = some (.nop 1, 1) :=
     decode_bytesInMemory (encodeInsn (.nop 1)) ms.pc ms.mem d (.nop 1) 1 hbm hd (by rw [hlen])

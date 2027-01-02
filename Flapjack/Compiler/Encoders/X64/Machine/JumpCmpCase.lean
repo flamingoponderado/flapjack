@@ -85,7 +85,8 @@ theorem subFlags_nl (a b : BitVec 64) :
     cases (subFlags a b).sf <;> cases (subFlags a b).of <;> rfl
   rw [h2, h, BitVec.slt_eq_decide]
 
-theorem logicFlags_zf (a b : BitVec 64) : (logicFlags (a &&& b)).zf = (a &&& b == 0) := by
+theorem logicFlags_zf (a b : BitVec 64) (af : Bool) :
+    (logicFlags (a &&& b) af).zf = (a &&& b == 0) := by
   simp only [logicFlags]
   rw [beq_eq_decide, decide_eq_decide]
 
@@ -117,12 +118,12 @@ theorem evalCond_zNL_subFlags (a b : BitVec 64) :
     evalCond .zNL (subFlags a b) = !(a.slt b) := by
   simp only [evalCond, subFlags_nl]
 
-theorem evalCond_zE_logicFlags (a b : BitVec 64) :
-    evalCond .zE (logicFlags (a &&& b)) = (a &&& b == 0) := by
+theorem evalCond_zE_logicFlags (a b : BitVec 64) (af : Bool) :
+    evalCond .zE (logicFlags (a &&& b) af) = (a &&& b == 0) := by
   simp only [evalCond, logicFlags_zf]
 
-theorem evalCond_zNE_logicFlags (a b : BitVec 64) :
-    evalCond .zNE (logicFlags (a &&& b)) = !(a &&& b == 0) := by
+theorem evalCond_zNE_logicFlags (a b : BitVec 64) (af : Bool) :
+    evalCond .zNE (logicFlags (a &&& b) af) = !(a &&& b == 0) := by
   simp only [evalCond, logicFlags_zf]
 
 theorem evalCond_x64Cmp (operator : Cmp) (hnt : isTest operator = false) (a b : BitVec 64) :
@@ -137,8 +138,9 @@ theorem evalCond_x64Cmp (operator : Cmp) (hnt : isTest operator = false) (a b : 
   case notLower => simpa [x64Cmp, wordCmpHOL] using evalCond_zNB_subFlags a b
   case notTest => simp [isTest] at hnt
 
-theorem evalCond_x64Cmp_test (operator : Cmp) (ht : isTest operator = true) (a b : BitVec 64) :
-    evalCond (x64Cmp operator) (logicFlags (a &&& b)) = wordCmpHOL operator a b := by
+theorem evalCond_x64Cmp_test (operator : Cmp) (ht : isTest operator = true) (a b : BitVec 64)
+    (af : Bool) :
+    evalCond (x64Cmp operator) (logicFlags (a &&& b) af) = wordCmpHOL operator a b := by
   cases operator <;> simp_all [isTest, x64Cmp, wordCmpHOL, AndOp.and, bne,
     evalCond_zE_logicFlags, evalCond_zNE_logicFlags]
 
@@ -147,7 +149,7 @@ theorem evalCond_x64Cmp_test (operator : Cmp) (ht : isTest operator = true) (a b
 /-- The decoder recovers a `cmp`/`test` of two registers. -/
 theorem decode_binopCmp (zop : ZBinopName) (dst src : Nat) (hd : dst < 16) (hs : src < 16)
     (hz : zop = .zcmp ∨ zop = .ztest) :
-    decode (byteListReader (encodeInsn (.binopRR zop .z64 dst src))) =
+    decodeForm (byteListReader (encodeInsn (.binopRR zop .z64 dst src))) =
       some (.binopRR zop .z64 dst src, (encodeInsn (.binopRR zop .z64 dst src)).length) := by
   rcases hz with rfl | rfl
   · exact decode_binopRR_z64 .zcmp dst src hd hs (by decide)
@@ -314,7 +316,7 @@ theorem case_jumpCmp_reg (operator : Cmp) (source right : Nat) (target : BitVec 
       Flapjack.Compiler.Encoders.AsmSem.readReg]
     by_cases ht : isTest operator = true
     · simp only [ht, ite_true]
-      exact evalCond_x64Cmp_test operator ht (s1.regs source) (s1.regs right)
+      exact evalCond_x64Cmp_test operator ht (s1.regs source) (s1.regs right) _
     · have htf : isTest operator = false := by simpa using ht
       simp only [htf]
       exact evalCond_x64Cmp operator htf (s1.regs source) (s1.regs right)
@@ -455,12 +457,12 @@ theorem jumpCmpImmAux (operator : Cmp) (source : Nat) (value target : BitVec 64)
     (hlen : (x64Target.config.encode (.jumpCmp operator source (.imm value) target)).length = w)
     (hlen0 : w = len0 + 6)
     (hbrlen : (encodeInsn (.binopRI zop .z64 source value)).length = len0)
-    (hdec0 : decode (byteListReader (encodeInsn (.binopRI zop .z64 source value))) =
+    (hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI zop .z64 source value))) =
       some (.binopRI zop .z64 source value, len0))
     (himm : -(2^31 : Int) ≤ (target - BitVec.ofNat 64 w).toInt ∧
       (target - BitVec.ofNat 64 w).toInt < 2^31)
     (hjcclen : (encodeInsn (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 w))).length = 6)
-    (hjccdec : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+    (hjccdec : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
       (target - BitVec.ofNat 64 w)))) = some (.jcc (x64Cmp operator)
         (target - BitVec.ofNat 64 w), 6))
     (hflags : evalCond (x64Cmp operator)
@@ -687,7 +689,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
           (Flapjack.Compiler.Encoders.AsmSem.regImm (.imm value) s1) := by
       rw [ha]
       simp only [Flapjack.Compiler.Encoders.AsmSem.regImm, binopFlags]
-      exact evalCond_x64Cmp_test operator ht (s1.regs source) value
+      exact evalCond_x64Cmp_test operator ht (s1.regs source) value _
     have hw : w = (if source % 16 = 0 then 12 else 13) := by simp [hwdef, ht]
     by_cases hs0 : source % 16 = 0
     · have hw12 : w = 12 := by simp [hw, hs0]
@@ -695,7 +697,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
       have hbrlen : (encodeInsn (.binopRI .ztest .z64 source value)).length = 6 := by
         rw [hsrc0', encodeInsn_binopRI_test_rax value himm32.1 (by omega)]
         simp [binopRITestRaxBytes]
-      have hdec0 : decode (byteListReader (encodeInsn (.binopRI .ztest .z64 source value))) =
+      have hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI .ztest .z64 source value))) =
           some (.binopRI .ztest .z64 source value, 6) := by
         rw [hsrc0']
         exact decode_binopRI_test_rax value himm32.1 (by omega)
@@ -704,7 +706,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
         encodeInsn_jcc_long (x64Cmp operator) (target - 12)
           (x64Cmp_ne_zP operator) (x64Cmp_ne_zAlways operator)
           (cjump_offset_sub_twelve target hlo hhi).1 (cjump_offset_sub_twelve target hlo hhi).2
-      have hjccdec12 : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+      have hjccdec12 : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
           (target - BitVec.ofNat 64 12)))) =
           some (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 12), 6) :=
         decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)
@@ -730,7 +732,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
       have hbrlen : (encodeInsn (.binopRI .ztest .z64 source value)).length = 7 := by
         rw [encodeInsn_binopRI_test source hsrc.1 hne0 value himm32.1 (by omega)]
         simp [binopRITestBytes]
-      have hdec0 : decode (byteListReader (encodeInsn (.binopRI .ztest .z64 source value))) =
+      have hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI .ztest .z64 source value))) =
           some (.binopRI .ztest .z64 source value, 7) :=
         decode_binopRI_test source hsrc.1 hne0 value himm32.1 (by omega)
       have hjcclen13 : (encodeInsn (.jcc (x64Cmp operator)
@@ -738,7 +740,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
         encodeInsn_jcc_long (x64Cmp operator) (target - 13)
           (x64Cmp_ne_zP operator) (x64Cmp_ne_zAlways operator)
           (cjump_offset_sub_thirteen target hlo hhi).1 (cjump_offset_sub_thirteen target hlo hhi).2
-      have hjccdec13 : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+      have hjccdec13 : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
           (target - BitVec.ofNat 64 13)))) =
           some (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 13), 6) :=
         decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)
@@ -775,7 +777,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
         rw [encodeInsn_binopRI_83 .zcmp source hsrc.1 value (by decide)
           (by decide) h8]
         simp [binopRI83Bytes]
-      have hdec0 : decode (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
+      have hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
           some (.binopRI .zcmp .z64 source value, 4) :=
         decode_binopRI_83 .zcmp source hsrc.1 value (by decide) (by decide) h8
       have hjcclen10 : (encodeInsn (.jcc (x64Cmp operator)
@@ -783,7 +785,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
         encodeInsn_jcc_long (x64Cmp operator) (target - 10)
           (x64Cmp_ne_zP operator) (x64Cmp_ne_zAlways operator)
           (cjump_offset_sub_ten target hlo hhi).1 (cjump_offset_sub_ten target hlo hhi).2
-      have hjccdec10 : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+      have hjccdec10 : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
           (target - BitVec.ofNat 64 10)))) =
           some (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 10), 6) :=
         decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)
@@ -811,7 +813,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
           rw [hsrc0', encodeInsn_binopRI_rax .zcmp value (by decide) h8
             himm32.1 (by omega)]
           simp [binopRIRaxBytes]
-        have hdec0 : decode (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
+        have hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
             some (.binopRI .zcmp .z64 source value, 6) := by
           rw [hsrc0']
           exact decode_binopRI_rax .zcmp value (by decide) h8 himm32.1 (by omega)
@@ -820,7 +822,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
           encodeInsn_jcc_long (x64Cmp operator) (target - 12)
             (x64Cmp_ne_zP operator) (x64Cmp_ne_zAlways operator)
             (cjump_offset_sub_twelve target hlo hhi).1 (cjump_offset_sub_twelve target hlo hhi).2
-        have hjccdec12 : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+        have hjccdec12 : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
             (target - BitVec.ofNat 64 12)))) =
             some (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 12), 6) :=
           decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)
@@ -847,7 +849,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
           rw [encodeInsn_binopRI_81 .zcmp source hsrc.1 value (by decide)
             h8 hne0 himm32.1 (by omega)]
           simp [binopRI81Bytes]
-        have hdec0 : decode (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
+        have hdec0 : decodeForm (byteListReader (encodeInsn (.binopRI .zcmp .z64 source value))) =
             some (.binopRI .zcmp .z64 source value, 7) :=
           decode_binopRI_81 .zcmp source hsrc.1 value (by decide) h8 hne0
             himm32.1 (by omega)
@@ -856,7 +858,7 @@ theorem case_jumpCmp_imm (operator : Cmp) (source : Nat) (value target : BitVec 
           encodeInsn_jcc_long (x64Cmp operator) (target - 13)
             (x64Cmp_ne_zP operator) (x64Cmp_ne_zAlways operator)
             (cjump_offset_sub_thirteen target hlo hhi).1 (cjump_offset_sub_thirteen target hlo hhi).2
-        have hjccdec13 : decode (byteListReader (encodeInsn (.jcc (x64Cmp operator)
+        have hjccdec13 : decodeForm (byteListReader (encodeInsn (.jcc (x64Cmp operator)
             (target - BitVec.ofNat 64 13)))) =
             some (.jcc (x64Cmp operator) (target - BitVec.ofNat 64 13), 6) :=
           decode_jcc_long_other (x64Cmp operator) (x64Cmp_ne_zAlways operator)

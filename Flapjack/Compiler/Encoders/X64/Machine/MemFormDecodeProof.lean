@@ -94,14 +94,14 @@ theorem parseRM_memTail_noRex (b : BitVec 8) (reg base : Nat) (hb : base < 8)
   rw [byteListReader_append_lt _ tail j hj']
   simp only [memTail, List.cons_append, List.nil_append]
 
-/-- A successful `decodeMemForm` is the result of `decode`. -/
-theorem decode_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
-    (h : decodeMemForm r = some x) : decode r = some x := by
-  unfold decode
+/-- A successful `decodeMemForm` is the result of `decodeForm`. -/
+theorem decodeForm_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
+    (h : decodeMemForm r = some x) : decodeForm r = some x := by
+  unfold decodeForm
   rw [decodeNoRex_of_decodeMemForm r x h]
   exact h
 
-/-- `decode` of a 64-bit form: REX.W, opcode, operand, then any bytes. -/
+/-- `decodeForm` of a 64-bit form: REX.W, opcode, operand, then any bytes. -/
 theorem decode_memTail_z64 (op reg base : Nat) (hr : reg < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31)
     (tail r : List (BitVec 8)) (x : X64Insn × Nat)
@@ -109,8 +109,8 @@ theorem decode_memTail_z64 (op reg base : Nat) (hr : reg < 16) (hb : base < 16)
       memTail reg base disp ++ tail)
     (hx : memFormOfOpcode (byteListReader r) (byte op).toNat true (reg % 8) reg base disp
       (2 + (memTail reg base disp).length) = some x) :
-    decode (byteListReader r) = some x := by
-  apply decode_of_decodeMemForm
+    decodeForm (byteListReader r) = some x := by
+  apply decodeForm_of_decodeMemForm
   obtain ⟨p, hp, hreg, hrm, hlen, hmod5⟩ := parseRM_memTail_rex (byte (72 + (if 8 ≤ reg then 4 else 0) +
     (if 8 ≤ base then 1 else 0))) (byte op) reg base hb disp hlo hhi tail
   rw [← hl] at hp
@@ -139,8 +139,8 @@ theorem decode_memTail_z8 (op reg base : Nat) (hr : reg < 8) (hb : base < 16)
       memTail reg base disp ++ tail)
     (hx : memFormOfOpcode (byteListReader r) (byte op).toNat false reg reg base disp
       ((if 8 ≤ base then 1 else 0) + 1 + (memTail reg base disp).length) = some x) :
-    decode (byteListReader r) = some x := by
-  apply decode_of_decodeMemForm
+    decodeForm (byteListReader r) = some x := by
+  apply decodeForm_of_decodeMemForm
   have hmod : reg % 8 = reg := Nat.mod_eq_of_lt hr
   by_cases h8 : 8 ≤ base
   · obtain ⟨p, hp, hreg, hrm, hlen, hmod5⟩ :=
@@ -260,7 +260,7 @@ theorem encodeInsn_cmpMI8 (base : Nat) (disp imm : BitVec 64) (hb : base < 16)
 /-- `decode` recovers `cmp reg, qword [base+disp]`. -/
 theorem decode_cmpRM64 (reg base : Nat) (hr : reg < 16) (hb : base < 16)
     (disp : BitVec 64) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.cmpRM64 reg base disp))) =
+    decodeForm (byteListReader (encodeInsn (.cmpRM64 reg base disp))) =
       some (.cmpRM64 reg base disp, (encodeInsn (.cmpRM64 reg base disp)).length) := by
   rw [encodeInsn_cmpRM64 reg base hr hb disp hlo hhi]
   refine decode_memTail_z64 0x3B reg base hr hb disp hlo hhi [] _ _ rfl ?_
@@ -270,7 +270,7 @@ theorem decode_cmpRM64 (reg base : Nat) (hr : reg < 16) (hb : base < 16)
 /-- `decode` recovers `cmp qword [base+disp], reg`. -/
 theorem decode_cmpMR64 (base : Nat) (disp : BitVec 64) (reg : Nat) (hr : reg < 16)
     (hb : base < 16) (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.cmpMR64 base disp reg))) =
+    decodeForm (byteListReader (encodeInsn (.cmpMR64 base disp reg))) =
       some (.cmpMR64 base disp reg, (encodeInsn (.cmpMR64 base disp reg)).length) := by
   rw [encodeInsn_cmpMR64 base disp reg hr hb hlo hhi]
   refine decode_memTail_z64 0x39 reg base hr hb disp hlo hhi [] _ _ rfl ?_
@@ -281,7 +281,7 @@ theorem decode_cmpMR64 (base : Nat) (disp : BitVec 64) (reg : Nat) (hr : reg < 1
 theorem decode_movMI64 (base : Nat) (disp imm : BitVec 64) (hb : base < 16)
     (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31)
     (hilo : -(2^31 : Int) ≤ imm.toInt) (hihi : imm.toInt < 2^31) :
-    decode (byteListReader (encodeInsn (.movMI64 base disp imm))) =
+    decodeForm (byteListReader (encodeInsn (.movMI64 base disp imm))) =
       some (.movMI64 base disp imm, (encodeInsn (.movMI64 base disp imm)).length) := by
   rw [encodeInsn_movMI64 base disp imm hb hlo hhi hilo hihi]
   refine decode_memTail_z64 0xC7 0 base (by omega) hb disp hlo hhi _ _ _ rfl ?_
@@ -306,7 +306,7 @@ theorem decode_movMI64 (base : Nat) (disp imm : BitVec 64) (hb : base < 16)
 theorem decode_cmpMI8 (base : Nat) (disp imm : BitVec 64) (hb : base < 16)
     (hlo : -(2^31 : Int) ≤ disp.toInt) (hhi : disp.toInt < 2^31)
     (hi8 : -128 ≤ imm.toInt ∧ imm.toInt ≤ 127) :
-    decode (byteListReader (encodeInsn (.cmpMI8 base disp imm))) =
+    decodeForm (byteListReader (encodeInsn (.cmpMI8 base disp imm))) =
       some (.cmpMI8 base disp imm, (encodeInsn (.cmpMI8 base disp imm)).length) := by
   rw [encodeInsn_cmpMI8 base disp imm hb hlo hhi hi8]
   refine decode_memTail_z8 0x80 7 base (by omega) hb (by decide) disp hlo hhi _ _ _ rfl ?_
