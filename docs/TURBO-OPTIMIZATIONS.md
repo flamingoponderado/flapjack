@@ -610,6 +610,36 @@ are the same in every build.
   | `std` | 15.481 G | 15.147 G | −2.2% |
   | `mathlib` | 177.956 G | 174.041 G | −2.2% |
 
+### 18. A jump to a jump goes to the final target
+
+- **Files:** `Compiler/Backend/LabThread.lean` and `LabThread/Proofs/` (new), `LabToTarget/Compile.lean`.
+- **What.** If the first instruction after the target label of a `Jump` or `JumpCmp` is a `Jump`, the
+  target of that one is taken, and so on. Only these two change their label: `Call` and
+  `LocValue` produce code addresses, and the code and its labels stay where they are. The pass runs
+  in `lab_to_target`, after `filter_skip`.
+- **Loops of jumps.** A chain is followed for at most 32 steps. A jump whose chain is longer, so also every
+  jump into a loop of jumps, keeps its target.
+- **Proof.** `threadJumps_simulation`: the old code, given one more tick of the clock for each skipped
+  jump, has the same result and FFI state. `thread_semantics` turns that into equal semantics, with
+  the argument of the `filter_skip` proof, now a lemma of its own
+  (`LabProps/SemanticsOfClock.lean`). The labels need not be distinct: the map keeps the first of
+  two, as `loc_to_pc` does.
+- **Code that installs code.** With `Install`, a label could be defined again in the new code. Such a
+  program is left alone by the pass, and the theorems of `lab_to_target` (`semanticsCompile` and its two
+  lemmas) now ask for code without `Install`. HOL also allows `Install` without
+  shared-memory instructions. Pancake programs have no `Install` (`from_pan_to_lab_no_install`), so the
+  end-to-end theorems do not change.
+- **HOL correspondence.** `compile` and the three theorems lose their `@[hol]` tags.
+- **Origin.** A textbook optimization ("flow-of-control optimizations" in Aho, Sethi and Ullman's
+  *Compilers*); GCC and LLVM do it as part of their jump optimizations.
+- **Impact** (after item 17; con-panqueque's checker, one process):
+
+  | test | before | after | |
+  |---|---|---|---|
+  | `init` | 8.823 G | 8.777 G | −0.5% |
+  | `std` | 15.147 G | 15.070 G | −0.5% |
+  | `mathlib` | 174.041 G | 173.201 G | −0.5% |
+
 ### Considered and not done (fourth round)
 
 **Comparing with memory, scaled index, storing an immediate.** Not done, because each of them extends

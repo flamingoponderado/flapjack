@@ -4,7 +4,7 @@ public import Flapjack.Compiler.Backend.BackendPasses.WordOptimise
 public import Flapjack.Compiler.Backend.PresLang.Stack
 public import Flapjack.Compiler.Backend.PresLang.Lab
 public import Flapjack.Compiler.Backend.Backend
-public import Flapjack.Compiler.Backend.LabFilter
+public import Flapjack.Compiler.Backend.LabThread
 
 @[expose] public section
 
@@ -47,7 +47,7 @@ def captureStack (asm : AsmConfigExact 64) (config : Backend.Config)
     (StackToLab.isGenGc config.dataConf.gcKind) maxHeap sp BvlToBvi.initGlobalsLocation allocated
   let named := StackNames.compileHOL config.stackConf.regNames removed
   let lab := named.map (StackToLab.progToSectionHOL config.stackConf.layout)
-  ⟨stack, rawCall, allocated, removed, named, lab, LabFilter.filterSkip lab, bitmaps, wordConfig, frames, word.names⟩
+  ⟨stack, rawCall, allocated, removed, named, lab, LabThread.prepare lab, bitmaps, wordConfig, frames, word.names⟩
 
 /-- The captured labelled program is the ordinary stack-to-lab result. -/
 theorem captureStack_lab (asm : AsmConfigExact 64) (config : Backend.Config)

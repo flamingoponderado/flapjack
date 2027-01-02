@@ -36,7 +36,6 @@ as such.
 namespace Flapjack.Compiler.Backend.LabToTarget
 
 open Flapjack.Compiler.Backend.LabLang
-open Flapjack.Compiler.Backend.LabFilter
 open Flapjack.Compiler.Encoders.Asm
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Misc
@@ -183,7 +182,7 @@ def compileWithReason {width : Nat} [NeZero width] (asmConf : AsmConfigExact wid
     Except LabLoweringFailure (List (BitVec 8) × Config) :=
   match compile asmConf c secList with
   | some result => .ok result
-  | none => .error (diagnoseCompileLab asmConf c (filterSkip secList))
+  | none => .error (diagnoseCompileLab asmConf c (LabThread.prepare secList))
 
 /-- The located sibling succeeds exactly when `compile_lab_def` succeeds, with
 the same tuple; proved from the definition. -/

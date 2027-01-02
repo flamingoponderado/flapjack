@@ -10,12 +10,12 @@ namespace Flapjack.Compiler.Backend.LabToTarget
 open Flapjack Flapjack.Compiler.Backend.LabSem Flapjack.Compiler.Backend.LabProps
 open Flapjack.Compiler.Encoders.Asm Flapjack.Misc Flapjack.SemanticsPropsHOL
 
-/-- Full final Lab-to-target refinement with both original byte-aligned domains.
+/-- HOL `semantics_compile` (`lab_to_targetProofScript.sml`), for code that installs no code
+(see `semanticsCompileLemmaPrime`).
+Full final Lab-to-target refinement with both original byte-aligned domains.
 The target machine, projection and FFI host remain independent. The proof
 inherits the native evaluator's rational-cuts assumption (SOUNDNESS item 8).
 This pass theorem does not establish the still-open whole compiler composition. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "semantics_compile"
-  (words_as_type_indexed_bitvec)]
 theorem semanticsCompile {width : Nat} [NeZero width] {S Q : Type} {F : Type}
     (mc : MachineConfig width S Q) (ffi : HolFfiState F) (ms : S)
     (code : LabProgHOL width) (asmConf : AsmConfigExact width) (c cNext : Config)
@@ -35,7 +35,7 @@ theorem semanticsCompile {width : Nat} [NeZero width] {S Q : Type} {F : Type}
       (cNext.shmemExtra.map (fun rec => (rec.nbytes,
         HolAddr.addr rec.addrReg (BitVec.ofNat width rec.addrOff), rec.reg,
         BitVec.ofNat width rec.exitPc + mc.target.getPc ms))) ∧
-    noInstallOrNoShareMem code mc.ffiNames ∧
+    noInstall code ∧
     cbspace+bytes.length+ffiOffset*(i+3) < 2^width ∧
     (∀ ffis, c.ffiNames = some ffis → ∀ name ∈ ffis, ∃ s, name = .extCall s) →
     Flapjack.SemanticsPropsHOL.implementsPrimeHOL true (machineSemHOL mc ffi ms)

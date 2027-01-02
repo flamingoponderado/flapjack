@@ -14,11 +14,11 @@ public import Flapjack.Compiler.Backend.StackToLab.Compile
 /-!
 # `pan_to_target_compile_semantics` assembly, stage A1
 
-The `no_install_or_no_share_mem` and `compiler_oracle_ok` facts that the HOL proof
+The `compiler_oracle_ok` fact that the HOL proof
 of `pan_to_target_compile_semantics` (`pan_to_targetProofScript.sml:1331-1370`)
 derives for the lab program produced by `compile_prog_max`, before applying
-`lab_to_targetProof$semantics_compile`. These are intermediate steps of that single
-HOL proof, not separate HOL theorems, so they carry no `@[hol]` tag; each is
+`lab_to_targetProof$semantics_compile`. It is an intermediate step of that single
+HOL proof, not a separate HOL theorem, so it carries no `@[hol]` tag; it is
 stated over hypotheses that the top theorem itself provides.
 -/
 
@@ -26,26 +26,6 @@ namespace Flapjack.Pancake.Proofs.PanToTarget
 
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.LabToTarget Flapjack.Pancake.PanLang
-
-/-- The lab program of the Pancake pipeline is `no_install`, hence
-`no_install_or_no_share_mem` for any FFI-name list (HOL proof lines 1331-1338,
-via the reviewed `from_pan_to_lab_no_install`). -/
-theorem panToTargetNoInstallOrNoShareMem {width : Nat} [NeZero width]
-    (panCode : List (DeclHOL width)) (ac : AsmConfigExact width) (isa : AsmArchitecture)
-    (wprog0 : List (Nat × Nat × WordLangProgHOL (BitVec width)))
-    (wc : WordToWord.Config) (col : List (Option (Spt Nat)))
-    (wprog : List (Nat × Nat × WordLangProgHOL (BitVec width))) (bm : List (BitVec width))
-    (wconf : WordToStack.Native.Config) (fs : List Nat)
-    (p : List (Nat × StackLang.HolProg width))
-    (scc : StackToLab.Config) (dc : DataToWord.Config) (lim regc : Nat)
-    (off : BitVec width × BitVec width) (ffis : List HolFfiName)
-    (h : ((functionsHOL panCode).map Prod.fst).Nodup ∧ ac.isa ≠ .ag32 ∧
-      panToWordCompileProgHOL isa panCode = wprog0 ∧
-      WordToWord.compile wc ac wprog0 = (col, wprog) ∧
-      WordToStack.Native.compileNative ac false wprog = (bm, wconf, fs, p)) :
-    noInstallOrNoShareMem (StackToLab.compile scc dc lim regc off p) ffis :=
-  Or.inr (from_pan_to_lab_no_install panCode ac isa wprog0 wc col wprog bm wconf fs p
-    scc dc lim regc off h)
 
 /-- `compiler_oracle_ok` for the constant oracle of the HOL proof (lines 1340-1368):
 every oracle entry is the final lab configuration with the empty

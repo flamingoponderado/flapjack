@@ -3983,6 +3983,8 @@ import Flapjack.Misc.OptMmapCong
 import Flapjack.Misc.ListSubset
 import Flapjack.Compiler.Backend.LabLang
 import Flapjack.Compiler.Backend.LabFilter
+import Flapjack.Compiler.Backend.LabThread
+import Flapjack.Compiler.Backend.LabThread.Proofs.CodeProperties
 import Flapjack.Compiler.Backend.LabToTarget.Compile
 import Flapjack.Compiler.Backend.LabToTarget.PaddingLength
 import Flapjack.Compiler.Backend.LabToTarget.RemoveLabels

@@ -13,8 +13,8 @@ public import Flapjack.Compiler.Backend.Backend
 # Executed Lab-to-target route through the reviewed `lab_to_target$compile`
 
 The executed RV64 image is produced by the reviewed
-`LabToTarget.compile` (`lab_to_target$compile_def`: `filter_skip`,
-`remove_labels`, `prog_to_bytes`, `get_shmem_info` and the configuration
+`LabToTarget.compile` (`lab_to_target$compile_def`: `filter_skip`, here with
+`LabThread.thread` after it, `remove_labels`, `prog_to_bytes`, `get_shmem_info` and the configuration
 update) with the exact native `riscv_config` and the original
 `riscv_lab_conf`. The executed Lab program is decoded to the native section
 carrier by the existing `ExecutedCodec.programFromExecuted?`; a codec failure is

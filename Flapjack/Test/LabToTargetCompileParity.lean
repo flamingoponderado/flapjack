@@ -1,11 +1,13 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFilter
+public import Flapjack.Compiler.Backend.LabThread
 public import Flapjack.Compiler.Backend.LabToTarget.Compile
 public import Flapjack.Misc.ListSubset
 public import Flapjack.Test.LabToTargetRemoveLabelsParity
 public import Flapjack.Test.Fixtures.LabToTarget
 import all Flapjack.Compiler.Backend.LabFilter
+import all Flapjack.Compiler.Backend.LabThread
 import all Flapjack.Compiler.Backend.LabToTarget.Compile
 import all Flapjack.Misc.ListSubset
 import all Flapjack.Test.LabToTargetRemoveLabelsParity
@@ -117,6 +119,11 @@ private theorem hRemoveCall : removeLabels 0 cfg 10 .ln [] callCode = none := by
 private theorem hFilter : filterSkip (width := 64) compileSkipCode = loopCode := by
   decide +kernel
 
+/-- `compile` also threads jumps, which HOL's does not; this program is a loop of one jump,
+so nothing changes and the HOL observation stays valid. -/
+private theorem hPrepare : Flapjack.Compiler.Backend.LabThread.prepare (width := 64) compileSkipCode = loopCode := by
+  decide +kernel
+
 -- ListSubsetTrue
 example : listSubset [1, 2] [2, 3, 1] = true := by decide +kernel
 
@@ -185,7 +192,7 @@ example : compileLab cfg (mkCfg none) callCode = none := by
 
 -- CompileSkip
 example : compile cfg lcfg compileSkipCode = loopResult := by
-  simp only [compile, compileLab, mkCfg, lcfg, hFilter, hFind, hRemove, hProg, hSymbols,
+  simp only [compile, compileLab, mkCfg, lcfg, hPrepare, hFind, hRemove, hProg, hSymbols,
     hShmem]
   rfl
 

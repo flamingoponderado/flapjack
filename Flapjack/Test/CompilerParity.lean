@@ -21,6 +21,7 @@ import Flapjack.Test.Mips32Encoding
 import Flapjack.Test.Arm8Parity
 import Flapjack.Test.X64Parity
 import Flapjack.Test.UnalignedLoad
+import Flapjack.Test.LabThread
 import Flapjack.Test.Arm8Encoding
 import Flapjack.Test.Mips32Run
 import Flapjack.Test.WordToStackStoreConstsCaller

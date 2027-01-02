@@ -36,7 +36,7 @@ open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.LabToTarget Flapjack.Pancake.PanLang
 
 /-- Stage A4 of the HOL proof (lines 1316-1440): `semantics_compile` for the initial
-lab state, with `no_install_or_no_share_mem` (A1), `compiler_oracle_ok` (A1),
+lab state, with `no_install` (`from_pan_to_lab_no_install`), `compiler_oracle_ok` (A1),
 `good_code` (A2, as a premise), `compile_lab_IMP_mmio_pcs_min_index` and
 `pan_installed`'s `good_init_state`, MMIO and code-buffer facts. -/
 theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : Type}
@@ -105,9 +105,9 @@ theorem panToTargetMachineLabOfGoodCode {width : Nat} [NeZero width] {S Q σ : T
   obtain ⟨hshm, hmmioI, hbound⟩ := hmmio i hi
   have horacle := panToTargetCompilerOracleOk (layout := c.stackConf.layout) mc.target.config c.labConf ltconf _ bytes
     mc.ffiNames regNames c.stackConf.jump mc.target.config.addrOffset sp hlab hpos hffi
-  have hnis := panToTargetNoInstallOrNoShareMem panCode mc.target.config mc.target.config.isa _
+  have hnis := from_pan_to_lab_no_install panCode mc.target.config mc.target.config.isa _
     c.wordToWordConf col wprog bitmaps wconf fs p c.stackConf c.dataConf maxHeap sp
-    mc.target.config.addrOffset mc.ffiNames ⟨hnodup, hisa, rfl, hwtw, hwts⟩
+    mc.target.config.addrOffset ⟨hnodup, hisa, rfl, hwtw, hwts⟩
   exact semanticsCompile mc ffi ms _ mc.target.config c.labConf ltconf bytes cbspace i t m
     (fun w => heapStackDm w || bitmapsDm w) sdm _
     ⟨hmc, fun _ => horacle, by rw [hlabels]; exact hgc, rfl, hlabels, hpos, hlab, hffi, hgi, hi,

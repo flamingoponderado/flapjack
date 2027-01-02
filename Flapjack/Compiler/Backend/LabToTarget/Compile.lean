@@ -1,6 +1,6 @@
 module
 
-public import Flapjack.Compiler.Backend.LabFilter
+public import Flapjack.Compiler.Backend.LabThread
 public import Flapjack.Compiler.Backend.LabToTarget.RemoveLabels
 public import Flapjack.Compiler.Backend.LabToTarget.ShmemInfo
 public import Flapjack.Compiler.Encoders.Asm
@@ -13,16 +13,17 @@ public import Flapjack.HolRef
 @[expose] public section
 
 /-!
-# Faithful Cake `compile_lab`/`compile` (`lab_to_targetScript.sml`)
+# Cake `compile_lab`/`compile` (`lab_to_targetScript.sml`)
 
-Exact definitions from `cakeml/compiler/backend/lab_to_targetScript.sml:358-478`.
+Definitions from `cakeml/compiler/backend/lab_to_targetScript.sml:358-478`, exact but for `compile`.
 The `config` record holds the label map, section positions/lengths, byte
 position, initial clock, FFI name list, extra shared-memory records and hash
 size. `compile_lab` collects the program's current FFI names, checks the
 supplied `ffi_names` against them with `list_subset`, runs `remove_labels`,
 converts the result to bytes with `prog_to_bytes`, gathers shared-memory records
 with `get_shmem_info`, and finally updates the config. `compile` filters skip
-instructions with `filter_skip` and delegates to `compile_lab`.
+instructions with `filter_skip` and delegates to `compile_lab`; not in the original, it also
+lets a jump to a jump go to the final target in between.
 
 Only the linked `Line`/`Section` carrier's position field is a type-indexed HOL
 `'a word`; `compile_lab`/`compile` translate it to the positive-width
@@ -36,7 +37,6 @@ carries no type-indexed word (its `shmem_info_num` byte sizes are the fixed HOL
 namespace Flapjack.Compiler.Backend.LabToTarget
 
 open Flapjack.Compiler.Backend.LabLang
-open Flapjack.Compiler.Backend.LabFilter
 open Flapjack.Compiler.Encoders.Asm
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Misc
@@ -96,15 +96,14 @@ def compileLab {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
     | none => none
   else none
 
-/-- Exact HOL `lab_to_target$compile_def` (`lab_to_targetScript.sml:478`):
-`compile asm_conf c sec_list = compile_lab asm_conf c (filter_skip sec_list)`. -/
-@[hol "cakeml/compiler/backend/lab_to_targetScript.sml" "compile_def"
-  (words_as_type_indexed_bitvec)]
+/-- HOL `lab_to_target$compile_def` (`lab_to_targetScript.sml:478`) is
+`compile asm_conf c sec_list = compile_lab asm_conf c (filter_skip sec_list)`. Here a jump to
+a jump also goes to the final target (`LabThread.prepare`), so this is not that definition. -/
 def compile {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
     (c : Config)
     (secList : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
     Option (List (BitVec 8) × Config) :=
-  compileLab asmConf c (filterSkip secList)
+  compileLab asmConf c (LabThread.prepare secList)
 
 end Flapjack.Compiler.Backend.LabToTarget
