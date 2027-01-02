@@ -84,9 +84,10 @@ theorem pan_installed_imp_installed {width : Nat} [NeZero width] {S Q : Type}
 
 /-- `panInstalled` without the five equations on the first words of the heap. They hold the
     addresses of the bitmaps, of the bitmap buffer and of the code buffer, and the startup code
-    that Pancake exports does not write them. Flapjack-only, HOL has no such definition: a
-    compiled Pancake program without a garbage collector does not use these words, see
-    `panToTargetCompileSemanticsWords`. -/
+    that Pancake exports does not write them. Flapjack-only, HOL has no such definition: the
+    code of a Pancake program compiled without a garbage collector does not rely on these words
+    as bitmap or buffer pointers, see `panToTargetCompileSemanticsWords`. The program may still
+    read them as ordinary input. -/
 def panInstalledWords {width : Nat} [NeZero width] {S Q : Type} (bytes : List (BitVec 8))
     (cbspace : Nat) (bitmaps : List (BitVec width)) (dataSp : Nat)
     (ffiNames : Option (List HolFfiName)) (regs : Nat × Nat) (mc : MachineConfig width S Q)

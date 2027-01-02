@@ -16,9 +16,10 @@ not write them. `panToTargetCompileSemanticsWords` has the conclusion of
 `pan_to_target_compile_semantics` without this requirement (`panInstalledWords`), for a compiler
 configuration without a garbage collector, as in Pancake's `compile_pancake`.
 
-A compiled Pancake program does not use these words: its code satisfies `noBitmapsCode`. So its
-semantics is the same as the semantics from an initial state where the store slots of the
-bitmaps and the buffers hold correct values.
+The compiled code does not rely on these words as bitmap or buffer pointers: it satisfies
+`noBitmapsCode`. The program may still read them as ordinary input. So its semantics is the same
+as the semantics from an initial state where the store slots of the bitmaps and the buffers hold
+correct values.
 
 These declarations are Flapjack-only: HOL's theorem has the stronger assumption.
 -/
