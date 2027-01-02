@@ -24,7 +24,7 @@ def liftKey {ι κ ν : Type} (cmp : ι → κ → Ordering) (kvs : Set (ι × �
     Set (Set κ × ν) :=
   Set.image (fun p : ι × ν => (keySet cmp p.1, p.2)) kvs
 
-private theorem mem_fmapToAlist {α β : Type} (fm : HolFiniteMapExact α β)
+theorem mem_fmapToAlist {α β : Type} (fm : HolFiniteMapExact α β)
     (p : α × β) :
     p ∈ Flapjack.fmapToAlist fm ↔ fm.lookup p.1 = some p.2 := by
   obtain ⟨keys, hkeys⟩ := fm.finiteSupport

@@ -184682,6 +184682,52 @@
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_lem2",
+  "hol_line": 3370,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "compareLem2",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against compare_lem2_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3370-3490, local theorem): HOL quantifies cmp1 : α → α → ordering, cmp2 : β → β → ordering, n : num, l1 l2 : (α # β) list and assumes one conjunction good_cmp cmp1 ∧ good_cmp cmp2 ∧ (∀ k, (absence in both lists) ∨ (existence of related entries)) ∧ SORTED ... l2 ∧ SORTED ... l1 ∧ n ≤ LENGTH l1 ∧ n ≤ LENGTH l2 ∧ LIST_REL ... (TAKE n l1) (TAKE n l2) ∧ n ≠ LENGTH l1, concluding n ≠ LENGTH l2 ∧ the pair relation at EL n l1 and EL n l2. Lean keeps the binder order cmp1, cmp2, n, l1, l2, independent α β, one conjunction premise, keySet, holSorted, List.Forall₂, take, holEl rendering EL under the bounds, and pairCmp with Ordering.eq. Nonempty α and Nonempty β render HOL inhabitedness for holEl and are recorded in total_function_inhabitants. The proof extends the take prefix to index n using sorted uniqueness, the key-class property and strictSortedEqEl. Length note: HOL is 121 lines (3370-3490); Lean is 168 lines plus 101 lines of new helpers written for it (269 total, about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_thm1",
+  "hol_line": 3247,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "compareThm1",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "total_function_inhabitants": ["β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against compare_thm1_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3247-3301, local theorem): HOL quantifies cmp1 : α → α → ordering, cmp2 : β → β → ordering, t1 t2 : (α, β) balanced_map and assumes one conjunction good_cmp cmp1 ∧ good_cmp cmp2 ∧ invariant cmp1 t1 ∧ invariant cmp1 t2 ∧ compare cmp1 cmp2 t1 t2 = Equal, concluding fmap_rel (λ x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2). Lean keeps binder order cmp1, cmp2, t1, t2 and the single conjunction premise, renders compare and to_fmap through the reviewed definitions, and uses the Prop-valued fmapRel with canonical finite maps. to_fmap is recorded by the reviewed result-observation producer. Nonempty β renders HOL FAPPLY through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof uses list_cmp_equal_list_rel, toAscList_thm and liftKey lookup membership. Length note: HOL is 55 lines (3247-3301); Lean is 69 lines plus 113 lines of shared new helpers in this group (182 total, about 3.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_thm2",
+  "hol_line": 3492,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "compareThm2",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "total_function_inhabitants": ["β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against compare_thm2_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3492-3547, local theorem): HOL quantifies cmp1 : α → α → ordering, cmp2 : β → β → ordering, t1 t2 : (α, β) balanced_map and assumes one conjunction good_cmp cmp1 ∧ good_cmp cmp2 ∧ invariant cmp1 t1 ∧ invariant cmp1 t2 ∧ fmap_rel (λ x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2), concluding compare cmp1 cmp2 t1 t2 = Equal. Lean keeps the binder order cmp1, cmp2, t1, t2 and the single conjunction premise, renders fmap_rel and to_fmap through the reviewed definitions, and uses the canonical finite maps. to_fmap is recorded by the reviewed result-observation producer. Nonempty β renders HOL FAPPLY through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof derives the key-class property from fmap_rel lookups, uses compareLem2 with a swapped-list case for length equality, and applies listRelThm to the ascending lists. Length note: HOL is 56 lines (3492-3547); Lean is 81 lines plus 98 lines of shared helpers in this group (179 total, about 3.2x, disclosed over 2x); compareLem2 is counted in its own row."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_thm",
+  "hol_line": 3549,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "compareThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "total_function_inhabitants": ["β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against compare_thm_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3549-3561): HOL quantifies cmp1 : α → α → ordering, cmp2 : β → β → ordering, t1 t2 : (α, β) balanced_map and assumes good_cmp cmp1 ∧ good_cmp cmp2 ∧ invariant cmp1 t1 ∧ invariant cmp1 t2, concluding (compare cmp1 cmp2 t1 t2 = Equal ⇔ fmap_rel (λ x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2)). Lean keeps the binder order, the single conjunction premise and the iff direction; to_fmap is recorded by the reviewed result-observation producer, and Nonempty β renders HOL FAPPLY through the tagged producer fmapRel with total_function_inhabitants recorded via inherited_from fmapRel. The proof applies compareThm1 and compareThm2. Length note: HOL is 13 lines (3549-3561); Lean is 18 lines (about 1.4x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
   "hol_name": "EXT2",
   "hol_line": 3062,
   "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",

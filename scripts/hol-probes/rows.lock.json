@@ -84,7 +84,7 @@
     {"bytes": 2094, "out": "balanced_map_balance_arithmetic_probe.out", "rows": 23, "sha256": "c3e55b717027c5b017dae318e08fae3b1483f6871ceccbb9871f10a79ec64ec4"},
     {"bytes": 4048, "out": "balanced_map_balance_prime_typed_probe.out", "rows": 4, "sha256": "f6e1b670e122c3cfcc549204ae6df331f5f581cd82030aa2457b51fd1b8873ac"},
     {"bytes": 726, "out": "balanced_map_cardinality_correct_probe.out", "rows": 14, "sha256": "1fa9a92252e30b98bcdcc24971d3abcb8ef5d557bdb33e94fa19ee26b6602bba"},
-    {"bytes": 1713, "out": "balanced_map_compare_local_typed_probe.out", "rows": 9, "sha256": "c4bc2c379fdcb5167233d248af8cf1d8f2f51ed7376c056422b37c692300e900"},
+    {"bytes": 3696, "out": "balanced_map_compare_local_typed_probe.out", "rows": 13, "sha256": "99ac5c9f2ed57d4b3d718de8fd46da751bd8e9e17fe785b76f7d73d3f3e21217"},
     {"bytes": 2180, "out": "balanced_map_compare_submap_typed_probe.out", "rows": 5, "sha256": "922fe7a2d522fa53a2dd997d00cf6cc74097a8e61713cf8a42fab00e722acf67"},
     {"bytes": 637, "out": "balanced_map_core_probe.out", "rows": 14, "sha256": "47179c9717b562452997b489ace337d08d9cbbb1332ac76280c8492572483101"},
     {"bytes": 540, "out": "balanced_map_core_theorems_typed_probe.out", "rows": 3, "sha256": "3e0d727e8d222fc4abfb772635eee2868826328316e120d2dfe6f86335f4d48e"},

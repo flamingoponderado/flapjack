@@ -58,4 +58,54 @@ val _ = emit_term "every_filter_typed"
     ==>
     every f (filterWithKey f t)``;
 
+val _ = emit_term "compare_lem2_typed" ``!cmp1 cmp2 n l1 l2.
+  good_cmp cmp1 /\
+  good_cmp cmp2 /\
+  (!k.
+    (!y p_1' y' p_1''.
+       (k <> key_set cmp1 p_1' \/ ~MEM (p_1',y) l1) /\
+       (k <> key_set cmp1 p_1'' \/ ~MEM (p_1'',y') l2)) \/
+    (?x y p_1' p_1''.
+      (k = key_set cmp1 p_1' /\ MEM (p_1',x) l1) /\
+      (k = key_set cmp1 p_1'' /\ MEM (p_1'',y) l2) /\ cmp2 x y = Equal)) /\
+  SORTED (\(x,y) (x',y'). cmp1 x x' = Less) l2 /\
+  SORTED (\(x,y) (x',y'). cmp1 x x' = Less) l1 /\
+  n <= LENGTH l1 /\
+  n <= LENGTH l2 /\
+  LIST_REL (\(p1,p2) (p1',p2'). pair_cmp cmp1 cmp2 (p1,p2) (p1',p2') = Equal)
+    (TAKE n l1) (TAKE n l2) /\
+  n <> LENGTH l1
+  ==>
+  n <> LENGTH l2 /\
+  (\(p1,p2) (p1',p2'). pair_cmp cmp1 cmp2 (p1,p2) (p1',p2') = Equal)
+    (EL n l1) (EL n l2)``;
+
+val _ = emit_term "compare_thm1_typed" ``!cmp1 cmp2 t1 t2.
+  good_cmp cmp1 /\
+  good_cmp cmp2 /\
+  invariant cmp1 t1 /\
+  invariant cmp1 t2 /\
+  compare cmp1 cmp2 t1 t2 = Equal
+  ==>
+  fmap_rel (\x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2)``;
+
+val _ = emit_term "compare_thm2_typed" ``!cmp1 cmp2 t1 t2.
+  good_cmp cmp1 /\
+  good_cmp cmp2 /\
+  invariant cmp1 t1 /\
+  invariant cmp1 t2 /\
+  fmap_rel (\x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2)
+  ==>
+  compare cmp1 cmp2 t1 t2 = Equal``;
+
+val _ = emit_term "compare_thm_typed" ``!cmp1 cmp2 t1 t2.
+  good_cmp cmp1 /\
+  good_cmp cmp2 /\
+  invariant cmp1 t1 /\
+  invariant cmp1 t2
+  ==>
+  (compare cmp1 cmp2 t1 t2 = Equal
+   <=>
+   fmap_rel (\x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2))``;
+
 val _ = OS.Process.exit OS.Process.success;
