@@ -1,0 +1,40 @@
+(* Typed captures for balanced_map comparison local lemmas and compare_good_cmp. *)
+load "balanced_mapTheory";
+open HolKernel Parse boolLib bossLib;
+open balanced_mapTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = show_types := true;
+
+fun emit_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
+val _ = emit_term "compare_good_cmp_typed" ``!cmp1 cmp2.
+  good_cmp cmp1 /\ good_cmp cmp2 ==> good_cmp (compare cmp1 cmp2)``;
+
+val _ = emit_term "NONE_lem_typed" ``x = NONE <=> ~(?y. x = SOME y)``;
+
+val _ = emit_term "pair_cmp_lem_typed" ``!cmp1 cmp2.
+  pair_cmp cmp1 cmp2 (x1,x2) (y1,y2) = Equal <=>
+    cmp1 x1 y1 = Equal /\ cmp2 x2 y2 = Equal``;
+
+val _ = emit_term "strict_sorted_unique_typed" ``!cmp l x1 y1 x2 y2.
+  good_cmp cmp /\
+  SORTED (\(x,y) (x',y'). cmp x x' = Less) l /\
+  MEM (x1,y1) l /\
+  MEM (x2,y2) l /\
+  cmp x1 x2 = Equal
+  ==>
+  x1 = x2 /\ y1 = y2``;
+
+val _ = emit_term "strict_sorted_eq_el_typed" ``!cmp l m n.
+  good_cmp cmp /\
+  SORTED (\(x,y) (x',y'). cmp x x' = Less) l /\
+  cmp (FST (EL m l)) (FST (EL n l)) = Equal /\
+  m < LENGTH l /\
+  n < LENGTH l
+  ==>
+  m = n``;
+
+val _ = emit_term "EXT2_typed" ``!s1 s2.
+  s1 = s2 <=> (!k v. (k,v) IN s1 <=> (k,v) IN s2)``;
+
+val _ = OS.Process.exit OS.Process.success;

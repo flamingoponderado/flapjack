@@ -14972,6 +14972,14 @@ run_probe balanced_map_submap_theorems_typed_probeScript.sml \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map comparison local lemmas and compare_good_cmp.
+run_probe balanced_map_compare_local_typed_probeScript.sml \
+  balanced_map_compare_local_typed_probe.out \
+  compare_good_cmp_typed NONE_lem_typed pair_cmp_lem_typed \
+  strict_sorted_unique_typed strict_sorted_eq_el_typed EXT2_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed capture for balanced_map's fromList_thm.
 run_probe balanced_map_fromlist_thm_typed_probeScript.sml \
   balanced_map_fromlist_thm_typed_probe.out \

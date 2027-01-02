@@ -2743,6 +2743,7 @@ import Flapjack.Misc.BalancedMap.FoldCorrect
 import Flapjack.Misc.BalancedMap.FromListCorrect
 import Flapjack.Misc.BalancedMap.MapKeysCorrect
 import Flapjack.Misc.BalancedMap.SubmapCorrect
+import Flapjack.Misc.BalancedMap.CompareCorrect
 import Flapjack.Misc.BalancedMap.PrelimCorrect
 import Flapjack.Misc.BalancedMap.KeySets
 import Flapjack.Misc.BalancedMap.Rotations

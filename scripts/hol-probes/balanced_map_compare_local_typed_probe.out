@@ -1,0 +1,6 @@
+compare_good_cmp_typed=∀(cmp1 :α -> α -> ordering) (cmp2 :β -> β -> ordering). good_cmp cmp1 ∧ good_cmp cmp2 ⇒ good_cmp (compare cmp1 cmp2)
+NONE_lem_typed=(x :α option) = (NONE :α option) ⇔ ¬∃(y :α). x = SOME y
+pair_cmp_lem_typed=∀(cmp1 :α -> β -> ordering) (cmp2 :γ -> δ -> ordering). pair_cmp cmp1 cmp2 ((x1 :α),(x2 :γ)) ((y1 :β),(y2 :δ)) = Equal ⇔ cmp1 x1 y1 = Equal ∧ cmp2 x2 y2 = Equal
+strict_sorted_unique_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list) (x1 :α) (y1 :β) (x2 :α) (y2 :β). good_cmp cmp ∧ SORTED (λ((x :α),(y :β)) ((x' :α),(y' :β)). cmp x x' = Less) l ∧ MEM (x1,y1) l ∧ MEM (x2,y2) l ∧ cmp x1 x2 = Equal ⇒ x1 = x2 ∧ y1 = y2
+strict_sorted_eq_el_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list) (m :num) (n :num). good_cmp cmp ∧ SORTED (λ((x :α),(y :β)) ((x' :α),(y' :β)). cmp x x' = Less) l ∧ cmp (FST l❲m❳) (FST l❲n❳) = Equal ∧ m < LENGTH l ∧ n < LENGTH l ⇒ m = n
+EXT2_typed=∀(s1 :α # β -> bool) (s2 :α # β -> bool). s1 = s2 ⇔ ∀(k :α) (v :β). (k,v) ∈ s1 ⇔ (k,v) ∈ s2

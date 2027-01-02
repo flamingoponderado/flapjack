@@ -184084,5 +184084,41 @@
   "lean_name": "listCmpEqualListRel",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against list_cmp_equal_list_rel_typed in scripts/hol-probes/comparison_order_theorems_typed_probe.out (comparisonScript.sml:432-442): HOL quantifies cmp : α → β → ordering, l1 : α list, l2 : β list with independent α, β and states list_cmp cmp l1 l2 = Equal ⇔ LIST_REL (λ x y. cmp x y = Equal) l1 l2. Lean keeps the binder order cmp, l1, l2 and independent types, renders list_cmp by listCompare, Equal by Ordering.eq and LIST_REL by List.Forall₂ with the same pointwise comparator-equality predicate. The proof inducts on l1 and splits on l2 and the head comparison. No qualifier applies. Length note: HOL is 11 lines (432-442); Lean is 18 lines (about 1.6x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_good_cmp",
+  "hol_line": 3232,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "compareGoodCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against compare_good_cmp_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3232-3246): HOL quantifies cmp1 : α → α → ordering and cmp2 : β → β → ordering, assumes one conjunction good_cmp cmp1 ∧ good_cmp cmp2, and concludes good_cmp (compare cmp1 cmp2). Lean keeps the binder order cmp1, cmp2, h, independent α, β, the single conjunction premise, the reviewed compare definition over balanced maps and toAscList, and derives all seven goodCmp clauses from listCmpGood and pairCmpGood on the ascending association lists. No qualifier applies. Length note: HOL is 15 lines (3232-3246); Lean is 60 lines (about 4x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "NONE_lem",
+  "hol_line": 3303,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "noneLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against NONE_lem_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3303-3308, local theorem): HOL has free x : α option and states x = NONE ⇔ ¬∃ y : α, x = SOME y. Lean keeps the free-variable order as the explicit binder x with implicit α, renders NONE/SOME as none/some and the existential negation unchanged. No qualifier applies. Length note: HOL is 6 lines; Lean is 7 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "pair_cmp_lem",
+  "hol_line": 3310,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "pairCmpLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against pair_cmp_lem_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3310-3315, local theorem): HOL quantifies cmp1 : α → β → ordering, cmp2 : γ → δ → ordering and has free pairs (x1 : α, x2 : γ) and (y1 : β, y2 : δ), stating pair_cmp cmp1 cmp2 (x1,x2) (y1,y2) = Equal ⇔ cmp1 x1 y1 = Equal ∧ cmp2 x2 y2 = Equal. Lean keeps the explicit-then-free binder order cmp1, cmp2, x1, x2, y1, y2 with four independent types, renders pair_cmp by pairCmp, products by Prod pairs, and Equal by Ordering.eq; the proof splits on cmp1 x1 y1. No qualifier applies. Length note: HOL is 6 lines; Lean is 11 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "EXT2",
+  "hol_line": 3062,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "ext2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against EXT2_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3062-3070, local theorem): HOL quantifies s1, s2 : (α # β) -> bool and states s1 = s2 ⇔ ∀ k v, (k,v) ∈ s1 ⇔ (k,v) ∈ s2. Lean keeps the binder order s1, s2 and independent types α, β, renders the HOL boolean set as Set (α × β), pair membership as (k,v) ∈ s, and proves extensionality by destructing a pair. No qualifier applies. Length note: HOL is 9 lines; Lean is 12 lines (under 2x)."
 }
 ]
