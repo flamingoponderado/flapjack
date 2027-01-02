@@ -14977,6 +14977,7 @@ run_probe balanced_map_compare_local_typed_probeScript.sml \
   balanced_map_compare_local_typed_probe.out \
   compare_good_cmp_typed NONE_lem_typed pair_cmp_lem_typed \
   strict_sorted_unique_typed strict_sorted_eq_el_typed EXT2_typed \
+  all_distinct_up_to_def_typed FLOOKUP_EXT_prime_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 

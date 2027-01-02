@@ -7,6 +7,15 @@ val _ = show_types := true;
 
 fun emit_term label tm = (print (label ^ "="); print_term tm; print "\n");
 
+fun capture label _ tm = emit_term label tm;
+
+fun emit_exported label name =
+  case DB.lookup {Thy="balanced_map",Name=name} of
+    NONE => raise Fail ("missing export " ^ name)
+  | SOME (th,_) => (print (label ^ "=");
+      app (fn h => (print_term h; print " ==> ")) (hyp th);
+      print_term (concl th); print "\n");
+
 val _ = emit_term "compare_good_cmp_typed" ``!cmp1 cmp2.
   good_cmp cmp1 /\ good_cmp cmp2 ==> good_cmp (compare cmp1 cmp2)``;
 
@@ -36,5 +45,10 @@ val _ = emit_term "strict_sorted_eq_el_typed" ``!cmp l m n.
 
 val _ = emit_term "EXT2_typed" ``!s1 s2.
   s1 = s2 <=> (!k v. (k,v) IN s1 <=> (k,v) IN s2)``;
+
+val _ = emit_exported "all_distinct_up_to_def_typed" "all_distinct_up_to_def";
+
+val _ = capture "FLOOKUP_EXT_prime_typed" "FLOOKUP_EXT'" ``!f1 f2.
+  f1 = f2 <=> (!x. FLOOKUP f1 x = FLOOKUP f2 x)``;
 
 val _ = OS.Process.exit OS.Process.success;

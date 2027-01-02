@@ -184120,5 +184120,24 @@
   "lean_name": "ext2",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against EXT2_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3062-3070, local theorem): HOL quantifies s1, s2 : (α # β) -> bool and states s1 = s2 ⇔ ∀ k v, (k,v) ∈ s1 ⇔ (k,v) ∈ s2. Lean keeps the binder order s1, s2 and independent types α, β, renders the HOL boolean set as Set (α × β), pair membership as (k,v) ∈ s, and proves extensionality by destructing a pair. No qualifier applies. Length note: HOL is 9 lines; Lean is 12 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "all_distinct_up_to_def",
+  "hol_line": 176,
+  "lean_path": "Flapjack/Misc/BalancedMap/AllDistinct.lean",
+  "lean_name": "allDistinctUpTo",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against all_distinct_up_to_def_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:176-180): HOL defines all_distinct_up_to cmp [] ⇔ T and all_distinct_up_to cmp (k::t) ⇔ (∀ k', cmp k k' = Equal ⇒ ¬MEM k' t) ∧ all_distinct_up_to cmp t. Lean defines allDistinctUpTo by the same two clauses, with cmp : α → α → Ordering, HOL's boolean T/∧/¬MEM rendered as True/∧/not-membership and the recursive call on the tail in the same order. No qualifier applies. Length note: HOL is 5 lines; Lean is 6 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "FLOOKUP_EXT'",
+  "hol_line": 1964,
+  "lean_path": "Flapjack/Misc/BalancedMap/LookupSemantics.lean",
+  "lean_name": "flookupExtPrime",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "reviewer": "Source comparison against FLOOKUP_EXT_prime_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:1964, local theorem FLOOKUP_EXT'): HOL has free f1, f2 : α |-> β and states f1 = f2 ⇔ ∀ x : α, FLOOKUP f1 x = FLOOKUP f2 x. Lean keeps the binder order f1, f2 with the canonical HolFiniteMapExact carrier, renders FLOOKUP by the map lookup and the universal pointwise equality unchanged; both map binders are bare relation-qualifier entries. The proof uses HOL-equality extensionality of the carrier. No other statement difference. Length note: HOL is one alias line (1964); Lean is 13 lines (about 1.0x excluding the alias proof script; disclosed)."
 }
 ]

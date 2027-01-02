@@ -56,4 +56,25 @@ theorem lookupThm {κ ν : Type} (cmp : κ → κ → Ordering)
         FUPDATE_HOL, hs, ite_false, HolFiniteMapExact.lookup_union, absent]
       exact hr
 
+/-- HOL `FLOOKUP_EXT'`: two finite maps are equal exactly when their lookups
+agree at every key.  Length note: HOL is 1 line (alias of FLOOKUP_EXT at
+1964); Lean is 13 lines (disclosed as infrastructure size). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "FLOOKUP_EXT'"
+  (fmap_as_finite_support_relation := [f1, f2])]
+theorem flookupExtPrime {α β : Type} (f1 : HolFiniteMapExact α β)
+    (f2 : HolFiniteMapExact α β) :
+    f1 = f2 ↔ ∀ x : α, f1.lookup x = f2.lookup x := by
+  constructor
+  · intro h x
+    subst h
+    rfl
+  · intro h
+    cases f1 with
+    | mk l1 s1 =>
+      cases f2 with
+      | mk l2 s2 =>
+        simp only [HolFiniteMapExact.mk.injEq]
+        funext x
+        exact h x
+
 end Flapjack.Misc.BalancedMap

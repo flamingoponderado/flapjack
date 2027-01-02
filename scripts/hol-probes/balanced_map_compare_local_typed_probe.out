@@ -4,3 +4,5 @@ pair_cmp_lem_typed=∀(cmp1 :α -> β -> ordering) (cmp2 :γ -> δ -> ordering).
 strict_sorted_unique_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list) (x1 :α) (y1 :β) (x2 :α) (y2 :β). good_cmp cmp ∧ SORTED (λ((x :α),(y :β)) ((x' :α),(y' :β)). cmp x x' = Less) l ∧ MEM (x1,y1) l ∧ MEM (x2,y2) l ∧ cmp x1 x2 = Equal ⇒ x1 = x2 ∧ y1 = y2
 strict_sorted_eq_el_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list) (m :num) (n :num). good_cmp cmp ∧ SORTED (λ((x :α),(y :β)) ((x' :α),(y' :β)). cmp x x' = Less) l ∧ cmp (FST l❲m❳) (FST l❲n❳) = Equal ∧ m < LENGTH l ∧ n < LENGTH l ⇒ m = n
 EXT2_typed=∀(s1 :α # β -> bool) (s2 :α # β -> bool). s1 = s2 ⇔ ∀(k :α) (v :β). (k,v) ∈ s1 ⇔ (k,v) ∈ s2
+all_distinct_up_to_def_typed=(∀(cmp :α -> α -> ordering). all_distinct_up_to cmp ([] :α list) ⇔ T) ∧ ∀(cmp :α -> α -> ordering) (k :α) (t :α list). all_distinct_up_to cmp (k::t) ⇔ (∀(k' :α). cmp k k' = Equal ⇒ ¬MEM k' t) ∧ all_distinct_up_to cmp t
+FLOOKUP_EXT_prime_typed=∀(f1 :α |-> β) (f2 :α |-> β). f1 = f2 ⇔ ∀(x :α). FLOOKUP f1 x = FLOOKUP f2 x
