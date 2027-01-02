@@ -14919,6 +14919,13 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map's toAscList correctness (task 273).
+run_probe balanced_map_to_asc_list_probeScript.sml balanced_map_to_asc_list_probe.out \
+  lift_key_def_typed toAscList_thm_typed MAP_FST_toAscList_typed \
+  MEM_toAscList_typed ALOOKUP_toAscList_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
 run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
   bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \

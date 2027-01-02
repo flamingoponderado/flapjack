@@ -1,0 +1,5 @@
+lift_key_def_typed=∀(cmp :γ -> α -> ordering) (kvs :γ # β -> bool). lift_key cmp kvs = IMAGE (λ((k :γ),(v :β)). (key_set cmp k,v)) kvs
+toAscList_thm_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). good_cmp cmp ∧ invariant cmp t ⇒ SORTED (λ((x :α),(y :β)) ((x' :α),(y' :β)). cmp x x' = Less) (toAscList t) ∧ lift_key cmp (set (toAscList t)) = set (fmap_to_alist (to_fmap cmp t))
+MAP_FST_toAscList_typed=good_cmp (cmp :α -> α -> ordering) ∧ invariant cmp (t :(α, β) balanced_map) ⇒ SORTED (λ(x :α) (y :α). cmp x y = Less) (MAP (FST :α # β -> α) (toAscList t)) ∧ FDOM (to_fmap cmp t) = IMAGE (key_set cmp) (set (MAP (FST :α # β -> α) (toAscList t)))
+MEM_toAscList_typed=good_cmp (cmp :α -> α -> ordering) ∧ invariant cmp (t :(α, β) balanced_map) ∧ MEM ((k :α),(v :β)) (toAscList t) ⇒ FLOOKUP (to_fmap cmp t) (key_set cmp k) = SOME v
+ALOOKUP_toAscList_typed=good_cmp (cmp :α -> α -> ordering) ∧ invariant cmp (t :(α, β) balanced_map) ∧ (∀(x :α) (y :α). cmp x y = Equal ⇔ x = y) ⇒ ALOOKUP (toAscList t) (k :α) = lookup cmp k t
