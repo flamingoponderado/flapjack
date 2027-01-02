@@ -92,13 +92,20 @@ def encSecsAgain {width : Nat} [NeZero width] (pos : Nat) (labs : Spt (Spt Nat))
       let (rest1, ok1) := encSecsAgain pos1 labs ffis enc rest
       (⟨s, lines1⟩ :: rest1, ok && ok1)
 
-/-- Exact HOL `lab_to_target$lines_upd_lab_len_def`
-(`lab_to_targetScript.sml:147-157`), clause for clause.  `[]` returns the
-reversed accumulator and the final position; a `Label` is rewritten to length
-`l1 = if EVEN pos then 0 else 1` advancing by `l1`; `Asm`/`LabAsm` advance by
-their length unchanged. -/
-@[hol "cakeml/compiler/backend/lab_to_targetScript.sml" "lines_upd_lab_len_def"
-  (words_as_type_indexed_bitvec)]
+/-- Only labels are left. Flapjack helper of `linesUpdLabLen`, no HOL counterpart. -/
+def onlyLabels {width : Nat} [NeZero width] :
+    List (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
+      (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) → Bool
+  | [] => true
+  | .label _ _ _ :: rest => onlyLabels rest
+  | _ :: _ => false
+
+/-- HOL `lab_to_target$lines_upd_lab_len_def` (`lab_to_targetScript.sml:147-157`) with one
+Flapjack change (so no `@[hol]` tag): HOL asks for a `nop` (length `l1 = 1`) at every label at an
+odd position; here only the labels at the end of the section do, so that the next
+section starts at an even position (`docs/TURBO-OPTIMIZATIONS.md` item 17). `[]` returns the
+reversed accumulator and the final position; `Asm`/`LabAsm` advance by their length
+unchanged. -/
 def linesUpdLabLen {width : Nat} [NeZero width] (pos : Nat)
     (lines : List (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))
@@ -109,7 +116,7 @@ def linesUpdLabLen {width : Nat} [NeZero width] (pos : Nat)
   match lines with
   | [] => (acc.reverse, pos)
   | .label k1 k2 _l :: xs =>
-      let l1 := if pos % 2 = 0 then 0 else 1
+      let l1 := if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1
       linesUpdLabLen (pos + l1) xs (.label k1 k2 l1 :: acc)
   | .asm x1 x2 l :: xs =>
       linesUpdLabLen (pos + l) xs (.asm x1 x2 l :: acc)

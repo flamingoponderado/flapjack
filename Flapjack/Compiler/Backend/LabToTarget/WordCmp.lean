@@ -74,7 +74,13 @@ theorem wordCmp_lemma {width : Nat} [NeZero width] {S Q F : Type}
       | none => simp [wordLocVal, hl] at hv
       | some q =>
         simp only [wordLocVal, hl, Option.some.injEq] at hv
-        have hev := even_add_and p q ⟨cp, ceven k1 k2 q hl⟩
+        -- only the start of a section can be tested, and it has an even address
+        have hk : k2 = 0 := by
+          by_cases h0 : k2 = 0
+          · exact h0
+          · cases cmp <;> simp [wordSemWordCmp, h0] at hc
+        subst hk
+        have hev := even_add_and p q ⟨cp, ceven k1 q hl⟩
         rw [BitVec.and_comm] at hev
         cases cmp <;> simp only [wordSemWordCmp] at hc <;>
           (try split at hc) <;> (try split at hc) <;> simp at hc

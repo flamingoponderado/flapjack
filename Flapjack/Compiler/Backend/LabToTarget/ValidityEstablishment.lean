@@ -5,7 +5,7 @@ public import Mathlib.Data.Set.Insert
 public import Flapjack.Compiler.Backend.LabToTarget.EncodingValidity
 public import Flapjack.Compiler.Backend.LabToTarget.OffsetInvariant
 public import Flapjack.Compiler.Backend.LabToTarget.LabelExistence
-public import Flapjack.Compiler.Backend.LabToTarget.StrongEvenLabels
+public import Flapjack.Compiler.Backend.LabToTarget.LabelRuns
 public import Flapjack.Compiler.Backend.LabProps.Native
 
 @[expose] public section
@@ -14,20 +14,20 @@ open Flapjack Flapjack.Misc Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.
 open Flapjack.Compiler.Backend.LabProps Flapjack.Compiler.Backend.LabProps.LabelSets
 open Flapjack.Compiler.Encoders.Asm Flapjack.Basis.Pure.MlString
 
-/-- Full original establishment theorem, retaining all six source guards. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "line_ok_pre_light_imp_line_ok" (words_as_type_indexed_bitvec)]
+/-- Full original establishment theorem, without the parity guard of labels.
+Not tagged `@[hol]`: HOL `line_ok_pre_light_imp_line_ok`, but there is no parity guard
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 theorem lineOk_pre_light_establishes {width : Nat} [NeZero width]
     (c : AsmConfigExact width) (labs : Spt (Spt Nat)) (ffis : List HolFfiName)
     (pos : Nat) (line : Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) :
     lineOkPreHOL c line ∧ lineEncWithNop c.encode labs ffis pos line ∧
     lineOffsetOk labs ffis pos line ∧ lineLabsExist labs line ∧
-    lineOkLight c line = true ∧ (isLabelHOL line = true → pos % 2 = 0) →
+    lineOkLight c line = true →
       lineOk c labs ffis pos line := by
-  rintro ⟨hp,hn,ho,he,hl,hpar⟩
+  rintro ⟨hp,hn,ho,he,hl⟩
   cases line with
-  | label sid lid len => exact ⟨hpar rfl,hn⟩
+  | label sid lid len => exact hn
   | asm a bytes len => exact ⟨hn.1,hn.2,hp⟩
   | labAsm a w bytes len =>
     change w = getJumpOffset a ffis labs pos at ho
@@ -102,15 +102,15 @@ private theorem nop_annotationLength {width : Nat} [NeZero width]
   | labAsm _ _ _ _ => simpa [lineLengthOk,lineBytes,lineLength,lineLen] using hl
 
 /-- Full original code-level establishment with all six source invariants.
-The strong evenness guard includes empty-section end parity. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "all_enc_ok_pre_light_imp_all_enc_ok" (words_as_type_indexed_bitvec)]
+The strong evenness guard includes empty-section end parity.
+Not tagged `@[hol]`: HOL `all_enc_ok_pre_light_imp_all_enc_ok`, but `evenSectionEnds` is in place of `even_labels_strong`
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 theorem allEncOk_pre_light_establishes {width : Nat} [NeZero width]
     (c : AsmConfigExact width) (labs : Spt (Spt Nat)) (ffis : List HolFfiName)
     (pos : Nat) (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
     allEncWithNop c.encode labs ffis pos code ∧ allEncOkPreHOL c code ∧
-    allEncOkLight c code = true ∧ evenLabelsStrong pos code ∧
+    allEncOkLight c code = true ∧ evenSectionEnds pos code ∧
     allLabsExist labs code ∧ offsetOk labs ffis pos code → allEncOk c labs ffis pos code := by
   induction code generalizing pos with
   | nil => simp [allEncOk]
@@ -124,7 +124,7 @@ theorem allEncOk_pre_light_establishes {width : Nat} [NeZero width]
       have hlRest : allEncOkLight c rest = true := by
         simpa [allEncOkLight,secOkLight] using hl
       simp only [allEncWithNop] at hn
-      simp only [evenLabelsStrong] at hs
+      rw [evenSectionEnds] at hs
       simp only [offsetOk,linesOffsetOk,List.map_nil,List.sum_nil,Nat.add_zero,true_and] at ho
       rw [allEncOk]
       exact ⟨hs.1,ih pos ⟨hn,hpRest,hlRest,hs.2,heRest,ho⟩⟩
@@ -145,8 +145,7 @@ theorem allEncOk_pre_light_establishes {width : Nat} [NeZero width]
           sectionEvery_tail (fun l => lineOkLight c l = true) k line lines rest hlEvery
       rw [allEncWithNop] at hn
       rcases hn with ⟨hnHead,hnTail⟩
-      rw [evenLabelsStrong] at hs
-      rcases hs with ⟨hsHead,hsTail⟩
+      rw [evenSectionEnds] at hs
       rw [offsetOk] at ho
       rcases ho with ⟨hoLines,hoRest⟩
       rw [linesOffsetOk] at hoLines
@@ -156,8 +155,8 @@ theorem allEncOk_pre_light_establishes {width : Nat} [NeZero width]
         exact ⟨hoTail,by simpa [List.map_cons,List.sum_cons,Nat.add_assoc] using hoRest⟩
       rw [allEncOk]
       refine ⟨lineOk_pre_light_establishes c labs ffis pos line
-        ⟨hpHead,hnHead,hoHead,heHead,hlHead,hsHead⟩,?_⟩
+        ⟨hpHead,hnHead,hoHead,heHead,hlHead⟩,?_⟩
       apply ihLines (pos + lineLength line)
-      exact ⟨hnTail,hpTail,hlTail,by simpa [hlength] using hsTail,heTail,
+      exact ⟨hnTail,hpTail,hlTail,by simpa [hlength] using hs,heTail,
         by simpa [hlength] using hoNew⟩
 end Flapjack.Compiler.Backend.LabToTarget

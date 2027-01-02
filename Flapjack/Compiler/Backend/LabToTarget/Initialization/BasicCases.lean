@@ -26,9 +26,9 @@ private theorem initializer_wordAdd_left_comm {width : Nat} (a b c : BitVec widt
 and ISR17 (safety). Every original binder and all fourteen guards remain.
 The conclusion is precisely these conjuncts of stateRel applied to the actual
 makeInit state. This case group does not establish ISR1/2/3/8/12/15/16 or the
-assembling theorem. No output execution or post-state invariant is assumed. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "IMP_state_rel_make_init" (words_as_type_indexed_bitvec)]
+assembling theorem. No output execution or post-state invariant is assumed.
+Not tagged `@[hol]`: HOL `IMP_state_rel_make_init`, but evenness of label positions is for the labels 0 only
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 theorem makeInit_stateRel_basicCases {width : Nat} [NeZero width] {S Q : Type} {F : Type}
     (mc : MachineConfig width S Q) (ms : S) (ffi : HolFfiState F)
     (code code2 : LabProgHOL width) (labs : Spt (Spt Nat))
@@ -63,7 +63,7 @@ theorem makeInit_stateRel_basicCases {width : Nat} [NeZero width] {S Q : Type} {
       goodCode mc.target.config cfg.labels program ∧ noShareMemInst program ∧
       (k = 0 → cfg.labels = labs ∧ cfg.pos = (progToBytes code2).length ∧
         cfg.ffiNames = some mc.ffiNames)) ∧
-    (∀ sid lid value, labLookup sid lid labs = some value → value % 2 = 0) ∧
+    (∀ sid value, labLookup sid 0 labs = some value → value % 2 = 0) ∧
     listSubset ((findFfiNames initial.code).filter (fun x => match x with
       | .extCall _ => true | _ => false)) mc.ffiNames = true ∧
     (progToBytes code2).length % 2 = 0 ∧

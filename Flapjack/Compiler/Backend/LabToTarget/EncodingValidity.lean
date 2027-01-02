@@ -13,16 +13,16 @@ open Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Encoders.Asm
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Compiler.Backend.LabSem Flapjack.Compiler.Backend.LabProps
 
-/-- Full original instruction/encoding validity, preserving unsupported Call,
-failed label lookup and every byte-length/assembler-validity conjunct. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "line_ok_def" (words_as_type_indexed_bitvec)]
+/-- HOL `line_ok_def` (`lab_to_targetProofScript.sml`), preserving unsupported Call,
+failed label lookup and every byte-length/assembler-validity conjunct. One difference (so no
+`@[hol]` tag): a label may be at an odd position; that sections end at an even one is in
+`allEncOk`, as in HOL. -/
 def lineOk {width : Nat} [NeZero width] (c : AsmConfigExact width)
     (labs : Spt (Spt Nat)) (ffis : List HolFfiName) (pos : Nat)
     (line : Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) : Prop :=
   match line with
-  | .label _ _ l => pos % 2 = 0 ∧ l = 0
+  | .label _ _ l => l = 0
   | .asm b bytes l =>
     encWithNop c.encode (cbwToAsmHOL b) bytes ∧
     bytes.length = l ∧ asmOkExact (cbwToAsmHOL b) c = true
@@ -97,7 +97,7 @@ private theorem lineOk_labelZero {width : Nat} [NeZero width]
     (pos : Nat) (line : LabLineHOL width) :
     lineOk c labs ffis pos line → labelZero line := by
   cases line with
-  | label _ _ _ => exact fun h => h.2
+  | label _ _ _ => exact fun h => h
   | asm _ _ _ => exact fun _ => True.intro
   | labAsm _ _ _ _ => exact fun _ => True.intro
 

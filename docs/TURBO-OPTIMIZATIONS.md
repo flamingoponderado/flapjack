@@ -355,7 +355,8 @@ includes the rows above it.
 - **Constants.** `movabs` ≈ 4%, `mov $imm` 2.5%, `xor`-zero 2.7% of instructions;
   these are already the shortest encodings the model has, the cost is in
   rematerialisation, an allocator matter (unverified side), not instruction selection.
-- **`nop` padding only at address-taken labels.** `nop`s are 1.3 to 1.5% of executed
+- **`nop` padding only at address-taken labels.** Done later in another way, see item 17.
+  `nop`s are 1.3 to 1.5% of executed
   instructions. Every label is kept at an even address by `lab_to_target`; the
   evenness invariant is used in 25 files of `LabToTarget/` (code-pointer tagging in
   the word-to-stack relation relies on it for all labels). Restricting it to
@@ -510,8 +511,7 @@ benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
   `asm_ok`, a new `Addr` shape through `word`, `stack`, `lab`) is estimated at 3 to 10k
   lines and extends the trusted base. Not started.
 - **Stores with offset** (`st32 (e + k), v`, `st8`): 0.19% left after item 13.
-- **`nop` padding** (0.84% of instructions): every label is padded; padding only
-  address-taken labels changes `lab_to_target`'s layout proofs. Not started.
+- **`nop` padding** (0.84% of instructions): every label is padded. Done later, see item 17.
 - **Inlining.** The verified inliner already exists (`Pancake/CrepInline.lean`, port of
   CakeML's `crep_inline`), driven by the source keyword `inline fun`; `nm.pnk` uses it
   nowhere. Marking 15 tiny leaf functions `inline` compiled and checked, but cost
@@ -578,6 +578,38 @@ are the same in every build.
   | `std` | 16.988 G | 15.481 G | −8.9% |
   | `mathlib` | 191.995 G | 177.956 G | −7.3% |
 
+### 17. No `nop` in front of a label inside a function
+
+- **Files:** `Compiler/Backend/LabToTarget/SecondPass.lean` (`onlyLabels`, `linesUpdLabLen`),
+  `LabToTarget/LabelRuns.lean` (new, the invariant).
+- **What.** `lab_to_target` gave every label an even position, with a `nop` in the instruction before
+  it where needed, and that `nop` is executed each time control falls through to the label. Now only
+  the labels behind the last instruction of a section ask for one. The next section
+  starts at an even position, and nothing runs through the end of a section.
+- **Why it is sound.** The semantics uses the evenness of a code address in one place: the comparison
+  `Test` of a code location with 1 is false. `word_cmp` defines it for the start of a
+  section (`Loc n 0`) only, and is stuck for any other location.
+- **Proof.** The theorem about label removal (`removeLabels_correct`) and the state relation (`stateRel`)
+  now say that the position of each label 0 is even, in place of each label; `wordCmp_lemma`
+  shows that no other label can be tested. The padding
+  proofs used "a label at an even position has length 0, at an odd one length 1"; they now
+  use `labelRunsOk`: a label directly after a label has length 0, so the `nop` for a label
+  moves that label only. Every section has an even length (`padCode_evenSections`), which gives the
+  position of its start. No statement outside `LabToTarget/` changes.
+- **HOL correspondence.** `linesUpdLabLen`, `lineOk`, `stateRel` and the theorems whose statements
+  change lose their `@[hol]` tags.
+  `LabelPositionUpdates.lean` (`lines_upd_lab_len_pos_ok`, `upd_lab_len_pos_ok`) is removed, since its
+  statements are false now; the files on even labels that only it connected stay as unused ports.
+- **Left.** The `nop`s that fill up an instruction whose final encoding came out shorter than
+  the length reserved for it.
+- **Impact** (after item 16):
+
+  | test | before | after | |
+  |---|---|---|---|
+  | `init` | 9.003 G | 8.823 G | −2.0% |
+  | `std` | 15.481 G | 15.147 G | −2.2% |
+  | `mathlib` | 177.956 G | 174.041 G | −2.2% |
+
 ## Pre-existing fixes in the same branch
 
 These are needed for the end-to-end theorem to build on the Lean/Mathlib
@@ -604,7 +636,12 @@ ML half of the compiler (`source` to `data`): `Misc/Multiword/Compare`,
 `ClosFvs/Source`, `ClosCall/Proofs/InsertDomain`, `ClosMti/Proofs/TotalView`,
 `DataToWord/.../CompareLoop`, `LabToTarget/OuterLabelDomain` and the `EvaluateClock` files of `FlatSem`,
 `ClosSem`, `BvlSem` and `BviSem`. The reasons are three: a predicate is no longer taken for a `Set`,
-`have`s left by `rw`, and a renamed case of an induction principle.
+`have`s left by `rw`, and a renamed case of an induction principle. Two more files fail for a reason of
+this branch: `WordAlloc/ProductionFullSSAMemoryGuard` and the test `WordAllocSSACcTransParity`, both not
+adapted to item 4. Further failing tests: `LabToTargetComputedLabelDomainParity`,
+`LabToTargetZeroLabelExistenceParity`, `LabToTargetLabsDomainParity` (`Set`), `PanLangLoadStoreOpParity`
+(no native code for a declaration), `CompileDefParity` (item 2). All of these fail in the same
+way at the commit before item 16.
 
 What 4.37 asked for: an equation's `let`s stay as `have`s after `rw`, so a `split` needs a `dsimp only`
 before it; an equation for a catch-all pattern leaves the condition that the earlier patterns do not

@@ -16,9 +16,9 @@ private def zeroCode : List (Section (LabLineHOL 8)) :=
 private theorem guards :
     (([0] : List (BitVec 8)).length ≠ 1 → ∀ sec ∈ code,secLabelZero sec) ∧
     (∀ sec ∈ code,secLabelOne sec) ∧ (∀ sec ∈ code,secLabelPrefixZero sec) ∧
-    allLabLenPosOk 0 code ∧ offsetOk labs [] 0 code := by
+    (∀ sec ∈ code,labelRunsOk sec.lines) ∧ offsetOk labs [] 0 code := by
   simp [code,secLabelOne,secLabelPrefixZero,labelPrefixZero,
-    labelOne,isLabelHOL,lineLen,allLabLenPosOk,labLenPosOk,lineLabLenPosOk,
+    labelOne,isLabelHOL,lineLen,labelRunsOk,
     secLength,offsetOk,linesOffsetOk,lineOffsetOk,getJumpOffset,findPos,getLabel,
     lookupAny,labs,sptLookup,sptInsert,ffiOffset]
   all_goals decide +kernel
@@ -30,9 +30,9 @@ example : offsetOk labs [] 0 (padCode [0] code) := offsetOk_padCode [0] labs [] 
 private theorem zeroGuards (nop : List (BitVec 8)) :
     (nop.length ≠ 1 → ∀ sec ∈ zeroCode,secLabelZero sec) ∧
     (∀ sec ∈ zeroCode,secLabelOne sec) ∧ (∀ sec ∈ zeroCode,secLabelPrefixZero sec) ∧
-    allLabLenPosOk 0 zeroCode ∧ offsetOk labs [] 0 zeroCode := by
+    (∀ sec ∈ zeroCode,labelRunsOk sec.lines) ∧ offsetOk labs [] 0 zeroCode := by
   simp [zeroCode,secLabelZero,secLabelOne,secLabelPrefixZero,labelPrefixZero,
-    labelZero,labelOne,isLabelHOL,lineLen,allLabLenPosOk,labLenPosOk,lineLabLenPosOk,
+    labelZero,labelOne,isLabelHOL,lineLen,labelRunsOk,
     secLength,offsetOk,linesOffsetOk,lineOffsetOk,getJumpOffset,findPos,getLabel,
     lookupAny,labs,sptLookup,sptInsert,ffiOffset]
   all_goals decide +kernel
@@ -45,15 +45,15 @@ example : ¬offsetOk (width := 8) .ln [] 1 (padCode [0] [⟨7,[.label 1 2 1,.lab
 example : ¬offsetOk (width := 8) .ln [] 0 (padCode [0] [⟨7,[.labAsm .halt 99 [] 2]⟩]) := by
   simp [offsetOk,linesOffsetOk,lineOffsetOk,padCode,padSection]
   decide +kernel
-example : offsetOk (width := 1) .ln [] 17 (padCode [0] []) := offsetOk_padCode [0] .ln [] 17 [] (by simp [allLabLenPosOk,offsetOk])
+example : offsetOk (width := 1) .ln [] 17 (padCode [0] []) := offsetOk_padCode [0] .ln [] 17 [] (by simp [offsetOk])
 example {width : Nat} [NeZero width] (nop : List (BitVec 8)) (labs : Spt (Spt Nat))
     (ffis : List HolFfiName) (pos : Nat) (code : List (Section (LabLineHOL width))) :
     (nop.length ≠ 1 → ∀ sec ∈ code,secLabelZero sec) ∧
     (∀ sec ∈ code,secLabelOne sec) ∧ (∀ sec ∈ code,secLabelPrefixZero sec) ∧
-    allLabLenPosOk pos code ∧ offsetOk labs ffis pos code → offsetOk labs ffis pos (padCode nop code) :=
+    (∀ sec ∈ code,labelRunsOk sec.lines) ∧ offsetOk labs ffis pos code → offsetOk labs ffis pos (padCode nop code) :=
   offsetOk_padCode nop labs ffis pos code
 
 def runChecks : IO Bool := do
-  IO.println "PASS full code padding offset preservation: original five guards, actual section positions, empty/multibyte NOPs and guarded counterexamples"
+  IO.println "PASS full code padding offset preservation: five guards, runs of labels, empty/multibyte NOPs and guarded counterexamples"
   pure true
 end Flapjack.Test.LabToTargetCodeOffsetPaddingParity

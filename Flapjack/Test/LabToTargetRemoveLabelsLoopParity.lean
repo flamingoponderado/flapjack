@@ -21,13 +21,13 @@ example {width : Nat} [NeZero width]
     Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ allEncd0 c.encode code ∧ encOk c ∧ pos % 2 = 0 ∧
-    (∀ sid lid,match labLookup sid lid acc with
+    (∀ sid,match labLookup sid 0 acc with
       | none => True
       | some value => value % 2 = 0) →
     allEncOkPreHOL c output ∧ (∀ sec ∈ output,secLabelsOk sec) ∧
     allEncOk c labs ffis pos output ∧ codeSimilar code output ∧
     (hasOddInst output → c.codeAlignment = 0) ∧
-    (∀ sid lid value,labLookup sid lid labs = some value → value % 2 = 0) ∧
+    (∀ sid value,labLookup sid 0 labs = some value → value % 2 = 0) ∧
     (∀ sid lid value,labLookup sid lid acc = some value → labLookup sid lid labs = some value) ∧
     (∀ sid lid pc,locToPc sid lid code = some pc →
       labLookup sid lid labs = some (posVal pc pos output)) := removeLabelsLoop_correct clock c pos acc ffis code output labs
@@ -85,7 +85,7 @@ example : allEncOk (cfg (width := 8) 0 [0]) actualLabs [] 18 actualOutput ∧
     decide +kernel
   · simp [actualCode,allEncd0,secEncd0,lineEncd0,cfg]
   · simp [encOk,cfg,offsetMonotonic]
-  · intro sid lid
+  · intro sid
     simp [labLookup,sptLookup]
 
 end Flapjack.Test.LabToTargetRemoveLabelsLoopParity

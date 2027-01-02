@@ -15,8 +15,8 @@ example : ∀ l ∈ lines, lineEncd0 (fun _ => [0,0]) l := by
 example : ∀ l ∈ out, labelZero l := by simp [out,labelZero]
 example : (linesUpdLabLen 2 lines [.label 9 8 0]).1 = .label 9 8 0 :: out := rfl
 example : updLabLen 2 [⟨1,lines⟩,⟨3,[.label 3 4 88]⟩] = [⟨1,out⟩,⟨3,[.label 3 4 0]⟩] := rfl
-example : ¬(∀ l ∈ (linesUpdLabLen (width := 8) 1 [.label 1 2 77] []).1, labelZero l) := by simp [linesUpdLabLen,labelZero]
-example : ¬(∀ l ∈ (linesUpdLabLen (width := 8) 0 [.asm (.asmi (.inst .skip)) [0] 1,.label 1 2 77] []).1, labelZero l) := by simp [linesUpdLabLen,labelZero]
+example : ¬(∀ l ∈ (linesUpdLabLen (width := 8) 1 [.label 1 2 77] []).1, labelZero l) := by simp [linesUpdLabLen,onlyLabels,labelZero]
+example : ¬(∀ l ∈ (linesUpdLabLen (width := 8) 0 [.asm (.asmi (.inst .skip)) [0] 1,.label 1 2 77] []).1, labelZero l) := by simp [linesUpdLabLen,onlyLabels,labelZero]
 example : ¬(∀ l ∈ (linesUpdLabLen 2 lines [.label 9 8 1]).1, labelZero l) := by simp [linesUpdLabLen,lines,labelZero]
 example {w : Nat} [NeZero w] (c : AsmConfigExact w) :
     encOk {c with encode := fun _ => [0,0], codeAlignment := 1} := by simp [encOk,offsetMonotonic]

@@ -22,7 +22,7 @@ theorem lineOk_lineByteLength {width : Nat} [NeZero width]
   | label l1 l2 length =>
       intro h
       simp only [lineOk] at h
-      simp [lineBytes, LabProps.lineLength, h.2]
+      simp [lineBytes, LabProps.lineLength, h]
   | asm instruction bytes length => intro _; rfl
   | labAsm instruction word bytes length => intro _; rfl
 

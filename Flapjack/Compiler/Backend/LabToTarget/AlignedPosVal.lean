@@ -42,7 +42,7 @@ theorem lineLength_mod_zero {width : Nat} [NeZero width] {S Q : Type}
   cases h with
   | label _ _ l =>
     simp only [lineOk] at hok
-    simp [lineLength, hok.2]
+    simp [lineLength, hok]
   | asm b bytes len =>
     simp only [lineOk] at hok
     exact encWithNop_length_mod _ _ _ hc hok.1

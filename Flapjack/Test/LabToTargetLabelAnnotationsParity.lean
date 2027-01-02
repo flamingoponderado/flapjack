@@ -23,7 +23,7 @@ example : ¬secLabelOne ⟨3,bad⟩ := by simp [secLabelOne,bad,labelOne]
 example : linesUpdLabLen 0 bad [] =
   ([.label 3 4 0,.asm (.asmi (.inst .skip)) [] 1,.label 3 5 1],2) := rfl
 example : linesUpdLabLen 1 bad [] =
-  ([.label 3 4 1,.asm (.asmi (.inst .skip)) [] 1,.label 3 5 1],4) := rfl
+  ([.label 3 4 0,.asm (.asmi (.inst .skip)) [] 1,.label 3 5 0],2) := rfl
 example : ∀ sec ∈ updLabLen 1 [⟨3,bad⟩,⟨4,[.label 4 0 999]⟩], secLabelOne sec :=
   updLabLen_labelOne 1 _
 example : ¬(∀ line ∈ (linesUpdLabLen 0 [] [.label 7 8 99] (width := 8)).1,

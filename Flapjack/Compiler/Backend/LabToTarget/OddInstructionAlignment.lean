@@ -62,7 +62,7 @@ theorem lineOk_alignment {width : Nat} [NeZero width]
   intro hn
   cases line with
   | label sid lid len =>
-    have hz : len = 0 := hv.2
+    have hz : len = 0 := hv
     simp [lineLength,hz] at ho
   | asm a bytes len =>
     have he := encWithNop_even c (cbwToAsmHOL a) bytes hc hn hv.1

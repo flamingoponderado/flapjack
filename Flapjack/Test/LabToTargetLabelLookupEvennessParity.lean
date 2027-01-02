@@ -63,17 +63,16 @@ example : linesOk cfg labs ffis 4 [] ∧ sptAListLookup 2 (sectionLabels (width 
 example : computeLabelsAlt (width := 1) 17 [] initial = initial := rfl
 example : labLookup 7 5 (computeLabelsAlt (width := 80) (2^80) [⟨7,[.label 99 5 0]⟩] initial) = some (2^80) := by
   decide +kernel
+-- a label inside a section may now be at an odd position
+example : linesOk cfgOne labs ffis 4 [.asm (.asmi (.inst .skip)) [0] 1,.label 99 2 0] ∧
+    sptAListLookup 2 (sectionLabels (width := 8) 4 [.asm (.asmi (.inst .skip)) [0] 1,.label 99 2 0] []).2 = some 5 := by
+  simp [linesOk,lineOk,lineLength,encWithNop,cfgOne,sectionLabels,sptAListLookup,lineLen] <;> decide +kernel
 example {width : Nat} [NeZero width] (c : AsmConfigExact width) (labs : Spt (Spt Nat))
-    (ffis : List HolFfiName) (pos : Nat) (lines : List (LabLineHOL width)) (acc : List (Nat×Nat)) (k x : Nat) :
-    linesOk c labs ffis pos lines ∧ (∀ k x,sptAListLookup k acc = some x → x%2=0) ∧
-    sptAListLookup k (sectionLabels pos lines acc).2 = some x → x%2=0 :=
-  linesOk_sectionLabels_lookup_even c labs ffis pos lines acc k x
-example {width : Nat} [NeZero width] (c : AsmConfigExact width) (labs : Spt (Spt Nat))
-    (ffis : List HolFfiName) (pos : Nat) (code : List (Section (LabLineHOL width))) (k1 k2 : Nat)
+    (ffis : List HolFfiName) (pos : Nat) (code : List (Section (LabLineHOL width))) (k1 : Nat)
     (acc : Spt (Spt Nat)) (x : Nat) :
-    allEncOk c labs ffis pos code ∧ labLookup k1 k2 (computeLabelsAlt pos code acc) = some x ∧
-    (∀ x,labLookup k1 k2 acc = some x → x%2=0) ∧ pos%2=0 → x%2=0 :=
-  allEncOk_computeLabels_lookup_even c labs ffis pos code k1 k2 acc x
+    allEncOk c labs ffis pos code ∧ labLookup k1 0 (computeLabelsAlt pos code acc) = some x ∧
+    (∀ x,labLookup k1 0 acc = some x → x%2=0) ∧ pos%2=0 → x%2=0 :=
+  allEncOk_computeLabels_lookup_even c labs ffis pos code k1 acc x
 
 example {width : Nat} [NeZero width] (c : AsmConfigExact width) (labs : Spt (Spt Nat))
     (ffis : List HolFfiName) (pos k : Nat) (lines : List (LabLineHOL width))

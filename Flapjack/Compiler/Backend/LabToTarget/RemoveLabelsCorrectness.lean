@@ -14,9 +14,9 @@ open Flapjack.Basis.Pure.MlString
 /-- Full original label-removal pass theorem, preserving all eleven original
 guards and all six conclusions. Initial encoding establishes the genuine loop
 preconditions; the complete loop theorem supplies actual output validity and
-every returned-label property. No simulation or returned-state facts are assumed. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "remove_labels_thm" (words_as_type_indexed_bitvec)]
+every returned-label property. No simulation or returned-state facts are assumed.
+Not tagged `@[hol]`: HOL `remove_labels_thm`, but evenness of label positions is for the labels 0 only
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 theorem removeLabels_correct {width : Nat} [NeZero width]
     (clock : Nat) (c : AsmConfigExact width) (pos : Nat) (acc : Spt (Spt Nat))
     (ffis : List HolFfiName)
@@ -30,12 +30,12 @@ theorem removeLabels_correct {width : Nat} [NeZero width]
     Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ pos % 2 = 0 ∧
-    (∀ sid lid,match labLookup sid lid acc with
+    (∀ sid,match labLookup sid 0 acc with
       | none => True
       | some value => value % 2 = 0) →
     allEncOk c labs ffis pos output ∧ codeSimilar code output ∧
     (hasOddInst output → c.codeAlignment = 0) ∧
-    (∀ sid lid value,labLookup sid lid labs = some value → value % 2 = 0) ∧
+    (∀ sid value,labLookup sid 0 labs = some value → value % 2 = 0) ∧
     (∀ sid lid value,labLookup sid lid acc = some value → labLookup sid lid labs = some value) ∧
     (∀ sid lid pc,locToPc sid lid code = some pc →
       labLookup sid lid labs = some (posVal pc pos output)) := by

@@ -33,7 +33,7 @@ theorem lineOk_lineLength {width : Nat} [NeZero width] (c : AsmConfigExact width
     (labs : Spt (Spt Nat)) (ffis : List HolFfiName) (pos : Nat) (y : LabLineHOL width)
     (h : lineOk c labs ffis pos y) : lineLength y = (lineBytes y).length := by
   cases y with
-  | label _ _ l => simp only [lineOk] at h; simp [lineLength, lineBytes, h.2]
+  | label _ _ l => simp only [lineOk] at h; simp [lineLength, lineBytes, h]
   | asm _ bytes _ => rfl
   | labAsm _ _ bytes _ => rfl
 

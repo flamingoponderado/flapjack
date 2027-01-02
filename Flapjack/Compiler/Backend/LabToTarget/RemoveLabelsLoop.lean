@@ -1,7 +1,6 @@
 module
 
 public import Flapjack.Compiler.Backend.LabToTarget.Alignment
-public import Flapjack.Compiler.Backend.LabToTarget.CodeLabelPositionPadding
 public import Flapjack.Compiler.Backend.LabToTarget.CodeNopEncoding
 public import Flapjack.Compiler.Backend.LabToTarget.CodeOffsetPadding
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar
@@ -19,8 +18,7 @@ public import Flapjack.Compiler.Backend.LabToTarget.LabelExistenceDomain
 public import Flapjack.Compiler.Backend.LabToTarget.LabelExistenceEncoding
 public import Flapjack.Compiler.Backend.LabToTarget.LabelLookup
 public import Flapjack.Compiler.Backend.LabToTarget.LabelLookupEvenness
-public import Flapjack.Compiler.Backend.LabToTarget.LabelPositionEncoding
-public import Flapjack.Compiler.Backend.LabToTarget.LabelPositionUpdates
+public import Flapjack.Compiler.Backend.LabToTarget.LabelRuns
 public import Flapjack.Compiler.Backend.LabToTarget.LabelValidity
 public import Flapjack.Compiler.Backend.LabToTarget.Navigation
 public import Flapjack.Compiler.Backend.LabToTarget.NopInvariant
@@ -31,11 +29,9 @@ public import Flapjack.Compiler.Backend.LabToTarget.PositionalEncoding
 public import Flapjack.Compiler.Backend.LabToTarget.PreconditionPreservation
 public import Flapjack.Compiler.Backend.LabToTarget.PrefixPreservation
 public import Flapjack.Compiler.Backend.LabToTarget.RemoveLabels
-public import Flapjack.Compiler.Backend.LabToTarget.StrongEvenLabels
 public import Flapjack.Compiler.Backend.LabToTarget.UpdateZero
 public import Flapjack.Compiler.Backend.LabToTarget.ValidityEstablishment
 public import Flapjack.Compiler.Backend.LabToTarget.ZeroLabelExistence
-public import Flapjack.Compiler.Backend.LabToTarget.ZeroPositionEvenLabels
 public import Flapjack.Compiler.Backend.LabToTarget.ZeroPreservation
 
 @[expose] public section
@@ -60,7 +56,7 @@ private structure LoopGuards {width : Nat} [NeZero width]
   encd : allEncd0 c.encode code
   encoder : encOk c
   even : pos % 2 = 0
-  accEven : ∀ sid lid, match labLookup sid lid acc with
+  accEven : ∀ sid, match labLookup sid 0 acc with
     | none => True
     | some value => value % 2 = 0
 
@@ -73,7 +69,7 @@ private def LoopResult {width : Nat} [NeZero width]
   allEncOkPreHOL c output ∧ (∀ sec ∈ output, secLabelsOk sec) ∧
   allEncOk c labs ffis pos output ∧ codeSimilar code output ∧
   (hasOddInst output → c.codeAlignment = 0) ∧
-  (∀ sid lid value, labLookup sid lid labs = some value → value % 2 = 0) ∧
+  (∀ sid value, labLookup sid 0 labs = some value → value % 2 = 0) ∧
   (∀ sid lid value, labLookup sid lid acc = some value → labLookup sid lid labs = some value) ∧
   (∀ sid lid pc, locToPc sid lid code = some pc →
     labLookup sid lid labs = some (posVal pc pos output))
@@ -145,7 +141,10 @@ private theorem successfulPass {width : Nat} [NeZero width]
   have hlPrefix := encSecsAgain_labelPrefixZero pos labs ffis c.encode updated last true ⟨hlast,huPrefix⟩
   have hlEncd := encSecsAgain_encd pos labs ffis c.encode updated last ⟨hlast,huOne,huEncd⟩
   have hlLength := allEncd_lengthLeq c.encode labs ffis pos last hlEncd
-  have hlPos := encSecsAgain_posOk pos labs ffis c.encode updated last ⟨hlast,updLabLen_posOk pos first⟩
+  have hlRuns := encSecsAgain_runsOk labs ffis c.encode updated last pos true
+    ⟨hlast,updLabLen_runsOk first pos⟩
+  have hlEven := encSecsAgain_evenSections labs ffis c.encode updated last pos
+    ⟨hlast,updLabLen_evenSections first pos ⟨h.even,hf.ends⟩⟩
   have hspecial : nop.length ≠ 1 →
       (∀ sec ∈ last,secAligned nop.length sec) ∧ (∀ sec ∈ last,secLabelZero sec) := by
     intro hn
@@ -172,12 +171,10 @@ private theorem successfulPass {width : Nat} [NeZero width]
   have hOutEnds := padCode_endsWithLabel nop last hlEnds
   have hOutPre := padCode_pre nop last c hlPre
   have hOutValid := padCode_secLabelsOk nop last hlValid
-  have hOutPos := allLabLenPosOk_padCode nop last pos
-    ⟨hlPos,fun hn => (hspecial hn).2,hlOne,hlPrefix⟩
-  have hEven := evenLabels_ends_imp_strong pos output
-    ⟨labelZero_posOk_evenLabels pos output ⟨hOutZero,hOutPos⟩,hOutEnds,hOutZero⟩
+  have hEven := evenSectionEnds_of_even output pos h.even
+    (padCode_evenSections nop last ⟨fun hn => (hspecial hn).2,hlOne,hlPrefix,hlEven⟩)
   have hOffset := offsetOk_padCode nop labs ffis pos last
-    ⟨fun hn => (hspecial hn).2,hlOne,hlPrefix,hlPos,
+    ⟨fun hn => (hspecial hn).2,hlOne,hlPrefix,hlRuns,
       encSecsAgain_offsetOk pos labs ffis c.encode updated last true hlast⟩
   have hIdsUpd := codeSimilar_sectionNumbers code updated hCodeUpd
   have hDomain := labsDomain_computeLabelsAlt pos updated acc
@@ -207,7 +204,7 @@ private theorem successfulPass {width : Nat} [NeZero width]
     ⟨hNop,hOutPre,hlight,hEven,hOutExist,hOffset⟩
   have hComputed : computeLabelsAlt pos output acc = labs := by
     rw [padCode_computeLabels nop pos last acc
-      ⟨hlOne,fun hn => (hspecial hn).2,hlPrefix,hlPos⟩]
+      ⟨hlOne,fun hn => (hspecial hn).2,hlPrefix,hlRuns⟩]
     exact encSecsAgain_computeLabels pos labs ffis c.encode updated last acc hlast
   have hIdsOut := codeSimilar_sectionNumbers code output hSim
   have hLabelsOutList := codeSimilar_extractedLabels code output hSim
@@ -219,12 +216,12 @@ private theorem successfulPass {width : Nat} [NeZero width]
   refine ⟨hOutPre,hOutValid,hOk,hSim,?_,?_,?_,?_⟩
   · intro ho
     exact hasOddInst_alignment c labs ffis pos output ⟨h.encoder,hOk,ho⟩
-  · intro sid lid value hv
-    apply allEncOk_computeLabels_lookup_even c labs ffis pos output sid lid acc value
+  · intro sid value hv
+    apply allEncOk_computeLabels_lookup_even c labs ffis pos output sid acc value
     refine ⟨hOk,?_,?_,h.even⟩
     · simpa only [hComputed] using hv
     · intro x hx
-      have hh := h.accEven sid lid
+      have hh := h.accEven sid
       simpa only [hx] using hh
   · intro sid lid value hv
     have hSome : sptDomain acc sid := by
@@ -302,9 +299,9 @@ private theorem loopChecked {width : Nat} [NeZero width]
 /-- Full original label-removal loop theorem. All twelve guards and eight
 conclusion clauses are retained over actual native recursive encoding, label
 updates, padding and canonical numeric sptrees. No returned validity, lookup
-result or simulation callback is assumed. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml"
-  "remove_labels_loop_thm" (words_as_type_indexed_bitvec)]
+result or simulation callback is assumed.
+Not tagged `@[hol]`: HOL `remove_labels_loop_thm`, but evenness of label positions is for the labels 0 only
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 theorem removeLabelsLoop_correct {width : Nat} [NeZero width]
     (clock : Nat) (c : AsmConfigExact width) (pos : Nat) (acc : Spt (Spt Nat))
     (ffis : List HolFfiName)
@@ -318,13 +315,13 @@ theorem removeLabelsLoop_correct {width : Nat} [NeZero width]
     Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ allEncd0 c.encode code ∧ encOk c ∧ pos % 2 = 0 ∧
-    (∀ sid lid,match labLookup sid lid acc with
+    (∀ sid,match labLookup sid 0 acc with
       | none => True
       | some value => value % 2 = 0) →
     allEncOkPreHOL c output ∧ (∀ sec ∈ output,secLabelsOk sec) ∧
     allEncOk c labs ffis pos output ∧ codeSimilar code output ∧
     (hasOddInst output → c.codeAlignment = 0) ∧
-    (∀ sid lid value,labLookup sid lid labs = some value → value % 2 = 0) ∧
+    (∀ sid value,labLookup sid 0 labs = some value → value % 2 = 0) ∧
     (∀ sid lid value,labLookup sid lid acc = some value → labLookup sid lid labs = some value) ∧
     (∀ sid lid pc,locToPc sid lid code = some pc →
       labLookup sid lid labs = some (posVal pc pos output)) := by

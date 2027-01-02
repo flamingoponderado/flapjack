@@ -11,7 +11,7 @@ example {width : Nat} [NeZero width]
     (acc : Spt (Spt Nat)) :
     (∀ sec ∈ code, secLabelOne sec) ∧
     (nop.length ≠ 1 → ∀ sec ∈ code, secLabelZero sec) ∧
-    (∀ sec ∈ code, secLabelPrefixZero sec) ∧ allLabLenPosOk pos code →
+    (∀ sec ∈ code, secLabelPrefixZero sec) ∧ (∀ sec ∈ code, labelRunsOk sec.lines) →
     computeLabelsAlt pos (padCode nop code) acc = computeLabelsAlt pos code acc := padCode_computeLabels nop pos code acc
 
 private def code {width : Nat} [NeZero width] : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width))) :=
@@ -46,5 +46,5 @@ example : computeLabelsAlt 1208925819614629174706176 (padCode [0] (code (width :
 example (acc : Spt (Spt Nat)) :
     computeLabelsAlt 0 (padCode [0] (code (width := 8))) acc = computeLabelsAlt 0 (code (width := 8)) acc := by
   apply padCode_computeLabels
-  simp [code,secLabelOne,labelOne,secLabelPrefixZero,allLabLenPosOk,labLenPosOk,lineLabLenPosOk,lineLen,isLabelHOL]
+  simp [code,secLabelOne,labelOne,secLabelPrefixZero,labelRunsOk,lineLen,isLabelHOL]
 end Flapjack.Test.LabToTargetPaddingCodeLabelsParity

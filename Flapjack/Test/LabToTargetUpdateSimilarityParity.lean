@@ -32,7 +32,7 @@ private theorem relNilRight {α : Type} (r : α → α → Prop) (xs : List α) 
 example : linesUpdLabLen 3 [] acc = (acc.reverse,3) := rfl
 example : linesUpdLabLen 0 lines [] = (updated,8) := rfl
 example : linesUpdLabLen 1 lines [] =
-    ([.label 3 4 1,.asm (.asmi (.inst .skip)) [12] 2,.labAsm (.jump (.lab 3 4)) 77 [] 5,.label 3 5 1],10) := rfl
+    ([.label 3 4 0,.asm (.asmi (.inst .skip)) [12] 2,.labAsm (.jump (.lab 3 4)) 77 [] 5,.label 3 5 0],8) := rfl
 example : linesUpdLabLen 0 lines acc = (acc.reverse ++ updated,8) := rfl
 example : (linesUpdLabLen 0 lines acc).1 = acc.reverse ++ (linesUpdLabLen 0 lines []).1 :=
   linesUpdLabLen_aux lines acc 0

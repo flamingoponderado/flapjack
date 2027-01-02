@@ -117,11 +117,19 @@ example :
         .labAsm (.jump (.lab 7 3)) (3 : BitVec 64) [] 4], 6) :=
   by decide +kernel
 
--- LinesUpdLabLenOdd
+-- LinesUpdLabLenOdd: differs from HOL, which has length 1 and final position 8
+-- (docs/TURBO-OPTIMIZATIONS.md item 17)
 example :
     linesUpdLabLen 1 updLines [] =
-      ([.label 5 0 1, .asm (.asmi (.inst .skip)) [9] 2,
-        .labAsm (.jump (.lab 7 3)) (3 : BitVec 64) [] 4], 8) :=
+      ([.label 5 0 0, .asm (.asmi (.inst .skip)) [9] 2,
+        .labAsm (.jump (.lab 7 3)) (3 : BitVec 64) [] 4], 7) :=
+  by decide +kernel
+
+-- the labels at the end of a section make its end even, as in HOL
+example :
+    linesUpdLabLen 1 (updLines ++ [.label 5 1 9, .label 5 2 9]) [] =
+      ([.label 5 0 0, .asm (.asmi (.inst .skip)) [9] 2,
+        .labAsm (.jump (.lab 7 3)) (3 : BitVec 64) [] 4, .label 5 1 1, .label 5 2 0], 8) :=
   by decide +kernel
 
 -- UpdLabLenEmpty
@@ -135,7 +143,7 @@ example :
   by decide +kernel
 
 def runChecks : IO Bool := do
-  IO.println "PASS lab_to_target enc_lines_again/enc_secs_again/lines_upd_lab_len/upd_lab_len match all 11 oracle rows"
+  IO.println "PASS lab_to_target enc_lines_again/enc_secs_again/lines_upd_lab_len/upd_lab_len match 10 of 11 oracle rows; no nop at an odd label inside a section"
   pure true
 
 end Flapjack.Test.LabToTargetSecondPassParity

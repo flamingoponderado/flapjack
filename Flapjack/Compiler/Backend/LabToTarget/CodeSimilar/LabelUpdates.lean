@@ -24,8 +24,8 @@ theorem linesUpdLabLen_aux {width : Nat} [NeZero width]
     cases line with
     | label sec label len =>
       simp only [linesUpdLabLen]
-      rw [ih (.label sec label (if pos % 2 = 0 then 0 else 1) :: aux) _,
-        ih [.label sec label (if pos % 2 = 0 then 0 else 1)] _]
+      rw [ih (.label sec label (if pos % 2 = 0 ∨ onlyLabels tail = false then 0 else 1) :: aux) _,
+        ih [.label sec label (if pos % 2 = 0 ∨ onlyLabels tail = false then 0 else 1)] _]
       simp [List.reverse_cons,List.append_assoc]
     | asm a bytes len =>
       simp only [linesUpdLabLen]

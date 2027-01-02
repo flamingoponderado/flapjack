@@ -131,9 +131,9 @@ example : lineOkPreHOL cfg (.labAsm (.locValue 2 (.lab 1 5)) 16 [16, 77] 2) ∧
       asmFpRegOkExact, asmAddrOffsetOkExact, asmHwOffsetOkExact, asmByteOffsetOkExact, asmOkExact]
   all_goals try decide +kernel
 
-example : ¬ evenLabelsStrong 3 ([⟨1,[]⟩] : List (Section (LabLineHOL 8))) ∧
+example : ¬ evenSectionEnds 3 ([⟨1,[]⟩] : List (Section (LabLineHOL 8))) ∧
     ¬ allEncOk cfg labs ffis 3 [⟨1, []⟩] := by
-      simp [evenLabelsStrong, allEncOk, asmCmpOkExact, asmCjumpOffsetOkExact, asmOffsetOkExact,
+      simp [evenSectionEnds, allEncOk, asmCmpOkExact, asmCjumpOffsetOkExact, asmOffsetOkExact,
     asmRegOkExact, asmRegImmOkExact, asmInstOkExact, asmJumpOffsetOkExact, asmLocOffsetOkExact,
     asmArithOkExact, asmFpOkExact, asmFpRegOkExact, asmAddrOffsetOkExact, asmHwOffsetOkExact,
     asmByteOffsetOkExact, asmOkExact]
@@ -149,10 +149,10 @@ def mixed : List (Section (LabLineHOL 8)) :=
   [⟨1,[.label 1 5 0,.asm (.asmi (.inst .skip)) [0,0] 2,
     .labAsm (.jump (.lab 1 5)) 14 [14,99] 2,.label 1 6 0]⟩]
 example : allEncWithNop cfg.encode labs ffis 4 mixed ∧ allEncOkPreHOL cfg mixed ∧
-    allEncOkLight cfg mixed = true ∧ evenLabelsStrong 4 mixed ∧ allLabsExist labs mixed ∧
+    allEncOkLight cfg mixed = true ∧ evenSectionEnds 4 mixed ∧ allLabsExist labs mixed ∧
     offsetOk labs ffis 4 mixed ∧ allEncOk cfg labs ffis 4 mixed := by
   simp [mixed,allEncWithNop,allEncOkPreHOL,secOkPreHOL,lineOkPreHOL,allEncOkLight,
-    secOkLight,lineOkLight,evenLabelsStrong,allLabsExist,secLabsExist,lineLabsExist,
+    secOkLight,lineOkLight,evenSectionEnds,allLabsExist,secLabsExist,lineLabsExist,
     labsOf,offsetOk,linesOffsetOk,lineOffsetOk,allEncOk,lineOk,lineEncWithNop,
     lineLength,lineLen,getJumpOffset,getLabel,labInst,isLabelHOL,labLookup,labs,
     sptLookup,sptInsert,encWithNop,asmCmpOkExact,asmCjumpOffsetOkExact,asmOffsetOkExact,
@@ -164,12 +164,12 @@ example {width : Nat} [NeZero width] (c : AsmConfigExact width) (labs : Spt (Spt
     (ffis : List HolFfiName) (pos : Nat) (line : LabLineHOL width) :
     lineOkPreHOL c line ∧ lineEncWithNop c.encode labs ffis pos line ∧
     lineOffsetOk labs ffis pos line ∧ lineLabsExist labs line ∧
-    lineOkLight c line = true ∧ (isLabelHOL line = true → pos % 2 = 0) →
+    lineOkLight c line = true →
     lineOk c labs ffis pos line := lineOk_pre_light_establishes c labs ffis pos line
 example {width : Nat} [NeZero width] (c : AsmConfigExact width) (labs : Spt (Spt Nat))
     (ffis : List HolFfiName) (pos : Nat) (code : List (Section (LabLineHOL width))) :
     allEncWithNop c.encode labs ffis pos code ∧ allEncOkPreHOL c code ∧
-    allEncOkLight c code = true ∧ evenLabelsStrong pos code ∧ allLabsExist labs code ∧
+    allEncOkLight c code = true ∧ evenSectionEnds pos code ∧ allLabsExist labs code ∧
     offsetOk labs ffis pos code → allEncOk c labs ffis pos code := allEncOk_pre_light_establishes c
         labs ffis pos code
 

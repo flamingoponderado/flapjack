@@ -150,11 +150,11 @@ theorem stateRel_install {width : Nat} [NeZero width] {S Q F : Type}
     mc.target.config cfg.pos cfg.labels mc.ffiNames _ secList l1
     ⟨hrm, c46, hgood0.1, hgood0.2.1, hgood0.2.2.1, hgood0.2.2.2.1, hgood0.2.2.2.2.1,
       hgood0.2.2.2.2.2.1, hgood0.2.2.2.2.2.2, by rw [hpos0]; exact c23,
-      fun sid lid => by
+      fun sid => by
         rw [hlabs0]
-        cases hl : labLookup sid lid labs with
+        cases hl : labLookup sid 0 labs with
         | none => trivial
-        | some v => exact c20 sid lid v hl⟩
+        | some v => exact c20 sid v hl⟩
   rw [hlabs0] at hmono
   rw [hpos0] at hEnc hloc1
   have hshm := noShareMem_getShmemInfo secList (progToBytes code2).length [] []

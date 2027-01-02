@@ -117,8 +117,7 @@ theorem getShmemInfo_characterization {width : Nat} [NeZero width]
         exact he
       cases head with
       | label a b len =>
-        have hz : validPos%2=0 ∧ len=0 := by simpa only [lineOk] using hparts.1
-        have hlen := hz.2
+        have hlen : len=0 := by simpa only [lineOk] using hparts.1
         subst len
         have ht : allEncOk c labs ffis validPos (⟨k,lines⟩::rest) := by
           simpa only [lineLength,↓reduceIte,Nat.add_zero] using hparts.2

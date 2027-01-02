@@ -36,7 +36,8 @@ example : lineOk cfg labs ffis 4 (.label 1 5 0) := by
       asmFpOkExact, asmFpRegOkExact, asmAddrOffsetOkExact, asmHwOffsetOkExact, asmByteOffsetOkExact,
       labInst, asmOkExact]
   try decide +kernel
-example : ¬ lineOk cfg labs ffis 3 (.label 1 5 0) := by
+-- HOL rejects this one: the position of a label may be odd here (TURBO-OPTIMIZATIONS item 17)
+example : lineOk cfg labs ffis 3 (.label 1 5 0) := by
   simp [lineOk, asmCmpOkExact, asmCjumpOffsetOkExact, asmOffsetOkExact, asmRegOkExact,
       asmRegImmOkExact, asmInstOkExact, asmJumpOffsetOkExact, asmLocOffsetOkExact, asmArithOkExact,
       asmFpOkExact, asmFpRegOkExact, asmAddrOffsetOkExact, asmHwOffsetOkExact, asmByteOffsetOkExact,

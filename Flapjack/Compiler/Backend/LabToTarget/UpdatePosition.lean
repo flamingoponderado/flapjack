@@ -22,15 +22,15 @@ private theorem updateConservation {width : Nat} [NeZero width]
   | cons x xs ih =>
     cases x with
     | label k1 k2 l =>
-      have h := ih (pos + (if pos % 2 = 0 then 0 else 1))
-        (.label k1 k2 (if pos % 2 = 0 then 0 else 1) :: acc)
+      have h := ih (pos + (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1))
+        (.label k1 k2 (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1) :: acc)
       simp only [List.map_cons, List.sum_cons, lineLen] at h
       simpa only [linesUpdLabLen] using (by omega :
-        (linesUpdLabLen (pos + (if pos % 2 = 0 then 0 else 1)) xs
-          (.label k1 k2 (if pos % 2 = 0 then 0 else 1) :: acc)).2 +
+        (linesUpdLabLen (pos + (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1)) xs
+          (.label k1 k2 (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1) :: acc)).2 +
           (acc.map lineLen).sum = pos +
-          ((linesUpdLabLen (pos + (if pos % 2 = 0 then 0 else 1)) xs
-          (.label k1 k2 (if pos % 2 = 0 then 0 else 1) :: acc)).1.map lineLen).sum)
+          ((linesUpdLabLen (pos + (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1)) xs
+          (.label k1 k2 (if pos % 2 = 0 ∨ onlyLabels xs = false then 0 else 1) :: acc)).1.map lineLen).sum)
     | asm a bs l =>
       have h := ih (pos + l) (.asm a bs l :: acc)
       simp only [List.map_cons, List.sum_cons, lineLen] at h
@@ -64,7 +64,7 @@ private theorem finalPositionEven {width : Nat} [NeZero width]
   | cons x xs ih =>
     cases xs with
     | nil =>
-      cases x <;> simp_all [lastLabel, isLabelHOL, linesUpdLabLen]
+      cases x <;> simp_all [lastLabel, isLabelHOL, linesUpdLabLen, onlyLabels]
       split <;> omega
     | cons y ys =>
       have hl : lastLabel (y :: ys) = true := by

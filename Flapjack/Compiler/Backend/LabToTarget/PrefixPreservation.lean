@@ -39,8 +39,10 @@ theorem linesUpdLabLen_labelPrefixZero {width : Nat} [NeZero width]
     | label k1 k2 len =>
       simp only [linesUpdLabLen]
       apply ih
-      · intro _
-        split <;> omega
+      · intro h
+        have he := hp (fun line hm => h line (by simp [hm]))
+        rw [ite_eq_left (Or.inl he)]
+        exact he
       · simp only [List.reverse_cons]
         by_cases hall : ∀ line ∈ acc, isLabelHOL line = true
         · have he := hp hall

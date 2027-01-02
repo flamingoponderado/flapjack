@@ -26,9 +26,9 @@ memory domains are used through their truth predicates, without changing
 membership or excluded-domain behavior. Total holEl retains the shared opaque
 HD-nil value, and holThe retains its unspecified NONE value; no bounds or
 completion premise is added. Every source conjunct, compiler/oracle
-field, normal-FFI/cache contract and actual target state is retained. -/
-@[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "state_rel_def"
-  (words_as_type_indexed_bitvec)]
+field, normal-FFI/cache contract and actual target state is retained.
+Not tagged `@[hol]`: HOL `state_rel_def`, but the positions of the labels 0 are even, not those of all labels
+(`docs/TURBO-OPTIMIZATIONS.md` item 17). -/
 noncomputable def stateRel {width : Nat} [NeZero width] {S Q F : Type}
     (bundle : MachineConfig width S Q × LabProgHOL width × Spt (Spt Nat) × BitVec width)
     (s1 : LabSem.State width Config F) (t1 : AsmState width) (ms1 : S) : Prop :=
@@ -78,7 +78,7 @@ noncomputable def stateRel {width : Nat} [NeZero width] {S Q F : Type}
     goodCode mc.target.config cfg.labels code ∧ noShareMemInst code ∧
     (k = 0 → cfg.labels = labs ∧ cfg.pos = (progToBytes code2).length ∧
       cfg.ffiNames = some mc.ffiNames)) ∧
-  (∀ l1 l2 x, labLookup l1 l2 labs = some x → x % 2 = 0) ∧
+  (∀ l1 x, labLookup l1 0 labs = some x → x % 2 = 0) ∧
   ((1 : BitVec width) &&& p) = 0 ∧
   listSubset ((findFfiNames s1.code).filter (fun x => match x with
     | .extCall _ => true | _ => false)) mc.ffiNames = true ∧

@@ -17,7 +17,7 @@ theorem lineOk_lineEncWithNop {width : Nat} [NeZero width]
     lineOk c labs ffis pos line → lineEncWithNop c.encode labs ffis pos line := by
   intro h
   cases line with
-  | label => exact h.2
+  | label => exact h
   | asm => exact ⟨h.1, h.2.1⟩
   | labAsm a w bytes len =>
     cases a with

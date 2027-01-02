@@ -179,7 +179,6 @@ import Flapjack.Test.LabToTargetPrefixPaddingLengthParity
 import Flapjack.Test.LabToTargetLabelPositionPaddingParity
 import Flapjack.Test.LabToTargetLabelPositionPrefixParity
 import Flapjack.Test.LabToTargetLabelPositionEncodingParity
-import Flapjack.Test.LabToTargetLabelPositionUpdatesParity
 import Flapjack.Test.LabToTargetLabelPositionParity
 import Flapjack.Test.LabToTargetCodeNopEncodingParity
 import Flapjack.Test.LabToTargetSectionAligned0NopParity
@@ -1784,7 +1783,6 @@ Flapjack.Test.PanSemFuelDecompositionParity.runChecks,
     Flapjack.Test.LabToTargetLabelPositionPaddingParity.runChecks,
     Flapjack.Test.LabToTargetLabelPositionPrefixParity.runChecks,
     Flapjack.Test.LabToTargetLabelPositionEncodingParity.runChecks,
-    Flapjack.Test.LabToTargetLabelPositionUpdatesParity.runChecks,
     Flapjack.Test.LabToTargetLabelPositionParity.runChecks,
     Flapjack.Test.LabToTargetCodeNopEncodingParity.runChecks,
     Flapjack.Test.LabToTargetSectionAligned0NopParity.runChecks,
