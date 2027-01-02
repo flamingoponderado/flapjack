@@ -14265,6 +14265,8 @@ run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out 
   FLOOKUP_FUNION_typed fevery_funion_typed \
   FRANGE_DEF_typed IN_FRANGE_typed IN_FRANGE_FLOOKUP_typed FAPPLY_FUPDATE_THM_typed \
   o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \
+  FMERGE_WITH_KEY_DEF_typed FLOOKUP_FMERGE_WITH_KEY_typed \
+  FMERGE_WITH_KEY_FEMPTY_typed FMERGE_WITH_KEY_FUPDATE_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
 run_probe finite_map_union_comm_typed_probeScript.sml finite_map_union_comm_typed_probe.out \
@@ -14920,6 +14922,10 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
 # Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
 run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
   bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \
+  restrict_domain_partition_typed restrict_domain_union_swap_typed \
+  restrict_domain_extend_typed restrict_domain_combine_typed \
+  bounded_all_shrink1_typed bounded_all_shrink2_typed bounded_restrict_id_typed \
+  restrict_domain_empty_typed bounded_all_NONE_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 

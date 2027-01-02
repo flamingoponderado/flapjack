@@ -5374,6 +5374,7 @@ import Flapjack.Compiler.Inference.Unify.Transfer
 import Flapjack.FiniteMap.FunionFupdateExact
 import Flapjack.FiniteMap.AlistExact.Union
 import Flapjack.FiniteMap.DrestrictExact
+import Flapjack.FiniteMap.FmergeWithKey
 import Flapjack.FiniteMap.NotMemZip
 import Flapjack.Misc.LeastFrom
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ExpSize

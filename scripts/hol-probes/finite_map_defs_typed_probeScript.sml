@@ -450,3 +450,7 @@ val _ = emit_exported "FLOOKUP_o_f_typed" "FLOOKUP_o_f";
 val _ = emit_exported "o_f_FDOM_typed" "o_f_FDOM";
 val _ = emit_exported "FDOM_o_f_typed" "FDOM_o_f";
 val _ = emit_exported "o_f_FAPPLY_typed" "o_f_FAPPLY";
+val _ = emit_exported "FMERGE_WITH_KEY_DEF_typed" "FMERGE_WITH_KEY_DEF";
+val _ = emit_exported "FLOOKUP_FMERGE_WITH_KEY_typed" "FLOOKUP_FMERGE_WITH_KEY";
+val _ = emit_exported "FMERGE_WITH_KEY_FEMPTY_typed" "FMERGE_WITH_KEY_FEMPTY";
+val _ = emit_exported "FMERGE_WITH_KEY_FUPDATE_typed" "FMERGE_WITH_KEY_FUPDATE";

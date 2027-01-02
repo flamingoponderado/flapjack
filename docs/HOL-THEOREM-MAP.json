@@ -183374,7 +183374,7 @@
   "lean_name": "hedgeUnionThm",
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
-  "reviewer": "Source comparison against hedgeUnion_thm_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2708-2826): explicit cmp, blo, bhi, t1, t2; one conjunction premise good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2 ∧ bounded_all cmp blo bhi t1 ∧ bounded_root cmp blo bhi t2; conclusions invariant cmp (hedgeUnion cmp blo bhi t1 t2) and to_fmap cmp (hedgeUnion cmp blo bhi t1 t2) = restrict_domain cmp blo bhi (to_fmap cmp t1 ⊌ to_fmap cmp t2). Lean keeps the same binder order, single premise and conclusions, renders the union with HolFiniteMapExact.union, and lists the reviewed toFmap and restrictDomain producers in the observation qualifier. The private untagged helper lemmas port HOL's local proof obligations (restrict_domain_partition, restrict_domain_union_swap, restrict_domain_extend, restrict_domain_combine, bounded_all_shrink1/2, bounded_restrict_id, restrict_domain_empty, bounded_all_NONE) plus Flapjack proof infrastructure; none is a separate manifest target. Length note: HOL is 119 lines (2708-2826); Lean is 972 lines for the untagged helper block and theorem (about 8.2x, disclosed over 2x)."
+  "reviewer": "Source comparison against hedgeUnion_thm_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2708-2826): explicit cmp, blo, bhi, t1, t2; one conjunction premise good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2 ∧ bounded_all cmp blo bhi t1 ∧ bounded_root cmp blo bhi t2; conclusions invariant cmp (hedgeUnion cmp blo bhi t1 t2) and to_fmap cmp (hedgeUnion cmp blo bhi t1 t2) = restrict_domain cmp blo bhi (to_fmap cmp t1 ⊌ to_fmap cmp t2). Lean keeps the same binder order, single premise and conclusions, renders the union with HolFiniteMapExact.union, and lists the reviewed toFmap and restrictDomain producers in the observation qualifier. The named HOL local proof helpers (restrict_domain_partition, restrict_domain_union_swap, restrict_domain_extend, restrict_domain_combine, bounded_all_shrink1/2, bounded_restrict_id, restrict_domain_empty, bounded_all_NONE) have their own tagged rows and captures, while the remaining Flapjack-only support lemmas stay untagged. Length note: HOL is 119 lines (2708-2826); Lean is 1063 lines for the helper block and theorem (about 8.9x, disclosed over 2x)."
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
@@ -183394,5 +183394,143 @@
   "lean_name": "lookupUnion",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against lookup_union_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2859-2866): explicit cmp, t1, t2, k in first-occurrence order, one premise good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2, and lookup cmp k (union cmp t1 t2) = case lookup cmp k t1 of NONE => lookup cmp k t2 | SOME v => SOME v. Lean keeps the same binder order, premise and case split, using the reviewed exact lookup, union and Map translations with no qualifier. Length note: HOL is 8 lines (2859-2866); Lean is 14 lines (about 1.75x, under 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FMERGE_WITH_KEY_DEF",
+  "hol_line": 1171,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "fmergeWithKey",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison with the typed capture FMERGE_WITH_KEY_DEF_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): HOL's specification introduces FMERGE_WITH_KEY f m1 m2 with FDOM equal to FDOM m1 ∪ FDOM m2 and FAPPLY combining equal keys through f. Lean defines the canonical map with lookup matching HOL's key merge and finite support from the two input supports; the independent raw lookup witness holFmapAsFiniteSupportResultWitness_fmergeWithKey states the canonical lookup agrees with fmergeWithKeyRaw. The accompanying fmergeWithKey_spec proves the two HOL specification conjuncts."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FMERGE_WITH_KEY_DEF",
+  "hol_line": 1171,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "fmergeWithKey_spec",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "total_function_inhabitants": ["β"],
+  "reviewer": "Source comparison with FMERGE_WITH_KEY_DEF_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): both specification conjuncts preserve binder order f, m1, m2, FDOM as carrier domain union, and FAPPLY as holFapply with the same if/then/else merge expression. Nonempty β renders HOL inhabitedness for FAPPLY's unspecified values and total_function_inhabitants records that instance. Same-module codec witnesses cover both map parameters m1 and m2. No other statement difference. Length note: HOL is 24 lines (1150-1173); Lean is 107 lines including the two parameter witnesses (about 4.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FLOOKUP_FMERGE_WITH_KEY",
+  "hol_line": 1184,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "flookupFmergeWithKey",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison with FLOOKUP_FMERGE_WITH_KEY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): binder order f, m1, m2, k and the nested case on FLOOKUP m1 k and FLOOKUP m2 k match exactly, including NONE returning the other lookup and both SOME values combined by f k v1 v2. FLOOKUP is carrier lookup and FMERGE_WITH_KEY is the reviewed fmergeWithKey. Same-module codec witnesses cover both m1 and m2 parameters. No other statement difference. Length note: HOL is 11 lines (1175-1185); Lean is 38 lines including the two parameter witnesses (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FMERGE_WITH_KEY_FEMPTY",
+  "hol_line": 1187,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "fmergeWithKey_empty",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m2", "m1"],
+  "reviewer": "Source comparison with FMERGE_WITH_KEY_FEMPTY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): both HOL clauses are kept, FMERGE_WITH_KEY f FEMPTY m2 = m2 and FMERGE_WITH_KEY f m1 FEMPTY = m1, with binder order f, m2, m1 following first occurrence in the HOL conjunction. FEMPTY is the canonical empty map and both map parameters m2, m1 have same-module codec witnesses. No other statement difference. Length note: HOL is 6 lines (1187-1192); Lean is 36 lines including the two parameter witnesses (about 6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FMERGE_WITH_KEY_FUPDATE",
+  "hol_line": 1229,
+  "lean_path": "Flapjack/FiniteMap/FmergeWithKey.lean",
+  "lean_name": "fmergeWithKey_fupdate",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison with FMERGE_WITH_KEY_FUPDATE_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): binder order f, m1, k, v1, m2 and the update/merge equation match, with |+ rendered by updateEq under the reviewed DecidableEq equality side condition and the inner case on FLOOKUP m2 k kept exactly. Same-module codec witnesses cover both m1 and m2 parameters. No other statement difference. Length note: HOL is 8 lines (1229-1236); Lean is 39 lines including the two parameter witnesses (about 4.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "bounded_all_shrink1",
+  "hol_line": 2649,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "boundedAll_shrink1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bounded_all_shrink1_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2649-2663): explicit t, blo, bhi, free cmp and kx in first-occurrence order, one conjunction premise good_cmp cmp ∧ bounded_all cmp blo bhi t ∧ key_ordered cmp kx t Greater, and conclusion bounded_all cmp blo (SOME kx) t. Lean keeps the binder order, single grouped premise and conclusion over the reviewed exact Map, Option and Ordering carriers. Length note: HOL is 15 lines (2649-2663); Lean is 25 lines (about 1.7x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "bounded_all_shrink2",
+  "hol_line": 2665,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "boundedAll_shrink2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bounded_all_shrink2_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2665-2679): explicit t, blo, bhi, free cmp and kx in first-occurrence order, one conjunction premise good_cmp cmp ∧ bounded_all cmp blo bhi t ∧ key_ordered cmp kx t Less, and conclusion bounded_all cmp (SOME kx) bhi t. Lean keeps the binder order, single grouped premise and conclusion over the reviewed exact Map, Option and Ordering carriers. Length note: HOL is 15 lines (2665-2679); Lean is 23 lines (about 1.5x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_partition",
+  "hol_line": 2554,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_partition",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["t1", "t2"],
+  "reviewer": "Source comparison against restrict_domain_partition_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2554-2577): binder order cmp, x, l, h (named lo, hi in Lean), t1, t2, one six-part conjunction premise good_cmp cmp ∧ x ∈ restrict_set cmp l h ∧ restrict_domain l (SOME x) t2 SUBMAP t1 ∧ restrict_domain (SOME x) h t1 SUBMAP t2 ∧ key_set cmp x ∉ FDOM t1 ∧ key_set cmp x ∉ FDOM t2, and the split-union equality conclusion. Lean keeps the single premise, all premises and conclusions; SUBMAP is HolFiniteMapExact.submap, FDOM is the carrier domain, FUNION is HolFiniteMapExact.union, and restrict_domain is the reviewed restrictDomain. Same-module codec witnesses cover both map parameters t1 and t2. Length note: HOL is 24 lines (2554-2577); Lean is 141 lines including the two parameter witnesses (about 5.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_union_swap",
+  "hol_line": 2579,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_union_swap",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["a"],
+  "reviewer": "Source comparison against restrict_domain_union_swap_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2579-2599): explicit cmp, a, blo, kx, r2, bhi, t1' and the implication good_cmp cmp ⇒ the two left-biased union orders around the key are equal. Lean keeps the binder order, premise and both union orders; a is the named canonical map parameter with codec witness holFmapAsFiniteSupportParamWitness_restrictDomain_union_swap_a, while toFmap and restrictDomain are the reviewed producers. Length note: HOL is 21 lines (2579-2599); Lean is under 2x in total."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_extend",
+  "hol_line": 2601,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_extend",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
+  "reviewer": "Source comparison against restrict_domain_extend_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2601-2621): binder order cmp, s, kx, x, t1, t1', blo, bhi, one conjunction premise good_cmp cmp ∧ invariant cmp (Bin s kx x t1 t1') ∧ kx ∈ restrict_set cmp blo bhi, and the two child-restriction equalities. Lean keeps the binder order, single premise and both conclusions; toFmap and restrictDomain are the reviewed producers listed in the observation qualifier. Length note: HOL is 21 lines (2601-2621); Lean is 73 lines (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_combine",
+  "hol_line": 2623,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_combine",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
+  "reviewer": "Source comparison against restrict_domain_combine_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2623-2639): binder order cmp, kx, k, blo, bhi, r2, one conjunction premise good_cmp cmp ∧ key_set cmp kx ≠ k ∧ kx ∈ restrict_set cmp blo bhi, and the lookup equality between the union of the two side restrictions and the full restriction. Lean keeps the binder order, single premise and conclusion; FLOOKUP is carrier lookup, restrictDomain and toFmap are the reviewed producers in the observation qualifier. Length note: HOL is 17 lines (2623-2639); Lean is 84 lines (about 4.9x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "bounded_restrict_id",
+  "hol_line": 2681,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "boundedRestrictId",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
+  "reviewer": "Source comparison against bounded_restrict_id_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2681-2693): explicit t with free cmp, blo, bhi in first-occurrence order, one conjunction premise good_cmp cmp ∧ bounded_all cmp blo bhi t, and conclusion restrict_domain cmp blo bhi (to_fmap cmp t) = to_fmap cmp t. Lean keeps the binder order, single premise and equality; toFmap and restrictDomain are the reviewed producers listed in the observation qualifier. Length note: HOL is 13 lines (2681-2693); Lean is 29 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_empty",
+  "hol_line": 2695,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_restrictDomain_empty",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["t"],
+  "reviewer": "Source comparison against restrict_domain_empty_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2695-2706): free variables cmp, blo, kx, bhi, t in first-occurrence order, implication good_cmp cmp ⇒ the two nested side restrictions both equal FEMPTY. Lean keeps the binder order, the goodCmp hypothesis and both equalities, rendering FEMPTY by HolFiniteMapExact.empty and restrict_domain by the reviewed restrictDomain; the canonical codec witness covers the map parameter t. Length note: HOL is 12 lines (2695-2706); Lean is 42 lines including the parameter witness (about 3.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "bounded_all_NONE",
+  "hol_line": 2828,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "boundedAll_none",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bounded_all_NONE_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2828-2832): explicit cmp, t and conclusion bounded_all cmp NONE NONE t. Lean keeps the binder order and conclusion over the exact Map and Option carriers with no extra premises. Length note: HOL is 5 lines (2828-2832); Lean is 9 lines (about 1.8x, under 2x)."
 }
 ]

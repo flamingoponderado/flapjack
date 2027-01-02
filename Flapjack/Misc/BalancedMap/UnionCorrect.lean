@@ -168,49 +168,61 @@ private theorem restrictSet_right_subset_of_mem {κ : Type}
       simp only [restrictSet, Set.mem_ofPred_eq, optionCmp] at h
       exact h.1)).mp hy
 
-private theorem boundedAll_shrink1 {κ ν : Type} (cmp : κ → κ → Ordering)
-    (hgood : goodCmp cmp) (kx : κ) (t : Map κ ν) (blo bhi : Option κ)
-    (h : boundedAll cmp blo bhi t ∧ keyOrdered cmp kx t .gt) :
+/-- HOL `bounded_all_shrink1`: bounding a tree by `kx` from above
+shrinks its bounds. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "bounded_all_shrink1"]
+theorem boundedAll_shrink1 {κ ν : Type}
+    (t : Map κ ν) (blo bhi : Option κ) (cmp : κ → κ → Ordering) (kx : κ)
+    (premise : goodCmp cmp ∧ boundedAll cmp blo bhi t ∧
+      keyOrdered cmp kx t .gt) :
     boundedAll cmp blo (some kx) t := by
-  revert h
+  rcases premise with ⟨hgood, hbounded, horder⟩
+  revert hbounded horder
   induction t with
   | tip =>
-      intro _
+      intro _ _
       exact trivial
   | bin s k v l r ihl ihr =>
-      intro h
-      obtain ⟨hbounded, horder⟩ := h
+      intro hbounded horder
       simp only [boundedAll] at hbounded ⊢
       obtain ⟨hroot, hbl, hbr⟩ := hbounded
       obtain ⟨hkorder, hlo, hro⟩ := horder
-      refine ⟨?_, ihl ⟨hbl, hlo⟩, ihr ⟨hbr, hro⟩⟩
+      refine ⟨?_, ihl hbl hlo, ihr hbr hro⟩
       simp only [restrictSet, Set.mem_ofPred_eq, optionCmp, optionCmp2] at hroot ⊢
       refine ⟨hroot.1, ?_⟩
       have hgt : cmp kx k = .gt := hkorder
       exact (hgood.2.2.1 kx k).mp hgt
 
-private theorem boundedAll_shrink2 {κ ν : Type} (cmp : κ → κ → Ordering)
-    (_hgood : goodCmp cmp) (kx : κ) (t : Map κ ν) (blo bhi : Option κ)
-    (h : boundedAll cmp blo bhi t ∧ keyOrdered cmp kx t .lt) :
+/-- HOL `bounded_all_shrink2`: bounding a tree by `kx` from below
+shrinks its bounds. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "bounded_all_shrink2"]
+theorem boundedAll_shrink2 {κ ν : Type}
+    (t : Map κ ν) (blo bhi : Option κ) (cmp : κ → κ → Ordering) (kx : κ)
+    (premise : goodCmp cmp ∧ boundedAll cmp blo bhi t ∧
+      keyOrdered cmp kx t .lt) :
     boundedAll cmp (some kx) bhi t := by
-  revert h
+  rcases premise with ⟨_hgood, hbounded, horder⟩
+  revert hbounded horder
   induction t with
   | tip =>
-      intro _
+      intro _ _
       exact trivial
   | bin s k v l r ihl ihr =>
-      intro h
-      obtain ⟨hbounded, horder⟩ := h
+      intro hbounded horder
       simp only [boundedAll] at hbounded ⊢
       obtain ⟨hroot, hbl, hbr⟩ := hbounded
       obtain ⟨hkorder, hlo, hro⟩ := horder
-      refine ⟨?_, ihl ⟨hbl, hlo⟩, ihr ⟨hbr, hro⟩⟩
+      refine ⟨?_, ihl hbl hlo, ihr hbr hro⟩
       simp only [restrictSet, Set.mem_ofPred_eq, optionCmp, optionCmp2] at hroot ⊢
       exact ⟨hkorder, hroot.2⟩
 
-private theorem boundedAll_none {κ ν : Type} (cmp : κ → κ → Ordering) :
-    ∀ t : Map κ ν, boundedAll cmp none none t := by
-  intro t
+/-- HOL `bounded_all_NONE`: the empty bounds accept every tree. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "bounded_all_NONE"]
+theorem boundedAll_none {κ ν : Type} (cmp : κ → κ → Ordering)
+    (t : Map κ ν) : boundedAll cmp none none t := by
   induction t with
   | tip => exact trivial
   | bin s k v l r ihl ihr =>
@@ -221,10 +233,20 @@ private theorem boundedRoot_none_none {κ ν : Type} (cmp : κ → κ → Orderi
   intro s k v l r _hbin
   simp [restrictSet, optionCmp, optionCmp2]
 
-private theorem boundedRestrictId {κ ν : Type} (cmp : κ → κ → Ordering)
-    (hgood : goodCmp cmp) (blo bhi : Option κ) (t : Map κ ν)
-    (hbounded : boundedAll cmp blo bhi t) :
+/-- HOL `bounded_restrict_id`: restricting a bounded tree's semantic map to
+its own bounds leaves the map unchanged.
+Length note: HOL is 13 lines (2681-2693). Lean is 29 lines (about 2.2x,
+disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "bounded_restrict_id"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap,
+      Flapjack.Misc.BalancedMap.restrictDomain])]
+theorem boundedRestrictId {κ ν : Type} (t : Map κ ν)
+    (cmp : κ → κ → Ordering) (blo bhi : Option κ)
+    (premise : goodCmp cmp ∧ boundedAll cmp blo bhi t) :
     restrictDomain cmp blo bhi (toFmap cmp t) = toFmap cmp t := by
+  rcases premise with ⟨hgood, hbounded⟩
   revert hbounded
   induction t with
   | tip =>
@@ -241,17 +263,38 @@ private theorem boundedRestrictId {κ ν : Type} (cmp : κ → κ → Ordering)
         ite_eq_left hroot, restrictDomain_union cmp blo bhi _ _,
         ihl hbl, ihr hbr]
 
-private theorem restrictDomain_partition {κ ν : Type}
-    (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (x : κ) (lo hi : Option κ)
-    (t1 t2 : HolFiniteMapExact (Set κ) ν)
-    (hx : x ∈ restrictSet cmp lo hi)
-    (hsub1 : (restrictDomain cmp lo (some x) t2).submap t1)
-    (hsub2 : (restrictDomain cmp (some x) hi t1).submap t2)
-    (hnot1 : keySet cmp x ∉ t1.domain)
-    (hnot2 : keySet cmp x ∉ t2.domain) :
+/-- Canonical-map witness for the first `restrict_domain_partition` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_partition_t1 {κ ν : Type}
+    (t1 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup t1) t1.finiteSupport = t1 := by
+  cases t1
+  rfl
+
+/-- Canonical-map witness for the second `restrict_domain_partition` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_partition_t2 {κ ν : Type}
+    (t2 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup t2) t2.finiteSupport = t2 := by
+  cases t2
+  rfl
+
+/-- HOL `restrict_domain_partition`: splitting the restricted union at a
+middle key gives the two side restrictions.
+Length note: HOL is 24 lines (2554-2577). Lean is 141 lines including the
+two parameter witnesses (about 5.9x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_partition"
+  (fmap_as_finite_support_parameters := [t1, t2])]
+theorem restrictDomain_partition {κ ν : Type}
+    (cmp : κ → κ → Ordering) (x : κ) (lo hi : Option κ)
+    (t1 : HolFiniteMapExact (Set κ) ν) (t2 : HolFiniteMapExact (Set κ) ν)
+    (premise : goodCmp cmp ∧ x ∈ restrictSet cmp lo hi ∧
+      (restrictDomain cmp lo (some x) t2).submap t1 ∧
+      (restrictDomain cmp (some x) hi t1).submap t2 ∧
+      keySet cmp x ∉ t1.domain ∧ keySet cmp x ∉ t2.domain) :
     (restrictDomain cmp lo hi t1).union (restrictDomain cmp lo hi t2) =
       (restrictDomain cmp lo (some x) t1).union
         (restrictDomain cmp (some x) hi t2) := by
+  rcases premise with ⟨hgood, hx, hsub1, hsub2, hnot1, hnot2⟩
   apply HolFiniteMapExact.ext_lookup
   intro q
   rw [HolFiniteMapExact.lookup_union, HolFiniteMapExact.lookup_union]
@@ -362,9 +405,23 @@ private theorem restrictDomain_partition {κ ν : Type}
         fun h => hqR3 (hsubset2 h)
       simp only [hqR3, h1, h2, ite_false]
 
-private theorem restrictDomain_restrictDomain_empty {κ ν : Type}
-    (cmp : κ → κ → Ordering) (hgood : goodCmp cmp)
-    (blo bhi : Option κ) (kx : κ) (t : HolFiniteMapExact (Set κ) ν) :
+/-- Canonical-map witness for the `restrict_domain_empty` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_restrictDomain_empty_t
+    {κ ν : Type} (t : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup t) t.finiteSupport = t := by
+  cases t
+  rfl
+
+/-- HOL `restrict_domain_empty`: the two side restrictions around a key
+compose to the empty map.
+Length note: HOL is 12 lines (2695-2706). Lean is 42 lines including the
+parameter witness (about 3.5x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_empty"
+  (fmap_as_finite_support_parameters := [t])]
+theorem restrictDomain_restrictDomain_empty {κ ν : Type}
+    (cmp : κ → κ → Ordering) (blo : Option κ) (kx : κ) (bhi : Option κ)
+    (t : HolFiniteMapExact (Set κ) ν) (hgood : goodCmp cmp) :
     restrictDomain cmp blo (some kx) (restrictDomain cmp (some kx) bhi t) =
       HolFiniteMapExact.empty ∧
     restrictDomain cmp (some kx) bhi (restrictDomain cmp blo (some kx) t) =
@@ -391,10 +448,22 @@ private theorem restrictDomain_restrictDomain_empty {κ ν : Type}
       rw [ite_eq_left h2, ite_eq_right h1]
     · rw [ite_eq_right h2]
 
-private theorem restrictDomain_union_swap {κ ν : Type}
-    (cmp : κ → κ → Ordering) (hgood : goodCmp cmp)
-    (a : HolFiniteMapExact (Set κ) ν) (blo bhi : Option κ) (kx : κ)
-    (r2 t1' : Map κ ν) :
+/-- Canonical-map witness for the `restrict_domain_union_swap` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_union_swap_a
+    {κ ν : Type} (a : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup a) a.finiteSupport = a := by
+  cases a
+  rfl
+
+/-- HOL `restrict_domain_union_swap`: the side restrictions around a key
+commute inside a left-biased union because their domains are disjoint. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_union_swap"
+  (fmap_as_finite_support_parameters := [a])]
+theorem restrictDomain_union_swap {κ ν : Type}
+    (cmp : κ → κ → Ordering) (a : HolFiniteMapExact (Set κ) ν)
+    (blo : Option κ) (kx : κ) (r2 : Map κ ν) (bhi : Option κ)
+    (t1' : Map κ ν) (hgood : goodCmp cmp) :
     (a.union (restrictDomain cmp blo (some kx) (toFmap cmp r2))).union
         (restrictDomain cmp (some kx) bhi (toFmap cmp t1')) =
       (a.union (restrictDomain cmp (some kx) bhi (toFmap cmp t1'))).union
@@ -419,14 +488,26 @@ private theorem restrictDomain_union_swap {κ ν : Type}
   have h2 := union_assoc a y x
   rw [h1, h2, hcomm]
 
-private theorem restrictDomain_extend {κ ν : Type} (cmp : κ → κ → Ordering)
-    (hgood : goodCmp cmp) (blo bhi : Option κ) (s : Nat) (kx : κ) (value : ν)
-    (t1 t1' : Map κ ν) (hinv : invariant cmp (.bin s kx value t1 t1'))
-    (hkx : kx ∈ restrictSet cmp blo bhi) :
+/-- HOL `restrict_domain_extend`: when the root lies in the active bounds,
+restricting a child to the parent bounds equals restricting it to the child
+side bounds.
+Length note: HOL is 21 lines (2601-2621). Lean is 73 lines for the theorem
+(about 3.5x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_extend"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap,
+      Flapjack.Misc.BalancedMap.restrictDomain])]
+theorem restrictDomain_extend {κ ν : Type} (cmp : κ → κ → Ordering)
+    (s : Nat) (kx : κ) (x : ν) (t1 t1' : Map κ ν)
+    (blo bhi : Option κ)
+    (premise : goodCmp cmp ∧ invariant cmp (.bin s kx x t1 t1') ∧
+      kx ∈ restrictSet cmp blo bhi) :
     restrictDomain cmp blo (some kx) (toFmap cmp t1) =
       restrictDomain cmp blo bhi (toFmap cmp t1) ∧
     restrictDomain cmp (some kx) bhi (toFmap cmp t1') =
       restrictDomain cmp blo bhi (toFmap cmp t1') := by
+  rcases premise with ⟨hgood, hinv, hkx⟩
   rcases hinv with ⟨_hs, hlo, hro, _hb, _hil, _hir⟩
   constructor
   · apply HolFiniteMapExact.ext_lookup
@@ -607,13 +688,23 @@ private theorem union_four_reorder {α β : Type}
   rw [← union_assoc c b d, HolFiniteMapExact.union_comm c b hbc,
     union_assoc b c d]
 
-private theorem restrictDomain_combine {κ ν : Type} (cmp : κ → κ → Ordering)
-    (hgood : goodCmp cmp) (blo bhi : Option κ) (kx : κ) (k : Set κ)
-    (hne : keySet cmp kx ≠ k) (hkx : kx ∈ restrictSet cmp blo bhi)
-    (tree : Map κ ν) :
+/-- HOL `restrict_domain_combine`: the two side restrictions around a key
+combine to the full restriction at any other key.
+Length note: HOL is 17 lines (2623-2639). Lean is 84 lines for the theorem
+(about 4.9x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_combine"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap,
+      Flapjack.Misc.BalancedMap.restrictDomain])]
+theorem restrictDomain_combine {κ ν : Type} (cmp : κ → κ → Ordering)
+    (kx : κ) (k : Set κ) (blo bhi : Option κ) (tree : Map κ ν)
+    (premise : goodCmp cmp ∧ keySet cmp kx ≠ k ∧
+      kx ∈ restrictSet cmp blo bhi) :
     ((restrictDomain cmp (some kx) bhi (toFmap cmp tree)).union
       (restrictDomain cmp blo (some kx) (toFmap cmp tree))).lookup k =
     (restrictDomain cmp blo bhi (toFmap cmp tree)).lookup k := by
+  rcases premise with ⟨hgood, hne, hkx⟩
   have hR1sub : ∀ q, q ∈ Set.image (keySet cmp) (restrictSet cmp (some kx) bhi) →
       q ∈ Set.image (keySet cmp) (restrictSet cmp blo bhi) := by
     intro q hq
@@ -684,9 +775,8 @@ private theorem restrictDomain_combine {κ ν : Type} (cmp : κ → κ → Order
 
 /-- HOL `hedgeUnion_thm`: the recursive merge preserves the invariant and
 represents the restricted union of the semantic maps.
-Length note: HOL is 119 lines (2708-2826). Lean is 972 lines for the
-untagged restrict-domain and bounded-all helper block and this theorem
-(about 8.2x, disclosed over 2x). -/
+Length note: HOL is 119 lines (2708-2826). Lean is 1063 lines for the
+helper block and this theorem (about 8.9x, disclosed over 2x). -/
 @[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
   "hedgeUnion_thm"
   (fmap_as_finite_support_result_observations :=
@@ -713,7 +803,8 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
     rw [hedgeUnion.eq_1]
     rcases premise with ⟨hgood, hinv1, _hinv2, hbounded1, _hbounded2⟩
     rw [toFmap, HolFiniteMapExact.union_empty_right]
-    exact ⟨hinv1, (boundedRestrictId cmp hgood blo bhi t1 hbounded1).symm⟩
+    exact ⟨hinv1,
+      (boundedRestrictId t1 cmp blo bhi ⟨hgood, hbounded1⟩).symm⟩
   · intro blo bhi cachedSize kx x l r premise
     rw [hedgeUnion.eq_2]
     rcases premise with ⟨hgood, _hinv1, hinv2, _hbounded1, hbounded2⟩
@@ -738,8 +829,8 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
     have hT2 : toFmap cmp (.bin cachedSize kx x l r) =
         ((toFmap cmp l).union (toFmap cmp r)).updateEq
           (keySet cmp kx, x) := by simp [toFmap]
-    have hExt := restrictDomain_extend cmp hgood blo bhi cachedSize kx x l r
-      hinv2bin hroot
+    have hExt := restrictDomain_extend cmp cachedSize kx x l r blo bhi
+      ⟨hgood, hinv2bin, hroot⟩
     have hLnone := restrictDomain_upper_none_eq_some cmp hgood blo kx l hlo2
     have hRnone := restrictDomain_lower_none_eq_some cmp hgood bhi kx r hro2
     rw [hTip, HolFiniteMapExact.union_empty_left, hT2,
@@ -778,7 +869,7 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
         (toFmap cmp t1).union
           (toFmap cmp (.bin cachedSize kx x .tip .tip)) := by
       rw [restrictDomain_union cmp blo bhi _ _,
-        boundedRestrictId cmp hgood blo bhi t1 hbounded1, hM2R]
+        boundedRestrictId t1 cmp blo bhi ⟨hgood, hbounded1⟩, hM2R]
     rw [hins.2, hR]
     refine ⟨hins.1, ?_⟩
     by_cases hpresent : (toFmap cmp t1).lookup (keySet cmp kx) ≠ none
@@ -857,16 +948,16 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
         ⟨hgood, hinv2bin⟩
       obtain ⟨hinvTrimL, hboundTrimL, _hsubTrimL, hrestrTrimL⟩ := htrimL
       obtain ⟨hinvTrimR, hboundTrimR, _hsubTrimR, hrestrTrimR⟩ := htrimR
-      have hshrinkL := boundedAll_shrink1 cmp hgood kx l blo bhi
-        ⟨hbl1, hlo1⟩
-      have hshrinkR := boundedAll_shrink2 cmp hgood kx r blo bhi
-        ⟨hbr1, hro1⟩
+      have hshrinkL := boundedAll_shrink1 l blo bhi cmp kx
+        ⟨hgood, hbl1, hlo1⟩
+      have hshrinkR := boundedAll_shrink2 r blo bhi cmp kx
+        ⟨hgood, hbr1, hro1⟩
       have hL := ihl ⟨hgood, hil1, hinvTrimL, hshrinkL, hboundTrimL⟩
       have hR := ihr ⟨hgood, hir1, hinvTrimR, hshrinkR, hboundTrimR⟩
       obtain ⟨hinvL, hmapL⟩ := hL
       obtain ⟨hinvR, hmapR⟩ := hR
-      have hExt := restrictDomain_extend cmp hgood blo bhi cachedSize kx x l r
-        hinv1bin hroot1
+      have hExt := restrictDomain_extend cmp cachedSize kx x l r blo bhi
+        ⟨hgood, hinv1bin, hroot1⟩
       have hmapL' : toFmap cmp
           (hedgeUnion cmp blo (some kx) l
             (trim cmp blo (some kx) (.bin cachedSize2 ky y ly ry))) =
@@ -946,8 +1037,9 @@ theorem hedgeUnionThm {κ ν : Type} (cmp : κ → κ → Ordering)
           (restrictDomain cmp blo bhi
             (toFmap cmp (.bin cachedSize2 ky y ly ry))).lookup q := by
         intro q hneq
-        have hc := restrictDomain_combine cmp hgood blo bhi kx q
-          (fun h => hneq h.symm) hroot1 (.bin cachedSize2 ky y ly ry)
+        have hc := restrictDomain_combine cmp kx q blo bhi
+          (.bin cachedSize2 ky y ly ry)
+          ⟨hgood, fun h => hneq h.symm, hroot1⟩
         have hcomm := HolFiniteMapExact.union_comm
           (restrictDomain cmp blo (some kx)
             (toFmap cmp (.bin cachedSize2 ky y ly ry)))
@@ -1044,8 +1136,8 @@ theorem unionThm {κ ν : Type} (cmp : κ → κ → Ordering)
               (toFmap cmp (.bin s1 k1 v1 l1 r1)).union
                 (toFmap cmp (.bin s2 k2 v2 l2 r2)) := by
             rw [restrictDomain_union cmp none none _ _,
-              boundedRestrictId cmp hgood none none _ (boundedAll_none cmp _),
-              boundedRestrictId cmp hgood none none _ (boundedAll_none cmp _)]
+              boundedRestrictId _ cmp none none ⟨hgood, boundedAll_none cmp _⟩,
+              boundedRestrictId _ cmp none none ⟨hgood, boundedAll_none cmp _⟩]
           refine ⟨hhu.1, ?_⟩
           rw [hhu.2, hRes]
 
