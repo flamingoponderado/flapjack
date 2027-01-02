@@ -184737,6 +184737,17 @@
   "reviewer": "Source comparison against map_thm_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3600-3611): HOL quantifies t : (α, β) balanced_map then has free cmp : α → α → ordering and f : β → γ, assumes one conjunction good_cmp cmp ∧ invariant cmp t, and concludes invariant cmp (map f t) ∧ to_fmap cmp (map f t) = f o_f to_fmap cmp t. Lean keeps the explicit-then-free binder order t, cmp, f, the single conjunction premise, map and invariant through the reviewed tree definitions, to_fmap through the tagged producer toFmap and o_f through the tagged producer composeFun; both computed map results are recorded in fmap_as_finite_support_result_observations. No CHOICE appears in the statement; the proof proceeds directly by tree induction using the shared mapWithKey invariant helpers, without adding a CHOICE qualifier or an inhabitance instance. Length note: HOL is 12 lines (3600-3611), Lean is 60 lines plus 24 lines of new composition helpers (84 total, about 7x, disclosed over 2x)."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "evaluate_genlist_vars",
+  "hol_line": 668,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/EvaluateList.lean",
+  "lean_name": "evaluateGenlistVars",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": ["refs"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison against evaluate_genlist_vars_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:668-694): HOL quantifies skip, env, n and st with independent compiler and FFI state types, assumes n + skip ≤ LENGTH env, and concludes evaluate (GENLIST (λarg. Var (arg + skip)) n, env, st) = (Rval (TAKE n (DROP skip env)), st). Lean keeps the binder order skip, env, n, state and the single bound premise, renders GENLIST through List.range map, Var through Bvi.Exp.var, Rval through .val, and DROP/TAKE through drop/take; the state is unchanged. The state's refs field uses the canonical finite-support carrier with the same-module roundtrip witness. Evaluation inherits the reals_as_rational_cuts assumption through its primitive-application dependencies. Length note: HOL is 27 lines (668-694), Lean is 25 lines (about 0.9x, under 2x)."
+},
+{
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
   "hol_name": "EXT2",
   "hol_line": 3062,

@@ -124,4 +124,32 @@ theorem takeDropLem {α : Type} [Nonempty α] (skip : Nat) (env : List α) (n : 
   congr 1
   rw [Nat.add_comm]
 
+/-- Generated variable indices evaluate to the requested environment slice.
+Length note: HOL is 27 lines (668-694), Lean is 25 lines (about 0.9x,
+under 2x). -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "evaluate_genlist_vars"
+  (fmap_as_finite_support := [refs])]
+theorem evaluateGenlistVars {C F : Type} (skip : Nat) (env : List Value) (n : Nat)
+    (state : Flapjack.Compiler.Backend.BviSem.BviState C F)
+    (bound : n + skip ≤ env.length) :
+    evaluateTuple (((List.range n).map (fun arg => Bvi.Exp.var (arg + skip))), env, state) =
+      (.val ((env.drop skip).take n), state) := by
+  induction n with
+  | zero => simp [evaluateTuple, evaluate]
+  | succ n ih =>
+    have boundN : n + skip ≤ env.length := by omega
+    have indexBound : n + skip < env.length := by omega
+    rw [List.range_succ, List.map_append]
+    rw [evaluateAppend]
+    simp only [ih boundN, List.map_cons, List.map_nil]
+    have varRun : evaluateTuple ([.var (n + skip)], env, state) =
+        (.val [env[n + skip]], state) := by
+      simp [evaluateTuple, evaluate, indexBound]
+    rw [varRun]
+    have droppedBound : n < (env.drop skip).length := by
+      simp
+      omega
+    rw [← List.take_append_getElem droppedBound]
+    simp [List.getElem_drop, Nat.add_comm]
+
 end Flapjack.Compiler.Backend.BviProps
