@@ -30,25 +30,76 @@ open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.BackendProof Flapjack.Basis.Pure.MlString
 open Flapjack.Pancake.PanLang Flapjack.SemanticsPropsHOL
 
+open Classical StackToLab.Proofs.FullMakeInitSemantics LabToTarget in
+/-- What the proof needs about the loaded program: the memory and the registers satisfy
+`good_init_state`, and there is a start state for the initial lab state. `p` is the StackLang
+program and `ltconf` the `lab_to_target` configuration of `compile_prog_max`. Flapjack
+infrastructure: both `pan_installed` (`programStart_of_panInstalled`) and `panInstalledWords`
+give it. -/
+def ProgramStart {width : Nat} [NeZero width] {S Q σ : Type} (c : Backend.Config)
+    (mc : MachineConfig width S Q) (s : PanSemStateFiniteExact width σ) (ffi : HolFfiState σ)
+    (ms : S) (bytes : List (BitVec 8)) (cbspace : Nat) (bitmaps : List (BitVec width))
+    (dataSp : Nat) (p : List (Nat × StackLang.HolProg width)) (ltconf : LabToTarget.Config) :
+    Prop :=
+  ∃ (t : AsmState width) (m : BitVec width → WordLocW width) (bitmapsDm sdm : BitVec width → Bool)
+    (memory : Prop) (sst x : StackSemStateFiniteExact width LabToTarget.Config σ),
+    let dm : BitVec width → Bool := fun w =>
+      decide (t.regs (StackNames.findNameSpt c.stackConf.regNames 2) ≤ w ∧
+        w < t.regs (StackNames.findNameSpt c.stackConf.regNames 4)) || bitmapsDm w
+    let labst := initialLab c mc ffi t m dm sdm ms (LabToTarget.compile mc.target.config) bytes
+      cbspace ltconf p
+    (∀ a, s.memaddrs a → m a = wlabWlocExact (s.memory a)) ∧
+    goodInitState mc ms bytes cbspace t m dm sdm ∧
+    s.shMemaddrs = (fun a => sdm a = true ∧ holByteAligned a = true) ∧
+    ltconf.ffiNames = some mc.ffiNames ∧
+    (∀ i, mmioPcsMinIndex mc.ffiNames = some i →
+      ltconf.shmemExtra.map (fun rec => (mc.target.getPc ms).toNat + rec.entryPc) =
+          (mc.ffiEntryPcs.map BitVec.toNat).drop i ∧
+        mc.mmioInfo = List.zip ((List.range ltconf.shmemExtra.length).map (fun index => index + i))
+          (ltconf.shmemExtra.map fun rec => (rec.nbytes,
+            HolAddr.addr rec.addrReg (BitVec.ofNat width rec.addrOff),
+            rec.reg, BitVec.ofNat width rec.exitPc + mc.target.getPc ms)) ∧
+        cbspace + bytes.length + ffiOffset * (i + 3) < 2 ^ width) ∧
+    AssumptionsWith memory c.stackConf c.dataConf
+      (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
+      (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
+      mc.target.config.addrOffset p labst
+      (fun k => decide (k ∈ mc.calleeSavedRegs)) (fun _ => (ltconf, [], [])) ∧
+    StartResult c.stackConf c.dataConf
+      (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
+      (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
+      mc.target.config.addrOffset bitmaps p labst
+      (fun k => decide (k ∈ mc.calleeSavedRegs)) dataSp (fun _ => (ltconf, [], [])) sst x
+
 open Classical in
-/-- The statement interface `PanToTargetCompileSemanticsStatement` holds for every input
-(Flapjack proof assembly; the tagged `panToTargetCompileSemantics` below states the HOL
-theorem itself). -/
-theorem panToTargetCompileSemanticsStatement_proof {width : Nat} [NeZero width] {S Q σ : Type}
+/-- The compiler correctness statement from any `installed` that gives a `ProgramStart`
+(Flapjack proof assembly, shared by `panToTargetCompileSemantics` and
+`panToTargetCompileSemanticsWords`). -/
+theorem panToTargetCompileSemanticsStatementWith_proof {width : Nat} [NeZero width]
+    {S Q σ : Type}
     (c : Backend.Config) (mc : MachineConfig width S Q) (pan_code : List (DeclHOL width))
     (bytes : List (BitVec 8)) (bitmaps : List (BitVec width)) (c' : Backend.Config)
     (stack_max : Option Nat) (s : PanSemStateFiniteExact width σ) (ffi : HolFfiState σ)
     (ms : S) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec width)
-    (cbspace data_sp : Nat) (start : MlS) :
-    PanToTargetCompileSemanticsStatement c mc pan_code bytes bitmaps c' stack_max s ffi ms
-      globals_size heap_len adj_ptr2 adj_ptr4 cbspace data_sp start := by
+    (cbspace data_sp : Nat) (start : MlS) (installed : Prop)
+    (hinstalled : ∀ col wprog wconf fs p,
+      backendConfigOk mc.target.config c → LabToTarget.mcConfOk mc →
+      mcInitOk mc.target.config c mc → mc.target.config.isa ≠ .ag32 →
+      ((functionsHOL pan_code).map Prod.fst).Nodup →
+      WordToWord.compile c.wordToWordConf mc.target.config
+        (panToWordCompileProgHOL mc.target.config.isa pan_code) = (col, wprog) →
+      WordToStack.Native.compileNative mc.target.config false wprog =
+        (bitmaps, wconf, fs, p) →
+      installed → ProgramStart c mc s ffi ms bytes cbspace bitmaps data_sp p c'.labConf) :
+    PanToTargetCompileSemanticsStatementWith c mc pan_code bytes bitmaps c' stack_max s ffi ms
+      globals_size heap_len adj_ptr2 adj_ptr4 start installed := by
   rintro ⟨hcomp, hgood, hparams, hnodup, hcode, hlocals, hglobals, heids, heshapes, hcfg, hmc,
     hinit, hisa, -, hsize, hlt, hbase, halloc, hheapLen, htop, hglobLe, hmemaddrs, halign,
     rfl, rfl, hlo, hhi, hheap, hheapLt, hffi, hbe, hffiOk, hinst, hstart, hfail⟩ b hb
   obtain ⟨col, wprog, wconf, fs, p, ltconf, hwtw, hwts, hlab, rfl, hmax⟩ :=
     compileProgMax_some c mc pan_code bytes bitmaps _ stack_max hcomp
-  obtain ⟨t, m, bitmapPtr, bitmapsDm, sdm, hpm, hgi, hsdm, a1, a2, a3, hle, hbig, hdisj, m0, m1,
-    m2, m3, m4, hstar, hffiN, hmmio⟩ := hinst
+  obtain ⟨t, m, bitmapsDm, sdm, memory, sst, x, hpm, hgi, hsdm, hffiN, hmmio, hA, hst⟩ :=
+    hinstalled col wprog wconf fs p hcfg hmc hinit hisa hnodup hwtw hwts hinst
   -- `pan_to_word_every_inst_ok_less` (stage .20), from `pancake_good_code`
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hao, -, hbo, -⟩ := id hcfg
   have hz := good_dimindex_0w_8w hmc.1
@@ -59,11 +110,11 @@ theorem panToTargetCompileSemanticsStatement_proof {width : Nat} [NeZero width] 
     wprog bitmaps wconf fs p ltconf hcfg hmc hisa hwtw hwts hlab hnodup hffiOk hgi hffiN hmmio
     hevery
   -- the lab-state chain with the resource-limit stage
-  have hres := panToTargetLabSemanticsResource (C := LabToTarget.Config) c mc ffi t m bitmapPtr
-    bitmapsDm sdm ms (LabToTarget.compile mc.target.config) bytes cbspace ltconf pan_code col wprog
-    bitmaps wconf fs p data_sp s start globals_size heap_len stack_max hcfg hmc hinit hisa hwtw
+  have hres := panToTargetLabSemanticsResource (C := LabToTarget.Config) c mc ffi t m _ sdm ms
+    (LabToTarget.compile mc.target.config) bytes cbspace ltconf pan_code col wprog
+    bitmaps wconf fs p data_sp s start globals_size heap_len stack_max hcfg hmc hisa hwtw
     hwts hmax hnodup (fun a h => hpm a (of_decide_eq_true h)) hgi
-    (by funext a; rw [hsdm]; simp only [Bool.decide_and, Bool.decide_eq_true]) ⟨a1, a2, a3, hle, hbig, hdisj, m0, m1, m2, m3, m4, hstar⟩ hbase
+    (by funext a; rw [hsdm]; simp only [Bool.decide_and, Bool.decide_eq_true]) hA hst hbase
     hlt hlo hhi hheap hheapLt halign hbe hffi hheapLen hglobLe hmemaddrs htop hstart hsize hparams
     halloc hcode hglobals hlocals heids heshapes hfail
   have hlabne := extendPrime_singleton_ne_fail _ _ _ hres hfail
@@ -71,6 +122,52 @@ theorem panToTargetCompileSemanticsStatement_proof {width : Nat} [NeZero width] 
   simp only [extendWithResourceLimitPrimeHOL, ite_true] at hb'
   rw [hb']
   exact hres
+
+/-- `pan_installed` gives a `ProgramStart` (HOL lines 1440-1585: the hypotheses of
+`full_make_init_semantics`, and its success). -/
+theorem programStart_of_panInstalled {width : Nat} [NeZero width] {S Q σ : Type}
+    {c : Backend.Config} {mc : MachineConfig width S Q} {pan_code : List (DeclHOL width)}
+    {bytes : List (BitVec 8)} {bitmaps : List (BitVec width)} {ltconf : LabToTarget.Config}
+    {s : PanSemStateFiniteExact width σ} {ffi : HolFfiState σ} {ms : S} {cbspace data_sp : Nat}
+    {col : List (Option (Spt Nat))} {wprog : List (Nat × Nat × WordLangProgHOL (BitVec width))}
+    {wconf : WordToStack.Native.Config} {fs : List Nat}
+    {p : List (Nat × StackLang.HolProg width)}
+    (hcfg : backendConfigOk mc.target.config c) (hmc : LabToTarget.mcConfOk mc)
+    (hinit : mcInitOk mc.target.config c mc) (hisa : mc.target.config.isa ≠ .ag32)
+    (hnodup : ((functionsHOL pan_code).map Prod.fst).Nodup)
+    (hwtw : WordToWord.compile c.wordToWordConf mc.target.config
+      (panToWordCompileProgHOL mc.target.config.isa pan_code) = (col, wprog))
+    (hwts : WordToStack.Native.compileNative mc.target.config false wprog =
+      (bitmaps, wconf, fs, p))
+    (hinst : panInstalled bytes cbspace bitmaps data_sp ltconf.ffiNames
+      (heapRegs c.stackConf.regNames) mc ltconf.shmemExtra ms
+      (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs) :
+    ProgramStart c mc s ffi ms bytes cbspace bitmaps data_sp p ltconf := by
+  obtain ⟨t, m, bitmapPtr, bitmapsDm, sdm, hpm, hgi, hsdm, a1, a2, a3, hle, hbig, hdisj, m0, m1,
+    m2, m3, m4, hstar, hffiN, hmmio⟩ := hinst
+  have hA := panToTargetFullMakeInitAssumptions (C := LabToTarget.Config) c mc ffi t m bitmapPtr
+    bitmapsDm sdm ms (LabToTarget.compile mc.target.config) bytes cbspace ltconf pan_code col wprog
+    bitmaps wconf fs p data_sp hcfg hmc hinit hisa hwtw hwts hnodup
+    ⟨a1, a2, a3, hle, hbig, hdisj, m0, m1, m2, m3, m4, hstar⟩
+  obtain ⟨x, -, hst⟩ :=
+    StackToLab.Proofs.FullMakeInitSemantics.startResult_of_fullMakeInit rfl hA
+  exact ⟨t, m, bitmapsDm, sdm, _, _, x, hpm, hgi, hsdm, hffiN, hmmio, hA, hst⟩
+
+/-- The statement interface `PanToTargetCompileSemanticsStatement` holds for every input
+(Flapjack proof assembly; the tagged `panToTargetCompileSemantics` below states the HOL
+theorem itself). -/
+theorem panToTargetCompileSemanticsStatement_proof {width : Nat} [NeZero width] {S Q σ : Type}
+    (c : Backend.Config) (mc : MachineConfig width S Q) (pan_code : List (DeclHOL width))
+    (bytes : List (BitVec 8)) (bitmaps : List (BitVec width)) (c' : Backend.Config)
+    (stack_max : Option Nat) (s : PanSemStateFiniteExact width σ) (ffi : HolFfiState σ)
+    (ms : S) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec width)
+    (cbspace data_sp : Nat) (start : MlS) :
+    PanToTargetCompileSemanticsStatement c mc pan_code bytes bitmaps c' stack_max s ffi ms
+      globals_size heap_len adj_ptr2 adj_ptr4 cbspace data_sp start :=
+  panToTargetCompileSemanticsStatementWith_proof c mc pan_code bytes bitmaps c' stack_max s ffi ms
+    globals_size heap_len adj_ptr2 adj_ptr4 cbspace data_sp start _
+    fun _ _ _ _ _ hcfg hmc hinit hisa hnodup hwtw hwts hinst =>
+      programStart_of_panInstalled hcfg hmc hinit hisa hnodup hwtw hwts hinst
 
 namespace TopWitness
 

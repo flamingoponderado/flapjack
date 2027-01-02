@@ -32,6 +32,7 @@ namespace Flapjack.Pancake.Proofs.PanToTarget
 
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Pancake.PanLang
+open Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInitSemantics
 
 /-- `ALOOKUP` misses a key absent from the list's keys (Flapjack infrastructure). -/
 theorem panPropsALookupEq_eq_none {κ α : Type} [DecidableEq κ] (key : κ) :
@@ -75,32 +76,6 @@ theorem panToTargetStubLocationsFree {width : Nat} [NeZero width]
       have := hge e he; rw [h] at this
       simp [storeConstsStubLocation, wordNumStubs, stackNumStubs] at this)
 
-/-- A successful `full_make_init` keeps the supplied bitmaps and installs the stack
-program as the code (HOL proof lines 1563-1585: `make_init_opt`, `make_init_any`,
-`init_reduce`). -/
-theorem fullMakeInit_bitmaps_code {width : Nat} [NeZero width] {C F : Type}
-    (stackConf : StackToLab.Config) (dataConf : DataToWord.Config) (maxHeap sp : Nat)
-    (offset : BitVec width × BitVec width) (bitmaps : List (BitVec width))
-    (code : List (Nat × StackLang.HolProg width)) (s4 : LabSem.State width C F)
-    (saveRegs : Nat → Bool) (dataSp : Nat)
-    (coracle : Nat → C × List (Nat × StackLang.HolProg width) × List (BitVec width))
-    (s x : StackSemStateFiniteExact width C F)
-    (h : StackToLab.Proofs.FullMakeInit.fullMakeInit stackConf dataConf maxHeap sp offset bitmaps code s4
-      saveRegs dataSp coracle = (s, some x)) :
-    s.bitmaps = bitmaps ∧ s.code = sptFromAList code := by
-  unfold StackToLab.Proofs.FullMakeInit.fullMakeInit at h
-  simp only [Prod.mk.injEq] at h
-  obtain ⟨rfl, hopt⟩ := h
-  constructor
-  · simp only [StackAlloc.makeInit, StackRemove.Proofs.InitMake.makeInitAny, hopt]
-    unfold StackRemove.Proofs.InitMake.makeInitOpt at hopt
-    split at hopt
-    · cases hopt
-    · split at hopt
-      · cases hopt; rfl
-      · cases hopt
-  · rfl
-
 /-- `init_state_ok` for the stack state of `full_make_init` with the proof's empty
 word oracle (HOL proof lines 1624-1647, via `IMP_init_state_ok`). -/
 theorem panToTargetInitStateOk {width : Nat} [NeZero width] {C F : Type}
@@ -109,11 +84,11 @@ theorem panToTargetInitStateOk {width : Nat} [NeZero width] {C F : Type}
     (p : List (Nat × StackLang.HolProg width)) (cfg : C)
     (scc : StackToLab.Config) (dc : DataToWord.Config) (maxHeap stk : Nat)
     (stoff : BitVec width × BitVec width) (labSt : LabSem.State width C F)
-    (saveRegs : Nat → Bool) (dataSp : Nat) (sst xxx : StackSemStateFiniteExact width C F)
+    (saveRegs : Nat → Bool) (dataSp : Nat) (sst x : StackSemStateFiniteExact width C F)
     (good : goodDimindex width) (hregs : ac.avoidRegs.length + 13 ≤ ac.regCount)
     (hwts : WordToStack.Native.compileNative ac false wprog = (bitmaps, c'', fs, p))
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit scc dc maxHeap stk stoff bitmaps p labSt
-      saveRegs dataSp (fun _ => (cfg, [], [])) = (sst, some xxx)) :
+    (hst : StartResult scc dc maxHeap stk stoff bitmaps p labSt saveRegs dataSp
+      (fun _ => (cfg, [], [])) sst x) :
     WordToStackProofs.InitializationStateRel.initStateOk ac
       (ac.regCount - (ac.avoidRegs.length + 5)) sst
       (fun _ => ((bitmaps.length, cfg), ([] : List (Nat × Nat × WordLangProgHOL (BitVec width))))) := by
@@ -122,10 +97,9 @@ theorem panToTargetInitStateOk {width : Nat} [NeZero width] {C F : Type}
     cases bitmaps with
     | nil => exact absurd hbm id
     | cons h t => exact ⟨t, by simp_all⟩
-  apply StackToLab.Proofs.EncodingInitState.impInitStateOk (labSt := labSt) (saveRegs := saveRegs)
-    (dataSp := dataSp) (xxx := xxx) (scc := scc) (dc := dc) (maxHeap := maxHeap) (stk := stk)
-    (stoff := stoff) (p6 := p)
-  refine ⟨by omega, rfl, good, fun n => ?_, ?_, hfmi⟩
+  rw [hst.state]
+  refine StackToLab.Proofs.EncodingInitState.initStateOk_of_initProp (by omega) rfl good
+    (fun n => ?_) ?_ hst.result.prop hst.bitmaps_eq hst.dataBuffer_spaceLeft
   · simp
   · funext n
     simp [WordToStack.Native.compileWordToStackNative, appListAppend, appendAux]
@@ -143,15 +117,12 @@ theorem panToTargetWordStateFacts {width : Nat} [NeZero width] {C F : Type}
     (p : List (Nat × StackLang.HolProg width)) (labSt : LabSem.State width C F)
     (saveRegs : Nat → Bool) (dataSp : Nat)
     (soracle : Nat → C × List (Nat × StackLang.HolProg width) × List (BitVec width))
-    (sst xxx : StackSemStateFiniteExact width C F)
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit scc dc maxHeap stk stoff bitmaps p labSt
-      saveRegs dataSp soracle = (sst, some xxx)) :
+    (sst x : StackSemStateFiniteExact width C F)
+    (hst : StartResult scc dc maxHeap stk stoff bitmaps p labSt saveRegs dataSp soracle sst x) :
     let wst := WordToStack.Native.Initialization.makeInit ac k sst code worac
     WordSimp.gcFunConstOk wst.gcFun ∧ wst.stack = [] ∧ wst.code = code ∧
       sptLookup 0 wst.locals = some (.loc 1 0) := by
-  unfold StackToLab.Proofs.FullMakeInit.fullMakeInit at hfmi
-  simp only [Prod.mk.injEq] at hfmi
-  obtain ⟨rfl, -⟩ := hfmi
+  obtain rfl := hst.state
   refine ⟨?_, rfl, rfl, ?_⟩
   · exact DataToWord.Proofs.Gc.gcFunConstOkWordGcFun
   · simp [WordToStack.Native.Initialization.makeInit]; rfl
@@ -218,49 +189,92 @@ theorem panToTargetWordChain {width : Nat} [NeZero width] {C F : Type}
 `stack_to_labProof$full_make_init_semantics`, a stack behaviour that is not `Fail`
 is the lab behaviour of the initial lab state, so the lab semantics inherits any
 `extend_with_resource_limit'` membership whose source behaviour is not `Fail`. -/
-theorem panToTargetLabStackLink {width : Nat} [NeZero width] {C F : Type}
+theorem panToTargetLabStackLink {width : Nat} [NeZero width] {C F : Type} {memory : Prop}
     {stackConf : StackToLab.Config} {dataConf : DataToWord.Config} {maxHeap sp : Nat}
     {offset : BitVec width × BitVec width} {bitmaps : List (BitVec width)}
     {code : List (Nat × StackLang.HolProg width)} {t : LabSem.State width C F}
     {saveRegs : Nat → Bool} {dataSp : Nat}
     {coracle : Nat → C × List (Nat × StackLang.HolProg width) × List (BitVec width)}
-    {s : StackSemStateFiniteExact width C F} {opt : Option (StackSemStateFiniteExact width C F)}
+    {sst x : StackSemStateFiniteExact width C F}
     (precise : Bool) (w : HolBehaviour) (hw : w ≠ .fail)
-    (hpre : StackToLab.Proofs.FullMakeInit.fullMakeInit stackConf dataConf maxHeap sp offset
-        bitmaps code t saveRegs dataSp coracle = (s, opt) ∧
-      goodDimindex width ∧
-      t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
-      t.compileOracle = (fun n => ((coracle n).1,
-        StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
-      ¬t.failed = true ∧
-      StackToLab.Proofs.MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
-      StackRemove.maxStackAlloc ≤ maxHeap ∧
-      ¬saveRegs t.linkReg = true ∧ t.pc = 0 ∧
-      (∀ k i n, saveRegs k = true → t.ioRegs n i k = none) ∧
-      (∀ k n, saveRegs k = true → t.ccRegs n k = none) ∧
-      (∀ x : BitVec width, t.memDomain x = true → x.toNat % (width / 8) = 0) ∧
-      (∀ x : BitVec width, t.sharedMemDomain x = true → x.toNat % (width / 8) = 0) ∧
-      StackToLab.Proofs.GoodCode.goodCode sp code ∧
-      (∀ n, StackToLab.Proofs.GoodCode.goodCode sp (coracle n).2.1) ∧
-      10 ≤ sp ∧
-      (∀ r ∈ [2, 3, 4], saveRegs (StackNames.findNameSpt stackConf.regNames (r + sp - 2)) = true) ∧
-      StackNames.findNameSpt stackConf.regNames 4 = t.len2Reg ∧
-      StackNames.findNameSpt stackConf.regNames 3 = t.ptr2Reg ∧
-      StackNames.findNameSpt stackConf.regNames 2 = t.lenReg ∧
-      StackNames.findNameSpt stackConf.regNames 1 = t.ptrReg ∧
-      StackNames.findNameSpt stackConf.regNames 0 = t.linkReg ∧
-      Function.Bijective (StackNames.findNameSpt stackConf.regNames))
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle)
+    (hst : StartResult stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp
+      coracle sst x)
     (hstack : SemanticsPropsHOL.extendWithResourceLimitPrimeHOL precise (fun b => b = w)
-      (StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s)) :
-    opt ≠ none ∧
-      SemanticsPropsHOL.extendWithResourceLimitPrimeHOL precise (fun b => b = w)
-        (LabSem.semantics t) := by
-  obtain ⟨hopt, hsem⟩ := StackToLab.Proofs.FullMakeInitSemantics.fullMakeInitSemantics hpre
-  refine ⟨hopt, ?_⟩
-  rw [hsem (extendPrime_singleton_ne_fail precise w _ hstack hw)]
+      (StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation sst)) :
+    SemanticsPropsHOL.extendWithResourceLimitPrimeHOL precise (fun b => b = w)
+      (LabSem.semantics t) := by
+  rw [hst.semantics_eq hA (extendPrime_singleton_ne_fail precise w _ hstack hw)]
   exact hstack
 
-open StackToLab.Proofs.FullMakeInitSemantics LabToTarget in
+/-- The initial lab state of the HOL proof (lines 1440-1550):
+`labst = make_init mc ffi t m (dm ∩ byte_aligned) (sdm ∩ byte_aligned) ms lprog ...` with the
+stack-to-lab program `lprog` of `compile_prog_max` and an oracle that installs no code.
+Flapjack abbreviation for the local definition of the HOL proof. -/
+noncomputable abbrev initialLab {width : Nat} [NeZero width] {S Q F C : Type}
+    (c : Backend.Config) (mc : MachineConfig width S Q) (ffi : HolFfiState F)
+    (t : AsmState width) (m : BitVec width → WordLocW width) (dm sdm : BitVec width → Bool)
+    (ms : S) (comp : C → LabSem.LabProgHOL width → Option (List (BitVec 8) × C))
+    (bytes : List (BitVec 8)) (cbspace : Nat) (ltc : C)
+    (p : List (Nat × StackLang.HolProg width)) : LabSem.State width C F :=
+  LabToTarget.makeInit (C := C) mc ffi t m (fun a => dm a && holByteAligned a)
+    (fun a => sdm a && holByteAligned a) ms
+    (StackToLab.compile c.stackConf c.dataConf
+      (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
+      (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3))
+      mc.target.config.addrOffset p) comp
+    (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
+    (fun _ => (ltc, StackToLab.compileNoStubs c.stackConf.regNames c.stackConf.jump
+      mc.target.config.addrOffset
+      (mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3)) []))
+
+open LabToTarget in
+/-- The hypotheses of `stack_to_labProof$full_make_init_semantics` other than
+`memory_assumption` for the initial lab state of the HOL proof (lines 1440-1550):
+`labst = make_init mc ffi t m (dm ∩ byte_aligned) (sdm ∩ byte_aligned) ms lprog ...` with the
+stack-to-lab program `lprog` of `compile_prog_max` and the constant oracles of the
+HOL proof. Assembled from stage A3a (`panToTargetLabstFacts`) and
+`backend_config_ok`'s `max_stack_alloc` bound. -/
+theorem panToTargetAssumptionsWith {width : Nat} [NeZero width] {S Q F C : Type} {memory : Prop}
+    (c : Backend.Config) (mc : MachineConfig width S Q) (ffi : HolFfiState F)
+    (t : AsmState width) (m : BitVec width → WordLocW width)
+    (dm sdm : BitVec width → Bool) (ms : S)
+    (comp : C → LabSem.LabProgHOL width → Option (List (BitVec 8) × C))
+    (bytes : List (BitVec 8)) (cbspace : Nat) (ltc : C)
+    (panCode : List (DeclHOL width)) (col : List (Option (Spt Nat)))
+    (wprog : List (Nat × Nat × WordLangProgHOL (BitVec width))) (bitmaps : List (BitVec width))
+    (c'' : WordToStack.Native.Config) (fs : List Nat) (p : List (Nat × StackLang.HolProg width))
+    (hcfg : BackendProof.backendConfigOk mc.target.config c) (hmc : mcConfOk mc)
+    (hinit : BackendProof.mcInitOk mc.target.config c mc) (hisa : mc.target.config.isa ≠ .ag32)
+    (hwtw : WordToWord.compile c.wordToWordConf mc.target.config
+      (panToWordCompileProgHOL mc.target.config.isa panCode) = (col, wprog))
+    (hwts : WordToStack.Native.compileNative mc.target.config false wprog =
+      (bitmaps, c'', fs, p))
+    (hnodup : ((functionsHOL panCode).map Prod.fst).Nodup) (hmem : memory) :
+    let regNames := c.stackConf.regNames
+    let sp := mc.target.config.regCount - (mc.target.config.avoidRegs.length + 3)
+    let maxHeap := 2 * DataToWord.maxHeapLimit width c.dataConf - 1
+    let labst := LabToTarget.makeInit (C := C) mc ffi t m
+      (fun a => dm a && holByteAligned a)
+      (fun a => sdm a && holByteAligned a) ms
+      (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
+      (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
+      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+        mc.target.config.addrOffset sp []))
+    AssumptionsWith memory c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p labst
+      (fun k => decide (k ∈ mc.calleeSavedRegs)) (fun _ => (ltc, [], [])) := by
+  intro regNames sp maxHeap labst
+  obtain ⟨hl, hpc, hio, hcc, hmd, hsmd, hgc, hgco, hsp, hsave, n4, n3, n2, n1, n0, hbij,
+    hnf⟩ := panToTargetLabstFacts (C := C) c mc ffi t m dm sdm ms
+      (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
+      (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
+      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
+        mc.target.config.addrOffset sp []))
+      panCode col wprog bitmaps c'' fs p hcfg hmc hinit hisa hwtw hwts hnodup
+  exact ⟨hmc.1, rfl, rfl, hnf, hmem, hcfg.2.2.2.2.2.2.2.2.2.2.2.1, hl, hpc, hio, hcc, hmd, hsmd,
+    hgc, fun _ => hgco, hsp, hsave, n4, n3, n2, n1, n0, hbij⟩
+
+open LabToTarget in
 /-- The hypotheses of `stack_to_labProof$full_make_init_semantics` for the initial lab
 state of the HOL proof (lines 1440-1550): `labst = make_init mc ffi t m
 ((heap_stack_dm ∪ bitmaps_dm) ∩ byte_aligned) (sdm ∩ byte_aligned) ms lprog ...` with the
@@ -316,23 +330,15 @@ theorem panToTargetFullMakeInitAssumptions {width : Nat} [NeZero width] {S Q F C
     Assumptions c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset bitmaps p labst
       (fun k => decide (k ∈ mc.calleeSavedRegs)) dataSp (fun _ => (ltc, [], [])) := by
   intro regNames r1 r2 biw heapStackDm sp maxHeap labst hpi
-  have good : goodDimindex width := hmc.1
-  obtain ⟨hl, hpc, hio, hcc, hmd, hsmd, hgc, hgco, hsp, hsave, n4, n3, n2, n1, n0, hbij,
-    hnf⟩ := panToTargetLabstFacts (C := C) c mc ffi t m
-      (fun w => heapStackDm w || bitmapsDm w) sdm ms
-      (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
-      (mc.target.getPc ms + BitVec.ofNat width bytes.length) cbspace
-      (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
-        mc.target.config.addrOffset sp []))
-      panCode col wprog bitmaps c'' fs p hcfg hmc hinit hisa hwtw hwts hnodup
-  have hma := panToTargetMemoryAssumption (C := C) good regNames mc ffi t m bitmapPtr bitmapsDm
+  have hma := panToTargetMemoryAssumption (C := C) hmc.1 regNames mc ffi t m bitmapPtr bitmapsDm
     (fun a => sdm a && holByteAligned a) ms
     (StackToLab.compile c.stackConf c.dataConf maxHeap sp mc.target.config.addrOffset p) comp
     bytes cbspace
     (fun _ => (ltc, StackToLab.compileNoStubs regNames c.stackConf.jump
       mc.target.config.addrOffset sp []))
     bitmaps dataSp hpi
-  exact ⟨good, rfl, rfl, hnf, hma, hcfg.2.2.2.2.2.2.2.2.2.2.2.1, hl, hpc, hio, hcc, hmd, hsmd,
-    hgc, fun _ => hgco, hsp, hsave, n4, n3, n2, n1, n0, hbij⟩
+  exact panToTargetAssumptionsWith (C := C) c mc ffi t m (fun w => heapStackDm w || bitmapsDm w)
+    sdm ms comp bytes cbspace ltc panCode col wprog bitmaps c'' fs p hcfg hmc hinit hisa hwtw hwts
+    hnodup hma
 
 end Flapjack.Pancake.Proofs.PanToTarget

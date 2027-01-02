@@ -209,6 +209,7 @@ import Flapjack.RiscV.CorrectnessEncoding.RorExecution
 import Flapjack.RiscV.CorrectnessEncoding.RorStep
 import Flapjack.Compiler.Backend.Proofs.WordConventions
 import Flapjack.Pancake.Proofs.WordConvs.HandlerPasses
+import Flapjack.Pancake.Proofs.WordConvs.SlotsOk
 import Flapjack.RiscV.CorrectnessEncoding.ShiftLslImmediate
 import Flapjack.RiscV.CorrectnessEncoding.ShiftLsrImmediate
 import Flapjack.RiscV.CorrectnessEncoding.ShiftAsrImmediate
@@ -263,6 +264,7 @@ import Flapjack.Pancake.Proofs.PanToTarget.AssemblyGoodCode
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTopResource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyGoodCodeSource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTop
+import Flapjack.Pancake.Proofs.PanToTarget.CompileSemanticsWords
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVInstance
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVInstanceExecutable
 import Flapjack.Pancake.Proofs.PanToTarget.ExecutableCompileProgMaxAsm
@@ -283,6 +285,7 @@ import Flapjack.Compiler.Backend.WordDepthProof.Helpers
 import Flapjack.Compiler.Backend.WordDepthProof.CallGraph
 import Flapjack.Pancake.Proofs.PanToWord.StateRelImpSemantics
 import Flapjack.Pancake.Proofs.PanToWord.NoInstallCode
+import Flapjack.Pancake.Proofs.PanToWord.NoBitmaps
 import Flapjack.Pancake.Proofs.PanToWord.LabPres
 import Flapjack.Pancake.Proofs.PanToWord.EveryInstOkLess
 import Flapjack.Pancake.Proofs.PanToTarget.CompileSemanticsStatement
@@ -2322,6 +2325,7 @@ import Flapjack.Compiler.Backend.StackRemove.Proofs.StackHeapLimitOk
 import Flapjack.Compiler.Backend.StackRemove.Proofs.InitLimitsDouble
 import Flapjack.Compiler.Backend.StackRemove.Proofs.InitModOrder
 import Flapjack.Compiler.Backend.StackRemove.Proofs.InitProp
+import Flapjack.Compiler.Backend.StackRemove.Proofs.StartupResult
 import Flapjack.Compiler.Backend.StackRemove.Proofs.InitReadMemory
 import Flapjack.Compiler.Backend.StackProps.EvaluateAddClockIoEventsMono
 import Flapjack.Compiler.Backend.StackProps.EvaluateIoEventsMono
@@ -2355,6 +2359,7 @@ import Flapjack.Compiler.Backend.StackRawCall.Proofs.CompileCodeInfo
 import Flapjack.Compiler.Backend.StackRawCall.Proofs.CompCorrect.RawCall
 import Flapjack.Compiler.Backend.StackProps.EvaluateMono
 import Flapjack.Compiler.Backend.StackProps.EvaluateNeutral
+import Flapjack.Compiler.Backend.StackProps.NoBitmaps
 import Flapjack.Misc.FindIndex.SuccessfulMembership
 import Flapjack.RiscV.L3.Defs.MMU.Flush
 import Flapjack.Misc.FindIndex.Membership
@@ -2984,6 +2989,7 @@ import Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInit
 import Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInitSemantics
 import Flapjack.Compiler.Backend.StackToLab.Proofs.NoShmemop
 import Flapjack.Compiler.Backend.StackToLab.Proofs.NoInstall
+import Flapjack.Compiler.Backend.StackToLab.Proofs.NoBitmaps
 import Flapjack.Compiler.Backend.StackToLab.Proofs.LabelSets
 import Flapjack.Compiler.Backend.StackToLab.Proofs.GoodCodeLabels
 import Flapjack.Compiler.Backend.StackToLab.Proofs.GoodHandlerLabels
@@ -3121,6 +3127,7 @@ import Flapjack.Compiler.Backend.WordAlloc.WordAllocDef
 import Flapjack.Compiler.Backend.Parmove.PreservesMoves.Pmov
 import Flapjack.Compiler.Backend.WordToStack.Proofs.CodeLabels
 import Flapjack.Compiler.Backend.WordToStack.Proofs.NoInstall
+import Flapjack.Compiler.Backend.WordToStack.Proofs.NoBitmaps
 import Flapjack.Compiler.Backend.WordToStack.Proofs.CompCodeLabels
 import Flapjack.Compiler.Backend.WordToStack.Proofs.ProgramCodeLabels
 import Flapjack.Compiler.Backend.WordToStack.Proofs.HandlerLabels

@@ -131,6 +131,22 @@ The following are open review or verification obligations:
    `good_code` and distinct parameters; compilation does not check all these
    premises. No witness establishes that the machine, memory-layout and
    `panInstalled` premises are jointly satisfiable, so vacuity remains a risk.
+   `pan_installed` requires the first five words of the heap to hold the bitmap
+   pointer, the start and end of the bitmap buffer, and the start and end of
+   the code buffer. The exported startup code for Pancake programs does not
+   write all of them, so they keep whatever the environment put there. This is as
+   in HOL. `panToTargetCompileSemanticsWords`
+   (`Pancake/Proofs/PanToTarget/CompileSemanticsWords.lean`; no HOL original)
+   has the same conclusion without that requirement. It assumes
+   `panInstalledWords`, which is `panInstalled` without the five equations, and
+   `gcKind = none`, which holds for Pancake's configurations. So it also covers
+   runs that start with input data at the heap base; the source state's
+   memory must agree with the machine's there. Its proof shows that compiled
+   Pancake code uses neither the bitmaps nor the buffers, except in one stub
+   that is never called. `panToTargetCompileSemanticsWordsRiscV`, `...Arm8`,
+   `...Arm8L3` and `...X64` are its corollaries. The other requirements on the
+   initial state, including the bitmaps in memory, remain. The theorems about
+   the source-level and command-line compilers still assume `panInstalled`.
    Assembly rendering and startup code are also trusted: the output theorem
    identifies a rendering of the compiled tuple, but does not prove that the
    assembly frame emits those bytes or establishes installation. Only `--hex`

@@ -216,13 +216,14 @@ open StackToLab.Proofs.FullMakeInitSemantics in
 /-- `read_pointers` of the stack-names state `s2` are the lab state's initial
 `len`/`ptr2`/`len2` registers (HOL proof lines 1924-1929, `find_name` of
 registers 2, 3, 4 under `full_make_init_semantics`' register-name facts). -/
-theorem readPointers_s2 {width : Nat} [NeZero width] {C F : Type}
+theorem readPointers_s2 {width : Nat} [NeZero width] {C F : Type} {memory : Prop}
     {stackConf : StackToLab.Config} {dataConf : DataToWord.Config} {maxHeap sp : Nat}
-    {offset : BitVec width × BitVec width} {bitmaps : List (BitVec width)}
+    {offset : BitVec width × BitVec width}
     {code : List (Nat × StackLang.HolProg width)} {t : LabSem.State width C F}
-    {saveRegs : Nat → Bool} {dataSp : Nat}
+    {saveRegs : Nat → Bool}
     {coracle : Nat → C × List (Nat × StackLang.HolProg width) × List (BitVec width)}
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle)
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t
+      saveRegs coracle)
     {w2 w3 w4 : BitVec width} (h2 : t.regs t.lenReg = .word w2)
     (h3 : t.regs t.ptr2Reg = .word w3) (h4 : t.regs t.len2Reg = .word w4) :
     StackRemove.Proofs.InitLimits.readPointers
@@ -241,7 +242,7 @@ those of `lab_to_target$make_init` over `pan_installed`'s memory `m` (heap words
 the source memory on `s.memaddrs`, shared domain, endianness, FFI) and its initial
 `len`/`ptr2`/`len2` registers; the rest are the top theorem's hypotheses, with
 HOL's `byte_aligned s.top_addr` and the `HeapLength` value derived here. -/
-theorem panToTargetPanToWordFromInit {width : Nat} [NeZero width] {C σ : Type}
+theorem panToTargetPanToWordFromInit {width : Nat} [NeZero width] {C σ : Type} {memory : Prop}
     {stackConf : StackToLab.Config} {dataConf : DataToWord.Config} {maxHeap sp : Nat}
     {offset : BitVec width × BitVec width} {bitmaps : List (BitVec width)}
     {code : List (Nat × StackLang.HolProg width)} {t : LabSem.State width C σ}
@@ -253,9 +254,10 @@ theorem panToTargetPanToWordFromInit {width : Nat} [NeZero width] {C σ : Type}
     (s : PanSemStateFiniteExact width σ) (isa : AsmArchitecture)
     (panCode : List (DeclHOL width)) (start : MlS) (globalsSize heapLen : Nat)
     (w3 w4 : BitVec width)
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle)
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit stackConf dataConf maxHeap sp offset
-      bitmaps code t saveRegs dataSp coracle = (sst, some x))
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t
+      saveRegs coracle)
+    (hst : StartResult stackConf dataConf maxHeap sp offset
+      bitmaps code t saveRegs dataSp coracle sst x)
     (h2 : t.regs t.lenReg = .word s.baseAddr) (h3 : t.regs t.ptr2Reg = .word w3)
     (h4 : t.regs t.len2Reg = .word w4) (hlt : s.baseAddr < w3)
     (hlo : s.baseAddr + BitVec.ofNat width StackRemove.maxStackAlloc *
@@ -293,13 +295,13 @@ theorem panToTargetPanToWordFromInit {width : Nat} [NeZero width] {C σ : Type}
   have good : goodDimindex width := hA.1
   have hd : 0 < width / 8 := by rcases good with h | h <;> subst h <;> decide
   -- init_code_thm's alignment of the heap base
-  obtain ⟨t', v2, -, -, -, g2, -, -, a2, -⟩ := panToTargetInitCodeRun hA
+  obtain ⟨t', v2, -, -, -, g2, -, -, a2, -⟩ := panToTargetInitCodeRun hA hst
   rw [h2] at g2; cases g2
   have hbase : s.baseAddr.toNat % (width / 8) = 0 :=
     (holByteAligned_iff_mod good _).1 a2
   -- the store
   obtain ⟨w2, g2', hcurr, hheapLW⟩ :=
-    panToTargetWordInitStore (ac := ac) (k := k) (wcode := wcode) (worac := worac) hA hfmi
+    panToTargetWordInitStore (ac := ac) (k := k) (wcode := wcode) (worac := worac) hA hst
   rw [h2] at g2'; cases g2'
   rw [readPointers_s2 hA h2 h3 h4] at hheapLW
   have hsnd := panToTargetHeapLimitSnd good maxHeap s.baseAddr w3 w4 a2 hlt hlo hhi hheap
@@ -307,12 +309,12 @@ theorem panToTargetPanToWordFromInit {width : Nat} [NeZero width] {C σ : Type}
   rw [BitVec.add_comm (-1 * s.baseAddr), ← hheapLen] at hsnd
   -- the memory domain
   have hmd := panToTargetWordInitMdomain (ac := ac) (k := k) (wcode := wcode) (worac := worac)
-    s.baseAddr w3 w4 hA hfmi h2 h3 h4 hlo hhi hheap hheapLt halign
+    s.baseAddr w3 w4 hA hst h2 h3 h4 hlo hhi hheap hheapLt halign
   rw [← hheapLen] at hmd
   have hmdP : (fun a => wst.mdomain a = true) = StackRemove.addresses s.baseAddr heapLen := by
     funext a; rw [hmd a, decide_eq_true_eq]
   obtain ⟨hffi, hbe, hsh, hmem⟩ := panToTargetWordInitMemory (ac := ac) (k := k)
-    (wcode := wcode) (worac := worac) hA hfmi
+    (wcode := wcode) (worac := worac) hA hst
   have hin : ∀ a, s.memaddrs a → wst.mdomain a = true := by
     intro a ha
     have : StackRemove.addresses s.baseAddr heapLen a := by
@@ -366,7 +368,7 @@ every lab-state fact of `panToTargetPanToWordFromInit` is derived from
 `pan_installed`'s components (its memory agreement on `s.memaddrs`,
 `good_init_state` and the shared-domain equation), `mc_conf_ok`'s register
 validity and the top theorem's register, bound and memory hypotheses. -/
-theorem panToTargetPanToWordStageLab {width : Nat} [NeZero width] {S Q C σ : Type}
+theorem panToTargetPanToWordStageLab {width : Nat} [NeZero width] {S Q C σ : Type} {memory : Prop}
     {stackConf : StackToLab.Config} {dataConf : DataToWord.Config} {maxHeap sp : Nat}
     {offset : BitVec width × BitVec width} {bitmaps : List (BitVec width)}
     {code : List (Nat × StackLang.HolProg width)} {saveRegs : Nat → Bool} {dataSp : Nat}
@@ -382,15 +384,15 @@ theorem panToTargetPanToWordStageLab {width : Nat} [NeZero width] {S Q C σ : Ty
     (worac : Nat → (Nat × C) × List (Nat × Nat × WordLangProgHOL (BitVec width)))
     (s : PanSemStateFiniteExact width σ) (isa : AsmArchitecture)
     (panCode : List (DeclHOL width)) (start : MlS) (globalsSize heapLen : Nat)
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code
       (LabToTarget.makeInit (C := C) mc ffi tAsm m (fun a => dm a && holByteAligned a)
         (fun a => sdm a && holByteAligned a) ms lcode comp cbpos cbspace lorac)
-      saveRegs dataSp coracle)
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit stackConf dataConf maxHeap sp offset
+      saveRegs coracle)
+    (hst : StartResult stackConf dataConf maxHeap sp offset
       bitmaps code
       (LabToTarget.makeInit (C := C) mc ffi tAsm m (fun a => dm a && holByteAligned a)
         (fun a => sdm a && holByteAligned a) ms lcode comp cbpos cbspace lorac)
-      saveRegs dataSp coracle = (sst, some x))
+      saveRegs dataSp coracle sst x)
     (hmc : LabToTarget.mcConfOk mc)
     (hpm : ∀ a, decide (s.memaddrs a) = true → m a = wlabWlocExact (s.memory a))
     (hgi : goodInitState mc ms bytes cbspace tAsm m dm' sdm)
@@ -440,7 +442,7 @@ theorem panToTargetPanToWordStageLab {width : Nat} [NeZero width] {S Q C σ : Ty
   have r4 := hreg _ hmc.2.2.2.2.2.1
   have hmword := hgi.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   refine panToTargetPanToWordFromInit ac k wcode worac s isa panCode start globalsSize heapLen
-    (mc.target.getReg ms mc.ptr2Reg) (mc.target.getReg ms mc.len2Reg) hA hfmi
+    (mc.target.getReg ms mc.ptr2Reg) (mc.target.getReg ms mc.len2Reg) hA hst
     ?_ ?_ ?_ (hbase ▸ hlt) ?_ ?_ ?_ hheapLt (hbase ▸ halign) ?_ ?_ ?_ ?_ ?_ hheapLen hglobLe
     (hbase ▸ hmemaddrs) htop hstart hsize hparams hnodup halloc hcode hglobals hlocals heids
     heshapes hfail
