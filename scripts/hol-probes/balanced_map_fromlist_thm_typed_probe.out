@@ -1,0 +1,1 @@
+fromList_thm_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list). good_cmp cmp ⇒ invariant cmp (fromList cmp l) ∧ to_fmap cmp (fromList cmp l) = alist_to_fmap (MAP (λ((k :α),(v :β)). (key_set cmp k,v)) l)
