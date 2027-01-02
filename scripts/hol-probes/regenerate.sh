@@ -14951,6 +14951,19 @@ run_probe balanced_map_restrict_theorems_typed_probeScript.sml \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for comparisonTheory resp_equiv and resp_equiv2 definitions.
+run_probe comparison_resp_equiv_typed_probeScript.sml \
+  comparison_resp_equiv_typed_probe.out \
+  resp_equiv_def_typed resp_equiv2_def_typed \
+  "$repo_dir/HOL/src/finite_maps/comparisonScript.sml" "$hol_dir/src/finite_maps"
+
+# Typed captures for balanced_map every_thm and exists_thm.
+run_probe balanced_map_every_exists_typed_probeScript.sml \
+  balanced_map_every_exists_typed_probe.out \
+  every_thm_typed exists_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed capture for balanced_map's fromList_thm.
 run_probe balanced_map_fromlist_thm_typed_probeScript.sml \
   balanced_map_fromlist_thm_typed_probe.out \

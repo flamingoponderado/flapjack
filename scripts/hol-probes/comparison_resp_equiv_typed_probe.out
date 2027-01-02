@@ -1,0 +1,2 @@
+resp_equiv_def_typed=∀(cmp :α -> α -> ordering) (f :α -> β -> γ). resp_equiv cmp f ⇔ ∀(k1 :α) (k2 :α) (v :β). cmp k1 k2 = Equal ⇒ f k1 v = f k2 v
+resp_equiv2_def_typed=∀(cmp :α -> α -> ordering) (cmp2 :β -> β -> ordering) (f :α -> β). resp_equiv2 cmp cmp2 f ⇔ ∀(k1 :α) (k2 :α). cmp k1 k2 = Equal ⇒ cmp2 (f k1) (f k2) = Equal

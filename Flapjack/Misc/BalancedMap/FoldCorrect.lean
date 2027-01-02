@@ -509,4 +509,188 @@ theorem toAscList_helper {κ ν : Type} (cmp : κ → κ → Ordering)
     simp only [liftKey, Set.image_union]
   exact ⟨hfoldSorted, hfoldSet⟩
 
+/-- HOL `every_thm`: under a comparator-respecting predicate, the tree Boolean
+walk is true exactly when every defined lookup satisfies the predicate.
+Length note: HOL is 33 lines (3984-4016), Lean is 85 lines (about 2.6x,
+disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "every_thm"]
+theorem everyThm {κ ν : Type} (f : κ → ν → Bool) (tree : Map κ ν)
+    (cmp : κ → κ → Ordering)
+    (h : goodCmp cmp ∧ invariant cmp tree ∧ respEquiv cmp f) :
+    every f tree = true ↔
+      ∀ (key : κ) (value : ν), lookup cmp key tree = some value →
+        f key value = true := by
+  obtain ⟨hgood, hinv, hresp⟩ := h
+  have hresp' : ∀ k1 k2 v, cmp k1 k2 = .eq → f k1 v = f k2 v := hresp
+  induction tree with
+  | tip => simp [every, lookup]
+  | bin n root value left right ihL ihR =>
+    have hil : invariant cmp left := hinv.2.2.2.2.1
+    have hir : invariant cmp right := hinv.2.2.2.2.2
+    have hPL := ihL hil
+    have hPR := ihR hir
+    have hlookLeft : ∀ key val, lookup cmp key left = some val →
+        cmp key root = .lt := by
+      intro key val hlook
+      rw [lookupThm cmp key left ⟨hgood, hil⟩] at hlook
+      have hneq : (toFmap cmp left).lookup (keySet cmp key) ≠ none := by
+        rw [hlook]
+        simp
+      have hclass := (keyOrderedToFmap cmp root left .gt hgood).mp
+        hinv.2.1 (keySet cmp key) hneq
+      have hrootKey : cmp root key = .gt := hclass key (hgood.1 key)
+      exact (hgood.2.2.1 root key).mp hrootKey
+    have hlookRight : ∀ key val, lookup cmp key right = some val →
+        cmp key root = .gt := by
+      intro key val hlook
+      rw [lookupThm cmp key right ⟨hgood, hir⟩] at hlook
+      have hneq : (toFmap cmp right).lookup (keySet cmp key) ≠ none := by
+        rw [hlook]
+        simp
+      have hclass := (keyOrderedToFmap cmp root right .lt hgood).mp
+        hinv.2.2.1 (keySet cmp key) hneq
+      have hrootKey : cmp root key = .lt := hclass key (hgood.1 key)
+      exact (hgood.2.2.1 key root).mpr hrootKey
+    have heveryBin : every f (.bin n root value left right) = true ↔
+        f root value = true ∧ every f left = true ∧ every f right = true := by
+      cases hfr : f root value with
+      | false => simp [every, hfr]
+      | true => simp [every, hfr]
+    simp only [heveryBin]
+    constructor
+    · rintro ⟨hfroot, hfl, hfr⟩ key val hlook
+      by_cases hc : cmp key root = .lt
+      · have hlookL : lookup cmp key left = some val := by
+          simpa [lookup, hc] using hlook
+        exact (hPL.mp hfl) key val hlookL
+      · by_cases hcg : cmp key root = .gt
+        · have hlookR : lookup cmp key right = some val := by
+            simpa [lookup, hcg] using hlook
+          exact (hPR.mp hfr) key val hlookR
+        · have hceq : cmp key root = .eq := by
+            cases hrc : cmp key root with
+            | lt => exact absurd hrc hc
+            | gt => exact absurd hrc hcg
+            | eq => rfl
+          have hrootLook : lookup cmp key
+              (.bin n root value left right) = some value := by
+            simp [lookup, hceq]
+          have hval : value = val :=
+            Option.some.inj (hrootLook.symm.trans hlook)
+          have hsame : f key value = f root value := hresp' key root value hceq
+          rw [← hval, hsame, hfroot]
+    · intro hP
+      refine ⟨?_, ?_, ?_⟩
+      · have hrootLook : lookup cmp root
+            (.bin n root value left right) = some value := by
+          simp [lookup, hgood.1 root]
+        exact hP root value hrootLook
+      · apply hPL.mpr
+        intro key val hlookL
+        have hlt := hlookLeft key val hlookL
+        have htree : lookup cmp key
+            (.bin n root value left right) = some val := by
+          simpa [lookup, hlt] using hlookL
+        exact hP key val htree
+      · apply hPR.mpr
+        intro key val hlookR
+        have hgt := hlookRight key val hlookR
+        have htree : lookup cmp key
+            (.bin n root value left right) = some val := by
+          simpa [lookup, hgt] using hlookR
+        exact hP key val htree
+
+/-- HOL `exists_thm`: under a comparator-respecting predicate, the tree Boolean
+walk is true exactly when some defined lookup satisfies the predicate.
+Length note: HOL is 39 lines (4031-4069), Lean is 87 lines (about 2.2x,
+disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "exists_thm"]
+theorem existsThm {κ ν : Type} (f : κ → ν → Bool) (tree : Map κ ν)
+    (cmp : κ → κ → Ordering)
+    (h : goodCmp cmp ∧ invariant cmp tree ∧ respEquiv cmp f) :
+    «exists» f tree = true ↔
+      ∃ (key : κ) (value : ν), lookup cmp key tree = some value ∧
+        f key value = true := by
+  obtain ⟨hgood, hinv, hresp⟩ := h
+  have hresp' : ∀ k1 k2 v, cmp k1 k2 = .eq → f k1 v = f k2 v := hresp
+  induction tree with
+  | tip => simp [«exists», lookup]
+  | bin n root value left right ihL ihR =>
+    have hil : invariant cmp left := hinv.2.2.2.2.1
+    have hir : invariant cmp right := hinv.2.2.2.2.2
+    have hPL := ihL hil
+    have hPR := ihR hir
+    have hlookLeft : ∀ key val, lookup cmp key left = some val →
+        cmp key root = .lt := by
+      intro key val hlook
+      rw [lookupThm cmp key left ⟨hgood, hil⟩] at hlook
+      have hneq : (toFmap cmp left).lookup (keySet cmp key) ≠ none := by
+        rw [hlook]
+        simp
+      have hclass := (keyOrderedToFmap cmp root left .gt hgood).mp
+        hinv.2.1 (keySet cmp key) hneq
+      have hrootKey : cmp root key = .gt := hclass key (hgood.1 key)
+      exact (hgood.2.2.1 root key).mp hrootKey
+    have hlookRight : ∀ key val, lookup cmp key right = some val →
+        cmp key root = .gt := by
+      intro key val hlook
+      rw [lookupThm cmp key right ⟨hgood, hir⟩] at hlook
+      have hneq : (toFmap cmp right).lookup (keySet cmp key) ≠ none := by
+        rw [hlook]
+        simp
+      have hclass := (keyOrderedToFmap cmp root right .lt hgood).mp
+        hinv.2.2.1 (keySet cmp key) hneq
+      have hrootKey : cmp root key = .lt := hclass key (hgood.1 key)
+      exact (hgood.2.2.1 key root).mpr hrootKey
+    have hexistsBin : «exists» f (.bin n root value left right) = true ↔
+        f root value = true ∨ «exists» f left = true ∨
+          «exists» f right = true := by
+      cases hfr : f root value with
+      | false => simp [«exists», hfr]
+      | true => simp [«exists», hfr]
+    simp only [hexistsBin]
+    constructor
+    · intro h
+      rcases h with hfroot | hlex | hrex
+      · refine ⟨root, value, ?_, hfroot⟩
+        simp [lookup, hgood.1 root]
+      · rcases hPL.mp hlex with ⟨key, val, hlook, hf⟩
+        have hlt := hlookLeft key val hlook
+        have htree : lookup cmp key
+            (.bin n root value left right) = some val := by
+          simpa [lookup, hlt] using hlook
+        exact ⟨key, val, htree, hf⟩
+      · rcases hPR.mp hrex with ⟨key, val, hlook, hf⟩
+        have hgt := hlookRight key val hlook
+        have htree : lookup cmp key
+            (.bin n root value left right) = some val := by
+          simpa [lookup, hgt] using hlook
+        exact ⟨key, val, htree, hf⟩
+    · rintro ⟨key, val, hlook, hf⟩
+      by_cases hc : cmp key root = .lt
+      · have hlookL : lookup cmp key left = some val := by
+          simpa [lookup, hc] using hlook
+        exact Or.inr (Or.inl (hPL.mpr ⟨key, val, hlookL, hf⟩))
+      · by_cases hcg : cmp key root = .gt
+        · have hlookR : lookup cmp key right = some val := by
+            simpa [lookup, hcg] using hlook
+          exact Or.inr (Or.inr (hPR.mpr ⟨key, val, hlookR, hf⟩))
+        · have hceq : cmp key root = .eq := by
+            cases hrc : cmp key root with
+            | lt => exact absurd hrc hc
+            | gt => exact absurd hrc hcg
+            | eq => rfl
+          have hrootLook : lookup cmp key
+              (.bin n root value left right) = some value := by
+            simp [lookup, hceq]
+          have hval : value = val :=
+            Option.some.inj (hrootLook.symm.trans hlook)
+          have hkeyValue : f key value = true := by
+            rwa [← hval] at hf
+          have hsame : f key value = f root value := hresp' key root value hceq
+          have hfroot : f root value = true := by
+            rw [← hsame]
+            exact hkeyValue
+          exact Or.inl hfroot
+
 end Flapjack.Misc.BalancedMap

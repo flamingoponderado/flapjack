@@ -183946,5 +183946,41 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.HolFiniteMapExact.alistToFmap"],
   "reviewer": "Source comparison against fromList_thm_typed in scripts/hol-probes/balanced_map_fromlist_thm_typed_probe.out (balanced_mapScript.sml:3878-3888): HOL quantifies cmp, l and assumes good_cmp cmp, concluding invariant cmp (fromList cmp l) and to_fmap cmp (fromList cmp l) = alist_to_fmap (MAP (λ(k,v). (key_set cmp k,v)) l). Lean keeps the binder order cmp, entries, the goodCmp premise after the explicit binders and both conjuncts, renders fromList exactly, MAP by List.map, key_set by keySet, to_fmap by the reviewed BalancedMap.toFmap producer and alist_to_fmap by the reviewed HolFiniteMapExact.alistToFmap producer, both listed in the observation qualifier with their canonical witnesses. The proof inducts like HOL using the tagged insert_thm, empty invariant and alistToFmap_cons/alistToFmap_nil. No other change. Length note: HOL is 11 lines (3878-3888), Lean is 21 lines (about 1.9x, under 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "resp_equiv_def",
+  "hol_line": 410,
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "respEquiv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against resp_equiv_def_typed in scripts/hol-probes/comparison_resp_equiv_typed_probe.out (comparisonScript.sml:410-412): HOL quantifies cmp : α → α → ordering and f : α → β → γ and defines resp_equiv cmp f iff ∀ k1 k2 v, cmp k1 k2 = Equal ⇒ f k1 v = f k2 v. Lean keeps the binder order cmp, f and independent type variables α, β, γ, renders the Bool-defined predicate as Prop with Ordering.eq and HOL equality as propositional equality; no qualifier applies."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "resp_equiv2_def",
+  "hol_line": 414,
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "respEquiv2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against resp_equiv2_def_typed in scripts/hol-probes/comparison_resp_equiv_typed_probe.out (comparisonScript.sml:414-416): HOL quantifies cmp : α → α → ordering, cmp2 : β → β → ordering and f : α → β and defines resp_equiv2 cmp cmp2 f iff ∀ k1 k2, cmp k1 k2 = Equal ⇒ cmp2 (f k1) (f k2) = Equal. Lean keeps the binder order cmp, cmp2, f and independent types α, β, renders the Bool-defined predicate as Prop with Ordering.eq and propositional equality; no qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "every_thm",
+  "hol_line": 3984,
+  "lean_path": "Flapjack/Misc/BalancedMap/FoldCorrect.lean",
+  "lean_name": "everyThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against every_thm_typed in scripts/hol-probes/balanced_map_every_exists_typed_probe.out (balanced_mapScript.sml:3984-4016): HOL quantifies f, t, cmp, assumes one conjunction good_cmp cmp ∧ invariant cmp t ∧ resp_equiv cmp f, and concludes every f t iff ∀ k v, lookup cmp k t = SOME v ⇒ f k v. Lean keeps the binder order f, tree, cmp, the single conjunction premise and the Bool equality rendered as every f tree = true ↔ ..., with every, lookup, invariant, goodCmp and respEquiv as the reviewed ports and f k v = true for the Bool predicate. The proof inducts on the tree and uses lookupThm, keyOrderedToFmap and the comparator laws to move queries into the correct subtree and across equal key classes. No extra hypothesis or carrier qualifier. Length note: HOL is 33 lines (3984-4016), Lean is 85 lines (about 2.6x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "exists_thm",
+  "hol_line": 4031,
+  "lean_path": "Flapjack/Misc/BalancedMap/FoldCorrect.lean",
+  "lean_name": "existsThm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against exists_thm_typed in scripts/hol-probes/balanced_map_every_exists_typed_probe.out (balanced_mapScript.sml:4031-4069): HOL quantifies f, t, cmp, assumes one conjunction good_cmp cmp ∧ invariant cmp t ∧ resp_equiv cmp f, and concludes exists f t iff ∃ k v, lookup cmp k t = SOME v ∧ f k v. Lean keeps the binder order f, tree, cmp, the single conjunction premise and the existential statement with Bool equality exists f tree = true ↔ ..., rendering exists as the reviewed escaped identifier «exists», lookup, invariant, goodCmp and respEquiv and f k v = true. The proof inducts on the tree and uses lookupThm, keyOrderedToFmap and the comparator laws symmetrically to everyThm. No extra hypothesis or carrier qualifier. Length note: HOL is 39 lines (4031-4069), Lean is 87 lines (about 2.2x, disclosed over 2x)."
 }
 ]

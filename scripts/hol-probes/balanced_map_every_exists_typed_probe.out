@@ -1,0 +1,2 @@
+every_thm_typed=∀(f :α -> β -> bool) (t :(α, β) balanced_map) (cmp :α -> α -> ordering). good_cmp cmp ∧ invariant cmp t ∧ resp_equiv cmp f ⇒ (every f t ⇔ ∀(k :α) (v :β). lookup cmp k t = SOME v ⇒ f k v)
+exists_thm_typed=∀(f :α -> β -> bool) (t :(α, β) balanced_map) (cmp :α -> α -> ordering). good_cmp cmp ∧ invariant cmp t ∧ resp_equiv cmp f ⇒ (exists f t ⇔ ∃(k :α) (v :β). lookup cmp k t = SOME v ∧ f k v)

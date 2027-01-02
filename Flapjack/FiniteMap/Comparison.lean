@@ -6,6 +6,19 @@ public import Flapjack.FiniteMap.Toto
 
 namespace Flapjack.FiniteMap.Comparison
 
+/-- Original `resp_equiv_def` (`comparisonScript.sml:410-412`): a predicate
+respects the comparator equivalence class in its key argument. -/
+@[hol "HOL/src/finite_maps/comparisonScript.sml" "resp_equiv_def"]
+def respEquiv {α β γ : Type} (cmp : α → α → Ordering) (f : α → β → γ) : Prop :=
+  ∀ k1 k2 v, cmp k1 k2 = .eq → f k1 v = f k2 v
+
+/-- Original `resp_equiv2_def` (`comparisonScript.sml:414-416`): a key map
+sends comparator-equivalent keys to comparator2-equivalent results. -/
+@[hol "HOL/src/finite_maps/comparisonScript.sml" "resp_equiv2_def"]
+def respEquiv2 {α β : Type} (cmp : α → α → Ordering) (cmp2 : β → β → Ordering)
+    (f : α → β) : Prop :=
+  ∀ k1 k2, cmp k1 k2 = .eq → cmp2 (f k1) (f k2) = .eq
+
 /-- Literal HOL comparator predicate. Equal may identify distinct keys; no
 antisymmetry of key equality or total-order typeclass is imposed. The seven
 universally quantified clauses retain their original order and directions. -/
