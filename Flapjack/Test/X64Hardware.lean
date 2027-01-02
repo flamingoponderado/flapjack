@@ -109,6 +109,7 @@ def execInt (i : X64Insn) (len : Nat) (s : X64State) : X64State :=
   | .cmpMR64 base disp reg =>
       { s with flags := subFlags (readMemN s 8 (readReg s base + disp)) (readReg s reg) }
   | .movMI64 base disp imm => writeMemN s 8 (readReg s base + disp) imm
+  | .addr op index base disp => execAddrOp op (addrValue s index base disp) s
 
 def isSSE : X64Insn → Bool
   | .sse _ => true
@@ -176,6 +177,12 @@ def formName (insn : X64Insn) : String :=
   | .cmpRM64 _ _ _ => "cmp_rm_64"
   | .cmpMR64 _ _ _ => "cmp_mr_64"
   | .movMI64 _ _ _ => "mov_mi_64"
+  | .addr op index _ _ =>
+      let name := match op with
+        | .load32 _ => "mov_rm_32"
+        | .store32 _ => "mov_mr_32"
+        | .lea _ => "lea_base"
+      s!"{name}{if index.isSome then "_index" else ""}"
 
 /-- A small generator (xorshift), so that every run has the same cases. -/
 abbrev Rand := StateM UInt64
@@ -240,12 +247,31 @@ def showState (addr : Nat) (s : X64State) : String :=
   let mem := (List.range window).map fun k => hexByte (s.mem (BitVec.ofNat 64 (addr + k))).toNat
   s!"{hex (flagsWord s.flags)} {" ".intercalate regs} {"".intercalate mem}"
 
-/-- The register that holds the address of the operand in memory, and the displacement. -/
-def memOperand : X64Insn → Option (Nat × BitVec 64)
+/-- The operand in memory: index register, base register and displacement. -/
+def memOperand : X64Insn → Option (Option (Nat × Nat) × Nat × BitVec 64)
   | .movRM _ _ base disp | .movMR _ _ base disp | .movzxRM _ _ _ base disp
   | .cmpMI8 base disp _ | .cmpRM64 _ base disp | .cmpMR64 base disp _ | .movMI64 base disp _ =>
-      some (base, disp)
+      some (none, base, disp)
+  | .addr (.lea _) _ _ _ => none
+  | .addr _ index base disp => some (index, base, disp)
   | _ => none
+
+/-- The value of the base register for which the address of the operand is `target`.  If the index
+is the same register, the value `x` has to solve `x + x * 2 ^ scale = target - disp`; that needs an
+even right side for the scale 0. -/
+def baseFor (index : Option (Nat × Nat)) (base : Nat) (disp : BitVec 64)
+    (regs : Array (BitVec 64)) (target : BitVec 64) : BitVec 64 :=
+  let t := target - disp
+  match index with
+  | none => t
+  | some (scale, reg) =>
+      if reg ≠ base then t - (regs.getD reg 0) <<< scale
+      else match scale with
+        | 0 => t >>> 1
+        -- the inverses of 3, 5 and 9 modulo 2^64
+        | 1 => t * 0xAAAAAAAAAAAAAAAB
+        | 2 => t * 0xCCCCCCCCCCCCCCCD
+        | _ => t * 0x8E38E38E38E38E39
 
 /-- Put the values `a` and `b` in the registers of the operands, and `target` in that of a jump.
 The high half of a dividend is made smaller than the divisor. -/
@@ -259,6 +285,7 @@ def setOperands (insn : X64Insn) (a b : Nat) (target : Nat) (regs : Array (BitVe
   | .mul _ src => set 0 a (set src b regs)
   | .div _ src => set 0 a (set 2 ((regs.getD 2 0).toNat % (max b 1)) (set src b regs))
   | .jmp dst => set dst target regs
+  | .addr (.store32 src) _ _ _ => set src a regs
   | _ => regs
 
 /-- The line for one instruction whose registers have the values `a` and `b` and whose operand in
@@ -274,15 +301,19 @@ def caseLine (kind : String) (code : List (BitVec 8)) (a b operand : Nat) :
       if len ≠ code.length then pure (some (.error s!"wrong length: {text}"))
       else if isSSE insn then pure none
       else
-        let addr := page + (← below (4096 - window))
+        let addr := page + (← below (4096 - window - 1))
+        let addr := match memOperand insn with
+          | some (some (0, index), base, disp) =>
+              if index = base then addr + (addr + place + disp.toNat) % 2 else addr
+          | _ => addr
         let pc := codeBase + (← below 4096)
         let d := 64 + (← below 30000)
         let target := if (← below 2) = 0 then pc + d else pc - d
         let mut regs := #[]
         for _ in List.range 16 do regs := regs.push (BitVec.ofNat 64 (← value64))
         regs := setOperands insn a b target regs
-        if let some (base, disp) := memOperand insn then
-          regs := regs.set! (base % 16) (BitVec.ofNat 64 (addr + place) - disp)
+        if let some (index, base, disp) := memOperand insn then
+          regs := regs.set! (base % 16) (baseFor index base disp regs (BitVec.ofNat 64 (addr + place)))
         let mut mem := #[]
         for k in List.range window do
           let x ← below 256
@@ -318,6 +349,12 @@ def memForms (reg base : Nat) (disp : BitVec 64) : List X64Insn :=
    .movzxRM (.z8 true) .z64 reg base disp, .movMR .z64 reg base disp, .movMR .z32 reg base disp,
    .movMR .z16 reg base disp, .movMR (.z8 (decide (8 ≤ reg ∨ 8 ≤ base ∨ 3 < reg))) reg base disp,
    .cmpRM64 reg base disp, .cmpMR64 base disp reg]
+
+/-- The forms with an index register, and `lea` without one. -/
+def indexForms (reg scale index base : Nat) (disp : BitVec 64) : List X64Insn :=
+  [.addr (.load32 reg) (some (scale, index)) base disp,
+   .addr (.store32 reg) (some (scale, index)) base disp,
+   .addr (.lea reg) (some (scale, index)) base disp, .addr (.lea reg) none base disp]
 
 def conds : List ZCond :=
   [.zO, .zNO, .zB, .zNB, .zE, .zNE, .zNA, .zA, .zS, .zNS, .zP, .zNP, .zL, .zNL, .zNG, .zG]
@@ -388,6 +425,13 @@ def allCases (count : Nat) (full : Bool) : Rand (Array (Except String String)) :
       for i in memForms reg dst d do insns := insns.push (i, none)
       insns := insns.push (.cmpMI8 dst d (signExtend8 (← value8)), none)
       insns := insns.push (.movMI64 dst d (signExtend32 (← value64)), none)
+  -- index registers; RSP cannot be one, and the decoder rejects R12
+  for base in all do
+    for index in all do
+      if index % 8 ≠ 4 then
+        for scale in List.range 4 do
+          for i in indexForms (← below 16) scale index base (BitVec.ofNat 64 (← pick edges32)) do
+            insns := insns.push (i, none)
   -- conditions, with all flags
   for cond in conds do
     for _ in List.range 400 do

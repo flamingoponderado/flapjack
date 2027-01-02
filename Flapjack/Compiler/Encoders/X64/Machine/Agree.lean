@@ -84,6 +84,13 @@ theorem readReg_congr {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d 
     readReg s r = readReg t r := by
   simp only [readReg, h.regs]
 
+/-- The address of an operand only depends on the register file. -/
+theorem addrValue_congr {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d s t)
+    (index : Option (Nat × Nat)) (base : Nat) (disp : BitVec 64) :
+    addrValue s index base disp = addrValue t index base disp := by
+  unfold addrValue
+  split <;> simp only [readReg_congr h]
+
 /-- XMM reads only depend on the XMM file. -/
 theorem readXmm_congr {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d s t) (r : Nat) :
     readXmm s r = readXmm t r := by

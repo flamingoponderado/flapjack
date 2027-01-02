@@ -189,11 +189,21 @@ inductive X64SSE where
   | cvtdq2pd (dst src : Nat)
   deriving DecidableEq, Repr, Inhabited
 
+/-- What an instruction does with the address `base + index * 2 ^ scale + disp`. -/
+inductive X64AddrOp where
+  /-- `mov reg, dword [..]`, which clears the upper half of the register. -/
+  | load32 (dst : Nat)
+  /-- `mov dword [..], reg`. -/
+  | store32 (src : Nat)
+  /-- `lea reg, [..]`. -/
+  | lea (dst : Nat)
+  deriving DecidableEq, Repr, Inhabited
+
 /-- The instruction forms the x86-64 backend emits.  This is a subset of L3's
 `instruction` datatype (`x64Script.sml:130-166`); the constructors mirror the
-L3 forms produced by `x64_ast`.  The last four, with an operand in memory, are
+L3 forms produced by `x64_ast`.  The last five, with an operand in memory, are
 not produced by `x64_ast`; in L3 they are `Zbinop (Zcmp, _, _)` and `Zmov` with
-`Zrm_i`, `Zr_rm` and `Zrm_r` operands. -/
+`Zrm_i`, `Zr_rm` and `Zrm_r` operands, and `Zlea`. -/
 inductive X64Insn where
   | nop (n : Nat)
   | movRR (sz : ZSize) (dst src : Nat)
@@ -220,6 +230,9 @@ inductive X64Insn where
   | cmpMR64 (base : Nat) (disp : BitVec 64) (reg : Nat)
   /-- `mov qword [base+disp], imm32`, with the immediate sign-extended. -/
   | movMI64 (base : Nat) (disp imm : BitVec 64)
+  /-- A 32-bit move or `lea` with the operand `[base + index * 2 ^ scale + disp]`.  The pair is
+  `(scale, index)`, as in `ZRM`; only `lea` is used without an index. -/
+  | addr (op : X64AddrOp) (index : Option (Nat × Nat)) (base : Nat) (disp : BitVec 64)
   deriving DecidableEq, Repr, Inhabited
 
 /-- L3 `num2Zreg`: registers are numbered 0..15. -/
@@ -590,5 +603,11 @@ def encodeInsn : X64Insn → List (BitVec 8)
       eGenRmReg .z64 (.zm none (.regBase base) disp) (BitVec.ofNat 4 reg) [] (byte 0x38) none
   | .movMI64 base disp imm =>
       eRmImm .z64 (.zm none (.regBase base) disp) imm 0 (byte 0xC6)
+  | .addr op index base disp =>
+      let rm := ZRM.zm index (.regBase base) disp
+      match op with
+      | .load32 dst => eGenRmReg .z32 rm (BitVec.ofNat 4 dst) [] (byte 0x8A) none
+      | .store32 src => eGenRmReg .z32 rm (BitVec.ofNat 4 src) [] (byte 0x88) none
+      | .lea dst => eGenRmReg .z64 rm (BitVec.ofNat 4 dst) [] (byte 0x8D) none
 
 end Flapjack.Compiler.Encoders.X64

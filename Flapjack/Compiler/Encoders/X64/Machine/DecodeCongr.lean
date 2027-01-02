@@ -1988,6 +1988,234 @@ theorem decodeNoRex_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
       · simp at hd
     · simp at hd
 
+/-! ## The moves and `lea` with an index register -/
+
+/-- The reported length covers the indexed operand, and only bytes below it are read. -/
+theorem parseIndexed_congr_upto (r r' : Nat → BitVec 8) (off : Nat) (rexX rexB : Bool)
+    (index : Nat × Nat) (base : Nat) (disp : BitVec 64) (len : Nat)
+    (hd : parseIndexed r off rexX rexB = some (index, base, disp, len)) :
+    2 ≤ len ∧ ((∀ j, j < off + len → r j = r' j) →
+      parseIndexed r' off rexX rexB = some (index, base, disp, len)) := by
+  have hlen : 2 ≤ len := by
+    unfold parseIndexed at hd
+    dsimp only at hd
+    split_ifs at hd <;> simp only [Option.some.injEq, Prod.mk.injEq] at hd <;> omega
+  refine ⟨hlen, fun h => ?_⟩
+  have h0 := h off (by omega)
+  have h1 := h (off + 1) (by omega)
+  unfold parseIndexed at hd ⊢
+  dsimp only at hd ⊢
+  rw [← h0, ← h1]
+  by_cases c1 : (r off).toNat % 8 ≠ 4 ∨ (r (off + 1)).toNat / 8 % 8 = 4
+  · rw [ite_eq_left c1] at hd
+    simp at hd
+  rw [ite_eq_right c1] at hd ⊢
+  by_cases c2 : (r off).toNat / 64 = 0
+  · rw [ite_eq_left c2] at hd ⊢
+    exact hd
+  rw [ite_eq_right c2] at hd ⊢
+  by_cases c3 : (r off).toNat / 64 = 1
+  · rw [ite_eq_left c3] at hd ⊢
+    have hl : len = 3 := by
+      simp only [Option.some.injEq, Prod.mk.injEq] at hd
+      omega
+    rw [imm8_congr r' r (off + 2) (fun j hj => (h j (by omega)).symm)]
+    exact hd
+  rw [ite_eq_right c3] at hd ⊢
+  by_cases c4 : (r off).toNat / 64 = 2
+  · rw [ite_eq_left c4] at hd ⊢
+    have hl : len = 6 := by
+      simp only [Option.some.injEq, Prod.mk.injEq] at hd
+      omega
+    rw [imm32_congr r' r (off + 2) (fun j hj => (h j (by omega)).symm)]
+    exact hd
+  · rw [ite_eq_right c4] at hd
+    simp at hd
+
+/-- `parseRM` rejects an operand with an index register. -/
+theorem parseRM_of_parseIndexed (r : Nat → BitVec 8) (off : Nat) (rexX rexB rexB' : Bool)
+    (x : (Nat × Nat) × Nat × BitVec 64 × Nat) (hd : parseIndexed r off rexX rexB = some x) :
+    parseRM r off rexB' = none := by
+  unfold parseIndexed at hd
+  dsimp only at hd
+  have hm : (r off).toNat < 256 := (r off).isLt
+  by_cases h4 : (r off).toNat % 8 ≠ 4 ∨ (r (off + 1)).toNat / 8 % 8 = 4
+  · simp [h4] at hd
+  · rw [ite_eq_right h4] at hd
+    have h3 : (r off).toNat / 64 ≠ 3 := by
+      intro h3
+      simp [h3] at hd
+    have ha : (r off).toNat % 8 = 4 := by omega
+    have hb : (r (off + 1)).toNat / 8 % 8 ≠ 4 := by omega
+    unfold parseRM
+    dsimp only
+    rw [ite_eq_right h3, ite_eq_left ha, ite_eq_left hb]
+
+/-- What `decodeAddrForm` accepts: an opcode of `addrOpOfOpcode`, and an operand with an index
+register, or an operand of `lea` with a base register. -/
+theorem decodeAddrForm_eq_some (r : Nat → BitVec 8) (x : X64Insn × Nat)
+    (hd : decodeAddrForm r = some x) :
+    ∃ off rexW rexR rexX rexB op, rexBits r = (off, rexW, rexR, rexX, rexB) ∧
+      addrOpOfOpcode (r off).toNat rexW
+        ((if rexR then 8 else 0) + (r (off + 1)).toNat / 8 % 8) = some op ∧
+      ((∃ index base disp len, parseIndexed r (off + 1) rexX rexB = some (index, base, disp, len) ∧
+          x = (.addr op (some index) base disp, off + 1 + len)) ∨
+       (∃ dst p base disp, op = .lea dst ∧ parseIndexed r (off + 1) rexX rexB = none ∧
+          parseRM r (off + 1) rexB = some p ∧ baseOfRM p.rm = some (base, disp) ∧
+          rexX = false ∧ x = (.addr (.lea dst) none base disp, off + 1 + p.len))) := by
+  unfold decodeAddrForm at hd
+  obtain ⟨⟨off, rexW, rexR, rexX, rexB⟩, hrex⟩ : ∃ x, rexBits r = x := ⟨_, rfl⟩
+  rw [hrex] at hd
+  dsimp only at hd
+  cases hop : addrOpOfOpcode (r off).toNat rexW
+      ((if rexR then 8 else 0) + (r (off + 1)).toNat / 8 % 8) with
+  | none => simp [hop] at hd
+  | some op =>
+    refine ⟨off, rexW, rexR, rexX, rexB, op, hrex, hop, ?_⟩
+    rw [hop] at hd
+    dsimp only at hd
+    cases hi : parseIndexed r (off + 1) rexX rexB with
+    | some y =>
+      obtain ⟨index, base, disp, len⟩ := y
+      rw [hi] at hd
+      exact Or.inl ⟨index, base, disp, len, rfl, (Option.some.inj hd).symm⟩
+    | none =>
+      rw [hi] at hd
+      dsimp only at hd
+      cases op with
+      | lea dst =>
+        cases hp : parseRM r (off + 1) rexB with
+        | none => simp [hp] at hd
+        | some p =>
+          cases hb : baseOfRM p.rm with
+          | none => simp [hp, hb] at hd
+          | some bd =>
+            obtain ⟨base, disp⟩ := bd
+            simp only [hp, hb] at hd
+            cases rexX with
+            | true => simp at hd
+            | false => exact Or.inr ⟨dst, p, base, disp, rfl, rfl, rfl, hb, rfl, by simpa using hd.symm⟩
+      | _ => simp at hd
+
+/-- `decodeAddrForm` reads only the bytes below the length it reports. -/
+theorem decodeAddrForm_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
+    (hd : decodeAddrForm r = some (i, len)) (h : ∀ j, j < len → r j = r' j) :
+    decodeAddrForm r' = some (i, len) := by
+  obtain ⟨off, rexW, rexR, rexX, rexB, op, hrex, hop, hx⟩ := decodeAddrForm_eq_some r _ hd
+  rcases hx with ⟨index, base, disp, n, hi, hx⟩ | ⟨dst, p, base, disp, hl, hi, hp, hb, hX, hx⟩
+  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hx
+    obtain ⟨hn, hc⟩ := parseIndexed_congr_upto r r' (off + 1) rexX rexB index base disp n hi
+    have hrex' := (rexBits_congr r r' (h 0 (by omega))).symm.trans hrex
+    unfold decodeAddrForm
+    rw [hrex']
+    dsimp only
+    rw [← h off (by omega), ← h (off + 1) (by omega), hop]
+    dsimp only
+    rw [hc h]
+  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hx
+    subst hl hX
+    have hp1 := parseRM_len_pos r (off + 1) rexB p hp
+    have hrex' := (rexBits_congr r r' (h 0 (by omega))).symm.trans hrex
+    have hp' : parseRM r' (off + 1) rexB = some p :=
+      parseRM_congr_upto r r' (off + 1) rexB p hp (fun j hj => h j (by omega))
+    have hi' : parseIndexed r' (off + 1) false rexB = none := by
+      cases hq : parseIndexed r' (off + 1) false rexB with
+      | none => rfl
+      | some y =>
+        rw [parseRM_of_parseIndexed r' (off + 1) false rexB rexB y hq] at hp'
+        simp at hp'
+    unfold decodeAddrForm
+    rw [hrex']
+    dsimp only
+    rw [← h off (by omega), ← h (off + 1) (by omega), hop]
+    simp only [hi', hp', hb, Bool.false_eq_true, ite_false]
+
+/-- The opcodes of `addrOpOfOpcode`; `lea` needs REX.W. -/
+theorem addrOpOfOpcode_opcode (opcode : Nat) (rexW : Bool) (reg : Nat) (op : X64AddrOp)
+    (hd : addrOpOfOpcode opcode rexW reg = some op) :
+    opcode = 0x8B ∨ opcode = 0x89 ∨ opcode = 0x8D ∧ rexW = true := by
+  unfold addrOpOfOpcode at hd
+  split at hd <;> simp_all
+
+/-- `lea` has the opcode `8D`. -/
+theorem addrOpOfOpcode_lea (opcode : Nat) (rexW : Bool) (reg dst : Nat)
+    (hd : addrOpOfOpcode opcode rexW reg = some (.lea dst)) : opcode = 0x8D := by
+  unfold addrOpOfOpcode at hd
+  split at hd
+  · split at hd <;> simp at hd
+  · split at hd <;> simp at hd
+  · rfl
+  · simp at hd
+
+/-- The forms that `decodeAddrForm` accepts are rejected by `decodeNoRex`. -/
+theorem decodeNoRex_of_decodeAddrForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
+    (hd : decodeAddrForm r = some x) : decodeNoRex r = none := by
+  obtain ⟨off, rexW, rexR, rexX, rexB, op, hrex, hop, hx⟩ := decodeAddrForm_eq_some r _ hd
+  have hopc := addrOpOfOpcode_opcode _ _ _ _ hop
+  by_cases hR : 0x40 ≤ (r 0).toNat ∧ (r 0).toNat ≤ 0x4F
+  · have hR' : (decide (0x40 ≤ (r 0).toNat) && decide ((r 0).toNat ≤ 0x4F)) = true := by
+      simp [hR]
+    have hoff : off = 1 := by
+      unfold rexBits at hrex
+      simp only [hR', ite_true, Prod.mk.injEq] at hrex
+      exact hrex.1.symm
+    subst hoff
+    -- what `decodeRex` does with these opcodes
+    have key : ∀ W R, decodeRex r W R rexB = none := by
+      intro W R
+      rcases hx with ⟨index, base, disp, n, hi, -⟩ | ⟨dst, p, base, disp, hl, -, hp, hb, -, -⟩
+      · have hp := parseRM_of_parseIndexed r 2 rexX rexB rexB _ hi
+        rcases hopc with h | h | h <;> simp [decodeRex, h, hp]
+      · subst hl
+        have h := addrOpOfOpcode_lea _ _ _ _ hop
+        have hp' : parseRM r 2 rexB = some p := hp
+        have hnr : ∀ d, p.rm ≠ .zm none .ripBase d := by
+          intro d he
+          simp [he, baseOfRM] at hb
+        simp only [decodeRex, h, hp']
+    have hB : rexB = decide ((r 0).toNat % 2 = 1) := by
+      unfold rexBits at hrex
+      simp only [hR', ite_true, Prod.mk.injEq] at hrex
+      exact hrex.2.2.2.2.symm
+    rw [hB] at key
+    obtain ⟨b, hb0⟩ : ∃ b, (r 0).toNat = b := ⟨_, rfl⟩
+    rw [hb0] at hR key
+    obtain ⟨h1, h2⟩ := hR
+    interval_cases b <;> simp only [decodeNoRex, hb0] <;> exact key _ _
+  · have hR' : (decide (0x40 ≤ (r 0).toNat) && decide ((r 0).toNat ≤ 0x4F)) = false := by
+      simpa using hR
+    have hr : (0, false, false, false, false) = (off, rexW, rexR, rexX, rexB) := by
+      rw [← hrex]
+      unfold rexBits
+      simp only [hR', Bool.false_eq_true, ite_false]
+    simp only [Prod.mk.injEq] at hr
+    obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := hr
+    rcases hx with ⟨index, base, disp, n, hi, -⟩ | ⟨dst, p, base, disp, hl, -⟩
+    · have hp : parseRM r 1 false = none := parseRM_of_parseIndexed r 1 false false false _ hi
+      rcases hopc with h | h | h
+      · simp [decodeNoRex, h, hp]
+      · simp [decodeNoRex, h, hp]
+      · simp at h
+    · subst hl
+      have h := addrOpOfOpcode_lea _ _ _ _ hop
+      rw [h] at hop
+      simp [addrOpOfOpcode] at hop
+
+/-- The forms that `decodeAddrForm` accepts are rejected by `decodeMemForm`. -/
+theorem decodeMemForm_of_decodeAddrForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
+    (hd : decodeAddrForm r = some x) : decodeMemForm r = none := by
+  obtain ⟨off, rexW, rexR, rexX, rexB, op, hrex, hop, hx⟩ := decodeAddrForm_eq_some r _ hd
+  unfold decodeMemForm
+  rw [hrex]
+  dsimp only
+  split
+  · rfl
+  rcases hx with ⟨index, base, disp, n, hi, -⟩ | ⟨dst, p, base, disp, hl, -, hp, hb, -, -⟩
+  · rw [parseRM_of_parseIndexed r (off + 1) rexX rexB rexB _ hi]
+  · subst hl
+    have h := addrOpOfOpcode_lea _ _ _ _ hop
+    simp only [hp, hb, h, memFormOfOpcode, ite_self]
+
 /-- Two readers agreeing on the bytes a decoded instruction consumes decode
 the same instruction. -/
 theorem decodeForm_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
@@ -2003,9 +2231,19 @@ theorem decodeForm_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat
     rw [decodeNoRex_congr_upto r r' i len hn h]
   | none =>
     rw [hn] at hd
-    have hm := decodeMemForm_congr_upto r r' i len hd h
-    rw [decodeNoRex_of_decodeMemForm r' _ hm]
-    exact hm
+    dsimp only at hd ⊢
+    cases hn2 : decodeMemForm r with
+    | some result =>
+      rw [hn2] at hd
+      have hres : result = (i, len) := Option.some.inj hd
+      subst hres
+      have hm := decodeMemForm_congr_upto r r' i len hn2 h
+      rw [decodeNoRex_of_decodeMemForm r' _ hm, hm]
+    | none =>
+      rw [hn2] at hd
+      have hm := decodeAddrForm_congr_upto r r' i len hd h
+      rw [decodeNoRex_of_decodeAddrForm r' _ hm, decodeMemForm_of_decodeAddrForm r' _ hm]
+      exact hm
 
 /-- Two readers agreeing on the bytes a decoded instruction consumes decode
 the same instruction. -/

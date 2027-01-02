@@ -318,6 +318,24 @@ noncomputable def execSSE (op : X64SSE) (s : X64State) : X64State :=
       let integer := BitVec.setWidth 32 (readXmm s src)
       writeXmm s dst (holIntToFp64 .roundTiesToEven integer.toInt)
 
+/-- The address `base + index * 2 ^ scale + disp` modulo 2^64.  Intel SDM vol. 1, section 3.7.5,
+"Specifying an Offset": `Offset = Base + (Index * Scale) + Displacement`. -/
+def addrValue (s : X64State) (index : Option (Nat × Nat)) (base : Nat) (disp : BitVec 64) :
+    BitVec 64 :=
+  match index with
+  | some (scale, reg) => readReg s base + readReg s reg <<< scale + disp
+  | none => readReg s base + disp
+
+/-- The 32-bit moves and `lea` with the address `a` of their operand.  No flags are affected.  Intel SDM
+vol. 2B, "MOV—Move": `DEST := SRC`; a 32-bit result is zero-extended to 64 bits (vol. 1, section
+3.4.1.1).  Vol. 2A, "LEA—Load Effective Address": with 64-bit operand and address size,
+`DEST := EffectiveAddress(SRC)`, and memory is not read. -/
+def execAddrOp (op : X64AddrOp) (a : BitVec 64) (s : X64State) : X64State :=
+  match op with
+  | .load32 dst => writeRegSized .z32 dst (readMemN s 4 a) s
+  | .store32 src => writeMemN s 4 a (readReg s src)
+  | .lea dst => writeRegSized .z64 dst a s
+
 /-- Execute one decoded instruction.  `len` is its encoded length, needed for
 RIP-relative addressing.  The PC is advanced by `x64Next`, not here. -/
 noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :=
@@ -409,6 +427,7 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
   -- Intel SDM vol. 2B, "MOV—Move": `DEST := SRC`, no flags are affected.  The
   -- four-byte immediate is sign-extended to 64 bits, which `decode` has done.
   | .movMI64 base disp imm => writeMemN s 8 (readReg s base + disp) imm
+  | .addr op index base disp => execAddrOp op (addrValue s index base disp) s
 
 /-- One closed-model step: fetch and decode at RIP, execute, and advance or
 branch.  A failed decode sets `failed`; a failed state stays failed. -/

@@ -695,12 +695,66 @@ def decodeMemForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
         | none => none
     | none => none
 
+/-- The operand `[base + index * 2 ^ scale + disp]` at byte offset `off`: the pair
+`(scale, index)`, the base register, the displacement and the number of bytes.  Intel SDM vol. 2A,
+section 2.1.5, tables 2-2 and 2-3: a SIB byte `ss index base` follows a ModRM byte with `rm = 4`
+and `mod ≠ 3`, and `mod` gives the size of the displacement; section 2.2.1.2: REX.X extends
+`index` and REX.B extends `base`.  An operand without base register (`mod = 0`, base 5) is
+rejected, and so is every index field 4.  Without REX.X it means no index; with REX.X it is R12,
+which the compiler does not use as an index and which `parseRM` does not tell from no index. -/
+def parseIndexed (r : Nat → BitVec 8) (off : Nat) (rexX rexB : Bool) :
+    Option ((Nat × Nat) × Nat × BitVec 64 × Nat) :=
+  let m := (r off).toNat
+  let sib := (r (off + 1)).toNat
+  let index := (sib / 64, (if rexX then 8 else 0) + sib / 8 % 8)
+  let base := (if rexB then 8 else 0) + sib % 8
+  if m % 8 ≠ 4 ∨ sib / 8 % 8 = 4 then none
+  else if m / 64 = 0 then if sib % 8 = 5 then none else some (index, base, 0, 2)
+  else if m / 64 = 1 then some (index, base, imm8 r (off + 2), 3)
+  else if m / 64 = 2 then some (index, base, imm32 r (off + 2), 6)
+  else none
+
+/-- The 32-bit moves and `lea` by opcode; `reg` is the `reg` field of ModRM extended by REX.R.  Opcodes are
+from the Intel SDM, vol. 2B, "MOV—Move", and vol. 2A, "LEA—Load Effective Address". -/
+def addrOpOfOpcode (opcode : Nat) (rexW : Bool) (reg : Nat) : Option X64AddrOp :=
+  match opcode with
+  -- `8B /r   MOV r32, r/m32`
+  | 0x8B => if rexW then none else some (.load32 reg)
+  -- `89 /r   MOV r/m32, r32`
+  | 0x89 => if rexW then none else some (.store32 reg)
+  -- `REX.W + 8D /r   LEA r64, m`
+  | 0x8D => if rexW then some (.lea reg) else none
+  | _ => none
+
+/-- Decode a 32-bit move or `lea` with an index register, and `lea` with a base register only. -/
+def decodeAddrForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
+  let (off, rexW, rexR, rexX, rexB) := rexBits r
+  match addrOpOfOpcode (r off).toNat rexW
+      ((if rexR then 8 else 0) + (r (off + 1)).toNat / 8 % 8) with
+  | none => none
+  | some op =>
+      match parseIndexed r (off + 1) rexX rexB with
+      | some (index, base, disp, len) => some (.addr op (some index) base disp, off + 1 + len)
+      | none =>
+          match op, parseRM r (off + 1) rexB with
+          | .lea dst, some p =>
+              match baseOfRM p.rm with
+              | some (base, disp) =>
+                  if rexX then none
+                  else some (.addr (.lea dst) none base disp, off + 1 + p.len)
+              | none => none
+          | _, _ => none
+
 /-- Decode one instruction from a byte reader, without the checks of `decode`.  The
-forms of `decodeMemForm` are tried only where `decodeNoRex` rejects. -/
+forms of `decodeMemForm` are tried only where `decodeNoRex` rejects, and those of
+`decodeAddrForm` only where both reject. -/
 def decodeForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
   match decodeNoRex r with
   | some result => some result
-  | none => decodeMemForm r
+  | none =>
+      match decodeMemForm r with
+      | some result => some result
+      | none => decodeAddrForm r
 
 /-- The byte registers 4 to 7 are AH, CH, DH and BH without a REX prefix and SPL, BPL, SIL
 and DIL with one (Intel SDM vol. 2A, section 2.2.1.2 and table 3-1).  `execInsn` has only the

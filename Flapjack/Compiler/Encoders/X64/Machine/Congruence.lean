@@ -171,12 +171,35 @@ theorem decodeMemForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i
     rw [imm8_congr r r' _ (fun i hi => h i (by omega)),
       imm32_congr r r' _ (fun i hi => h i (by omega))]
 
+/-- Two readers agreeing on the six bytes from `off` parse the same indexed operand. -/
+theorem parseIndexed_congr (r r' : Nat → BitVec 8) (off : Nat) (rexX rexB : Bool)
+    (h : ∀ i, i < off + 6 → r i = r' i) :
+    parseIndexed r off rexX rexB = parseIndexed r' off rexX rexB := by
+  simp only [parseIndexed]
+  simp only [h off (by omega), h (off + 1) (by omega)]
+  simp only [imm32_congr r r' (off + 2) (fun i hi => h i (by omega)),
+    imm8_congr r r' (off + 2) (fun i hi => h i (by omega))]
+
+/-- `decode_congr` for the moves and `lea` with an index register. -/
+theorem decodeAddrForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
+    decodeAddrForm r = decodeAddrForm r' := by
+  have hrex : rexBits r = rexBits r' := by unfold rexBits; rw [h 0 (by omega)]
+  have hoff : (rexBits r').1 ≤ 1 := by unfold rexBits; dsimp only; split <;> simp
+  unfold decodeAddrForm
+  rw [hrex]
+  obtain ⟨⟨off, rexW, rexR, rexX, rexB⟩, hx⟩ : ∃ x, rexBits r' = x := ⟨_, rfl⟩
+  rw [hx] at hoff ⊢
+  dsimp only at hoff ⊢
+  rw [h off (by omega), h (off + 1) (by omega),
+    parseIndexed_congr r r' (off + 1) rexX rexB (fun i hi => h i (by omega)),
+    parseRM_congr r r' (off + 1) rexB (fun i hi => h i (by omega))]
+
 /-- Two readers agreeing on the first sixteen bytes decode the same
 instruction.  Sixteen bytes cover the longest x86-64 instruction, so the
 decoder never reads past the bound. -/
 theorem decodeForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
     decodeForm r = decodeForm r' := by
   unfold decodeForm
-  rw [decodeNoRex_congr r r' h, decodeMemForm_congr r r' h]
+  rw [decodeNoRex_congr r r' h, decodeMemForm_congr r r' h, decodeAddrForm_congr r r' h]
 
 end Flapjack.Compiler.Encoders.X64

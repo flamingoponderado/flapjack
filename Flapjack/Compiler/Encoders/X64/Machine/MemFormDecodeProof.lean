@@ -99,7 +99,8 @@ theorem decodeForm_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
     (h : decodeMemForm r = some x) : decodeForm r = some x := by
   unfold decodeForm
   rw [decodeNoRex_of_decodeMemForm r x h]
-  exact h
+  dsimp only
+  rw [h]
 
 /-- `decodeForm` of a 64-bit form: REX.W, opcode, operand, then any bytes. -/
 theorem decode_memTail_z64 (op reg base : Nat) (hr : reg < 16) (hb : base < 16)

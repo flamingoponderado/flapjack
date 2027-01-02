@@ -418,7 +418,9 @@ The following are open review or verification obligations:
       present in `docs/HOL-THEOREM-MAP.json`.
     - **Forms that CakeML does not emit.** The model also has `cmp byte
       [base+disp], imm8`, `cmp reg, qword [base+disp]`, `cmp qword
-      [base+disp], reg` and `mov qword [base+disp], imm32`. Their clauses in
+      [base+disp], reg` and `mov qword [base+disp], imm32`, 32-bit loads and
+      stores and `lea` with the address `[base+index*scale+disp]`, and `lea`
+      with `[base+disp]`. Their clauses in
       `decode` and `execInsn` follow the Intel manual and are trusted like the
       rest of the model. `docs/X64.md` lists what the clauses say and what they
       leave out.

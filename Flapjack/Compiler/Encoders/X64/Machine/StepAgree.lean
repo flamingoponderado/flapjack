@@ -43,6 +43,11 @@ theorem mem_bytesAt {a : BitVec 64} {n j : Nat} (hj : j < n) :
   simp only [bytesAt, List.mem_map, List.mem_range]
   exact ⟨j, hj, rfl⟩
 
+/-- The number of bytes that a move reads or writes; `lea` does not use memory. -/
+def X64AddrOp.size : X64AddrOp → Nat
+  | .load32 _ | .store32 _ => 4
+  | .lea _ => 0
+
 /-- The byte addresses one closed x86-64 instruction reads or writes.  The
 memory-operand forms (`movRM`, `movMR`, `movzxRM`, and `movDQ` through a memory
 operand) are the only instructions that touch memory. -/
@@ -59,6 +64,7 @@ def x64Touched (s : X64State) (i : X64Insn) : List (BitVec 64) :=
   | .cmpRM64 _ base disp => bytesAt (readReg s base + disp) 8
   | .cmpMR64 base disp _ => bytesAt (readReg s base + disp) 8
   | .movMI64 base disp _ => bytesAt (readReg s base + disp) 8
+  | .addr op index base disp => bytesAt (addrValue s index base disp) op.size
   | _ => []
 
 /-- The domain facts `x64Touched` provides for a load, one byte at a time. -/
@@ -642,6 +648,24 @@ theorem execInsn_agree {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d
       simp only [execInsn, readReg]
       rw [h.regs (num2Zreg base)]
       exact writeMemN_agree h 8 (t.regs (num2Zreg base) + disp) _
+  | addr op index base disp =>
+      have ha : addrValue s index base disp = addrValue t index base disp :=
+        addrValue_congr h index base disp
+      simp only [execInsn, ← ha]
+      simp only [x64Touched] at hacc
+      generalize addrValue s index base disp = a at hacc
+      cases op with
+      | load32 dst =>
+          simp only [execAddrOp]
+          rw [readMemN_congr h.mem 4 a (fun j hj => hacc _ (mem_bytesAt (n := 4) hj))]
+          exact writeRegSized_agree h _ dst _
+      | store32 src =>
+          simp only [execAddrOp]
+          rw [readReg_congr h src]
+          exact writeMemN_agree h 4 a _
+      | lea dst =>
+          simp only [execAddrOp]
+          exact writeRegSized_agree h _ dst _
 
 /-- A byte chain over the write chain leaves every byte outside the touched
 range unchanged. -/
@@ -757,6 +781,17 @@ theorem execInsn_frame (s : X64State) (i : X64Insn) (len : Nat) (a : BitVec 64)
       · intro j hj
         simp only [x64Touched] at ha
         exact not_mem_bytesAt ha j hj
+  | addr op index base disp =>
+      simp only [x64Touched] at ha
+      simp only [execInsn]
+      generalize addrValue s index base disp = b at ha
+      cases op with
+      | load32 dst => simp only [execAddrOp]; simp
+      | lea dst => simp only [execAddrOp]; simp
+      | store32 src =>
+          simp only [execAddrOp]
+          rw [writeMemN_mem]
+          exact byteChain_writeChain_of_ne rfl (not_mem_bytesAt ha)
 
 /-! ## Step agreement and framing for `x64Next` -/
 
