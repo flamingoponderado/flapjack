@@ -266,3 +266,5 @@ val _ = capture "dec_clock_1_inc_clock_typed" "dec_clock_1_inc_clock";
 val _ = capture "dec_clock_1_inc_clock2_typed" "dec_clock_1_inc_clock2";
 val _ = capture "dec_clock_inc_clock_typed" "dec_clock_inc_clock";
 val _ = capture "take_drop_lem_typed" "take_drop_lem";
+val _ = capture "GENLIST_add_split_typed" "GENLIST_add_split";
+val _ = capture "FOLDL_union_GENLIST_split_typed" "FOLDL_union_GENLIST_split";

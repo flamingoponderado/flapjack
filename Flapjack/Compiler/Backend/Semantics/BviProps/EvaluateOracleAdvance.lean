@@ -397,6 +397,32 @@ private theorem evaluate_codeAdvance {C F : Type} (expressions : List Bvi.Exp)
                           exact codeAdvance_trans beforeBody bodyAdvance
                         · exact beforeBody
 
+/-- HOL `GENLIST_add_split`: splitting a generated list at its prefix. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "GENLIST_add_split"]
+theorem genlistAddSplitHOL {α : Type} (f : Nat → α) (a b : Nat) :
+    Flapjack.genlist f a ++ Flapjack.genlist (fun i => f (a + i)) b =
+      Flapjack.genlist f (a + b) :=
+  (genlist_add_bvi f a b).symm
+
+/-- HOL `FOLDL_union_GENLIST_split`: the installed code union over a split
+generated oracle prefix equals the union over the combined prefix. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml"
+  "FOLDL_union_GENLIST_split"]
+theorem foldlUnionGenlistSplitHOL {α β : Type} (c : Spt α)
+    (f : Nat → β × List (Nat × α)) (a b : Nat) :
+    List.foldl sptUnion
+        (List.foldl sptUnion c
+          ((Flapjack.genlist f a).map (fun entry => sptFromAList entry.2)))
+        ((Flapjack.genlist (fun i => f (i + a)) b).map
+          (fun entry => sptFromAList entry.2)) =
+      List.foldl sptUnion c
+        ((Flapjack.genlist f (a + b)).map
+          (fun entry => sptFromAList entry.2)) := by
+  have hfun : (fun i => f (i + a)) = (fun i => f (a + i)) := by
+    funext i
+    rw [Nat.add_comm]
+  rw [hfun, ← genlistAddSplitHOL, List.map_append, List.foldl_append]
+
 /-- HOL `evaluate_code`: evaluation advances the compiler oracle by a finite
 shift and installs exactly the oracle's code trees by left fold of `union`.
 Length note: HOL is 50 lines (383-432), Lean is 16 lines plus 384 lines of

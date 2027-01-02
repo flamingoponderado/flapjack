@@ -185162,6 +185162,24 @@
   "reviewer": "Source comparison against evaluate_code_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:383-432): HOL quantifies xs, env, s1, vs, s2 with independent compiler and FFI state types, assumes evaluate (xs,env,s1) = (vs,s2), and concludes ∃ n, s2.compile_oracle = shift_seq n s1.compile_oracle ∧ s2.code = FOLDL union s1.code (MAP (fromAList ∘ SND) (GENLIST s1.compile_oracle n)). Lean keeps the binder order xs, env, source, vs, next and the BviResult carrier Result (List Value) ExnOrRet, renders shift_seq by holShiftSeq, GENLIST/MAP by Flapjack.genlist plus map of sptFromAList on the oracle pair payload, FOLDL union by foldl sptUnion, and the sparse-tree code carrier by Spt. The state's refs field uses the canonical finite-support carrier with the same-module roundtrip witness; code is the source's sparse tree, not a finite map. No inhabitant instance is added. The oracle-shift and foldl-union induction is in the same module, including the BVI install operation's exact code and oracle update; evaluation inherits the reals_as_rational_cuts assumption through its primitive-application dependencies. Length note: HOL is 50 lines (383-432), Lean is 16 lines plus 384 lines of new oracle-advance helpers (400 total, about 8x, disclosed over 2x)."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "GENLIST_add_split",
+  "hol_line": 366,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/EvaluateOracleAdvance.lean",
+  "lean_name": "genlistAddSplitHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against GENLIST_add_split_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:366-371, local theorem): HOL quantifies f : num → α, a : num, b : num and states GENLIST f a ++ GENLIST (λ i. f (a + i)) b = GENLIST f (a + b). Lean keeps the binder order f, a, b and independent α, renders GENLIST by the reviewed Flapjack.genlist, and keeps the shifted generator a + i and result a + b unchanged. The proof derives it from the same list split identity used by the evaluate_code oracle induction. Length note: HOL is 6 lines (366-371), Lean is 5 lines (under 2x)."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "FOLDL_union_GENLIST_split",
+  "hol_line": 373,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/EvaluateOracleAdvance.lean",
+  "lean_name": "foldlUnionGenlistSplitHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against FOLDL_union_GENLIST_split_typed in scripts/hol-probes/bvi_props_typed_probe.out (bviPropsScript.sml:373-381, local theorem): HOL has free c : α sptree$num_map, f : num → β # (num # α) list, a : num, b : num in first-occurrence order and states FOLDL union (FOLDL union c (MAP (fromAList ∘ SND) (GENLIST f a))) (MAP (fromAList ∘ SND) (GENLIST (λ i. f (i + a)) b)) = FOLDL union c (MAP (fromAList ∘ SND) (GENLIST f (a + b))). Lean keeps the binder order c, f, a, b and independent α, β, renders the sparse tree carrier by Spt α, fromAList by sptFromAList on the pair second component, union by sptUnion, and the left fold by List.foldl sptUnion. The proof rewrites i + a to a + i, splits the generated list, maps the append and folds the append. Length note: HOL is 9 lines (373-381), Lean is 14 lines (about 1.6x, under 2x)."
+},
+{
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
   "hol_name": "EXT2",
   "hol_line": 3062,
