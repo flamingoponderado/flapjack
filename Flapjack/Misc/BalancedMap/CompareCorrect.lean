@@ -2,6 +2,9 @@ module
 
 public import Flapjack.Misc.BalancedMap.CompareSubmap
 public import Flapjack.FiniteMap.Comparison.OrderTheorems
+public import Flapjack.Misc.Sorting
+public import Flapjack.Misc.ListEl
+public import Mathlib.Data.List.Nodup
 
 @[expose] public section
 
@@ -112,5 +115,90 @@ theorem compareGoodCmp {α β : Type} (cmp1 : α → α → Ordering)
       simpa only [compare] using h23
     simpa only [compare] using
       hltLt (toAscList t1) (toAscList t2) (toAscList t3) ⟨h12', h23'⟩
+
+/-- HOL `strict_sorted_unique`: in a strictly sorted list of pairs, two
+members whose keys are comparator-equivalent are the same pair.  Length note:
+HOL is 17 lines (3317-3333); Lean is 46 lines (about 2.7x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "strict_sorted_unique"]
+theorem strictSortedUnique {α β : Type} (cmp : α → α → Ordering)
+    (l : List (α × β)) (x1 : α) (y1 : β) (x2 : α) (y2 : β) :
+    goodCmp cmp ∧
+      holSorted (fun (p q : α × β) => cmp p.1 q.1 = .lt) l ∧
+      (x1, y1) ∈ l ∧ (x2, y2) ∈ l ∧ cmp x1 x2 = .eq →
+    x1 = x2 ∧ y1 = y2 := by
+  revert x1 y1 x2 y2
+  induction l with
+  | nil =>
+    intro x1 y1 x2 y2 h
+    rcases h with ⟨_, _, hm1, _, _⟩
+    simp at hm1
+  | cons head rest ih =>
+    intro x1 y1 x2 y2 h
+    rcases h with ⟨hgood, hsorted, hm1, hm2, heq⟩
+    obtain ⟨k, v⟩ := head
+    have hltLt := hgood.2.2.2.2.2.2
+    have hsym := hgood.2.1
+    have htrans : holTransitive (fun (p q : α × β) => cmp p.1 q.1 = .lt) := by
+      intro p q r hpq
+      exact hltLt p.1 q.1 r.1 hpq
+    have hparts := (holSortedEq (fun (p q : α × β) => cmp p.1 q.1 = .lt)
+      rest (k, v) htrans).mp hsorted
+    have hhead : ∀ q, q ∈ rest → cmp k q.1 = .lt := by
+      intro q hq
+      exact hparts.2 q hq
+    simp only [List.mem_cons, Prod.mk.injEq] at hm1 hm2
+    rcases hm1 with ⟨hx1, hy1⟩ | hp
+    · rcases hm2 with ⟨hx2, hy2⟩ | hq
+      · exact ⟨hx1.trans hx2.symm, hy1.trans hy2.symm⟩
+      · have hR : cmp k x2 = .lt := hhead (x2, y2) hq
+        have hEq' : cmp k x2 = .eq := by
+          rw [hx1] at heq
+          exact heq
+        cases hR.symm.trans hEq'
+    · rcases hm2 with ⟨hx2, hy2⟩ | hq
+      · have hR : cmp k x1 = .lt := hhead (x1, y1) hp
+        have hEq' : cmp k x1 = .eq := by
+          have hk : cmp x1 k = .eq := by
+            rw [hx2] at heq
+            exact heq
+          exact hsym x1 k hk
+        cases hR.symm.trans hEq'
+      · exact ih x1 y1 x2 y2 ⟨hgood, hparts.1, hp, hq, heq⟩
+
+/-- HOL `strict_sorted_eq_el`: equal keys of the elements at two positions in a
+strictly sorted list force the positions to be equal.  Length note: HOL is 34
+lines (3335-3368); Lean is 34 lines (about 1.0x, under 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "strict_sorted_eq_el"
+  (total_function_inhabitants := [α, β])]
+theorem strictSortedEqEl {α β : Type} [Nonempty α] [Nonempty β]
+    (cmp : α → α → Ordering) (l : List (α × β)) (m n : Nat) :
+    goodCmp cmp ∧
+      holSorted (fun (p q : α × β) => cmp p.1 q.1 = .lt) l ∧
+      cmp (holEl m l).1 (holEl n l).1 = .eq ∧
+      m < l.length ∧ n < l.length →
+    m = n := by
+  intro h
+  rcases h with ⟨hgood, hsorted, heq, hm, hn⟩
+  have hRtrans : holTransitive (fun (p q : α × β) => cmp p.1 q.1 = .lt) := by
+    intro p q r hpq
+    exact hgood.2.2.2.2.2.2 p.1 q.1 r.1 hpq
+  have hRirrefl : holIrreflexive (fun (p q : α × β) => cmp p.1 q.1 = .lt) := by
+    intro p hlt
+    have hEq : cmp p.1 p.1 = .eq := hgood.1 p.1
+    cases hEq.symm.trans hlt
+  have hnodup : l.Nodup :=
+    holSorted_all_distinct l _ ⟨hRirrefl, hRtrans⟩ hsorted
+  have hmemM : holEl m l ∈ l := by
+    rw [holEl_eq_getElem m l hm]
+    exact List.getElem_mem _
+  have hmemN : holEl n l ∈ l := by
+    rw [holEl_eq_getElem n l hn]
+    exact List.getElem_mem _
+  have hpairs := strictSortedUnique cmp l (holEl m l).1 (holEl m l).2
+    (holEl n l).1 (holEl n l).2 ⟨hgood, hsorted, hmemM, hmemN, heq⟩
+  have hEqPair : holEl m l = holEl n l := Prod.ext hpairs.1 hpairs.2
+  have hget : l[m]'hm = l[n]'hn := by
+    rw [← holEl_eq_getElem m l hm, ← holEl_eq_getElem n l hn, hEqPair]
+  exact (@List.Nodup.getElem_inj_iff _ _ hnodup m hm n hn).mp hget
 
 end Flapjack.Misc.BalancedMap

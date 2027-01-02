@@ -184139,5 +184139,24 @@
   "statement_status": "reviewed_fmap_as_finite_support_relation",
   "fmap_as_finite_support_relation": ["f1", "f2"],
   "reviewer": "Source comparison against FLOOKUP_EXT_prime_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:1964, local theorem FLOOKUP_EXT'): HOL has free f1, f2 : α |-> β and states f1 = f2 ⇔ ∀ x : α, FLOOKUP f1 x = FLOOKUP f2 x. Lean keeps the binder order f1, f2 with the canonical HolFiniteMapExact carrier, renders FLOOKUP by the map lookup and the universal pointwise equality unchanged; both map binders are bare relation-qualifier entries. The proof uses HOL-equality extensionality of the carrier. No other statement difference. Length note: HOL is one alias line (1964); Lean is 13 lines (about 1.0x excluding the alias proof script; disclosed)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "strict_sorted_unique",
+  "hol_line": 3317,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "strictSortedUnique",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against strict_sorted_unique_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3317-3333, local theorem): HOL quantifies cmp : α → α → ordering, l : (α # β) list, x1 : α, y1 : β, x2 : α, y2 : β, assumes one conjunction good_cmp cmp ∧ SORTED (λ(x,y) (x',y'). cmp x x' = Less) l ∧ MEM (x1,y1) l ∧ MEM (x2,y2) l ∧ cmp x1 x2 = Equal, and concludes x1 = x2 ∧ y1 = y2. Lean keeps the binder order cmp, l, x1, y1, x2, y2, independent α, β, the single conjunction premise, renders SORTED by holSorted with Prod projections, MEM by list membership, Less by Ordering.lt and Equal by Ordering.eq; the proof inducts on l using holSortedEq and goodCmp transitivity/symmetry. No qualifier applies. Length note: HOL is 17 lines (3317-3333); Lean is 46 lines (about 2.7x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "strict_sorted_eq_el",
+  "hol_line": 3335,
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareCorrect.lean",
+  "lean_name": "strictSortedEqEl",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "reviewer": "Source comparison against strict_sorted_eq_el_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3335-3368, local theorem): HOL quantifies cmp : α → α → ordering, l : (α # β) list, m n : num, assumes one conjunction good_cmp cmp ∧ SORTED (λ(x,y) (x',y'). cmp x x' = Less) l ∧ cmp (FST (EL m l)) (FST (EL n l)) = Equal ∧ m < LENGTH l ∧ n < LENGTH l, and concludes m = n. Lean keeps the binder order cmp, l, m, n and independent α, β, the single premise, renders SORTED by holSorted, EL by holEl, FST by Prod.fst, LENGTH by List.length and Equal by Ordering.eq; Nonempty α and Nonempty β render HOL inhabitedness for holEl and are recorded in total_function_inhabitants. The proof derives sorted-list nodup and applies strictSortedUnique to the indexed pairs. No other qualifier applies. Length note: HOL is 34 lines (3335-3368); Lean is 34 lines (about 1.0x, under 2x)."
 }
 ]
