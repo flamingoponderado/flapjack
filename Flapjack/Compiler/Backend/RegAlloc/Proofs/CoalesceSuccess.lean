@@ -124,6 +124,18 @@ private theorem stExMap_degOrInf {s : State} (hg : goodRaState s) (k : Nat) :
       obtain ⟨d, hd⟩ := hd
       exact ⟨d :: ds, by simp only [stExMap, Translator.Monadic.MonadBase.bind, hd, hds, ret]⟩
 
+/-- Exact HOL `st_ex_MAP_deg_or_inf` (`reg_allocProofScript.sml:2364-2382`):
+`deg_or_inf` succeeds without changing the state over in-dimension nodes, and
+`k` is free in HOL and explicit here. -/
+@[hol "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "st_ex_MAP_deg_or_inf"]
+theorem stExMapDegOrInf (k : Nat) :
+    ∀ (ls : List Nat) (s : State),
+      goodRaState s ∧ (∀ v ∈ ls, v < s.dim) →
+      ∃ ds, stExMap (degOrInf k) ls s = (.success ds, s) := by
+  intro ls s h
+  obtain ⟨hg, hb⟩ := h
+  exact stExMap_degOrInf hg k ls hb
+
 /-- Exact HOL `bg_ok_success` (`reg_allocProofScript.sml:2384-2437`); `s`, `x`, `y` and
 `k` are free in HOL. -/
 @[hol "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "bg_ok_success"]

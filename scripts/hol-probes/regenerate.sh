@@ -13452,6 +13452,7 @@ run_probe reg_alloc_local_typed_probeScript.sml reg_alloc_local_typed_probe.out 
   first_match_col_correct_typed full_consistency_ok_success_typed is_clique_FILTER_typed \
   is_clique_subgraph_typed is_not_coalesced_succeeds_typed list_remap_domain_typed \
   list_remap_wf_typed mk_bij_aux_domain_typed mk_tags_st_ex_FOREACH_lem_typed \
+  list_remap_bij_typed mk_bij_aux_bij_typed st_ex_MAP_deg_or_inf_typed \
   neg_first_match_col_correct_typed no_clash_LUPDATE_Fixed_typed no_clash_LUPDATE_Stemp_typed \
   opt_split_typed push_stack_success_typed remove_colours_succeeds_typed \
   reset_move_related_success_typed revive_moves_success_typed rpt_do_step_success_typed \

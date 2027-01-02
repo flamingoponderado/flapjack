@@ -81,9 +81,9 @@ theorem listRemapDomain : ∀ (ls : List Nat) (ta fa : Spt Nat) (n : Nat) (ta' f
             · exact Or.inl (Or.inl h1)
             · exact Or.inr h1
 
-/-- HOL `list_remap_bij` (`reg_allocProofScript.sml:814-835`), a `val Q.prove`
-without a theory name, so untagged: remapping preserves the inverse pair and the
-`count n` domain of the inverse map. -/
+/-- HOL `list_remap_bij` (`reg_allocProofScript.sml:814-835`): remapping
+preserves the inverse pair and the `count n` domain of the inverse map. -/
+@[hol "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "list_remap_bij"]
 theorem listRemapBij : ∀ (ls : List Nat) (ta fa : Spt Nat) (n : Nat) (ta' fa' : Spt Nat)
     (n' : Nat), listRemap ls (ta, fa, n) = (ta', fa', n') ∧ spInverts ta fa ∧
       spInverts fa ta ∧ sptDomain fa = (fun x => x < n) →
@@ -206,8 +206,9 @@ theorem mkBijAuxDomain : ∀ (ct : ClashTree) (ta fa : Spt Nat) (n : Nat) (ta' f
         · exact Or.inr h
         · exact Or.inl (Or.inr h)
 
-/-- HOL `mk_bij_aux_bij` (`reg_allocProofScript.sml:879-919`), a `val Q.prove`
-without a theory name, so untagged. -/
+/-- HOL `mk_bij_aux_bij` (`reg_allocProofScript.sml:879-919`): clash-tree
+remapping preserves the inverse pair and the `count n` inverse domain. -/
+@[hol "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml" "mk_bij_aux_bij"]
 theorem mkBijAuxBij : ∀ (ct : ClashTree) (ta fa : Spt Nat) (n : Nat) (ta' fa' : Spt Nat)
     (n' : Nat), mkBijAux ct (ta, fa, n) = (ta', fa', n') ∧ spInverts ta fa ∧
       spInverts fa ta ∧ sptDomain fa = (fun x => x < n) →

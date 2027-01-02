@@ -38611,6 +38611,14 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",
+    "hol_name": "st_ex_MAP_deg_or_inf",
+    "lean_path": "Flapjack/Compiler/Backend/RegAlloc/Proofs/CoalesceSuccess.lean",
+    "lean_name": "stExMapDegOrInf",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared st_ex_MAP_deg_or_inf_typed in reg_alloc_local_typed_probe.out against reg_allocProofScript.sml:2364-2382: HOL quantifies ls and s explicitly with free k, has one conjunction premise good_ra_state s and EVERY (fun x => x < s.dim) ls, and concludes existence of degs with st_ex_MAP (deg_or_inf k) ls s = (M_success degs, s). Lean places the free k as explicit parameter, keeps the explicit ls s quantifiers, one conjunction premise, EVERY as membership universal and M_success as .success, and applies the private stExMap_degOrInf induction lemma."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",
     "hol_name": "bg_ok_success",
     "lean_path": "Flapjack/Compiler/Backend/RegAlloc/Proofs/CoalesceSuccess.lean",
     "lean_name": "bgOkSuccess",
@@ -38979,6 +38987,14 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",
+    "hol_name": "list_remap_bij",
+    "lean_path": "Flapjack/Compiler/Backend/RegAlloc/Proofs/MkBij.lean",
+    "lean_name": "listRemapBij",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared list_remap_bij_typed in reg_alloc_local_typed_probe.out against reg_allocProofScript.sml:814-835: binders ls ta fa n ta' fa' n' in HOL order, one conjunction premise of the list_remap result, sp_inverts both ways and domain fa = count n, and conclusion sp_inverts ta' fa', sp_inverts fa' ta' and domain fa' = count n' wrapped in Abbrev. Lean keeps that binder order and single conjunction premise, renders count n as fun x => x < n over sptDomain, and states the plain conjunction; markerTheory Abbrev x = x is the same reduction HOL applies by SIMP_RULE."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",
     "hol_name": "list_remap_wf",
     "lean_path": "Flapjack/Compiler/Backend/RegAlloc/Proofs/MkBij.lean",
     "lean_name": "listRemapWf",
@@ -38992,6 +39008,14 @@
     "lean_name": "mkBijAuxDomain",
     "statement_status": "reviewed_exact",
     "reviewer": "flapjack-opus source comparison (bead flapjack-pxn.18.5.11.5.10.5.4) against reg_allocProofScript.sml:837-877: !ct ta fa n ta' fa' n'. mk_bij_aux ct (ta,fa,n) = (ta',fa',n') ==> domain ta' = domain ta UNION {x | in_clash_tree ct x}; reviewed inClashTree. HOL set equality domain t = S as the predicate equality sptDomain t = S over the accepted listRemap/mkBijAux (Remap.lean), free variables explicit in HOL order."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",
+    "hol_name": "mk_bij_aux_bij",
+    "lean_path": "Flapjack/Compiler/Backend/RegAlloc/Proofs/MkBij.lean",
+    "lean_name": "mkBijAuxBij",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared mk_bij_aux_bij_typed in reg_alloc_local_typed_probe.out against reg_allocProofScript.sml:879-919: binders ct ta fa n ta' fa' n' in HOL order, one conjunction premise of the mk_bij_aux result, sp_inverts both ways and domain fa = count n, and the three-part conclusion under Abbrev. Lean keeps that binder order, premise grouping, count n as fun x => x < n over sptDomain, and the plain conjunction (markerTheory Abbrev x = x, as for mk_bij_aux_wf)."
   },
 {
     "hol_path": "cakeml/compiler/backend/reg_alloc/proofs/reg_allocProofScript.sml",

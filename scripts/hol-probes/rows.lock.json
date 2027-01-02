@@ -1660,7 +1660,7 @@
     {"bytes": 118, "out": "reg_alloc_initialization_probe.out", "rows": 8, "sha256": "1a397bef1acd7f3b708a3228d38a208609d40146932df94f8e4c4e375fea1869"},
     {"bytes": 346, "out": "reg_alloc_invariants_probe.out", "rows": 30, "sha256": "a2e4e38392c426a59292b290682a36dc17c62310953153db406302c2800a3cf7"},
     {"bytes": 842, "out": "reg_alloc_list_helpers_probe.out", "rows": 25, "sha256": "fe9c520907502007e7d1763ef41ab50bc37385e5697fc92666dbaf53b925a793"},
-    {"bytes": 17080, "out": "reg_alloc_local_typed_probe.out", "rows": 57, "sha256": "efef04861086c1d18f181dd80b6a049b94982f97032b2a615083cbbe4aca2ccb"},
+    {"bytes": 18061, "out": "reg_alloc_local_typed_probe.out", "rows": 60, "sha256": "ec7d636ec1db27127202043a68166fd54e701a385ddbae62c4c31577de2acda2"},
     {"bytes": 266, "out": "reg_alloc_mk_bij_lemmas_probe.out", "rows": 6, "sha256": "f7cc972188589669884091d90330fb64a4e650600491d32b09cbfdbc8e44d3aa"},
     {"bytes": 258, "out": "reg_alloc_mk_bij_probe.out", "rows": 12, "sha256": "b7e9c9c4909dc012f2c85516433cd7f367f106375d48aa788b3de726c16f85c8"},
     {"bytes": 1192, "out": "reg_alloc_move_prep_probe.out", "rows": 13, "sha256": "dd9892016c48671f94e66cdb94ca75a0de70b3720bc26a5e09b12a6469d1a942"},

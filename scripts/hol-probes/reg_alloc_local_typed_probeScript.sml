@@ -287,6 +287,10 @@ fun capture_sym label name =
     (print (label ^ "="); print_term swapped; print "\n")
   end;
 
+fun capture_qprove label name =
+  let val tm = Parse.Term [QUOTE (strip_antiquote (qprove_term_of name))]
+  in (print (label ^ "="); print_term tm; print "\n") end;
+
 
 val _ = capture "ALL_DISTINCT_set_INJ_typed" "ALL_DISTINCT_set_INJ";
 val _ = capture "GT_TRANS_typed" "GT_TRANS";
@@ -322,6 +326,9 @@ val _ = capture "is_not_coalesced_succeeds_typed" "is_not_coalesced_succeeds";
 val _ = capture "list_remap_domain_typed" "list_remap_domain";
 val _ = capture "list_remap_wf_typed" "list_remap_wf";
 val _ = capture "mk_bij_aux_domain_typed" "mk_bij_aux_domain";
+val _ = capture_qprove "list_remap_bij_typed" "list_remap_bij";
+val _ = capture_qprove "mk_bij_aux_bij_typed" "mk_bij_aux_bij";
+val _ = capture_qprove "st_ex_MAP_deg_or_inf_typed" "st_ex_MAP_deg_or_inf";
 val _ = capture "mk_tags_st_ex_FOREACH_lem_typed" "mk_tags_st_ex_FOREACH_lem";
 val _ = capture "neg_first_match_col_correct_typed" "neg_first_match_col_correct";
 val _ = capture "no_clash_LUPDATE_Fixed_typed" "no_clash_LUPDATE_Fixed";
