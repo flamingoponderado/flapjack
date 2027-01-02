@@ -105,6 +105,8 @@ No `sorry`/`admit` anywhere under `Machine/`, `Backend/X64Config/`, or
     `x64CLIOutput_correct`: a successful `X64.NativeCLI.output` prints the
     rendering of a compiled tuple satisfying `NativeX64Correctness` for the
     parsed program.
+    `x64CLIOutput_correct_of_noWarning`: the same for a run without a
+    source-premise warning, without the premises on the source program.
 * `Flapjack.lean` imports `Machine/MemCase`, `Machine/FpCase`,
   `Machine/JumpCmpCase`, `Machine/Complete`, `X64Config/BackendProof`,
   `X64Config/Proofs`, `PanToTarget/X64Instance`, `Misc/MachineIeee/SignBits`,

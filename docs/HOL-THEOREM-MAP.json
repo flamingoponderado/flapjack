@@ -121106,6 +121106,62 @@
 {
     "hol_path": null,
     "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/SourcePremises.lean",
+    "lean_name": "exists_function_of_mem_functionsHOL",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: support for the source-premise check: an entry of functions comes from a Function declaration of the same name."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/SourcePremises.lean",
+    "lean_name": "binaryPanopsDecl_eq",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: the executable check for two-argument Panops equals the reviewed goodPanopsHOL."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/SourcePremises.lean",
+    "lean_name": "sourcePremises_of_check",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: when failedSourcePremises is empty, the five premises of pan_to_target_compile_semantics that concern only the source program hold, for its mainFirstHOL ordering."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeSourceCorrect.lean",
+    "lean_name": "nativeSourceCompile_failedPremises",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: the declarations and failed premises recorded by a successful RISC-V NativeSource.compile are those of the parsed program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeSourceCorrect.lean",
+    "lean_name": "x64NativeSourceCompile_failedPremises",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: the declarations and failed premises recorded by a successful X64.NativeSource.compile are those of the parsed program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeCLICorrect.lean",
+    "lean_name": "nativeCLIOutput_correct_of_noWarning",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: RISC-V command-line correctness for a run that prints no source-premise warning; nativeCLIOutput_correct without the premises on the source program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeCLICorrect.lean",
+    "lean_name": "x64CLIOutput_correct_of_noWarning",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: x86-64 command-line correctness for a run that prints no source-premise warning; x64CLIOutput_correct without the premises on the source program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
     "lean_name": "getByte_append",
     "statement_status": "no_hol_reference_pending_classification",

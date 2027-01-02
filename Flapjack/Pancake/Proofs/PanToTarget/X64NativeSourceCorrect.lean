@@ -69,6 +69,23 @@ theorem x64NativeSourceCompile_ok {source : String} {out : X64.NativeSource.Outp
     · simp only [Except.ok.injEq] at compiled
       exact ⟨parsed, parsedEq, by rw [← compiled], by rw [← compiled]⟩
 
+/-- The compiled declarations and the failed premises of a successful run are those of the parsed
+program (Flapjack infrastructure). -/
+theorem x64NativeSourceCompile_failedPremises {source : String} {out : X64.NativeSource.Output}
+    {parsed : List (Decl (BitVec 64))}
+    (compiled : X64.NativeSource.compile source = .ok out)
+    (parsedEq : Parser.parseTopDecs (fun value => BitVec.ofInt 64 value) source = .ok parsed) :
+    out.declarations = mainFirstHOL (parsed.map declToHOL) ∧
+    out.failedPremises =
+      Pancake.PanToTarget.failedSourcePremises (parsed.map declToHOL) := by
+  unfold X64.NativeSource.compile at compiled
+  rw [parsedEq] at compiled
+  dsimp only at compiled
+  split at compiled
+  · simp at compiled
+  · simp only [Except.ok.injEq] at compiled
+    exact ⟨by rw [← compiled], by rw [← compiled]⟩
+
 /-- Every successful artifact has the full logical compiler result with its logical
 bound. This links emitted bytes to the full compiler without evaluating depth in the
 CLI (Flapjack infrastructure). -/

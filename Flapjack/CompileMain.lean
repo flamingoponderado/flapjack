@@ -9,9 +9,11 @@ This command-line wrapper compiles Pancake source with the parser-backed native 
 compiler `RiscV.NativeSource.compile` and renders its result as a Pancake-compatible
 assembly frame, raw bytes, or linked sections. `nativeCLIOutput_correct` connects
 successful output to source correctness under explicit source/main, machine,
-installation and resource premises. It identifies the rendering of the compiled
-tuple, not correctness of assembly rendering or startup installation. Assembly
-is the default and `--assembly` is retained as a compatibility alias for `--pancake`.
+installation and resource premises. A warning is printed for each source premise that does
+not hold; `nativeCLIOutput_correct_of_noWarning` covers the runs without such a warning.
+The theorem identifies the rendering of the compiled tuple, not correctness of assembly
+rendering or startup installation. Assembly is the default and `--assembly` is retained as
+a compatibility alias for `--pancake`.
 A leading `--target=arm8` selects the ARMv8 (AArch64) backend,
 `Arm8.NativeSource.compile`, whose successful output is identified by
 `Arm8.NativeCLI.output_ok`.  A leading `--target=x64` selects the x86-64
