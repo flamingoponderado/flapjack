@@ -121893,7 +121893,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVInstanceExecutable.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-z9g67) of panToTargetCompileSemanticsRiscV with the compiler premise on the callable compileProgMaxExecutable (= compile_prog_max by compileProgMaxExecutable_eq) at pancakeBackendConf riscvBackendConfig; all other premises and the conclusion unchanged. Does not establish the CLI computes this function."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-z9g67) of panToTargetCompileSemanticsWordsRiscV with the compiler premise on the callable compileProgMaxExecutable (= compile_prog_max by compileProgMaxExecutable_eq) at pancakeBackendConf riscvBackendConfig; all other premises and the conclusion unchanged. Does not establish the CLI computes this function. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "lean_path": "Flapjack/RiscV/NativeBackendOutput.lean",
@@ -121925,7 +121925,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileProgMaxAsm.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVAsmExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-qb5v7) of panToTargetCompileSemanticsRiscV with compiler premise compileProgMaxAsmExecutable (pancakeBackendConf riscvBackendConfig) riscvConfig; other premises/conclusion unchanged. CLI interface; does not establish the CLI computes it."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-qb5v7) of panToTargetCompileSemanticsWordsRiscV with compiler premise compileProgMaxAsmExecutable (pancakeBackendConf riscvBackendConfig) riscvConfig; other premises/conclusion unchanged. CLI interface; does not establish the CLI computes it. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -121933,7 +121933,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVSource.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVSource",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-kfgjp): RISC-V correctness for the CLI call compileProgMaxAsmExecutable pancakeRiscVBackendConfig riscvConfig (mainFirstHOL decls); compiler-input premises on mainFirstHOL decls, semantics premise/conclusion on original decls (requires a main function; via semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsRiscVAsmExecutable). Does not establish the CLI performs this call."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-kfgjp): RISC-V correctness for the CLI call compileProgMaxAsmExecutable pancakeRiscVBackendConfig riscvConfig (mainFirstHOL decls); compiler-input premises on mainFirstHOL decls, semantics premise/conclusion on original decls (requires a main function; via semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsRiscVAsmExecutable). Does not establish the CLI performs this call. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -121957,7 +121957,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64InstanceExecutable.lean",
     "lean_name": "panToTargetCompileSemanticsX64Executable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsX64` restated with the compiler premise on the callable `compileProgMaxExecutable` (equal to `compile_prog_max` by `compileProgMaxExecutable_eq`); every other premise and the conclusion are unchanged."
+    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsWordsX64` restated with the compiler premise on the callable `compileProgMaxExecutable` (equal to `compile_prog_max` by `compileProgMaxExecutable_eq`); every other premise and the conclusion are unchanged. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -121965,7 +121965,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Source.lean",
     "lean_name": "panToTargetCompileSemanticsX64AsmExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsX64` restated with the compiler premise on the assembler-only `compileProgMaxAsmExecutable` at `pancake_backend_conf x64BackendConfig` and `x64Config`."
+    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsWordsX64` restated with the compiler premise on the assembler-only `compileProgMaxAsmExecutable` at `pancake_backend_conf x64BackendConfig` and `x64Config`. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -121973,7 +121973,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Source.lean",
     "lean_name": "panToTargetCompileSemanticsX64Source",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific: the x86-64 correctness theorem for the CLI's actual call, with the compiler premise on `mainFirstHOL decls` and the semantic premise and conclusion on the original declarations, via `semanticsDecls_mainFirstHOL`."
+    "reviewer": "Flapjack-specific: the x86-64 correctness theorem for the CLI's actual call, with the compiler premise on `mainFirstHOL decls` and the semantic premise and conclusion on the original declarations, via `semanticsDecls_mainFirstHOL`. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122005,7 +122005,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeSourceCorrect.lean",
     "lean_name": "x64NativeSourceCompile_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific: concrete x86-64 correctness of the parser-backed `X64.NativeSource.compile` driver, from `panToTargetCompileSemanticsX64Source`; mirrors `mips32NativeSourceCompile_correct` with the original non-configuration premises on the compiled declarations."
+    "reviewer": "Flapjack-specific: concrete x86-64 correctness of the parser-backed `X64.NativeSource.compile` driver, from `panToTargetCompileSemanticsX64Source`; mirrors `mips32NativeSourceCompile_correct` with the original non-configuration premises on the compiled declarations. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122013,7 +122013,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeCLICorrect.lean",
     "lean_name": "x64CLIOutput_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific CLI theorem for `flapjack-compile --target=x64`: every successful `X64.NativeCLI.output format source` comes from a successful parse and `X64.NativeSource.compile` with compiled tuple (bytes, bitmaps, config), `text` the rendering of that tuple, full logical compile tuple equality at the emitted artifact, and `NativeX64Correctness parsed out`. Assembly rendering and startup/FFI stubs remain trusted (SOUNDNESS items 5 and 9)."
+    "reviewer": "Flapjack-specific CLI theorem for `flapjack-compile --target=x64`: every successful `X64.NativeCLI.output format source` comes from a successful parse and `X64.NativeSource.compile` with compiled tuple (bytes, bitmaps, config), `text` the rendering of that tuple, full logical compile tuple equality at the emitted artifact, and `NativeX64Correctness parsed out`. Assembly rendering and startup/FFI stubs remain trusted (SOUNDNESS items 5 and 9). The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122053,7 +122053,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeSourceCorrect.lean",
     "lean_name": "nativeSourceCompile_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific final driver theorem (bead flapjack-executed-cli-correctness): NativeSource.compile source = ok out with parse result parsed (having a main function), out.artifact = some (bytes,bitmaps,c') and stack_max = nativeSourceLogicalBound out, isRiscvMachineConfig mc and the original non-configuration premises on out.declarations ⇒ every machine behaviour relates (extend_with_resource_limit') to semanticsDecls s main (parsed.map declToHOL). Via nativeSourceCompile_full_result, compileProgAsmFast_eq_fst and compileProgMaxAsmFast_eq, semanticsDecls_mainFirstHOL and panToTargetCompileSemantics (HOL pan_to_target_compile_semantics at RISC-V). Parse/static errors and default-main case excluded; default CLI entry point separate."
+    "reviewer": "Flapjack-specific final driver theorem (bead flapjack-executed-cli-correctness): NativeSource.compile source = ok out with parse result parsed (having a main function), out.artifact = some (bytes,bitmaps,c') and stack_max = nativeSourceLogicalBound out, isRiscvMachineConfig mc and the original non-configuration premises on out.declarations ⇒ every machine behaviour relates (extend_with_resource_limit') to semanticsDecls s main (parsed.map declToHOL). Via nativeSourceCompile_full_result, compileProgAsmFast_eq_fst and compileProgMaxAsmFast_eq, semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsWords at RISC-V. Parse/static errors and default-main case excluded; default CLI entry point separate. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": "cakeml/compiler/backend/backendScript.sml",
@@ -122069,7 +122069,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeCLICorrect.lean",
     "lean_name": "nativeCLIOutput_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific default-CLI theorem (bead flapjack-native-cli-default-adapter): every successful RiscV.NativeCLI.output format source = ok (warnings, text) (the default flapjack-compile route, all modes) comes from a successful parse and NativeSource.compile with compiled tuple (bytes,bitmaps,config), text = render of that tuple (emitted code = bytes), and NativeRiscVCorrectness parsed out (the nativeSourceCompile_correct conclusion for the parsed program). P0 depth repair: additionally establishes full logical compile tuple equality at the emitted artifact and nativeSourceLogicalBound out; the default executable computes no bound."
+    "reviewer": "Flapjack-specific default-CLI theorem (bead flapjack-native-cli-default-adapter): every successful RiscV.NativeCLI.output format source = ok (warnings, text) (the default flapjack-compile route, all modes) comes from a successful parse and NativeSource.compile with compiled tuple (bytes,bitmaps,config), text = render of that tuple (emitted code = bytes), and NativeRiscVCorrectness parsed out (the nativeSourceCompile_correct conclusion for the parsed program). P0 depth repair: additionally establishes full logical compile tuple equality at the emitted artifact and nativeSourceLogicalBound out; the default executable computes no bound. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,

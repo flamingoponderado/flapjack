@@ -130,7 +130,7 @@ The following are open review or verification obligations:
    are trusted. It requires a `main` function and source premises such as
    `good_code` and distinct parameters; compilation does not check all these
    premises. No witness establishes that the machine, memory-layout and
-   `panInstalled` premises are jointly satisfiable, so vacuity remains a risk.
+   installation premises are jointly satisfiable, so vacuity remains a risk.
    `pan_installed` requires the first five words of the heap to hold the bitmap
    pointer, the start and end of the bitmap buffer, and the start and end of
    the code buffer. The exported startup code for Pancake programs does not
@@ -146,7 +146,8 @@ The following are open review or verification obligations:
    that is never called. `panToTargetCompileSemanticsWordsRiscV`, `...Arm8`,
    `...Arm8L3` and `...X64` are its corollaries. The other requirements on the
    initial state, including the bitmaps in memory, remain. The theorems about
-   the source-level and command-line compilers still assume `panInstalled`.
+   the source-level and command-line compilers, such as `nativeCLIOutput_correct`
+   and `x64CLIOutput_correct`, also assume only `panInstalledWords`.
    Assembly rendering and startup code are also trusted: the output theorem
    identifies a rendering of the compiled tuple, but does not prove that the
    assembly frame emits those bytes or establishes installation. Only `--hex`

@@ -20,7 +20,8 @@ the Pancake semantics of the parsed declarations. Parse and static errors are se
 driver outcomes with no correctness claim; the default-`main` case (no `main` function) is
 excluded because `mainFirstHOL` then inserts a function. The remaining premises are the
 original non-configuration premises of `pan_to_target_compile_semantics` on the compiled
-declarations `out.declarations`. Untagged Flapjack theorem; HOL has no Pancake RISC-V
+declarations `out.declarations`, except that `panInstalledWords` replaces `panInstalled`:
+nothing is assumed about the first five heap words. Untagged Flapjack theorem; HOL has no Pancake RISC-V
 driver theorem. The CLI linkage is in `NativeCLICorrect`.
 -/
 
@@ -102,8 +103,8 @@ theorem nativeSourceCompile_full_result {source : String} {out : RiscV.NativeSou
 /-- Concrete RISC-V correctness of the parser-backed native compiler: if
 `NativeSource.compile source` succeeds with compiled bytes, bitmaps and configuration,
 `stack_max` is its full compiler's logical bound, the parsed program has a `main` function,
-and the original non-configuration
-premises hold of the compiled declarations, then every behaviour of the installed machine
+and the original non-configuration premises, with `panInstalledWords` for `panInstalled`,
+hold of the compiled declarations, then every behaviour of the installed machine
 code relates to the Pancake semantics of the parsed declarations (Flapjack-specific; no HOL
 original). -/
 theorem nativeSourceCompile_correct {σ : Type} {source : String}
@@ -152,7 +153,7 @@ theorem nativeSourceCompile_correct {σ : Type} {source : String}
       (wordSemBytesInWord : BitVec 64).toNat *
         (2 * DataToWord.maxHeapLimit 64 pancakeRiscVBackendConfig.dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs pancakeRiscVBackendConfig.stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧

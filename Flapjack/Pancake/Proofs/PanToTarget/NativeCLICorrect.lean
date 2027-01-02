@@ -25,7 +25,8 @@ open Flapjack.Compiler.Backend.RiscVConfig Flapjack.Compiler.Encoders.RiscV.Targ
 
 /-- The concrete RISC-V correctness of a native driver run `out` on the parsed program
 `parsed`: the conclusion of `nativeSourceCompile_correct`, for every machine configuration,
-state and the original non-configuration premises. -/
+state and the original non-configuration premises, with `panInstalledWords` for
+`panInstalled`. -/
 def NativeRiscVCorrectness (parsed : List (Decl (BitVec 64)))
     (out : RiscV.NativeSource.Output) : Prop :=
   ∀ {σ : Type} (mc : MachineConfig 64 RiscV.L3.riscv_state RiscVProjection)
@@ -70,7 +71,7 @@ def NativeRiscVCorrectness (parsed : List (Decl (BitVec 64)))
       (wordSemBytesInWord : BitVec 64).toNat *
         (2 * DataToWord.maxHeapLimit 64 pancakeRiscVBackendConfig.dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs pancakeRiscVBackendConfig.stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧

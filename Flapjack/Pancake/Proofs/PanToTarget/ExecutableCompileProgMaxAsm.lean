@@ -46,7 +46,7 @@ theorem compileProgMaxAsmExecutable_eq {width : Nat} [NeZero width]
 
 /-- The RISC-V Pancake correctness theorem with the compiler premise on the assembler-only
 callable compiler at `pancake_backend_conf riscv_backend_config` and `riscv_config`; every
-other premise and the conclusion are those of `panToTargetCompileSemanticsRiscV`
+other premise and the conclusion are those of `panToTargetCompileSemanticsWordsRiscV`
 (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsRiscVAsmExecutable {σ : Type}
     (mc : MachineConfig 64 RiscV.L3.riscv_state RiscVProjection)
@@ -91,7 +91,7 @@ theorem panToTargetCompileSemanticsRiscVAsmExecutable {σ : Type}
         (2 * DataToWord.maxHeapLimit 64
           (Flapjack.Compiler.pancakeBackendConf riscvBackendConfig).dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs (Flapjack.Compiler.pancakeBackendConf riscvBackendConfig).stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧
