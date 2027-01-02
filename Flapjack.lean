@@ -3927,7 +3927,6 @@ import Flapjack.Pancake.PanGlobals.CompileExpExactRoute
 import Flapjack.Display
 import Flapjack.Ffi
 import Flapjack.LoopFfi
-import Flapjack.PanItreeFfi
 import Flapjack.PanSetGlobal
 import Flapjack.PanSemSetGlobal
 import Flapjack.PanSemSetKvar
