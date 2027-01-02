@@ -129,8 +129,18 @@ The following are open review or verification obligations:
    The theorem concerns `parsed.map declToHOL`: the parser and `declToHOL`
    are trusted. It requires a `main` function and source premises such as
    `good_code` and distinct parameters; compilation does not check all these
-   premises. No witness establishes that the machine, memory-layout and
-   installation premises are jointly satisfiable, so vacuity remains a risk.
+   premises. The machine, memory-layout and installation premises can hold
+   together: `RiscVExample`, `X64Example`, `Arm8Example` and `Arm8L3Example`
+   (in `Pancake/Proofs/PanToTarget/`; no HOL original) prove all premises of
+   `panToTargetCompileSemanticsRiscV`, `...X64`, `...Arm8` and `...Arm8L3` for
+   one small program that stores a byte, makes one FFI call and returns. They
+   conclude that the compiled code halts successfully after that call
+   (`riscvExampleRuns` and so on). The compiler's output is computed by `cbv`
+   and checked by the kernel, without `native_decide`. This is one program, one
+   memory layout and one well-behaved environment, chosen by hand. It says
+   nothing about other programs, about the exported startup code, or about
+   whether real hardware and FFI code satisfy the premises. The source-level and
+   command-line theorems have no such example yet.
    `pan_installed` requires the first five words of the heap to hold the bitmap
    pointer, the start and end of the bitmap buffer, and the start and end of
    the code buffer. The exported startup code for Pancake programs does not
