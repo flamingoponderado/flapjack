@@ -14964,6 +14964,14 @@ run_probe balanced_map_every_exists_typed_probeScript.sml \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map splitLookup and submap theorems.
+run_probe balanced_map_submap_theorems_typed_probeScript.sml \
+  balanced_map_submap_theorems_typed_probe.out \
+  splitLookup_thm_typed submap_thm_typed isSubmapOfBy_thm_typed isSubmapOf_thm_typed \
+  map_keys_def_typed in_lift_key_typed image_lem_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed capture for balanced_map's fromList_thm.
 run_probe balanced_map_fromlist_thm_typed_probeScript.sml \
   balanced_map_fromlist_thm_typed_probe.out \

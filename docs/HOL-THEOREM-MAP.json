@@ -183982,5 +183982,32 @@
   "lean_name": "existsThm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against exists_thm_typed in scripts/hol-probes/balanced_map_every_exists_typed_probe.out (balanced_mapScript.sml:4031-4069): HOL quantifies f, t, cmp, assumes one conjunction good_cmp cmp ∧ invariant cmp t ∧ resp_equiv cmp f, and concludes exists f t iff ∃ k v, lookup cmp k t = SOME v ∧ f k v. Lean keeps the binder order f, tree, cmp, the single conjunction premise and the existential statement with Bool equality exists f tree = true ↔ ..., rendering exists as the reviewed escaped identifier «exists», lookup, invariant, goodCmp and respEquiv and f k v = true. The proof inducts on the tree and uses lookupThm, keyOrderedToFmap and the comparator laws symmetrically to everyThm. No extra hypothesis or carrier qualifier. Length note: HOL is 39 lines (4031-4069), Lean is 87 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "map_keys_def",
+  "hol_line": 3899,
+  "lean_path": "Flapjack/Misc/BalancedMap/MapKeysCorrect.lean",
+  "lean_name": "mapKeys",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against map_keys_def_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3899-3901): HOL quantifies cmp : α → α → ordering, f : β → α and t : (β, γ) balanced_map and defines map_keys cmp f t = fromList cmp (MAP (λ(k,v). (f k,v)) (toAscList t)). Lean keeps the binder order cmp, f, t and independent α, β, γ, renders MAP by List.map, fromList and toAscList by their reviewed ports and pairs as Prod, with no extra premise or qualifier."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "in_lift_key",
+  "hol_line": 3903,
+  "lean_path": "Flapjack/Misc/BalancedMap/MapKeysCorrect.lean",
+  "lean_name": "inLiftKey",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against in_lift_key_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3903-3923): HOL quantifies cmp, k, v, l with k : β → bool (the comparator key class), v : α and l : (β × α) list, assumes one conjunction good_cmp cmp ∧ SORTED pair-comparator l ∧ transitive pair-comparator, and concludes (k,v) ∈ lift_key cmp (set l) iff ALOOKUP (MAP (λ(x,y). (key_set cmp x,y)) l) k = SOME v. Lean keeps the binder order cmp, k, v, l, renders k as Set β, set l as the set predicate p ∈ l, lift_key by liftKey, SORTED and transitive by holSorted and holTransitive, ALOOKUP by holALookup and MAP by List.map, with the single conjunction premise and parenthesized iff conclusion. The proof inducts on l and uses holSortedEq, keySetEq and goodCmp transitivity/antisymmetry. No qualifier applies. Length note: HOL is 21 lines (3903-3923), Lean is 58 lines (about 2.8x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "image_lem",
+  "hol_line": 3960,
+  "lean_path": "Flapjack/Misc/BalancedMap/MapKeysCorrect.lean",
+  "lean_name": "imageLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against image_lem_typed in scripts/hol-probes/balanced_map_submap_theorems_typed_probe.out (balanced_mapScript.sml:3960-3972): HOL assumes good_cmp cmp1 for cmp1 : α → α → ordering and states IMAGE (λx. key_set cmp2 (f x)) (key_set cmp1 k'') = {key_set cmp2 (f x) | x | cmp1 x k'' = Equal} with cmp2 : γ → β → ordering, f : α → γ and k'' : α. Lean keeps the free-variable order cmp1, cmp2, f, k'' as explicit binders with goodCmp cmp1 as hypothesis, renders IMAGE by Set.image, key_set by keySet and the comprehension as {q | ∃ x, q = keySet cmp2 (f x) ∧ cmp1 x k'' = .eq}, and proves it by set extensionality using goodCmp equality symmetry. No qualifier applies. Length note: HOL is 13 lines (3960-3972), Lean is 11 lines (under 2x)."
 }
 ]
