@@ -19,7 +19,7 @@ jobs:
   # the read-only parity jobs below.
   build:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
     env:
       # Read no artifact cache entries, so restored modules have no synthetic
       # traces and the warning check below sees every diagnostic.
@@ -91,7 +91,7 @@ jobs:
   # in parallel with the build job.
   trust:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
 
     steps:
       - uses: actions/checkout@v5
@@ -110,7 +110,7 @@ jobs:
   # invoke Lake (the export gate and the attribute syntax test are in `build`).
   hol:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
 
     steps:
       - uses: actions/checkout@v5
@@ -133,7 +133,7 @@ jobs:
   # so both submodules are initialized here.
   native:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
 
     steps:
       - uses: actions/checkout@v5
@@ -153,7 +153,7 @@ jobs:
   pancake-parity:
     needs: build
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
 
     steps:
       - uses: actions/checkout@v5
@@ -209,7 +209,7 @@ jobs:
   cakeml-parity:
     needs: build
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [self-hosted, linux, x64, flapjack-ci]
+    runs-on: [self-hosted, linux, x64, con-pastel-ci]
 
     steps:
       - uses: actions/checkout@v5
