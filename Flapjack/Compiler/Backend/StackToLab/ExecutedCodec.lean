@@ -119,6 +119,7 @@ def labAsmToExecuted {width : Nat} [NeZero width] :
   | .callFFI name => .callFfi (nameToExecuted name)
   | .install => .install
   | .halt => .halt
+  | .jumpCmpMem op operands target => .jumpCmpMem op operands (refToExecuted target)
 
 def labAsmFromExecuted? {width : Nat} [NeZero width] :
     LabAsm (BitVec width) →
@@ -131,6 +132,7 @@ def labAsmFromExecuted? {width : Nat} [NeZero width] :
   | .callFfi name => (nameFromExecuted? name).map AsmWithLab.callFFI
   | .install => some .install
   | .halt => some .halt
+  | .jumpCmpMem op operands target => some (.jumpCmpMem op operands (refFromExecuted target))
   | .linkValue _ | .return _ | .heapAlloc _ => none
 
 /-- Flapjack-specific exact codec recovery or boundary fact; no HOL original. -/

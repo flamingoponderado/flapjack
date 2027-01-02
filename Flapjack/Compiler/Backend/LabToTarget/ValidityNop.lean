@@ -21,7 +21,7 @@ theorem lineOk_lineEncWithNop {width : Nat} [NeZero width]
   | asm => exact ⟨h.1, h.2.1⟩
   | labAsm a w bytes len =>
     cases a with
-    | jump l | jumpCmp _ _ _ l | locValue _ l =>
+    | jump l | jumpCmp _ _ _ l | locValue _ l | jumpCmpMem _ _ l =>
       cases l with
       | lab k1 k2 =>
         cases hl : labLookup k1 k2 labs with

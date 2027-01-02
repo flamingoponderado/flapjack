@@ -153,6 +153,17 @@ def x64Inst : HolInst 64 → List X64Insn
        .sse (.psrldq (d1 % 8) 12)]
   | .fp (.fpFromInt d1 d2) => [.sse (.cvtdq2pd (d1 % 8) (d2 % 8))]
 
+/-- The comparison with memory. The byte form sign-extends its immediate, and compares eight
+bits only, so 128 to 255 are written as -128 to -1. -/
+def x64MemCompare : MemCompare → X64Insn
+  | .byteImm base offset value =>
+      .cmpMI8 (totalNum2Zreg base) (BitVec.ofInt 64 offset)
+        (if value < 128 then BitVec.ofNat 64 value else BitVec.ofNat 64 value - 256)
+  | .memReg base offset register =>
+      .cmpMR64 (totalNum2Zreg base) (BitVec.ofInt 64 offset) (totalNum2Zreg register)
+  | .regMem register base offset =>
+      .cmpRM64 (totalNum2Zreg register) (totalNum2Zreg base) (BitVec.ofInt 64 offset)
+
 /-- `x64_ast`: lower an `asm` instruction to x86-64 instruction forms. -/
 def x64Ast : HolAsm 64 → List X64Insn
   | .inst instruction => x64Inst instruction
@@ -173,6 +184,11 @@ def x64Ast : HolAsm 64 → List X64Insn
   | .jumpReg register => [.jmp (totalNum2Zreg register)]
   | .loc register offset =>
       [.lea .z64 (totalNum2Zreg register) (offset - 7)]
+  | .jumpCmpMem operator operands target =>
+      let first := x64MemCompare operands
+      [first, .jcc (x64Cmp operator) (target - BitVec.ofNat 64 ((encodeInsn first).length + 6))]
+  | .ext (.storeImm base offset value) =>
+      [.movMI64 (totalNum2Zreg base) (BitVec.ofInt 64 offset) (BitVec.ofInt 64 value)]
 
 /-- `x64_enc`: lower and encode, concatenating the bytes of every instruction
 in the list; an empty result becomes the one-byte failure encoding `[0]`. -/

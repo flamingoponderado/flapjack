@@ -22,6 +22,7 @@ import Flapjack.Test.Arm8Parity
 import Flapjack.Test.X64Parity
 import Flapjack.Test.X64Hardware
 import Flapjack.Test.UnalignedLoad
+import Flapjack.Test.LabFuse
 import Flapjack.Test.LabThread
 import Flapjack.Test.Arm8Encoding
 import Flapjack.Test.Mips32Run

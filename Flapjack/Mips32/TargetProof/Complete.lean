@@ -126,5 +126,12 @@ theorem mips32_encoder_correct : encoderCorrect mips32Target := by
   | call a => exact case_call a s1 s2 ms h
   | jumpReg r => exact case_jumpReg r s1 s2 ms h
   | loc r c => exact case_loc r c s1 s2 ms h
+  -- Only x86-64 accepts the instructions with an operand in memory.
+  | jumpCmpMem c operands a =>
+    have hok : asmOkExact (.jumpCmpMem c operands a) mips32Config = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, mips32Config] at hok
+  | ext e =>
+    have hok : asmOkExact (.ext e) mips32Config = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, asmExtOk, mips32Config] at hok
 
 end Flapjack.Mips32.TargetProof

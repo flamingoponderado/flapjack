@@ -36,7 +36,41 @@ def jumpToOffset {width : Nat} [NeZero width] (w : BitVec width) (s : AsmState w
     AsmState width :=
   updPc (s.pc + w) s
 
-/-- Exact HOL `asm_def` (`asmSemScript.sml:237-248`): the six assembly clauses. -/
+/-- What a load puts into a register, with the checks of the load in the state. No register
+changes. -/
+noncomputable def loadValue {width : Nat} [NeZero width] (operator : HolMemop) (base : Nat)
+    (offset : Int) (s : AsmState width) : BitVec width × AsmState width :=
+  let next := memOp operator base (.addr base (BitVec.ofInt width offset)) s
+  (readReg base next, { s with failed := next.failed })
+
+/-- The two sides of a comparison with memory. -/
+noncomputable def memCompareValues {width : Nat} [NeZero width] (operands : MemCompare)
+    (s : AsmState width) : (BitVec width × BitVec width) × AsmState width :=
+  match operands with
+  | .byteImm base offset value =>
+      let next := loadValue .load8 base offset s
+      ((next.1, BitVec.ofNat width value), next.2)
+  | .memReg base offset register =>
+      let next := loadValue .load base offset s
+      ((next.1, readReg register s), next.2)
+  | .regMem register base offset =>
+      let next := loadValue .load base offset s
+      ((readReg register s, next.1), next.2)
+
+/-- `memStore` of a word with a value that is not in a register. -/
+noncomputable def storeValue {width : Nat} [NeZero width] (value : BitVec width) (base : Nat)
+    (offset : Int) (s : AsmState width) : AsmState width :=
+  let a := readReg base s + BitVec.ofInt width offset
+  let next := writeMemWord (valueWidth := width)
+    (if s.be then a + BitVec.ofNat width (width / 8 - 1) else a) (width / 8) value s
+  assertState (holAligned (holLOG2 (width / 8)) a) next
+
+noncomputable def extUpd {width : Nat} [NeZero width] :
+    AsmExt → AsmState width → AsmState width
+  | .storeImm base offset value, s => storeValue (BitVec.ofInt width value) base offset s
+
+/-- HOL `asm_def` (`asmSemScript.sml:237-248`): the six assembly clauses, and two for the
+instructions that HOL does not have. -/
 @[hol "cakeml/compiler/encoders/asm/asmSemScript.sml" "asm_def" (words_as_type_indexed_bitvec)]
 noncomputable def asmUpd {width : Nat} [NeZero width] :
     HolAsm width → BitVec width → AsmState width → AsmState width
@@ -49,6 +83,10 @@ noncomputable def asmUpd {width : Nat} [NeZero width] :
       let a := readReg r s
       updPc a (assertState (holAligned s.align a) s)
   | .loc r l, pc, s => updPc pc (updReg r (s.pc + l) s)
+  | .jumpCmpMem cmp operands l, pc, s =>
+      let ((a, b), next) := memCompareValues operands s
+      if wordCmpHOL cmp a b then jumpToOffset l next else updPc pc next
+  | .ext e, pc, s => updPc pc (extUpd e s)
 
 /-- Exact HOL `asm_step_def` (`asmSemScript.sml:250-258`): the seven conjuncts in order. -/
 @[hol "cakeml/compiler/encoders/asm/asmSemScript.sml" "asm_step_def" (words_as_type_indexed_bitvec)]

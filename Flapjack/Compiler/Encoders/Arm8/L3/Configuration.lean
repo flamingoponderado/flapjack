@@ -122,6 +122,8 @@ theorem arm8Ast_nonempty (w : HolAsm 64) : arm8Ast w ≠ [] := by
       simp only [arm8Ast]
       try (repeat' split)
       all_goals simp
+  | jumpCmpMem c operands t => simp [arm8Ast]
+  | ext e => simp [arm8Ast]
 
 /-- `arm8_enc` is four bytes per lowered instruction. -/
 theorem arm8Enc_length (w : HolAsm 64) :

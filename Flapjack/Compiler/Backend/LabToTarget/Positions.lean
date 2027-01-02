@@ -57,6 +57,7 @@ def getLabel {width : Nat} [NeZero width] :
   | .jumpCmp _ _ _ l => l
   | .call l => l
   | .locValue _ l => l
+  | .jumpCmpMem _ _ l => l
   | _ => .lab 0 0
 
 /-- Exact HOL `lab_to_target$get_ffi_index_def` (`lab_to_targetScript.sml:104-107`):

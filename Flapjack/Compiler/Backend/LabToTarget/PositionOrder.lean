@@ -103,7 +103,7 @@ private theorem lineOk_nonempty {width : Nat} [NeZero width]
         split at hl
         · contradiction
         · exact positive _ bytes hl.1
-    | locValue r lab =>
+    | locValue _ lab | jumpCmpMem _ _ lab =>
       cases lab with
       | lab a b =>
         simp only [lineOk,getLabel] at hl

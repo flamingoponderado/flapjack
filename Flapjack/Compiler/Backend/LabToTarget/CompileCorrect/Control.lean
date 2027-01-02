@@ -165,7 +165,7 @@ theorem compileCorrect_locValue {width : Nat} [NeZero width] {S Q F : Type}
     have hlook := c28 l1 l2 pc hpc
     have hfind := labLookup_implies_findPos l1 l2 labs _ hlook
     obtain ⟨w', bytes', len', hok, hmem, hpos, hdis⟩ := fetchedLabAsmLine hrel hfetch
-    have hv := lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inr ⟨reg, .lab l1 l2, rfl⟩)) hok
+    have hv := lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inr (Or.inl ⟨reg, .lab l1 l2, rfl⟩))) hok
     simp only [getLabel, labInst, hfind] at hv
     obtain ⟨l, ms2, hl⟩ := stepNopOfLine s1.ffi hrel hec _ bytes' hmem hv.1 hv.2.2 hdis
       (by simp [asmUpd, AsmSem.updPc, AsmSem.updReg, ht1f])

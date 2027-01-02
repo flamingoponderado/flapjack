@@ -63,7 +63,7 @@ theorem lineOk_pre_light_establishes {width : Nat} [NeZero width]
           have hf := labLookup_implies_findPos k1 k2 labs target hlookup
           simpa [lineOk,lineEncWithNop,lineOkLight,getJumpOffset,getLabel,labInst,
             hlookup,hf,BitVec.sub_eq_add_neg] using And.intro hn.1 (And.intro hn.2 hl)
-    | locValue reg label =>
+    | locValue _ label | jumpCmpMem _ _ label =>
       cases label with
       | lab k1 k2 =>
         cases hlookup : labLookup k1 k2 labs with

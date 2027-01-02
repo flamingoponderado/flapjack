@@ -640,29 +640,65 @@ are the same in every build.
   | `std` | 15.147 G | 15.070 G | −0.5% |
   | `mathlib` | 174.041 G | 173.201 G | −0.5% |
 
+### 19. Comparing with memory, storing an immediate
+
+- **Files:** `Compiler/Backend/LabFuse.lean` and `LabFuse/Proofs/` (new, the pass), `LabThread.lean`
+  (`prepare`), `Encoders/AsmMem.lean` and `LabSem/MemOperand.lean` (new, the instructions and what they
+  mean in `labLang`), `Encoders/X64/Machine/MemOperandCase.lean` (new, the encoder proof).
+- **What.** `asm` and `labLang` have two instructions more, and the pass puts one of them in place of two
+  adjacent ones, if the register that the first of the two writes is not read afterwards:
+
+  | before | after | x86-64 |
+  |---|---|---|
+  | load a byte, `JumpCmp` with a number below 256 | `jumpCmpMem` | `cmp byte [mem], imm8`, `jcc` |
+  | load a word, `JumpCmp` with a register | `jumpCmpMem` | `cmp [mem], reg` or `cmp reg, [mem]`, `jcc` |
+  | `Const`, store of a word | `storeImm` | `mov qword [mem], imm32` |
+
+  The pass runs in `lab_to_target`, after the jumps to jumps are gone and before `filter_skip` removes
+  the place of the second line. Only x86-64 accepts the new instructions (`asm_ok`), and for other targets
+  the pass does nothing.
+- **Which registers are not read.** A register is dead at a label if every path from there writes it before
+  it reads it. The pass computes this from the last line to the first until nothing changes, and
+  nothing relies on that computation: `checkClaims` goes through the code once and compares what was
+  found with the code behind each label. The proof is for any claims that pass. All registers
+  count as read at calls, FFI calls, shared-memory instructions, `Install`, writes of the code buffer,
+  jumps to registers and the end of a section.
+- **Only adjacent lines.** So no instruction that writes memory stands between the load and the comparison. A
+  rewriting of the finished code that also looked past other instructions gained 0.6% more on `std`.
+- **Bytes.** The processor takes the highest bit of a byte as its sign. A zero-extended byte is not
+  negative, so a signed comparison with a number below 256 becomes the unsigned one (`byteCompare_same`).
+- **Proof.** `fused_simulation`: the two programs run in step, with registers that agree except where they
+  are dead. `fuse_semantics` turns this into equal semantics. In `compile_correct`, `jumpCmpMem` is a case like
+  `JumpCmp` and `storeImm` one like a store. `case_jumpCmpMem` and `case_storeImm` are the new cases of
+  `encoder_correct x64Target`, and the other targets have none to prove.
+- **Range of the jump.** The two instructions of `jumpCmpMem` have up to 15 bytes, two more than any other
+  comparison with its jump, so `asm_ok` asks for two bytes of room in the displacement.
+- **Trusted.** The clauses for the four instruction forms in the machine model (`docs/X64.md`,
+  "Instruction forms added to CakeML's"). The text of the end-to-end theorems does not change.
+- **HOL correspondence.** The types `asm` and `asm_with_lab`, `asm_ok`, the semantics of both languages and the
+  functions on them have one or two clauses more than in HOL and agree on the others. `compile` has lost
+  its tag with item 18. As there, code with `Install` is left alone.
+- **Test.** `Test/LabFuse.lean`: each form, and the cases that must stay as they are.
+- **Origin.** A standard step of instruction selection: GCC does it in its `combine` pass, LLVM by folding
+  loads into their users. A result that is checked and not proved is the method of item 5.
+- **Impact** (after item 18; con-panqueque's checker, instructions of all processes):
+
+  | test | processes | before | after | |
+  |---|---|---|---|---|
+  | `init` | 1 | 8.777 G | 8.569 G | −2.4% |
+  | `std` | 1 | 15.070 G | 14.713 G | −2.4% |
+  | `mathlib` | 1 | 173.202 G | 168.986 G | −2.4% |
+  | `std` | 8 | 18.144 G | 17.733 G | −2.3% |
+  | `mathlib` | 8 | 186.947 G | 182.413 G | −2.4% |
+
 ### Considered and not done (fourth round)
 
-**Comparing with memory, scaled index, storing an immediate.** The compiler emits none of them. The
-machine model decodes four of these forms (`docs/X64.md`, "Instruction forms added to CakeML's"):
-`cmp byte [mem], imm8`, `cmp` of a 64-bit register with memory in both directions, and the 64-bit store of
-an immediate. That extends the trusted model, which is written by hand and not proved against
-L3 or the hardware; the text of the end-to-end theorems stays. An index register is still rejected.
+**Scaled index.** For an address `base + index * scale + offset` the compiler emits two or three instructions, and the
+processor can add it up in the load. The model rejects an index register. Rewriting the finished code after item 17, in place of a proved build,
+gives −2.5% on `std`, and −2.6% on top of item 19.
 
-The gains below come from rewriting the finished machine code of con-panqueque's checker after items 16
-and 17 (`std`, one process, 15.147 G instructions, same verdicts). They are not proved builds:
-
-| instruction | `std` |
-|---|---|
-| `cmp reg, [mem]`, 64-bit | −0.6% |
-| `cmp [mem], imm`, 64-bit | −0.3% |
-| `cmp [mem], imm`, 32-bit | −0.1% |
-| `cmp [mem], imm`, 8-bit | −1.1% |
-| `cmp [mem], reg`, `cmp reg, [mem]` 32-bit, `test [mem], imm` | −1.2% |
-| all of these comparisons | −3.3% |
-| `mov [mem], imm` | −0.9% |
-| `lea` with base and offset, without an index | −0.1% |
-
-The scaled index was measured on an earlier version of the checker, together with `lea` and copies: −2.6%.
+**Other comparisons with memory.** From the same kind of measurement (`std`, 15.147 G instructions):
+`cmp [mem], imm` with 64 bits −0.3%, with 32 bits −0.1%; `lea` with base and offset, without an index, −0.1%.
 
 ## Pre-existing fixes in the same branch
 

@@ -10,7 +10,7 @@ open Flapjack Flapjack.Compiler.Backend.LabSem Flapjack.Compiler.Encoders.Asm
 
 /-- Flapjack internal Boolean form of the original guarded alignment fact.
 No separately named HOL declaration; no unguarded LOG2-zero equality. -/
-private theorem alignedDomainWord {width : Nat} [NeZero width] (hw : goodDimindex width)
+theorem alignedDomainWord {width : Nat} [NeZero width] (hw : goodDimindex width)
     (a : BitVec width) (d : Bool) :
     (decide (a.toNat % (width / 8) = 0) && (d && holByteAligned a)) =
       (decide (a.toNat % (width / 8) = 0) && d) := by

@@ -32,6 +32,8 @@ private def assemblyFromHol {width : Nat} [NeZero width] : HolAsm width → AsmD
   | .call w => .call w
   | .jumpReg r => .jumpReg r
   | .loc r w => .loc r w
+  | .jumpCmpMem c operands w => .jumpCmpMem c operands w
+  | .ext e => .ext e
 
 private def operationFromHol {width : Nat} [NeZero width] :
     LabLang.AsmWithLab Cmp (HolRegImm width) MlString → Operation width
@@ -42,6 +44,7 @@ private def operationFromHol {width : Nat} [NeZero width] :
   | .callFFI name => .callFFI name
   | .install => .install
   | .halt => .halt
+  | .jumpCmpMem c operands target => .jumpCmpMem c operands target
 
 private def lineFromHol {width : Nat} [NeZero width] : LabSem.LabLineHOL width → Line width
   | .label s n len => .label s n len
@@ -70,6 +73,8 @@ def operation (names : Spt MlString) : Operation width → DisplayExpr
   | .callFFI name => item "call_FFI" [.string (Source.byteString name)]
   | .install => .string "install"
   | .halt => .string "halt"
+  | .jumpCmpMem cmp operands (.lab s n) => item "jump_cmp_mem"
+      [.tuple [Asm.comparison cmp, Asm.memoryComparison operands], label names s, number n]
 
 /-- Render a LabLang line; machine encoding and location metadata are
 intentionally omitted, as in the original explorer. -/

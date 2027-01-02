@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabSem.Inst
+public import Flapjack.Compiler.Backend.LabSem.MemOperand
 public import Flapjack.Compiler.Backend.LabSem.SharedMemory
 public import Flapjack.Compiler.Backend.LabSem.Navigation
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
@@ -20,6 +21,8 @@ real-number translation through asmInst (docs/SOUNDNESS.md item 8).
 namespace Flapjack.Compiler.Backend.LabSem
 open Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Encoders.Asm
 
+/-- HOL `evaluate_def` with two more clauses, for the instructions that HOL does not have:
+`ext` and `jumpCmpMem`. -/
 @[hol "cakeml/compiler/backend/semantics/labSemScript.sml" "evaluate_def"
   (words_as_type_indexed_bitvec)]
 noncomputable def evaluate {width : Nat} [NeZero width] {C F : Type}
@@ -29,6 +32,10 @@ noncomputable def evaluate {width : Nat} [NeZero width] {C F : Type}
   else match asmFetch state with
     | some (.asm (.asmi (.inst instruction)) _ _) =>
         let next := asmInst instruction state
+        if next.failed then (.error, state)
+        else evaluate (incPc (decClock next))
+    | some (.asm (.asmi (.ext instruction)) _ _) =>
+        let next := asmExt instruction state
         if next.failed then (.error, state)
         else evaluate (incPc (decClock next))
     | some (.asm (.asmi (.jumpReg register)) _ _) =>
@@ -70,6 +77,14 @@ noncomputable def evaluate {width : Nat} [NeZero width] {C F : Type}
         | some pc => evaluate (updPc pc (decClock state))
     | some (.labAsm (.jumpCmp comparison register operand label) _ _ _) =>
         match wordSemWordCmp comparison (state.regs register) (regImm operand state) with
+        | none => (.error, state)
+        | some false => evaluate (incPc (decClock state))
+        | some true =>
+            match getPcValue label state with
+            | none => (.error, state)
+            | some pc => evaluate (updPc pc (decClock state))
+    | some (.labAsm (.jumpCmpMem comparison operands label) _ _ _) =>
+        match memCompare comparison operands state with
         | none => (.error, state)
         | some false => evaluate (incPc (decClock state))
         | some true =>
@@ -139,6 +154,6 @@ noncomputable def evaluate {width : Nat} [NeZero width] {C F : Type}
         | _, _, _, _, _ => (.error, state)
     | _ => (.error, state)
 termination_by state.clock
-decreasing_by all_goals (try simp_all [incPc, decClock, updPc, updReg, asmInstConsts]) <;> omega
+decreasing_by all_goals (try simp_all [incPc, decClock, updPc, updReg, asmInstConsts, asmExtConsts]) <;> omega
 
 end Flapjack.Compiler.Backend.LabSem

@@ -182,7 +182,7 @@ def compileWithReason {width : Nat} [NeZero width] (asmConf : AsmConfigExact wid
     Except LabLoweringFailure (List (BitVec 8) × Config) :=
   match compile asmConf c secList with
   | some result => .ok result
-  | none => .error (diagnoseCompileLab asmConf c (LabThread.prepare secList))
+  | none => .error (diagnoseCompileLab asmConf c (LabThread.prepare asmConf secList))
 
 /-- The located sibling succeeds exactly when `compile_lab_def` succeeds, with
 the same tuple; proved from the definition. -/

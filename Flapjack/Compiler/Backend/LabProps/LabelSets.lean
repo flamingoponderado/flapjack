@@ -33,7 +33,7 @@ def labsOf {width : Nat} [NeZero width]
     (instruction : AsmWithLab HolCmp (HolRegImm width) MlString) : Set (Nat × Nat) :=
   match instruction with
   | .locValue _ (.lab n1 n2) | .jump (.lab n1 n2)
-  | .jumpCmp _ _ _ (.lab n1 n2) => {(n1,n2)}
+  | .jumpCmp _ _ _ (.lab n1 n2) | .jumpCmpMem _ _ (.lab n1 n2) => {(n1,n2)}
   | _ => ∅
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "line_get_labels_def"

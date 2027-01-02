@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabFilter.Proofs.InstallCases
+public import Flapjack.Compiler.Backend.LabFilter.Proofs.MemOperandCases
 public import Flapjack.Compiler.Backend.LabFilter.Proofs.PlainAsmErrorCases
 
 @[expose] public section
@@ -66,6 +67,12 @@ theorem filterCorrect {width : Nat} [NeZero width] {C : Type} {F : Type}
               apply filterCorrectJumpRegLoc s1 t1 res s2 register sid lid bytes len heval hrel hfailed hf hr
               intro _ pc _
               exact recur _ (by simp only [updPc, decClock]; omega)
+          | jumpCmpMem cmp operands offset =>
+            exact filterCorrectPlainJumpCmpMem s1 t1 res s2 cmp operands offset bytes len heval hrel hfailed hf
+          | ext instruction =>
+            apply filterCorrectExt s1 t1 res s2 instruction bytes len heval hrel hfailed hf
+            intro _
+            exact recur _ (by simp only [incPc, decClock, (asmExtConsts instruction s1).2.2.1]; omega)
         | cbw r1 r2 =>
           apply filterCorrectBufferWrite s1 t1 res s2 r1 r2 bytes len heval hrel hfailed hf
           intro _ address value buffer _ _ _
@@ -94,6 +101,11 @@ theorem filterCorrect {width : Nat} [NeZero width] {C : Type} {F : Type}
               apply filterCorrectJumpCmpTrue s1 t1 res s2 cmp register operand label position bytes len heval hrel hfailed hf hcmp
               intro _ pc _
               exact recur _ (by simp only [updPc, decClock]; omega)
+        | jumpCmpMem cmp operands label =>
+          apply filterCorrectJumpCmpMem s1 t1 res s2 cmp operands label position bytes len heval hrel hfailed hf
+          rintro _ next (rfl | ⟨pc, rfl⟩)
+          · exact recur _ (by simp only [incPc, decClock]; omega)
+          · exact recur _ (by simp only [updPc, decClock]; omega)
         | call label =>
           apply filterCorrectCall s1 t1 res s2 label position bytes len heval hrel hfailed hf
           intro _ pc location _ _

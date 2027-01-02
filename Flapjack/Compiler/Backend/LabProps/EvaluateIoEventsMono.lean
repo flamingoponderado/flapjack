@@ -85,13 +85,16 @@ private theorem evaluate_events {width : Nat} [NeZero width] {C F : Type}
   case case3 s _ instruction _ _ _ next _ ih =>
     have hffi : next.ffi = s.ffi := (asmInstConsts instruction s).2.2.2.1
     simpa only [hffi] using ih
-  case case11 => exact shareMemOp_events _ _ _ _ _ _ (by assumption)
-  case case12 =>
+  case case5 s _ instruction _ _ _ next _ ih =>
+    have hffi : next.ffi = s.ffi := (asmExtConsts instruction s).2.2.2
+    simpa only [hffi] using ih
+  case case13 => exact shareMemOp_events _ _ _ _ _ _ (by assumption)
+  case case14 =>
     apply List.IsPrefix.trans (shareMemOp_events _ _ _ _ _ _ (by assumption))
     assumption
-  case case27 => simp_all +zetaDelta
-  case case28 => split <;> simp_all +zetaDelta
-  case case33 =>
+  case case33 => simp_all +zetaDelta
+  case case34 => split <;> simp_all +zetaDelta
+  case case39 =>
     apply List.IsPrefix.trans (callFFIHOL_return_ioEvents_prefix _ _ _ _ _ _ (by assumption))
     assumption
 

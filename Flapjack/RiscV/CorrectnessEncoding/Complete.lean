@@ -64,5 +64,12 @@ theorem riscv_encoder_correct : encoderCorrect riscvTarget := by
   | call c => exact riscv_encoder_correct_call c s1 s2 ms h
   | jumpReg r => exact riscv_encoder_correct_jumpReg r s1 s2 ms h
   | loc r c => exact riscv_encoder_correct_loc r c s1 s2 ms h
+  -- Only x86-64 accepts the instructions with an operand in memory.
+  | jumpCmpMem c operands a =>
+    have hok : asmOkExact (.jumpCmpMem c operands a) riscvConfig = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, riscvConfig] at hok
+  | ext e =>
+    have hok : asmOkExact (.ext e) riscvConfig = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, asmExtOk, riscvConfig] at hok
 
 end Flapjack.RiscV.TargetProof

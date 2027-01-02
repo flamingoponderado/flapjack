@@ -102,6 +102,12 @@ def instRegisters {width : Nat} [NeZero width] : HolInst width → List Nat
   | .mem _ destination (.addr base _) => [destination, base]
   | .fp _ => []
 
+/-- Every integer register of a comparison with memory. -/
+def memCompareRegisters : MemCompare → List Nat
+  | .byteImm base _ _ => [base]
+  | .memReg base _ register => [base, register]
+  | .regMem register base _ => [register, base]
+
 /-- Every integer register of an exact assembler instruction. -/
 def asmRegisters {width : Nat} [NeZero width] : HolAsm width → List Nat
   | .inst instruction => instRegisters instruction
@@ -111,6 +117,8 @@ def asmRegisters {width : Nat} [NeZero width] : HolAsm width → List Nat
   | .call _ => []
   | .jumpReg target => [target]
   | .loc register _ => [register]
+  | .jumpCmpMem _ operands _ => memCompareRegisters operands
+  | .ext (.storeImm base _ _) => [base]
 
 /-- Classify a register that `asm$reg_ok` rejects: outside the register count,
 or in the target's avoid set. -/

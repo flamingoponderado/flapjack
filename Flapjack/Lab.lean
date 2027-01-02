@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Stack
+public import Flapjack.Compiler.Encoders.AsmMem
 
 @[expose] public section
 
@@ -32,6 +33,8 @@ inductive LabAsm (α : Type u) where
   | heapAlloc (words : Nat)
   | install
   | halt
+  /-- As in `labLang`; no Pancake program has it there, and RISC-V rejects it. -/
+  | jumpCmpMem (operator : Cmp) (operands : Compiler.Encoders.Asm.MemCompare) (target : LabRef)
   deriving Repr
 
 inductive LabJump where

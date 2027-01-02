@@ -2629,6 +2629,7 @@ import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.ShareMem
 import Flapjack.Compiler.Backend.LabToTarget.FfiBytearray
 import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.CallFfi
 import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.Install
+import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.MemOperand
 import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.Assembly
 import Flapjack.Pancake.Proofs.PanSimp.SeqAssocAssembly
 import Flapjack.Pancake.Proofs.PanSimp.RetToTailAssembly
@@ -3983,6 +3984,9 @@ import Flapjack.Misc.OptMmapCong
 import Flapjack.Misc.ListSubset
 import Flapjack.Compiler.Backend.LabLang
 import Flapjack.Compiler.Backend.LabFilter
+import Flapjack.Compiler.Backend.LabFuse
+import Flapjack.Compiler.Backend.LabFuse.Proofs.CodeProperties
+import Flapjack.Compiler.Backend.LabFuse.Proofs.Semantics
 import Flapjack.Compiler.Backend.LabThread
 import Flapjack.Compiler.Backend.LabThread.Proofs.CodeProperties
 import Flapjack.Compiler.Backend.LabToTarget.Compile
@@ -4362,6 +4366,7 @@ import Flapjack.Compiler.Encoders.X64.Machine.Congruence
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeReads
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeCongr
 import Flapjack.Compiler.Encoders.X64.Machine.MemFormDecodeProof
+import Flapjack.Compiler.Encoders.X64.Machine.MemOperandCase
 import Flapjack.Compiler.Encoders.X64.Machine.CaseBase
 import Flapjack.Compiler.Encoders.X64.Machine.TargetProof
 import Flapjack.Compiler.Encoders.X64.Machine.SkipCase

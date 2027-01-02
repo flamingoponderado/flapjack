@@ -565,5 +565,12 @@ theorem arm8EncoderCorrectL3 : encoderCorrect arm8TargetL3 := by
         | false => rfl
         | true => exact absurd hb hrange
       exact arm8_encoder_correct_loc_big r off hfalse s1 s2 ms h
+  -- Only x86-64 accepts the instructions with an operand in memory.
+  | jumpCmpMem c operands a =>
+    have hok : asmOkExact (.jumpCmpMem c operands a) arm8ConfigL3 = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, arm8ConfigL3] at hok
+  | ext e =>
+    have hok : asmOkExact (.ext e) arm8ConfigL3 = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, asmExtOk, arm8ConfigL3] at hok
 
 end Flapjack.Compiler.Encoders.Arm8.L3

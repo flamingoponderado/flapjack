@@ -1,5 +1,7 @@
 module
 
+public import Flapjack.Compiler.Encoders.AsmMem
+
 @[expose] public section
 
 /-!
@@ -19,7 +21,8 @@ inductive Lab where
   | lab (sectionNumber label : Nat)
   deriving Repr, BEq, DecidableEq
 
-/-- HOL `labLang$asm_with_lab`, with imported carriers explicit. -/
+/-- HOL `labLang$asm_with_lab`, with imported carriers explicit. Not in HOL: `jumpCmpMem`, a
+`jumpCmp` with an operand in memory. -/
 inductive AsmWithLab (Cmp RegImm MlString : Type) where
   | jump (target : Lab)
   | jumpCmp (operator : Cmp) (condition : Nat) (right : RegImm) (target : Lab)
@@ -28,6 +31,7 @@ inductive AsmWithLab (Cmp RegImm MlString : Type) where
   | callFFI (function : MlString)
   | install
   | halt
+  | jumpCmpMem (operator : Cmp) (operands : Encoders.Asm.MemCompare) (target : Lab)
   deriving Repr, BEq, DecidableEq
 
 /-- HOL `labLang$asm_or_cbw`. -/

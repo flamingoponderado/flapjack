@@ -252,6 +252,8 @@ def riscvAst : HolAsm 64 → List instruction
     let imm12 := holWordExtract 12 11 0 i
     [.ArithI (.AUIPC (rd,holWordExtract 20 31 12 (i-imm12.signExtend 64))),
      .ArithI (.ADDI (rd,rd,imm12))]
+  -- for x86-64 only, `asm_ok` rejects them here
+  | .jumpCmpMem _ _ _ | .ext _ => riscvEncodeFail
 
 @[hol "cakeml/compiler/encoders/riscv/riscv_targetScript.sml" "riscv_enc_def"]
 def riscvEnc (a : HolAsm 64) : List (BitVec 8) := (riscvAst a).flatMap riscvEncode

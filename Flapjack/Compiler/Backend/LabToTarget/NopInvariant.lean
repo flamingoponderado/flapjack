@@ -32,6 +32,10 @@ def lineEncWithNop {width : Nat} [NeZero width]
   | .labAsm (.jumpCmp cmp reg imm label) _ bytes len =>
       encWithNop enc (.jumpCmp cmp reg imm (BitVec.ofNat width (findPos label labs) + -BitVec.ofNat width pos)) bytes ∧
         bytes.length = len
+  | .labAsm (.jumpCmpMem cmp operands label) _ bytes len =>
+      encWithNop enc (.jumpCmpMem cmp operands
+        (BitVec.ofNat width (findPos label labs) + -BitVec.ofNat width pos)) bytes ∧
+        bytes.length = len
   | .labAsm (.locValue reg label) _ bytes len =>
       encWithNop enc (.loc reg (BitVec.ofNat width (findPos label labs) + -BitVec.ofNat width pos)) bytes ∧
         bytes.length = len

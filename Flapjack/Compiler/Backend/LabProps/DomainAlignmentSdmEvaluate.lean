@@ -32,20 +32,20 @@ theorem evaluateAlignSDM {width : Nat} [NeZero width] {C F : Type} :
     evaluate (alignSdm s) = let (r,next) := evaluate s; (r,alignSdm next) := by
   intro hw s
   fun_induction evaluate s
-  case' case10 hc op reg address encoded len hf hs =>
+  case' case12 hc op reg address encoded len hf hs =>
     rename_i st
     have hprojection := sharedProjection hw op reg address st
-  case' case11 hc op reg address encoded len hf outcome next hs =>
+  case' case13 hc op reg address encoded len hf outcome next hs =>
     rename_i st
     have hprojection := sharedProjection hw op reg address st
-  case' case12 hc op reg address encoded len hf ffi bytes next hs hn ih =>
+  case' case14 hc op reg address encoded len hf ffi bytes next hs hn ih =>
     rename_i st
     have hprojection := sharedProjection hw op reg address st
   all_goals conv_lhs => rw [evaluate]
-  all_goals simp only [asmFetchAlignSDM,asmInstAlignSDM,getPcValueAlignSDM,
+  all_goals simp only [asmFetchAlignSDM,asmInstAlignSDM,asmExtAlignSDM,memCompareAlignSDM,getPcValueAlignSDM,
     getRetLocAlignSDM,regImmAlignSDM,alignSdmConst,
     decClockAlignSDM,incPcAlignSDM,updPcAlignSDM,updRegAlignSDM]
-  all_goals simp_all (config := { zetaDelta := true }) [alignSdm,incPc,decClock,updPc,updReg,asmInstConsts]
+  all_goals simp_all (config := { zetaDelta := true }) [alignSdm,incPc,decClock,updPc,updReg,asmInstConsts,asmExtConsts]
   all_goals repeat' first | rfl | split | simp_all
   all_goals split_ifs <;> simp_all
   all_goals set_option backward.dsimp.instances true in dsimp only [alignSdm]

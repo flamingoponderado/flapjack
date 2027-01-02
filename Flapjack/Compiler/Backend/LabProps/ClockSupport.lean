@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabSem.Inst
+public import Flapjack.Compiler.Backend.LabSem.MemOperandProps
 public import Flapjack.Compiler.Backend.LabSem.SharedMemory
 
 @[expose] public section

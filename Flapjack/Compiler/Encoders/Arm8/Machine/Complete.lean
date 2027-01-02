@@ -75,5 +75,12 @@ theorem arm8EncoderCorrect : encoderCorrect arm8Target := by
   | call a => exact case_call a s1 s2 ms h
   | jumpReg r => exact case_jumpReg r s1 s2 ms h
   | loc r c => exact case_loc r c s1 s2 ms h
+  -- Only x86-64 accepts the instructions with an operand in memory.
+  | jumpCmpMem c operands a =>
+    have hok : asmOkExact (.jumpCmpMem c operands a) arm8Config = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, arm8Config] at hok
+  | ext e =>
+    have hok : asmOkExact (.ext e) arm8Config = true := h.1.2.2.2.2.2.2
+    simp [asmOkExact, asmExtOk, arm8Config] at hok
 
 end Flapjack.Compiler.Encoders.Arm8

@@ -3,6 +3,7 @@ module
 public import Flapjack.HolRef
 public import Flapjack.Pancake.WordLang
 public import Flapjack.Compiler.Backend.StackLang
+public import Flapjack.Compiler.Encoders.AsmMem
 
 @[expose] public section
 
@@ -311,7 +312,7 @@ end HolInst
 | Call ('a word) | JumpReg reg | Loc reg ('a word)`.  The width-indexed Lean
 mirror uses the exact `HolInst`/`HolRegImm`/`HolCmp` carriers; the production
 `AsmData` below is the generic-field carrier consumed by the assembler's
-`encode` field. -/
+`encode` field.  Not in HOL: `jumpCmpMem` and `ext`, for x86-64 only. -/
 @[hol "cakeml/compiler/encoders/asm/asmScript.sml" "asm"]
 inductive HolAsm (width : Nat) [NeZero width] where
   | inst (value : HolInst width)
@@ -321,6 +322,8 @@ inductive HolAsm (width : Nat) [NeZero width] where
   | call (target : BitVec width)
   | jumpReg (target : Nat)
   | loc (register : Nat) (offset : BitVec width)
+  | jumpCmpMem (operator : HolCmp) (operands : MemCompare) (target : BitVec width)
+  | ext (instruction : AsmExt)
   deriving Repr
 
 
@@ -339,6 +342,8 @@ inductive AsmData (width : Nat) where
   | call (target : BitVec width)
   | jumpReg (target : Nat)
   | loc (register : Nat) (offset : BitVec width)
+  | jumpCmpMem (operator : Cmp) (operands : MemCompare) (target : BitVec width)
+  | ext (instruction : AsmExt)
   deriving Repr
 
 /-- The `asm_config` projections read by the HOL validity predicates
@@ -679,9 +684,37 @@ def asmLocOffsetOkExact {width : Nat} [NeZero width] (config : AsmConfigExact wi
     (offset : BitVec width) : Bool :=
   asmOffsetOkExact config.codeAlignment config.locOffset offset
 
-/-- HOL `asmScript$asm_ok_def` (`asmScript.sml:301-313`): exact positive-width
-    port over the exact `HolAsm` carrier and the exact `AsmConfigExact`.  The
-    production `asmOk` differs in its generic `AsmData`/`AsmConfig` carriers. -/
+/-- The register, offset and number of a comparison with memory can be encoded.  Signed
+comparisons of a byte are left out, as the processor would take its highest bit as the sign;
+`test` has other instructions. -/
+def asmMemCompareOk {width : Nat} [NeZero width] (operator : HolCmp) (operands : MemCompare)
+    (config : AsmConfigExact width) : Bool :=
+  match operands with
+  | .byteImm base offset value =>
+      asmRegOkExact base config && asmByteOffsetOkExact config (BitVec.ofInt width offset) &&
+        value < 256 && (operator == .equal || operator == .lower || operator == .notEqual ||
+          operator == .notLower)
+  | .memReg base offset register =>
+      asmRegOkExact base config && asmRegOkExact register config &&
+        asmAddrOffsetOkExact config (BitVec.ofInt width offset) &&
+        !(operator == .test || operator == .notTest)
+  | .regMem register base offset =>
+      asmRegOkExact base config && asmRegOkExact register config &&
+        asmAddrOffsetOkExact config (BitVec.ofInt width offset) &&
+        !(operator == .test || operator == .notTest)
+
+/-- `config` accepts the instruction: x86-64 only, and a number of 32 bits with sign. -/
+def asmExtOk {width : Nat} [NeZero width] (instruction : AsmExt)
+    (config : AsmConfigExact width) : Bool :=
+  config.isa == .x86_64 && !config.bigEndian &&
+  match instruction with
+  | .storeImm base offset value =>
+      asmRegOkExact base config && asmAddrOffsetOkExact config (BitVec.ofInt width offset) &&
+        -(2 ^ 31) ≤ value && value < 2 ^ 31
+
+/-- HOL `asmScript$asm_ok_def` (`asmScript.sml:301-313`) over the exact `HolAsm` carrier and
+    the exact `AsmConfigExact`, with two more clauses for the instructions that HOL does not
+    have.  The production `asmOk` differs in its generic `AsmData`/`AsmConfig` carriers. -/
 @[hol "cakeml/compiler/encoders/asm/asmScript.sml" "asm_ok_def"]
 def asmOkExact {width : Nat} [NeZero width] (instruction : HolAsm width)
     (config : AsmConfigExact width) : Bool :=
@@ -697,6 +730,11 @@ def asmOkExact {width : Nat} [NeZero width] (instruction : HolAsm width)
         asmJumpOffsetOkExact config target
   | .jumpReg register => asmRegOkExact register config
   | .loc register offset => asmRegOkExact register config && asmLocOffsetOkExact config offset
+  | .jumpCmpMem operator operands target =>
+      -- The comparison can be two bytes longer than the longest one without memory.
+      config.isa == .x86_64 && !config.bigEndian && asmCjumpOffsetOkExact config target &&
+        asmCjumpOffsetOkExact config (target - 2) && asmMemCompareOk operator operands config
+  | .ext extension => asmExtOk extension config
 
 /-- Exact port of HOL `asmScript$is_load_def` (`asmScript.sml:324-330`):
     `is_load` is true for the four load memory operations.  The carrier

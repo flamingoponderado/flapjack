@@ -15,7 +15,7 @@ open Flapjack.Compiler.Backend.LabToTarget.FilterSkip
 
 /-- Native missing-target consequence of the source relation. Flapjack
 infrastructure assembling original control cases, with no separate HOL original. -/
-private theorem relatedGetPcNone {width : Nat} [NeZero width] {C F : Type}
+theorem relatedGetPcNone {width : Nat} [NeZero width] {C F : Type}
     (label : Lab) (s t : Flapjack.Compiler.Backend.LabSem.State width C F)
     (hrel : stateRel s t) (h : getPcValue label s = none) : getPcValue label t = none := by
   rcases hrel with ⟨⟨_, rfl, _⟩, _⟩
@@ -24,7 +24,7 @@ private theorem relatedGetPcNone {width : Nat} [NeZero width] {C F : Type}
 
 /-- Native target-PC witness derived from the source relation. Flapjack
 infrastructure assembling original control cases, with no separate HOL original. -/
-private theorem relatedGetPcSome {width : Nat} [NeZero width] {C F : Type}
+theorem relatedGetPcSome {width : Nat} [NeZero width] {C F : Type}
     (label : Lab) (s t : Flapjack.Compiler.Backend.LabSem.State width C F)
     (pc : Nat) (hrel : stateRel s t) (h : getPcValue label s = some pc) :
     ∃ originalPc, getPcValue label t = some originalPc ∧ adjustPc originalPc t.code = pc := by
@@ -34,7 +34,7 @@ private theorem relatedGetPcSome {width : Nat} [NeZero width] {C F : Type}
 
 /-- Jump successor relation, derived rather than supplied as a simulation premise.
 Flapjack infrastructure for the original control cases, with no separate HOL original. -/
-private theorem relatedJumpSuccessor {width : Nat} [NeZero width] {C F : Type}
+theorem relatedJumpSuccessor {width : Nat} [NeZero width] {C F : Type}
     (s t : Flapjack.Compiler.Backend.LabSem.State width C F) (pc originalPc : Nat)
     (hrel : stateRel s t) (hpc : adjustPc originalPc t.code = pc) :
     stateRel (updPc pc (decClock s)) (updPc originalPc (decClock t)) := by
@@ -466,7 +466,7 @@ private theorem relatedWordCmp {width : Nat} [NeZero width] {C F : Type}
 
 /-- Fall-through successor relation, derived from the actual skipped run.
 Flapjack infrastructure for the native JumpCmp case, with no separate HOL original. -/
-private theorem relatedIncSuccessor {width : Nat} [NeZero width] {C F : Type}
+theorem relatedIncSuccessor {width : Nat} [NeZero width] {C F : Type}
     (s t : Flapjack.Compiler.Backend.LabSem.State width C F) (count : Nat)
     (hrel : stateRel s t) (hskips : allSkips t.pc t.code count) :
     stateRel (incPc (decClock s)) (incPc (decClock {t with pc := t.pc + count})) := by

@@ -218,12 +218,12 @@ theorem lineOk_labelTarget {width : Nat} [NeZero width] (c : AsmConfigExact widt
     (a : AsmWithLab HolCmp (HolRegImm width) MlString) (w : BitVec width)
     (bytes : List (BitVec 8)) (len : Nat)
     (ha : (∃ t, a = .jump t) ∨ (∃ cmp r ri t, a = .jumpCmp cmp r ri t) ∨
-      (∃ r t, a = .locValue r t))
+      (∃ r t, a = .locValue r t) ∨ (∃ cmp operands t, a = .jumpCmpMem cmp operands t))
     (h : lineOk c labs ffis pos (.labAsm a w bytes len)) :
     let w1 := BitVec.ofNat width (findPos (getLabel a) labs) - BitVec.ofNat width pos
     encWithNop c.encode (labInst w1 a) bytes ∧ bytes.length = len ∧
       asmOkExact (labInst w1 a) c = true := by
-  rcases ha with ⟨t, rfl⟩ | ⟨cmp, r, ri, t, rfl⟩ | ⟨r, t, rfl⟩ <;>
+  rcases ha with ⟨t, rfl⟩ | ⟨cmp, r, ri, t, rfl⟩ | ⟨r, t, rfl⟩ | ⟨cmp, operands, t, rfl⟩ <;>
   · rcases t with ⟨l1, l2⟩
     simp only [lineOk, getLabel] at h
     split at h
@@ -370,7 +370,7 @@ theorem imp_bytesInMemory_locValue {width : Nat} [NeZero width] {S Q F : Type}
     simp only [lineSimilar] at hsim
     subst hsim
     have hv := lineOk_labelTarget _ _ _ _ _ _ _ _
-      (Or.inr (Or.inr ⟨reg, .lab l1 l2, rfl⟩)) hok
+      (Or.inr (Or.inr (Or.inl ⟨reg, .lab l1 l2, rfl⟩))) hok
     exact ⟨_, bytes', rfl, hv.1, bytesInMem_impliesMemory _ _ _ _ _ hmem, hpos, hv.2.2⟩
 
 /-- Shared shape of the original `Inst` and `Cbw` lemmas: an `Asm` line's

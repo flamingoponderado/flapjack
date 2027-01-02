@@ -98,12 +98,13 @@ def compileLab {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
 
 /-- HOL `lab_to_target$compile_def` (`lab_to_targetScript.sml:478`) is
 `compile asm_conf c sec_list = compile_lab asm_conf c (filter_skip sec_list)`. Here a jump to
-a jump also goes to the final target (`LabThread.prepare`), so this is not that definition. -/
+a jump also goes to the final target, and some pairs of instructions become one
+(`LabThread.prepare`), so this is not that definition. -/
 def compile {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
     (c : Config)
     (secList : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) :
     Option (List (BitVec 8) × Config) :=
-  compileLab asmConf c (LabThread.prepare secList)
+  compileLab asmConf c (LabThread.prepare asmConf secList)
 
 end Flapjack.Compiler.Backend.LabToTarget

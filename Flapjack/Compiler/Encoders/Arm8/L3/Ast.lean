@@ -282,6 +282,8 @@ def arm8Ast : HolAsm 64 → List instruction
          .Data (.«MoveWide@64» (1, .k, 3, BitVec.ofNat 16 ((offset >>> 48).toNat), 26)),
          .Data (.«AddSubShiftedRegister@64»
            (1, false, false, .lsl, 26, 0, register, register))]
+  -- for x86-64 only, `asm_ok` rejects them here
+  | .jumpCmpMem _ _ _ | .ext _ => arm8EncodeFail
 
 /-- `arm8_enc` (`arm8_targetScript.sml:290-291`): lower and concatenate the
 four-byte encodings of every emitted instruction. -/

@@ -155,6 +155,8 @@ def mips32Ast : HolAsm 32 → List Insn
       let rd := regOf r; let b := i - 12
       [.ori tmp ra 0, .bal 1, .lui rd (hi16 b), .ori rd rd (lo16 b), .addu rd rd ra,
        .ori ra tmp 0]
+  -- for x86-64 only, `asm_ok` rejects them here
+  | .jumpCmpMem _ _ _ | .ext _ => [nop]
 
 /-- Little-endian bytes of an instruction. -/
 def mips32Encode (i : Insn) : List (BitVec 8) := wordBytes (encodeInsn i)

@@ -71,6 +71,15 @@ def instruction [CakeDisplayWord α] : WordLangInst α → DisplayExpr
   | .mem op n addr => item "Mem" [memoryOp op, number n, address addr]
   | .fp f => item "FP" [floatingPoint f]
 
+/-- Flapjack's operands in memory; the original has no such instruction. -/
+def memoryComparison : MemCompare → DisplayExpr
+  | .byteImm base offset value =>
+      item "ByteImm" [number base, .string (toString offset), number value]
+  | .memReg base offset register =>
+      item "MemReg" [number base, .string (toString offset), number register]
+  | .regMem register base offset =>
+      item "RegMem" [number register, number base, .string (toString offset)]
+
 /-- The original spells the jump-register constructor `JumpReg>`. -/
 def assembly {width : Nat} : AsmData width → DisplayExpr
   | .inst i => instruction i
@@ -79,5 +88,9 @@ def assembly {width : Nat} : AsmData width → DisplayExpr
   | .call w => item "Call" [wordToDisplay w]
   | .jumpReg n => item "JumpReg>" [number n]
   | .loc n w => item "Loc" [number n, wordToDisplay w]
+  | .jumpCmpMem c operands w =>
+      item "JumpCmpMem" [comparison c, memoryComparison operands, wordToDisplay w]
+  | .ext (.storeImm base offset value) =>
+      item "StoreImm" [number base, .string (toString offset), .string (toString value)]
 
 end Flapjack.Compiler.Backend.PresLang.Asm

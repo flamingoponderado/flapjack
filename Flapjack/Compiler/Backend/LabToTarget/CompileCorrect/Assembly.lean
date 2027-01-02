@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.Install
 public import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.Control
 public import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.Cbw
+public import Flapjack.Compiler.Backend.LabToTarget.CompileCorrect.MemOperand
 
 @[expose] public section
 
@@ -63,6 +64,9 @@ theorem compileCorrectFor_all {width : Nat} [NeZero width] {S Q F : Type}
       | jumpReg r =>
         exact compileCorrect_jumpReg s1 r bytes n hc hf fun _ _ _ _ _ => IH _ (by
           simp [LabSem.updPc, decClock]; omega)
+      | ext e =>
+        exact compileCorrect_ext s1 e bytes n hc hf fun _ => IH _ (by
+          simp [incPc, decClock, (asmExtConsts e s1).2.2.1]; omega)
       | _ => exact herr (by rw [evaluate]; simp [hc, hf])
     | cbw r1 r2 =>
       exact compileCorrect_cbw s1 r1 r2 bytes n hc hf fun _ _ _ _ _ _ => IH _ (by
@@ -78,6 +82,10 @@ theorem compileCorrectFor_all {width : Nat} [NeZero width] {S Q F : Type}
         simp [LabSem.updPc, decClock]; omega)
     | jumpCmp cmp rr ri jt =>
       exact compileCorrect_jumpCmp s1 cmp rr ri jt w bytes n hc hf
+        (fun _ => IH _ (by simp [incPc, decClock]; omega))
+        (fun _ _ _ => IH _ (by simp [LabSem.updPc, decClock]; omega))
+    | jumpCmpMem cmp operands jt =>
+      exact compileCorrect_jumpCmpMem s1 cmp operands jt w bytes n hc hf
         (fun _ => IH _ (by simp [incPc, decClock]; omega))
         (fun _ _ _ => IH _ (by simp [LabSem.updPc, decClock]; omega))
     | call lab =>

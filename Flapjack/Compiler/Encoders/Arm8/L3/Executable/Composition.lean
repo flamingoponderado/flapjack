@@ -677,5 +677,7 @@ theorem arm8Enc_eq : (a : HolAsm 64) → Arm8.arm8Enc a = arm8Enc a
   | .call target => arm8Enc_call_eq target
   | .jumpReg target => arm8Enc_jumpReg_eq target
   | .loc register offset => arm8Enc_loc_eq register offset
+  -- both encode them as the instruction that does nothing
+  | .jumpCmpMem _ _ _ | .ext _ => arm8Enc_inst_skip_eq
 
 end Flapjack.Compiler.Encoders.Arm8.L3

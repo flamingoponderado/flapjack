@@ -57,7 +57,10 @@ theorem lineLength_mod_zero {width : Nat} [NeZero width] {S Q : Type}
         (lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inl ⟨cmp, r, ri, t, rfl⟩)) hok).1
     | locValue r t =>
       exact encWithNop_length_mod _ _ _ hc
-        (lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inr ⟨r, t, rfl⟩)) hok).1
+        (lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inr (Or.inl ⟨r, t, rfl⟩))) hok).1
+    | jumpCmpMem cmp operands t =>
+      exact encWithNop_length_mod _ _ _ hc
+        (lineOk_labelTarget _ _ _ _ _ _ _ _ (Or.inr (Or.inr (Or.inr ⟨cmp, operands, t, rfl⟩))) hok).1
     | call t => simp [lineOk] at hok
     | halt => simp only [lineOk] at hok; exact encWithNop_length_mod _ _ _ hc hok.1
     | install => simp only [lineOk] at hok; exact encWithNop_length_mod _ _ _ hc hok.1

@@ -29,7 +29,7 @@ theorem zeroLabsAccOf_eq_zeroLabsOf {width : Nat} [NeZero width]
     sptDomain (zeroLabsAccOf l acc) k ↔ k ∈ Prod.fst '' restrictZero (labsOf l) ∨ sptDomain acc k := by
   rw [memImageZero]
   cases l with
-  | jump target | jumpCmp _ _ _ target | locValue _ target =>
+  | jump target | jumpCmp _ _ _ target | locValue _ target | jumpCmpMem _ _ target =>
       cases target with
       | lab a b =>
         by_cases hb : b = 0

@@ -177,13 +177,18 @@ theorem asmStepImpEvaluateStepNop {width : Nat} [NeZero width] {S Q : Type} {σ 
   -- The jumps ignore the supplied next PC.
   have hjump : (∃ w, i = .jump w) ∨
       (∃ cmp r ri w, i = .jumpCmp cmp r ri w ∧ wordCmpHOL cmp (readReg r s1) (regImm ri s1)) ∨
+      (∃ cmp o w, i = .jumpCmpMem cmp o w ∧
+        wordCmpHOL cmp (memCompareValues o s1).1.1 (memCompareValues o s1).1.2) ∨
       (∃ r, i = .jumpReg r) → s2 = asmUpd i (s1.pc + BitVec.ofNat width enc.length) s1 := by
-    rintro (⟨w, rfl⟩ | ⟨cmp, r, ri, w, rfl, hc⟩ | ⟨r, rfl⟩)
+    rintro (⟨w, rfl⟩ | ⟨cmp, r, ri, w, rfl, hc⟩ | ⟨cmp, o, w, rfl, hc⟩ | ⟨r, rfl⟩)
     · rw [hs2]; rfl
+    · rw [hs2]; simp [asmUpd, hc]
     · rw [hs2]; simp [asmUpd, hc]
     · rw [hs2]; rfl
   by_cases hj : (∃ w, i = .jump w) ∨
       (∃ cmp r ri w, i = .jumpCmp cmp r ri w ∧ wordCmpHOL cmp (readReg r s1) (regImm ri s1)) ∨
+      (∃ cmp o w, i = .jumpCmpMem cmp o w ∧
+        wordCmpHOL cmp (memCompareValues o s1).1.1 (memCompareValues o s1).1.2) ∨
       (∃ r, i = .jumpReg r)
   · refine ⟨l, ms2, fun k => ?_⟩
     rw [hjump hj]; exact hl k
@@ -200,8 +205,14 @@ theorem asmStepImpEvaluateStepNop {width : Nat} [NeZero width] {S Q : Type} {σ 
       · next hc => exact absurd (Or.inr (Or.inl ⟨cmp, r, ri, w, rfl, hc⟩)) hj
       · rfl
     | call x => exact absurd rfl (hcall x)
-    | jumpReg r => exact absurd (Or.inr (Or.inr ⟨r, rfl⟩)) hj
+    | jumpReg r => exact absurd (Or.inr (Or.inr (Or.inr ⟨r, rfl⟩))) hj
     | loc _ _ => rfl
+    | jumpCmpMem cmp o w =>
+      simp only [asmUpd]
+      split
+      · next hc => exact absurd (Or.inr (Or.inr (Or.inl ⟨cmp, o, w, rfl, hc⟩))) hj
+      · rfl
+    | ext _ => rfl
   have hupd : ∀ x, updPc x s = asmUpd i x s1 := by
     intro x
     rw [hs]
@@ -214,8 +225,14 @@ theorem asmStepImpEvaluateStepNop {width : Nat} [NeZero width] {S Q : Type} {σ 
       · next hc => exact absurd (Or.inr (Or.inl ⟨cmp, r, ri, w, rfl, hc⟩)) hj
       · rfl
     | call x => exact absurd rfl (hcall x)
-    | jumpReg r => exact absurd (Or.inr (Or.inr ⟨r, rfl⟩)) hj
+    | jumpReg r => exact absurd (Or.inr (Or.inr (Or.inr ⟨r, rfl⟩))) hj
     | loc _ _ => rfl
+    | jumpCmpMem cmp o w =>
+      simp only [asmUpd]
+      split
+      · next hc => exact absurd (Or.inr (Or.inr (Or.inl ⟨cmp, o, w, rfl, hc⟩))) hj
+      · rfl
+    | ext _ => rfl
   have hcs := asm_consts i (s1.pc + BitVec.ofNat width enc.length) s1
   have hmem : s.mem = s2.mem := by
     rw [hs, hs2]; exact asm_mem_ignore_new_pc _ _ _ _

@@ -58,6 +58,22 @@ theorem memOp_consts {width : Nat} [NeZero width] (m : HolMemop) (r : Nat)
   cases m <;> first | exact memLoad_consts _ _ _ _ | exact memStore_consts _ _ _ _ |
     exact memLoadU_consts _ _ _
 
+/-- A comparison with memory can fail; nothing else in the state changes. -/
+theorem memCompareValues_state {width : Nat} [NeZero width] (operands : MemCompare)
+    (s : AsmState width) :
+    (memCompareValues operands s).2 = { s with failed := (memCompareValues operands s).2.failed } := by
+  cases operands <;> rfl
+
+theorem storeValue_consts {width : Nat} [NeZero width] (value : BitVec width) (base : Nat)
+    (offset : Int) (s : AsmState width) :
+    (storeValue value base offset s).be = s.be ∧ (storeValue value base offset s).lr = s.lr ∧
+    (storeValue value base offset s).align = s.align ∧
+    (storeValue value base offset s).memDomain = s.memDomain := by
+  have h := writeMemWordConsts (valueWidth := width) (width / 8)
+    (if s.be then readReg base s + BitVec.ofInt width offset + BitVec.ofNat width (width / 8 - 1)
+      else readReg base s + BitVec.ofInt width offset) value s
+  simpa [storeValue] using h
+
 @[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "asm_consts"
   (words_as_type_indexed_bitvec)]
 theorem asm_consts {width : Nat} [NeZero width] (i : HolAsm width) (w : BitVec width)
@@ -83,6 +99,11 @@ theorem asm_consts {width : Nat} [NeZero width] (i : HolAsm width) (w : BitVec w
   | call l => exact ⟨rfl, rfl, rfl, rfl⟩
   | jumpReg r => exact ⟨rfl, rfl, rfl, rfl⟩
   | loc r l => exact ⟨rfl, rfl, rfl, rfl⟩
+  | jumpCmpMem cmp operands l =>
+    simp only [asmUpd]
+    rw [memCompareValues_state]
+    split <;> exact ⟨rfl, rfl, rfl, rfl⟩
+  | ext e => cases e with | storeImm base offset value => exact storeValue_consts _ base offset s
 
 @[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "asm_failed_ignore_new_pc"
   (words_as_type_indexed_bitvec)]

@@ -51,6 +51,7 @@ def labInst {width : Nat} [NeZero width] (w : BitVec width)
   | .halt => .jump w
   | .install => .jump w
   | .callFFI _ => .jump w
+  | .jumpCmpMem c operands _ => .jumpCmpMem c operands w
 
 /-- Flapjack compatibility alias; the sole tagged implementation is
 `cbwToAsmHOL` in the native counterpart module. -/

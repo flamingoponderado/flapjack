@@ -17,6 +17,10 @@ private theorem asmInst_clock {width : Nat} [NeZero width] {C F : Type}
     (i : HolInst width) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
     (asmInst i s).clock = s.clock := (asmInstConsts i s).2.2.1
 
+private theorem asmExt_clock {width : Nat} [NeZero width] {C F : Type}
+    (i : AsmExt) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    (asmExt i s).clock = s.clock := (asmExtConsts i s).2.2.1
+
 /-- Full original clock extension law; arbitrary native state and extra clock,
 with no success, target execution or event-prefix assumption. -/
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "evaluate_add_clock_io_events_mono"
@@ -33,29 +37,29 @@ theorem evaluateAddClockIoEventsMono {width : Nat} [NeZero width] {C : Type} {F 
   all_goals try exact List.prefix_refl _
   all_goals conv => rhs; rw [evaluate]
   all_goals simp_all +zetaDelta [clockAddSub, asmInst_clock, Nat.add_eq_zero_iff, asmFetch,
-    asmInstWithClock, getPcValue, getRetLoc, regImm, incPc, decClock, updPc, updReg]
+    asmInstWithClock, asmExt_withClock, asmExt_clock, memCompare_withClock, getPcValue, getRetLoc, regImm, incPc, decClock, updPc, updReg]
   all_goals try first | exact List.prefix_refl _ | assumption
 
   -- The final-event literals below instantiate only vacuous binders of other
   -- conjunction clauses; they are never evaluated and impose no FFI policy.
-  case case10 s h op reg addr _ _ _ hs =>
+  case case12 s h op reg addr _ _ _ hs =>
     have hc := (shareMemOpAddClockSame s op reg addr extra s.ffi [] s
       { name := .sharedMem .mappedRead, configuration := [], bytes := [], outcome := .failed } s).1 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
     rw [hc]
     exact List.prefix_refl _
-  case case11 s h op reg addr _ _ outcome next _ hs =>
+  case case13 s h op reg addr _ _ outcome next _ hs =>
     have hc := (shareMemOpAddClockSame s op reg addr extra s.ffi [] s outcome next).2.2 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
     rw [hc]
     exact List.prefix_refl _
-  case case12 s h op reg addr _ _ ffi bytes next _ hs hnextClock ih =>
+  case case14 s h op reg addr _ _ ffi bytes next _ hs hnextClock ih =>
     have hc := (shareMemOpAddClockSame s op reg addr extra ffi bytes next
       { name := .sharedMem .mappedRead, configuration := [], bytes := [], outcome := .failed } s).2.1 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
     rw [hc]
     simpa only [Nat.add_comm, hnextClock] using ih
-  case case28 => split <;> simp_all +zetaDelta
+  case case34 => split <;> simp_all +zetaDelta
 
 /-- Flapjack consequence for constructing observational prefix chains: the
 actual traces at any two source clocks are comparable. No separately named HOL

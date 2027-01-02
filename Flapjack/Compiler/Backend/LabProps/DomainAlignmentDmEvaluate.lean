@@ -79,20 +79,20 @@ theorem evaluateAlignDM {width : Nat} [NeZero width] {C F : Type} :
     evaluate (alignDm s) = let (r,next) := evaluate s; (r,alignDm next) := by
   intro hw s
   fun_induction evaluate s
-  case' case10 hc op reg address encoded len hf hs =>
+  case' case12 hc op reg address encoded len hf hs =>
     rename_i st
     have hprojection := sharedProjection op reg address st
-  case' case11 hc op reg address encoded len hf outcome next hs =>
+  case' case13 hc op reg address encoded len hf outcome next hs =>
     rename_i st
     have hprojection := sharedProjection op reg address st
-  case' case12 hc op reg address encoded len hf ffi bytes next hs hn ih =>
+  case' case14 hc op reg address encoded len hf ffi bytes next hs hn ih =>
     rename_i st
     have hprojection := sharedProjection op reg address st
   all_goals conv_lhs => rw [evaluate]
-  all_goals simp only [asmFetchAlignDM,asmInstAlignDM _ _ hw,getPcValueAlignDM,
+  all_goals simp only [asmFetchAlignDM,asmInstAlignDM _ _ hw,asmExtAlignDM _ _ hw,memCompareAlignDM _ _ _ hw,getPcValueAlignDM,
     getRetLocAlignDM,regImmAlignDM,alignDmConst,
     decClockAlignDM,incPcAlignDM,updPcAlignDM,updRegAlignDM]
-  all_goals simp_all (config := { zetaDelta := true }) [alignDm,incPc,decClock,updPc,updReg,asmInstConsts,byteLoaderDomain hw,bytearrayWriteDomain hw]
+  all_goals simp_all (config := { zetaDelta := true }) [alignDm,incPc,decClock,updPc,updReg,asmInstConsts,asmExtConsts,byteLoaderDomain hw,bytearrayWriteDomain hw]
   all_goals repeat' first | rfl | split | simp_all
   all_goals try (split_ifs <;> simp_all)
   all_goals try (set_option backward.dsimp.instances true in dsimp only [alignDm])

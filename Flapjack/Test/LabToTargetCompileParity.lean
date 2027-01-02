@@ -119,9 +119,9 @@ private theorem hRemoveCall : removeLabels 0 cfg 10 .ln [] callCode = none := by
 private theorem hFilter : filterSkip (width := 64) compileSkipCode = loopCode := by
   decide +kernel
 
-/-- `compile` also threads jumps, which HOL's does not; this program is a loop of one jump,
-so nothing changes and the HOL observation stays valid. -/
-private theorem hPrepare : Flapjack.Compiler.Backend.LabThread.prepare (width := 64) compileSkipCode = loopCode := by
+/-- `compile` also threads jumps and uses operands in memory, which HOL's does not; this program is
+a loop of one jump, so nothing changes and the HOL observation stays valid. -/
+private theorem hPrepare : Flapjack.Compiler.Backend.LabThread.prepare (width := 64) cfg compileSkipCode = loopCode := by
   decide +kernel
 
 -- ListSubsetTrue

@@ -16,6 +16,10 @@ private theorem asmInst_clock {width : Nat} [NeZero width] {C F : Type}
     (i : HolInst width) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
     (asmInst i s).clock = s.clock := (asmInstConsts i s).2.2.1
 
+private theorem asmExt_clock {width : Nat} [NeZero width] {C F : Type}
+    (i : AsmExt) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    (asmExt i s).clock = s.clock := (asmExtConsts i s).2.2.1
+
 /-- Flapjack result-accessor form used to prove the complete source statement. -/
 private theorem evaluateClockShift {width : Nat} [NeZero width] {C F : Type}
     (s : Flapjack.Compiler.Backend.LabSem.State width C F) (extra : Nat) :
@@ -26,7 +30,7 @@ private theorem evaluateClockShift {width : Nat} [NeZero width] {C F : Type}
   all_goals intro hresult
   all_goals try contradiction
   all_goals conv => lhs; rw [evaluate]
-  case case12 s h op reg addr _ _ hf ffi bytes next hs hnextClock ih =>
+  case case14 s h op reg addr _ _ hf ffi bytes next hs hnextClock ih =>
     have hc := (shareMemOpAddClockSame s op reg addr extra ffi bytes next
       { name := .sharedMem .mappedRead, configuration := [], bytes := [], outcome := .failed } s).2.1 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
@@ -35,19 +39,19 @@ private theorem evaluateClockShift {width : Nat} [NeZero width] {C F : Type}
     rw [hc]
     simpa only [Nat.add_comm] using ih hresult
   all_goals simp_all +zetaDelta [clockAddSub, asmInst_clock, Nat.add_eq_zero_iff, asmFetch,
-    asmInstWithClock, getPcValue, getRetLoc, regImm, incPc, decClock, updPc, updReg]
+    asmInstWithClock, asmExt_withClock, asmExt_clock, memCompare_withClock, getPcValue, getRetLoc, regImm, incPc, decClock, updPc, updReg]
 
-  case case10 s h op reg addr _ _ _ hs =>
+  case case12 s h op reg addr _ _ _ hs =>
     have hc := (shareMemOpAddClockSame s op reg addr extra s.ffi [] s
       { name := .sharedMem .mappedRead, configuration := [], bytes := [], outcome := .failed } s).1 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
     rw [hc]
-  case case11 s h op reg addr _ _ outcome next _ hs =>
+  case case13 s h op reg addr _ _ outcome next _ hs =>
     have hc := (shareMemOpAddClockSame s op reg addr extra s.ffi [] s outcome next).2.2 ⟨h, hs⟩
     rw [Nat.add_comm extra s.clock] at hc
     rw [hc]
     simp only [Nat.add_comm]
-  case case28 => split <;> simp_all +zetaDelta
+  case case34 => split <;> simp_all +zetaDelta
 
 /-- Full original result and whole post-state clock extension, including Error.
 Only TimeOut is excluded, as in HOL. Arbitrary compiler configuration and FFI

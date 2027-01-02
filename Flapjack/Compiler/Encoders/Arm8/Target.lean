@@ -197,6 +197,8 @@ def arm8Ast : HolAsm 64 → List Insn
          .moveWide .k 2 ((offset >>> 32).toNat % 65536) temp,
          .moveWide .k 3 ((offset >>> 48).toNat % 65536) temp,
          .addSubShiftedRegister false false .lsl temp 0 register register]
+  -- for x86-64 only, `asm_ok` rejects them here
+  | .jumpCmpMem _ _ _ | .ext _ => [.noOp]
 
 /-- `arm8_enc`: lower and encode, concatenating the bytes of every instruction
 in the list. -/

@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.LabThread
+public import Flapjack.Compiler.Encoders.X64.Target
 import all Flapjack.Compiler.Backend.LabThread
 import all Flapjack.Compiler.Backend.LabLang
 import all Flapjack.Compiler.Encoders.Asm
@@ -10,7 +11,7 @@ import all Flapjack.Compiler.Encoders.Asm
 /-! A jump to a jump goes to the final target (`LabThread`, `docs/TURBO-OPTIMIZATIONS.md` item 18). -/
 namespace Flapjack.Test.LabThread
 open Flapjack Flapjack.Compiler.Backend.LabLang Flapjack.Compiler.Backend.LabThread
-open Flapjack.Compiler.Encoders.Asm
+open Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Encoders.X64
 
 /-- The kind of a line and its label, enough to compare. -/
 private def view (code : List (Section (CodeLine 64))) : List (Nat × List (Nat × Nat × Nat)) :=
@@ -56,7 +57,7 @@ example : view (threadJumps [⟨1, [jump 1 1, lab 1 1, halt, lab 1 1, jump 1 2, 
 
 /-- Code that installs code is left alone. -/
 example : let code : List (Section (CodeLine 64)) := [⟨1, [jump 1 1, lab 1 1, jump 1 2, lab 1 2, install]⟩]
-    view (prepare code) = view code := by
+    view (prepare x64Config code) = view code := by
   decide +kernel
 
 end Flapjack.Test.LabThread

@@ -201,6 +201,7 @@ def labAsmNatToWord [NeZero width] : LabAsm Nat → LabAsm (Word width)
   | .heapAlloc words => .heapAlloc words
   | .install => .install
   | .halt => .halt
+  | .jumpCmpMem operator operands target => .jumpCmpMem operator operands target
 
 def labWordRegImmToWord [NeZero width] : WordRegImm Nat → WordRegImm (Word width)
   | .reg register => .reg register

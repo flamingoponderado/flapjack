@@ -55,6 +55,8 @@ def zeroLabsAccOf {width : Nat} [NeZero width] :
   | .jump (.lab n1 n2), acc => if n2 = 0 then sptInsert n1 () acc else acc
   | .jumpCmp _ _ _ (.lab n1 n2), acc =>
       if n2 = 0 then sptInsert n1 () acc else acc
+  | .jumpCmpMem _ _ (.lab n1 n2), acc =>
+      if n2 = 0 then sptInsert n1 () acc else acc
   | _, acc => acc
 
 /-- Exact HOL `lab_to_target$line_get_zero_labs_acc_def`

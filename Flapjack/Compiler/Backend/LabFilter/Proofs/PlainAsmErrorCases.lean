@@ -12,7 +12,7 @@ open Flapjack.Compiler.Backend.LabToTarget.FilterSkip
 /-- Flapjack proof factoring of the four literal default evaluator branches;
 there is no separately named HOL declaration for this constructor predicate. -/
 private def plainAsmError {width : Nat} [NeZero width] : HolAsm width → Prop
-  | .jump _ | .jumpCmp _ _ _ _ | .call _ | .loc _ _ => True
+  | .jump _ | .jumpCmp _ _ _ _ | .call _ | .loc _ _ | .jumpCmpMem _ _ _ => True
   | _ => False
 
 /-- Flapjack factoring of the original `same_inst_tac` default-error argument.
@@ -83,6 +83,20 @@ theorem filterCorrectPlainJumpCmp {width : Nat} [NeZero width] {C F : Type}
     ∃ extra t2, evaluate {t1 with clock := s1.clock + extra} = (res, t2) ∧
       s2.ffi = t2.ffi :=
   plainAsmErrorCase s1 t1 res s2 (.jumpCmp operator register right offset) bytes len
+    heval hrel hfailed hfetch trivial
+
+/-- As `filterCorrectPlainJumpCmp`; HOL does not have this instruction. -/
+theorem filterCorrectPlainJumpCmpMem {width : Nat} [NeZero width] {C F : Type}
+    (s1 t1 : Flapjack.Compiler.Backend.LabSem.State width C F)
+    (res : MachineResult) (s2 : Flapjack.Compiler.Backend.LabSem.State width C F)
+    (operator : HolCmp) (operands : MemCompare)
+    (offset : BitVec width) (bytes : List (BitVec 8)) (len : Nat)
+    (heval : evaluate s1 = (res, s2)) (hrel : stateRel s1 t1)
+    (hfailed : t1.failed = false)
+    (hfetch : asmFetch s1 = some (.asm (.asmi (.jumpCmpMem operator operands offset)) bytes len)) :
+    ∃ extra t2, evaluate {t1 with clock := s1.clock + extra} = (res, t2) ∧
+      s2.ffi = t2.ffi :=
+  plainAsmErrorCase s1 t1 res s2 (.jumpCmpMem operator operands offset) bytes len
     heval hrel hfailed hfetch trivial
 
 /-- Original plain ASM Call default-error case, not the labAsm Call branch. -/

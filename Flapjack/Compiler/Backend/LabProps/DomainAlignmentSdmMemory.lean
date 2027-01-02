@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.LabProps.DomainAlignmentOperations
 public import Flapjack.Compiler.Backend.LabSem.Inst
+public import Flapjack.Compiler.Backend.LabSem.MemOperandProps
 
 @[expose] public section
 
@@ -109,5 +110,22 @@ theorem asmInstAlignSDM {width : Nat} [NeZero width] {C F : Type}
     (i : HolInst width) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
     asmInst i (alignSdm s) = alignSdm (asmInst i s) := by
   cases i <;> simp only [asmInst,arithUpdAlignSDM,fpUpdAlignSDM,memOpAlignSDM,updRegAlignSDM]
+
+/-- As `asmInstAlignSDM`, for the instructions that HOL does not have. -/
+theorem asmExtAlignSDM {width : Nat} [NeZero width] {C F : Type}
+    (i : AsmExt) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    asmExt i (alignSdm s) = alignSdm (asmExt i s) := by
+  cases i
+  simp only [asmExt, storeValue, addrAlignSDM]
+  simp only [alignSdm, updMem, assertState]
+  all_goals repeat' first
+    | rfl
+    | split
+    | simp_all
+
+theorem memCompareAlignSDM {width : Nat} [NeZero width] {C F : Type}
+    (c : HolCmp) (o : MemCompare) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    memCompare c o (alignSdm s) = memCompare c o s :=
+  memCompare_congr _ _ _ _ (fun _ _ => rfl) rfl rfl rfl rfl
 
 end Flapjack.Compiler.Backend.LabProps

@@ -71,6 +71,12 @@ private theorem lineOk_extend {width : Nat} [NeZero width]
         cases hl : labLookup sid lid labs with
         | none => simp [lineOk,getLabel,hl] at h
         | some value => simpa [lineOk,getLabel,hl,hm sid lid value hl] using h
+    | jumpCmpMem cmp operands label =>
+      cases label with
+      | lab sid lid =>
+        cases hl : labLookup sid lid labs with
+        | none => simp [lineOk,getLabel,hl] at h
+        | some value => simpa [lineOk,getLabel,hl,hm sid lid value hl] using h
     | locValue reg label =>
       cases label with
       | lab sid lid =>

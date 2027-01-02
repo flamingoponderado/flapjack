@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.LabProps.DomainAlignmentWordMemory
 public import Flapjack.Compiler.Backend.LabSem.Inst
+public import Flapjack.Compiler.Backend.LabSem.MemOperandProps
 
 @[expose] public section
 
@@ -93,5 +94,30 @@ theorem asmInstAlignDM {width : Nat} [NeZero width] {C : Type} {F : Type}
   intro hw
   cases i <;> simp only [asmInst,arithUpdAlignDM,fpUpdAlignDM,memOpAlignDM _ _ _ s hw,
     updRegAlignDM]
+
+/-- As `asmInstAlignDM`, for the instructions that HOL does not have. -/
+theorem asmExtAlignDM {width : Nat} [NeZero width] {C F : Type}
+    (i : AsmExt) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    goodDimindex width → asmExt i (alignDm s) = alignDm (asmExt i s) := by
+  intro hw
+  cases i with
+  | storeImm base offset value =>
+    simp only [asmExt, storeValue, addrAlignDM]
+    cases addrValue (.addr base (BitVec.ofInt width offset)) s with
+    | none => rfl
+    | some target => simp only [alignDm, updMem, assertState, alignedDomainWord hw]
+
+private theorem loadValueAlignDM {width : Nat} [NeZero width] {C F : Type}
+    (m : HolMemop) (base : Nat) (offset : Int)
+    (s : Flapjack.Compiler.Backend.LabSem.State width C F) (hw : goodDimindex width) :
+    loadValue m base offset (alignDm s) = loadValue m base offset s := by
+  simp only [loadValue, asmInstAlignDM _ _ hw]
+  rfl
+
+theorem memCompareAlignDM {width : Nat} [NeZero width] {C F : Type}
+    (c : HolCmp) (o : MemCompare) (s : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    goodDimindex width → memCompare c o (alignDm s) = memCompare c o s := by
+  intro hw
+  cases o <;> simp only [memCompare, loadValueAlignDM _ _ _ _ hw] <;> rfl
 
 end Flapjack.Compiler.Backend.LabProps
