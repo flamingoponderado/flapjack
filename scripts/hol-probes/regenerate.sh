@@ -14981,6 +14981,14 @@ run_probe balanced_map_compare_local_typed_probeScript.sml \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for finite-map fmap_rel lemmas.
+run_probe finite_map_relation_typed_probeScript.sml \
+  finite_map_relation_typed_probe.out \
+  fmap_rel_OPTREL_FLOOKUP_typed fmap_rel_FLOOKUP_imp_typed \
+  fmap_rel_FUPDATE_same_typed \
+  "$repo_dir/HOL/src/finite_maps/finite_mapScript.sml" \
+  "$hol_dir/src/finite_maps"
+
 # Typed capture for balanced_map's fromList_thm.
 run_probe balanced_map_fromlist_thm_typed_probeScript.sml \
   balanced_map_fromlist_thm_typed_probe.out \

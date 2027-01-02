@@ -1,0 +1,3 @@
+fmap_rel_OPTREL_FLOOKUP_typed=fmap_rel (R :α -> β -> bool) (f1 :γ |-> α) (f2 :γ |-> β) ⇔ ∀(k :γ). OPTREL R (FLOOKUP f1 k) (FLOOKUP f2 k)
+fmap_rel_FLOOKUP_imp_typed=fmap_rel (R :α -> β -> bool) (f1 :γ |-> α) (f2 :γ |-> β) ⇒ (∀(k :γ). FLOOKUP f1 k = (NONE :α option) ⇒ FLOOKUP f2 k = (NONE :β option)) ∧ ∀(k :γ) (v1 :α). FLOOKUP f1 k = SOME v1 ⇒ ∃(v2 :β). FLOOKUP f2 k = SOME v2 ∧ R v1 v2
+fmap_rel_FUPDATE_same_typed=fmap_rel (R :α -> β -> bool) (f1 :γ |-> α) (f2 :γ |-> β) ∧ R (v1 :α) (v2 :β) ⇒ fmap_rel R f1⟨(k :γ) ↦ v1⟩ f2⟨k ↦ v2⟩

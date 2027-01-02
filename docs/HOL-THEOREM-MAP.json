@@ -184158,5 +184158,41 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["α", "β"],
   "reviewer": "Source comparison against strict_sorted_eq_el_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:3335-3368, local theorem): HOL quantifies cmp : α → α → ordering, l : (α # β) list, m n : num, assumes one conjunction good_cmp cmp ∧ SORTED (λ(x,y) (x',y'). cmp x x' = Less) l ∧ cmp (FST (EL m l)) (FST (EL n l)) = Equal ∧ m < LENGTH l ∧ n < LENGTH l, and concludes m = n. Lean keeps the binder order cmp, l, m, n and independent α, β, the single premise, renders SORTED by holSorted, EL by holEl, FST by Prod.fst, LENGTH by List.length and Equal by Ordering.eq; Nonempty α and Nonempty β render HOL inhabitedness for holEl and are recorded in total_function_inhabitants. The proof derives sorted-list nodup and applies strictSortedUnique to the indexed pairs. No other qualifier applies. Length note: HOL is 34 lines (3335-3368); Lean is 34 lines (about 1.0x, under 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "fmap_rel_OPTREL_FLOOKUP",
+  "hol_line": 2786,
+  "lean_path": "Flapjack/FiniteMap/Exact/Relation.lean",
+  "lean_name": "fmapRelOptrelFlookup",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against fmap_rel_OPTREL_FLOOKUP_typed in scripts/hol-probes/finite_map_relation_typed_probe.out (finite_mapScript.sml:2786-2791): free R : α → β → bool, f1 : γ |-> α, f2 : γ |-> β, statement fmap_rel R f1 f2 = ∀ k, OPTREL R (FLOOKUP f1 k) (FLOOKUP f2 k). Lean keeps the free-variable order as binders R, f1, f2, independent types α, β, γ, renders fmap_rel by fmapRel, OPTREL by the reviewed optionRel, FLOOKUP by map lookup and the HOL boolean equality as iff; both map binders are relation-qualifier entries. The Nonempty α and Nonempty β instances render HOL type inhabitedness through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof unfolds fmapRel and optionRel and cases on lookups. Length note: HOL is 6 lines (2786-2791); Lean is 79 lines (about 13x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "fmap_rel_FLOOKUP_imp",
+  "hol_line": 2793,
+  "lean_path": "Flapjack/FiniteMap/Exact/Relation.lean",
+  "lean_name": "fmapRelFlookupImp",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against fmap_rel_FLOOKUP_imp_typed in scripts/hol-probes/finite_map_relation_typed_probe.out (finite_mapScript.sml:2793-2800): free R : α → β → bool, f1 : γ |-> α, f2 : γ |-> β, premise fmap_rel R f1 f2 and conclusion (∀ k, FLOOKUP f1 k = NONE ⇒ FLOOKUP f2 k = NONE) ∧ (∀ k v1, FLOOKUP f1 k = SOME v1 ⇒ ∃ v2, FLOOKUP f2 k = SOME v2 ∧ R v1 v2). Lean keeps the binder order R, f1, f2, h and independent α, β, γ, the conjunction conclusion, FLOOKUP as lookup, NONE/SOME as none/some, and both map binders as relation-qualifier entries. Nonempty α and Nonempty β render HOL type inhabitedness through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof uses fmapRelOptrelFlookup and cases on lookups. Length note: HOL is 8 lines (2793-2800); Lean is 25 lines (about 3.1x, disclosed over 2x). Sweep note: the reported A flag is a false positive because the conjunction sits in the conclusion's consequent after the top-level fmap_rel implication, not in the premise."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "fmap_rel_FUPDATE_same",
+  "hol_line": 2727,
+  "lean_path": "Flapjack/FiniteMap/Exact/Relation.lean",
+  "lean_name": "fmapRelFupdateSame",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["f1", "f2"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "fmapRel",
+  "reviewer": "Source comparison against fmap_rel_FUPDATE_same_typed in scripts/hol-probes/finite_map_relation_typed_probe.out (finite_mapScript.sml:2727-2731): free R : α → β → bool, f1 : γ |-> α, f2 : γ |-> β, v1 : α, v2 : β, k : γ, one conjunction premise fmap_rel R f1 f2 ∧ R v1 v2 and conclusion fmap_rel R (f1 |+ (k,v1)) (f2 |+ (k,v2)). Lean keeps the free-variable order R, f1, f2, v1, v2, k and independent α, β, γ, renders FUPDATE by updateEq with [DecidableEq γ] for HOL total key equality, fmapRel by the tagged producer, and both map binders as relation-qualifier entries. Nonempty α and Nonempty β render HOL type inhabitedness through the tagged producer fmapRel: inherited_from fmapRel, whose row records total_function_inhabitants for holFapply. The proof rewrites fmapRelOptrelFlookup and the lookup update equation. Length note: HOL is 5 lines (2727-2731); Lean is 23 lines (about 4.6x, disclosed over 2x)."
 }
 ]
