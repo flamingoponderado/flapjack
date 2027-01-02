@@ -833,6 +833,16 @@ adapted to item 4. Further failing tests: `LabToTargetComputedLabelDomainParity`
 it `CompilerParity`. `CompileMain.lean`, the program `flapjack-compile`, calls `X64.NativeCLI.output` without the
 argument of item 15. All of these fail in the same way at the commit before item 16.
 
+A build of the whole root `Flapjack` after item 21: 23 of its 5418 files fail and 971 are not tried, as they import one
+of the 23. Apart from `LabToTarget/OuterLabelDomain`, `ProductionFullSSAMemoryGuard` and tests, all of them belong to the
+ML half. Eight of the 23 are not in the list above:
+`CakeParser/FromSexp/RoundTrip`, `FlatPattern/Proofs/BindingFold`, `FlatProps/PatternBindings` and
+`Misc/Sptree/FromList/Domain` (neither they nor what they import has changed on this branch), `GcShared/Filter`,
+`DataToWord/.../HeapPointerSizes`, `DataToWord/.../Depth/Limit` and `DataSpace/Proofs/Simulation` (the
+errors are of the three kinds above). They were not built at the earlier commit for comparison.
+Of the files that this branch changes, `BackendPasses/Stack` and `SourceToFlat/ToRiscVIncremental` are among
+those not tried. Only the expressions that item 21 changes there were elaborated, separately.
+
 What 4.37 asked for: an equation's `let`s stay as `have`s after `rw`, so a `split` needs a `dsimp only`
 before it; an equation for a catch-all pattern leaves the condition that the earlier patterns do not
 match (`InstSelect.lean`); `dsimp only` fails where it has nothing to do.
