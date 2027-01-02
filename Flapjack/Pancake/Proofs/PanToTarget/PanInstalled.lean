@@ -82,4 +82,54 @@ theorem pan_installed_imp_installed {width : Nat} [NeZero width] {S Q : Type}
   rintro ⟨t, m, bitmapPtr, bitmapsDm, sdm0, -, hg, -, rest⟩
   exact ⟨t, m, bitmapPtr, bitmapsDm, sdm0, hg, rest⟩
 
+/-- `panInstalled` without the five equations on the first words of the heap. They hold the
+    addresses of the bitmaps, of the bitmap buffer and of the code buffer, and the startup code
+    that Pancake exports does not write them. Flapjack-only, HOL has no such definition: a
+    compiled Pancake program without a garbage collector does not use these words, see
+    `panToTargetCompileSemanticsWords`. -/
+def panInstalledWords {width : Nat} [NeZero width] {S Q : Type} (bytes : List (BitVec 8))
+    (cbspace : Nat) (bitmaps : List (BitVec width)) (dataSp : Nat)
+    (ffiNames : Option (List HolFfiName)) (regs : Nat × Nat) (mc : MachineConfig width S Q)
+    (shmemExtra : List Compiler.Backend.LabToTarget.ShmemInfoNum) (ms : S)
+    (pMem : BitVec width → WordLocW width) (pDom sdm' : BitVec width → Prop) : Prop :=
+  ∃ (t : AsmState width) (m : BitVec width → WordLocW width) (bitmapPtr : BitVec width)
+    (bitmapsDm sdm : BitVec width → Bool),
+    let bytesInWord := Compiler.Backend.StackRemove.bytesInWord width
+    let heapStackDm : BitVec width → Bool :=
+      fun w => decide (t.regs regs.1 ≤ w ∧ w < t.regs regs.2)
+    (∀ a, pDom a → m a = pMem a) ∧
+    goodInitState mc ms bytes cbspace t m (fun w => heapStackDm w || bitmapsDm w) sdm ∧
+    sdm' = (fun a => sdm a = true ∧ holByteAligned a = true) ∧
+    holByteAligned (t.regs regs.1) = true ∧
+    holByteAligned (t.regs regs.2) = true ∧
+    holByteAligned bitmapPtr = true ∧
+    t.regs regs.1 ≤ t.regs regs.2 ∧
+    1024 * bytesInWord ≤ t.regs regs.2 - t.regs regs.1 ∧
+    (∀ w, ¬ (heapStackDm w = true ∧ bitmapsDm w = true)) ∧
+    SetSep.star (Misc.wordList bitmapPtr (bitmaps.map WordLocW.word))
+      (Misc.wordListExists (bitmapPtr + bytesInWord * BitVec.ofNat width bitmaps.length) dataSp)
+      (SetSep.fun2Set (m, fun a => holByteAligned a = true ∧ bitmapsDm a = true)) ∧
+    ffiNames = some mc.ffiNames ∧
+    (∀ i, mmioPcsMinIndex mc.ffiNames = some i →
+      shmemExtra.map (fun rec => (mc.target.getPc ms).toNat + rec.entryPc) =
+          (mc.ffiEntryPcs.map BitVec.toNat).drop i ∧
+        mc.mmioInfo = List.zip ((List.range shmemExtra.length).map (fun index => index + i))
+          (shmemExtra.map fun rec => (rec.nbytes,
+            Compiler.Encoders.Asm.HolAddr.addr rec.addrReg (BitVec.ofNat width rec.addrOff),
+            rec.reg, BitVec.ofNat width rec.exitPc + mc.target.getPc ms)) ∧
+        cbspace + bytes.length + Compiler.Backend.LabToTarget.ffiOffset * (i + 3) < 2 ^ width)
+
+/-- Flapjack-only: `panInstalled` is stronger than `panInstalledWords`. -/
+theorem panInstalledWords_of_panInstalled {width : Nat} [NeZero width] {S Q : Type}
+    {bytes : List (BitVec 8)} {cbspace : Nat} {bitmaps : List (BitVec width)} {dataSp : Nat}
+    {ffiNames : Option (List HolFfiName)} {regs : Nat × Nat} {mc : MachineConfig width S Q}
+    {shmemExtra : List Compiler.Backend.LabToTarget.ShmemInfoNum} {ms : S}
+    {pMem : BitVec width → WordLocW width} {pDom sdm : BitVec width → Prop}
+    (h : panInstalled bytes cbspace bitmaps dataSp ffiNames regs mc shmemExtra ms pMem pDom sdm) :
+    panInstalledWords bytes cbspace bitmaps dataSp ffiNames regs mc shmemExtra ms pMem pDom
+      sdm := by
+  obtain ⟨t, m, bitmapPtr, bitmapsDm, sdm0, h1, h2, h3, h4, h5, h6, h7, h8, h9, -, -, -, -, -,
+    rest⟩ := h
+  exact ⟨t, m, bitmapPtr, bitmapsDm, sdm0, h1, h2, h3, h4, h5, h6, h7, h8, h9, rest⟩
+
 end Flapjack.Pancake.Proofs.PanToTarget

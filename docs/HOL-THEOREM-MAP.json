@@ -120445,14 +120445,6 @@
     "hol_path": null,
     "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyWordToStack.lean",
-    "lean_name": "fullMakeInit_bitmaps_code",
-    "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1563-1585): a successful full_make_init keeps the given bitmaps and installs fromAList code."
-  },
-{
-    "hol_path": null,
-    "hol_name": null,
-    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyWordToStack.lean",
     "lean_name": "panToTargetInitStateOk",
     "statement_status": "no_hol_reference_pending_classification",
     "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1624-1647): init_state_ok of the full_make_init stack state with the empty word oracle, via IMP_init_state_ok and compile_word_to_stack_bitmaps."
@@ -120472,14 +120464,6 @@
     "lean_name": "panToTargetInitCodeRun",
     "statement_status": "no_hol_reference_pending_classification",
     "reviewer": "Stage E core of the single HOL proof of pan_to_target_compile_semantics (pan_to_targetProofScript.sml 1756-1916): init_code_thm instantiated on the full_make_init stack-names state under the full_make_init_semantics hypotheses, w2/w3/w4 identified with the lab len/ptr2/len2 registers; intermediate proof step, not a HOL theorem."
-  },
-{
-    "hol_path": null,
-    "hol_name": null,
-    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyInitCode.lean",
-    "lean_name": "panToTargetFullMakeInitReduce",
-    "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Stage E: full_make_init = (sst, SOME x) gives x = init_reduce of the init_code result state and sst.stack = x.stack (pan_to_targetProofScript.sml 1756-1797, 1924-1929); intermediate proof step, not a HOL theorem."
   },
 {
     "hol_path": null,
@@ -120511,7 +120495,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyWordToStack.lean",
     "lean_name": "panToTargetLabStackLink",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1552-1560): full_make_init_semantics applied under its own restated premises (not its conclusion) transfers an extend_with_resource_limit' membership of the non-Fail stack semantics to the lab semantics, and gives opt <> NONE."
+    "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1552-1560): the semantics equality of a StartResult (full_make_init_semantics for pan_installed) transfers an extend_with_resource_limit' membership of the non-Fail stack semantics to the lab semantics."
   },
 {
     "hol_path": null,
@@ -120544,22 +120528,6 @@
     "lean_name": "panToTargetPanToWordStage",
     "statement_status": "no_hol_reference_pending_classification",
     "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 2103-2284): pan_to_word state_rel_imp_semantics applied to wst0 = make_init ... sst with code := fromAList (compile_prog isa pan_code); make_init projections discharged, stack-state memory/store facts as hypotheses supplied by the memory-setup stage (.31.2), remaining hypotheses those of the top theorem."
-  },
-{
-    "hol_path": null,
-    "hol_name": null,
-    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyInitMemory.lean",
-    "lean_name": "panToTargetFullMakeInitState",
-    "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Stage E2: full_make_init = (sst, SOME x) gives sst = stack_alloc make_init of x and init_prop of x (pan_to_targetProofScript.sml 1567-1585, 1756-1797); intermediate proof step, not a HOL theorem."
-  },
-{
-    "hol_path": null,
-    "hol_name": null,
-    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyInitMemory.lean",
-    "lean_name": "panToTargetInitPointerBounds",
-    "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Stage E2: init_code_pre size facts w2 <= w4, 1024*bytes_in_word <= w4 - w2 of the lab len/len2 registers from memory_assumption (pan_to_targetProofScript.sml 1883-1906, 2048-2060); intermediate proof step, not a HOL theorem."
   },
 {
     "hol_path": null,
@@ -121078,6 +121046,102 @@
     "lean_name": "panToTargetCompileSemanticsStatement_proof",
     "statement_status": "no_hol_reference_pending_classification",
     "reviewer": "Proof of the untagged statement interface PanToTargetCompileSemanticsStatement; used for the tagged panToTargetCompileSemantics."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyWordToStack.lean",
+    "lean_name": "panToTargetAssumptionsWith",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1440-1550): the hypotheses of full_make_init_semantics other than memory_assumption for the initial lab state; shared by panToTargetCompileSemantics and panToTargetCompileSemanticsWords."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyTop.lean",
+    "lean_name": "panToTargetCompileSemanticsStatementWith_proof",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only proof assembly shared by panToTargetCompileSemantics and panToTargetCompileSemanticsWords: the statement for any installation assumption that gives a ProgramStart."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/AssemblyTop.lean",
+    "lean_name": "programStart_of_panInstalled",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only assembly step of pan_to_target_compile_semantics (HOL proof lines 1440-1585): pan_installed gives a ProgramStart through full_make_init_semantics."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/PanInstalled.lean",
+    "lean_name": "panInstalledWords",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only: pan_installed without the five equations on the first heap words. HOL has no such definition; the tagged panInstalled is unchanged."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/PanInstalled.lean",
+    "lean_name": "panInstalledWords_of_panInstalled",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only: panInstalled is stronger than panInstalledWords."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/CompileSemanticsWords.lean",
+    "lean_name": "panToStack_noBitmapsCode",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only: the StackLang code of a Pancake program uses neither the bitmaps nor the buffers, except in the store-constants stub. No HOL original."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/CompileSemanticsWords.lean",
+    "lean_name": "programStart_of_panInstalledWords",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only: panInstalledWords gives a ProgramStart when gc_kind is None. No HOL original."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/CompileSemanticsWords.lean",
+    "lean_name": "panToTargetCompileSemanticsWords",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only variant of pan_to_target_compile_semantics for arbitrary first five heap words: panInstalledWords and gc_kind = None instead of pan_installed; all other premises and the conclusion are those of the tagged panToTargetCompileSemantics. HOL's theorem has the stronger assumption."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVInstance.lean",
+    "lean_name": "panToTargetCompileSemanticsWordsRiscV",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only corollary of panToTargetCompileSemanticsWords at the closed RISC-V target with Pancake's configuration, whose gc_kind is None. HOL has no such theorem."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Instance.lean",
+    "lean_name": "panToTargetCompileSemanticsWordsArm8",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only corollary of panToTargetCompileSemanticsWords at the closed ARMv8 target with Pancake's configuration, whose gc_kind is None. HOL has no such theorem."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Instance.lean",
+    "lean_name": "panToTargetCompileSemanticsWordsArm8L3",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only corollary of panToTargetCompileSemanticsWords at the closed ARMv8 (L3) target with Pancake's configuration, whose gc_kind is None. HOL has no such theorem."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Instance.lean",
+    "lean_name": "panToTargetCompileSemanticsWordsX64",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only corollary of panToTargetCompileSemanticsWords at the closed x86-64 target with Pancake's configuration, whose gc_kind is None. HOL has no such theorem."
   },
 {
     "hol_path": null,

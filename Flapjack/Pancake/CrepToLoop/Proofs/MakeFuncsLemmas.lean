@@ -120,6 +120,18 @@ private theorem makeFuncsExact_entry_mem {α β γ : Type}
   obtain ⟨rfl, rfl, rfl⟩ := hf
   exact ⟨k, hk, rfl, rfl, rfl⟩
 
+/-- The labels of `make_funcs` start at `first_name` (Flapjack infrastructure: a consequence of
+    `make_funcs_def` with no HOL theorem of its own). -/
+theorem firstLoopName_le_makeFuncs {α β γ : Type} (prog : List (α × List β × γ)) (key : α)
+    (label arity : Nat)
+    (h : (crepToLoopMakeFuncsExactHOL prog).lookup key = some (label, arity)) :
+    firstLoopName ≤ label := by
+  letI : DecidableEq α := fun a b => Classical.propDecidable (a = b)
+  rw [holFmapAsFiniteSupportResultWitness_crepToLoopMakeFuncsExactHOL prog key] at h
+  obtain ⟨i, -, -, hlabel, -⟩ :=
+    makeFuncsExact_entry_mem prog key label arity (flookup_fupdateListHOL_reverse_mem _ _ _ h)
+  omega
+
 /-- Exact HOL `distinct_make_funcs` (`crep_to_loopProofScript.sml:3757-3758`):
     `!crep_code. distinct_funcs (make_funcs crep_code)`. The exact tagged
     `make_funcs_def` dependency carries the reviewed finite-support result

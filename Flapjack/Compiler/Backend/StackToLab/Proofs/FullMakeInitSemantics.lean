@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.StackToLab.Proofs.FullMakeInit
 public import Flapjack.Compiler.Backend.StackToLab.Proofs.CompileLabPres
 public import Flapjack.Compiler.Backend.StackToLab.Proofs.GoodCode
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.InitSemantics
+public import Flapjack.Compiler.Backend.StackRemove.Proofs.StartupResult
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.CallArgs
 public import Flapjack.Compiler.Backend.StackRawCall.Proofs.Conventions
 public import Flapjack.Compiler.Backend.StackRawCall.Proofs.CompileSemantics
@@ -36,19 +37,20 @@ theorem holFmapAsFiniteSupportRelationWitness_StackSemStateFiniteExact
   StackSemStateSupport.holFmapAsFiniteSupportWitness
 
 /-- The premises of `full_make_init_semantics` other than the
-`full_make_init` equation (Flapjack abbreviation for the proof). -/
-def Assumptions {width : Nat} [NeZero width] {C F : Type}
+`full_make_init` equation, with `memory` in place of HOL's `memory_assumption`
+(Flapjack abbreviation for the proof). -/
+def AssumptionsWith {width : Nat} [NeZero width] {C F : Type} (memory : Prop)
     (stackConf : StackToLab.Config) (dataConf : DataToWord.Config) (maxHeap sp : Nat)
-    (offset : BitVec width × BitVec width) (bitmaps : List (BitVec width))
+    (offset : BitVec width × BitVec width)
     (code : List (Nat × HolProg width)) (t : Flapjack.Compiler.Backend.LabSem.State width C F)
-    (saveRegs : Nat → Bool) (dataSp : Nat)
+    (saveRegs : Nat → Bool)
     (coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width)) : Prop :=
   goodDimindex width ∧
   t.code = StackToLab.compile stackConf dataConf maxHeap sp offset code ∧
   t.compileOracle = (fun n => ((coracle n).1,
     StackToLab.compileNoStubs stackConf.regNames stackConf.jump offset sp (coracle n).2.1)) ∧
   ¬t.failed = true ∧
-  MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t ∧
+  memory ∧
   StackRemove.maxStackAlloc ≤ maxHeap ∧
   ¬saveRegs t.linkReg = true ∧ t.pc = 0 ∧
   (∀ k i n, saveRegs k = true → t.ioRegs n i k = none) ∧
@@ -65,6 +67,17 @@ def Assumptions {width : Nat} [NeZero width] {C F : Type}
   StackNames.findNameSpt stackConf.regNames 1 = t.ptrReg ∧
   StackNames.findNameSpt stackConf.regNames 0 = t.linkReg ∧
   Function.Bijective (StackNames.findNameSpt stackConf.regNames)
+
+/-- The premises of `full_make_init_semantics` other than the
+`full_make_init` equation (Flapjack abbreviation for the proof). -/
+abbrev Assumptions {width : Nat} [NeZero width] {C F : Type}
+    (stackConf : StackToLab.Config) (dataConf : DataToWord.Config) (maxHeap sp : Nat)
+    (offset : BitVec width × BitVec width) (bitmaps : List (BitVec width))
+    (code : List (Nat × HolProg width)) (t : Flapjack.Compiler.Backend.LabSem.State width C F)
+    (saveRegs : Nat → Bool) (dataSp : Nat)
+    (coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width)) : Prop :=
+  AssumptionsWith (MakeInit.memoryAssumption stackConf.regNames bitmaps dataSp t) stackConf
+    dataConf maxHeap sp offset code t saveRegs coracle
 
 section Stages
 variable {width : Nat} [NeZero width] {C F : Type}
@@ -164,6 +177,7 @@ variable {width : Nat} [NeZero width] {C F : Type}
   {code : List (Nat × HolProg width)} {t : Flapjack.Compiler.Backend.LabSem.State width C F}
   {saveRegs : Nat → Bool} {dataSp : Nat}
   {coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width)}
+  {memory : Prop}
 
 theorem code2_fst :
     (code2 stackConf dataConf maxHeap sp offset code).map Prod.fst =
@@ -180,7 +194,7 @@ theorem code2_nodup (h : GoodCode.goodCode sp code) :
     ⟨by decide, fun m => (hn 2 m).2.2.1 rfl⟩, fun m => (hn _ m).2.2.2 rfl, h.1⟩
 
 theorem labelsOk_tcode
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     CodeInstalled.labelsOk t.code := by
   rw [hA.2.1]
   exact CompileLabPres.stackToLabCompileLabPres
@@ -188,7 +202,7 @@ theorem labelsOk_tcode
       hA.2.2.2.2.2.2.2.2.2.2.2.2.1.1⟩
 
 theorem tcode_eq
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     t.code = (StackNames.compileHOL stackConf.regNames
       (code2 stackConf dataConf maxHeap sp offset code)).map progToSectionHOL := hA.2.1
 
@@ -200,7 +214,7 @@ theorem code2_callArgs (h : GoodCode.goodCode sp code) :
 
 /-- Renamed `call_args` at the LabSem registers. -/
 theorem callArgs_names
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle)
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle)
     {q : HolProg width} (hq : StackProps.callArgs q 1 2 3 4 0) :
     StackProps.callArgs (StackNames.progCompHOL stackConf.regNames q) t.ptrReg t.lenReg
       t.ptr2Reg t.len2Reg t.linkReg := by
@@ -209,7 +223,7 @@ theorem callArgs_names
   rwa [h1, h2, h3, h4, h0] at this
 
 theorem stateRel_s3
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     StateRel.stateRel (s3 stackConf dataConf maxHeap sp offset code t saveRegs coracle) t := by
   have hok := labelsOk_tcode hA
   have htc := tcode_eq hA
@@ -257,7 +271,7 @@ theorem stateRel_s3
   · exact (CodeInstalled.labelsOkImp _ hok).1
 
 theorem locToPc_start
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     Flapjack.Compiler.Backend.LabSem.locToPc 0 0 t.code = some t.pc := by
   rw [hA.2.2.2.2.2.2.2.1, tcode_eq hA]
   simp only [code2, StackRemove.compileHOL, StackRemove.initStubs, StackNames.compileHOL,
@@ -268,7 +282,7 @@ theorem locToPc_start
 /-- The stack_names and stack_to_lab stages: the LabSem semantics is the
 semantics of `s2` from procedure 0. -/
 theorem stageLab
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     StackSemEvaluate.semantics 0 (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle) ≠
         .fail →
       Flapjack.Compiler.Backend.LabSem.semantics t =
@@ -295,7 +309,7 @@ theorem s2_fields :
   simp [s2, s3, StackNames.makeInit, MakeInit.makeInit]
 
 theorem dischargeThese_s2
-    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle) :
     StackRemove.Proofs.InitMake.dischargeThese stackConf.jump offset
       (StackToLab.isGenGc dataConf.gcKind) maxHeap sp BvlToBvi.initGlobalsLocation
       (coracle1 coracle) (code1 dataConf code)
@@ -408,75 +422,179 @@ theorem sptAListLookup_mem {α : Type} {k : Nat} {v : α} :
       · rename_i e; subst e; simp only [Option.some.injEq] at h; subst h; exact List.mem_cons_self
       · exact List.mem_cons_of_mem _ (sptAListLookup_mem h)
 
-/-- The composed initialization semantics (Flapjack assembly of the four
-`make_init_semantics` stages and rawcall's `compile_semantics`). -/
-theorem assemble {s : StackSemStateFiniteExact width C F}
+/-- What the later proofs need about the start of a program: `s` is the state from which the
+StackLang program runs, and `x` the one from which the `stack_remove` output runs.
+Flapjack development with no HOL original. HOL's `full_make_init` gives such states when the
+first five heap words are the addresses of the bitmaps and the buffers
+(`startResult_of_fullMakeInit`); `startResult_of_memoryWords` gives them without that
+assumption. -/
+structure StartResult {width : Nat} [NeZero width] {C F : Type}
+    (stackConf : StackToLab.Config) (dataConf : DataToWord.Config) (maxHeap sp : Nat)
+    (offset : BitVec width × BitVec width) (bitmaps : List (BitVec width))
+    (code : List (Nat × HolProg width)) (t : Flapjack.Compiler.Backend.LabSem.State width C F)
+    (saveRegs : Nat → Bool) (dataSp : Nat)
+    (coracle : Nat → C × List (Nat × HolProg width) × List (BitVec width))
+    (s x : StackSemStateFiniteExact width C F) : Prop where
+  state : s = StackAlloc.makeInit dataConf (sptFromAList code) coracle x
+  result : StackRemove.Proofs.StartupResult.InitResult (StackToLab.isGenGc dataConf.gcKind)
+    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
+    BvlToBvi.initGlobalsLocation (sptFromAList (code1 dataConf code))
+    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle) x
+
+namespace StartResult
+variable {s x : StackSemStateFiniteExact width C F}
+  (h : StartResult stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle
+    s x)
+include h
+
+theorem useStack : x.useStack = true := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem useStore : x.useStore = true := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem useAlloc : x.useAlloc = false := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem code_eq : x.code = sptFromAList (code1 dataConf code) := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem compileOracle : x.compileOracle = coracle1 coracle := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem bitmaps_eq : x.bitmaps = bitmaps := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem dataBuffer_buffer : x.dataBuffer.buffer = [] := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem dataBuffer_spaceLeft : x.dataBuffer.spaceLeft = dataSp := by
+  obtain ⟨_, -, rfl, -⟩ := h.result.run; rfl
+
+theorem be : x.be = t.be := by
+  obtain ⟨_, hev, rfl, -⟩ := h.result.run
+  have := (StackProps.evaluateConsts _ _ _ _ hev).2.2.2.1
+  exact this.trans rfl
+
+theorem bitmaps_length : x.bitmaps.length + x.dataBuffer.spaceLeft + 1 < 2 ^ width := by
+  rw [h.dataBuffer_spaceLeft]
+  rcases h.result.prop with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    _, _, _, _, hb, _⟩
+  exact hb
+
+theorem stack_length : x.stack.length * (width / 8) < 2 ^ width := by
+  rcases h.result.prop with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    _, _, _, _, _, _, _, _, _, _, hb, _⟩
+  exact hb
+
+end StartResult
+
+/-- The state of `full_make_init`, under HOL's assumptions. -/
+theorem startResult_of_fullMakeInit {s : StackSemStateFiniteExact width C F}
     {opt : Option (StackSemStateFiniteExact width C F)}
     (hfm : fullMakeInit stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp
       coracle = (s, opt))
     (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
-    opt ≠ none ∧
-      (StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s ≠ .fail →
-        Flapjack.Compiler.Backend.LabSem.semantics t =
-          StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s) := by
+    ∃ x, opt = some x ∧ StartResult stackConf dataConf maxHeap sp offset bitmaps code t saveRegs
+      dataSp coracle s x := by
+  obtain ⟨x, hopt, hr⟩ := StackRemove.Proofs.StartupResult.makeInitResult (dischargeThese_s2 hA)
+    (propagateThese_s2 hA)
   rw [fullMakeInit_eq] at hfm
   simp only [Prod.mk.injEq] at hfm
   obtain ⟨rfl, rfl⟩ := hfm
+  refine ⟨x, hopt, ?_, hr⟩
+  unfold StackRemove.Proofs.InitMake.makeInitAny
+  rw [hopt]
+
+/-- HOL's `memory_assumption` without the assumptions about the first five heap words and about
+the bitmaps. All registers and all of the memory have to hold plain words instead, no code
+addresses. No HOL original. -/
+def memoryWords (regNames : Spt Nat) (t : Flapjack.Compiler.Backend.LabSem.State width C F) :
+    Prop :=
+  (∀ r, ∃ w, t.regs r = .word w) ∧ (∀ a, ∃ w, t.memory a = .word w) ∧
+  ∃ ptr2 ptr4 : BitVec width,
+    t.regs (StackNames.findNameSpt regNames 2) = .word ptr2 ∧
+    t.regs (StackNames.findNameSpt regNames 4) = .word ptr4 ∧
+    t.codeBuffer.buffer = [] ∧
+    ptr2.toNat ≤ ptr4.toNat ∧
+    holByteAligned ptr2 = true ∧ holByteAligned ptr4 = true ∧
+    (1024 * StackRemove.bytesInWord width).toNat ≤ (ptr4 - ptr2).toNat ∧
+    Misc.wordListExists ptr2 ((-1 * ptr2 + ptr4).toNat / (StackRemove.bytesInWord width).toNat)
+      (SetSep.fun2Set (t.memory, fun address => t.memDomain address = true))
+
+/-- A start state for arbitrary words at the start of the heap. The code must not use the
+bitmaps and the buffers, except in the code named `stub`, which is never called. -/
+theorem startResult_of_memoryWords {stub : Nat}
+    (hA : AssumptionsWith (memoryWords stackConf.regNames t) stackConf dataConf maxHeap sp offset
+      code t saveRegs coracle)
+    (hlen : bitmaps.length + dataSp + 1 < 2 ^ width)
+    (hcode : StackProps.noBitmapsCode stub (sptFromAList (code1 dataConf code)))
+    (hstart : BvlToBvi.initGlobalsLocation ≠ stub) (hstub : stub ≠ 1) :
+    ∃ s x, StartResult stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp
+      coracle s x := by
+  have hd := dischargeThese_s2 hA
+  obtain ⟨gd, -, -, -, hmem, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hbij⟩ := id hA
+  obtain ⟨hregs, hmw, ptr2, ptr4, r2, r4, cb, le, a2, a4, big, sep⟩ := hmem
+  obtain ⟨-, -, -, -, -, hm, hdm, hcb, -⟩ := s2_fields (stackConf := stackConf)
+    (dataConf := dataConf) (maxHeap := maxHeap) (sp := sp) (offset := offset) (code := code)
+    (t := t) (saveRegs := saveRegs) (coracle := coracle)
+  obtain ⟨ptr3, r3⟩ := hregs (StackNames.findNameSpt stackConf.regNames 3)
+  have hwords : ∀ r v, (s2 stackConf dataConf maxHeap sp offset code t saveRegs
+      coracle).regs.lookup r = some v → ∃ w, v = .word w := by
+    intro r v hv
+    have hinv := holLinvDef (StackNames.findNameSpt stackConf.regNames) (fun _ => True)
+      (fun _ => True) ⟨fun _ _ => trivial, fun _ _ _ he => hbij.1 he⟩ r trivial
+    have hlinj : Function.Injective
+        (holLinv (StackNames.findNameSpt stackConf.regNames) (fun _ => True)) := by
+      intro a b hab
+      rw [← apply_holLinv_of_surjective hbij.2 a, ← apply_holLinv_of_surjective hbij.2 b, hab]
+    rw [← hinv] at hv
+    simp only [s2, StackNames.makeInit] at hv
+    rw [HolFiniteMapExact.lookup_mapKeys_of_injective hlinj] at hv
+    simp only [s3, MakeInit.makeInit, HolFiniteMapExact.lookup_updateListEq] at hv
+    rcases StackRemove.Proofs.StartupResult.foldUpdate_lookup _ _ hv with h | h
+    · obtain ⟨r', -, h⟩ := List.mem_map.mp h
+      simp only [Prod.mk.injEq] at h
+      rw [← h.2]
+      exact hregs r'
+    · simp [HolFiniteMapExact.empty] at h
+  obtain ⟨x, hx⟩ := StackRemove.Proofs.StartupResult.makeInitResultWords (bitmaps := bitmaps)
+    (dataSpace := dataSp) hd ⟨gd, hwords, by rw [hm]; exact hmw, ptr2, ptr3, ptr4,
+      by rw [s2_regs_lookup hbij (.inl rfl), r2],
+      by rw [s2_regs_lookup hbij (.inr (.inl rfl)), r3],
+      by rw [s2_regs_lookup hbij (.inr (.inr rfl)), r4],
+      by rw [hcb]; exact cb, le, a2, a4, big, by rw [hm, hdm]; exact sep⟩ hlen hcode hstart hstub
+  exact ⟨_, x, rfl, hx⟩
+
+/-- The composed initialization semantics (Flapjack assembly of the four
+`make_init_semantics` stages and rawcall's `compile_semantics`). -/
+theorem StartResult.semantics_eq {s x : StackSemStateFiniteExact width C F}
+    (hr : StartResult stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle
+      s x)
+    (hA : AssumptionsWith memory stackConf dataConf maxHeap sp offset code t saveRegs coracle)
+    (hS : StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s ≠ .fail) :
+    Flapjack.Compiler.Backend.LabSem.semantics t =
+      StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hgood, hgoodO, -, -, -, -, -, -, -, -⟩ := id hA
-  obtain ⟨s1, hopt, hsem⟩ := StackRemove.Proofs.InitSemantics.makeInitSemantics stackConf.jump
-    offset (StackToLab.isGenGc dataConf.gcKind) maxHeap sp BvlToBvi.initGlobalsLocation
-    (coracle1 coracle) (code1 dataConf code)
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle) bitmaps dataSp
-    ⟨dischargeThese_s2 hA, propagateThese_s2 hA⟩
-  refine ⟨by rw [hopt]; simp, fun hS => ?_⟩
-  have hs1 : StackRemove.Proofs.InitMake.makeInitAny (StackToLab.isGenGc dataConf.gcKind) maxHeap
-      bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-      (sptFromAList (code1 dataConf code))
-      (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle) = s1 := by
-    unfold StackRemove.Proofs.InitMake.makeInitAny
-    rw [hopt]
-  rw [hs1] at hS ⊢
-  obtain ⟨post, hpost, hprop⟩ := StackRemove.Proofs.InitAny.makeInitOpt_eq_some hopt
+  obtain rfl := hr.state
   -- rawcall
   have hF := StackRawCall.CompileSemantics.compileSemantics code
-    (StackAlloc.makeInit dataConf (sptFromAList code) coracle s1) BvlToBvi.initGlobalsLocation
+    (StackAlloc.makeInit dataConf (sptFromAList code) coracle x) BvlToBvi.initGlobalsLocation
     hgood.1 (by simp [StackAlloc.makeInit]) rfl hS
-  have hm : { StackAlloc.makeInit dataConf (sptFromAList code) coracle s1 with
+  have hm : { StackAlloc.makeInit dataConf (sptFromAList code) coracle x with
       code := sptFromAList (StackRawCall.compile code) } =
-      StackAlloc.makeInit dataConf (sptFromAList (StackRawCall.compile code)) coracle s1 := by
+      StackAlloc.makeInit dataConf (sptFromAList (StackRawCall.compile code)) coracle x := by
     simp [StackAlloc.makeInit]
   rw [hm] at hF
   -- stack_alloc
-  have hu := StackRemove.Proofs.InitAny.makeInitAnyUseStack (StackToLab.isGenGc dataConf.gcKind)
-    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-    (sptFromAList (code1 dataConf code))
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle)
-  have hus := StackRemove.Proofs.InitAny.makeInitAnyUseStore (StackToLab.isGenGc dataConf.gcKind)
-    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-    (sptFromAList (code1 dataConf code))
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle)
-  have hua := StackRemove.Proofs.InitAny.makeInitAnyUseAlloc (StackToLab.isGenGc dataConf.gcKind)
-    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-    (sptFromAList (code1 dataConf code))
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle)
-  have hcd := StackRemove.Proofs.InitAny.makeInitAnyCode (StackToLab.isGenGc dataConf.gcKind)
-    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-    (sptFromAList (code1 dataConf code))
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle)
-  have hco := StackRemove.Proofs.InitAny.makeInitAnyCompileOracle
-    (StackToLab.isGenGc dataConf.gcKind)
-    maxHeap bitmaps dataSp (coracle1 coracle) stackConf.jump offset sp
-    (sptFromAList (code1 dataConf code))
-    (s2 stackConf dataConf maxHeap sp offset code t saveRegs coracle)
-  rw [hs1] at hu hus hua hcd hco
   have hE := StackAlloc.make_init_semantics (code := StackRawCall.compile code) (oracle := coracle)
-    (s := s1) (c := dataConf) (start := BvlToBvi.initGlobalsLocation) ⟨?_, ?_, hu, hus,
-      by simp [hua], hcd, hco, ?_, ?_, by rw [StackRawCall.mapFstCompile]; exact hgood.1,
+    (s := x) (c := dataConf) (start := BvlToBvi.initGlobalsLocation) ⟨?_, ?_, hr.useStack, hr.useStore,
+      by simp [hr.useAlloc], hr.code_eq, hr.compileOracle, ?_, ?_, by rw [StackRawCall.mapFstCompile]; exact hgood.1,
       by rw [hF]; exact hS⟩
   · have h1 := hE.trans hF
-    have hS1 : StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s1 ≠ .fail := by
+    have hS1 : StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation x ≠ .fail := by
       rw [h1]; exact hS
-    have hD := hsem hS1
+    have hD := hr.result.semantics hS1
     rw [← h1, ← hD]
     exact stageLab hA (by rw [hD]; exact hS1)
   · intro k prog hk
@@ -489,16 +607,24 @@ theorem assemble {s : StackSemStateFiniteExact width C F}
   · intro i k q hq
     obtain ⟨hst, hal⟩ := (hgoodO i).2.1 _ hq
     exact ⟨by simp only [stackNumStubs, gcStubLocation] at hst ⊢; omega, hal⟩
-  · subst hpost
-    rcases hprop with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-      hdb, _, _, _, hbl, _⟩
-    simp only [StackRemove.Proofs.InitReduce.initReduce] at hbl hdb ⊢
-    simp only [List.length_nil, Nat.add_zero]
+  · have := hr.bitmaps_length
+    have := hr.dataBuffer_buffer
+    simp_all only [List.length_nil, Nat.add_zero]
     omega
-  · subst hpost
-    rcases hprop with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
-      _, _, _, _, _, _, _, hsb, _⟩
-    exact hsb
+  · exact hr.stack_length
+
+/-- `full_make_init_semantics` from `Assumptions`. -/
+theorem assemble {s : StackSemStateFiniteExact width C F}
+    {opt : Option (StackSemStateFiniteExact width C F)}
+    (hfm : fullMakeInit stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp
+      coracle = (s, opt))
+    (hA : Assumptions stackConf dataConf maxHeap sp offset bitmaps code t saveRegs dataSp coracle) :
+    opt ≠ none ∧
+      (StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s ≠ .fail →
+        Flapjack.Compiler.Backend.LabSem.semantics t =
+          StackSemEvaluate.semantics BvlToBvi.initGlobalsLocation s) := by
+  obtain ⟨x, rfl, hr⟩ := startResult_of_fullMakeInit hfm hA
+  exact ⟨by simp, hr.semantics_eq hA⟩
 
 end Stage
 
