@@ -528,11 +528,14 @@ benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
 - **Proof:** `Parser/LocaliseByteRanged.lean` (two cases).
 - **Impact:** none on the checker (it does not use `ld32` on locals).
 
-## Fourth round: the reader of con-panqueque
+## Sixth round: the reader of con-panqueque, and single instructions
 
-Same three theorems, same statements and axioms after every item. Measured with con-panqueque's
-checker of 2027-01-02 (local prototype `cb4`), one process, instructions executed; the verdict lines
-are the same in every build.
+Same three theorems, same statements and axioms after every item. Measured with a prototype of
+con-panqueque's checker of 2027-01-02, which was not published, so the numbers cannot be repeated exactly: proved
+builds of the compiler, instructions executed, one process where nothing else is said. The verdict lines are the same in every build.
+
+Items 16 to 19 together, on `mathlib` with the version of the checker that came after the prototype:
+239.52 → 226.78 G with eight processes (−5.3%), 212.60 → 201.17 G with one (−5.4%).
 
 ### 16. Eight bytes at any address are one load
 
@@ -691,7 +694,7 @@ are the same in every build.
   | `std` | 8 | 18.144 G | 17.733 G | −2.3% |
   | `mathlib` | 8 | 186.947 G | 182.413 G | −2.4% |
 
-### Considered and not done (fourth round)
+### Considered and not done (sixth round)
 
 **Scaled index.** For an address `base + index * scale + offset` the compiler emits two or three instructions, and the
 processor can add it up in the load. The model rejects an index register. Rewriting the finished code after item 17, in place of a proved build,
@@ -730,8 +733,9 @@ ML half of the compiler (`source` to `data`): `Misc/Multiword/Compare`,
 this branch: `WordAlloc/ProductionFullSSAMemoryGuard` and the test `WordAllocSSACcTransParity`, both not
 adapted to item 4. Further failing tests: `LabToTargetComputedLabelDomainParity`,
 `LabToTargetZeroLabelExistenceParity`, `LabToTargetLabsDomainParity` (`Set`), `PanLangLoadStoreOpParity`
-(no native code for a declaration), `CompileDefParity` (item 2). All of these fail in the same
-way at the commit before item 16.
+(no native code for a declaration), `CompileDefParity` (item 2), `AsmPropsPcCoverageParity` (a timeout) and with
+it `CompilerParity`. `CompileMain.lean`, the program `flapjack-compile`, calls `X64.NativeCLI.output` without the
+argument of item 15. All of these fail in the same way at the commit before item 16.
 
 What 4.37 asked for: an equation's `let`s stay as `have`s after `rw`, so a `split` needs a `dsimp only`
 before it; an equation for a catch-all pattern leaves the condition that the earlier patterns do not
