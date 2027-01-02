@@ -904,7 +904,6 @@ import Flapjack.Test.LoopObservationalSemanticsParity
 import Flapjack.Test.LoopLiveDomainListDeleteParity
 import Flapjack.Test.LoopFfiParity
 import Flapjack.Test.LoopMemExactParity
-import Flapjack.Test.PanItreeFfiParity
 import Flapjack.Test.PanValueEvaluatorStability
 import Flapjack.Test.PanToCrepMaxListParity
 import Flapjack.Test.PanToCrepRelationsParity
@@ -1410,7 +1409,6 @@ def main : IO Unit := do
     Flapjack.Test.LoopLiveDomainListDeleteParity.runChecks,
     Flapjack.Test.LoopFfiParity.runChecks,
     Flapjack.Test.LoopMemExactParity.runChecks,
-    Flapjack.Test.PanItreeFfiParity.runChecks,
     Flapjack.Test.PanSetGlobalParity.runChecks,
     Flapjack.Test.PanSemSetGlobalParity.runChecks,
     Flapjack.Test.PanSemSetKvarParity.runChecks,

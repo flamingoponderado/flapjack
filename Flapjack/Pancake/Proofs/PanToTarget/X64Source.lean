@@ -31,7 +31,7 @@ open Flapjack.Pancake.PanToTarget (mainFirstHOL semanticsDecls_mainFirstHOL)
 
 /-- The x86-64 Pancake correctness theorem with the compiler premise on the assembler-only
 callable compiler at `pancake_backend_conf x64BackendConfig` and `x64Config`; every other
-premise and the conclusion are those of `panToTargetCompileSemanticsX64`
+premise and the conclusion are those of `panToTargetCompileSemanticsWordsX64`
 (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsX64AsmExecutable {σ : Type}
     (mc : MachineConfig 64 X64State X64Projection)
@@ -76,7 +76,7 @@ theorem panToTargetCompileSemanticsX64AsmExecutable {σ : Type}
         (2 * DataToWord.maxHeapLimit 64
           (Flapjack.Compiler.pancakeBackendConf x64BackendConfig).dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs (Flapjack.Compiler.pancakeBackendConf x64BackendConfig).stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧
@@ -90,7 +90,7 @@ theorem panToTargetCompileSemanticsX64AsmExecutable {σ : Type}
   have hconfig : mc.target.config = x64Config := by rw [hmc.1]; rfl
   rw [← hconfig] at hcomp
   rw [compileProgMaxAsmExecutable_eq] at hcomp
-  exact panToTargetCompileSemanticsX64 mc pan_code bytes bitmaps c' stack_max s ms
+  exact panToTargetCompileSemanticsWordsX64 mc pan_code bytes bitmaps c' stack_max s ms
     globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc ⟨hcomp, rest⟩
 
 /-- The x86-64 Pancake correctness theorem for the CLI's actual call: the compiler premise
@@ -139,7 +139,7 @@ theorem panToTargetCompileSemanticsX64Source {σ : Type}
       (wordSemBytesInWord : BitVec 64).toNat *
         (2 * DataToWord.maxHeapLimit 64 pancakeX64BackendConfig.dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs pancakeX64BackendConfig.stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧

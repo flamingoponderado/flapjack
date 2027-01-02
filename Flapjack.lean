@@ -265,7 +265,9 @@ import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTopResource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyGoodCodeSource
 import Flapjack.Pancake.Proofs.PanToTarget.AssemblyTop
 import Flapjack.Pancake.Proofs.PanToTarget.CompileSemanticsWords
+import Flapjack.Pancake.Proofs.PanToTarget.Example
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVInstance
+import Flapjack.Pancake.Proofs.PanToTarget.RiscVExample
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVInstanceExecutable
 import Flapjack.Pancake.Proofs.PanToTarget.ExecutableCompileProgMaxAsm
 import Flapjack.Pancake.Proofs.PanToTarget.RiscVSource
@@ -3951,7 +3953,6 @@ import Flapjack.Pancake.PanGlobals.CompileExpExactRoute
 import Flapjack.Display
 import Flapjack.Ffi
 import Flapjack.LoopFfi
-import Flapjack.PanItreeFfi
 import Flapjack.PanSetGlobal
 import Flapjack.PanSemSetGlobal
 import Flapjack.PanSemSetKvar
@@ -5334,7 +5335,9 @@ import Flapjack.Arm8.NativeCLIAdapter
 import Flapjack.Compiler.Backend.Mips32Config.Names
 import Flapjack.Compiler.Backend.Mips32Config.BackendConfig
 import Flapjack.Pancake.Proofs.PanToTarget.Arm8Instance
+import Flapjack.Pancake.Proofs.PanToTarget.Arm8Example
 import Flapjack.Pancake.Proofs.PanToTarget.Arm8L3Instance
+import Flapjack.Pancake.Proofs.PanToTarget.Arm8L3Example
 import Flapjack.Compiler.Encoders.X64.Encode
 import Flapjack.Compiler.Encoders.X64.Target
 import Flapjack.Compiler.Backend.X64Config.Names
@@ -5375,6 +5378,7 @@ import Flapjack.Compiler.Encoders.X64.Machine.Simulate
 import Flapjack.X64.NativeSource
 import Flapjack.X64.NativeCLIAdapter
 import Flapjack.Pancake.Proofs.PanToTarget.X64Instance
+import Flapjack.Pancake.Proofs.PanToTarget.X64Example
 import Flapjack.Pancake.Proofs.PanToTarget.X64InstanceExecutable
 import Flapjack.Pancake.Proofs.PanToTarget.X64Source
 import Flapjack.Pancake.Proofs.PanToTarget.X64NativeSourceCorrect

@@ -121263,6 +121263,398 @@
 {
     "hol_path": null,
     "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "getByte_append",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: Byte `k` of a word given by its eight bytes."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exMem_code",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The code is in memory."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exMmio",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `put` is the only FFI name, and it is not a shared-memory operation."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exStartPcOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The halt, cache-clear and FFI entry points are in front of the code."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exFfiInterferOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: FFI calls behave as `ffi_interfer_ok` requires."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exCcacheInterferOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: Cache-clear calls behave as `ccache_interfer_ok` requires."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exCode_loaded",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The machine reads the code from memory."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exCode_inMem",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The code is outside the data memory."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exGoodInitState",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The initial state satisfies `good_init_state`."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exBitmap_star",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The bitmap is the only word of its region."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exPanInstalled",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The program is installed."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exBase_mem",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The base address is in the source memory."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exBody_run",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `main` calls `put` with the byte 72 and returns 0."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exSourceSemantics",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The source program terminates after the one FFI call."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "propDecidable_mlString",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler compares names with a classical decision procedure. This equation lets `cbv` compute with the ordinary one."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "removeLabelsLoop_done",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `remove_labels_loop` when its first round succeeds."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "compiledOk_of_passes",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler run on the example, pass by pass."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exGlobalsAllocatable",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The program has no globals."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exampleHypotheses",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The hypotheses of the correctness theorem hold together for the example, on any target that supplies an `ExampleMachine` and compiles the program to `CompiledOk` output."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exStackFits",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The example's stack bound fits the stack."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
+    "lean_name": "exRuns",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: If `terminate success exEvents` is the only possible behaviour, the machine halts successfully after the one FFI call."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvCompiledOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler's output on the example, computed pass by pass and checked by the kernel."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvExampleMachine",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The initial machine state is as `exampleHypotheses` needs it."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvHypothesesSatisfiable",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The hypotheses of `panToTargetCompileSemanticsRiscV` hold together."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvCompileSemantics_of_hypotheses",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `panToTargetCompileSemanticsRiscV` for `CorrectnessHypotheses` and a stack that is large enough."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvExampleStackFits",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The static stack bound, 2, is below the available stack, so the resource-limit escape of the correctness theorem does not apply."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvExampleBehaviour",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The only behaviour of the machine is the source program's."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVExample.lean",
+    "lean_name": "riscvExampleRuns",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiled program, run on the L3 RISC-V model, halts successfully after one FFI call, `put` with the byte 72."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64CompiledOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler's output on the example, computed pass by pass and checked by the kernel."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64ExampleMachine",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The initial machine state is as `exampleHypotheses` needs it."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64HypothesesSatisfiable",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The hypotheses of `panToTargetCompileSemanticsX64` hold together."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64CompileSemantics_of_hypotheses",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `panToTargetCompileSemanticsX64` for `CorrectnessHypotheses` and a stack that is large enough."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64ExampleStackFits",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The static stack bound, 2, is below the available stack, so the resource-limit escape of the correctness theorem does not apply."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64ExampleBehaviour",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The only behaviour of the machine is the source program's."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Example.lean",
+    "lean_name": "x64ExampleRuns",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiled program, run on the closed x86-64 model, halts successfully after one FFI call, `put` with the byte 72."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8CompiledOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler's output on the example, computed pass by pass and checked by the kernel."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8ExampleMachine",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The initial machine state is as `exampleHypotheses` needs it."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8HypothesesSatisfiable",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The hypotheses of `panToTargetCompileSemanticsArm8` hold together."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8CompileSemantics_of_hypotheses",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `panToTargetCompileSemanticsArm8` for `CorrectnessHypotheses` and a stack that is large enough."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8ExampleStackFits",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The static stack bound, 2, is below the available stack, so the resource-limit escape of the correctness theorem does not apply."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8ExampleBehaviour",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The only behaviour of the machine is the source program's."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Example.lean",
+    "lean_name": "arm8ExampleRuns",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiled program, run on the closed ARMv8 model, halts successfully after one FFI call, `put` with the byte 72."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3CompiledOk",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiler's output on the example, computed pass by pass and checked by the kernel."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3ExampleMachine",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The initial machine state is as `exampleHypotheses` needs it."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3HypothesesSatisfiable",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The hypotheses of `panToTargetCompileSemanticsArm8L3` hold together."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3CompileSemantics_of_hypotheses",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: `panToTargetCompileSemanticsArm8L3` for `CorrectnessHypotheses` and a stack that is large enough."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3ExampleStackFits",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The static stack bound, 2, is below the available stack, so the resource-limit escape of the correctness theorem does not apply."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3ExampleBehaviour",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The only behaviour of the machine is the source program's."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Example.lean",
+    "lean_name": "arm8L3ExampleRuns",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, part of a concrete example for the compiler correctness theorem, no HOL original: The compiled program, run on the L3 ARMv8 model, halts successfully after one FFI call, `put` with the byte 72."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/CompileSemanticsWords.lean",
     "lean_name": "byteAlign_range",
     "statement_status": "no_hol_reference_pending_classification",
@@ -122050,7 +122442,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVInstanceExecutable.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-z9g67) of panToTargetCompileSemanticsRiscV with the compiler premise on the callable compileProgMaxExecutable (= compile_prog_max by compileProgMaxExecutable_eq) at pancakeBackendConf riscvBackendConfig; all other premises and the conclusion unchanged. Does not establish the CLI computes this function."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-z9g67) of panToTargetCompileSemanticsWordsRiscV with the compiler premise on the callable compileProgMaxExecutable (= compile_prog_max by compileProgMaxExecutable_eq) at pancakeBackendConf riscvBackendConfig; all other premises and the conclusion unchanged. Does not establish the CLI computes this function. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "lean_path": "Flapjack/RiscV/NativeBackendOutput.lean",
@@ -122082,7 +122474,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileProgMaxAsm.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVAsmExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-qb5v7) of panToTargetCompileSemanticsRiscV with compiler premise compileProgMaxAsmExecutable (pancakeBackendConf riscvBackendConfig) riscvConfig; other premises/conclusion unchanged. CLI interface; does not establish the CLI computes it."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-qb5v7) of panToTargetCompileSemanticsWordsRiscV with compiler premise compileProgMaxAsmExecutable (pancakeBackendConf riscvBackendConfig) riscvConfig; other premises/conclusion unchanged. CLI interface; does not establish the CLI computes it. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122090,7 +122482,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/RiscVSource.lean",
     "lean_name": "panToTargetCompileSemanticsRiscVSource",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific corollary (bead flapjack-kfgjp): RISC-V correctness for the CLI call compileProgMaxAsmExecutable pancakeRiscVBackendConfig riscvConfig (mainFirstHOL decls); compiler-input premises on mainFirstHOL decls, semantics premise/conclusion on original decls (requires a main function; via semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsRiscVAsmExecutable). Does not establish the CLI performs this call."
+    "reviewer": "Flapjack-specific corollary (bead flapjack-kfgjp): RISC-V correctness for the CLI call compileProgMaxAsmExecutable pancakeRiscVBackendConfig riscvConfig (mainFirstHOL decls); compiler-input premises on mainFirstHOL decls, semantics premise/conclusion on original decls (requires a main function; via semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsRiscVAsmExecutable). Does not establish the CLI performs this call. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122114,7 +122506,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64InstanceExecutable.lean",
     "lean_name": "panToTargetCompileSemanticsX64Executable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsX64` restated with the compiler premise on the callable `compileProgMaxExecutable` (equal to `compile_prog_max` by `compileProgMaxExecutable_eq`); every other premise and the conclusion are unchanged."
+    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsWordsX64` restated with the compiler premise on the callable `compileProgMaxExecutable` (equal to `compile_prog_max` by `compileProgMaxExecutable_eq`); every other premise and the conclusion are unchanged. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122122,7 +122514,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Source.lean",
     "lean_name": "panToTargetCompileSemanticsX64AsmExecutable",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsX64` restated with the compiler premise on the assembler-only `compileProgMaxAsmExecutable` at `pancake_backend_conf x64BackendConfig` and `x64Config`."
+    "reviewer": "Flapjack infrastructure: `panToTargetCompileSemanticsWordsX64` restated with the compiler premise on the assembler-only `compileProgMaxAsmExecutable` at `pancake_backend_conf x64BackendConfig` and `x64Config`. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122130,7 +122522,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64Source.lean",
     "lean_name": "panToTargetCompileSemanticsX64Source",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific: the x86-64 correctness theorem for the CLI's actual call, with the compiler premise on `mainFirstHOL decls` and the semantic premise and conclusion on the original declarations, via `semanticsDecls_mainFirstHOL`."
+    "reviewer": "Flapjack-specific: the x86-64 correctness theorem for the CLI's actual call, with the compiler premise on `mainFirstHOL decls` and the semantic premise and conclusion on the original declarations, via `semanticsDecls_mainFirstHOL`. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122162,7 +122554,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeSourceCorrect.lean",
     "lean_name": "x64NativeSourceCompile_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific: concrete x86-64 correctness of the parser-backed `X64.NativeSource.compile` driver, from `panToTargetCompileSemanticsX64Source`; mirrors `mips32NativeSourceCompile_correct` with the original non-configuration premises on the compiled declarations."
+    "reviewer": "Flapjack-specific: concrete x86-64 correctness of the parser-backed `X64.NativeSource.compile` driver, from `panToTargetCompileSemanticsX64Source`; mirrors `mips32NativeSourceCompile_correct` with the original non-configuration premises on the compiled declarations. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122170,7 +122562,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/X64NativeCLICorrect.lean",
     "lean_name": "x64CLIOutput_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific CLI theorem for `flapjack-compile --target=x64`: every successful `X64.NativeCLI.output format source` comes from a successful parse and `X64.NativeSource.compile` with compiled tuple (bytes, bitmaps, config), `text` the rendering of that tuple, full logical compile tuple equality at the emitted artifact, and `NativeX64Correctness parsed out`. Assembly rendering and startup/FFI stubs remain trusted (SOUNDNESS items 5 and 9)."
+    "reviewer": "Flapjack-specific CLI theorem for `flapjack-compile --target=x64`: every successful `X64.NativeCLI.output format source` comes from a successful parse and `X64.NativeSource.compile` with compiled tuple (bytes, bitmaps, config), `text` the rendering of that tuple, full logical compile tuple equality at the emitted artifact, and `NativeX64Correctness parsed out`. Assembly rendering and startup/FFI stubs remain trusted (SOUNDNESS items 5 and 9). The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,
@@ -122210,7 +122602,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeSourceCorrect.lean",
     "lean_name": "nativeSourceCompile_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific final driver theorem (bead flapjack-executed-cli-correctness): NativeSource.compile source = ok out with parse result parsed (having a main function), out.artifact = some (bytes,bitmaps,c') and stack_max = nativeSourceLogicalBound out, isRiscvMachineConfig mc and the original non-configuration premises on out.declarations ⇒ every machine behaviour relates (extend_with_resource_limit') to semanticsDecls s main (parsed.map declToHOL). Via nativeSourceCompile_full_result, compileProgAsmFast_eq_fst and compileProgMaxAsmFast_eq, semanticsDecls_mainFirstHOL and panToTargetCompileSemantics (HOL pan_to_target_compile_semantics at RISC-V). Parse/static errors and default-main case excluded; default CLI entry point separate."
+    "reviewer": "Flapjack-specific final driver theorem (bead flapjack-executed-cli-correctness): NativeSource.compile source = ok out with parse result parsed (having a main function), out.artifact = some (bytes,bitmaps,c') and stack_max = nativeSourceLogicalBound out, isRiscvMachineConfig mc and the original non-configuration premises on out.declarations ⇒ every machine behaviour relates (extend_with_resource_limit') to semanticsDecls s main (parsed.map declToHOL). Via nativeSourceCompile_full_result, compileProgAsmFast_eq_fst and compileProgMaxAsmFast_eq, semanticsDecls_mainFirstHOL and panToTargetCompileSemanticsWords at RISC-V. Parse/static errors and default-main case excluded; default CLI entry point separate. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": "cakeml/compiler/backend/backendScript.sml",
@@ -122226,7 +122618,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/NativeCLICorrect.lean",
     "lean_name": "nativeCLIOutput_correct",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack-specific default-CLI theorem (bead flapjack-native-cli-default-adapter): every successful RiscV.NativeCLI.output format source = ok (warnings, text) (the default flapjack-compile route, all modes) comes from a successful parse and NativeSource.compile with compiled tuple (bytes,bitmaps,config), text = render of that tuple (emitted code = bytes), and NativeRiscVCorrectness parsed out (the nativeSourceCompile_correct conclusion for the parsed program). P0 depth repair: additionally establishes full logical compile tuple equality at the emitted artifact and nativeSourceLogicalBound out; the default executable computes no bound."
+    "reviewer": "Flapjack-specific default-CLI theorem (bead flapjack-native-cli-default-adapter): every successful RiscV.NativeCLI.output format source = ok (warnings, text) (the default flapjack-compile route, all modes) comes from a successful parse and NativeSource.compile with compiled tuple (bytes,bitmaps,config), text = render of that tuple (emitted code = bytes), and NativeRiscVCorrectness parsed out (the nativeSourceCompile_correct conclusion for the parsed program). P0 depth repair: additionally establishes full logical compile tuple equality at the emitted artifact and nativeSourceLogicalBound out; the default executable computes no bound. The installation premise is panInstalledWords (no assumption on the first five heap words)."
   },
 {
     "hol_path": null,

@@ -26,7 +26,8 @@ open Flapjack.Compiler.Backend.X64Config Flapjack.Compiler.Encoders.X64
 
 /-- The concrete x86-64 correctness of a native driver run `out` on the parsed program
 `parsed`: the conclusion of `x64NativeSourceCompile_correct`, for every machine
-configuration, state and the original non-configuration premises. -/
+configuration, state and the original non-configuration premises, with
+`panInstalledWords` for `panInstalled`. -/
 def NativeX64Correctness (parsed : List (Decl (BitVec 64)))
     (out : X64.NativeSource.Output) : Prop :=
   ∀ {σ : Type} (mc : MachineConfig 64 X64State X64Projection)
@@ -71,7 +72,7 @@ def NativeX64Correctness (parsed : List (Decl (BitVec 64)))
       (wordSemBytesInWord : BitVec 64).toNat *
         (2 * DataToWord.maxHeapLimit 64 pancakeX64BackendConfig.dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs pancakeX64BackendConfig.stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧
