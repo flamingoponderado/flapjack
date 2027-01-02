@@ -14917,6 +14917,12 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
+run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
+  bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's filterLt/filterGt correctness (task 273).
 run_probe balanced_map_filter_correct_probeScript.sml balanced_map_filter_correct_probe.out \
   filter_lt_help_thm_typed filterLt_thm_typed filter_gt_help_thm_typed filterGt_thm_typed \

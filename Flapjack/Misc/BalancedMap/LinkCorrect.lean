@@ -61,7 +61,7 @@ theorem link2BalancedLem2 (lx l r ry : Nat)
   split_ifs at h ⊢
   all_goals omega
 
-private theorem union_assoc {α β : Type} (a b c : HolFiniteMapExact α β) :
+theorem union_assoc {α β : Type} (a b c : HolFiniteMapExact α β) :
     (a.union b).union c = a.union (b.union c) := by
   apply HolFiniteMapExact.ext_lookup
   intro q

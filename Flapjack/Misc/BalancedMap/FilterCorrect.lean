@@ -28,7 +28,7 @@ private theorem cmpLtLt {κ : Type} {cmp : κ → κ → Ordering} (hgood : good
     {x y z : κ} (h1 : cmp x y = .lt) (h2 : cmp y z = .lt) : cmp x z = .lt :=
   hgood.2.2.2.2.2.2 x y z ⟨h1, h2⟩
 
-private theorem restrictDomain_union {κ ν : Type} (cmp : κ → κ → Ordering)
+theorem restrictDomain_union {κ ν : Type} (cmp : κ → κ → Ordering)
     (lo hi : Option κ) (m1 m2 : HolFiniteMapExact (Set κ) ν) :
     restrictDomain cmp lo hi (m1.union m2) =
       (restrictDomain cmp lo hi m1).union (restrictDomain cmp lo hi m2) := by
@@ -41,7 +41,7 @@ private theorem restrictDomain_union {κ ν : Type} (cmp : κ → κ → Orderin
   · simp [hq]
 
 open Classical in
-private theorem restrictDomain_update {κ ν : Type} (cmp : κ → κ → Ordering)
+theorem restrictDomain_update {κ ν : Type} (cmp : κ → κ → Ordering)
     (hgood : goodCmp cmp) (lo hi : Option κ)
     (m : HolFiniteMapExact (Set κ) ν) (key : κ) (value : ν) :
     restrictDomain cmp lo hi (m.updateEq (keySet cmp key, value)) =
@@ -79,7 +79,7 @@ private theorem restrictDomain_update {κ ν : Type} (cmp : κ → κ → Orderi
         ite_eq_right hqk, restrictDomain_lookup]
     · rw [ite_eq_right hkey, restrictDomain_lookup]
 
-private theorem restrictDomain_empty {κ ν : Type} (cmp : κ → κ → Ordering)
+theorem restrictDomain_empty {κ ν : Type} (cmp : κ → κ → Ordering)
     (lo hi : Option κ) :
     restrictDomain cmp lo hi (HolFiniteMapExact.empty : HolFiniteMapExact (Set κ) ν) =
       HolFiniteMapExact.empty := by
@@ -90,7 +90,7 @@ private theorem restrictDomain_empty {κ ν : Type} (cmp : κ → κ → Orderin
   · simp [hq]
   · simp [hq]
 
-private theorem restrictDomain_full_upper {κ ν : Type}
+theorem restrictDomain_full_upper {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (bound key : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp key tree .gt)
     (hkey : cmp key bound = .lt ∨ cmp key bound = .eq) :
@@ -118,7 +118,7 @@ private theorem restrictDomain_full_upper {κ ν : Type}
       simp [restrictSet, optionCmp, optionCmp2, hxbound]
     rw [ite_eq_left hmem]
 
-private theorem restrictDomain_full_lower {κ ν : Type}
+theorem restrictDomain_full_lower {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (bound key : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp key tree .lt)
     (hkey : cmp bound key = .lt ∨ cmp bound key = .eq) :
@@ -145,7 +145,7 @@ private theorem restrictDomain_full_lower {κ ν : Type}
       simp [restrictSet, optionCmp, optionCmp2, hboundx]
     rw [ite_eq_left hmem]
 
-private theorem restrictDomain_none_upper {κ ν : Type}
+theorem restrictDomain_none_upper {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (bound key : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp key tree .lt)
     (hkey : cmp key bound = .gt ∨ cmp key bound = .eq) :
@@ -177,7 +177,7 @@ private theorem restrictDomain_none_upper {κ ν : Type}
       cases hxbound.symm.trans hgt
     rw [ite_eq_right hnot]
 
-private theorem restrictDomain_none_lower {κ ν : Type}
+theorem restrictDomain_none_lower {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (bound key : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp key tree .gt)
     (hkey : cmp key bound = .lt ∨ cmp key bound = .eq) :
