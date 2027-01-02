@@ -179,4 +179,111 @@ theorem doAppWithCodeErr {C F : Type} (op : ClosLang.Op) (args : List BvlSem.Val
     doApp op args { state with code := code, compile := compiler, compileOracle := oracle } = .err error :=
   doApp_withCodeErr op args state error code compiler oracle h.1 h.2 guard
 
+
+/-- Flapjack helper: an installation error persists when the replacement
+code has the same domain. Installation errors are always type errors, so the
+second disjunct of the domain guard is impossible. -/
+private theorem installErrorCodeEq {C F : Type} (args : List BvlSem.Value)
+    (state : Flapjack.Compiler.Backend.BvlSem.State C F)
+    (error : ErrorResult BvlSem.Value) (code : Spt (Nat × Bvl.Exp))
+    (run : doInstall args state = .err error)
+    (guard : sptDomain code = sptDomain state.code ∨ error ≠ .abort .typeError) :
+    doInstall args { state with code := code } = .err error := by
+  have errType : error = .abort .typeError := by
+    unfoldSplit doInstall
+    aesop
+  subst error
+  rcases guard with same | notType
+  · have lookupNone (key : Nat) :
+        sptLookup key code = none ↔ sptLookup key state.code = none := by
+      have hdom : sptDomain code key ↔ sptDomain state.code key := by
+        rw [same]
+      unfold sptDomain at hdom
+      cases h1 : sptLookup key code with
+      | none =>
+        cases h2 : sptLookup key state.code with
+        | none => simp
+        | some _ => simp [h1, h2] at hdom
+      | some _ =>
+        cases h2 : sptLookup key state.code with
+        | none => simp [h1, h2] at hdom
+        | some _ => simp
+    cases args with
+    | nil => simp [doInstall]
+    | cons v1 rest =>
+      cases rest with
+      | nil => simp [doInstall]
+      | cons v2 rest2 =>
+        cases rest2 with
+        | cons v3 rest3 => simp [doInstall]
+        | nil =>
+          cases hbytes : valueToBytes v1 with
+          | none => simp [doInstall, hbytes]
+          | some bytes =>
+            cases hwords : valueToWords v2 with
+            | none => simp [doInstall, hbytes, hwords]
+            | some data =>
+              cases horacle : state.compileOracle 0 with
+              | mk cfg progs =>
+                simp only [doInstall, hbytes, hwords, horacle] at run ⊢
+                have disjEq :
+                    ((∀ entry ∈ progs, sptLookup entry.1 code = none) ∧
+                      (progs.map Prod.fst).Nodup) ↔
+                    ((∀ entry ∈ progs, sptLookup entry.1 state.code = none) ∧
+                      (progs.map Prod.fst).Nodup) := by
+                  constructor
+                  · intro h
+                    exact ⟨fun entry hm => (lookupNone entry.1).1 (h.1 entry hm), h.2⟩
+                  · intro h
+                    exact ⟨fun entry hm => (lookupNone entry.1).2 (h.1 entry hm), h.2⟩
+                simp only [disjEq]
+                by_cases disjState :
+                    (∀ entry ∈ progs, sptLookup entry.1 state.code = none) ∧
+                      (progs.map Prod.fst).Nodup
+                · simp only [disjState] at run ⊢
+                  cases hcompile : state.compile cfg progs with
+                  | none => simp [hcompile] at run ⊢
+                  | some comp =>
+                    obtain ⟨bytes', data', cfg'⟩ := comp
+                    cases progs with
+                    | nil => simp [hcompile] at run ⊢
+                    | cons progsHead progsTail =>
+                      obtain ⟨key, entry⟩ := progsHead
+                      simp only [hcompile] at run ⊢
+                      by_cases ok : bytes = bytes' ∧ data = data' ∧
+                          (state.compileOracle (0 + 1)).fst = cfg'
+                      · simp [ok] at run ⊢
+                        exact run
+                      · simp [ok] at run ⊢
+                · simp only [disjState] at run ⊢
+                  exact run
+  · exact (notType rfl).elim
+
+/-- Errors persist when the replacement code has the same domain, including
+installation. Length note: HOL is 21 lines (135-155), Lean theorem is 20 lines
+plus the 78-line private installation helper (98 total, about 4.7x, disclosed
+over 2x). -/
+@[hol "cakeml/compiler/backend/semantics/bvlPropsScript.sml" "do_app_with_code_err"
+  (fmap_as_finite_support := [refs])]
+theorem doAppWithCodeErrDomain {C F : Type} (op : ClosLang.Op) (args : List BvlSem.Value)
+    (state : Flapjack.Compiler.Backend.BvlSem.State C F) (error : ErrorResult BvlSem.Value)
+    (code : Spt (Nat × Bvl.Exp)) (run : doApp op args state = .err error)
+    (guard : sptDomain code = sptDomain state.code ∨ error ≠ .abort .typeError) :
+    doApp op args { state with code := code } = .err error := by
+  by_cases install : op = .install
+  · subst op
+    simp only [doApp] at run ⊢
+    exact installErrorCodeEq args state error code run guard
+  · have guard' : (∀ key, sptDomain code key → sptDomain state.code key) ∨
+        error ≠ .abort .typeError := by
+        rcases guard with same | notType
+        · left
+          intro key present
+          rw [← same]
+          exact present
+        · exact Or.inr notType
+    have preserved := doApp_withCodeErr op args state error code state.compile
+      state.compileOracle run install guard'
+    simpa using preserved
+
 end Flapjack.Compiler.Backend.BvlProps

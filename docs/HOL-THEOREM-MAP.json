@@ -131575,7 +131575,20 @@
   "reviewer": "Compared the full typed HOL implication in bvl_sem_values_probe.out. The error and non-Install conjunction, replacement-domain subset of source-domain or non-type-error condition, same error conclusion and three replacement fields agree. sptDomain is the sparse-tree lookup domain; the local canonical witness covers refs only. Compiler and FFI types remain independent, and doApp inherits the floating-point real-carrier assumptions. Inherits the reals_as_rational_cuts assumption through its dependencies."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bvlPropsScript.sml",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BvlProps/ApplyCode.lean",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+    "refs"
+  ],
+  "inherits_reals_as_rational_cuts": true,
+  "hol_name": "do_app_with_code_err",
+  "lean_name": "doAppWithCodeErrDomain",
+  "reviewer": "Compared the full typed HOL implication in bvl_props_typed_probe.out (do_app_with_code_err_typed). HOL binds op, vs, s, e, c and has the run equation premise do_app op vs s = Rerr e and the disjunction premise domain c = domain s.code or e not Rabort Rtype_error, concluding do_app op vs (s with code := c) = Rerr e. Lean keeps that binder order and both premises, renders domain equality as sptDomain equality, replaces only code in the state, and keeps the same error conclusion. The installation case uses the private helper installErrorCodeEq (HOL's do_install_def case) and the non-install case reuses doApp_withCodeErr under the subset direction; the local canonical witness covers refs only and the closure inherits reals_as_rational_cuts through doApp. Length note: HOL is 21 lines (135-155), Lean theorem is 20 lines plus the 78-line private installation helper (98 total, about 4.7x, disclosed over 2x)."
+},
+{
   "hol_path": "cakeml/compiler/backend/proofs/bvl_inlineProofScript.sml",
+  "hol_name": "do_app_lemma",
   "hol_name": "do_app_lemma",
   "hol_line": 30,
   "lean_path": "Flapjack/Compiler/Backend/BvlInline/Proofs/ApplySimulation.lean",
