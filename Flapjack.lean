@@ -5203,6 +5203,7 @@ import Flapjack.Misc.BalancedMap.InvariantSemantics
 import Flapjack.Misc.BalancedMap.LookupSemantics
 import Flapjack.Misc.BalancedMap.RotationAux
 import Flapjack.Misc.BalancedMap.Membership
+import Flapjack.Misc.BalancedMap.CoreSemantics
 import Flapjack.Misc.BalancedMap.BalanceArithmetic
 import Flapjack.Compiler.Backend.WordToStack.ProductionFlatCodec
 import Flapjack.Compiler.Backend.WordToStack.Proofs.ConstantInstruction

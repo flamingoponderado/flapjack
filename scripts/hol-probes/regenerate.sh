@@ -14937,6 +14937,13 @@ run_probe balanced_map_prelim_typed_probeScript.sml balanced_map_prelim_typed_pr
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for the balanced_map core theorem group.
+run_probe balanced_map_core_theorems_typed_probeScript.sml \
+  balanced_map_core_theorems_typed_probe.out \
+  member_thm_typed empty_thm_typed singleton_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's hedgeUnion and union correctness (task 273).
 run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_probe.out \
   bounded_all_def_typed hedgeUnion_thm_typed union_thm_typed lookup_union_typed \

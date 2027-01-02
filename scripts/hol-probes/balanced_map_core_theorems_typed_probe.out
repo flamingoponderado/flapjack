@@ -1,0 +1,3 @@
+member_thm_typed=∀(cmp :α -> α -> ordering) (k :α) (t :(α, β) balanced_map). good_cmp cmp ∧ invariant cmp t ⇒ (member cmp k t ⇔ key_set cmp k ∈ FDOM (to_fmap cmp t))
+empty_thm_typed=∀(cmp :α -> α -> ordering). invariant cmp (empty :(α, β) balanced_map) ∧ to_fmap cmp (empty :(α, γ) balanced_map) = (FEMPTY :(α -> bool) |-> γ)
+singleton_thm_typed=∀(cmp :α -> α -> ordering) (k :α) (v :β). invariant cmp (singleton k v) ∧ to_fmap cmp (singleton k v) = (FEMPTY :(α -> bool) |-> β)⟨key_set cmp k ↦ v⟩

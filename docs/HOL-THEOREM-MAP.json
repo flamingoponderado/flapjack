@@ -183886,5 +183886,35 @@
   "lean_name": "ifSomeNoneEq",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against if_some_none_eq_typed in scripts/hol-probes/balanced_map_prelim_typed_probe.out (balanced_mapScript.sml:2547-2552): HOL quantifies b1 x1 b2 x2 and states (if b1 then SOME x1 else NONE) = (if b2 then SOME x2 else NONE) iff (b1 = b2) ∧ (b1 ∧ b2 ⇒ x1 = x2). Lean keeps the binder order b1, x1, b2, x2 with Bool conditions and an arbitrary element type α, renders SOME/NONE as some/none, HOL's Bool equality as b1 = b2 and the Bool conjunction/implication as b1 = true ∧ b2 = true → x1 = x2. No carrier qualifier applies: Option and Bool are the direct HOL correspondents. Length note: HOL is 6 lines (2547-2552); Lean is 13 lines (about 2.2x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "member_thm",
+  "hol_line": 974,
+  "lean_path": "Flapjack/Misc/BalancedMap/Membership.lean",
+  "lean_name": "memberThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against member_thm_typed in scripts/hol-probes/balanced_map_core_theorems_typed_probe.out (balanced_mapScript.sml:974-985): HOL quantifies cmp, k, t, assumes one conjunction good_cmp cmp ∧ invariant cmp t, and concludes member cmp k t iff key_set cmp k ∈ FDOM (to_fmap cmp t). Lean keeps the binder order cmp, key, tree and the single grouped premise, renders the Bool membership as member cmp key tree = true, key_set by keySet, FDOM by the canonical domain and to_fmap as the observation of the reviewed producer BalancedMap.toFmap. The proof uses the tagged member_eq_lookup and lookup_thm and cases on the canonical lookup. Length note: HOL is 12 lines (974-985); Lean is 8 lines (0.7x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "empty_thm",
+  "hol_line": 987,
+  "lean_path": "Flapjack/Misc/BalancedMap/CoreSemantics.lean",
+  "lean_name": "emptyThm",
+  "statement_status": "reviewed_fmap_as_finite_support_empty",
+  "fmap_as_finite_support_empty": true,
+  "reviewer": "Source comparison against empty_thm_typed in scripts/hol-probes/balanced_map_core_theorems_typed_probe.out (balanced_mapScript.sml:987-991): HOL quantifies cmp only and states invariant cmp empty ∧ to_fmap cmp empty = FEMPTY, with independent payload types β for the invariant tree and γ for the semantic map. Lean keeps both independent payload types and both conjuncts, renders FEMPTY by the canonical HolFiniteMapExact.empty constant (recorded by fmap_as_finite_support_empty) and checks the empty-carrier witness holFmapAsFiniteSupportEmptyWitness_emptyThm stating its lookup is none. to_fmap is the reviewed balanced-map producer. No hypothesis is added. Length note: HOL is 5 lines (987-991); Lean is 7 lines plus the 2-line empty witness, 9 lines total (about 1.8x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "singleton_thm",
+  "hol_line": 993,
+  "lean_path": "Flapjack/Misc/BalancedMap/CoreSemantics.lean",
+  "lean_name": "singletonThm",
+  "statement_status": "reviewed_fmap_as_finite_support_empty",
+  "fmap_as_finite_support_empty": true,
+  "reviewer": "Source comparison against singleton_thm_typed in scripts/hol-probes/balanced_map_core_theorems_typed_probe.out (balanced_mapScript.sml:993-1000): HOL quantifies cmp, k, v and states invariant cmp (singleton k v) ∧ to_fmap cmp (singleton k v) = FEMPTY |+ (key_set cmp k, v). Lean keeps the binder order cmp, key, value and both conjuncts, renders FEMPTY by the canonical HolFiniteMapExact.empty constant (recorded by fmap_as_finite_support_empty), the update by updateEq (classical equality supplying HOL's total = without an extra binder, matching to_fmap's own update) and key_set by keySet. The same-module empty witness holFmapAsFiniteSupportEmptyWitness_singletonThm states the constant's lookup is none; to_fmap is the reviewed producer. Length note: HOL is 8 lines (993-1000); Lean is 15 lines plus the 2-line empty witness, 17 lines total (about 2.1x, disclosed over 2x)."
 }
 ]

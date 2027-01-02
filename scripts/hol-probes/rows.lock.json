@@ -85,6 +85,7 @@
     {"bytes": 726, "out": "balanced_map_cardinality_correct_probe.out", "rows": 14, "sha256": "1fa9a92252e30b98bcdcc24971d3abcb8ef5d557bdb33e94fa19ee26b6602bba"},
     {"bytes": 2180, "out": "balanced_map_compare_submap_typed_probe.out", "rows": 5, "sha256": "922fe7a2d522fa53a2dd997d00cf6cc74097a8e61713cf8a42fab00e722acf67"},
     {"bytes": 637, "out": "balanced_map_core_probe.out", "rows": 14, "sha256": "47179c9717b562452997b489ace337d08d9cbbb1332ac76280c8492572483101"},
+    {"bytes": 540, "out": "balanced_map_core_theorems_typed_probe.out", "rows": 3, "sha256": "3e0d727e8d222fc4abfb772635eee2868826328316e120d2dfe6f86335f4d48e"},
     {"bytes": 707, "out": "balanced_map_core_types_probe.out", "rows": 2, "sha256": "6216d0ac5dc90aa71ba01b34cbce0dc3147bca8e24eabd5c8cb7483442bbc719"},
     {"bytes": 2287, "out": "balanced_map_definition_fixtures_probe.out", "rows": 28, "sha256": "d6a61afbc1de18bb42df1169b31c44dd0058702e138fac742e0d002c3a76c752"},
     {"bytes": 3977, "out": "balanced_map_delete_probe.out", "rows": 9, "sha256": "a625cf43451a88e7fc886176887cc9bfa764ec0eb477ec7d565b3c44be0352c4"},
