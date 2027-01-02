@@ -121162,6 +121162,70 @@
 {
     "hol_path": null,
     "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8Source.lean",
+    "lean_name": "panToTargetCompileSemanticsArm8Source",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: the L3 ARMv8 corollary panToTargetCompileSemanticsWordsArm8L3 with the compiler premise on the callable assembler-only compiler at the executed arm8Config and mainFirstHOL decls, and the semantics of the original decls."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeSourceCorrect.lean",
+    "lean_name": "arm8NativeSourceCompileDeclarations_eq",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: Arm8.NativeSource.compileDeclarations is the first projection of compileProgMaxAsmExecutable with the executed symbol table."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeSourceCorrect.lean",
+    "lean_name": "arm8NativeSourceCompile_ok",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: a successful Arm8.NativeSource.compile comes from a successful parse and static check and records mainFirstHOL of the parsed declarations."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeSourceCorrect.lean",
+    "lean_name": "arm8NativeSourceCompile_failedPremises",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: the declarations and failed premises recorded by a successful Arm8.NativeSource.compile are those of the parsed program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeSourceCorrect.lean",
+    "lean_name": "arm8NativeSourceCompile_full_result",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: every Arm8.NativeSource.compile artifact relates to the full logical compiler result with its logical stack bound."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeSourceCorrect.lean",
+    "lean_name": "arm8NativeSourceCompile_correct",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: concrete correctness of the parser-backed ARMv8 driver over the L3 model, with the original non-configuration premises on the compiled declarations and panInstalledWords for pan_installed."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean",
+    "lean_name": "arm8CLIOutput_correct",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: ARMv8 command-line correctness over the L3 model: every successful Arm8.NativeCLI.output prints the rendering of a compiled tuple that satisfies NativeArm8Correctness for the parsed program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean",
+    "lean_name": "arm8CLIOutput_correct_of_noWarning",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only, no HOL original: ARMv8 command-line correctness for a run that prints no source-premise warning; arm8CLIOutput_correct without the premises on the source program."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/Example.lean",
     "lean_name": "getByte_append",
     "statement_status": "no_hol_reference_pending_classification",

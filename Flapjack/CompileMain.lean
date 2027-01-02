@@ -15,25 +15,16 @@ The theorem identifies the rendering of the compiled tuple, not correctness of a
 rendering or startup installation. Assembly is the default and `--assembly` is retained as
 a compatibility alias for `--pancake`.
 A leading `--target=arm8` selects the ARMv8 (AArch64) backend,
-`Arm8.NativeSource.compile`, whose successful output is identified by
-`Arm8.NativeCLI.output_ok`.  A leading `--target=x64` selects the x86-64
-backend, `X64.NativeSource.compile`, whose successful output `x64CLIOutput_correct`
-connects to source correctness via `X64.NativeCLI.output_ok`.  The removed
-`--target=mips32` route is rejected with an unsupported-target error.  The ARMv8
-target proves `encoderCorrect arm8Target`
-for the closed ARMv8 model in `Flapjack/Compiler/Encoders/Arm8/Machine/` and
-instantiates the Pancake-to-machine-code theorem there; that model covers the
-emitted instruction subset.  The same target also proves
-`arm8EncoderCorrectL3 : encoderCorrect arm8TargetL3` over the L3
-`arm8_state`/`NextStateARM8` model in
-`Flapjack/Compiler/Encoders/Arm8/L3/CorrectnessEncoding/Complete.lean`, and
-`panToTargetCompileSemanticsArm8L3` in
-`Flapjack/Pancake/Proofs/PanToTarget/Arm8L3Instance.lean` instantiates the
-Pancake-to-target theorem at that L3 configuration.  Those L3 theorems are about
-the logical `compile_prog_max`; the executed `--target=arm8` driver runs the
-computable `arm8Config` (the encoder-only configuration in
-`Arm8/Configuration.lean`, not the closed machine model), and no theorem yet
-connects its output to the L3 result.
+`Arm8.NativeSource.compile`, whose successful output `arm8CLIOutput_correct`
+connects to source correctness via `Arm8.NativeCLI.output_ok`.  A leading `--target=x64`
+selects the x86-64 backend, `X64.NativeSource.compile`, whose successful output
+`x64CLIOutput_correct` connects to source correctness via `X64.NativeCLI.output_ok`.
+The removed `--target=mips32` route is rejected with an unsupported-target error.
+The ARMv8 theorem is about CakeML's L3 `arm8_state`/`NextStateARM8` model
+(`arm8EncoderCorrectL3`, `panToTargetCompileSemanticsWordsArm8L3`).  The driver runs the
+computable `arm8Config` of `Arm8/Configuration.lean`, which `arm8Config_eq` proves equal to
+`arm8ConfigL3`, the configuration of that theorem.  The repository also has a theorem for a
+closed ARMv8 model of the emitted instruction subset; the driver's theorem does not use it.
 -/
 
 namespace Flapjack

@@ -228,8 +228,6 @@ follow-ups, not required for this port:
   checked refinement from the closed model — remains open and is tracked in
   #1238. `docs/SOUNDNESS.md` item 11 records that the parity evidence covers
   emitted bytes only and cannot establish that connection.
-* `--target=arm8` still stops at `Arm8.NativeCLI.output_ok`; an `arm8CLIOutput_correct`
-  would need the ARMv8 analogue of `X64Source.lean` and `X64NativeSourceCorrect.lean`.
 * Rebuild `cakeml/developers/bin/cake` from the pinned submodule revision so
   parity runs without the `/var/tmp` binary. This needs HOL4 built from the
   `HOL` submodule, not the unrelated `~/HOL` install.

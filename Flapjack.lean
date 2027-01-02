@@ -5304,6 +5304,10 @@ import Flapjack.Pancake.Proofs.PanToTarget.Arm8Instance
 import Flapjack.Pancake.Proofs.PanToTarget.Arm8Example
 import Flapjack.Pancake.Proofs.PanToTarget.Arm8L3Instance
 import Flapjack.Pancake.Proofs.PanToTarget.Arm8L3Example
+import Flapjack.Compiler.Encoders.Arm8.L3.Executable.ConfigurationEq
+import Flapjack.Pancake.Proofs.PanToTarget.Arm8Source
+import Flapjack.Pancake.Proofs.PanToTarget.Arm8NativeSourceCorrect
+import Flapjack.Pancake.Proofs.PanToTarget.Arm8NativeCLICorrect
 import Flapjack.Compiler.Encoders.X64.Encode
 import Flapjack.Compiler.Encoders.X64.Target
 import Flapjack.Compiler.Backend.X64Config.Names
