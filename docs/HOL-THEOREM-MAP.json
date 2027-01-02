@@ -183374,7 +183374,7 @@
   "lean_name": "hedgeUnionThm",
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap", "Flapjack.Misc.BalancedMap.restrictDomain"],
-  "reviewer": "Source comparison against hedgeUnion_thm_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2708-2826): explicit cmp, blo, bhi, t1, t2; one conjunction premise good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2 ∧ bounded_all cmp blo bhi t1 ∧ bounded_root cmp blo bhi t2; conclusions invariant cmp (hedgeUnion cmp blo bhi t1 t2) and to_fmap cmp (hedgeUnion cmp blo bhi t1 t2) = restrict_domain cmp blo bhi (to_fmap cmp t1 ⊌ to_fmap cmp t2). Lean keeps the same binder order, single premise and conclusions, renders the union with HolFiniteMapExact.union, and lists the reviewed toFmap and restrictDomain producers in the observation qualifier. The named HOL local proof helpers (restrict_domain_partition, restrict_domain_union_swap, restrict_domain_extend, restrict_domain_combine, bounded_all_shrink1/2, bounded_restrict_id, restrict_domain_empty, bounded_all_NONE) have their own tagged rows and captures, while the remaining Flapjack-only support lemmas stay untagged. Length note: HOL is 119 lines (2708-2826); Lean is 1063 lines for the helper block and theorem (about 8.9x, disclosed over 2x)."
+  "reviewer": "Source comparison against hedgeUnion_thm_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2708-2826): explicit cmp, blo, bhi, t1, t2; one conjunction premise good_cmp cmp ∧ invariant cmp t1 ∧ invariant cmp t2 ∧ bounded_all cmp blo bhi t1 ∧ bounded_root cmp blo bhi t2; conclusions invariant cmp (hedgeUnion cmp blo bhi t1 t2) and to_fmap cmp (hedgeUnion cmp blo bhi t1 t2) = restrict_domain cmp blo bhi (to_fmap cmp t1 ⊌ to_fmap cmp t2). Lean keeps the same binder order, single premise and conclusions, renders the union with HolFiniteMapExact.union, and lists the reviewed toFmap and restrictDomain producers in the observation qualifier. The named HOL local proof helpers (restrict_domain_partition, restrict_domain_union_swap, restrict_domain_extend, restrict_domain_combine, bounded_all_shrink1/2, bounded_restrict_id, restrict_domain_empty, bounded_all_NONE) have their own tagged rows and captures, while the remaining Flapjack-only support lemmas stay untagged. Length note: HOL is 119 lines (2708-2826); Lean is 1104 lines for the helper block and theorem (about 9.3x, disclosed over 2x)."
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
@@ -183532,5 +183532,15 @@
   "lean_name": "boundedAll_none",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against bounded_all_NONE_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2828-2832): explicit cmp, t and conclusion bounded_all cmp NONE NONE t. Lean keeps the binder order and conclusion over the exact Map and Option carriers with no extra premises. Length note: HOL is 5 lines (2828-2832); Lean is 9 lines (about 1.8x, under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "restrict_domain_FMERGE_WITH_KEY",
+  "hol_line": 2164,
+  "lean_path": "Flapjack/Misc/BalancedMap/UnionCorrect.lean",
+  "lean_name": "restrictDomain_fmergeWithKey",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison against restrict_domain_FMERGE_WITH_KEY_typed in balanced_map_union_correct_probe.out (balanced_mapScript.sml:2164-2171): binder order cmp, lo, hi, f, m1, m2 and the equality distributing restrict_domain through FMERGE_WITH_KEY, with the same two input maps and combined-value callback f. Lean keeps the binder order and equality, rendering FMERGE_WITH_KEY by the reviewed fmergeWithKey and restrict_domain by the reviewed restrictDomain; same-module codec witnesses cover both m1 and m2 parameters. Length note: HOL is 8 lines (2164-2171); Lean is 38 lines including the two parameter witnesses (about 4.8x, disclosed over 2x)."
 }
 ]

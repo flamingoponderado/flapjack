@@ -14926,6 +14926,7 @@ run_probe balanced_map_union_correct_probeScript.sml balanced_map_union_correct_
   restrict_domain_extend_typed restrict_domain_combine_typed \
   bounded_all_shrink1_typed bounded_all_shrink2_typed bounded_restrict_id_typed \
   restrict_domain_empty_typed bounded_all_NONE_typed \
+  restrict_domain_FMERGE_WITH_KEY_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 

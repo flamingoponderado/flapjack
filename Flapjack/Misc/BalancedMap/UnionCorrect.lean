@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Misc.BalancedMap.FilterCorrect
+public import Flapjack.FiniteMap.FmergeWithKey
 
 @[expose] public section
 
@@ -14,6 +15,7 @@ Ports `bounded_all_def`, `Theorem hedgeUnion_thm`, `Theorem union_thm`,
 
 namespace Flapjack.Misc.BalancedMap
 open FiniteMap.Comparison
+open Flapjack.HolFiniteMapExact
 
 /-- HOL `bounded_all_def`: every nonempty root lies inside the bounds,
     recursively on both subtrees. -/
@@ -773,10 +775,49 @@ theorem restrictDomain_combine {κ ν : Type} (cmp : κ → κ → Ordering)
       rw [restrictDomain_lookup, ite_eq_right hk2not]
     rw [HolFiniteMapExact.lookup_union, h1, h2, h3]
 
+/-- Canonical-map witness for the first `restrict_domain_FMERGE_WITH_KEY`
+parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_fmergeWithKey_m1
+    {κ ν : Type} (m1 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m1) m1.finiteSupport = m1 := by
+  cases m1
+  rfl
+
+/-- Canonical-map witness for the second `restrict_domain_FMERGE_WITH_KEY`
+parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_restrictDomain_fmergeWithKey_m2
+    {κ ν : Type} (m2 : HolFiniteMapExact (Set κ) ν) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m2) m2.finiteSupport = m2 := by
+  cases m2
+  rfl
+
+/-- HOL `restrict_domain_FMERGE_WITH_KEY`: restriction distributes through
+`FMERGE_WITH_KEY`.
+Length note: HOL is 8 lines (2164-2171). Lean is 38 lines including the two
+parameter witnesses (about 4.8x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
+  "restrict_domain_FMERGE_WITH_KEY"
+  (fmap_as_finite_support_parameters := [m1, m2])]
+theorem restrictDomain_fmergeWithKey {κ ν : Type}
+    (cmp : κ → κ → Ordering) (lo hi : Option κ)
+    (f : Set κ → ν → ν → ν)
+    (m1 : HolFiniteMapExact (Set κ) ν) (m2 : HolFiniteMapExact (Set κ) ν) :
+    restrictDomain cmp lo hi (fmergeWithKey f m1 m2) =
+      fmergeWithKey f (restrictDomain cmp lo hi m1)
+        (restrictDomain cmp lo hi m2) := by
+  apply HolFiniteMapExact.ext_lookup
+  intro q
+  by_cases hq : q ∈ Set.image (keySet cmp) (restrictSet cmp lo hi)
+  · rw [restrictDomain_lookup, ite_eq_left hq, flookupFmergeWithKey,
+      flookupFmergeWithKey]
+    simp only [restrictDomain_lookup, hq, ite_true]
+  · rw [restrictDomain_lookup, ite_eq_right hq, flookupFmergeWithKey]
+    simp [restrictDomain_lookup, hq]
+
 /-- HOL `hedgeUnion_thm`: the recursive merge preserves the invariant and
 represents the restricted union of the semantic maps.
-Length note: HOL is 119 lines (2708-2826). Lean is 1063 lines for the
-helper block and this theorem (about 8.9x, disclosed over 2x). -/
+Length note: HOL is 119 lines (2708-2826). Lean is 1104 lines for the
+helper block and this theorem (about 9.3x, disclosed over 2x). -/
 @[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml"
   "hedgeUnion_thm"
   (fmap_as_finite_support_result_observations :=

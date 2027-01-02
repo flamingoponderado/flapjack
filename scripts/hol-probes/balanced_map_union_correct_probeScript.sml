@@ -104,3 +104,9 @@ val _ = emit_term "restrict_domain_empty_typed" ``good_cmp cmp ==>
 
 val _ = emit_term "bounded_all_NONE_typed" ``!cmp t.
   bounded_all cmp NONE NONE t``;
+
+val _ = emit_term "restrict_domain_FMERGE_WITH_KEY_typed"
+  ``!cmp lo hi f m1 m2.
+  restrict_domain cmp lo hi (FMERGE_WITH_KEY f m1 m2) =
+    FMERGE_WITH_KEY f (restrict_domain cmp lo hi m1)
+      (restrict_domain cmp lo hi m2)``;
