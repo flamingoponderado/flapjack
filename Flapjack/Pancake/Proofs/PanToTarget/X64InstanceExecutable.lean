@@ -9,7 +9,7 @@ public import Flapjack.Pancake.Proofs.PanToTarget.ExecutableCompileProgMax
 /-!
 # The x86-64 Pancake theorem against the callable compiler
 
-`panToTargetCompileSemanticsX64` restated with its compiler premise on the callable
+`panToTargetCompileSemanticsWordsX64` restated with its compiler premise on the callable
 `compileProgMaxExecutable` (proved equal to `compile_prog_max` by
 `compileProgMaxExecutable_eq`), at Pancake's configuration
 `pancake_backend_conf x64BackendConfig`. A driver that runs this function obtains the
@@ -25,7 +25,7 @@ open Flapjack.Compiler.Backend.BackendProof Flapjack.Basis.Pure.MlString
 open Flapjack.Pancake.PanLang Flapjack.SemanticsPropsHOL
 open Flapjack.Compiler.Backend.X64Config Flapjack.Compiler.Encoders.X64
 
-/-- `panToTargetCompileSemanticsX64` with the callable `compileProgMaxExecutable` as the
+/-- `panToTargetCompileSemanticsWordsX64` with the callable `compileProgMaxExecutable` as the
 compiler premise; every other premise and the conclusion are unchanged
 (Flapjack-specific corollary; no HOL original). -/
 theorem panToTargetCompileSemanticsX64Executable {σ : Type}
@@ -71,7 +71,7 @@ theorem panToTargetCompileSemanticsX64Executable {σ : Type}
         (2 * DataToWord.maxHeapLimit 64
           (Flapjack.Compiler.pancakeBackendConf x64BackendConfig).dataConf - 1) ∧
     s.ffi = ffi ∧ mc.target.config.bigEndian = s.be ∧
-    panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+    panInstalledWords bytes cbspace bitmaps data_sp c'.labConf.ffiNames
       (heapRegs (Flapjack.Compiler.pancakeBackendConf x64BackendConfig).stackConf.regNames)
       mc c'.labConf.shmemExtra ms (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
     start = ofString "main" ∧
@@ -83,7 +83,7 @@ theorem panToTargetCompileSemanticsX64Executable {σ : Type}
         (fun b' => b' = PanSemStateFiniteExact.semanticsDecls s start pan_code) b := by
   intro hmc ⟨hcomp, rest⟩
   rw [compileProgMaxExecutable_eq] at hcomp
-  exact panToTargetCompileSemanticsX64 mc pan_code bytes bitmaps c' stack_max s ms
+  exact panToTargetCompileSemanticsWordsX64 mc pan_code bytes bitmaps c' stack_max s ms
     globals_size heap_len adj_ptr2 adj_ptr4 ffi cbspace data_sp start hmc ⟨hcomp, rest⟩
 
 end Flapjack.Pancake.Proofs.PanToTarget
