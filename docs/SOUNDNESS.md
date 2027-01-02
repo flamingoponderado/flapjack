@@ -413,6 +413,13 @@ The following are open review or verification obligations:
       not the HOL `x64_encoder_correct` theorem. No `@[hol]` tag is claimed for
       any declaration in the machine model, and no `reviewed_*` row for it is
       present in `docs/HOL-THEOREM-MAP.json`.
+    - **Forms that CakeML does not emit.** The model also has `cmp byte
+      [base+disp], imm8`, `cmp reg, qword [base+disp]`, `cmp qword
+      [base+disp], reg` and `mov qword [base+disp], imm32`. Their clauses in
+      `decode` and `execInsn` follow the Intel manual and are trusted like the
+      rest of the model. `Flapjack/Test/X64Hardware.lean` compares them with the
+      processor on examples, which is a test and not a proof. `docs/X64.md` lists
+      what the clauses say and what they leave out.
 
 ## Stack bounds and liveness
 

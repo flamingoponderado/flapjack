@@ -51,6 +51,18 @@ def subFlags (a b : BitVec 64) : X64Flags :=
     sf := r.msb
     of := decide (r.toInt ≠ a.toInt - b.toInt) }
 
+/-- The flags produced by a subtraction of bytes: carry, sign and overflow are
+those of the eight-bit result.  Intel SDM vol. 2B, "SUB—Subtract", and vol. 1,
+section 3.4.3.1 "Status Flags". -/
+def subFlags8 (a b : BitVec 8) : X64Flags :=
+  let r := a - b
+  { cf := decide (a.toNat < b.toNat)
+    pf := parityByte (r.setWidth 64)
+    af := decide (a.toNat % 16 < b.toNat % 16)
+    zf := r = 0
+    sf := r.msb
+    of := decide (r.toInt ≠ a.toInt - b.toInt) }
+
 /-- The flags produced by a logical operation (`and`, `or`, `xor`, `test`). -/
 def logicFlags (r : BitVec 64) : X64Flags :=
   { cf := false, pf := parityByte r, af := false, zf := r = 0, sf := r.msb, of := false }
@@ -335,6 +347,18 @@ noncomputable def execInsn (i : X64Insn) (len : Nat) (s : X64State) : X64State :
   | .lea sz dst disp =>
       writeRegSized sz dst (s.pc + BitVec.ofNat 64 len + disp) s
   | .sse op => execSSE op s
+  -- Intel SDM vol. 2A, "CMP—Compare Two Operands": `temp := SRC1 - SignExtend(SRC2)`,
+  -- with the flags of `SUB` at the operand size; no operand is written.
+  | .cmpMI8 base disp imm =>
+      let a := s.mem (readReg s base + disp)
+      { s with flags := subFlags8 a (imm.setWidth 8) }
+  | .cmpRM64 reg base disp =>
+      { s with flags := subFlags (readReg s reg) (readMemN s 8 (readReg s base + disp)) }
+  | .cmpMR64 base disp reg =>
+      { s with flags := subFlags (readMemN s 8 (readReg s base + disp)) (readReg s reg) }
+  -- Intel SDM vol. 2B, "MOV—Move": `DEST := SRC`, no flags are affected.  The
+  -- four-byte immediate is sign-extended to 64 bits, which `decode` has done.
+  | .movMI64 base disp imm => writeMemN s 8 (readReg s base + disp) imm
 
 /-- One closed-model step: fetch and decode at RIP, execute, and advance or
 branch.  A failed decode sets `failed`; a failed state stays failed. -/

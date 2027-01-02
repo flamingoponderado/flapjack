@@ -1836,13 +1836,175 @@ theorem decodeNoRex_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Na
       exact decodeRex_congr_upto r r' _ _ _ i len hd h
     · simp at hd
 
+/-- `rexBits` reads only the first byte. -/
+theorem rexBits_congr (r r' : Nat → BitVec 8) (h : r 0 = r' 0) : rexBits r = rexBits r' := by
+  unfold rexBits; rw [h]
+
+/-- The opcode is the first byte or the second. -/
+theorem rexBits_off_le (r : Nat → BitVec 8) : (rexBits r).1 ≤ 1 := by
+  unfold rexBits; dsimp only; split <;> simp
+
+/-- The reported length covers the operand, and only bytes below it are read. -/
+theorem memFormOfOpcode_congr_upto (r r' : Nat → BitVec 8) (opcode : Nat) (rexW : Bool)
+    (ext reg base : Nat) (disp : BitVec 64) (next : Nat) (i : X64Insn) (len : Nat)
+    (hd : memFormOfOpcode r opcode rexW ext reg base disp next = some (i, len)) :
+    next ≤ len ∧ ((∀ j, j < len → r j = r' j) →
+      memFormOfOpcode r' opcode rexW ext reg base disp next = some (i, len)) := by
+  unfold memFormOfOpcode at hd ⊢
+  split at hd
+  · simp_all
+  · simp_all
+  · split at hd
+    · rename_i hext
+      simp only [Option.some.injEq, Prod.mk.injEq] at hd
+      refine ⟨by omega, fun h => ?_⟩
+      rw [imm8_congr r' r next (fun j hj => (h j (by omega)).symm)]
+      simp [hext, hd]
+    · simp at hd
+  · split at hd
+    · rename_i hW
+      split at hd
+      · rename_i hext
+        simp only [Option.some.injEq, Prod.mk.injEq] at hd
+        refine ⟨by omega, fun h => ?_⟩
+        rw [imm32_congr r' r next (fun j hj => (h j (by omega)).symm)]
+        simp [hW, hext, hd]
+      · simp at hd
+    · simp at hd
+  · simp at hd
+
+/-- The opcodes of `memFormOfOpcode`; all but `80` need REX.W. -/
+theorem memFormOfOpcode_opcode (r : Nat → BitVec 8) (opcode : Nat) (rexW : Bool)
+    (ext reg base : Nat) (disp : BitVec 64) (next : Nat) (x : X64Insn × Nat)
+    (hd : memFormOfOpcode r opcode rexW ext reg base disp next = some x) :
+    opcode = 0x80 ∨ rexW = true ∧ (opcode = 0x3B ∨ opcode = 0x39 ∨ opcode = 0xC7) := by
+  unfold memFormOfOpcode at hd
+  split at hd <;> simp_all
+
+/-- `decodeMemForm` reads only the bytes below the length it reports. -/
+theorem decodeMemForm_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
+    (hd : decodeMemForm r = some (i, len))
+    (h : ∀ j, j < len → r j = r' j) :
+    decodeMemForm r' = some (i, len) := by
+  unfold decodeMemForm at hd
+  have hoff := rexBits_off_le r
+  obtain ⟨⟨off, rexW, rexR, rexX, rexB⟩, hrex⟩ : ∃ x, rexBits r = x := ⟨_, rfl⟩
+  rw [hrex] at hd hoff
+  dsimp only at hd hoff
+  split at hd
+  · simp at hd
+  · rename_i hX
+    cases hp : parseRM r (off + 1) rexB with
+    | none => simp [hp] at hd
+    | some p =>
+      cases hb : baseOfRM p.rm with
+      | none => simp [hp, hb] at hd
+      | some bd =>
+        obtain ⟨base, disp⟩ := bd
+        simp only [hp, hb] at hd
+        split at hd
+        · simp at hd
+        rename_i hbase
+        obtain ⟨hlen, hc⟩ := memFormOfOpcode_congr_upto r r' _ _ _ _ _ _ _ i len hd
+        have hrex' : rexBits r' = (off, rexW, rexR, rexX, rexB) := by
+          rw [← hrex]; exact (rexBits_congr r r' (h 0 (by omega))).symm
+        have hp' : parseRM r' (off + 1) rexB = some p :=
+          parseRM_congr_upto r r' (off + 1) rexB p hp (fun j hj => h j (by omega))
+        have hop : r' off = r off := (h off (by omega)).symm
+        unfold decodeMemForm
+        rw [hrex']
+        dsimp only
+        rw [ite_eq_right hX]
+        simp only [hp', hb, hop]
+        rw [ite_eq_right hbase]
+        exact hc h
+
+/-- An operand with a base register is not of the register form. -/
+theorem parseRM_base_modBits (r : Nat → BitVec 8) (off : Nat) (rexB : Bool) (p : ParsedRM)
+    (base : Nat) (disp : BitVec 64) (hp : parseRM r off rexB = some p)
+    (hb : baseOfRM p.rm = some (base, disp)) : p.modBits ≠ 3 := by
+  intro h3
+  unfold parseRM at hp
+  dsimp only at hp
+  split at hp
+  · simp only [Option.some.injEq] at hp
+    subst hp
+    simp [baseOfRM] at hb
+  · rename_i hne
+    repeat' split at hp
+    all_goals first
+      | (simp only [Option.some.injEq] at hp; subst hp; exact hne h3)
+      | simp at hp
+
+/-- `decodeRex` rejects the opcodes of `decodeMemForm` with an operand in memory. -/
+theorem decodeRex_memForm (r : Nat → BitVec 8) (rexW rexR rexB : Bool) (p : ParsedRM)
+    (base : Nat) (disp : BitVec 64) (hp : parseRM r 2 rexB = some p)
+    (hb : baseOfRM p.rm = some (base, disp))
+    (hop : (r 1).toNat = 0x80 ∨ (r 1).toNat = 0x3B ∨ (r 1).toNat = 0x39 ∨ (r 1).toNat = 0xC7) :
+    decodeRex r rexW rexR rexB = none := by
+  have h3 := parseRM_base_modBits r 2 rexB p base disp hp hb
+  rcases hop with h | h | h | h <;> simp only [decodeRex, h]
+  simp only [binopReg, hp]
+  simp [h3]
+
+/-- The forms that `decodeMemForm` accepts are rejected by `decodeNoRex`, so the
+decoder gives no old encoding a new meaning. -/
+theorem decodeNoRex_of_decodeMemForm (r : Nat → BitVec 8) (x : X64Insn × Nat)
+    (hd : decodeMemForm r = some x) : decodeNoRex r = none := by
+  unfold decodeMemForm rexBits at hd
+  by_cases hR : 0x40 ≤ (r 0).toNat ∧ (r 0).toNat ≤ 0x4F
+  · have hR' : (decide (0x40 ≤ (r 0).toNat) && decide ((r 0).toNat ≤ 0x4F)) = true := by
+      simp [hR]
+    simp only [hR', ite_true] at hd
+    split at hd
+    · simp at hd
+    · split at hd
+      · rename_i p hp
+        split at hd
+        · rename_i base disp hb
+          split at hd
+          · simp at hd
+          have hop := memFormOfOpcode_opcode _ _ _ _ _ _ _ _ _ hd
+          have hop' : (r 1).toNat = 0x80 ∨ (r 1).toNat = 0x3B ∨ (r 1).toNat = 0x39 ∨
+              (r 1).toNat = 0xC7 := by tauto
+          obtain ⟨b, hb0⟩ : ∃ b, (r 0).toNat = b := ⟨_, rfl⟩
+          rw [hb0] at hR hp
+          obtain ⟨h1, h2⟩ := hR
+          interval_cases b <;> simp only [decodeNoRex, hb0] <;>
+            exact decodeRex_memForm r _ _ _ p base disp hp hb hop'
+        · simp at hd
+      · simp at hd
+  · have hR' : (decide (0x40 ≤ (r 0).toNat) && decide ((r 0).toNat ≤ 0x4F)) = false := by
+      simpa using hR
+    simp only [hR', Bool.false_eq_true, ite_false] at hd
+    split at hd
+    · split at hd
+      · split at hd
+        · simp at hd
+        have hop := memFormOfOpcode_opcode _ _ _ _ _ _ _ _ _ hd
+        have h : (r 0).toNat = 0x80 := by simpa using hop
+        simp only [decodeNoRex, h]
+        rfl
+      · simp at hd
+    · simp at hd
+
 /-- Two readers agreeing on the bytes a decoded instruction consumes decode
 the same instruction. -/
 theorem decode_congr_upto (r r' : Nat → BitVec 8) (i : X64Insn) (len : Nat)
     (hd : decode r = some (i, len))
     (h : ∀ j, j < len → r j = r' j) :
     decode r' = some (i, len) := by
-  unfold decode
-  exact decodeNoRex_congr_upto r r' i len hd h
+  unfold decode at hd ⊢
+  cases hn : decodeNoRex r with
+  | some result =>
+    rw [hn] at hd
+    have hres : result = (i, len) := Option.some.inj hd
+    subst hres
+    rw [decodeNoRex_congr_upto r r' i len hn h]
+  | none =>
+    rw [hn] at hd
+    have hm := decodeMemForm_congr_upto r r' i len hd h
+    rw [decodeNoRex_of_decodeMemForm r' _ hm]
+    exact hm
 
 end Flapjack.Compiler.Encoders.X64

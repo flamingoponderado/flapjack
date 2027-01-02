@@ -20,6 +20,7 @@ import Flapjack.Test.RiscVBackendConfigExecutable
 import Flapjack.Test.Mips32Encoding
 import Flapjack.Test.Arm8Parity
 import Flapjack.Test.X64Parity
+import Flapjack.Test.X64Hardware
 import Flapjack.Test.UnalignedLoad
 import Flapjack.Test.LabThread
 import Flapjack.Test.Arm8Encoding
@@ -1628,6 +1629,7 @@ Flapjack.Test.PanSemFuelDecompositionParity.runChecks,
     Flapjack.Test.Mips32Run.runChecks,
     Flapjack.Test.Arm8Parity.runChecks,
     Flapjack.Test.X64Parity.runChecks,
+    Flapjack.Test.X64Hardware.runChecks,
     Flapjack.Test.UnalignedLoad.runChecks,
     Flapjack.Test.RiscvConfigParity.runChecks,
     Flapjack.Test.MiscAppListParity.runChecks,

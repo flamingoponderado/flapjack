@@ -191,7 +191,9 @@ inductive X64SSE where
 
 /-- The instruction forms the x86-64 backend emits.  This is a subset of L3's
 `instruction` datatype (`x64Script.sml:130-166`); the constructors mirror the
-L3 forms produced by `x64_ast`. -/
+L3 forms produced by `x64_ast`.  The last four, with an operand in memory, are
+not produced by `x64_ast`; in L3 they are `Zbinop (Zcmp, _, _)` and `Zmov` with
+`Zrm_i`, `Zr_rm` and `Zrm_r` operands. -/
 inductive X64Insn where
   | nop (n : Nat)
   | movRR (sz : ZSize) (dst src : Nat)
@@ -210,6 +212,14 @@ inductive X64Insn where
   | jmp (dst : Nat)
   | lea (sz : ZSize) (dst : Nat) (disp : BitVec 64)
   | sse (op : X64SSE)
+  /-- `cmp byte [base+disp], imm8`. -/
+  | cmpMI8 (base : Nat) (disp imm : BitVec 64)
+  /-- `cmp reg, qword [base+disp]`. -/
+  | cmpRM64 (reg base : Nat) (disp : BitVec 64)
+  /-- `cmp qword [base+disp], reg`. -/
+  | cmpMR64 (base : Nat) (disp : BitVec 64) (reg : Nat)
+  /-- `mov qword [base+disp], imm32`, with the immediate sign-extended. -/
+  | movMI64 (base : Nat) (disp imm : BitVec 64)
   deriving DecidableEq, Repr, Inhabited
 
 /-- L3 `num2Zreg`: registers are numbered 0..15. -/
@@ -572,5 +582,13 @@ def encodeInsn : X64Insn → List (BitVec 8)
       eGenRmReg sz (.zm none .ripBase disp) (BitVec.ofNat 4 dst) []
         (byte 0x8D) none
   | .sse op => encodeSSE op
+  | .cmpMI8 base disp imm =>
+      eRmImm (.z8 false) (.zm none (.regBase base) disp) imm (BitVec.ofNat 4 7) (byte 0x80)
+  | .cmpRM64 reg base disp =>
+      eGenRmReg .z64 (.zm none (.regBase base) disp) (BitVec.ofNat 4 reg) [] (byte 0x3A) none
+  | .cmpMR64 base disp reg =>
+      eGenRmReg .z64 (.zm none (.regBase base) disp) (BitVec.ofNat 4 reg) [] (byte 0x38) none
+  | .movMI64 base disp imm =>
+      eRmImm .z64 (.zm none (.regBase base) disp) imm 0 (byte 0xC6)
 
 end Flapjack.Compiler.Encoders.X64

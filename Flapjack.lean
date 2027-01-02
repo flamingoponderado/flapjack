@@ -4361,6 +4361,7 @@ import Flapjack.Compiler.Encoders.X64.Machine.MemDecodeProof
 import Flapjack.Compiler.Encoders.X64.Machine.Congruence
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeReads
 import Flapjack.Compiler.Encoders.X64.Machine.DecodeCongr
+import Flapjack.Compiler.Encoders.X64.Machine.MemFormDecodeProof
 import Flapjack.Compiler.Encoders.X64.Machine.CaseBase
 import Flapjack.Compiler.Encoders.X64.Machine.TargetProof
 import Flapjack.Compiler.Encoders.X64.Machine.SkipCase

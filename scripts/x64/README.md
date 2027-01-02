@@ -23,5 +23,10 @@ assembly output of the two compilers.  Programs the original compiler rejects
 failure, and the run fails unless at least `--min-compared` (default half of
 `--count`) programs were actually compared.
 
+`hardware/run.c` runs single instructions on the processor and compares registers,
+flags and memory with what the machine model computes.
+`Flapjack/Test/X64Hardware.lean` compiles it and sends it the cases.  It is part of
+`lake test`, and is skipped without an x86-64 processor or a C compiler.
+
 See `docs/X64.md` for the backend status and `docs/PARITY-TESTING.md` for the
 evidence rule.

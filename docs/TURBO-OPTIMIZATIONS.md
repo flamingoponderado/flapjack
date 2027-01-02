@@ -642,12 +642,11 @@ are the same in every build.
 
 ### Considered and not done (fourth round)
 
-**Comparing with memory, scaled index, storing an immediate.** Not done, because each of them extends
-the trusted machine model. `Compiler/Encoders/X64/Machine` decodes `cmp` and `test` between
-registers or with an immediate only, no SIB byte with an index, and no store of an immediate. The
-text of the end-to-end theorems would stay, but the machine they speak about would
-have more instructions, and that model is written by hand and not proved against L3 or the hardware
-(`docs/X64.md`). The compiler would also need a memory operand in `reg_imm`.
+**Comparing with memory, scaled index, storing an immediate.** The compiler emits none of them. The
+machine model decodes four of these forms (`docs/X64.md`, "Instruction forms added to CakeML's"):
+`cmp byte [mem], imm8`, `cmp` of a 64-bit register with memory in both directions, and the 64-bit store of
+an immediate. That extends the trusted model, which is written by hand and not proved against
+L3 or the hardware; the text of the end-to-end theorems stays. An index register is still rejected.
 
 The gains below come from rewriting the finished machine code of con-panqueque's checker after items 16
 and 17 (`std`, one process, 15.147 G instructions, same verdicts). They are not proved builds:

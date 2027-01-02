@@ -55,6 +55,10 @@ def x64Touched (s : X64State) (i : X64Insn) : List (BitVec 64) :=
       match effectiveAddress s 0 rm with
       | some addr => bytesAt addr (if quad then 8 else 4)
       | none => []
+  | .cmpMI8 base disp _ => bytesAt (readReg s base + disp) 1
+  | .cmpRM64 _ base disp => bytesAt (readReg s base + disp) 8
+  | .cmpMR64 base disp _ => bytesAt (readReg s base + disp) 8
+  | .movMI64 base disp _ => bytesAt (readReg s base + disp) 8
   | _ => []
 
 /-- The domain facts `x64Touched` provides for a load, one byte at a time. -/
@@ -608,6 +612,35 @@ theorem execInsn_agree {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d
       exact writeRegSized_agree h sz dst _
   | sse op =>
       exact execSSE_agree h op hacc
+  | cmpMI8 base disp imm =>
+      have hb : readReg s base = readReg t base := h.regs _
+      have hd : d (readReg s base + disp) := by
+        have := hacc _ (mem_bytesAt (j := 0) (by decide : 0 < 1))
+        simpa using this
+      have hm : s.mem (readReg s base + disp) = t.mem (readReg t base + disp) := by
+        rw [h.mem _ hd, hb]
+      simp only [execInsn, hm]
+      exact setFlags_agree h _
+  | cmpRM64 reg base disp =>
+      have hb : readReg s base = readReg t base := h.regs _
+      have hr : readReg s reg = readReg t reg := h.regs _
+      have hv : readMemN s 8 (readReg s base + disp) = readMemN t 8 (readReg s base + disp) :=
+        readMemN_congr h.mem _ _ (fun j hj => hacc _ (mem_bytesAt hj))
+      simp only [execInsn, hv]
+      rw [hb, hr]
+      exact setFlags_agree h _
+  | cmpMR64 base disp reg =>
+      have hb : readReg s base = readReg t base := h.regs _
+      have hr : readReg s reg = readReg t reg := h.regs _
+      have hv : readMemN s 8 (readReg s base + disp) = readMemN t 8 (readReg s base + disp) :=
+        readMemN_congr h.mem _ _ (fun j hj => hacc _ (mem_bytesAt hj))
+      simp only [execInsn, hv]
+      rw [hb, hr]
+      exact setFlags_agree h _
+  | movMI64 base disp imm =>
+      simp only [execInsn, readReg]
+      rw [h.regs (num2Zreg base)]
+      exact writeMemN_agree h 8 (t.regs (num2Zreg base) + disp) _
 
 /-- A byte chain over the write chain leaves every byte outside the touched
 range unchanged. -/
@@ -712,6 +745,17 @@ theorem execInsn_frame (s : X64State) (i : X64Insn) (len : Nat) (a : BitVec 64)
   | jmp dst => rfl
   | lea sz dst disp => simp only [execInsn]; simp
   | sse op => exact execSSE_frame s op a ha
+  | cmpMI8 base disp imm => rfl
+  | cmpRM64 reg base disp => rfl
+  | cmpMR64 base disp reg => rfl
+  | movMI64 base disp imm =>
+      simp only [execInsn]
+      rw [writeMemN_mem]
+      apply byteChain_writeChain_of_ne
+      · rfl
+      · intro j hj
+        simp only [x64Touched] at ha
+        exact not_mem_bytesAt ha j hj
 
 /-! ## Step agreement and framing for `x64Next` -/
 

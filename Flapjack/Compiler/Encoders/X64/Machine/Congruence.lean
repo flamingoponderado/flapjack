@@ -115,14 +115,12 @@ theorem decodeSSE_congr (r r' : Nat → BitVec 8) (off : Nat) (mandatory : Nat)
 
 /-! ## The whole decoder -/
 
-/-- Two readers agreeing on the first sixteen bytes decode the same
-instruction.  Sixteen bytes cover the longest x86-64 instruction, so the
-decoder never reads past the bound. -/
-theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
-    decode r = decode r' := by
+/-- `decode_congr` for the decoder without the forms of `decodeMemForm`. -/
+theorem decodeNoRex_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
+    decodeNoRex r = decodeNoRex r' := by
   have hlen : ∀ (rexB : Bool) (p : ParsedRM), parseRM r' 2 rexB = some p → p.len ≤ 6 :=
     fun rexB p hp => parseRM_len_le r' 2 rexB p hp
-  simp only [decode, decodeNoRex, decodeRex, binopReg, movImm]
+  simp only [decodeNoRex, decodeRex, binopReg, movImm]
   rw [h 0 (by omega), h 1 (by omega), h 2 (by omega)]
   have hp1 : ∀ rexB, parseRM r 1 rexB = parseRM r' 1 rexB :=
     fun rexB => parseRM_congr r r' 1 rexB (fun i hi => h i (by omega))
@@ -153,5 +151,32 @@ theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i
     | rfl
     | (rw [imm8_congr r r' _ (fun i hi => h i (by have h := hlen _ _ (by assumption); omega))])
     | (rw [imm32_congr r r' _ (fun i hi => h i (by have h := hlen _ _ (by assumption); omega))])
+
+/-- `decode_congr` for the comparisons with memory and the store of an immediate. -/
+theorem decodeMemForm_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
+    decodeMemForm r = decodeMemForm r' := by
+  have hrex : rexBits r = rexBits r' := by unfold rexBits; rw [h 0 (by omega)]
+  have hoff : (rexBits r').1 ≤ 1 := by unfold rexBits; dsimp only; split <;> simp
+  unfold decodeMemForm
+  rw [hrex]
+  obtain ⟨⟨off, rexW, rexR, rexX, rexB⟩, hx⟩ : ∃ x, rexBits r' = x := ⟨_, rfl⟩
+  rw [hx] at hoff ⊢
+  dsimp only at hoff ⊢
+  rw [parseRM_congr r r' (off + 1) rexB (fun i hi => h i (by omega)), h off (by omega)]
+  cases hp : parseRM r' (off + 1) rexB with
+  | none => rfl
+  | some p =>
+    have hlen := parseRM_len_le r' (off + 1) rexB p hp
+    dsimp only [memFormOfOpcode]
+    rw [imm8_congr r r' _ (fun i hi => h i (by omega)),
+      imm32_congr r r' _ (fun i hi => h i (by omega))]
+
+/-- Two readers agreeing on the first sixteen bytes decode the same
+instruction.  Sixteen bytes cover the longest x86-64 instruction, so the
+decoder never reads past the bound. -/
+theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i) :
+    decode r = decode r' := by
+  unfold decode
+  rw [decodeNoRex_congr r r' h, decodeMemForm_congr r r' h]
 
 end Flapjack.Compiler.Encoders.X64

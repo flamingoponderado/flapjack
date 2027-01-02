@@ -641,8 +641,61 @@ def decodeNoRex (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
         decodeRex r rexW rexR rexB
       else none
 
-/-- Decode one instruction from a byte reader. -/
+/-- The optional REX prefix: the offset of the opcode and the bits W, R, X and B.
+Intel SDM vol. 2A, section 2.2.1 "REX Prefixes": `0100WRXB`. -/
+def rexBits (r : Nat → BitVec 8) : Nat × Bool × Bool × Bool × Bool :=
+  let b0 := (r 0).toNat
+  if 0x40 ≤ b0 && b0 ≤ 0x4F then
+    (1, b0 / 8 % 2 = 1, b0 / 4 % 2 = 1, b0 / 2 % 2 = 1, b0 % 2 = 1)
+  else (0, false, false, false, false)
+
+/-- The comparisons with memory and the store of an immediate, by opcode.  The
+operand in memory is `[base+disp]`; `ext` is the three-bit `reg` field of ModRM,
+`reg` the same field extended by REX.R, and `next` the offset after the operand.
+Opcodes are from the Intel SDM, vol. 2A, "CMP—Compare Two Operands", and vol. 2B,
+"MOV—Move".  REX.W does not change the operand size of the byte form, and REX.R
+does not change an opcode extension (`/7`, `/0`), vol. 2A, section 2.2.1.2. -/
+def memFormOfOpcode (r : Nat → BitVec 8) (opcode : Nat) (rexW : Bool) (ext reg base : Nat)
+    (disp : BitVec 64) (next : Nat) : Option (X64Insn × Nat) :=
+  match opcode with
+  -- `REX.W + 3B /r   CMP r64, r/m64`
+  | 0x3B => if rexW then some (.cmpRM64 reg base disp, next) else none
+  -- `REX.W + 39 /r   CMP r/m64, r64`
+  | 0x39 => if rexW then some (.cmpMR64 base disp reg, next) else none
+  -- `80 /7 ib   CMP r/m8, imm8`
+  | 0x80 => if ext = 7 then some (.cmpMI8 base disp (imm8 r next), next + 1) else none
+  -- `REX.W + C7 /0 id   MOV r/m64, imm32`
+  | 0xC7 =>
+      if rexW then
+        if ext = 0 then some (.movMI64 base disp (imm32 r next), next + 4) else none
+      else none
+  | _ => none
+
+/-- Decode a comparison with memory or a store of an immediate: an optional REX
+prefix, the opcode, and an operand `[base+disp]`.  A register operand, a
+RIP-relative one, an index register and REX.X are rejected, and so is a SIB byte
+with `mod = 0` and base 5: that operand has no base register (Intel SDM vol. 2A,
+section 2.1.5, table 2-3), while `parseRM` reads RBP or R13 there. -/
+def decodeMemForm (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
+  let (off, rexW, rexR, rexX, rexB) := rexBits r
+  if rexX then none
+  else
+    match parseRM r (off + 1) rexB with
+    | some p =>
+        match baseOfRM p.rm with
+        | some (base, disp) =>
+            if p.modBits = 0 ∧ base % 8 = 5 then none
+            else
+              memFormOfOpcode r (r off).toNat rexW p.regBits
+                ((if rexR then 8 else 0) + p.regBits) base disp (off + 1 + p.len)
+        | none => none
+    | none => none
+
+/-- Decode one instruction from a byte reader.  The forms of `decodeMemForm` are
+tried only where `decodeNoRex` rejects. -/
 def decode (r : Nat → BitVec 8) : Option (X64Insn × Nat) :=
-  decodeNoRex r
+  match decodeNoRex r with
+  | some result => some result
+  | none => decodeMemForm r
 
 end Flapjack.Compiler.Encoders.X64

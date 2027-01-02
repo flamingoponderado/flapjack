@@ -109,6 +109,18 @@ theorem x64Touched_congr {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree
       | pslldq dst imm => rfl
       | psrldq dst imm => rfl
       | cvtdq2pd dst src => rfl
+  | cmpMI8 base disp imm =>
+      simp only [x64Touched, readReg]
+      rw [h.regs (num2Zreg base)]
+  | cmpRM64 reg base disp =>
+      simp only [x64Touched, readReg]
+      rw [h.regs (num2Zreg base)]
+  | cmpMR64 base disp reg =>
+      simp only [x64Touched, readReg]
+      rw [h.regs (num2Zreg base)]
+  | movMI64 base disp imm =>
+      simp only [x64Touched, readReg]
+      rw [h.regs (num2Zreg base)]
 
 /-- `StepSafe` is preserved when the state is replaced by an agreeing one. -/
 theorem StepSafe.of_agree {d : BitVec 64 → Prop} {s t : X64State} (h : X64Agree d s t)
