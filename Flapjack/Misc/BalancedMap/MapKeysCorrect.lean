@@ -2,6 +2,8 @@ module
 
 public import Flapjack.Misc.BalancedMap.FromList
 public import Flapjack.Misc.BalancedMap.FoldCorrect
+public import Flapjack.Misc.BalancedMap.Choice
+public import Mathlib.Data.Set.Lattice.Bounded
 
 @[expose] public section
 
@@ -103,5 +105,48 @@ theorem inLiftKey {β α : Type} (cmp : β → β → Ordering) (k : Set β) (v 
       simp [holALookup, hk, hrestFalse, Option.some.injEq]
     · have hk' : keySet cmp head.1 ≠ k := fun h => hk h.symm
       simp [holALookup, hk, hk', hIH]
+
+/-- HOL `bigunion_key_sets` with HOL's `CHOICE` rendered by `holChoice`.
+UNTAGGED because no approved qualifier records that CHOICE rendering, and the
+statement otherwise matches HOL. Length note: HOL is 34 lines (3925-3958),
+Lean is 42 lines including the docstring (about 1.2x, under 2x). -/
+theorem bigunionKeySets {α β : Type} [Nonempty β]
+    (cmp1 : α → α → Ordering) (cmp2 : β → β → Ordering)
+    (f : α → β) (x : α)
+    (h : goodCmp cmp1 ∧ goodCmp cmp2 ∧ respEquiv2 cmp1 cmp2 f) :
+    ⋃₀ (Set.image (fun a : α => keySet cmp2 (f a)) (keySet cmp1 x)) =
+      keySet cmp2 (holChoice (Set.image f (keySet cmp1 x))) := by
+  rcases h with ⟨hgood1, hgood2, hresp⟩
+  rcases hgood1 with ⟨hrefl1, hsym1, _, _, _, heqEq1, _⟩
+  rcases hgood2 with ⟨_, hsym2, _, _, _, heqEq2, _⟩
+  have hxmem : x ∈ keySet cmp1 x := hrefl1 x
+  have hchmem : holChoice (Set.image f (keySet cmp1 x)) ∈
+      Set.image f (keySet cmp1 x) :=
+    holChoice_mem _ ⟨f x, Set.mem_image_of_mem f hxmem⟩
+  obtain ⟨a0, ha0mem, ha0eq⟩ := (Set.mem_image _ _ _).mp hchmem
+  ext y
+  constructor
+  · intro hy
+    rw [Set.mem_sUnion] at hy
+    rcases hy with ⟨t, ht, hyt⟩
+    rw [Set.mem_image] at ht
+    rcases ht with ⟨a, hamem, rfl⟩
+    have ha0' : cmp1 x a0 = .eq := ha0mem
+    have haa0 : cmp1 a a0 = .eq :=
+      heqEq1 a x a0 ⟨hsym1 x a hamem, ha0'⟩
+    have hfa := hresp a a0 haa0
+    have hfachoice : cmp2 (f a) (holChoice (Set.image f (keySet cmp1 x))) = .eq := by
+      rwa [ha0eq] at hfa
+    have hchoice : cmp2 (holChoice (Set.image f (keySet cmp1 x))) (f a) = .eq :=
+      hsym2 (f a) _ hfachoice
+    exact heqEq2 _ (f a) y ⟨hchoice, hyt⟩
+  · intro hy
+    have hy' : y ∈ keySet cmp2 (f a0) := by
+      rw [ha0eq]
+      exact hy
+    have hsetmem : keySet cmp2 (f a0) ∈
+        Set.image (fun a : α => keySet cmp2 (f a)) (keySet cmp1 x) :=
+      Set.mem_image_of_mem _ ha0mem
+    exact Set.mem_sUnion_of_mem hy' hsetmem
 
 end Flapjack.Misc.BalancedMap

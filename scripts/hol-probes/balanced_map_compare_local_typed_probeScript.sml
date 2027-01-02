@@ -108,4 +108,17 @@ val _ = emit_term "compare_thm_typed" ``!cmp1 cmp2 t1 t2.
    <=>
    fmap_rel (\x y. cmp2 x y = Equal) (to_fmap cmp1 t1) (to_fmap cmp1 t2))``;
 
+val _ = emit_term "map_thm_typed" ``!t.
+  good_cmp cmp /\ invariant cmp t
+  ==>
+  invariant cmp (map f t) /\ to_fmap cmp (map f t) = f o_f to_fmap cmp t``;
+
+val _ = emit_term "bigunion_key_sets_typed" ``!cmp1.
+  good_cmp cmp1 /\
+  good_cmp cmp2 /\
+  resp_equiv2 cmp1 cmp2 f
+  ==>
+  BIGUNION (IMAGE (\x. key_set cmp2 (f x)) (key_set cmp1 x)) =
+  key_set cmp2 (CHOICE (IMAGE f (key_set cmp1 x)))``;
+
 val _ = OS.Process.exit OS.Process.success;

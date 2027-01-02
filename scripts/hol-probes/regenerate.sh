@@ -14979,6 +14979,7 @@ run_probe balanced_map_compare_local_typed_probeScript.sml \
   strict_sorted_unique_typed strict_sorted_eq_el_typed EXT2_typed \
   all_distinct_up_to_def_typed FLOOKUP_EXT_prime_typed every_filter_typed \
   compare_lem2_typed compare_thm1_typed compare_thm2_typed compare_thm_typed \
+  map_thm_typed bigunion_key_sets_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 

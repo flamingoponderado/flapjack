@@ -3,6 +3,7 @@ module
 public import Flapjack.Misc.BalancedMap.UnionWithKeyCorrect
 public import Flapjack.Misc.BalancedMap.Choice
 public import Flapjack.FiniteMap.Exact
+public import Flapjack.FiniteMap.ComposeExact
 
 @[expose] public section
 
@@ -140,5 +141,96 @@ theorem mapWithKeyThm {κ ν ρ : Type} [Nonempty κ]
               cases hr : (toFmap cmp r).lookup q with
               | some v => simp
               | none => simp
+
+private theorem composeFun_union {α β γ : Type} (f : β → γ)
+    (m1 m2 : HolFiniteMapExact α β) :
+    composeFun f (m1.union m2) =
+      (composeFun f m1).union (composeFun f m2) := by
+  apply HolFiniteMapExact.ext_lookup
+  intro q
+  simp only [composeFun, composeFunRaw, HolFiniteMapExact.lookup_union]
+  cases h1 : m1.lookup q with
+  | none =>
+    cases h2 : m2.lookup q with
+    | none => simp
+    | some v => simp
+  | some v => simp
+
+private theorem composeFun_updateEq {α β γ : Type} [DecidableEq α]
+    (f : β → γ) (m : HolFiniteMapExact α β) (k : α) (v : β) :
+    composeFun f (m.updateEq (k, v)) =
+      (composeFun f m).updateEq (k, f v) := by
+  apply HolFiniteMapExact.ext_lookup
+  intro q
+  simp only [composeFun, composeFunRaw, HolFiniteMapExact.lookup_updateEq,
+    FUPDATE_HOL]
+  by_cases h : q = k
+  · simp [h]
+  · simp [h]
+
+/-- HOL `map_thm`: mapping values preserves the invariant and sends the
+semantic finite map through HOL's `o_f` composition.
+Length note: HOL is 12 lines (3600-3611), Lean is 60 lines plus 24 lines of
+new composition helpers (84 total, about 7x, disclosed over 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "map_thm"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap, Flapjack.HolFiniteMapExact.composeFun])]
+theorem mapThm {κ ν ρ : Type} (t : Map κ ν)
+    (cmp : κ → κ → Ordering) (f : ν → ρ)
+    (h : goodCmp cmp ∧ invariant cmp t) :
+    invariant cmp (map f t) ∧
+      toFmap cmp (map f t) = composeFun f (toFmap cmp t) := by
+  revert h
+  induction t with
+  | tip =>
+    intro _
+    constructor
+    · trivial
+    · apply HolFiniteMapExact.ext_lookup
+      intro q
+      simp [map, mapWithKey, toFmap, composeFun, composeFunRaw,
+        HolFiniteMapExact.lookup_empty]
+  | bin s kx x l r ihl ihr =>
+    intro h
+    rcases h with ⟨hgood, hinv⟩
+    rcases hinv with ⟨hs, hlo, hro, hbal, hil, hir⟩
+    have hL := ihl ⟨hgood, hil⟩
+    have hR := ihr ⟨hgood, hir⟩
+    have hsizeL : structureSize (map f l) = structureSize l :=
+      structureSize_mapWithKey (fun (_ : κ) (x : ν) => f x) l
+    have hsizeR : structureSize (map f r) = structureSize r :=
+      structureSize_mapWithKey (fun (_ : κ) (x : ν) => f x) r
+    have hsizeL' : size (map f l) = size l := by
+      rw [structureSizeThm cmp (map f l) hL.1, hsizeL]
+      exact (structureSizeThm cmp l hil).symm
+    have hsizeR' : size (map f r) = size r := by
+      rw [structureSizeThm cmp (map f r) hR.1, hsizeR]
+      exact (structureSizeThm cmp r hir).symm
+    have hmapL := hL.2
+    have hmapR := hR.2
+    change invariant cmp (.bin s kx (f x) (map f l) (map f r)) ∧
+      toFmap cmp (.bin s kx (f x) (map f l) (map f r)) =
+        composeFun f (toFmap cmp (.bin s kx x l r))
+    constructor
+    · refine ⟨?_, ?_, ?_, ?_, hL.1, hR.1⟩
+      · rw [hsizeL, hsizeR]
+        exact hs
+      · exact (keyOrdered_mapWithKey cmp (fun (_ : κ) (x : ν) => f x)
+          kx .gt l).mpr hlo
+      · exact (keyOrdered_mapWithKey cmp (fun (_ : κ) (x : ν) => f x)
+          kx .lt r).mpr hro
+      · rw [hsizeL', hsizeR']
+        exact hbal
+    · apply HolFiniteMapExact.ext_lookup
+      intro q
+      rw [show toFmap cmp (.bin s kx (f x) (map f l) (map f r)) =
+          (((toFmap cmp (map f l)).union (toFmap cmp (map f r))).updateEq
+            (keySet cmp kx, f x)) by simp [toFmap],
+        show toFmap cmp (.bin s kx x l r) =
+          (((toFmap cmp l).union (toFmap cmp r)).updateEq
+            (keySet cmp kx, x)) by simp [toFmap]]
+      rw [hmapL, hmapR]
+      symm
+      rw [composeFun_updateEq, composeFun_union]
 
 end Flapjack.Misc.BalancedMap
