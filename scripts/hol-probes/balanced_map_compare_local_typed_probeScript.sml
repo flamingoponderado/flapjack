@@ -51,4 +51,11 @@ val _ = emit_exported "all_distinct_up_to_def_typed" "all_distinct_up_to_def";
 val _ = capture "FLOOKUP_EXT_prime_typed" "FLOOKUP_EXT'" ``!f1 f2.
   f1 = f2 <=> (!x. FLOOKUP f1 x = FLOOKUP f2 x)``;
 
+val _ = emit_term "every_filter_typed"
+  ``good_cmp cmp /\
+    invariant cmp t /\
+    (!k1 k2 x. cmp k1 k2 = Equal ==> f k1 x = f k2 x)
+    ==>
+    every f (filterWithKey f t)``;
+
 val _ = OS.Process.exit OS.Process.success;

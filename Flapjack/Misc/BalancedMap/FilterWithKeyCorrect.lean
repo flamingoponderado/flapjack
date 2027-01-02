@@ -4,6 +4,7 @@ public import Flapjack.Misc.BalancedMap.UnionWithKeyCorrect
 public import Flapjack.Misc.BalancedMap.Choice
 public import Flapjack.FiniteMap.DiffExact
 public import Flapjack.Misc.BalancedMap.DeleteCorrect.Infrastructure
+public import Flapjack.Misc.BalancedMap.FoldCorrect
 
 @[expose] public section
 
@@ -248,5 +249,43 @@ theorem filterThm {κ ν : Type} [Nonempty κ] [Nonempty ν]
   have h := filterWithKeyThm (fun _ a => f a) t cmp
     ⟨hgood, hinv, fun _ _ _ _ => rfl⟩
   simpa [filter] using h
+
+/-- HOL `every_filter`: a predicate respecting comparator equivalence is true
+on every binding of the filtered tree.  Length note: HOL is 18 lines
+(4139-4156); Lean is 35 lines (about 1.9x, under 2x). -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "every_filter"
+  (total_function_inhabitants := [α, β])]
+theorem everyFilter {α β : Type} [Nonempty α] [Nonempty β]
+    (cmp : α → α → Ordering) (t : Map α β) (f : α → β → Bool)
+    (premise : goodCmp cmp ∧ invariant cmp t ∧
+      (∀ k1 k2 x, cmp k1 k2 = .eq → f k1 x = f k2 x)) :
+    every f (filterWithKey f t) = true := by
+  rcases premise with ⟨hgood, hinv, hresp⟩
+  have hfilt := filterWithKeyThm f t cmp ⟨hgood, hinv, hresp⟩
+  rw [everyThm f (filterWithKey f t) cmp ⟨hgood, hfilt.1, hresp⟩]
+  intro k v hlook
+  have hlookT : (toFmap cmp (filterWithKey f t)).lookup (keySet cmp k) = some v := by
+    rw [← lookupThm cmp k (filterWithKey f t) ⟨hgood, hfilt.1⟩]
+    exact hlook
+  rw [hfilt.2, lookup_fdiff] at hlookT
+  by_cases hmem : keySet cmp k ∈
+      {q : Set α | ∃ w : β, (toFmap cmp t).lookup q = some w ∧
+        f (holChoice q) w = false}
+  · rw [ite_eq_left hmem] at hlookT
+    cases hlookT
+  · rw [ite_eq_right hmem] at hlookT
+    have hwTrue : f (holChoice (keySet cmp k)) v ≠ false := by
+      intro hfalse
+      exact hmem ⟨v, hlookT, hfalse⟩
+    have hwTrue' : f (holChoice (keySet cmp k)) v = true := by
+      cases h : f (holChoice (keySet cmp k)) v with
+      | false => exact absurd h hwTrue
+      | true => rfl
+    have hmemChoice : holChoice (keySet cmp k) ∈ keySet cmp k :=
+      holChoice_mem (keySet cmp k) ⟨k, (keySetEquiv cmp hgood).1 k⟩
+    have hcmpEq : cmp k (holChoice (keySet cmp k)) = .eq := hmemChoice
+    have hrespEq := hresp k (holChoice (keySet cmp k)) v hcmpEq
+    rw [hrespEq]
+    exact hwTrue'
 
 end Flapjack.Misc.BalancedMap

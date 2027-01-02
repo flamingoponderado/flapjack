@@ -184230,5 +184230,16 @@
   "lean_name": "balanceRPrimeThm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against balanceR_prime_thm_typed in scripts/hol-probes/balanced_map_balance_prime_typed_probe.out (balanced_mapScript.sml:820-823, local theorem): HOL quantifies k : α, v : β, l r : (α, β) balanced_map and states balanceR k v l r = balanceR' k v l r. Lean keeps the binder order k, v, l, r, independent α, β, the balanced_map carrier and the equality direction balanceR = balanceRPrime; the proof is definitional because balanceRPrime has the same clauses as balanceR. No qualifier applies. Length note: HOL is 4 lines; Lean is 5 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "every_filter",
+  "hol_line": 4139,
+  "lean_path": "Flapjack/Misc/BalancedMap/FilterWithKeyCorrect.lean",
+  "lean_name": "everyFilter",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against every_filter_typed in scripts/hol-probes/balanced_map_compare_local_typed_probe.out (balanced_mapScript.sml:4139-4156): HOL has free cmp : α → α → ordering, t : (α,β) balanced_map, f : α → β → bool in first-occurrence order, assumes one conjunction good_cmp cmp ∧ invariant cmp t ∧ (∀ k1 k2 x, cmp k1 k2 = Equal ⇒ f k1 x = f k2 x), and concludes every f (filterWithKey f t). Lean keeps the binder order cmp, t, f and independent types α, β, the single conjunction premise, the comparator-respecting callback, every and filterWithKey as the reviewed tree functions, and renders HOL's boolean every conclusion as every f (filterWithKey f t) = true. No CHOICE occurrence appears in this statement; the proof applies the untagged filterWithKeyThm and the tagged everyThm. inherited_from names filterWithKey: the two Nonempty instances render the total ARB path through filterWithKey (link2/glue/deleteFindMax/deleteFindMin), and total_function_inhabitants records only that rendering. Length note: HOL is 18 lines (4139-4156); Lean is 35 lines (about 1.9x, under 2x)."
 }
 ]
