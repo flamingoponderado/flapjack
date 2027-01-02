@@ -165567,7 +165567,7 @@
   "lean_path": "Flapjack/Basis/Pure/MlmapProofs.lean",
   "lean_name": "exists_thm",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with exists_thm_typed in mlmap_typed_probe.out and source lines 472-481: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion exists f t iff ∃ k v, lookup t k = SOME v ∧ f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and exists f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (472-481); Lean is 9 lines plus the shared keyOrdered_lookup (34 lines) and exists_iff_lookup (69 lines) helpers, 112 lines total (11.2x, disclosed over 2x)."
+  "reviewer": "Source comparison with exists_thm_typed in mlmap_typed_probe.out and source lines 472-481: free t then f in HOL first-occurrence order, premise map_ok t, and conclusion exists f t iff ∃ k v, lookup t k = SOME v ∧ f k v. Lean keeps the t, f binder order and the map_ok premise as a hypothesis, renders the bool predicate application as f k v = true and exists f t = true, and proves the statement through the balanced-map invariant, key-order lookup direction and TotOrd equivalence of the stored keys. Length note: HOL is 10 lines (472-481); Lean is 9 lines plus the shared keyOrdered_lookup (34 lines), every_iff_lookup (68 lines), exists_step_bool (24 lines), exists_eq_not_every (10 lines) and exists_iff_lookup (32 lines) helpers, 177 lines total (17.7x, disclosed over 2x)."
 },
 {
   "hol_path": "cakeml/pancake/panStaticScript.sml",
@@ -183590,5 +183590,53 @@
   "lean_name": "alookup_toAscList",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against ALOOKUP_toAscList_typed in balanced_map_to_asc_list_probe.out (balanced_mapScript.sml:3209-3230): free binders cmp, t, k in first-occurrence order, one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ (∀x y. cmp x y = Equal ⇔ x = y), and conclusion ALOOKUP (toAscList t) k = lookup cmp k t. Lean keeps the binder order, single premise and conclusion, rendering ALOOKUP by the reviewed holALookup, lookup by the exact balanced-map lookup and Equal branch injectivity as the same iff; no finite-map carrier appears in the statement and no qualifier applies. Length note: HOL is 22 lines (3209-3230); Lean is 345 lines including the shared helper block (about 16x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "lookup_delete",
+  "lean_path": "Flapjack/Basis/Pure/MlmapCorrect.lean",
+  "lean_name": "lookup_delete",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "delete",
+  "reviewer": "Source comparison against lookup_delete_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:147-175: HOL states `map_ok t ==> lookup (delete t k1) k2 = if k1 = k2 then NONE else lookup t k2` with t : (α,β) map and k1, k2 : α. Lean lookup_delete {α β} [DecidableEq α] [Nonempty α] [Nonempty β] (m) (k1) (k2) (h : mapOk m) keeps the same binder order and single map_ok premise, rendering the key test with DecidableEq α as in lookup_insert, and proves it from the reviewed balanced-map lookupDelete and TotOrd through Mlmap.delete and Mlmap.lookup. inherited_from names delete, whose transitive rendering of HOL's total ARB in balanced-map deleteFindMax/deleteFindMin supplies the two Nonempty instances; the total_function_inhabitants qualifier names α and β and records only that rendering. Length note: HOL is 29 lines (147-175); Lean is 15 lines (under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "delete_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapCorrect.lean",
+  "lean_name": "delete_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "delete",
+  "reviewer": "Source comparison against delete_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:347-365: HOL states `map_ok t ==> map_ok (delete t k) /\\ to_fmap (delete t k) = to_fmap t \\\\ k` with t : (α,β) map and k : α. Lean delete_thm {α β} [DecidableEq α] [Nonempty α] [Nonempty β] (m) (k) (h : mapOk m) keeps the single map_ok premise and both conjuncts; to_fmap on both sides is the observation of the reviewed canonical producer MlmapFmap.toFmap, and HOL's domain subtraction at raw key k is rendered by HolFiniteMapExact.eraseEq k, using DecidableEq α for HOL's total equality. The proof uses the reviewed balanced-map deleteThm, toFmapThm, totOrd_keySet, mapKeysSingleton laws and drestrict_domain_erase_lookup. inherited_from names delete, whose transitive rendering of HOL's total ARB in balanced-map deleteFindMax/deleteFindMin supplies the two Nonempty instances; the total_function_inhabitants qualifier names α and β and records only that rendering. Length note: HOL is 19 lines (347-365); Lean is 25 lines (about 1.3x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "union_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapCorrect.lean",
+  "lean_name": "union_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "reviewer": "Source comparison against union_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:367-389: HOL states `map_ok t1 /\\ map_ok t2 /\\ cmp_of t1 = cmp_of t2 ==> map_ok (union t1 t2) /\\ cmp_of (union t1 t2) = cmp_of t1 /\\ to_fmap (union t1 t2) = to_fmap t1 ⊌ to_fmap t2` over (α,β) maps. Lean union_thm {α β} [DecidableEq α] (t1 t2) (h : mapOk t1 ∧ mapOk t2 ∧ cmpOf t1 = cmpOf t2) preserves the binder order, one conjunction premise and three-conjunct conclusion, with cmp_of as cmpOf and the finite maps as observations of the reviewed producer MlmapFmap.toFmap. The proof cases on the two maps, aligns the stored comparators, applies the reviewed balanced-map unionThm and transports the equality through toFmapThm, totOrd_keySet and the mapKeysSingleton laws. No hypothesis beyond HOL's premise is added. Length note: HOL is 23 lines (367-389); Lean is 23 lines (1.0x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MAP_FST_toAscList",
+  "lean_path": "Flapjack/Basis/Pure/MlmapCorrect.lean",
+  "lean_name": "MAP_FST_toAscList",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "reviewer": "Source comparison against MAP_FST_toAscList_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:605-623: HOL states `map_ok t ==> SORTED (λx y. cmp_of t x y = Less) (MAP FST (toAscList t)) /\\ ALL_DISTINCT (MAP FST (toAscList t)) /\\ FDOM (to_fmap t) = set (MAP FST (toAscList t))` with t : (α,β) map. Lean MAP_FST_toAscList {α β} [DecidableEq α] (t) (h : mapOk t) keeps the single premise and three conjuncts, rendering SORTED by holSorted, MAP FST by List.map Prod.fst, ALL_DISTINCT by List.Nodup, FDOM by the canonical domain and the finite map as the observation of the reviewed producer MlmapFmap.toFmap. The proof uses the reviewed balanced-map map_fst_toAscList, toFmapThm, totOrd_keySet, holSorted_all_distinct and injective mapKeys lookup laws. Length note: HOL is 19 lines (605-623); Lean is 59 lines (about 3.1x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MEM_toAscList",
+  "lean_path": "Flapjack/Basis/Pure/MlmapCorrect.lean",
+  "lean_name": "MEM_toAscList",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "reviewer": "Source comparison against MEM_toAscList_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:625-641: HOL states `map_ok t /\\ MEM (k,v) (toAscList t) ==> FLOOKUP (to_fmap t) k = SOME v` with t : (α,β) map, k : α and v : β. Lean MEM_toAscList {α β} [DecidableEq α] (m) (k) (v) (h : mapOk m ∧ (k, v) ∈ Mlmap.toAscList m) keeps the single conjunction premise in one hypothesis and the conclusion, with FLOOKUP as the canonical carrier lookup and to_fmap as the observation of the reviewed producer MlmapFmap.toFmap. The proof applies the reviewed balanced-map mem_toAscList and transports the key_set lookup through toFmapThm, totOrd_keySet and the injective mapKeys lookup law. Length note: HOL is 17 lines (625-641); Lean is 15 lines (under 2x)."
 }
 ]

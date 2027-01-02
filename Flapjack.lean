@@ -4883,6 +4883,7 @@ import Flapjack.Basis.Pure.Mlmap
 import Flapjack.Basis.Pure.MlmapProofs
 import Flapjack.Basis.Pure.MlmapFmap
 import Flapjack.Basis.Pure.MlmapFmapThm
+import Flapjack.Basis.Pure.MlmapCorrect
 import Flapjack.Basis.Pure.MlString.Escape
 import Flapjack.Basis.Pure.MlString.Fields
 import Flapjack.Basis.Pure.MlString.FieldsString
