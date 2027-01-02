@@ -134,10 +134,10 @@ The following are open review or verification obligations:
    of them: a missing `main` is replaced by one that returns 0.
    `failedSourcePremises` (`Pancake/PanToTarget/SourcePremises.lean`; no HOL
    original) checks all five, and `flapjack-compile` prints a warning for each
-   that fails. `nativeCLIOutput_correct_of_noWarning` and
-   `x64CLIOutput_correct_of_noWarning` are the command-line theorems for runs
-   without such a warning, and do not assume these facts. ARMv8 runs give the
-   same warnings, but have no command-line theorem. The `cake`-compatible
+   that fails. `nativeCLIOutput_correct_of_noWarning`,
+   `x64CLIOutput_correct_of_noWarning` and `arm8CLIOutput_correct_of_noWarning`
+   are the command-line theorems for runs without such a warning, and do not
+   assume these facts. The `cake`-compatible
    executable does not print them. That the source program does not fail
    (`semantics_decls` is not `Fail`) is still assumed and not checked. The
    machine, memory-layout and installation premises can hold together:
@@ -167,8 +167,8 @@ The following are open review or verification obligations:
    that is never called. `panToTargetCompileSemanticsWordsRiscV`, `...Arm8`,
    `...Arm8L3` and `...X64` are its corollaries. The other requirements on the
    initial state, including the bitmaps in memory, remain. The theorems about
-   the source-level and command-line compilers, such as `nativeCLIOutput_correct`
-   and `x64CLIOutput_correct`, also assume only `panInstalledWords`.
+   the source-level and command-line compilers, such as `nativeCLIOutput_correct`,
+   `x64CLIOutput_correct` and `arm8CLIOutput_correct`, also assume only `panInstalledWords`.
    Assembly rendering and startup code are also trusted: the output theorem
    identifies a rendering of the compiled tuple, but does not prove that the
    assembly frame emits those bytes or establishes installation. Only `--hex`
@@ -343,13 +343,14 @@ The following are open review or verification obligations:
       `validImmediate` equal to the L3 `arm8ValidImmediate`.  The executed
       encoder therefore emits exactly the L3 encoder's bytes and makes the same
       immediate decisions; a divergence between the two encoders would be caught
-      by these theorems, not only by compiler-output parity.  What remains is
-      configuration-level and structural, not encoder-level: no theorem yet
-      identifies the executed computable `arm8Config` with `arm8ConfigL3` (the
-      two non-literal fields are exactly the ones the equalities above cover, and
-      the other fourteen are identical literal values), and the closed model is
-      still in the tree.  Both are tracked in #1270; until that step lands the
-      trusted compiler claim rests on the closed model plus the parity evidence.
+      by these theorems, not only by compiler-output parity.  `arm8Config_eq`
+      (`L3/Executable/ConfigurationEq.lean`) combines them: the executed
+      `arm8Config` equals `arm8ConfigL3`.  With it, `arm8CLIOutput_correct`
+      (`Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean`; no HOL original)
+      connects the output of `flapjack-compile --target=arm8` to source
+      correctness over the L3 model, under the premises described in item 5.
+      It does not use the closed model, which is still in the tree; removing
+      that is tracked in #1270.
     - **Proof port status.** The structural length lemmas at the start of
       `arm8_targetProofScript.sml`, the word64 conjunct of
       `Decode_EncodeBitMask`, `mul_long`, and the length half of

@@ -32,7 +32,8 @@ Flapjack is an in-progress Lean 4 port of the formally verified Pancake compiler
   Pancake-to-machine-code theorem there, and it also proves the L3 obligation
   `arm8EncoderCorrectL3 : encoderCorrect arm8TargetL3` over CakeML's
   `arm8_state`/`NextStateARM8` model, with `panToTargetCompileSemanticsArm8L3`
-  instantiating the Pancake-to-target theorem at that configuration; see
+  instantiating the Pancake-to-target theorem at that configuration.
+  `arm8CLIOutput_correct` connects the output of `--target=arm8` to that model; see
   [`docs/ARM8.md`](docs/ARM8.md) and [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md)
   item 10.
 - An x86-64 backend follows CakeML's `x64` target. Its source-to-assembly

@@ -922,9 +922,9 @@ Remaining assumptions and open items:
   `Arm8.arm8Enc` equal to the L3 `arm8Enc` on every `HolAsm 64` (`arm8Enc_eq`)
   and the computable `validImmediate` equal to the L3 `arm8ValidImmediate`
   (`validImmediate_eq`).  The per-family lemmas are Flapjack-specific
-  infrastructure relating two Lean renderings, so none is tagged.  What remains
-  is the whole-record identity `arm8Config = arm8ConfigL3` and the `@[csimp]`
-  switch, tracked in #1270.
+  infrastructure relating two Lean renderings, so none is tagged.  `arm8Config_eq`
+  (`L3/Executable/ConfigurationEq.lean`) gives the whole-record identity
+  `arm8Config = arm8ConfigL3`.  The `@[csimp]` switch is tracked in #1270.
 - The closed-model and L3 proofs of `is_arm8_machine_config ⇒ mc_conf_ok` and
   `backend_config_ok` are near-duplicates that differ only in the target,
   configuration and `valid_imm`; making them generic is recorded as follow-up
@@ -933,10 +933,12 @@ Remaining assumptions and open items:
   computable `arm8Config` of `Arm8/Configuration.lean`, not the closed machine
   model and not `arm8ConfigL3`.  Its two differing fields are proved equal to the
   L3 ones (`arm8Enc_eq` for `encode`, `validImmediate_eq` for `validImm`), so the
-  executed encoder emits exactly the L3 encoder's bytes.  What is not yet proved
-  is the whole-record identity `arm8Config = arm8ConfigL3` and the `@[csimp]`
-  switch that would make the executed configuration the L3 one; that replacement
-  is tracked in #1270.
+  executed encoder emits exactly the L3 encoder's bytes.  The whole
+  records are equal (`arm8Config_eq`), and `arm8CLIOutput_correct`
+  (`Pancake/Proofs/PanToTarget/Arm8NativeCLICorrect.lean`, untagged) uses this to
+  connect the output of `flapjack-compile --target=arm8` to source correctness over
+  the L3 model.  The `@[csimp]` switch that would make the driver name
+  `arm8ConfigL3` directly is tracked in #1270.
 - ARM parity is compiler-output parity: `Flapjack/Test/Arm8Parity.lean` compares
   the executed driver's assembly and hex against the original CakeML Pancake
   compiler on fifteen checked-in cases, and all fifteen pass.  Compiler-output
