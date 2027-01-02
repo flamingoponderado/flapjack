@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Compiler.Backend.StackProps.NoBitmaps
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.InitCodeThm
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.InitMake
 public import Flapjack.Compiler.Backend.StackRemove.Proofs.StateRelation
@@ -156,6 +157,29 @@ theorem wordListNoWrap {width : Nat} [NeZero width] {β : Type} (good : goodDimi
   subst wx; subst wy
   exact inner.2 _ ⟨inA, inB⟩
 
+/-- The bitmaps and the data buffer of `memory_assumption` fit in the address space
+(Flapjack infrastructure). -/
+theorem bitmapsLengthBound {width : Nat} [NeZero width] (good : goodDimindex width)
+    {X : ((BitVec width × WordLocW width) → Prop) → Prop} {bp : BitVec width}
+    {bitmaps : List (BitVec width)} {dataSpace : Nat} {memory : BitVec width → WordLocW width}
+    {D : BitVec width → Prop}
+    (pre : SetSep.star (SetSep.star X (Misc.wordList bp (bitmaps.map WordLocW.word)))
+      (Misc.wordListExists (bp + bytesInWord width * BitVec.ofNat width bitmaps.length)
+        dataSpace) (SetSep.fun2Set (memory, D))) :
+    bitmaps.length + dataSpace + 1 < 2 ^ width := by
+  obtain ⟨ds, dlen, listed⟩ := (starWordListExists _ _ _ _).mp pre
+  have joined : SetSep.star X (Misc.wordList bp (bitmaps.map WordLocW.word ++ ds))
+      (SetSep.fun2Set (memory, D)) := by
+    rw [StackHeap.wordListAppend, List.length_map, SetSep.starAssoc]
+    exact listed
+  have bound := wordListNoWrap good X bp _ memory D joined
+  simp only [List.length_append, List.length_map, dlen] at bound
+  have : 2 ^ width / (width / 8) ≤ 2 ^ width / 4 :=
+    Nat.div_le_div_left (by rcases good with h | h <;> subst h <;> decide) (by decide)
+  have : 2 ^ width / 4 + 1 < 2 ^ width := by
+    rcases good with h | h <;> subst h <;> norm_num
+  omega
+
 theorem holLast_append_singleton {β : Type} [Nonempty β] (l : List β) (x : β) :
     holLast (l ++ [x]) = x := by
   induction l with
@@ -229,32 +253,83 @@ theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C F : Type} 
       StackSemStateBroad.ofBroad state.toBroad state.toBroad_finiteSupport = state) :=
   Flapjack.StackSemStateOps.holFmapAsFiniteSupportWitness
 
+/-- Set the store slots of the two buffers to the addresses that the semantics gives to the
+buffers. No HOL original. -/
+def setSlots {width : Nat} [NeZero width] {C F : Type}
+    (s : StackSemStateFiniteExact width C F) : StackSemStateFiniteExact width C F :=
+  { s with store := s.store.updateListEq [
+      (.codeBuffer, .word s.codeBuffer.position),
+      (.codeBufferEnd, .word (s.codeBuffer.position + BitVec.ofNat width s.codeBuffer.spaceLeft)),
+      (.bitmapBuffer, .word s.dataBuffer.position),
+      (.bitmapBufferEnd, .word (s.dataBuffer.position +
+        bytesInWord width * BitVec.ofNat width s.dataBuffer.spaceLeft))] }
+
+/-- `setSlots` changes nothing when the slots already hold the right addresses. -/
+theorem setSlots_eq_self {width : Nat} [NeZero width] {C F : Type}
+    {s : StackSemStateFiniteExact width C F}
+    (h1 : s.store.lookup .codeBuffer = some (.word s.codeBuffer.position))
+    (h2 : s.store.lookup .codeBufferEnd =
+      some (.word (s.codeBuffer.position + BitVec.ofNat width s.codeBuffer.spaceLeft)))
+    (h3 : s.store.lookup .bitmapBuffer = some (.word s.dataBuffer.position))
+    (h4 : s.store.lookup .bitmapBufferEnd = some (.word (s.dataBuffer.position +
+      bytesInWord width * BitVec.ofNat width s.dataBuffer.spaceLeft))) :
+    setSlots s = s := by
+  have : (setSlots s).store = s.store := by
+    apply HolFiniteMapExact.ext_lookup
+    intro key
+    simp only [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, List.foldl,
+      FUPDATE_HOL]
+    split
+    · rename_i h; rw [h, h4]
+    split
+    · rename_i h; rw [h, h3]
+    split
+    · rename_i h; rw [h, h2]
+    split
+    · rename_i h; rw [h, h1]
+    · rfl
+  calc setSlots s = { s with store := (setSlots s).store } := rfl
+    _ = s := by rw [this]
+
 open Classical in
-/-- Complete original initializer correctness theorem. From the original
-`init_code_pre`, code relation, compile-oracle equation and register bounds,
-halt-label entry and heap lower bound, the native evaluator run of the actual
-`init_code` never returns a result, and its normal post-state satisfies every
-original conclusion: the pointer-register facts (including the conditional
-heap-end equation), the full `state_rel` to the actual `init_reduce` state,
-FFI and domain preservation, the original `init_prop` at the limits read from
-the input pointers, and agreement of the heap region with the input memory.
-No target run, post-state relation or heap representation is assumed. -/
-@[hol "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_code_thm"
-  (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
-theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
+/-- `init_code_thm` without its assumptions about the first five heap words. HOL's theorem
+assumes that they are the addresses of the bitmaps and of the two buffers, and concludes that
+the corresponding store slots hold these addresses. Here the first word only has to agree with
+the bitmaps address `bp` above the byte offset, the slots hold whatever was in the heap, and
+`init_prop` holds once the slots are corrected (`setSlots`). No HOL original;
+`initCodeThm` is derived from this theorem. -/
+theorem initCodeWordsThm {width : Nat} [NeZero width] {C F : Type}
     (generateGc : Bool) (maxHeap pointer : Nat) (bitmaps : List (BitVec width)) (dataSpace : Nat)
     (s : StackSemStateFiniteExact width C F) (jump : Bool) (bounds : BitVec width × BitVec width)
     (code : Spt (HolProg width))
     (oracle : Nat → C × List (Nat × HolProg width) × List (BitVec width))
-    (hyp : InitCodePre.initCodePre pointer bitmaps dataSpace s ∧
-      codeRelHOL jump bounds pointer code s.code ∧
-      s.compileOracle = (fun index =>
-        let entry := oracle index
-        (entry.1, entry.2.1.map (progComp jump bounds pointer), entry.2.2)) ∧
-      (∀ (n i : Nat) (p : HolProg width), (i, p) ∈ (oracle n).2.1 →
-        Compiler.Backend.StackProps.regBound p pointer ∧ stackNumStubs ≤ i + 1) ∧
-      sptLookup stackErrLab s.code = some (haltInst (BitVec.ofNat width 2)) ∧
-      maxStackAlloc ≤ maxHeap) :
+    {p2 p3 p4 bp w0 : BitVec width} (good : goodDimindex width) (k8 : 8 ≤ pointer)
+    (entry : sptDomain s.code 1)
+    (saveRegs : ∀ register, register = pointer ∨ register = pointer + 1 ∨
+      register = pointer + 2 → s.ffiSaveRegs register = true)
+    (noStack : s.useStack = false) (noStore : s.useStore = false) (noAlloc : s.useAlloc = false)
+    (read2 : s.regs.lookup 2 = some (.word p2)) (read3 : s.regs.lookup 3 = some (.word p3))
+    (read4 : s.regs.lookup 4 = some (.word p4))
+    (mem0 : s.memory p2 = .word w0)
+    (base0 : w0 >>> wordShiftAmount width = bp >>> wordShiftAmount width)
+    (le : p2.toNat ≤ p4.toNat) (big : (1024 * bytesInWord width).toNat ≤ (p4 - p2).toNat)
+    (al2 : holByteAligned p2 = true) (al4 : holByteAligned p4 = true)
+    (albp : holByteAligned bp = true) (cbEmpty : s.codeBuffer.buffer = [])
+    (heap : SetSep.star
+      (SetSep.star
+        (Misc.wordList bp (bitmaps.map WordLocW.word))
+        (Misc.wordListExists (bp + bytesInWord width * BitVec.ofNat width bitmaps.length)
+          dataSpace))
+      (Misc.wordListExists p2 ((p4 - p2).toNat / (bytesInWord width).toNat))
+      (SetSep.fun2Set (s.memory, fun address => s.mdomain address = true)))
+    (codeRel : codeRelHOL jump bounds pointer code s.code)
+    (oracleEq : s.compileOracle = (fun index =>
+      let entry := oracle index
+      (entry.1, entry.2.1.map (progComp jump bounds pointer), entry.2.2)))
+    (oracleBound : ∀ (n i : Nat) (p : HolProg width), (i, p) ∈ (oracle n).2.1 →
+      Compiler.Backend.StackProps.regBound p pointer ∧ stackNumStubs ≤ i + 1)
+    (errLab : sptLookup stackErrLab s.code = some (haltInst (BitVec.ofNat width 2)))
+    (maxOk : maxStackAlloc ≤ maxHeap) :
     match StackSemEvaluate.evaluate (initCode generateGc maxHeap pointer, s) with
     | (some _, _) => False
     | (none, t) =>
@@ -277,14 +352,19 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
       t.ffi = s.ffi ∧
       InitProp.initProp generateGc maxHeap dataSpace
         (InitLimits.getStackHeapLimit maxHeap (InitLimits.readPointers s))
-        (InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t) ∧
+        (setSlots
+          (InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t)) ∧
       s.mdomain = t.mdomain ∧ s.shMdomain = t.shMdomain ∧
       (let t0 := InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t
        SetSep.fun2Set (s.memory, fun a => t0.mdomain a = true) =
-         SetSep.fun2Set (t.memory, fun a => t0.mdomain a = true)) := by
-  obtain ⟨pre, codeRel, oracleEq, oracleBound, errLab, maxOk⟩ := hyp
-  obtain ⟨p2, p3, p4, bp, good, k8, entry, saveRegs, noStack, noStore, noAlloc, read2, read3,
-    read4, mem0, mem1, mem2, mem3, mem4, le, big, al2, al4, albp, cbEmpty, heap⟩ := pre
+         SetSep.fun2Set (t.memory, fun a => t0.mdomain a = true)) ∧
+      t.codeBuffer = s.codeBuffer ∧
+      (let t0 := InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t
+       t0.dataBuffer.position = bp + bytesInWord width * BitVec.ofNat width bitmaps.length ∧
+       t0.store.lookup .bitmapBuffer = some (s.memory (p2 + bytesInWord width)) ∧
+       t0.store.lookup .bitmapBufferEnd = some (s.memory (p2 + 2 * bytesInWord width)) ∧
+       t0.store.lookup .codeBuffer = some (s.memory (p2 + 3 * bytesInWord width)) ∧
+       t0.store.lookup .codeBufferEnd = some (s.memory (p2 + 4 * bytesInWord width))) := by
   have a2 := (byteAligned_iff good p2).mp al2
   have a4 := (byteAligned_iff good p4).mp al4
   have bnat : (bytesInWord width).toNat = width / 8 := by
@@ -357,8 +437,9 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
         (SetSep.one (p4 - bytesInWord width, .word 0)) by ac_rfl]
     exact written
   obtain ⟨t, run, shape, t0, t1, t2, t3, t4, t5, t6, t7, tk, tk1, tk2, tOther, tHeap⟩ :=
-    runInitCode generateGc maxHeap pointer s p2 p3 p4 bp _ _ _ _ good k8 read2 read3 read4
+    runInitCode generateGc maxHeap pointer s p2 p3 p4 w0 _ _ _ _ good k8 read2 read3 read4
       domain5 mem0 rfl rfl rfl rfl lastDomain entry storeValues _ slen storeHeap
+  rw [base0] at t3
   rw [run]
   dsimp only
   -- computed initializer pointers in the post-state
@@ -461,8 +542,32 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
       have : storeList.length * (width / 8) ≤ stackLength * (width / 8) :=
         Nat.mul_le_mul_right _ (by omega)
       omega)
+  have positionEq : T0.dataBuffer.position = bp + bytesInWord width *
+      BitVec.ofNat width bitmaps.length := by
+    simp only [hT0, InitReduce.initReduce]
+    erw [holFapply_of_lookup t3]
+    exact congrArg (· + _) bitmapBack
+  have word2 : p2 + bytesInWord width + bytesInWord width = p2 + 2 * bytesInWord width := by
+    ring
+  have word3 : p2 + bytesInWord width + bytesInWord width + bytesInWord width =
+      p2 + 3 * bytesInWord width := by ring
+  have word4 : p2 + bytesInWord width + bytesInWord width + bytesInWord width +
+      bytesInWord width = p2 + 4 * bytesInWord width := by ring
+  rw [word2] at t6; rw [word3] at t7; rw [word4] at t1
   refine ⟨⟨p2, p3, p4, read2, al2, tk2, read4, al4, ?lt, tk, ?impl, read3⟩, ?rel, ffiEq, ?prop,
-    mdomEq.symm, shmEq.symm, ?mem⟩
+    mdomEq.symm, shmEq.symm, ?mem, cbEq, positionEq, ?s1, ?s2, ?s3, ?s4⟩
+  case s1 =>
+    simpa [storeInit, MemVal.memVal, holFapply_of_lookup t4,
+      StackSemRegisterTransfers.storeOfSyntax] using storeVal .bitmapBuffer (by decide)
+  case s2 =>
+    simpa [storeInit, MemVal.memVal, holFapply_of_lookup t6,
+      StackSemRegisterTransfers.storeOfSyntax] using storeVal .bitmapBufferEnd (by decide)
+  case s3 =>
+    simpa [storeInit, MemVal.memVal, holFapply_of_lookup t7,
+      StackSemRegisterTransfers.storeOfSyntax] using storeVal .codeBuffer (by decide)
+  case s4 =>
+    simpa [storeInit, MemVal.memVal, holFapply_of_lookup t1,
+      StackSemRegisterTransfers.storeOfSyntax] using storeVal .codeBufferEnd (by decide)
   case lt =>
     rw [BitVec.lt_def]; omega
   case impl =>
@@ -509,11 +614,6 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
     have stackEq : Misc.wordList base T0.stack =
         SetSep.star R (SetSep.one (p4 - bytesInWord width, .word 0)) := by
       rw [stackVal, stackHeap]
-    have positionEq : T0.dataBuffer.position = bp + bytesInWord width *
-        BitVec.ofNat width bitmaps.length := by
-      simp only [hT0, InitReduce.initReduce]
-      erw [holFapply_of_lookup t3]
-      exact congrArg (· + _) bitmapBack
     unfold stateRelHOL
     refine ⟨by simp [hT0, InitReduce.initReduce], by simp [hT0, InitReduce.initReduce],
       flagsT.1.trans noStack, flagsT.2.1.trans noStore, flagsT.2.2.trans noAlloc,
@@ -566,20 +666,8 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
         congr 1 <;> omega
     have stackLen : T0.stack.length = stackLength - storeList.length := by
       rw [stackVal]; simp [rlen]; omega
-    have word2 : p2 + bytesInWord width + bytesInWord width = p2 + 2 * bytesInWord width := by
-      ring
-    have word3 : p2 + bytesInWord width + bytesInWord width + bytesInWord width =
-        p2 + 3 * bytesInWord width := by ring
-    have word4 : p2 + bytesInWord width + bytesInWord width + bytesInWord width +
-        bytesInWord width = p2 + 4 * bytesInWord width := by ring
-    rw [word2, mem2] at t6; rw [word3, mem3] at t7; rw [word4, mem4] at t1; rw [mem1] at t4
     have halfX := half
     rw [hreg3] at halfX
-    have positionEq : T0.dataBuffer.position = bp + bytesInWord width *
-        BitVec.ofNat width bitmaps.length := by
-      simp only [hT0, InitReduce.initReduce]
-      erw [holFapply_of_lookup t3]
-      exact congrArg (· + _) bitmapBack
     have look : ∀ name, name ∈ StoreName.currHeap :: storeList →
         T0.store.lookup (StackSemRegisterTransfers.storeOfSyntax name) =
           some (MemVal.memVal t.regs (storeInit generateGc pointer name)) := storeVal
@@ -596,18 +684,7 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
           SetSep.star (SetSep.star (SetSep.star (SetSep.star P0 H) S) R)
             (SetSep.one (p4 - bytesInWord width, last)) by rw [hX, hP0]; ac_rfl]
         exact split
-      obtain ⟨ds, dlen, listed⟩ := (starWordListExists _ _ _ _).mp pre
-      have joined : SetSep.star X (Misc.wordList bp (bitmaps.map WordLocW.word ++ ds))
-          (SetSep.fun2Set (s.memory, D)) := by
-        rw [StackHeap.wordListAppend, List.length_map, SetSep.starAssoc]
-        exact listed
-      have bound := wordListNoWrap good X bp _ s.memory D joined
-      simp only [List.length_append, List.length_map, dlen] at bound
-      have : 2 ^ width / (width / 8) ≤ 2 ^ width / 4 :=
-        Nat.div_le_div_left (by rcases good with h | h <;> subst h <;> decide) (by decide)
-      have : 2 ^ width / 4 + 1 < 2 ^ width := by
-        rcases good with h | h <;> subst h <;> norm_num
-      omega
+      exact bitmapsLengthBound good pre
     have spaceLeft : T0.dataBuffer.spaceLeft = dataSpace := by
       simp [hT0, InitReduce.initReduce]
     have bufferNil : T0.dataBuffer.buffer = [] := by simp [hT0, InitReduce.initReduce]
@@ -623,75 +700,162 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
         show heapLength / 2 + heapLength / 2 = heapLength by omega]
       exact WordListMemory.wordListExistsAddresses T0.memory heapLength p2
         ⟨by rw [Nat.mul_comm]; have := reg3.isLt; omega, good⟩
+    have other : ∀ name, StackProps.isBitmapSlot name = false ∨ name = .bitmapBase →
+        (setSlots T0).store.lookup name = T0.store.lookup name := by
+      intro name h
+      have : name ≠ .codeBuffer ∧ name ≠ .codeBufferEnd ∧ name ≠ .bitmapBuffer ∧
+          name ≠ .bitmapBufferEnd := by
+        rcases h with h | rfl
+        · refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro rfl <;> cases h
+        · decide
+      simp [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL, this]
     unfold InitProp.initProp
     refine ⟨p2, p2 + (reg3 - p2) >>> (1 : Nat), bp >>> wordShiftAmount width, heapLength / 2,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
         StackSemRegisterTransfers.storeOfSyntax] using look .currHeap (by decide)
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
         StackSemRegisterTransfers.storeOfSyntax] using look .nextFree (by decide)
-    · cases generateGc <;>
+    · rw [other _ (by decide)]
+      cases generateGc <;>
         simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2, holFapply_of_lookup t2,
           StackSemRegisterTransfers.storeOfSyntax] using look .triggerGC (by decide)
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup t2,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t2,
         StackSemRegisterTransfers.storeOfSyntax] using look .endOfHeap (by decide)
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup t2,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t2,
         StackSemRegisterTransfers.storeOfSyntax] using look .otherHeap (by decide)
-    · exact bitmapBaseLookup
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup t5, halfX,
+    · rw [other _ (by decide)]; exact bitmapBaseLookup
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t5, halfX,
         StackSemRegisterTransfers.storeOfSyntax] using look .heapLength (by decide)
-    · simpa [storeInit, MemVal.memVal,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal,
         StackSemRegisterTransfers.storeOfSyntax] using look .progStart (by decide)
-    · simpa [storeInit, MemVal.memVal,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal,
         StackSemRegisterTransfers.storeOfSyntax] using look .allocSize (by decide)
-    · simpa [storeInit, MemVal.memVal,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal,
         StackSemRegisterTransfers.storeOfSyntax] using look .globals (by decide)
-    · simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal, holFapply_of_lookup tk2,
         StackSemRegisterTransfers.storeOfSyntax] using look .globReal (by decide)
-    · simpa [storeInit, MemVal.memVal,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal,
         StackSemRegisterTransfers.storeOfSyntax] using look .handler (by decide)
-    · simpa [storeInit, MemVal.memVal,
+    · rw [other _ (by decide)]
+      simpa [storeInit, MemVal.memVal,
         StackSemRegisterTransfers.storeOfSyntax] using look .genStart (by decide)
-    · rw [cbT0]
-      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t7,
-        StackSemRegisterTransfers.storeOfSyntax] using look .codeBuffer (by decide)
-    · rw [cbT0]
-      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t1,
-        StackSemRegisterTransfers.storeOfSyntax] using look .codeBufferEnd (by decide)
-    · rw [positionEq]
-      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t4,
-        StackSemRegisterTransfers.storeOfSyntax] using look .bitmapBuffer (by decide)
-    · rw [positionEq, spaceLeft]
-      simpa [storeInit, MemVal.memVal, holFapply_of_lookup t6,
-        StackSemRegisterTransfers.storeOfSyntax] using look .bitmapBufferEnd (by decide)
+    · simp [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL]
+    · simp [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL]
+    · simp [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL]
+    · simp [setSlots, HolFiniteMapExact.lookup_updateListEq, FUPDATE_LIST_HOL, FUPDATE_HOL]
     · rw [limits]
       refine ⟨?_, ?_, stackLen.symm⟩
-      · simpa [storeInit, MemVal.memVal, holFapply_of_lookup t5, halfX,
+      · rw [other _ (by decide)]
+        simpa [storeInit, MemVal.memVal, holFapply_of_lookup t5, halfX,
           StackSemRegisterTransfers.storeOfSyntax] using look .heapLength (by decide)
       · show heapLength / 2 * (width / 8) < 2 ^ width
         have := reg3.isLt
         have : heapLength / 2 * (width / 8) ≤ heapLength * (width / 8) :=
           Nat.mul_le_mul_right _ (Nat.div_le_self _ _)
         omega
-    · rw [cbT0]; exact cbEmpty
+    · exact (congrArg (·.buffer) cbT0).trans cbEmpty
     · exact bufferNil
-    · simp [hT0, InitReduce.initReduce]
-    · simp [hT0, InitReduce.initReduce]
+    · simp [hT0, setSlots, InitReduce.initReduce]
+    · simp [hT0, setSlots, InitReduce.initReduce]
     · exact t0
     · exact fits
-    · rw [stackLen]; have := p4.isLt
+    · change T0.stack.length < _
+      rw [stackLen]; have := p4.isLt
       have : stackLength ≤ stackLength * (width / 8) := Nat.le_mul_of_pos_right _ bpos
       omega
     · rw [half, BitVec.mul_comm]
     · exact al2
-    · rw [stackVal]; exact holLast_append_singleton _ _
+    · change holLast T0.stack = _
+      rw [stackVal]; exact holLast_append_singleton _ _
     · exact stackSpEq
-    · rw [stackLen]; have := p4.isLt
+    · change T0.stack.length * _ < _
+      rw [stackLen]; have := p4.isLt
       have : (stackLength - storeList.length) * (width / 8) ≤ stackLength * (width / 8) :=
         Nat.mul_le_mul_right _ (Nat.sub_le _ _)
       omega
     · omega
     · exact heapHalf
+
+open Classical in
+/-- Complete original initializer correctness theorem. From the original
+`init_code_pre`, code relation, compile-oracle equation and register bounds,
+halt-label entry and heap lower bound, the native evaluator run of the actual
+`init_code` never returns a result, and its normal post-state satisfies every
+original conclusion: the pointer-register facts (including the conditional
+heap-end equation), the full `state_rel` to the actual `init_reduce` state,
+FFI and domain preservation, the original `init_prop` at the limits read from
+the input pointers, and agreement of the heap region with the input memory.
+No target run, post-state relation or heap representation is assumed. -/
+@[hol "cakeml/compiler/backend/proofs/stack_removeProofScript.sml" "init_code_thm"
+  (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
+    (generateGc : Bool) (maxHeap pointer : Nat) (bitmaps : List (BitVec width)) (dataSpace : Nat)
+    (s : StackSemStateFiniteExact width C F) (jump : Bool) (bounds : BitVec width × BitVec width)
+    (code : Spt (HolProg width))
+    (oracle : Nat → C × List (Nat × HolProg width) × List (BitVec width))
+    (hyp : InitCodePre.initCodePre pointer bitmaps dataSpace s ∧
+      codeRelHOL jump bounds pointer code s.code ∧
+      s.compileOracle = (fun index =>
+        let entry := oracle index
+        (entry.1, entry.2.1.map (progComp jump bounds pointer), entry.2.2)) ∧
+      (∀ (n i : Nat) (p : HolProg width), (i, p) ∈ (oracle n).2.1 →
+        Compiler.Backend.StackProps.regBound p pointer ∧ stackNumStubs ≤ i + 1) ∧
+      sptLookup stackErrLab s.code = some (haltInst (BitVec.ofNat width 2)) ∧
+      maxStackAlloc ≤ maxHeap) :
+    match StackSemEvaluate.evaluate (initCode generateGc maxHeap pointer, s) with
+    | (some _, _) => False
+    | (none, t) =>
+      (∃ w2 w3 w4 : BitVec width,
+        s.regs.lookup 2 = some (.word w2) ∧ holByteAligned w2 = true ∧
+        t.regs.lookup (pointer + 2) = some (.word w2) ∧
+        s.regs.lookup 4 = some (.word w4) ∧ holByteAligned w4 = true ∧ w2 < w4 ∧
+        t.regs.lookup pointer = some (.word (w4 - bytesInWord width)) ∧
+        (w2 + BitVec.ofNat width maxStackAlloc * bytesInWord width ≤ w3 ∧
+          w3 ≤ w4 - BitVec.ofNat width maxStackAlloc * bytesInWord width ∧
+          (-1 * w2 + w3).toNat ≤ maxHeap * (bytesInWord width).toNat ∧
+          (bytesInWord width).toNat * maxHeap < 2 ^ width →
+          t.regs.lookup (pointer + 1) =
+            some (.word ((((w3 + -1 * w2) >>> (wordShiftAmount width + 1)) <<<
+              (wordShiftAmount width + 1)) + w2 +
+              bytesInWord width * BitVec.ofNat width storeList.length))) ∧
+        s.regs.lookup 3 = some (.word w3)) ∧
+      stateRelHOL jump bounds pointer
+        (InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t) t ∧
+      t.ffi = s.ffi ∧
+      InitProp.initProp generateGc maxHeap dataSpace
+        (InitLimits.getStackHeapLimit maxHeap (InitLimits.readPointers s))
+        (InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t) ∧
+      s.mdomain = t.mdomain ∧ s.shMdomain = t.shMdomain ∧
+      (let t0 := InitReduce.initReduce generateGc jump bounds pointer code bitmaps dataSpace oracle t
+       SetSep.fun2Set (s.memory, fun a => t0.mdomain a = true) =
+         SetSep.fun2Set (t.memory, fun a => t0.mdomain a = true)) := by
+  obtain ⟨pre, codeRel, oracleEq, oracleBound, errLab, maxOk⟩ := hyp
+  obtain ⟨p2, p3, p4, bp, good, k8, entry, saveRegs, noStack, noStore, noAlloc, read2, read3,
+    read4, mem0, mem1, mem2, mem3, mem4, le, big, al2, al4, albp, cbEmpty, heap⟩ := pre
+  have main := initCodeWordsThm generateGc maxHeap pointer bitmaps dataSpace s jump bounds code
+    oracle good k8 entry saveRegs noStack noStore noAlloc read2 read3 read4 mem0 rfl le big al2
+    al4 albp cbEmpty heap codeRel oracleEq oracleBound errLab maxOk
+  revert main
+  rcases StackSemEvaluate.evaluate (initCode generateGc maxHeap pointer, s) with ⟨_ | r, t⟩
+  · rintro ⟨regs, rel, ffi, prop, mdom, shm, mem, cb, position, s1, s2, s3, s4⟩
+    refine ⟨regs, rel, ffi, ?_, mdom, shm, mem⟩
+    rwa [setSlots_eq_self] at prop
+    · rw [s3, mem3, ← cb]; rfl
+    · rw [s4, mem4, ← cb]; rfl
+    · rw [s1, mem1, position]
+    · rw [s2, mem2, position]; rfl
+  · exact id
 
 end Flapjack.Compiler.Backend.StackRemove.Proofs.InitCodeCorrect

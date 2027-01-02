@@ -140,6 +140,38 @@ theorem callZeroFfi {width : Nat} [NeZero width] {C F : Type} (dest : Nat)
   · rfl
   · simp [zero, StackSemStateOps.emptyEnv]
 
+/-- When the initializer runs from `s` to `t`, the semantics of entry 0, which is the
+initializer followed by a tail call to `start`, is the semantics of `start` from `t`. No HOL
+original: this is the run part of `init_semantics`, which does not need `init_pre`. -/
+theorem initRunSemantics {width : Nat} [NeZero width] {C F : Type}
+    {generateGc : Bool} {maxHeap pointer start : Nat} {s t : StackSemStateFiniteExact width C F}
+    (entry : sptLookup 0 s.code =
+      some (.seq (initCode generateGc maxHeap pointer) (.call none (.inl start) none)))
+    (hrun : StackSemEvaluate.evaluate (initCode generateGc maxHeap pointer, s) = (none, t))
+    (ffi : t.ffi = s.ffi) :
+    StackSemEvaluate.semantics 0 s = StackSemEvaluate.semantics start t := by
+  rw [StackSemEvaluate.semantics_eq_aux, StackSemEvaluate.semantics_eq_aux]
+  apply semanticsAux_shift
+  · rw [StackSemEvaluate.evaluate_call]
+    simp [StackSemControl.findCode, entry]
+  · rw [callZeroFfi _ _ rfl, callZeroFfi _ _ rfl]
+    exact ffi.symm
+  · intro k
+    have clockRun := InitClock.evaluateInitCodeClock generateGc maxHeap pointer s t none k hrun
+    have body : StackSemEvaluate.evaluate (.seq (initCode generateGc maxHeap pointer)
+        (.call none (.inl start) none), {s with clock := k}) =
+        StackSemEvaluate.evaluate (.call none (.inl start) none, {t with clock := k}) := by
+      rw [StackSemEvaluate.evaluate_seq, clockRun]
+      simp [StackSemControl.fixClock]
+    have notBad := callNotBad start {t with clock := k}
+    rw [StackSemEvaluate.evaluate_call]
+    simp only [StackSemControl.findCode, entry, Nat.add_one_ne_zero, ite_false,
+      StackSemStateOps.decClock, Nat.add_sub_cancel]
+    rw [show ({ ({s with clock := k + 1} : StackSemStateFiniteExact width C F) with
+        clock := k } : StackSemStateFiniteExact width C F) = {s with clock := k} from rfl, body]
+    simp only [StackSemControl.fixClock, notBad]
+    exact ⟨rfl, rfl⟩
+
 /-- Complete original initializer semantics theorem: under the original
 premises the initializer returns normally, the semantics of the entry call
 from label 0 equals that of `start` from the post-state, and `make_init_opt`
@@ -177,27 +209,7 @@ theorem initSemantics {width : Nat} [NeZero width] {C F : Type}
     | none =>
       rintro ⟨r, opt, rel, ffi⟩
       refine ⟨?_, r, opt, rel⟩
-      rw [StackSemEvaluate.semantics_eq_aux, StackSemEvaluate.semantics_eq_aux]
-      apply semanticsAux_shift
-      · rw [StackSemEvaluate.evaluate_call]
-        simp [StackSemControl.findCode, entry]
-      · rw [callZeroFfi _ _ rfl, callZeroFfi _ _ rfl]
-        exact ffi.symm
-      · intro k
-        have clockRun := InitClock.evaluateInitCodeClock generateGc maxHeap pointer s t none k hrun
-        have body : StackSemEvaluate.evaluate (.seq (initCode generateGc maxHeap pointer)
-            (.call none (.inl start) none), {s with clock := k}) =
-            StackSemEvaluate.evaluate (.call none (.inl start) none, {t with clock := k}) := by
-          rw [StackSemEvaluate.evaluate_seq, clockRun]
-          simp [StackSemControl.fixClock]
-        have notBad := callNotBad start {t with clock := k}
-        rw [StackSemEvaluate.evaluate_call]
-        simp only [StackSemControl.findCode, entry, Nat.add_one_ne_zero, ite_false,
-          StackSemStateOps.decClock, Nat.add_sub_cancel]
-        rw [show ({ ({s with clock := k + 1} : StackSemStateFiniteExact width C F) with
-            clock := k } : StackSemStateFiniteExact width C F) = {s with clock := k} from rfl, body]
-        simp only [StackSemControl.fixClock, notBad]
-        exact ⟨rfl, rfl⟩
+      exact initRunSemantics entry hrun ffi
 
 /-- Complete original optional-initialization semantics theorem: the initial
 state yields an initialized state whose non-failing semantics from `start` is

@@ -204,6 +204,46 @@ theorem drop_eq_singleton_of_holLast {α : Type} [Nonempty α] :
       simp only [List.drop_succ_cons]
       exact drop_eq_singleton_of_holLast (b :: l) n x (by simpa using h) (by simpa [holLast] using hl)
 
+/-- `init_state_ok` of the state that `stack_alloc$make_init` builds from a state satisfying
+`init_prop` (Flapjack infrastructure: HOL `IMP_init_state_ok` without `full_make_init`). -/
+theorem initStateOk_of_initProp {width : Nat} [NeZero width] {C F : Type} {kkk : Nat}
+    {bitmaps t : List (BitVec width)}
+    {wordOracle : Nat → (Nat × C) × List (Nat × Nat × WordLangProgHOL (BitVec width))}
+    {stackOracle : Nat → C × List (Nat × HolProg width) × List (BitVec width)}
+    {ac : AsmConfigExact width} {dc : DataToWord.Config} {gen : Bool} {maxHeap dataSp : Nat}
+    {limits : Nat × Nat} {code : Spt (HolProg width)} {x : StackSemStateFiniteExact width C F}
+    (hk : 4 < kkk) (hbitmaps : bitmaps = 4 :: t) (hdim : goodDimindex width)
+    (hconv : ∀ n,
+      let ((bm0, _), progs) := wordOracle n
+      progs.all (fun p => postAllocConventionsHOL kkk p.2.2) = true ∧
+      progs.all (fun p => flatExpConventions p.2.2) = true ∧
+      progs.all (fun p => decide (raiseStubLocation ≠ p.1)) = true ∧
+      progs.all (fun p => decide (storeConstsStubLocation ≠ p.1)) = true ∧
+      (n = 0 → bm0 = bitmaps.length))
+    (horacle : stackOracle = (fun n =>
+      let ((bm0, cfg), progs) := wordOracle n
+      let (progs, _, bm) := compileWordToStackNative ac false kkk progs (.nil, bm0)
+      (cfg, progs, appListAppend bm.1)))
+    (hprop : StackRemove.Proofs.InitProp.initProp gen maxHeap dataSp limits x)
+    (hx : x.bitmaps = bitmaps) (hspace : x.dataBuffer.spaceLeft = dataSp) :
+    WordToStackProofs.InitializationStateRel.initStateOk ac kkk
+      (StackAlloc.makeInit dc code stackOracle x) wordOracle := by
+  subst hbitmaps
+  obtain ⟨cur, oth, bb, len, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
+    h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32⟩ :=
+    hprop
+  rw [hx] at h24
+  simp only [StackAlloc.makeInit, WordToStackProofs.InitializationStateRel.initStateOk, hx]
+  refine ⟨hk, hdim, by rcases hdim with h | h <;> omega, trivial, h22, trivial,
+    DataToWord.Proofs.Gc.gcFunOkWordGcFun, by omega, h23, ?_, ?_,
+    h25, drop_eq_singleton_of_holLast _ _ _ h29 h28, Option.ne_none_iff_exists'.mpr ⟨_, h12⟩,
+    ?_, horacle, ?_⟩
+  · simp at h24 ⊢; omega
+  · exact ⟨t, rfl⟩
+  · simp [h20, hspace] at h24 ⊢; omega
+  · intro n
+    simpa [ne_comm] using hconv n
+
 /-- HOL `IMP_init_state_ok`. HOL's free variables are implicit; `EVERY P progs`
 over the Boolean conventions is `progs.all P = true`, as in the reviewed
 `init_state_ok`, and `(λy. raise_stub_location ≠ y) ∘ FST` keeps HOL's
@@ -235,26 +275,14 @@ theorem impInitStateOk {width : Nat} [NeZero width] {C F : Type} {kkk : Nat}
       fullMakeInit scc dc maxHeap stk stoff bitmaps p6 labSt saveRegs dataSp stackOracle =
         (fmis, some xxx) →
       WordToStackProofs.InitializationStateRel.initStateOk ac kkk fmis wordOracle := by
-  rintro ⟨hk, rfl, hdim, hconv, horacle, hf⟩
+  rintro ⟨hk, hbm, hdim, hconv, horacle, hf⟩
   simp only [fullMakeInit, Prod.mk.injEq] at hf
   obtain ⟨hfmis, hopt⟩ := hf
   subst hfmis
   unfold StackRemove.Proofs.InitMake.makeInitAny
   rw [hopt]
-  obtain ⟨cur, oth, bb, len, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
-    h16, h17, h18, h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32⟩ :=
-    initProp_of_makeInitOpt hopt
+  have hprop := initProp_of_makeInitOpt hopt
   obtain ⟨t', rfl⟩ := initReduce_of_makeInitOpt hopt
-  simp only [StackAlloc.makeInit, WordToStackProofs.InitializationStateRel.initStateOk]
-  refine ⟨hk, hdim, by rcases hdim with h | h <;> omega, trivial, h22, trivial,
-    DataToWord.Proofs.Gc.gcFunOkWordGcFun, by omega, h23, ?_, ?_,
-    h25, drop_eq_singleton_of_holLast _ _ _ h29 h28, Option.ne_none_iff_exists'.mpr ⟨_, h12⟩,
-    ?_, horacle, ?_⟩
-  all_goals simp only [StackRemove.Proofs.InitReduce.initReduce] at h24 ⊢
-  · simp at h24 ⊢; omega
-  · exact ⟨t, rfl⟩
-  · simp at h24 ⊢; omega
-  · intro n
-    simpa [ne_comm] using hconv n
+  exact initStateOk_of_initProp hk hbm hdim hconv horacle hprop rfl rfl
 
 end Flapjack.Compiler.Backend.StackToLab.Proofs.EncodingInitState

@@ -33,13 +33,14 @@ open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.BackendProof Flapjack.Basis.Pure.MlString
 open Flapjack.Pancake.PanLang Flapjack.SemanticsPropsHOL
 
-/-- The hypotheses and conclusion of `pan_to_target_compile_semantics`, in HOL order. -/
-def PanToTargetCompileSemanticsStatement {width : Nat} [NeZero width] {S Q σ : Type}
+/-- The hypotheses and conclusion of `pan_to_target_compile_semantics`, in HOL order, with
+`installed` in place of HOL's `pan_installed` hypothesis. -/
+def PanToTargetCompileSemanticsStatementWith {width : Nat} [NeZero width] {S Q σ : Type}
     (c : Backend.Config) (mc : MachineConfig width S Q) (pan_code : List (DeclHOL width))
     (bytes : List (BitVec 8)) (bitmaps : List (BitVec width)) (c' : Backend.Config)
     (stack_max : Option Nat) (s : PanSemStateFiniteExact width σ) (ffi : HolFfiState σ)
     (ms : S) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec width)
-    (cbspace data_sp : Nat) (start : MlS) : Prop :=
+    (start : MlS) (installed : Prop) : Prop :=
   let getReg := mc.target.getReg ms
   compileProgMax c mc pan_code = (some (bytes, bitmaps, c'), stack_max) ∧
   pancakeGoodCodeHOL pan_code = true ∧
@@ -80,14 +81,25 @@ def PanToTargetCompileSemanticsStatement {width : Nat} [NeZero width] {S Q σ : 
   (match c.labConf.ffiNames with
     | none => True
     | some l => ∀ x ∈ l, ∃ s, x = HolFfiName.extCall s) ∧
-  panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
-    (heapRegs c.stackConf.regNames) mc c'.labConf.shmemExtra ms
-    (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs ∧
+  installed ∧
   start = ofString "main" ∧
   PanSemStateFiniteExact.semanticsDecls s start pan_code ≠ HolBehaviour.fail →
   ∀ b, machineSemHOL mc ffi ms b →
     extendWithResourceLimitPrimeHOL
       (optionLt stack_max (some (readLimits mc.target.config c mc ms).1))
       (fun b' => b' = PanSemStateFiniteExact.semanticsDecls s start pan_code) b
+
+/-- The hypotheses and conclusion of `pan_to_target_compile_semantics`, in HOL order. -/
+def PanToTargetCompileSemanticsStatement {width : Nat} [NeZero width] {S Q σ : Type}
+    (c : Backend.Config) (mc : MachineConfig width S Q) (pan_code : List (DeclHOL width))
+    (bytes : List (BitVec 8)) (bitmaps : List (BitVec width)) (c' : Backend.Config)
+    (stack_max : Option Nat) (s : PanSemStateFiniteExact width σ) (ffi : HolFfiState σ)
+    (ms : S) (globals_size heap_len : Nat) (adj_ptr2 adj_ptr4 : BitVec width)
+    (cbspace data_sp : Nat) (start : MlS) : Prop :=
+  PanToTargetCompileSemanticsStatementWith c mc pan_code bytes bitmaps c' stack_max s ffi ms
+    globals_size heap_len adj_ptr2 adj_ptr4 start
+    (panInstalled bytes cbspace bitmaps data_sp c'.labConf.ffiNames
+      (heapRegs c.stackConf.regNames) mc c'.labConf.shmemExtra ms
+      (wlabWlocExact ∘ s.memory) s.memaddrs s.shMemaddrs)
 
 end Flapjack.Pancake.Proofs.PanToTarget

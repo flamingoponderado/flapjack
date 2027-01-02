@@ -35,7 +35,7 @@ with `full_make_init ... = (sst, SOME x)`, and its `len`/`ptr2`/`len2` registers
 the machine's initial register words.  The pointer premises are the top theorem's
 (`adj_ptr2 ≤ ptr2 ≤ adj_ptr4`, the heap-size bound and the alignment); `hnoerr` is
 the no-`Error` fact HOL derives from `semantics wst InitGlobals_location ≠ Fail`. -/
-theorem panToTargetResourceLimit {width : Nat} [NeZero width] {C F S Q : Type}
+theorem panToTargetResourceLimit {width : Nat} [NeZero width] {C F S Q : Type} {memory : Prop}
     (c : Backend.Config) (mc : MachineConfig width S Q) (ms : S)
     (wprog : List (Nat × Nat × WordLangProgHOL (BitVec width)))
     (bitmaps : List (BitVec width)) (wconf : WordToStack.Native.Config) (fs : List Nat)
@@ -49,11 +49,11 @@ theorem panToTargetResourceLimit {width : Nat} [NeZero width] {C F S Q : Type}
       (bitmaps, wconf, fs, p))
     (hmax : stackMax = WordDepth.maxDepth wconf.stackFrameSize
       (WordDepth.fullCallGraph BvlToBvi.initGlobalsLocation (sptFromAList wprog)))
-    (hA : Assumptions c.stackConf c.dataConf (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
-      sp offset bitmaps p t saveRegs dataSp coracle)
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit c.stackConf c.dataConf
+    (hA : AssumptionsWith memory c.stackConf c.dataConf
+      (2 * DataToWord.maxHeapLimit width c.dataConf - 1) sp offset p t saveRegs coracle)
+    (hst : StartResult c.stackConf c.dataConf
       (2 * DataToWord.maxHeapLimit width c.dataConf - 1) sp offset bitmaps p t saveRegs dataSp
-      coracle = (sst, some x))
+      coracle sst x)
     (h2 : t.regs t.lenReg = .word (mc.target.getReg ms t.lenReg))
     (h3 : t.regs t.ptr2Reg = .word (mc.target.getReg ms t.ptr2Reg))
     (h4 : t.regs t.len2Reg = .word (mc.target.getReg ms t.len2Reg))
@@ -84,7 +84,7 @@ theorem panToTargetResourceLimit {width : Nat} [NeZero width] {C F S Q : Type}
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, f4, f3, f2, -⟩ := id hA
   have hcomm : mc.target.getReg ms t.ptr2Reg + -1 * mc.target.getReg ms t.lenReg =
       -1 * mc.target.getReg ms t.lenReg + mc.target.getReg ms t.ptr2Reg := BitVec.add_comm _ _
-  have hle := panToTargetStackLimitLeInitStack _ _ _ hA hfmi h2 h3 h4
+  have hle := panToTargetStackLimitLeInitStack _ _ _ hA hst h2 h3 h4
     (by rwa [BitVec.mul_comm] at hlo) (by rwa [BitVec.mul_comm] at hhi)
     (by rw [← hcomm, Nat.mul_comm]; exact hheap) hheapLt halign
   have hrl : (BackendProof.readLimits mc.target.config c mc ms).1 =
@@ -151,7 +151,7 @@ theorem wordNoErrorOfSemanticsNotFail {width : Nat} [NeZero width] {C F : Type}
 1716-1736 and 2285-2312): `no_install`/`no_alloc` of the compiled word code come from
 `word_to_word_compile_no_install_no_alloc` on the `pan_to_word` output, and the
 no-`Error` fact from `semantics wst InitGlobals_location ≠ Fail`. -/
-theorem panToTargetResourceLimitOfSemantics {width : Nat} [NeZero width] {C F S Q : Type}
+theorem panToTargetResourceLimitOfSemantics {width : Nat} [NeZero width] {C F S Q : Type} {memory : Prop}
     (c : Backend.Config) (mc : MachineConfig width S Q) (ms : S)
     (panCode : List (Pancake.PanLang.DeclHOL width)) (col : List (Option (Spt Nat)))
     (wprog : List (Nat × Nat × WordLangProgHOL (BitVec width)))
@@ -169,11 +169,11 @@ theorem panToTargetResourceLimitOfSemantics {width : Nat} [NeZero width] {C F S 
       (bitmaps, wconf, fs, p))
     (hmax : stackMax = WordDepth.maxDepth wconf.stackFrameSize
       (WordDepth.fullCallGraph BvlToBvi.initGlobalsLocation (sptFromAList wprog)))
-    (hA : Assumptions c.stackConf c.dataConf (2 * DataToWord.maxHeapLimit width c.dataConf - 1)
-      sp offset bitmaps p t saveRegs dataSp coracle)
-    (hfmi : StackToLab.Proofs.FullMakeInit.fullMakeInit c.stackConf c.dataConf
+    (hA : AssumptionsWith memory c.stackConf c.dataConf
+      (2 * DataToWord.maxHeapLimit width c.dataConf - 1) sp offset p t saveRegs coracle)
+    (hst : StartResult c.stackConf c.dataConf
       (2 * DataToWord.maxHeapLimit width c.dataConf - 1) sp offset bitmaps p t saveRegs dataSp
-      coracle = (sst, some x))
+      coracle sst x)
     (h2 : t.regs t.lenReg = .word (mc.target.getReg ms t.lenReg))
     (h3 : t.regs t.ptr2Reg = .word (mc.target.getReg ms t.ptr2Reg))
     (h4 : t.regs t.len2Reg = .word (mc.target.getReg ms t.len2Reg))
@@ -203,7 +203,7 @@ theorem panToTargetResourceLimitOfSemantics {width : Nat} [NeZero width] {C F S 
       PanToWord.pan_to_word_compile_prog_no_mt_code _ panCode _ rfl,
       PanToWord.pan_to_word_compile_prog_no_install_code _ panCode _ rfl⟩
   exact panToTargetResourceLimit c mc ms wprog bitmaps wconf fs p stackMax worac hwts hmax hA
-    hfmi h2 h3 h4 hlo hhi hheap hheapLt halign hni
+    hst h2 h3 h4 hlo hhi hheap hheapLt halign hni
     (hna (PanToWord.pan_to_word_compile_prog_no_alloc_code _ panCode _ rfl))
     (wordNoErrorOfSemanticsNotFail _ _ hsem)
 

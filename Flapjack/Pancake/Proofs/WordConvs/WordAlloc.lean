@@ -14,7 +14,7 @@ open Flapjack.WordAlloc Flapjack.Compiler.Encoders.Asm
 
 /-- Flapjack factoring of the literal allocator branches: every output is the input
 or an application of a total colouring. No allocator success is assumed. -/
-private theorem wordAlloc_cases {width : Nat} [NeZero width]
+theorem wordAlloc_cases {width : Nat} [NeZero width]
     (fc : Nat) (c : AsmConfigExact width) (alg k : Nat)
     (prog : WordLangProgHOL (BitVec width)) (col : Option (Spt Nat)) :
     wordAlloc fc c alg k prog col = prog ∨
