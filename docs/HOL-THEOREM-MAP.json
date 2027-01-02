@@ -183638,5 +183638,83 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
   "reviewer": "Source comparison against MEM_toAscList_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:625-641: HOL states `map_ok t /\\ MEM (k,v) (toAscList t) ==> FLOOKUP (to_fmap t) k = SOME v` with t : (α,β) map, k : α and v : β. Lean MEM_toAscList {α β} [DecidableEq α] (m) (k) (v) (h : mapOk m ∧ (k, v) ∈ Mlmap.toAscList m) keeps the single conjunction premise in one hypothesis and the conclusion, with FLOOKUP as the canonical carrier lookup and to_fmap as the observation of the reviewed producer MlmapFmap.toFmap. The proof applies the reviewed balanced-map mem_toAscList and transports the key_set lookup through toFmapThm, totOrd_keySet and the injective mapKeys lookup law. Length note: HOL is 17 lines (625-641); Lean is 15 lines (under 2x)."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FDIFF_def",
+  "hol_line": 3450,
+  "lean_path": "Flapjack/FiniteMap/DiffExact.lean",
+  "lean_name": "fdiff",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison with FDIFF_def (finite_mapScript.sml:3450): HOL defines FDIFF f1 s = DRESTRICT f1 (COMPL s). Lean fdiff {α β} (map : HolFiniteMapExact α β) (s : Set α) : HolFiniteMapExact α β is drestrict map {k | k ∉ s}, and the same-module witness holFmapAsFiniteSupportResultWitness_fdiff states the unconditional lookup-level equality of (fdiff map s).lookup key with the independent raw codec fdiffRaw map.lookup s key (if key ∈ s then none else map.lookup key). No hypothesis or side condition is added."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "FMERGE_WITH_KEY_MAP_KEYS",
+  "lean_path": "Flapjack/Basis/Pure/MlmapUnionCorrect.lean",
+  "lean_name": "FMERGE_WITH_KEY_MAP_KEYS",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m1", "m2"],
+  "reviewer": "Source comparison against FMERGE_WITH_KEY_MAP_KEYS_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:391-413: HOL FMERGE_WITH_KEY (g :(α -> bool) -> β -> β -> β) (MAP_KEYS (λx. {x}) m1) (MAP_KEYS (λx. {x}) m2) = MAP_KEYS (λx. {x}) (FMERGE_WITH_KEY (λk x y. g {k} x y) m1 m2). Lean keeps the binder order g, m1, m2 and the same equality, rendering MAP_KEYS by mapKeys with the singleton rename, FMERGE_WITH_KEY by fmergeWithKey and {x} by the Lean set singleton. The two named canonical map parameters m1 and m2 have same-module codec witnesses holFmapAsFiniteSupportParamWitness_FMERGE_WITH_KEY_MAP_KEYS_m1 and holFmapAsFiniteSupportParamWitness_FMERGE_WITH_KEY_MAP_KEYS_m2. The proof is lookup extensionality using the injective singleton rename and the fmerge lookup equation; no hypothesis is added. Length note: HOL is 23 lines (391-413); Lean is 28 lines including helper and parameter witnesses (about 1.2x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "FDIFF_MAP_KEYS",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFilterCorrect.lean",
+  "lean_name": "FDIFF_MAP_KEYS",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["m"],
+  "reviewer": "Source comparison against FDIFF_MAP_KEYS_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:483-499: HOL states `(∀x. x ∈ ks ⇒ SING x) ⇒ FDIFF (MAP_KEYS (λx. {x}) m) ks = MAP_KEYS (λx. {x}) (FDIFF m (BIGUNION ks))`. Lean keeps the free-variable order ks, m and the single premise as one hypothesis `∀ x ∈ ks, ∃ a, x = {a}` (SING_DEF), rendering MAP_KEYS by mapKeys, FDIFF by fdiff and BIGUNION by Set.sUnion. The single named canonical map parameter m has same-module codec witness holFmapAsFiniteSupportParamWitness_FDIFF_MAP_KEYS_m. The proof follows the lookup cases: singleton keys use injectivity of the singleton rename and the union membership equivalence, non-singleton keys are absent from both sides; no other hypothesis is added. Length note: HOL is 17 lines (483-499); Lean is 34 lines (2.0x, disclosed at the 2x boundary)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "unionWithKey_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapUnionCorrect.lean",
+  "lean_name": "unionWithKey_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "reviewer": "Source comparison against unionWithKey_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:415-441: HOL states `map_ok t1 ∧ map_ok t2 ∧ cmp_of t1 = cmp_of t2 ⇒ map_ok (unionWithKey f t1 t2) ∧ cmp_of (unionWithKey f t1 t2) = cmp_of t1 ∧ to_fmap (unionWithKey f t1 t2) = FMERGE_WITH_KEY f (to_fmap t1) (to_fmap t2)` with free-variable order t1, t2, f. Lean keeps that binder order, the single conjunction premise, cmp_of as cmpOf, the three conjuncts and FMERGE_WITH_KEY as fmergeWithKey, with both finite maps as observations of the reviewed producer MlmapFmap.toFmap. The proof uses the balanced-map unionWithKey_thm (with key response derived from TotOrd) and FMERGE_WITH_KEY_MAP_KEYS, plus the empty-key-type case; no extra hypothesis is added. Length note: HOL is 27 lines (415-441); Lean is 59 lines plus the shared holChoice_singleton helper (4 lines), 63 lines total (about 2.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "unionWith_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapUnionCorrect.lean",
+  "lean_name": "unionWith_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "reviewer": "Source comparison against unionWith_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:451-459: HOL states `map_ok t1 ∧ map_ok t2 ∧ cmp_of t1 = cmp_of t2 ⇒ map_ok (unionWith f t1 t2) ∧ cmp_of (unionWith f t1 t2) = cmp_of t1 ∧ to_fmap (unionWith f t1 t2) = FMERGE_WITH_KEY (λk x y. f x y) (to_fmap t1) (to_fmap t2)` with free-variable order t1, t2, f. Lean keeps that binder order, the same premise and conjuncts, with the finite maps as observations of MlmapFmap.toFmap. The proof instantiates unionWithKey_thm with the key-ignoring callback; no extra hypothesis is added. Length note: HOL is 9 lines (451-459); Lean is 12 lines (about 1.3x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "filterWithKey_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFilterCorrect.lean",
+  "lean_name": "filterWithKey_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against filterWithKey_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:501-560: HOL states `map_ok t ⇒ map_ok (filterWithKey f t) ∧ to_fmap (filterWithKey f t) = FDIFF (to_fmap t) {k | (k,v) | FLOOKUP (to_fmap t) k = SOME v ∧ ¬f k v}` with free-variable order t, f. Lean keeps that binder order and both conjuncts, rendering FDIFF by fdiff and the key-value set comprehension as the set of keys with a present value whose f k v is false. Both finite maps are observations of MlmapFmap.toFmap. The proof applies the balanced-map filterWithKey_thm, transports the result through toFmapThm and mapKeysSingletonInj, and uses FDIFF_MAP_KEYS with the singleton-domain property; no extra hypothesis is added. inherited_from names filterWithKey, whose total_function_inhabitants rendering supplies the Nonempty instances (the qualifier total_function_inhabitants records only that rendering). Length note: HOL is 60 lines (501-560); Lean is 84 lines plus shared helpers (about 1.6x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "filter_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFilterCorrect.lean",
+  "lean_name": "filter_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Basis.Pure.MlmapFmap.toFmap"],
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filter",
+  "reviewer": "Source comparison against filter_thm_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:570-577: HOL states `map_ok t ⇒ map_ok (filter f t) ∧ to_fmap (filter f t) = FDIFF (to_fmap t) {k | (k,v) | FLOOKUP (to_fmap t) k = SOME v ∧ ¬f v}` with free-variable order t, f. Lean keeps that binder order and both conjuncts, rendering FDIFF by fdiff and the set comprehension as keys with a present value whose f v is false; both finite maps are observations of MlmapFmap.toFmap. The proof instantiates filterWithKey_thm with the key-ignoring callback; no extra hypothesis is added. inherited_from names filter, whose total_function_inhabitants rendering supplies the Nonempty instances (the qualifier total_function_inhabitants records only that rendering). Length note: HOL is 8 lines (570-577); Lean is 13 lines (about 1.6x, under 2x)."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "filterWithKey_all",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFilterCorrect.lean",
+  "lean_name": "filterWithKey_all",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against filterWithKey_all_typed in scripts/hol-probes/mlmap_typed_probe.out and mlmapScript.sml:597-603: HOL states `map_ok t ⇒ all f (filterWithKey f t)` with free-variable order t, f and f : α -> β -> bool. Lean keeps that binder order and states the Bool conclusion as Mlmap.all f (Mlmap.filterWithKey f t) = true, matching the all_thm rendering. The proof uses all_thm, filterWithKey_thm and lookup_thm, and unfolds the fdiff membership condition to recover f k v = true. inherited_from names filterWithKey, whose total_function_inhabitants rendering supplies the Nonempty instances (the qualifier total_function_inhabitants records only that rendering). Length note: HOL is 7 lines (597-603); Lean is 23 lines (about 3.3x, disclosed over 2x)."
 }
 ]

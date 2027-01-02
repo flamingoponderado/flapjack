@@ -437,6 +437,7 @@ val _ = emit_exported "FUNION_DEF_typed" "FUNION_DEF";
 val _ = emit_exported "FUNION_FUPDATE_2_typed" "FUNION_FUPDATE_2";
 val _ = emit_exported "FEVERY_DEF_typed" "FEVERY_DEF";
 val _ = emit_exported "DRESTRICT_DEF_typed" "DRESTRICT_DEF";
+val _ = emit_exported "FDIFF_def_typed" "FDIFF_def";
 val _ = emit_exported "FLOOKUP_DRESTRICT_typed" "FLOOKUP_DRESTRICT";
 val _ = emit_exported "FEVERY_ALL_FLOOKUP_typed" "FEVERY_ALL_FLOOKUP";
 val _ = emit_exported "FLOOKUP_FUNION_typed" "FLOOKUP_FUNION";

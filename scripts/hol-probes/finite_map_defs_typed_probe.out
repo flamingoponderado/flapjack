@@ -3,6 +3,7 @@ FUNION_DEF_typed=∀(f :α |-> β) (g :α |-> β). FDOM (f ⊌ g) = FDOM f ∪ F
 FUNION_FUPDATE_2_typed=∀(f :α |-> β) (g :α |-> β) (x :α) (y :β). f ⊌ g⟨x ↦ y⟩ = if x ∈ FDOM f then f ⊌ g else (f ⊌ g)⟨x ↦ y⟩
 FEVERY_DEF_typed=∀(P :α # β -> bool) (f :α |-> β). FEVERY P f ⇔ ∀(x :α). x ∈ FDOM f ⇒ P (x,f⟨x⟩)
 DRESTRICT_DEF_typed=∀(f :α |-> β) (r :α -> bool). FDOM (DRESTRICT f r) = FDOM f ∩ r ∧ ∀(x :α). (DRESTRICT f r)⟨x⟩ = if x ∈ FDOM f ∩ r then f⟨x⟩ else (FEMPTY :α |-> β)⟨x⟩
+FDIFF_def_typed=∀(f1 :α |-> β) (s :α -> bool). FDIFF f1 s = DRESTRICT f1 (COMPL s)
 FLOOKUP_DRESTRICT_typed=∀(fm :α |-> β) (s :α -> bool) (k :α). FLOOKUP (DRESTRICT fm s) k = if k ∈ s then FLOOKUP fm k else (NONE :β option)
 FEVERY_ALL_FLOOKUP_typed=∀(P :α # β -> bool) (f :α |-> β). FEVERY P f ⇔ ∀(k :α) (v :β). FLOOKUP f k = SOME v ⇒ P (k,v)
 FLOOKUP_FUNION_typed=FLOOKUP ((f1 :β |-> α) ⊌ (f2 :β |-> α)) (k :β) = case FLOOKUP f1 k of (NONE :α option) => FLOOKUP f2 k | SOME v => SOME v

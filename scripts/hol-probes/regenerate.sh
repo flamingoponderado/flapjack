@@ -14261,7 +14261,7 @@ run_probe logroot_defs_typed_probeScript.sml logroot_defs_typed_probe.out \
 
 run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out \
   FEMPTY_DEF_typed FUNION_DEF_typed FUNION_FUPDATE_2_typed FEVERY_DEF_typed \
-  DRESTRICT_DEF_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
+  DRESTRICT_DEF_typed FDIFF_def_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
   FLOOKUP_FUNION_typed fevery_funion_typed \
   FRANGE_DEF_typed IN_FRANGE_typed IN_FRANGE_FLOOKUP_typed FAPPLY_FUPDATE_THM_typed \
   o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \

@@ -59,7 +59,7 @@ private theorem keySet_not_mem_image_lower {κ : Type}
   have hkxyEq : cmp kx y = .eq := hgood.2.1 y kx hEq
   cases hkxyEq.symm.trans hkxy
 
-private theorem image_restrictSet_inter_empty {κ : Type}
+theorem image_restrictSet_inter_empty {κ : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (blo bhi : Option κ) (kx : κ) :
     ∀ q, q ∈ Set.image (keySet cmp) (restrictSet cmp blo (some kx)) →
       q ∈ Set.image (keySet cmp) (restrictSet cmp (some kx) bhi) → False := by
@@ -79,7 +79,7 @@ private theorem image_restrictSet_inter_empty {κ : Type}
   have hykxGt : cmp y kx = .gt := (hgood.2.2.1 y kx).mpr hkxy
   cases hykx.symm.trans hykxGt
 
-private theorem mem_image_restrictSet_iff {κ : Type} (cmp : κ → κ → Ordering)
+theorem mem_image_restrictSet_iff {κ : Type} (cmp : κ → κ → Ordering)
     (hgood : goodCmp cmp) (lo hi : Option κ) (y : κ) :
     keySet cmp y ∈ Set.image (keySet cmp) (restrictSet cmp lo hi) ↔
       y ∈ restrictSet cmp lo hi := by
@@ -90,7 +90,7 @@ private theorem mem_image_restrictSet_iff {κ : Type} (cmp : κ → κ → Order
   · intro hy
     exact Set.mem_image_of_mem (keySet cmp) hy
 
-private theorem mem_restrictSet_side {κ : Type} (cmp : κ → κ → Ordering)
+theorem mem_restrictSet_side {κ : Type} (cmp : κ → κ → Ordering)
     (hgood : goodCmp cmp) (lo hi : Option κ) {x y : κ}
     (hy : y ∈ restrictSet cmp lo hi) (hne : keySet cmp y ≠ keySet cmp x) :
     y ∈ restrictSet cmp lo (some x) ∨
@@ -150,7 +150,7 @@ private theorem restrictSet_right_bound_equiv {κ : Type}
     simp only [restrictSet, Set.mem_ofPred_eq, optionCmp, optionCmp2] at hy ⊢
     exact ⟨hxy, hy.2⟩
 
-private theorem restrictSet_left_subset_of_mem {κ : Type}
+theorem restrictSet_left_subset_of_mem {κ : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (lo hi : Option κ) {x y : κ}
     (hx : x ∈ restrictSet cmp lo hi) (hy : y ∈ restrictSet cmp lo (some x)) :
     y ∈ restrictSet cmp lo hi :=
@@ -160,7 +160,7 @@ private theorem restrictSet_left_subset_of_mem {κ : Type}
       simp only [restrictSet, Set.mem_ofPred_eq, optionCmp2] at h
       exact h.2)).mp hy
 
-private theorem restrictSet_right_subset_of_mem {κ : Type}
+theorem restrictSet_right_subset_of_mem {κ : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (lo hi : Option κ) {x y : κ}
     (hx : x ∈ restrictSet cmp lo hi) (hy : y ∈ restrictSet cmp (some x) hi) :
     y ∈ restrictSet cmp lo hi :=
@@ -230,7 +230,7 @@ theorem boundedAll_none {κ ν : Type} (cmp : κ → κ → Ordering)
   | bin s k v l r ihl ihr =>
       simp [boundedAll, restrictSet, optionCmp, optionCmp2, ihl, ihr]
 
-private theorem boundedRoot_none_none {κ ν : Type} (cmp : κ → κ → Ordering)
+theorem boundedRoot_none_none {κ ν : Type} (cmp : κ → κ → Ordering)
     (t : Map κ ν) : boundedRoot cmp none none t := by
   intro s k v l r _hbin
   simp [restrictSet, optionCmp, optionCmp2]
@@ -564,7 +564,7 @@ theorem restrictDomain_extend {κ ν : Type} (cmp : κ → κ → Ordering)
           fun h => hmem (hmemiff.mp h)
         rw [ite_eq_right hmemR, ite_eq_right hmem]
 
-private theorem restrictDomain_upper_none_eq_some {κ ν : Type}
+theorem restrictDomain_upper_none_eq_some {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (lo : Option κ) (kx : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp kx tree .gt) :
     restrictDomain cmp lo none (toFmap cmp tree) =
@@ -601,7 +601,7 @@ private theorem restrictDomain_upper_none_eq_some {κ ν : Type}
         fun h => hmem (hmemiff.mpr h)
       rw [ite_eq_right hmem, ite_eq_right hmemS]
 
-private theorem restrictDomain_lower_none_eq_some {κ ν : Type}
+theorem restrictDomain_lower_none_eq_some {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (hi : Option κ) (kx : κ)
     (tree : Map κ ν) (horder : keyOrdered cmp kx tree .lt) :
     restrictDomain cmp none hi (toFmap cmp tree) =
@@ -644,7 +644,7 @@ private theorem toFmap_singletonBin {κ ν : Type} (cmp : κ → κ → Ordering
         (keySet cmp kx, x) := by
   simp [toFmap, HolFiniteMapExact.union_empty_right]
 
-private theorem keyOrdered_of_restrictDomain_upper {κ ν : Type}
+theorem keyOrdered_of_restrictDomain_upper {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (lo : Option κ) (kx : κ)
     (target : Map κ ν) (m : HolFiniteMapExact (Set κ) ν)
     (hmap : toFmap cmp target = restrictDomain cmp lo (some kx) m) :
@@ -663,7 +663,7 @@ private theorem keyOrdered_of_restrictDomain_upper {κ ν : Type}
   · rw [ite_eq_right hmem] at hq
     exact absurd rfl hq
 
-private theorem keyOrdered_of_restrictDomain_lower {κ ν : Type}
+theorem keyOrdered_of_restrictDomain_lower {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (hi : Option κ) (kx : κ)
     (target : Map κ ν) (m : HolFiniteMapExact (Set κ) ν)
     (hmap : toFmap cmp target = restrictDomain cmp (some kx) hi m) :

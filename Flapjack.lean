@@ -4884,6 +4884,13 @@ import Flapjack.Basis.Pure.MlmapProofs
 import Flapjack.Basis.Pure.MlmapFmap
 import Flapjack.Basis.Pure.MlmapFmapThm
 import Flapjack.Basis.Pure.MlmapCorrect
+import Flapjack.Basis.Pure.MlmapUnionCorrect
+import Flapjack.Basis.Pure.MlmapFilterCorrect
+import Flapjack.Misc.BalancedMap.Choice
+import Flapjack.Misc.BalancedMap.UnionWithKeyCorrect
+import Flapjack.Misc.BalancedMap.FilterWithKeyCorrect
+import Flapjack.Misc.BalancedMap.MapWithKeyCorrect
+import Flapjack.FiniteMap.DiffExact
 import Flapjack.Basis.Pure.MlString.Escape
 import Flapjack.Basis.Pure.MlString.Fields
 import Flapjack.Basis.Pure.MlString.FieldsString
