@@ -146,6 +146,36 @@ theorem compileExp_list_head (limit arity : Nat) (e : Exp) :
 def compileSeqs (limit : Nat) (e : Exp) (acc : Option Exp) : Exp :=
   compileSeqsWith (fun limit e => compileExp limit 0 e) limit e acc
 
+/-- Exact HOL `bvl_handle$compile_seqs_compute` (`bvl_handleScript.sml:346-354`):
+the two accumulator cases of sequence splitting. Length note: HOL is 9 lines
+(346-354), Lean is 25 lines (about 2.8x, disclosed over 2x). -/
+@[hol "cakeml/compiler/backend/bvl_handleScript.sml" "compile_seqs_compute"]
+theorem compileSeqs_compute (c : Nat) (e y : Exp) :
+    (compileSeqs c e none =
+      match destSeq e with
+      | none => compileExp c 0 e
+      | some (e1, e2) => compileSeqs c e1 (some (compileSeqs c e2 none))) ∧
+    (compileSeqs c e (some y) =
+      match destSeq e with
+      | none => .let [compileExp c 0 e] (.let [] (.let [] y))
+      | some (e1, e2) => compileSeqs c e1 (some (compileSeqs c e2 (some y)))) := by
+  unfold compileSeqs
+  cases h : destSeq e with
+  | none =>
+    have hshape : ∀ x y : Exp, e ≠ .let [x, y] (.var 1) := by
+      intro x y he
+      rw [← destSeq_iff x y e] at he
+      rw [h] at he
+      simp at he
+    rw [compileSeqsWith.eq_2 (fun limit e => compileExp limit 0 e) c e hshape]
+    rw [compileSeqsWith.eq_3 (fun limit e => compileExp limit 0 e) c e y hshape]
+    simp
+  | some p =>
+    obtain ⟨e1, e2⟩ := p
+    have eEq : e = .let [e1, e2] (.var 1) := (destSeq_iff e1 e2 e).1 h
+    subst eEq
+    simp [compileSeqsWith]
+
 /-- Apply sequence splitting only for zero-arity programs when requested. -/
 @[hol "cakeml/compiler/backend/bvl_handleScript.sml" "compile_any_def"]
 def compileAny (splitSeq : Bool) (limit arity : Nat) (e : Exp) : Exp :=

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.ClosCall.Free
 public import Flapjack.Compiler.Backend.ClosKnown.Inline.Free.Correct
+public import Flapjack.Compiler.Backend.ClosLang.GeneratedSize
 public import Flapjack.Misc.ListEl
 
 @[expose] public section
@@ -106,5 +107,18 @@ theorem EL_MEM_LEMMA {α : Type} [Nonempty α] (xs : List α) (i : Nat) (x : α)
   obtain ⟨bound, eq⟩ := h
   rw [eq, holEl_eq_getElem i xs bound]
   exact List.get_mem xs ⟨i, bound⟩
+
+/-- Exact HOL `exp3_size_MAP_SND` (`clos_callScript.sml:226-230`): the size of
+the projected expression list is bounded by the recursive-function-group size.
+Length note: HOL is 5 lines (226-230), Lean is 8 lines (about 1.6x). -/
+@[hol "cakeml/compiler/backend/clos_callScript.sml" "exp3_size_MAP_SND"]
+theorem exp3_size_MAP_SND (fns : List (Nat × Exp)) :
+    expListSizeHOL (fns.map Prod.snd) ≤ expFunsSizeHOL fns := by
+  induction fns with
+  | nil => simp [expListSizeHOL, expFunsSizeHOL]
+  | cons p rest ih =>
+    obtain ⟨n, e⟩ := p
+    simp only [List.map_cons, expListSizeHOL, expFunsSizeHOL]
+    omega
 
 end Flapjack.Compiler.Backend.ClosCall

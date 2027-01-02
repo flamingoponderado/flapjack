@@ -36,6 +36,7 @@ val _ = emit "compile_sing_eq_typed" "compile_sing_eq";
 val _ = emit "compile_exp_def_typed" "compile_exp_def";
 val _ = emit "compile_exp_eq_typed" "compile_exp_eq";
 val _ = emit "compile_seqs_def_typed" "compile_seqs_def";
+val _ = emit "compile_seqs_compute_typed" "compile_seqs_compute";
 val _ = emit "compile_any_def_typed" "compile_any_def";
 val _ = emit "can_raise_def_typed" "can_raise_def";
 val _ = emit "dest_handle_Raise_def_typed" "dest_handle_Raise_def";
