@@ -14917,6 +14917,12 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map's filterLt/filterGt correctness (task 273).
+run_probe balanced_map_filter_correct_probeScript.sml balanced_map_filter_correct_probe.out \
+  filter_lt_help_thm_typed filterLt_thm_typed filter_gt_help_thm_typed filterGt_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # EVAL fixtures for balanced_map definitions (task 273).
 run_probe balanced_map_definition_fixtures_probeScript.sml balanced_map_definition_fixtures_probe.out \
   bmf_insertR_equal bmf_insertR_less bmf_insertR_greater bmf_insertR_rebalance \

@@ -32,7 +32,7 @@ private theorem cmpLtLt {κ : Type} {cmp : κ → κ → Ordering} (hgood : good
     {x y z : κ} (h1 : cmp x y = .lt) (h2 : cmp y z = .lt) : cmp x z = .lt :=
   hgood.2.2.2.2.2.2 x y z ⟨h1, h2⟩
 
-private theorem mem_restrictSet_of_keySet_eq {κ : Type} (cmp : κ → κ → Ordering)
+theorem mem_restrictSet_of_keySet_eq {κ : Type} (cmp : κ → κ → Ordering)
     (hgood : goodCmp cmp) (lo hi : Option κ) {k k' : κ}
     (hk' : k' ∈ restrictSet cmp lo hi)
     (hset : keySet cmp k' = keySet cmp k) :
@@ -54,7 +54,7 @@ private theorem mem_restrictSet_of_keySet_eq {κ : Type} (cmp : κ → κ → Or
           simpa [optionCmp2] using hk'.2
         simpa [optionCmp2] using cmpEqLt hgood hcmp' hlt'
 
-private theorem mem_restrictSet_of_mem_image_keySet {κ : Type}
+theorem mem_restrictSet_of_mem_image_keySet {κ : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (lo hi : Option κ)
     {x : κ} {q : Set κ}
     (hq : q ∈ Set.image (keySet cmp) (restrictSet cmp lo hi))

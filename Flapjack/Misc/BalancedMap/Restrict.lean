@@ -44,6 +44,15 @@ theorem holFmapAsFiniteSupportResultWitness_restrictDomain {κ ν : Type}
   exact HolFiniteMapExact.flookupDrestrict m
     (Set.image (keySet cmp) (restrictSet cmp lo hi)) query
 
+open Classical in
+/-- Lookup characterization of `restrictDomain` (Flapjack infrastructure). -/
+theorem restrictDomain_lookup {κ ν : Type} (cmp : κ → κ → Ordering)
+    (lo hi : Option κ) (m : HolFiniteMapExact (Set κ) ν) (query : Set κ) :
+    (restrictDomain cmp lo hi m).lookup query =
+      if query ∈ Set.image (keySet cmp) (restrictSet cmp lo hi) then
+        m.lookup query else none :=
+  HolFiniteMapExact.flookupDrestrict m _ query
+
 /-- HOL `bounded_root_def`: every nonempty root lies inside the bounds. -/
 @[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "bounded_root_def"]
 def boundedRoot {κ ν : Type} (cmp : κ → κ → Ordering) (lo hi : Option κ)
