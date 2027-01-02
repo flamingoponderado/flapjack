@@ -21,7 +21,7 @@ Ports those four theorems from
 namespace Flapjack.Misc.BalancedMap
 open FiniteMap.Comparison
 
-private theorem updateEq_comm {α β : Type} [DecidableEq α]
+theorem updateEq_comm {α β : Type} [DecidableEq α]
     (map : HolFiniteMapExact α β) (key1 : α) (value1 : β)
     (key2 : α) (value2 : β) (h : key1 ≠ key2) :
     (map.updateEq (key1, value1)).updateEq (key2, value2) =
@@ -33,7 +33,7 @@ private theorem updateEq_comm {α β : Type} [DecidableEq α]
   simpa [HolFiniteMapExact.lookup_updateEq, HolFiniteMapExact.updateEq]
     using hcomm
 
-private theorem size_eq_or_succ_of_update {κ ν : Type}
+theorem size_eq_or_succ_of_update {κ ν : Type}
     (cmp : κ → κ → Ordering) (key : κ) (value : ν)
     (oldTree newTree : Map κ ν) (hgood : goodCmp cmp)
     (hinvOld : invariant cmp oldTree) (hinvNew : invariant cmp newTree)
@@ -48,7 +48,7 @@ private theorem size_eq_or_succ_of_update {κ ν : Type}
   · exact Or.inl rfl
   · exact Or.inr (by omega)
 
-private theorem toFmap_bin_lookup_eq_left_of_defined {κ ν : Type}
+theorem toFmap_bin_lookup_eq_left_of_defined {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (s : Nat)
     (root : κ) (value : ν) (left right : Map κ ν)
     (hinv : invariant cmp (.bin s root value left right)) (query : Set κ)
@@ -67,7 +67,7 @@ private theorem toFmap_bin_lookup_eq_left_of_defined {κ ν : Type}
   | some found => rfl
   | none => exact absurd hl hdef
 
-private theorem toFmap_bin_lookup_eq_right_of_defined {κ ν : Type}
+theorem toFmap_bin_lookup_eq_right_of_defined {κ ν : Type}
     (cmp : κ → κ → Ordering) (hgood : goodCmp cmp) (s : Nat)
     (root : κ) (value : ν) (left right : Map κ ν)
     (hinv : invariant cmp (.bin s root value left right)) (query : Set κ)

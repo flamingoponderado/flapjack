@@ -165154,8 +165154,10 @@
   "hol_name": "link2_def",
   "lean_path": "Flapjack/Misc/BalancedMap/Union.lean",
   "lean_name": "link2",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture link2_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:661-671. HOL's three clauses: link2 l Tip = l; link2 Tip r = r; two Bins -> if delta*sizeL < sizeR then balanceL ky y (link2 (Bin sizeL kx x lx rx) ly) ry else if delta*sizeR < sizeL then balanceR kx x lx (link2 rx (Bin sizeR ky y ly ry)) else bin kx x (Bin ...) (Bin ...). Lean keeps the same comparator-free structure and the lexicographic (sizeOf l, sizeOf r) measure. No qualifier applies: the carriers are the reviewed exact balanced_map (Map), ordering and Option translations, and no ARB/inhabitant rendering occurs."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "glue",
+  "reviewer": "Source comparison against the typed capture link2_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:661-671. HOL's three clauses: `link2 l Tip = l`; `link2 Tip r = r`; `link2 (Bin sizeL kx x lx rx) (Bin sizeR ky y ly ry) = if delta*sizeL < sizeR then balanceL ky y (link2 (Bin sizeL kx x lx rx) ly) ry else if delta*sizeR < sizeL then balanceR kx x lx (link2 rx (Bin sizeR ky y ly ry)) else glue (Bin sizeL kx x lx rx) (Bin sizeR ky y ly ry)`. Lean now keeps the glue fallback and the lexicographic (sizeOf l, sizeOf r) measure; the earlier bin fallback was wrong and is corrected here. inherited_from names glue: the two Nonempty instances exist only through glue's reviewed transitive rendering of HOL's total ARB, so total_function_inhabitants names κ and ν and records only that rendering."
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
@@ -165234,16 +165236,20 @@
   "hol_name": "filterWithKey_def",
   "lean_path": "Flapjack/Misc/BalancedMap/Union.lean",
   "lean_name": "filterWithKey",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture filterWithKey_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:737-743. HOL: Tip -> Tip; Bin s kx x l r -> let l' = filterWithKey f l; let r' = filterWithKey f r in if f kx x then link kx x l' r' else link2 l' r'. Lean keeps both recursive lets, the predicate test f : α -> β -> bool, and the link/link2 split. No qualifier applies: the carriers are the reviewed exact balanced_map (Map), ordering and Option translations, and no ARB/inhabitant rendering occurs."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "link2",
+  "reviewer": "Source comparison against the typed capture filterWithKey_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:737-743. HOL: Tip -> Tip; Bin s kx x l r -> let l' = filterWithKey f l; let r' = filterWithKey f r in if f kx x then link kx x l' r' else link2 l' r'. Lean keeps both recursive lets, the predicate test f : α -> β -> bool, and the link/link2 split. inherited_from names link2: the two Nonempty instances exist only through link2's reviewed transitive rendering of HOL's total ARB (link2 -> glue -> deleteFindMax/deleteFindMin), so total_function_inhabitants names κ and ν and records only that rendering."
 },
 {
   "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
   "hol_name": "filter_def",
   "lean_path": "Flapjack/Misc/BalancedMap/Union.lean",
   "lean_name": "filter",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture filter_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:745-746. HOL: filter f t = filterWithKey (λk x. f x) t, reproduced with the same key-ignoring adapter. No qualifier applies: the carriers are the reviewed exact balanced_map (Map), ordering and Option translations, and no ARB/inhabitant rendering occurs."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against the typed capture filter_def_typed in scripts/hol-probes/balanced_map_union_probe.out for HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:745-746. HOL: filter f t = filterWithKey (λk x. f x) t, reproduced with the same key-ignoring adapter. inherited_from names filterWithKey: the two Nonempty instances exist only through its reviewed transitive rendering of HOL's total ARB, so total_function_inhabitants names κ and ν and records only that rendering."
 },
 {
   "hol_path": "HOL/src/monad/more_monads/errorMonadScript.sml",
@@ -165418,16 +165424,20 @@
   "hol_name": "filter_def",
   "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
   "lean_name": "filter",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture filter_def_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:57-58. HOL filter p (Map cmp t) = Map cmp (balanced_map$filter p t), with p : β -> bool. The balanced_map functions are the reviewed Flapjack.Misc.BalancedMap ports of the same HOL declarations; no qualifier applies."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filter",
+  "reviewer": "Source comparison against the typed capture filter_def_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:57-58. HOL filter p (Map cmp t) = Map cmp (balanced_map$filter p t), with p : β -> bool. Lean keeps the wrapper and delegates to the reviewed balanced-map filter, whose transitive ARB rendering supplies the two Nonempty instances. inherited_from names the balanced-map filter producer and total_function_inhabitants records only that rendering."
 },
 {
   "hol_path": "cakeml/basis/pure/mlmapScript.sml",
   "hol_name": "filterWithKey_def",
   "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
   "lean_name": "filterWithKey",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against the typed capture filterWithKey_def_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:60-61. HOL filterWithKey p (Map cmp t) = Map cmp (balanced_map$filterWithKey p t), with p : α -> β -> bool. The balanced_map functions are the reviewed Flapjack.Misc.BalancedMap ports of the same HOL declarations; no qualifier applies."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against the typed capture filterWithKey_def_typed in scripts/hol-probes/mlmap_typed_probe.out for mlmapScript.sml:60-61. HOL filterWithKey p (Map cmp t) = Map cmp (balanced_map$filterWithKey p t), with p : α -> β -> bool. Lean keeps the wrapper and delegates to the reviewed balanced-map filterWithKey, whose transitive ARB rendering supplies the two Nonempty instances. inherited_from names the balanced-map filterWithKey producer and total_function_inhabitants records only that rendering."
 },
 {
   "hol_path": "cakeml/basis/pure/mlmapScript.sml",
@@ -167167,8 +167177,10 @@
   "hol_name": "filter_def",
   "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
   "lean_name": "filter",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with filter_def_typed (`filter f (Set cmp s) = Set cmp (filterWithKey (λk (). f k) s)`): the Lean clause keeps the comparator and applies the reviewed `BalancedMap.filterWithKey` to the key. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison with filter_def_typed (`filter f (Set cmp s) = Set cmp (filterWithKey (λk (). f k) s)`): the Lean clause keeps the comparator and applies the reviewed `BalancedMap.filterWithKey` to the key. inherited_from names filterWithKey, whose reviewed transitive rendering of HOL's total ARB (through deleteFindMax/deleteFindMin) supplies the one Nonempty instance; the qualifier total_function_inhabitants names α and records only that ARB rendering. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
 },
 {
   "hol_path": "cakeml/basis/pure/mlsetScript.sml",
@@ -168854,8 +168866,10 @@
   "hol_name": "filter_lemma",
   "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
   "lean_name": "filter_lemma",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison against mlmap_filter_lemma_typed: HOL filter_lemma (mlmapScript.sml:563-568) is `filter f t = filterWithKey (λk. f) t` with f : β -> bool and t : (α,β) map. Lean filter_lemma {α β} (f) (t) keeps the same binders, order and equation, with `λk. f` written `fun _ => f`; both wrappers call the reviewed balanced-map definitions, whose HOL equation filter f = filterWithKey (λ_ x. f x) is definitional. No hypothesis is added."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α", "β"],
+  "inherited_from": "filterWithKey",
+  "reviewer": "Source comparison against mlmap_filter_lemma_typed: HOL filter_lemma (mlmapScript.sml:563-568) is `filter f t = filterWithKey (λk. f) t` with f : β -> bool and t : (α,β) map. Lean filter_lemma {α β} (f) (t) keeps the same binders, order and equation, with `λk. f` written `fun _ => f`; both wrappers call the reviewed balanced-map definitions, whose HOL equation filter f = filterWithKey (λ_ x. f x) is definitional. inherited_from names filterWithKey, whose transitive ARB rendering supplies the two Nonempty instances; total_function_inhabitants records only that rendering."
 },
 {
   "hol_path": "cakeml/basis/pure/mlmapScript.sml",
@@ -183235,5 +183249,72 @@
   "statement_status": "reviewed_fmap_as_finite_support_result_observations",
   "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
   "reviewer": "Source comparison against insertMin_thm_typed in balanced_map_insert_aux_probe.out (balanced_mapScript.sml:1671-1701): explicit t then free cmp, k, v, one conjunction premise good_cmp cmp ∧ invariant cmp t ∧ (∀ k1, k1 ∈ FDOM (to_fmap cmp t) ⇒ key_set_cmp cmp k k1 Less), and conclusions invariant cmp (insertMin k v t) and to_fmap cmp (insertMin k v t) = to_fmap cmp t |+ (key_set cmp k,v). Lean keeps the same one conjunction, binder order, one-sided key-set ordering predicate and update equality; toFmap is the reviewed canonical producer in the observation qualifier. Length note: HOL is 31 lines (1671-1701), Lean is 78 lines for insertMin_aux plus the 73-line shared helper block and 13-line wrapper (164 lines total, about 5.3x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link_balanced_lem1",
+  "hol_line": 2216,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "linkBalancedLem1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against link_balanced_lem1_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2216-2225): explicit r, rz, l, premise balanced r rz ∧ delta * (l + 1) < r + (rz + 1), conclusion almost_balancedL (l + (r + 2)) rz. Lean keeps the same binder order, arithmetic premise and almostBalancedL argument order; the proof uses the reviewed balancedLinear normalization and omega. No qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link_balanced_lem2",
+  "hol_line": 2227,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "linkBalancedLem2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against link_balanced_lem2_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2227-2237): explicit r, l, ly, premise balanced ly l ∧ ¬(delta * (l + (ly + 1)) < r + 1) ∧ delta * (r + 1) < l + (ly + 1), conclusion almost_balancedR ly (SUC (l + r) + 1). Lean keeps the same binder order, conjunction and successor arithmetic over the reviewed almostBalancedR rendering. No qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link_balanced_lem3",
+  "hol_line": 2239,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "linkBalancedLem3",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against link_balanced_lem3_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2239-2248): explicit r, l, premise ¬(delta * (l + 1) < r + 1) ∧ ¬(delta * (r + 1) < l + 1), conclusion balanced (l + 1) (r + 1). Lean keeps the same binder order, conjunction and balanced carrier. No qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link2_balanced_lem",
+  "hol_line": 2250,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "link2BalancedLem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against link2_balanced_lem_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2250-2259): balanced lx l ∧ balanced r ry ∧ delta * (l + lx + 1) < r + ry + 1 ⇒ almost_balancedL (l + lx + r + 1) ry. Lean keeps the same binder order, conjunction and conclusion. No qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link2_balanced_lem2",
+  "hol_line": 2260,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "link2BalancedLem2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against link2_balanced_lem2_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2260-2270): balanced lx l ∧ balanced r ry ∧ ¬(delta * (l + lx + 1) < r + ry + 1) ∧ delta * (r + ry + 1) < l + lx + 1 ⇒ almost_balancedR lx (l + r + ry + 1). Lean keeps the same binder order, conjunction and conclusion. No qualifier applies."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link_thm",
+  "hol_line": 2271,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "linkThm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "reviewer": "Source comparison against link_thm_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2271-2370): explicit k, v, l, r, free cmp, one conjunction premise good_cmp cmp ∧ invariant cmp l ∧ invariant cmp r ∧ key_ordered cmp k l Greater ∧ key_ordered cmp k r Less, and conclusions invariant cmp (link k v l r) and to_fmap cmp (link k v l r) = (FUNION (to_fmap cmp l) (to_fmap cmp r)) |+ (key_set cmp k,v). Lean keeps the same binder order, single premise and both conclusions; toFmap is the reviewed producer listed in the observation qualifier. The three link branches use insertMinThm, insertMaxThm, balanceLThm/balanceRThm/binCorrect and the shared order/size/union-update helpers. Length note: HOL is 100 lines (2271-2370), Lean is 189 lines for linkThm plus the 260-line shared arithmetic/order/size helper block above (449 lines total, about 4.5x, disclosed over 2x)."
+},
+{
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "link2_thm",
+  "hol_line": 2372,
+  "lean_path": "Flapjack/Misc/BalancedMap/LinkCorrect.lean",
+  "lean_name": "link2Thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["Flapjack.Misc.BalancedMap.toFmap"],
+  "total_function_inhabitants": ["κ", "ν"],
+  "inherited_from": "link2",
+  "reviewer": "Source comparison against link2_thm_typed in balanced_map_link_correct_probe.out (balanced_mapScript.sml:2372-2438): explicit l, r, free cmp, k, one conjunction premise good_cmp cmp ∧ invariant cmp l ∧ invariant cmp r ∧ key_ordered cmp k l Greater ∧ key_ordered cmp k r Less, and conclusions invariant cmp (link2 l r) and to_fmap cmp (link2 l r) = FUNION (to_fmap cmp l) (to_fmap cmp r). Lean keeps the same binder order, single premise and both conclusions; toFmap is the reviewed producer in the observation qualifier. inherited_from names link2: the two Nonempty instances exist only through link2's reviewed transitive rendering of HOL's total ARB (link2 -> glue -> deleteFindMax/deleteFindMin), so total_function_inhabitants records only that rendering. The glue branch uses glueThm and the balance branches use link2BalancedLem/link2BalancedLem2. Length note: HOL is 67 lines (2372-2438), Lean is 169 lines for link2Thm plus the 260-line shared helper block above (429 lines total, about 6.4x, disclosed over 2x)."
 }
 ]

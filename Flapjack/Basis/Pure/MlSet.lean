@@ -120,9 +120,12 @@ def map {α : Type} (f : α → α) (set : MlSet α) : MlSet α :=
   | .Set cmp s => translate f cmp (.Set cmp s)
 
 /-- Original `filter_def` (`mlsetScript.sml:64`): keep the elements satisfying
-    `f`. -/
-@[hol "cakeml/basis/pure/mlsetScript.sml" "filter_def"]
-def filter {α : Type} (f : α → Bool) (set : MlSet α) : MlSet α :=
+    `f`.  The instance comes only through `BalancedMap.filterWithKey`'s
+    reviewed transitive ARB rendering. -/
+@[hol "cakeml/basis/pure/mlsetScript.sml" "filter_def"
+  (total_function_inhabitants := [α])]
+noncomputable def filter {α : Type} [Nonempty α]
+    (f : α → Bool) (set : MlSet α) : MlSet α :=
   match set with
   | .Set cmp s => .Set cmp (Flapjack.Misc.BalancedMap.filterWithKey (fun k _ => f k) s)
 

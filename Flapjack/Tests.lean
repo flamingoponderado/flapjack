@@ -9,6 +9,7 @@ public import Flapjack.Test.RuntimeSymbolWiringParity
 public import Flapjack.Test.BackendRuntimeStubNamesParity
 public import Flapjack.Test.StackRemoveStubNamesParity
 public import Flapjack.Test.BalancedMapInsertCorrectParity
+public import Flapjack.Test.BalancedMapDefinitionFixtures
 public import Flapjack.Test.FiniteMapCardUpdateParity
 public import Flapjack.Test.BalancedMapCardinalityCorrectParity
 public import Flapjack.Test.BalancedMapAlmostBalanceCorrectParity

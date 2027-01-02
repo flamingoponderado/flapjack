@@ -97,14 +97,21 @@ def unionWithKey {α β : Type} (f : α → β → β → β) :
 def foldrWithKey {α β γ : Type} (f : α → β → γ → γ) (x : γ) : Mlmap α β → γ
   | .mk _ t => Flapjack.Misc.BalancedMap.foldrWithKey f x t
 
-/-- Exact port of HOL `filter_def` (`mlmapScript.sml:57-58`). -/
-@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_def"]
-def filter {α β : Type} (p : β → Bool) : Mlmap α β → Mlmap α β
+/-- Exact port of HOL `filter_def` (`mlmapScript.sml:57-58`): the instances
+    come only through `BalancedMap.filter`'s transitive ARB rendering. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_def"
+  (total_function_inhabitants := [α, β])]
+noncomputable def filter {α β : Type} [Nonempty α] [Nonempty β]
+    (p : β → Bool) : Mlmap α β → Mlmap α β
   | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.filter p t)
 
-/-- Exact port of HOL `filterWithKey_def` (`mlmapScript.sml:60-61`). -/
-@[hol "cakeml/basis/pure/mlmapScript.sml" "filterWithKey_def"]
-def filterWithKey {α β : Type} (p : α → β → Bool) : Mlmap α β → Mlmap α β
+/-- Exact port of HOL `filterWithKey_def` (`mlmapScript.sml:60-61`): the
+    instances come only through `BalancedMap.filterWithKey`'s transitive ARB
+    rendering. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filterWithKey_def"
+  (total_function_inhabitants := [α, β])]
+noncomputable def filterWithKey {α β : Type} [Nonempty α] [Nonempty β]
+    (p : α → β → Bool) : Mlmap α β → Mlmap α β
   | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.filterWithKey p t)
 
 /-- Exact port of HOL `map_def` (`mlmapScript.sml:63-64`). -/
@@ -217,9 +224,12 @@ theorem unionWith_lemma {α β : Type} (f : β → β → β) (t1 : Mlmap α β)
     unionWith f t1 t2 = unionWithKey (fun _ => f) t1 t2 := rfl
 
 /-- Exact port of HOL `filter_lemma` (`mlmapScript.sml:563-568`): `filter` is
-    `filterWithKey` with the key ignored. -/
-@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_lemma"]
-theorem filter_lemma {α β : Type} (f : β → Bool) (t : Mlmap α β) :
+    `filterWithKey` with the key ignored.  The instances come only through the
+    two filter producers' reviewed transitive ARB rendering. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_lemma"
+  (total_function_inhabitants := [α, β])]
+theorem filter_lemma {α β : Type} [Nonempty α] [Nonempty β]
+    (f : β → Bool) (t : Mlmap α β) :
     filter f t = filterWithKey (fun _ => f) t := rfl
 
 end Flapjack.Basis.Pure.Mlmap

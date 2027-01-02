@@ -1,0 +1,7 @@
+link_balanced_lem1_typed=∀(r :num) (rz :num) (l :num). balanced r rz ∧ delta * (l + (1 :num)) < r + (rz + (1 :num)) ⇒ almost_balancedL (l + (r + (2 :num))) rz
+link_balanced_lem2_typed=∀(r :num) (l :num) (ly :num). balanced ly l ∧ ¬(delta * (l + (ly + (1 :num))) < r + (1 :num)) ∧ delta * (r + (1 :num)) < l + (ly + (1 :num)) ⇒ almost_balancedR ly (SUC (l + r) + (1 :num))
+link_balanced_lem3_typed=∀(r :num) (l :num). ¬(delta * (l + (1 :num)) < r + (1 :num)) ∧ ¬(delta * (r + (1 :num)) < l + (1 :num)) ⇒ balanced (l + (1 :num)) (r + (1 :num))
+link2_balanced_lem_typed=balanced (lx :num) (l :num) ∧ balanced (r :num) (ry :num) ∧ delta * (l + lx + (1 :num)) < r + ry + (1 :num) ⇒ almost_balancedL (l + lx + r + (1 :num)) ry
+link2_balanced_lem2_typed=balanced (lx :num) (l :num) ∧ balanced (r :num) (ry :num) ∧ ¬(delta * (l + lx + (1 :num)) < r + ry + (1 :num)) ∧ delta * (r + ry + (1 :num)) < l + lx + (1 :num) ⇒ almost_balancedR lx (l + r + ry + (1 :num))
+link_thm_typed=∀(k :α) (v :β) (l :(α, β) balanced_map) (r :(α, β) balanced_map). good_cmp (cmp :α -> α -> ordering) ∧ invariant cmp l ∧ invariant cmp r ∧ key_ordered cmp k l Greater ∧ key_ordered cmp k r Less ⇒ invariant cmp (link k v l r) ∧ to_fmap cmp (link k v l r) = (to_fmap cmp l ⊌ to_fmap cmp r)⟨key_set cmp k ↦ v⟩
+link2_thm_typed=∀(l :(α, β) balanced_map) (r :(α, β) balanced_map). good_cmp (cmp :α -> α -> ordering) ∧ invariant cmp l ∧ invariant cmp r ∧ key_ordered cmp (k :α) l Greater ∧ key_ordered cmp k r Less ⇒ invariant cmp (link2 l r) ∧ to_fmap cmp (link2 l r) = to_fmap cmp l ⊌ to_fmap cmp r

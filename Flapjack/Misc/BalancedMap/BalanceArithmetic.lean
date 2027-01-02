@@ -24,7 +24,7 @@ def almostBalancedR (l r : Nat) : Prop :=
 
 /-- Flapjack proof normalization of the literal min/max predicate. No separate
 HOL original; it adds no hypotheses to the tagged rotation laws. -/
-private theorem balancedLinear (l r : Nat) :
+theorem balancedLinear (l r : Nat) :
     balanced l r ↔ l + r ≤ 1 ∨ (l ≤ 3 * r ∧ r ≤ 3 * l) := by
   unfold balanced delta
   by_cases h : l ≤ r <;> simp [Nat.min_def, Nat.max_def, h] <;> omega

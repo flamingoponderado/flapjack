@@ -3,6 +3,7 @@ module
 public import Flapjack.Misc.BalancedMap.Insert
 public import Flapjack.Misc.BalancedMap.Rotations
 public import Flapjack.Misc.BalancedMap.Fold
+public import Flapjack.Misc.BalancedMap.Delete
 
 @[expose] public section
 
@@ -11,11 +12,13 @@ Exact port of the pinned HOL balanced-map trim and union family
 (`HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml:560-760`).
 
 `insertMax`, `insertMin`, `insertR`, the three `trim_help_*` walks, `link`,
-`link2`, the four `filterLt`/`filterGt` definitions, `hedgeUnion`, `union`,
-`hedgeUnionWithKey`, `unionWithKey`, `unionWith`, `filterWithKey` and `filter`
-are all computable: none of them needs HOL's total `ARB`.  The `delete` family
-(`deleteFindMax`, `deleteFindMin`, `glue`, `delete`) does use `ARB` on `Tip`,
-so it is not part of this module; see the progress notes.
+the four `filterLt`/`filterGt` definitions, `hedgeUnion`, `union`,
+`hedgeUnionWithKey`, `unionWithKey` and `unionWith` are all computable.
+`link2` falls back to `glue`, and `filterWithKey`/`filter` call `link2` in
+their discarded-root branch, so those three definitions use HOL's total
+`ARB` transitively through `glue`'s `deleteFindMax`/`deleteFindMin` and need
+`[Nonempty κ] [Nonempty ν]`.  The `delete` family (`deleteFindMax`,
+`deleteFindMin`, `glue`, `delete`) lives in `Delete.lean` before this module.
 
 `link` and `link2` recurse into one subtree of one of their two arguments
 while keeping the other, and `hedgeUnion`/`hedgeUnionWithKey` recurse into
@@ -113,9 +116,12 @@ decreasing_by
     omega
 
 /-- Exact port of HOL `link2_def` (`balanced_mapScript.sml:661-671`): merge two
-    trees, falling back to `glue`'s balance when neither is much larger. -/
-@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "link2_def"]
-def link2 {κ ν : Type} : Map κ ν → Map κ ν → Map κ ν
+    trees, falling back to `glue` when neither is much larger.  The instances
+    come only through `glue`'s reviewed transitive ARB rendering. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "link2_def"
+  (total_function_inhabitants := [κ, ν])]
+noncomputable def link2 {κ ν : Type} [Nonempty κ] [Nonempty ν] :
+    Map κ ν → Map κ ν → Map κ ν
   | l, .tip => l
   | .tip, r => r
   | .bin sizeL kx x lx rx, .bin sizeR ky y ly ry =>
@@ -123,7 +129,7 @@ def link2 {κ ν : Type} : Map κ ν → Map κ ν → Map κ ν
         balanceL ky y (link2 (.bin sizeL kx x lx rx) ly) ry
       else if delta * sizeR < sizeL then
         balanceR kx x lx (link2 rx (.bin sizeR ky y ly ry))
-      else bin kx x (.bin sizeL kx x lx rx) (.bin sizeR ky y ly ry)
+      else glue (.bin sizeL kx x lx rx) (.bin sizeR ky y ly ry)
 termination_by l r => (sizeOf l, sizeOf r)
 decreasing_by
   · simp_wf
@@ -192,7 +198,7 @@ decreasing_by
     omega
 
 /-- Exact port of HOL `union_def` (`balanced_mapScript.sml:711-715`): merge two
-    trees, with `t2`'s bindings winning on equal keys. -/
+    trees, with `t1`'s bindings winning on equal keys. -/
 @[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "union_def"]
 def union {κ ν : Type} (cmp : κ → κ → Ordering) : Map κ ν → Map κ ν → Map κ ν
   | .tip, t2 => t2
@@ -240,18 +246,24 @@ def unionWith {κ ν : Type} (cmp : κ → κ → Ordering) (f : ν → ν → �
 
 /-- Exact port of HOL `filterWithKey_def` (`balanced_mapScript.sml:737-743`):
     keep the bindings satisfying `f`, joining the kept halves with `link` and
-    the discarded splits with `link2`. -/
-@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "filterWithKey_def"]
-def filterWithKey {κ ν : Type} (f : κ → ν → Bool) : Map κ ν → Map κ ν
+    the discarded splits with `link2`.  The instances come only through
+    `link2`'s reviewed transitive ARB rendering. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "filterWithKey_def"
+  (total_function_inhabitants := [κ, ν])]
+noncomputable def filterWithKey {κ ν : Type} [Nonempty κ] [Nonempty ν]
+    (f : κ → ν → Bool) : Map κ ν → Map κ ν
   | .tip => .tip
   | .bin _ kx x l r =>
       let l' := filterWithKey f l
       let r' := filterWithKey f r
       if f kx x then link kx x l' r' else link2 l' r'
 
-/-- Exact port of HOL `filter_def` (`balanced_mapScript.sml:745-746`). -/
-@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "filter_def"]
-def filter {κ ν : Type} (f : ν → Bool) : Map κ ν → Map κ ν :=
+/-- Exact port of HOL `filter_def` (`balanced_mapScript.sml:745-746`).  The
+    instances come only through `filterWithKey`'s reviewed rendering. -/
+@[hol "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "filter_def"
+  (total_function_inhabitants := [κ, ν])]
+noncomputable def filter {κ ν : Type} [Nonempty κ] [Nonempty ν]
+    (f : ν → Bool) : Map κ ν → Map κ ν :=
   filterWithKey (fun _ x => f x)
 
 end Flapjack.Misc.BalancedMap

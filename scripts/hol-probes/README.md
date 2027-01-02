@@ -6773,6 +6773,14 @@ open separately.
 
 `balanced_map_insert_correct_probeScript.sml` replays the complete original `insert_thm` proof, including local balancing prerequisites, with empty hypotheses. Its generic comparator/key/value/tree statement retains the original good comparator and invariant premises and both conclusions. Seven actual insertion fixtures observe the resulting tree, invariant and inserted-key lookup: Tip, Less, Equal, Greater, both rotation directions, and distinct comparator-equivalent key replacement. Native fixture consumers apply the complete theorem. Captured observations support source review; they do not establish cross-assistant equivalence.
 
+### Balanced-map link correctness
+
+`balanced_map_link_correct_probeScript.sml` captures the typed statements of the local `link_balanced_lem1/2/3`, `link2_balanced_lem/2`, `link_thm` and `link2_thm` declarations from the original `balanced_mapScript.sml`. Regenerate with `HOL_PROBE_ONLY=balanced_map_link_correct_probeScript.sml scripts/hol-probes/regenerate.sh`. The capture records the complete typed statements; it is source-review evidence, not a HOL proof replay.
+
+### Balanced-map definition fixtures
+
+`balanced_map_definition_fixtures_probeScript.sml` records direct HOL `EVAL` results for `insertR`, `link`, `filterLt`, `filterGt`, `trim`, `hedgeUnion`, `union` and `unionWithKey` on small trees, including equal keys with different values and cases that rebalance. Native guards compare the same observations against the Lean definitions after the `insertR` and `link2` definition corrections. These are regression fixtures, not cross-assistant equivalence proofs.
+
 ### StackRemove initializer symbol/count group
 
 `stack_remove_stub_names_probeScript.sml` captures the entire original `stub_names_def`, both generic inferred types, and a closed literal `EVAL_TAC` replay of `check_init_stubs_length`. Exact ordered symbol pairs, character bytes and table length match native ML string fixtures; initializer lengths at widths 1/8/64 and arbitrary-parameter kernel consumption retain the actual initializer. Artifact symbol formatting remains a separately tracked executed route; these observations establish no compiler simulation.

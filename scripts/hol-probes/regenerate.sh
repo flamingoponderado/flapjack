@@ -14917,6 +14917,26 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# EVAL fixtures for balanced_map definitions (task 273).
+run_probe balanced_map_definition_fixtures_probeScript.sml balanced_map_definition_fixtures_probe.out \
+  bmf_insertR_equal bmf_insertR_less bmf_insertR_greater bmf_insertR_rebalance \
+  bmf_link_tip_left bmf_link_tip_right bmf_link_rebalance_left bmf_link_rebalance_right \
+  bmf_filterLt_equal bmf_filterLt_cut bmf_filterLt_none \
+  bmf_filterGt_equal bmf_filterGt_cut bmf_filterGt_none \
+  bmf_trim_greater bmf_trim_lesser bmf_trim_middle bmf_trim_none \
+  bmf_hedgeUnion_same bmf_hedgeUnion_alt bmf_hedgeUnion_bounds \
+  bmf_union_left bmf_union_right bmf_union_tip_left bmf_union_tip_right \
+  bmf_union_large bmf_unionWithKey_alt bmf_unionWithKey_disjoint \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
+# Typed captures for balanced_map's link correctness (task 273).
+run_probe balanced_map_link_correct_probeScript.sml balanced_map_link_correct_probe.out \
+  link_balanced_lem1_typed link_balanced_lem2_typed link_balanced_lem3_typed \
+  link2_balanced_lem_typed link2_balanced_lem2_typed link_thm_typed link2_thm_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for balanced_map's insertR/Max/Min correctness (task 273).
 run_probe balanced_map_insert_aux_probeScript.sml balanced_map_insert_aux_probe.out \
   lookup_insert_typed insertR_thm_typed insertMax_thm_typed insertMin_thm_typed \

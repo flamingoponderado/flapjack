@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Misc.BalancedMap.Restrict
+public import Flapjack.Misc.BalancedMap.Union
 public import Flapjack.Misc.BalancedMap.KeySets
 public import Flapjack.Misc.BalancedMap.InvariantSemantics
 public import Flapjack.Misc.BalancedMap.KeyOrderedSemantics

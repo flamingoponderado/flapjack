@@ -1,7 +1,6 @@
 module
 
 public import Flapjack.Misc.BalancedMap.Rotations
-public import Flapjack.Misc.BalancedMap.Union
 public import Flapjack.HolArb
 
 @[expose] public section
